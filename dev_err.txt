@@ -1,2 +1,0 @@
-npm notice run cbt-portal-client@0.0.0 dev
-npm notice run vite
