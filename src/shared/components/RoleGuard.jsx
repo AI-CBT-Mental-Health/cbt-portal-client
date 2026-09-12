@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom'
 
 import { LoadingScreen } from './LoadingScreen'
 
-import { useAuthStore } from '@/stores/useAuthStore'
+import { useAuthStore, useIsHydrating } from '@/stores/useAuthStore'
 
 /**
  * Bảo vệ route theo role.
@@ -11,7 +11,8 @@ import { useAuthStore } from '@/stores/useAuthStore'
  * - Hợp lệ -> render children
  */
 export function RoleGuard({ role, children }) {
-  const { user, isAuthenticated, isHydrating } = useAuthStore()
+  const { user, isAuthenticated } = useAuthStore()
+  const isHydrating = useIsHydrating()
 
   if (isHydrating) return <LoadingScreen />
   if (!isAuthenticated) return <Navigate to="/login" replace />

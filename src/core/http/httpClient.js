@@ -15,7 +15,6 @@ import { ApiError } from './apiError'
 import { env } from '@/core/config/env'
 import { useAuthStore } from '@/stores/useAuthStore'
 
-
 export const httpClient = axios.create({
   baseURL: env.VITE_API_BASE_URL,
   timeout: 15_000,

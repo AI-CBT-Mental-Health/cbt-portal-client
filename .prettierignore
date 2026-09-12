@@ -3,3 +3,7 @@ dist
 dist-ssr
 coverage
 package-lock.json
+
+# shadcn generated — không Prettier format để giữ diff clean khi regenerate
+components.json
+src/components/ui

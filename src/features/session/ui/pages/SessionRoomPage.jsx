@@ -1,6 +1,5 @@
 import { useParams } from 'react-router-dom'
 
-
 import { useSendMessageMutation, useSessionQuery } from '../../data/sessionQueries'
 import { AiSuggestionPanel } from '../components/AiSuggestionPanel'
 import { ChatComposer } from '../components/ChatComposer'

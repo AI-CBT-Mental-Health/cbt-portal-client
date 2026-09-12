@@ -5,7 +5,6 @@ import { useSessionQuery } from '../../data/sessionQueries'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { LoadingScreen } from '@/shared/components/LoadingScreen'
 
-
 /**
  * Trang tổng kết phiên - therapist view (placeholder).
  */

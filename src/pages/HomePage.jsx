@@ -15,9 +15,7 @@ export default function HomePage() {
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="mb-4 text-3xl font-semibold">Chào mừng trở lại, {user?.fullName}</h1>
         <Button asChild>
-          <Link to={user?.role === 'therapist' ? '/therapist' : '/user'}>
-            Vào dashboard
-          </Link>
+          <Link to={user?.role === 'therapist' ? '/therapist' : '/user'}>Vào dashboard</Link>
         </Button>
       </div>
     )

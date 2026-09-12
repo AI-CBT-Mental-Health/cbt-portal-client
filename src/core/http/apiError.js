@@ -11,8 +11,7 @@ export class ApiError extends Error {
   /** @param {AxiosError} axiosError */
   constructor(axiosError) {
     const status = axiosError.response?.status ?? 0
-    const message =
-      axiosError.response?.data?.message ?? axiosError.message ?? 'Unknown error'
+    const message = axiosError.response?.data?.message ?? axiosError.message ?? 'Unknown error'
     super(message)
     this.name = 'ApiError'
     this.status = status

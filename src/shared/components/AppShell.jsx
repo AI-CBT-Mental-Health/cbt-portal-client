@@ -2,8 +2,10 @@
  * @file Layout shell chính: header + outlet. Mount quanh mọi route trong
  * `src/app/router.jsx`.
  *
- * Auth check đơn giản ở đây (chuyển về /login nếu chưa auth); route-level
- * guard chi tiết theo role dùng `<RoleGuard>`.
+ * Auth check đơn giản ở đây (chuyển về /login nếu chưa auth và KHÔNG đang ở trang
+ * public); route-level guard chi tiết theo role dùng `<RoleGuard>`.
+ *
+ * Trang public (/login, /register) KHÔNG bọc AppShell — xem `router.jsx`.
  */
 import { LogOut, MessageSquare, User } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -20,8 +22,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ROLE_THERAPIST, ROLE_USER } from '@/shared/constants/roles'
-import { useAuthStore } from '@/stores/useAuthStore'
+import { useAuthStore, useIsHydrating } from '@/stores/useAuthStore'
 
+/**
+ * Whitelist các path KHÔNG cần auth.
+ * Lưu ý: /login và /register đã được tách khỏi AppShell ở router.jsx — danh sách
+ * này chỉ là defense-in-depth phòng trường hợp AppShell bị mount nhầm chỗ.
+ */
+const PUBLIC_PATHS = Object.freeze(['/login', '/register'])
 
 /**
  * Layout shell chính: header + outlet.
@@ -30,13 +38,12 @@ import { useAuthStore } from '@/stores/useAuthStore'
 export function AppShell() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, isAuthenticated, isHydrating, logout } = useAuthStore()
+  const { user, isAuthenticated, logout } = useAuthStore()
+  const isHydrating = useIsHydrating()
 
   if (isHydrating) return <LoadingScreen />
 
-  // Để demo: nếu chưa login và không ở /login, chuyển về /login.
-  // Sau này có thể cho phép xem trang chủ public.
-  if (!isAuthenticated && location.pathname !== '/login') {
+  if (!isAuthenticated && !PUBLIC_PATHS.includes(location.pathname)) {
     navigate('/login', { replace: true })
   }
 
