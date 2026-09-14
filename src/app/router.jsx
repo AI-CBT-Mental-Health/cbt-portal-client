@@ -16,6 +16,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { LoginPage, RegisterPage } from '@/features/auth'
+import { MatchingIntakePage, TherapistRecommendationsPage } from '@/features/matching'
 import { IntakePage, SessionRoomPage } from '@/features/session'
 import HomePage from '@/pages/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -64,6 +65,22 @@ export const router = createBrowserRouter([
         element: (
           <RoleGuard role={ROLE_USER}>
             <SessionRoomPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'match/intake',
+        element: (
+          <RoleGuard role={ROLE_USER}>
+            <MatchingIntakePage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: 'match/recommendations',
+        element: (
+          <RoleGuard role={ROLE_USER}>
+            <TherapistRecommendationsPage />
           </RoleGuard>
         ),
       },
