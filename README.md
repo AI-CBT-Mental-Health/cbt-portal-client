@@ -214,8 +214,8 @@ import { sessionRepository } from '@/features/session'
 
 **Đã hoàn thành**:
 
-- ✅ **EPIC 0**: Setup + scaffold (auth, session feature mẫu).
-- ✅ **EPIC 1**: AI Matching + Onboarding — xem [docs/MATCHING.md](./docs/MATCHING.md).
+- **EPIC 0**: Setup + scaffold (auth, session feature mẫu).
+- **EPIC 1**: AI Matching + Onboarding — xem [docs/MATCHING.md](./docs/MATCHING.md).
   - Onboarding 2-step (Demographics + PHQ-9).
   - Weighted scoring algorithm (5 factors) chạy trên FE (mock).
   - Recommendations page với risk flag detection (câu 9 PHQ-9).
