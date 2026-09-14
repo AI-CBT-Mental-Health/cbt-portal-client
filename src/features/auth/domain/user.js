@@ -8,6 +8,9 @@
  * @property {string} fullName
  * @property {'user'|'therapist'} role
  * @property {string} createdAt
+ * @property {'male'|'female'|'other'} [gender] - Giới tính (optional, cho patient matching)
+ * @property {string} [dateOfBirth] - Ngày sinh ISO format (optional, cho patient matching)
+ * @property {number} [symptomDurationMonths] - Thời gian triệu chứng tháng (optional, cho patient matching)
  */
 
 /**

@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Feature `matching`: AI therapist matching + onboarding (EPIC 1).
+  - Domain: typedefs (Matching, Intake, TherapistMatch), Zod schemas,
+    matchingScoring algorithm, validateIntakeUseCase.
+  - Data: matchingRepository (mock + http switch), matchingQueries (TanStack Query).
+  - UI: MatchingIntakePage (2-step form), TherapistRecommendationsPage,
+    DemographicsForm, Phq9Questionnaire, TherapistMatchCard, MatchScoreBadge.
+  - Routes: `/match/intake`, `/match/recommendations` (protected by RoleGuard).
+  - Dashboard: CTA "Bắt đầu ghép cặp" button on UserDashboardPage.
+- User typedef: thêm optional fields `gender`, `dateOfBirth`, `symptomDurationMonths`.
+- Mock mode toggle: `VITE_USE_MOCK` env variable (default: true).
 - ESLint plugin: `eslint-plugin-jsx-a11y` cho accessibility trên Radix components.
 - ESLint plugin: `eslint-config-prettier` để lint không đụng format.
 - Scripts: `format`, `format:check`, `lint:fix`.

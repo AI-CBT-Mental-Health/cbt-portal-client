@@ -1,3 +1,4 @@
+import { BrainCircuit } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
@@ -15,7 +16,13 @@ export default function UserDashboardPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Phiên của tôi</h1>
-        <Button onClick={() => navigate('/session/new')}>Bắt đầu phiên mới</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => navigate('/match/intake')}>
+            <BrainCircuit className="mr-2 h-4 w-4" />
+            Bắt đầu ghép cặp
+          </Button>
+          <Button onClick={() => navigate('/session/new')}>Bắt đầu phiên mới</Button>
+        </div>
       </div>
 
       {isLoading && <p className="text-sm text-muted-foreground">Đang tải...</p>}
