@@ -84,7 +84,8 @@ src/
 │
 ├── features/               # MỖI FEATURE = domain + data + ui
 │   ├── auth/               # login, register, session
-│   └── session/            # FEATURE MẪU — đầy đủ pattern
+│   ├── session/            # FEATURE MẪU — đầy đủ pattern
+│   └── matching/           # EPIC 1 — AI therapist matching + onboarding (PHQ-9)
 │
 ├── pages/                  # Route-level pages (compose features)
 │   ├── HomePage.jsx
@@ -137,6 +138,35 @@ features/session/
 └── index.js                        # Public API
 ```
 
+### Feature `matching/` (EPIC 1 — AI Matching + Onboarding)
+
+Onboarding 2 bước (Demographics → PHQ-9) → submit → recommendations page hiển thị therapist cards sort theo match score.
+
+```
+features/matching/
+├── domain/
+│   ├── matching.js                 # JSDoc typedefs + PHQ9_QUESTIONS, SEVERITY_LABELS
+│   ├── matchingSchemas.js          # Zod schemas
+│   ├── matchingScoring.js          # Pure: weighted 5-factor scoring
+│   └── validateIntakeUseCase.js
+├── data/
+│   ├── matchingRepository.js       # Mock + http switch (VITE_USE_MOCK)
+│   └── matchingQueries.js          # useSubmitIntakeMutation, useRecommendationsQuery
+├── ui/
+│   ├── pages/                      # MatchingIntakePage, TherapistRecommendationsPage
+│   └── components/                 # DemographicsForm, Phq9Questionnaire, TherapistMatchCard, MatchScoreBadge
+└── index.js
+```
+
+**Mock mode**: `VITE_USE_MOCK=true` (mặc định) → dùng seed 4 therapist + setTimeout giả lập. Khi BE thật → set `false`, không sửa code.
+
+**Thuật toán**: Weighted sum 5 yếu tố — specialty (40%) + experience (25%) + age (15%) + gender (10%) + rating (10%). Chi tiết tại [docs/MATCHING.md](./docs/MATCHING.md).
+
+**Routes** (cả hai wrap `<RoleGuard role={ROLE_USER}>`):
+
+- `/match/intake` → `MatchingIntakePage`
+- `/match/recommendations` → `TherapistRecommendationsPage`
+
 ## Scripts
 
 ```bash
@@ -182,10 +212,27 @@ import { sessionRepository } from '@/features/session'
 
 ## Phạm vi giai đoạn hiện tại
 
-Đây là **setup + scaffold**. Các phần đang là MOCK và cần implement tiếp:
+**Đã hoàn thành**:
+
+- ✅ **EPIC 0**: Setup + scaffold (auth, session feature mẫu).
+- ✅ **EPIC 1**: AI Matching + Onboarding — xem [docs/MATCHING.md](./docs/MATCHING.md).
+  - Onboarding 2-step (Demographics + PHQ-9).
+  - Weighted scoring algorithm (5 factors) chạy trên FE (mock).
+  - Recommendations page với risk flag detection (câu 9 PHQ-9).
+  - 4 therapist profiles seed, sort theo match score 0-100.
+
+**Đang là MOCK và cần implement tiếp**:
 
 - `analyzeMessageUseCase` (AI/NLP thật).
 - `sessionRepository` endpoints (cần backend thật).
 - `AiSuggestionPanel` đang render mock data.
+- `matchingRepository.submitIntake` / `getRecommendations` — hiện mock trên FE; khi BE thật sẵn sàng chỉ cần set `VITE_USE_MOCK=false`.
+
+**Roadmap tiếp theo**:
+
+- EPIC 2: Anonymous chat, AI Insights, Quick Replies.
+- EPIC 3: Lesson library, Timeline, Drag & drop.
+- EPIC 4: Feedback loop.
+- EPIC 5: Admin dashboard.
 
 Xem các TODO comment trong từng file để biết điểm cần tiếp tục.
