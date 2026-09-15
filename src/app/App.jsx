@@ -3,12 +3,43 @@ import {
   Home, ClipboardList, Users, CalendarDays, MessageCircle, BookOpen,
   HeartPulse, ShieldAlert, UserCheck, BarChart3, LogOut, Send,
   ChevronRight, Check, X, Star, Clock, PlusCircle, AlertTriangle,
-  Sparkles, NotebookPen, Library, Phone, Lock, Mail, UserPlus, LogIn, Eye
+  Sparkles, NotebookPen, Library, Phone, Lock, Mail, UserPlus, LogIn,
+  Eye, ListChecks
 } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, BarChart, Bar
 } from "recharts";
+import { initializeApp, deleteApp } from "firebase/app";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, signOut,
+} from "firebase/auth";
+import {
+  getFirestore, doc, getDoc, setDoc, collection, onSnapshot,
+} from "firebase/firestore";
+import { firebaseConfig } from "./firebase";
+
+/* ---------------------------------------------------------------------- */
+/* Firebase                                                                 */
+/* ---------------------------------------------------------------------- */
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const APP_DATA_DOC = doc(db, "appData", "shared"); // 1 document dùng chung cho dữ liệu nghiệp vụ
+const USERS_COLLECTION = "users"; // mỗi tài khoản đăng nhập = 1 document, id = uid của Firebase Auth
+
+async function createAuthUserWithoutSignIn(email, password) {
+  const secondaryApp = initializeApp(firebaseConfig, `secondary-${Date.now()}`);
+  try {
+    const secondaryAuth = getAuth(secondaryApp);
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+    await signOut(secondaryAuth);
+    return cred.user.uid;
+  } finally {
+    await deleteApp(secondaryApp);
+  }
+}
 
 /* ---------------------------------------------------------------------- */
 /* Theme                                                                   */
@@ -111,10 +142,7 @@ function ThemeStyles() {
 
 const HOTLINE = { name: "Đường dây nóng Ngày Mai", phone: "096 306 1414", hours: "08:00–20:00 hằng ngày" };
 const EMERGENCY_PHONE = "115";
-const DB_KEY = "an_nhien_db_v1";
-const SESSION_KEY = "an_nhien_session_v1";
 const SPECIALTY_TAGS = ["Trầm cảm", "Lo âu", "Căng thẳng", "Gia đình", "Thanh thiếu niên", "Sang chấn"];
-const DEMO_PASSWORD = "demo123";
 
 const PHQ9_QUESTIONS = [
   "Ít hứng thú hoặc niềm vui khi làm việc",
@@ -137,50 +165,24 @@ function severityFromScore(score) {
   return { level: "Nặng", tags: ["Trầm cảm", "Sang chấn"] };
 }
 
-/* Liệu trình tham vấn: mặc định 8–12 buổi, gợi ý theo mức độ sàng lọc,
-   tâm lý viên có thể điều chỉnh trong khoảng này tuỳ tình trạng thân chủ. */
-const MIN_SESSIONS = 8;
-const MAX_SESSIONS = 12;
-const DEFAULT_SESSIONS = 8;
-
-function suggestedSessions(severityLevel) {
-  switch (severityLevel) {
-    case "Nặng": return 12;
-    case "Vừa – nặng": return 11;
-    case "Vừa": return 10;
-    case "Nhẹ": return 9;
-    default: return DEFAULT_SESSIONS;
-  }
+// Số buổi tham vấn đề xuất cho lộ trình CBT, dao động 8–12 buổi tuỳ mức độ
+// nghiêm trọng của thân chủ theo kết quả sàng lọc PHQ-9.
+const SESSION_PLAN_BY_SEVERITY = {
+  "Tối thiểu": 8,
+  "Nhẹ": 8,
+  "Vừa": 10,
+  "Vừa – nặng": 11,
+  "Nặng": 12,
+};
+function sessionPlanFromSeverity(level) {
+  return SESSION_PLAN_BY_SEVERITY[level] ?? 8;
 }
 
-function planKey(clientId, counselorId) {
-  return `${clientId}-${counselorId}`;
-}
-
-const INITIAL_CLIENTS = [
-  { id: 1, name: "Ngọc Anh", email: "ngocanh@demo.vn", dob: "1998-05-12", phone: "0901 234 567" },
-];
-
-const INITIAL_COUNSELORS = [
-  { id: 1, name: "ThS. Nguyễn Thảo Vy", email: "thao.vy@annhien.vn", specialty: ["Trầm cảm", "Lo âu"], exp: "6 năm kinh nghiệm", rating: 4.8,
-    bio: "Chuyên trị liệu CBT cho người trưởng thành gặp trầm cảm và lo âu kéo dài.", status: "approved" },
-  { id: 2, name: "ThS. Trần Minh Khoa", email: "minh.khoa@annhien.vn", specialty: ["Căng thẳng", "Gia đình"], exp: "4 năm kinh nghiệm", rating: 4.6,
-    bio: "Tập trung quản lý căng thẳng công việc và mâu thuẫn gia đình.", status: "approved" },
-  { id: 3, name: "CN. Lê Bảo Ngọc", email: "bao.ngoc@annhien.vn", specialty: ["Thanh thiếu niên", "Lo âu"], exp: "3 năm kinh nghiệm", rating: 4.9,
-    bio: "Đồng hành cùng thanh thiếu niên và người trẻ trong giai đoạn chuyển tiếp.", status: "approved" },
-  { id: 4, name: "ThS. Phạm Anh Tuấn", email: "anh.tuan@annhien.vn", specialty: ["Trầm cảm", "Sang chấn"], exp: "8 năm kinh nghiệm", rating: 4.7,
-    bio: "Chuyên sâu trị liệu sang chấn tâm lý và trầm cảm nặng.", status: "pending" },
-];
-
-const INITIAL_ACCOUNTS = [
-  { id: 1, email: "ngocanh@demo.vn", password: DEMO_PASSWORD, role: "client", profileId: 1, name: "Ngọc Anh" },
-  { id: 2, email: "thao.vy@annhien.vn", password: DEMO_PASSWORD, role: "counselor", profileId: 1, name: "ThS. Nguyễn Thảo Vy" },
-  { id: 3, email: "minh.khoa@annhien.vn", password: DEMO_PASSWORD, role: "counselor", profileId: 2, name: "ThS. Trần Minh Khoa" },
-  { id: 4, email: "bao.ngoc@annhien.vn", password: DEMO_PASSWORD, role: "counselor", profileId: 3, name: "CN. Lê Bảo Ngọc" },
-  { id: 5, email: "anh.tuan@annhien.vn", password: DEMO_PASSWORD, role: "counselor", profileId: 4, name: "ThS. Phạm Anh Tuấn" },
-  { id: 6, email: "admin@annhien.vn", password: "admin123", role: "admin", profileId: null, name: "Quản trị viên" },
-  { id: 7, email: "giamsat@annhien.vn", password: DEMO_PASSWORD, role: "supervisor", profileId: null, name: "Đỗ Minh Hạnh" },
-];
+// Không còn tài khoản/dữ liệu mẫu dựng sẵn — thân chủ và tâm lý viên tự đăng ký,
+// admin/giám sát viên được tạo qua mục "Người dùng hệ thống" hoặc Firebase Console.
+// Xem HUONG_DAN_FIREBASE.md để biết cách tạo tài khoản admin đầu tiên.
+const INITIAL_CLIENTS = [];
+const INITIAL_COUNSELORS = [];
 
 const INITIAL_EXERCISES = [
   { id: "ex1", title: "Nhật ký ba cột", category: "Tái cấu trúc nhận thức", duration: "10 phút",
@@ -195,13 +197,7 @@ const INITIAL_EXERCISES = [
     content: "Viết ra nỗi lo, đánh giá xác suất thực tế xảy ra (0–100%), liệt kê bằng chứng ủng hộ và phản bác." },
 ];
 
-const INITIAL_MOOD_LOGS = { 1: [
-  { id: 1, date: "12/08", score: 3, note: "" },
-  { id: 2, date: "15/08", score: 2, note: "Áp lực deadline" },
-  { id: 3, date: "19/08", score: 3, note: "" },
-  { id: 4, date: "24/08", score: 4, note: "Đi dạo buổi tối" },
-  { id: 5, date: "29/08", score: 3, note: "" },
-]};
+const INITIAL_MOOD_LOGS = {};
 
 const MOOD_SCALE = [
   { v: 1, label: "Rất tệ" }, { v: 2, label: "Tệ" }, { v: 3, label: "Bình thường" },
@@ -306,10 +302,22 @@ function LoadingScreen() {
 /* Auth screen (login + register)                                          */
 /* ---------------------------------------------------------------------- */
 
-function AuthScreen({ accounts, onLogin, onRegisterClient, onRegisterCounselor }) {
+// Chuyển mã lỗi Firebase Auth sang thông báo tiếng Việt dễ hiểu.
+function firebaseAuthErrorToVi(err) {
+  const code = err?.code || "";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email hoặc mật khẩu không đúng.";
+  if (code.includes("email-already-in-use")) return "Email đã được sử dụng.";
+  if (code.includes("weak-password")) return "Mật khẩu quá ngắn (tối thiểu 6 ký tự).";
+  if (code.includes("invalid-email")) return "Email không hợp lệ.";
+  if (code.includes("too-many-requests")) return "Bạn đã thử quá nhiều lần, vui lòng thử lại sau.";
+  return "Đã có lỗi xảy ra, vui lòng thử lại.";
+}
+
+function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
   const [mode, setMode] = useState("login"); // login | register
   const [regRole, setRegRole] = useState("client");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // login fields
   const [email, setEmail] = useState("");
@@ -325,28 +333,33 @@ function AuthScreen({ accounts, onLogin, onRegisterClient, onRegisterCounselor }
   const [bio, setBio] = useState("");
   const [specialty, setSpecialty] = useState([]);
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e?.preventDefault();
-    const acc = accounts.find((a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password);
-    if (!acc) { setError("Email hoặc mật khẩu không đúng."); return; }
-    setError("");
-    onLogin(acc);
+    if (!email.trim() || !password) { setError("Vui lòng nhập email và mật khẩu."); return; }
+    setError(""); setSubmitting(true);
+    try {
+      await onLogin(email.trim(), password);
+    } catch (err) {
+      setError(firebaseAuthErrorToVi(err));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function quickLogin(demoEmail) {
-    const acc = accounts.find((a) => a.email === demoEmail);
-    if (acc) onLogin(acc);
-  }
-
-  function handleRegister(e) {
+  async function handleRegister(e) {
     e.preventDefault();
     if (!name.trim() || !regEmail.trim() || !regPassword.trim()) { setError("Vui lòng điền đầy đủ thông tin bắt buộc."); return; }
-    if (accounts.some((a) => a.email.toLowerCase() === regEmail.trim().toLowerCase())) { setError("Email đã được sử dụng."); return; }
-    setError("");
-    if (regRole === "client") {
-      onRegisterClient({ name: name.trim(), email: regEmail.trim(), password: regPassword, dob, phone });
-    } else {
-      onRegisterCounselor({ name: name.trim(), email: regEmail.trim(), password: regPassword, exp, bio, specialty });
+    setError(""); setSubmitting(true);
+    try {
+      if (regRole === "client") {
+        await onRegisterClient({ name: name.trim(), email: regEmail.trim(), password: regPassword, dob, phone });
+      } else {
+        await onRegisterCounselor({ name: name.trim(), email: regEmail.trim(), password: regPassword, exp, bio, specialty });
+      }
+    } catch (err) {
+      setError(firebaseAuthErrorToVi(err));
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -400,17 +413,9 @@ function AuthScreen({ accounts, onLogin, onRegisterClient, onRegisterCounselor }
                   <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-md pl-9 pr-3 py-2 text-sm" placeholder="••••••••" />
                 </div>
               </div>
-              <button type="submit" className="btn-primary rounded-md px-4 py-2.5 text-sm w-full">Đăng nhập</button>
-
-              <div className="pt-4 mt-4 border-t border-app">
-                <div className="text-xs text-soft mb-2">Hoặc dùng tài khoản demo có sẵn (mật khẩu: {DEMO_PASSWORD}):</div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => quickLogin("ngocanh@demo.vn")} className="chip rounded-md px-3 py-1.5 text-xs">Thân chủ</button>
-                  <button type="button" onClick={() => quickLogin("thao.vy@annhien.vn")} className="chip rounded-md px-3 py-1.5 text-xs">Tâm lý viên</button>
-                  <button type="button" onClick={() => quickLogin("admin@annhien.vn")} className="chip rounded-md px-3 py-1.5 text-xs">Quản trị viên</button>
-                  <button type="button" onClick={() => quickLogin("giamsat@annhien.vn")} className="chip rounded-md px-3 py-1.5 text-xs">Giám sát viên</button>
-                </div>
-              </div>
+              <button type="submit" disabled={submitting} className="btn-primary rounded-md px-4 py-2.5 text-sm w-full">
+                {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
+              </button>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="space-y-3 max-w-sm">
@@ -467,7 +472,9 @@ function AuthScreen({ accounts, onLogin, onRegisterClient, onRegisterCounselor }
                 </>
               )}
 
-              <button type="submit" className="btn-primary rounded-md px-4 py-2.5 text-sm w-full">Tạo tài khoản</button>
+              <button type="submit" disabled={submitting} className="btn-primary rounded-md px-4 py-2.5 text-sm w-full">
+                {submitting ? "Đang tạo tài khoản..." : "Tạo tài khoản"}
+              </button>
             </form>
           )}
         </div>
@@ -514,8 +521,8 @@ const NAV = {
   ],
   supervisor: [
     { id: "dashboard", label: "Tổng quan", icon: Home },
-    { id: "monitor", label: "Giám sát trò chuyện", icon: Eye },
-    { id: "alerts", label: "Cảnh báo", icon: ShieldAlert },
+    { id: "supervision", label: "Giám sát trò chuyện", icon: Eye },
+    { id: "alerts", label: "Cảnh báo nguy cơ", icon: ShieldAlert },
   ],
 };
 
@@ -746,6 +753,9 @@ function CounselorFinder({ state, actions, session, setView }) {
               </div>
               <div className="text-right shrink-0">
                 {screeningResult && <div className="text-sm text-accent font-medium mb-2">Phù hợp {c.match}%</div>}
+                {screeningResult && (
+                  <div className="text-xs text-soft mb-2">Lộ trình đề xuất: {sessionPlanFromSeverity(screeningResult.severity.level)} buổi</div>
+                )}
                 {bookedIds.has(c.id) ? (
                   <Badge tone="success">Đã đặt lịch</Badge>
                 ) : (
@@ -785,9 +795,25 @@ function AppointmentsView({ state, actions, session }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
 
+  const screeningResult = state.screeningResults[clientId] ?? null;
+  const totalSessions = screeningResult ? sessionPlanFromSeverity(screeningResult.severity.level) : null;
+  const completed = myAppointments.filter((a) => a.status === "hoan_thanh").length;
+
   return (
     <div className="fade-in space-y-4">
       <SectionHeading title="Lịch hẹn của bạn" />
+      {totalSessions && (
+        <div className="bg-surface border border-app rounded-lg p-5">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <div className="font-medium text-ink flex items-center gap-2"><ListChecks size={16} className="text-primary" /> Lộ trình tham vấn của bạn</div>
+            <Badge tone={screeningResult.riskFlag ? "danger" : "primary"}>{screeningResult.severity.level}</Badge>
+          </div>
+          <div className="text-sm text-soft mb-3">Buổi {completed}/{totalSessions} — tâm lý viên đề xuất khoảng {totalSessions} buổi tham vấn (8–12 buổi) dựa trên kết quả sàng lọc của bạn.</div>
+          <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden max-w-sm">
+            <div className="h-full bg-primary" style={{ width: `${Math.min(100, (completed / totalSessions) * 100)}%` }} />
+          </div>
+        </div>
+      )}
       {myAppointments.length === 0 && <EmptyState text="Bạn chưa có lịch hẹn nào." />}
       {myAppointments.map((a) => (
         <div key={a.id} className="bg-surface border border-app rounded-lg p-5">
@@ -824,31 +850,45 @@ function AppointmentsView({ state, actions, session }) {
   );
 }
 
-function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole }) {
+function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole, readOnly = false, leftSenderLabel, rightSenderLabel }) {
   const [text, setText] = useState("");
   return (
     <div className="bg-surface border border-app rounded-lg flex flex-col h-[560px]">
-      <div className="px-5 py-4 border-b border-app">
-        <div className="font-medium text-ink">{threadLabel}</div>
-        {subtitle && <div className="text-xs text-soft">{subtitle}</div>}
+      <div className="px-5 py-4 border-b border-app flex items-center justify-between gap-3">
+        <div>
+          <div className="font-medium text-ink">{threadLabel}</div>
+          {subtitle && <div className="text-xs text-soft">{subtitle}</div>}
+        </div>
+        {readOnly && (
+          <span className="flex items-center gap-1.5 text-xs text-soft shrink-0">
+            <Eye size={13} /> Chỉ xem
+          </span>
+        )}
       </div>
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {messages.length === 0 && <div className="text-sm text-soft">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện.</div>}
         {messages.map((m, i) => {
-          const mine = m.sender === viewerRole;
+          const mine = readOnly ? m.sender === rightSenderLabel : m.sender === viewerRole;
           return (
-            <div key={i} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+            <div key={i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+              {readOnly && <div className="text-[11px] text-soft mb-0.5 px-1">{m.sender === leftSenderLabel ? leftSenderLabel : rightSenderLabel}</div>}
               <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${mine ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
             </div>
           );
         })}
       </div>
-      <div className="p-3 border-t border-app flex gap-2">
-        <input type="text" value={text} onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && text.trim()) { onSend(text); setText(""); } }}
-          placeholder="Nhập tin nhắn..." className="flex-1 rounded-md px-3 py-2 text-sm" />
-        <button onClick={() => { if (text.trim()) { onSend(text); setText(""); } }} className="btn-primary rounded-md px-3.5"><Send size={16} /></button>
-      </div>
+      {readOnly ? (
+        <div className="p-3 border-t border-app text-xs text-soft text-center">
+          Đây là chế độ giám sát — không thể gửi tin nhắn trong cuộc trò chuyện này.
+        </div>
+      ) : (
+        <div className="p-3 border-t border-app flex gap-2">
+          <input type="text" value={text} onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && text.trim()) { onSend(text); setText(""); } }}
+            placeholder="Nhập tin nhắn..." className="flex-1 rounded-md px-3 py-2 text-sm" />
+          <button onClick={() => { if (text.trim()) { onSend(text); setText(""); } }} className="btn-primary rounded-md px-3.5"><Send size={16} /></button>
+        </div>
+      )}
     </div>
   );
 }
@@ -1032,81 +1072,60 @@ function CounselorDashboard({ state, session, setView }) {
   );
 }
 
-function TreatmentPlanCard({ state, actions, client, counselorId }) {
-  const key = planKey(client.id, counselorId);
-  const plan = state.treatmentPlans[key];
-  const screeningResult = state.screeningResults[client.id] ?? null;
-  const suggestion = suggestedSessions(screeningResult?.severity?.level);
-  const total = plan?.totalSessions ?? suggestion;
-  const [draft, setDraft] = useState(total);
-  const completed = state.appointments.filter(
-    (a) => a.clientId === client.id && a.counselorId === counselorId && a.status === "hoan_thanh"
-  ).length;
-  const pct = Math.min(100, Math.round((completed / total) * 100));
-  const dirty = draft !== total;
-
-  return (
-    <div className="bg-surface-soft border border-app rounded-lg p-4 mb-3">
-      <div className="flex justify-between items-start flex-wrap gap-3 mb-3">
-        <div>
-          <div className="text-sm text-soft">Liệu trình tham vấn</div>
-          <div className="font-medium text-ink">
-            Đã hoàn thành {completed}/{total} buổi
-            {!plan && <span className="text-xs text-soft"> (gợi ý theo mức độ sàng lọc)</span>}
-          </div>
-        </div>
-        {screeningResult && <Badge tone={screeningResult.riskFlag ? "danger" : "primary"}>{screeningResult.severity.level}</Badge>}
-      </div>
-      <div className="h-1.5 bg-app rounded-full overflow-hidden mb-3">
-        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="flex items-center gap-2 flex-wrap">
-        <label className="text-xs text-soft">Tổng số buổi (8–12, điều chỉnh theo tình trạng thân chủ):</label>
-        <select
-          value={draft}
-          onChange={(e) => setDraft(Number(e.target.value))}
-          className="rounded-md px-2 py-1.5 text-sm"
-        >
-          {Array.from({ length: MAX_SESSIONS - MIN_SESSIONS + 1 }, (_, i) => MIN_SESSIONS + i).map((n) => (
-            <option key={n} value={n}>{n} buổi</option>
-          ))}
-        </select>
-        <button
-          disabled={!dirty}
-          onClick={() => actions.setTreatmentPlan(client.id, counselorId, draft)}
-          className="btn-primary rounded-md px-3 py-1.5 text-sm disabled:opacity-40"
-        >
-          Lưu số buổi
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ScheduleView({ state, actions, session }) {
   const counselorId = session.profileId;
   const myAppts = state.appointments.filter((a) => a.counselorId === counselorId);
-  const myClients = useCounselorClients(state, counselorId);
   const statusMap = {
     cho_xac_nhan: { label: "Chờ xác nhận", tone: "accent" },
     xac_nhan: { label: "Đã xác nhận", tone: "success" },
     tu_choi: { label: "Đã từ chối", tone: "danger" },
     hoan_thanh: { label: "Hoàn thành", tone: "primary" },
   };
+
+  // Nhóm lịch hẹn theo từng thân chủ để hiển thị lộ trình tham vấn (8–12 buổi).
+  const grouped = useMemo(() => {
+    const map = new Map();
+    myAppts.forEach((a) => {
+      if (!map.has(a.clientId)) map.set(a.clientId, []);
+      map.get(a.clientId).push(a);
+    });
+    return [...map.entries()];
+  }, [myAppts]);
+
   return (
-    <div className="fade-in space-y-6">
-      <SectionHeading title="Lịch làm việc" />
-      {myClients.length === 0 && <EmptyState text="Chưa có lịch hẹn nào." />}
-      {myClients.map((client) => {
-        const apptsForClient = myAppts.filter((a) => a.clientId === client.id);
+    <div className="fade-in space-y-8">
+      <SectionHeading title="Lịch làm việc" eyebrow="Mỗi lộ trình tham vấn kéo dài 8–12 buổi tuỳ tình trạng thân chủ" />
+      {myAppts.length === 0 && <EmptyState text="Chưa có lịch hẹn nào." />}
+      {grouped.map(([clientId, appts]) => {
+        const result = state.screeningResults[clientId] ?? null;
+        const totalSessions = result ? sessionPlanFromSeverity(result.severity.level) : null;
+        const completed = appts.filter((a) => a.status === "hoan_thanh").length;
         return (
-          <div key={client.id} className="bg-surface border border-app rounded-lg p-5">
-            <div className="font-medium text-ink mb-3">{client.name}</div>
-            <TreatmentPlanCard state={state} actions={actions} client={client} counselorId={counselorId} />
+          <div key={clientId} className="space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="font-medium text-ink flex items-center gap-2">
+                <ListChecks size={16} className="text-primary" /> {appts[0].clientName}
+              </div>
+              {totalSessions ? (
+                <div className="flex items-center gap-2 text-sm text-soft">
+                  <Badge tone={result.riskFlag ? "danger" : "primary"}>{result.severity.level}</Badge>
+                  <span>Buổi {completed}/{totalSessions} theo lộ trình tham vấn</span>
+                </div>
+              ) : (
+                <span className="text-xs text-soft">Thân chủ chưa có kết quả sàng lọc để xác định số buổi</span>
+              )}
+            </div>
+            {totalSessions && (
+              <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden max-w-sm">
+                <div className="h-full bg-primary" style={{ width: `${Math.min(100, (completed / totalSessions) * 100)}%` }} />
+              </div>
+            )}
             <div className="space-y-3">
-              {apptsForClient.map((a) => (
-                <div key={a.id} className="flex justify-between items-center flex-wrap gap-3 border-t border-app pt-3">
-                  <div className="text-sm text-soft flex items-center gap-1.5"><CalendarDays size={14} /> {a.slot}</div>
+              {appts.map((a) => (
+                <div key={a.id} className="bg-surface border border-app rounded-lg p-5 flex justify-between items-center flex-wrap gap-3">
+                  <div>
+                    <div className="text-sm text-soft flex items-center gap-1.5"><CalendarDays size={14} /> {a.slot}</div>
+                  </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={statusMap[a.status].tone}>{statusMap[a.status].label}</Badge>
                     {a.status === "cho_xac_nhan" && (
@@ -1119,6 +1138,11 @@ function ScheduleView({ state, actions, session }) {
                   </div>
                 </div>
               ))}
+              {totalSessions && appts.length < totalSessions && (
+                <div className="text-xs text-soft px-1">
+                  Còn {totalSessions - appts.length} buổi cần lên lịch thêm để hoàn tất lộ trình {totalSessions} buổi.
+                </div>
+              )}
             </div>
           </div>
         );
@@ -1136,12 +1160,17 @@ function ClientsView({ state, session }) {
       {myClients.length === 0 ? <EmptyState text="Chưa có thân chủ nào đặt lịch với bạn." /> : myClients.map((client) => {
         const result = state.screeningResults[client.id] ?? null;
         const moodLogs = state.moodLogs[client.id] ?? [];
-        const apptCount = state.appointments.filter((a) => a.counselorId === counselorId && a.clientId === client.id).length;
+        const myApptsForClient = state.appointments.filter((a) => a.counselorId === counselorId && a.clientId === client.id);
+        const apptCount = myApptsForClient.length;
+        const completed = myApptsForClient.filter((a) => a.status === "hoan_thanh").length;
+        const totalSessions = result ? sessionPlanFromSeverity(result.severity.level) : null;
         return (
           <div key={client.id} className="bg-surface border border-app rounded-lg p-5 space-y-4">
             <div>
               <div className="font-medium text-ink">{client.name}</div>
-              <div className="text-sm text-soft">{apptCount} lịch hẹn</div>
+              <div className="text-sm text-soft">
+                {apptCount} lịch hẹn{totalSessions ? ` · Buổi ${completed}/${totalSessions} theo lộ trình tham vấn` : ""}
+              </div>
             </div>
             {result ? (
               <div className="text-sm">
@@ -1150,6 +1179,7 @@ function ClientsView({ state, session }) {
                   <Badge tone={result.riskFlag ? "danger" : "primary"}>{result.severity.level}</Badge>
                   <span className="text-soft">Điểm PHQ-9: {result.score}/27</span>
                 </div>
+                <div className="text-soft mt-2">Lộ trình đề xuất: {totalSessions} buổi tham vấn (8–12 buổi tuỳ mức độ)</div>
                 {result.riskFlag && <div className="mt-3 flex items-center gap-2 text-danger text-sm"><ShieldAlert size={15} /> Có dấu hiệu nguy cơ — ưu tiên liên hệ sớm.</div>}
               </div>
             ) : <div className="text-sm text-soft">Thân chủ chưa hoàn thành sàng lọc.</div>}
@@ -1363,12 +1393,31 @@ function UsersView({ state, actions }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  function submit() {
+  const [svName, setSvName] = useState("");
+  const [svEmail, setSvEmail] = useState("");
+  const [svPassword, setSvPassword] = useState("");
+  const [svError, setSvError] = useState("");
+
+  async function submit() {
     if (!name.trim() || !email.trim() || !password.trim()) { setError("Vui lòng điền đầy đủ thông tin."); return; }
-    if (state.accounts.some((a) => a.email.toLowerCase() === email.trim().toLowerCase())) { setError("Email đã được sử dụng."); return; }
     setError("");
-    actions.addAdminAccount(name.trim(), email.trim(), password);
-    setName(""); setEmail(""); setPassword("");
+    try {
+      await actions.addAdminAccount(name.trim(), email.trim(), password);
+      setName(""); setEmail(""); setPassword("");
+    } catch (err) {
+      setError(firebaseAuthErrorToVi(err));
+    }
+  }
+
+  async function submitSupervisor() {
+    if (!svName.trim() || !svEmail.trim() || !svPassword.trim()) { setSvError("Vui lòng điền đầy đủ thông tin."); return; }
+    setSvError("");
+    try {
+      await actions.addSupervisorAccount(svName.trim(), svEmail.trim(), svPassword);
+      setSvName(""); setSvEmail(""); setSvPassword("");
+    } catch (err) {
+      setSvError(firebaseAuthErrorToVi(err));
+    }
   }
 
   return (
@@ -1425,6 +1474,30 @@ function UsersView({ state, actions }) {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full rounded-md px-3 py-2 text-sm" />
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu" className="w-full rounded-md px-3 py-2 text-sm" />
           <button onClick={submit} className="btn-primary rounded-md px-4 py-2 text-sm flex items-center gap-1.5"><PlusCircle size={15} /> Tạo tài khoản</button>
+        </div>
+      </div>
+
+      <div>
+        <div className="text-sm text-soft mb-2">Giám sát viên</div>
+        <div className="bg-surface border border-app rounded-lg divide-y divide-app mb-3">
+          {state.accounts.filter((a) => a.role === "supervisor").length === 0 && (
+            <div className="px-5 py-3 text-sm text-soft">Chưa có giám sát viên nào.</div>
+          )}
+          {state.accounts.filter((a) => a.role === "supervisor").map((a) => (
+            <div key={a.id} className="px-5 py-3 flex justify-between items-center text-sm">
+              <span className="text-ink">{a.name}</span>
+              <span className="text-xs text-soft">{a.email}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bg-surface border border-app rounded-lg p-5 space-y-3 max-w-sm">
+          <div className="text-sm font-medium text-ink">Thêm giám sát viên mới</div>
+          <div className="text-xs text-soft">Giám sát viên có thể xem (chỉ đọc) các cuộc trò chuyện giữa thân chủ và tâm lý viên để đảm bảo chất lượng ca tư vấn.</div>
+          {svError && <div className="bg-danger-soft text-danger text-sm rounded-md px-3 py-2">{svError}</div>}
+          <input type="text" value={svName} onChange={(e) => setSvName(e.target.value)} placeholder="Họ và tên" className="w-full rounded-md px-3 py-2 text-sm" />
+          <input type="email" value={svEmail} onChange={(e) => setSvEmail(e.target.value)} placeholder="Email" className="w-full rounded-md px-3 py-2 text-sm" />
+          <input type="password" value={svPassword} onChange={(e) => setSvPassword(e.target.value)} placeholder="Mật khẩu" className="w-full rounded-md px-3 py-2 text-sm" />
+          <button onClick={submitSupervisor} className="btn-primary rounded-md px-4 py-2 text-sm flex items-center gap-1.5"><PlusCircle size={15} /> Tạo tài khoản</button>
         </div>
       </div>
     </div>
@@ -1515,61 +1588,32 @@ function ReportsView({ state }) {
 /* ---------------------------------------------------------------------- */
 /* Supervisor views                                                        */
 /* ---------------------------------------------------------------------- */
-/* Giám sát viên: quan sát các buổi trò chuyện giữa thân chủ và tâm lý viên,
-   theo dõi tiến trình liệu trình, và ghi chú giám sát — không tham gia trò chuyện. */
 
-function counselorClientPairs(state) {
-  const seen = new Set();
-  const pairs = [];
-  state.appointments.forEach((a) => {
-    const k = planKey(a.clientId, a.counselorId);
-    if (!seen.has(k)) {
-      seen.add(k);
-      pairs.push({ key: k, clientId: a.clientId, counselorId: a.counselorId, clientName: a.clientName, counselorName: a.counselorName });
-    }
-  });
-  return pairs;
-}
-
-function ChatTranscript({ messages, clientName, counselorName }) {
-  return (
-    <div className="bg-surface border border-app rounded-lg flex flex-col h-[480px]">
-      <div className="px-5 py-4 border-b border-app">
-        <div className="font-medium text-ink">{clientName} · {counselorName}</div>
-        <div className="text-xs text-soft">Chế độ chỉ xem — giám sát viên không gửi tin nhắn vào cuộc trò chuyện này</div>
-      </div>
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-        {messages.length === 0 && <div className="text-sm text-soft">Chưa có tin nhắn nào giữa hai bên.</div>}
-        {messages.map((m, i) => {
-          const isClient = m.sender === "client";
-          return (
-            <div key={i} className={`flex ${isClient ? "justify-start" : "justify-end"}`}>
-              <div className="max-w-[75%]">
-                <div className={`text-xs text-soft mb-1 ${isClient ? "text-left" : "text-right"}`}>{isClient ? "Thân chủ" : "Tâm lý viên"}</div>
-                <div className={`rounded-lg px-3.5 py-2 text-sm ${isClient ? "bg-surface-soft text-ink" : "bg-primary text-onprimary"}`}>{m.text}</div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+// Mỗi cặp thân chủ – tâm lý viên từng có lịch hẹn sẽ tạo thành một "ca"
+// mà giám sát viên có thể theo dõi cuộc trò chuyện giữa hai bên.
+function useSupervisionThreads(state) {
+  return useMemo(() => {
+    const map = new Map();
+    state.appointments.forEach((a) => {
+      const threadId = `${a.clientId}-${a.counselorId}`;
+      if (!map.has(threadId)) {
+        map.set(threadId, { threadId, clientId: a.clientId, clientName: a.clientName, counselorId: a.counselorId, counselorName: a.counselorName });
+      }
+    });
+    return [...map.values()];
+  }, [state.appointments]);
 }
 
 function SupervisorDashboard({ state, setView }) {
-  const pairs = counselorClientPairs(state);
+  const threads = useSupervisionThreads(state);
   const alerts = state.riskAlerts.filter((a) => a.status === "moi").length;
-  const totalMessages = Object.entries(state.messages)
-    .filter(([threadId]) => !threadId.startsWith("ai-"))
-    .reduce((sum, [, msgs]) => sum + msgs.length, 0);
-
   return (
     <div className="fade-in space-y-6">
       <SectionHeading title="Tổng quan giám sát" eyebrow="Xin chào" />
       <div className="grid md:grid-cols-3 gap-4">
-        <StatCard label="Cặp thân chủ – tâm lý viên đang theo dõi" value={pairs.length} />
-        <StatCard label="Tin nhắn trực tiếp đã trao đổi" value={totalMessages} />
+        <StatCard label="Ca đang theo dõi" value={threads.length} sub="Cặp thân chủ – tâm lý viên" />
         <StatCard label="Cảnh báo nguy cơ mới" value={alerts} />
+        <StatCard label="Ghi chú giám sát đã lưu" value={state.supervisionNotes.length} />
       </div>
       {alerts > 0 && (
         <div className="bg-danger-soft border border-app rounded-lg p-5 flex items-center justify-between flex-wrap gap-3">
@@ -1578,13 +1622,13 @@ function SupervisorDashboard({ state, setView }) {
         </div>
       )}
       <div className="bg-surface border border-app rounded-lg p-5">
-        <div className="font-medium text-ink mb-3">Các cặp đang diễn ra buổi tư vấn</div>
-        {pairs.length === 0 ? <EmptyState text="Chưa có lịch hẹn nào để giám sát." /> : (
+        <div className="font-medium text-ink mb-3">Các ca tư vấn đang diễn ra</div>
+        {threads.length === 0 ? <EmptyState text="Chưa có cuộc trò chuyện nào giữa thân chủ và tâm lý viên." /> : (
           <ul className="text-sm divide-y divide-app">
-            {pairs.map((p) => (
-              <li key={p.key} className="py-2.5 flex justify-between">
-                <span>{p.clientName} · {p.counselorName}</span>
-                <button onClick={() => setView("monitor")} className="text-primary flex items-center gap-1 text-sm"><Eye size={14} /> Xem</button>
+            {threads.map((t) => (
+              <li key={t.threadId} className="py-2.5 flex justify-between items-center">
+                <span>{t.clientName} ↔ {t.counselorName}</span>
+                <button onClick={() => setView("supervision")} className="text-primary text-xs flex items-center gap-1"><Eye size={13} /> Xem trò chuyện</button>
               </li>
             ))}
           </ul>
@@ -1594,68 +1638,73 @@ function SupervisorDashboard({ state, setView }) {
   );
 }
 
-function SupervisorMonitorView({ state, actions }) {
-  const pairs = useMemo(() => counselorClientPairs(state), [state.appointments]);
-  const [selectedKey, setSelectedKey] = useState(pairs[0]?.key ?? null);
-  const active = pairs.find((p) => p.key === selectedKey) ?? pairs[0];
+function SupervisionView({ state, actions, session }) {
+  const threads = useSupervisionThreads(state);
+  const [selected, setSelected] = useState(threads[0]?.threadId ?? null);
   const [note, setNote] = useState("");
+  const active = threads.find((t) => t.threadId === selected) ?? threads[0];
+  const threadNotes = state.supervisionNotes.filter((n) => n.threadId === active?.threadId);
 
-  if (pairs.length === 0) {
-    return <div className="fade-in"><SectionHeading title="Giám sát trò chuyện" /><EmptyState text="Chưa có cuộc trò chuyện thân chủ – tâm lý viên nào để giám sát." /></div>;
+  if (threads.length === 0) {
+    return (
+      <div className="fade-in space-y-4">
+        <SectionHeading title="Giám sát trò chuyện" eyebrow="Theo dõi các cuộc trò chuyện giữa thân chủ và tâm lý viên" />
+        <EmptyState text="Chưa có cuộc trò chuyện nào giữa thân chủ và tâm lý viên để giám sát." />
+      </div>
+    );
   }
-
-  const threadId = `${active.clientId}-${active.counselorId}`;
-  const messages = state.messages[threadId] ?? [];
-  const plan = state.treatmentPlans[planKey(active.clientId, active.counselorId)];
-  const screeningResult = state.screeningResults[active.clientId] ?? null;
-  const totalSessions = plan?.totalSessions ?? suggestedSessions(screeningResult?.severity?.level);
-  const completed = state.appointments.filter(
-    (a) => a.clientId === active.clientId && a.counselorId === active.counselorId && a.status === "hoan_thanh"
-  ).length;
-  const notesForPair = state.supervisorNotes.filter((n) => n.clientId === active.clientId && n.counselorId === active.counselorId);
 
   return (
     <div className="fade-in space-y-4">
-      <SectionHeading title="Giám sát trò chuyện" eyebrow="Theo dõi buổi tư vấn giữa thân chủ và tâm lý viên" />
+      <SectionHeading title="Giám sát trò chuyện" eyebrow="Theo dõi các cuộc trò chuyện giữa thân chủ và tâm lý viên (chỉ xem)" />
       <div className="flex gap-2 flex-wrap">
-        {pairs.map((p) => (
-          <button key={p.key} onClick={() => setSelectedKey(p.key)} className={`chip rounded-md px-3 py-1.5 text-sm ${selectedKey === p.key || (!selectedKey && p.key === pairs[0].key) ? "selected" : ""}`}>
-            {p.clientName} · {p.counselorName}
+        {threads.map((t) => (
+          <button key={t.threadId} onClick={() => setSelected(t.threadId)} className={`chip rounded-md px-3 py-1.5 text-sm ${active?.threadId === t.threadId ? "selected" : ""}`}>
+            {t.clientName} ↔ {t.counselorName}
           </button>
         ))}
       </div>
-
-      <div className="bg-surface-soft border border-app rounded-lg p-4 flex items-center justify-between flex-wrap gap-3">
-        <div className="text-sm text-ink">Liệu trình: đã hoàn thành <span className="font-medium">{completed}/{totalSessions}</span> buổi</div>
-        {screeningResult && <Badge tone={screeningResult.riskFlag ? "danger" : "primary"}>{screeningResult.severity.level}</Badge>}
-      </div>
-
-      <ChatTranscript messages={messages} clientName={active.clientName} counselorName={active.counselorName} />
-
-      <div className="bg-surface border border-app rounded-lg p-5 space-y-3">
-        <div className="font-medium text-ink text-sm">Ghi chú giám sát</div>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Nhận xét, hướng dẫn giám sát cho ca này..." className="w-full rounded-md px-3 py-2 text-sm" />
-        <button
-          onClick={() => {
-            if (note.trim()) {
-              actions.addSupervisorNote(active.clientId, active.clientName, active.counselorId, active.counselorName, note);
-              setNote("");
-            }
-          }}
-          className="btn-primary rounded-md px-4 py-2 text-sm"
-        >
-          Lưu ghi chú
-        </button>
-        <div className="space-y-2 pt-2">
-          {notesForPair.length === 0 && <div className="text-sm text-soft">Chưa có ghi chú giám sát cho ca này.</div>}
-          {[...notesForPair].reverse().map((n) => (
-            <div key={n.id} className="border-t border-app pt-2 text-sm">
-              <div className="text-xs text-soft mb-1">{n.date}</div>
-              <div className="text-ink">{n.text}</div>
+      {active && (
+        <div className="grid lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-2">
+            <ChatPanel
+              threadLabel={`${active.clientName} ↔ ${active.counselorName}`}
+              subtitle="Cuộc trò chuyện giữa thân chủ và tâm lý viên"
+              messages={state.messages[`${active.clientId}-${active.counselorId}`] ?? []}
+              readOnly
+              leftSenderLabel="client"
+              rightSenderLabel="counselor"
+            />
+          </div>
+          <div className="bg-surface border border-app rounded-lg p-5 space-y-3 h-fit">
+            <div className="font-medium text-ink text-sm">Ghi chú giám sát cho ca này</div>
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
+              placeholder="Nhận xét về chất lượng buổi trò chuyện, rủi ro cần lưu ý, gợi ý cải thiện..."
+              className="w-full rounded-md px-3 py-2 text-sm" />
+            <button
+              onClick={() => {
+                if (note.trim()) {
+                  actions.addSupervisionNote(active.threadId, active.clientName, active.counselorName, session.profileId, note);
+                  setNote("");
+                }
+              }}
+              className="btn-primary rounded-md px-4 py-2 text-sm w-full"
+            >
+              Lưu ghi chú giám sát
+            </button>
+            <div className="space-y-2 pt-3 border-t border-app">
+              {threadNotes.length === 0 ? (
+                <div className="text-sm text-soft">Chưa có ghi chú giám sát cho ca này.</div>
+              ) : [...threadNotes].reverse().map((n) => (
+                <div key={n.id} className="text-sm">
+                  <div className="text-xs text-soft mb-0.5">{n.date}</div>
+                  <div className="text-ink">{n.text}</div>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -1665,11 +1714,12 @@ function SupervisorMonitorView({ state, actions }) {
 /* ---------------------------------------------------------------------- */
 
 export default function App() {
-  const [authLoading, setAuthLoading] = useState(true);
-  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true); // đang chờ Firebase Auth xác định phiên đăng nhập
+  const [dataLoaded, setDataLoaded] = useState(false); // đã tải xong dữ liệu nghiệp vụ từ Firestore
+  const [session, setSession] = useState(null); // { uid, email, role, profileId, name }
   const [view, setView] = useState("dashboard");
 
-  const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS);
+  const [accounts, setAccounts] = useState([]); // chỉ admin mới tải danh sách này (collection "users")
   const [clients, setClients] = useState(INITIAL_CLIENTS);
   const [counselors, setCounselors] = useState(INITIAL_COUNSELORS);
   const [exerciseLibrary, setExerciseLibrary] = useState(INITIAL_EXERCISES);
@@ -1681,67 +1731,86 @@ export default function App() {
   const [riskAlerts, setRiskAlerts] = useState([]);
   const [caseNotes, setCaseNotes] = useState([]);
   const [reviews, setReviews] = useState([]);
-  const [treatmentPlans, setTreatmentPlans] = useState({});
-  const [supervisorNotes, setSupervisorNotes] = useState([]);
+  const [supervisionNotes, setSupervisionNotes] = useState([]);
 
-  const state = { accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, treatmentPlans, supervisorNotes };
+  const state = { accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes };
 
-  // Load saved data (accounts/profiles + everything else) once on mount.
+  // Theo dõi trạng thái đăng nhập Firebase Auth. Khi có người dùng đăng nhập,
+  // đọc thêm document users/{uid} trong Firestore để biết vai trò (role) của họ.
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) { setSession(null); setAuthLoading(false); return; }
+      try {
+        const userSnap = await getDoc(doc(db, USERS_COLLECTION, user.uid));
+        if (userSnap.exists()) {
+          setSession({ uid: user.uid, ...userSnap.data() });
+          setView("dashboard");
+        } else {
+          // Tài khoản Auth tồn tại nhưng chưa có hồ sơ vai trò trong Firestore.
+          await signOut(auth);
+          setSession(null);
+        }
+      } catch (e) {
+        setSession(null);
+      }
+      setAuthLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Tải dữ liệu nghiệp vụ dùng chung (thân chủ, tâm lý viên, lịch hẹn, nhật ký...)
+  // từ 1 document Firestore duy nhất khi ứng dụng khởi động.
   useEffect(() => {
     let alive = true;
     (async () => {
-      let db = null;
       try {
-        const res = await window.storage.get(DB_KEY, false);
-        db = JSON.parse(res.value);
+        const snap = await getDoc(APP_DATA_DOC);
+        if (alive && snap.exists()) {
+          const d = snap.data();
+          setClients(d.clients ?? []);
+          setCounselors(d.counselors ?? []);
+          setExerciseLibrary(d.exerciseLibrary ?? INITIAL_EXERCISES);
+          setScreeningResults(d.screeningResults ?? {});
+          setAppointments(d.appointments ?? []);
+          setMoodLogs(d.moodLogs ?? {});
+          setExercisesAssigned(d.exercisesAssigned ?? []);
+          setMessages(d.messages ?? {});
+          setRiskAlerts(d.riskAlerts ?? []);
+          setCaseNotes(d.caseNotes ?? []);
+          setReviews(d.reviews ?? []);
+          setSupervisionNotes(d.supervisionNotes ?? []);
+        }
       } catch (e) {
-        db = null; // no saved data yet — keep the built-in demo defaults
+        // chưa có dữ liệu trên Firestore — dùng giá trị mặc định ở trên
       }
-      if (alive && db) {
-        setAccounts(db.accounts ?? INITIAL_ACCOUNTS);
-        setClients(db.clients ?? INITIAL_CLIENTS);
-        setCounselors(db.counselors ?? INITIAL_COUNSELORS);
-        setExerciseLibrary(db.exerciseLibrary ?? INITIAL_EXERCISES);
-        setScreeningResults(db.screeningResults ?? {});
-        setAppointments(db.appointments ?? []);
-        setMoodLogs(db.moodLogs ?? INITIAL_MOOD_LOGS);
-        setExercisesAssigned(db.exercisesAssigned ?? []);
-        setMessages(db.messages ?? {});
-        setRiskAlerts(db.riskAlerts ?? []);
-        setCaseNotes(db.caseNotes ?? []);
-        setReviews(db.reviews ?? []);
-        setTreatmentPlans(db.treatmentPlans ?? {});
-        setSupervisorNotes(db.supervisorNotes ?? []);
-      }
-      const accountsForSession = db?.accounts ?? INITIAL_ACCOUNTS;
-      try {
-        const sess = await window.storage.get(SESSION_KEY, false);
-        const savedId = JSON.parse(sess.value);
-        const found = accountsForSession.find((a) => a.id === savedId);
-        if (alive && found) setSession(found);
-      } catch (e) {
-        // no saved session — user will see the login/register screen
-      }
-      if (alive) setAuthLoading(false);
+      if (alive) setDataLoaded(true);
     })();
     return () => { alive = false; };
   }, []);
 
-  // Persist every profile/account and all app data whenever it changes.
+  // Ghi lại dữ liệu nghiệp vụ vào Firestore mỗi khi có thay đổi.
   useEffect(() => {
-    if (authLoading) return;
+    if (!dataLoaded) return;
     (async () => {
       try {
-        await window.storage.set(DB_KEY, JSON.stringify({
-          accounts, clients, counselors, exerciseLibrary, screeningResults,
-          appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews,
-          treatmentPlans, supervisorNotes,
-        }), false);
+        await setDoc(APP_DATA_DOC, {
+          clients, counselors, exerciseLibrary, screeningResults,
+          appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes,
+        }, { merge: true });
       } catch (e) {
-        // saving failed silently — the app keeps working for this session
+        // lưu thất bại — dữ liệu vẫn dùng được trong phiên hiện tại
       }
     })();
-  }, [authLoading, accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, treatmentPlans, supervisorNotes]);
+  }, [dataLoaded, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes]);
+
+  // Chỉ admin mới cần danh sách toàn bộ tài khoản (collection "users") để duyệt/tạo tài khoản.
+  useEffect(() => {
+    if (session?.role !== "admin") { setAccounts([]); return; }
+    const unsub = onSnapshot(collection(db, USERS_COLLECTION), (snap) => {
+      setAccounts(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    });
+    return () => unsub();
+  }, [session?.role]);
 
   const actions = {
     setScreeningResult: (clientId, result) => setScreeningResults((s) => ({ ...s, [clientId]: result })),
@@ -1767,46 +1836,52 @@ export default function App() {
     setCounselorStatus: (id, status) => setCounselors((cs) => cs.map((c) => c.id === id ? { ...c, status } : c)),
     resolveAlert: (id) => setRiskAlerts((r) => r.map((a) => a.id === id ? { ...a, status: "resolved" } : a)),
     addExercise: (title, category, content) => setExerciseLibrary((lib) => [...lib, { id: `ex${lib.length + 1}`, title, category, duration: "10 phút", content }]),
-    setTreatmentPlan: (clientId, counselorId, totalSessions) =>
-      setTreatmentPlans((tp) => ({ ...tp, [planKey(clientId, counselorId)]: { totalSessions } })),
-    addSupervisorNote: (clientId, clientName, counselorId, counselorName, text) =>
-      setSupervisorNotes((n) => [...n, { id: n.length + 1, clientId, clientName, counselorId, counselorName, text, date: "hôm nay" }]),
 
-    login: async (account) => {
-      setSession(account); setView("dashboard");
-      try { await window.storage.set(SESSION_KEY, JSON.stringify(account.id), false); } catch (e) {}
+    // --- Đăng nhập / đăng ký / quản lý tài khoản: dùng Firebase Authentication + Firestore ---
+    login: async (email, password) => {
+      await signInWithEmailAndPassword(auth, email, password);
+      // onAuthStateChanged ở trên sẽ tự nạp session và chuyển sang dashboard
     },
     logout: async () => {
-      setSession(null);
-      try { await window.storage.delete(SESSION_KEY, false); } catch (e) {}
+      await signOut(auth);
     },
+    // Hồ sơ thân chủ/tâm lý viên được lưu trong state "clients"/"counselors" — hiệu ứng
+    // persist ở trên sẽ tự ghi chúng vào document appData/shared, nên chỉ cần tạo
+    // thêm document users/{uid} để ánh xạ tài khoản đăng nhập sang vai trò (role).
     registerClient: async ({ name, email, password, dob, phone }) => {
-      const newId = (clients.length ? Math.max(...clients.map((c) => c.id)) : 0) + 1;
-      const newAccountId = (accounts.length ? Math.max(...accounts.map((a) => a.id)) : 0) + 1;
-      setClients((cs) => [...cs, { id: newId, name, email, dob, phone }]);
-      const account = { id: newAccountId, email, password, role: "client", profileId: newId, name };
-      setAccounts((a) => [...a, account]);
-      setSession(account); setView("dashboard");
-      try { await window.storage.set(SESSION_KEY, JSON.stringify(account.id), false); } catch (e) {}
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = cred.user.uid;
+      const clientProfile = { id: uid, name, email, dob, phone };
+      const account = { email, role: "client", profileId: uid, name };
+      await setDoc(doc(db, USERS_COLLECTION, uid), account);
+      setClients((cs) => [...cs, clientProfile]);
+      // onAuthStateChanged sẽ tự nạp session sau khi tài khoản Auth được tạo
     },
     registerCounselor: async ({ name, email, password, exp, bio, specialty }) => {
-      const newId = (counselors.length ? Math.max(...counselors.map((c) => c.id)) : 0) + 1;
-      const newAccountId = (accounts.length ? Math.max(...accounts.map((a) => a.id)) : 0) + 1;
-      setCounselors((cs) => [...cs, { id: newId, name, email, specialty: specialty.length ? specialty : ["Chưa cập nhật"], exp: exp || "Chưa cập nhật", rating: 5, bio: bio || "", status: "pending" }]);
-      const account = { id: newAccountId, email, password, role: "counselor", profileId: newId, name };
-      setAccounts((a) => [...a, account]);
-      setSession(account); setView("dashboard");
-      try { await window.storage.set(SESSION_KEY, JSON.stringify(account.id), false); } catch (e) {}
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = cred.user.uid;
+      const counselorProfile = { id: uid, name, email, specialty: specialty.length ? specialty : ["Chưa cập nhật"], exp: exp || "Chưa cập nhật", rating: 5, bio: bio || "", status: "pending" };
+      const account = { email, role: "counselor", profileId: uid, name };
+      await setDoc(doc(db, USERS_COLLECTION, uid), account);
+      setCounselors((cs) => [...cs, counselorProfile]);
     },
-    addAdminAccount: (name, email, password) => setAccounts((a) => [...a, { id: (a.length ? Math.max(...a.map((x) => x.id)) : 0) + 1, email, password, role: "admin", profileId: null, name }]),
+    addAdminAccount: async (name, email, password) => {
+      const uid = await createAuthUserWithoutSignIn(email, password);
+      await setDoc(doc(db, USERS_COLLECTION, uid), { email, role: "admin", profileId: null, name });
+    },
+    addSupervisorAccount: async (name, email, password) => {
+      const uid = await createAuthUserWithoutSignIn(email, password);
+      await setDoc(doc(db, USERS_COLLECTION, uid), { email, role: "supervisor", profileId: null, name });
+    },
+    addSupervisionNote: (threadId, clientName, counselorName, supervisorId, text) =>
+      setSupervisionNotes((n) => [...n, { id: n.length + 1, threadId, clientName, counselorName, supervisorId, text, date: "hôm nay" }]),
   };
 
-  if (authLoading) return <LoadingScreen />;
+  if (authLoading || !dataLoaded) return <LoadingScreen />;
 
   if (!session) {
     return (
       <AuthScreen
-        accounts={accounts}
         onLogin={actions.login}
         onRegisterClient={actions.registerClient}
         onRegisterCounselor={actions.registerCounselor}
@@ -1843,7 +1918,7 @@ export default function App() {
     }
     if (role === "supervisor") {
       if (view === "dashboard") return <SupervisorDashboard state={state} setView={setView} />;
-      if (view === "monitor") return <SupervisorMonitorView state={state} actions={actions} />;
+      if (view === "supervision") return <SupervisionView state={state} actions={actions} session={session} />;
       if (view === "alerts") return <AlertsView state={state} actions={actions} />;
     }
     return null;
