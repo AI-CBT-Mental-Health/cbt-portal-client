@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Home, ClipboardList, Users, CalendarDays, MessageCircle, BookOpen,
+  Home, Users, CalendarDays, MessageCircle, BookOpen,
   HeartPulse, ShieldAlert, UserCheck, BarChart3, LogOut, Send,
   ChevronRight, Check, X, Star, Clock, PlusCircle, AlertTriangle,
   Sparkles, NotebookPen, Library, Phone, Lock, Mail, UserPlus, LogIn,
@@ -48,41 +48,70 @@ async function createAuthUserWithoutSignIn(email, password) {
 function ThemeStyles() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;900&display=swap');
 
-      .an-nhien { font-family: 'Be Vietnam Pro', sans-serif; }
-      .an-nhien .serif { font-family: 'Literata', serif; }
+      @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
+      /* ================= TOKENS ================= */
       .an-nhien {
-        --bg: #F1EFE5;
+        --indigo: #4F46E5;
+        --indigo-deep: #4338CA;
+        --cyan: #06B6D4;
+        --cyan-ink: #0E7490;
+        --coral: #FF2E93;
+        --yellow: #F59E0B;
+        --dark: #0F172A;
+        --light: #F8FAFC;
+
+        --gradient-main: linear-gradient(135deg, var(--indigo), var(--cyan));
+        --gradient-deep: linear-gradient(135deg, var(--indigo), #0891B2);
+        --gradient-accent: linear-gradient(135deg, var(--coral), #FF8A71);
+        --gradient-cta: linear-gradient(135deg, #E0167C, #F9527F);
+        --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.05);
+        --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        /* Ánh xạ sang tên màu ngữ nghĩa mà toàn bộ giao diện (và biểu đồ) đang dùng */
+        --bg: var(--light);
         --surface: #FFFFFF;
-        --surface-soft: #E8E6D9;
-        --sidebar: #253A30;
-        --sidebar-hover: #33493D;
-        --sidebar-text: #E7E4D6;
-        --sidebar-text-soft: #A9B7AC;
-        --ink: #212821;
-        --ink-soft: #5B655D;
-        --border: #DAD6C6;
-        --primary: #3E5C4E;
-        --primary-deep: #2B4238;
-        --primary-soft: #DDE4DC;
-        --accent: #B07C4F;
-        --accent-soft: #EFE0CD;
-        --danger: #AE4A3D;
-        --danger-soft: #F3DDD8;
-        --success: #4C7A54;
-        --success-soft: #DEEBDD;
+        --surface-soft: #EFF2FA;
+        --ink: #0F172A;
+        --ink-soft: #5B6A80;
+        --border: #E2E8F0;
+        --primary: var(--indigo);
+        --primary-deep: var(--indigo-deep);
+        --primary-soft: #ECEBFC;
+        --accent: var(--coral);
+        --accent-ink: #BE185D;
+        --accent-soft: #FFE4F1;
+        --danger: #DC2626;
+        --danger-ink: #B91C1C;
+        --danger-soft: #FEE2E2;
+        --success: #059669;
+        --success-ink: #047857;
+        --success-soft: #D1FAE5;
+
+        font-family: 'Nunito', sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        overflow-x: clip;
       }
 
+      .an-nhien h1, .an-nhien h2, .an-nhien h3, .an-nhien h4, .an-nhien .serif { font-family: 'Poppins', sans-serif; }
+      .an-nhien a { text-decoration: none; }
+      .an-nhien .font-medium, .an-nhien .font-semibold { font-weight: 700; }
+      .an-nhien button { cursor: pointer; font-family: inherit; }
+      .an-nhien button:disabled { cursor: not-allowed; }
+      .an-nhien :focus-visible { outline: 3px solid rgba(6, 182, 212, 0.55); outline-offset: 2px; }
+
+      /* ================= LỚP MÀU NGỮ NGHĨA ================= */
       .an-nhien .bg-app { background: var(--bg); }
       .an-nhien .bg-surface { background: var(--surface); }
       .an-nhien .bg-surface-soft { background: var(--surface-soft); }
-      .an-nhien .bg-sidebar { background: var(--sidebar); }
-      .an-nhien .bg-primary { background: var(--primary); }
+      .an-nhien .bg-primary { background: var(--gradient-main); }
       .an-nhien .bg-primary-deep { background: var(--primary-deep); }
-      .an-nhien .bg-primary-soft { background: var(--primary-soft); }
-      .an-nhien .bg-accent { background: var(--accent); }
+      .an-nhien .bg-primary-soft { background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(6, 182, 212, 0.10)); }
+      .an-nhien .bg-accent { background: var(--gradient-accent); }
       .an-nhien .bg-accent-soft { background: var(--accent-soft); }
       .an-nhien .bg-danger { background: var(--danger); }
       .an-nhien .bg-danger-soft { background: var(--danger-soft); }
@@ -91,47 +120,304 @@ function ThemeStyles() {
 
       .an-nhien .text-ink { color: var(--ink); }
       .an-nhien .text-soft { color: var(--ink-soft); }
-      .an-nhien .text-primary { color: var(--primary); }
-      .an-nhien .text-accent { color: var(--accent); }
-      .an-nhien .text-danger { color: var(--danger); }
-      .an-nhien .text-success { color: var(--success); }
-      .an-nhien .text-sidebar { color: var(--sidebar-text); }
-      .an-nhien .text-sidebar-soft { color: var(--sidebar-text-soft); }
-      .an-nhien .text-onprimary { color: #F4F2E8; }
+      .an-nhien .text-primary { color: var(--primary-deep); }
+      .an-nhien .text-accent { color: var(--accent-ink); }
+      .an-nhien .text-danger { color: var(--danger-ink); }
+      .an-nhien .text-success { color: var(--success-ink); }
+      .an-nhien .text-onprimary { color: #FFFFFF; }
 
       .an-nhien .border-app { border-color: var(--border); }
+      .an-nhien .divide-app > * + * { border-color: var(--border); }
 
-      .an-nhien .btn-primary { background: var(--primary); color: #F4F2E8; border: 1px solid var(--primary); }
-      .an-nhien .btn-primary:hover { background: var(--primary-deep); }
-      .an-nhien .btn-primary:disabled { opacity: 0.5; }
-      .an-nhien .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
-      .an-nhien .btn-outline:hover { background: var(--primary-soft); }
-      .an-nhien .btn-accent { background: var(--accent); color: #FFFDF8; border: 1px solid var(--accent); }
-      .an-nhien .btn-accent:hover { filter: brightness(0.94); }
-      .an-nhien .btn-ghost { background: transparent; color: var(--ink-soft); }
-      .an-nhien .btn-ghost:hover { color: var(--ink); }
+      /* Bo góc mềm & thẻ nổi nhẹ, giống .srv-card / .price-card */
+      .an-nhien .rounded-lg { border-radius: 22px; }
+      .an-nhien .rounded-md { border-radius: 14px; }
+      .an-nhien .bg-surface.rounded-lg { border-color: #EDF1F7; box-shadow: var(--shadow-card); }
 
-      .an-nhien .sidebar-item { border-left: 3px solid transparent; color: var(--sidebar-text-soft); }
-      .an-nhien .sidebar-item:hover { background: var(--sidebar-hover); color: var(--sidebar-text); }
-      .an-nhien .sidebar-item.active { background: var(--sidebar-hover); border-left: 3px solid var(--accent); color: var(--sidebar-text); }
+      /* ================= NÚT ================= */
+      .an-nhien .btn-primary, .an-nhien .btn-accent, .an-nhien .btn-outline, .an-nhien .btn-ghost {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        border-radius: 50px; font-weight: 800; transition: var(--transition);
+      }
+      .an-nhien .btn-primary { background: var(--gradient-cta); color: #FFFFFF; border: none; box-shadow: 0 8px 18px rgba(224, 22, 124, 0.28); }
+      .an-nhien .btn-primary:hover:not(:disabled) { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 22px rgba(224, 22, 124, 0.4); }
+      .an-nhien .btn-primary:disabled { opacity: 0.5; box-shadow: none; }
+      .an-nhien .btn-accent { background: var(--gradient-deep); color: #FFFFFF; border: none; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28); }
+      .an-nhien .btn-accent:hover:not(:disabled) { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 22px rgba(79, 70, 229, 0.4); }
+      .an-nhien .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+      .an-nhien .btn-outline:hover:not(:disabled) { background: var(--primary-soft); transform: translateY(-2px); }
+      .an-nhien .btn-ghost { background: transparent; color: var(--ink-soft); border: none; }
+      .an-nhien .btn-ghost:hover { color: var(--indigo); background: var(--primary-soft); }
 
-      .an-nhien .chip { border: 1px solid var(--border); color: var(--ink-soft); background: var(--surface); }
-      .an-nhien .chip.selected { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+      /* Nút cỡ lớn dùng ở trang giới thiệu (.btn của bản HTML gốc) */
+      .an-nhien .btn {
+        padding: 12px 28px; border-radius: 50px; font-weight: 800; border: none;
+        transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .an-nhien .btn-glow { background: var(--gradient-cta); color: #FFFFFF; box-shadow: 0 10px 20px rgba(255, 46, 147, 0.3); }
+      .an-nhien .btn-glow:hover:not(:disabled) { transform: translateY(-3px) scale(1.05); box-shadow: 0 15px 25px rgba(255, 46, 147, 0.5); }
+      .an-nhien .btn-glow:disabled { opacity: 0.6; }
+      .an-nhien .btn-soft { background: rgba(79, 70, 229, 0.1); color: var(--indigo-deep); }
+      .an-nhien .btn-soft:hover { background: rgba(79, 70, 229, 0.18); transform: translateY(-3px); }
+      .an-nhien .btn-line { background: transparent; color: var(--indigo-deep); border: 2px solid var(--indigo); }
+      .an-nhien .btn-line:hover { background: var(--primary-soft); transform: translateY(-2px); }
+      .an-nhien .btn-sm { padding: 8px 18px; font-size: 0.9rem; }
 
-      .an-nhien .tab { color: var(--ink-soft); border-bottom: 2px solid transparent; }
-      .an-nhien .tab.active { color: var(--ink); border-bottom: 2px solid var(--accent); }
+      /* ================= CHIP / TAB ================= */
+      .an-nhien .chip { border: 2px solid var(--border); color: var(--ink-soft); background: #FFFFFF; border-radius: 50px; font-weight: 700; transition: all 0.25s ease; }
+      .an-nhien .chip:hover { border-color: var(--cyan); color: var(--indigo-deep); }
+      .an-nhien .chip.selected { border-color: var(--primary); color: var(--primary-deep); background: var(--primary-soft); }
 
+      .an-nhien .badge {
+        display: inline-flex; align-items: center; gap: 4px; padding: 3px 12px; border-radius: 999px;
+        font-size: 0.75rem; font-weight: 800; line-height: 1.5; white-space: nowrap;
+      }
+      .an-nhien .badge-primary { background: var(--primary-soft); color: var(--primary-deep); }
+      .an-nhien .badge-accent { background: var(--accent-soft); color: var(--accent-ink); }
+      .an-nhien .badge-danger { background: var(--danger-soft); color: var(--danger-ink); }
+      .an-nhien .badge-success { background: var(--success-soft); color: var(--success-ink); }
+
+      /* ================= Ô NHẬP LIỆU ================= */
       .an-nhien input[type="text"], .an-nhien input[type="email"], .an-nhien input[type="password"],
-      .an-nhien input[type="date"], .an-nhien textarea, .an-nhien select {
-        background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+      .an-nhien input[type="date"], .an-nhien input[type="tel"], .an-nhien input[type="number"],
+      .an-nhien textarea, .an-nhien select {
+        background: #FFFFFF; border: 2px solid var(--border); color: var(--ink); border-radius: 12px;
+        font-family: 'Nunito', sans-serif; transition: var(--transition);
       }
       .an-nhien input:focus, .an-nhien textarea:focus, .an-nhien select:focus {
-        outline: 2px solid var(--primary); outline-offset: 1px;
+        outline: none; border-color: var(--cyan); background: #F0FDFA; box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.18);
       }
+      .an-nhien input::placeholder, .an-nhien textarea::placeholder { color: #94A3B8; }
+
+      /* ================= TOP BAR ================= */
+      .an-nhien .top-bar {
+        background: var(--gradient-deep); color: #FFFFFF; padding: 8px 5%;
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 20px;
+        font-size: 0.85rem; font-weight: 600;
+      }
+      .an-nhien .top-bar span { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; }
+      .an-nhien .top-bar-right span { margin-right: 0; }
+      .an-nhien .top-bar svg { color: #A5F3FC; }
+
+      /* ================= NAVBAR (kính mờ) ================= */
+      .an-nhien .navbar {
+        background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; gap: 24px;
+        position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+      }
+      .an-nhien .logo { display: flex; align-items: center; gap: 10px; font-family: 'Poppins', sans-serif; font-size: 1.7rem; font-weight: 900; line-height: 1; white-space: nowrap; }
+      .an-nhien .logo-text { background: var(--gradient-accent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      .an-nhien .logo.on-dark .logo-text { background: none; -webkit-text-fill-color: #FFFFFF; color: #FFFFFF; }
+
+      .an-nhien .nav-links { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
+      .an-nhien .nav-link {
+        position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 6px 0;
+        background: none; border: none; font-weight: 700; font-size: 0.95rem; color: var(--dark); white-space: nowrap; transition: color 0.3s;
+      }
+      .an-nhien .nav-link::after {
+        content: ''; position: absolute; left: 0; bottom: -4px; height: 3px; width: 0;
+        background: var(--gradient-main); border-radius: 2px; transition: width 0.3s;
+      }
+      .an-nhien .nav-link:hover, .an-nhien .nav-link[aria-current="page"] { color: var(--indigo-deep); }
+      .an-nhien .nav-link:hover::after, .an-nhien .nav-link[aria-current="page"]::after { width: 100%; }
+
+      .an-nhien .app-nav-links { flex: 1; justify-content: center; }
+      .an-nhien .nav-user { display: flex; align-items: center; gap: 12px; }
+      .an-nhien .avatar {
+        width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-main); color: #FFFFFF;
+        display: grid; place-items: center; font-family: 'Poppins', sans-serif; font-weight: 700; flex-shrink: 0;
+      }
+      .an-nhien .nav-user-name { font-weight: 800; font-size: 0.9rem; line-height: 1.2; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .an-nhien .nav-user-role { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
+
+      /* ================= HERO ================= */
+      .an-nhien .hero {
+        position: relative; padding: 90px 5% 100px; display: flex; align-items: center; justify-content: space-between;
+        gap: 40px; min-height: 86vh; background: #FFFFFF; overflow: hidden; scroll-margin-top: 80px;
+      }
+      .an-nhien .blob-1 { position: absolute; width: 600px; height: 600px; background: rgba(79, 70, 229, 0.1); filter: blur(80px); top: -100px; left: -200px; z-index: 0; border-radius: 50%; }
+      .an-nhien .blob-2 { position: absolute; width: 500px; height: 500px; background: rgba(6, 182, 212, 0.15); filter: blur(80px); bottom: -100px; right: -100px; z-index: 0; border-radius: 50%; }
+      .an-nhien .hero-content { flex: 1; z-index: 1; max-width: 600px; }
+      .an-nhien .hero-tag {
+        display: inline-flex; align-items: center; gap: 8px; background: rgba(6, 182, 212, 0.1); color: var(--cyan-ink);
+        padding: 8px 15px; border-radius: 20px; font-weight: 800; font-size: 0.9rem; margin-bottom: 20px;
+      }
+      .an-nhien .hero-content h1 { font-size: 3.6rem; line-height: 1.2; margin-bottom: 20px; font-weight: 700; color: var(--dark); }
+      .an-nhien .hero-content p { font-size: 1.2rem; color: #64748B; margin-bottom: 30px; line-height: 1.6; }
+      .an-nhien .hero-cta { display: flex; gap: 15px; flex-wrap: wrap; }
+      .an-nhien .grad-main { background: var(--gradient-main); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      .an-nhien .grad-accent { background: var(--gradient-accent); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+      .an-nhien .hero-img-box { flex: 1; z-index: 1; position: relative; display: flex; justify-content: flex-end; }
+      .an-nhien .hero-visual { position: relative; width: 90%; max-width: 550px; }
+      .an-nhien .hero-art {
+        display: block; width: 100%; height: auto; border-radius: 30px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        position: relative; z-index: 2;
+      }
+      .an-nhien .float-badge {
+        position: absolute; background: #FFFFFF; padding: 15px 25px; border-radius: 20px; box-shadow: var(--shadow-glass);
+        display: flex; align-items: center; gap: 15px; z-index: 3; font-weight: 700; animation: anFloat 5s ease-in-out infinite;
+      }
+      .an-nhien .badge-1 { top: 10%; left: -40px; }
+      .an-nhien .badge-2 { bottom: 12%; right: -14px; animation-delay: 2s; }
+      .an-nhien .float-icon { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: var(--yellow); flex-shrink: 0; }
+      .an-nhien .float-badge h4 { font-size: 1.05rem; color: var(--dark); line-height: 1.2; }
+      .an-nhien .float-badge p { font-size: 0.85rem; color: var(--indigo-deep); margin: 0; }
+      @keyframes anFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+      /* ================= TIÊU ĐỀ MỤC ================= */
+      .an-nhien .section-header { text-align: center; margin: 0 auto 50px; padding: 0 5%; }
+      .an-nhien .section-header h2 { font-size: 2.5rem; font-weight: 700; color: var(--dark); }
+      .an-nhien .section-header p { color: #64748B; font-size: 1.1rem; margin-top: 6px; }
+
+      /* ================= VỀ CHÚNG TÔI ================= */
+      .an-nhien .about-section { display: flex; align-items: center; gap: 60px; padding: 80px 5%; background: #FFFFFF; scroll-margin-top: 70px; }
+      .an-nhien .about-img { flex: 1; position: relative; display: grid; place-items: center; min-height: 340px; border-radius: 20px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.07), rgba(6, 182, 212, 0.12)); }
+      .an-nhien .about-img svg { width: 100%; max-width: 340px; height: auto; }
+      .an-nhien .about-lock { position: absolute; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--gradient-main); color: #FFFFFF; box-shadow: 0 12px 24px rgba(79, 70, 229, 0.3); }
+      .an-nhien .about-content { flex: 1; }
+      .an-nhien .about-content h2 { font-size: 2.5rem; font-weight: 700; margin-bottom: 20px; color: var(--indigo-deep); }
+      .an-nhien .about-content > p { font-size: 1.1rem; color: #64748B; margin-bottom: 25px; line-height: 1.7; }
+      .an-nhien .feature-list { list-style: none; margin: 0; padding: 0; }
+      .an-nhien .feature-list li { margin-bottom: 15px; font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 15px; }
+      .an-nhien .tick { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--cyan-ink); background: rgba(6, 182, 212, 0.12); }
+
+      /* ================= DỊCH VỤ ================= */
+      .an-nhien .services-wrap { padding: 80px 0 90px; scroll-margin-top: 70px; }
+      .an-nhien .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; padding: 0 5%; max-width: 1200px; margin: 0 auto; }
+      .an-nhien .srv-card, .an-nhien .stat-card {
+        background: #FFFFFF; border-radius: 25px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid #F1F5F9; transition: var(--transition);
+      }
+      .an-nhien .srv-card { padding: 40px 30px; text-align: center; }
+      .an-nhien .srv-card:hover, .an-nhien .stat-card:hover { transform: translateY(-10px); border-color: var(--cyan); box-shadow: 0 20px 40px rgba(6, 182, 212, 0.15); }
+      .an-nhien .srv-card h3 { font-size: 1.35rem; font-weight: 700; margin-bottom: 12px; }
+      .an-nhien .srv-card p { color: #64748B; line-height: 1.6; }
+      .an-nhien .srv-icon {
+        width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+        color: #FFFFFF; background: var(--gradient-main); transform: rotate(-10deg); transition: var(--transition);
+      }
+      .an-nhien .srv-card:hover .srv-icon, .an-nhien .stat-card:hover .srv-icon { transform: rotate(0deg) scale(1.1); }
+      .an-nhien .icon-2 { background: var(--gradient-accent); }
+      .an-nhien .icon-3 { background: linear-gradient(135deg, #10B981, #34D399); }
+      .an-nhien .icon-4 { background: linear-gradient(135deg, #8B5CF6, #C084FC); }
+
+      /* ================= THẺ THỐNG KÊ (trong ứng dụng) ================= */
+      .an-nhien .stat-card { padding: 22px; display: flex; align-items: center; gap: 18px; }
+      .an-nhien .stat-card:hover { transform: translateY(-6px); }
+      .an-nhien .stat-card .srv-icon { width: 58px; height: 58px; margin: 0; border-radius: 16px; flex-shrink: 0; }
+      .an-nhien .stat-card:nth-child(4n+2) .srv-icon { background: var(--gradient-accent); }
+      .an-nhien .stat-card:nth-child(4n+3) .srv-icon { background: linear-gradient(135deg, #10B981, #34D399); }
+      .an-nhien .stat-card:nth-child(4n+4) .srv-icon { background: linear-gradient(135deg, #8B5CF6, #C084FC); }
+      .an-nhien .stat-value { font-family: 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 700; line-height: 1.2; color: var(--dark); }
+      .an-nhien .stat-label { font-size: 0.9rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .an-nhien .stat-sub { font-size: 0.8rem; color: var(--ink-soft); margin-top: 4px; }
+
+      /* ================= FORM ĐĂNG NHẬP (kiểu booking) ================= */
+      .an-nhien .booking-section {
+        padding: 80px 5%; background: var(--gradient-deep); color: #FFFFFF;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 50px; scroll-margin-top: 60px;
+      }
+      .an-nhien .booking-info { flex: 1; min-width: 300px; }
+      .an-nhien .booking-info h2 { font-size: 2.6rem; font-weight: 700; line-height: 1.25; margin-bottom: 20px; }
+      .an-nhien .booking-info > p { font-size: 1.15rem; opacity: 0.95; margin-bottom: 30px; line-height: 1.6; max-width: 34rem; }
+      .an-nhien .booking-perks { display: flex; gap: 28px; flex-wrap: wrap; }
+      .an-nhien .booking-perks div { text-align: center; }
+      .an-nhien .booking-perks p { font-size: 0.9rem; font-weight: 800; margin-top: 8px; }
+      .an-nhien .booking-form {
+        flex: 1; min-width: 300px; max-width: 520px; background: #FFFFFF; padding: 36px; border-radius: 25px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); color: var(--dark);
+      }
+      .an-nhien .booking-form h3 { margin-bottom: 20px; font-size: 1.5rem; font-weight: 700; text-align: center; color: var(--indigo-deep); }
+      .an-nhien .seg { display: flex; background: #F1F5F9; border-radius: 50px; padding: 5px; margin-bottom: 24px; }
+      .an-nhien .seg button {
+        flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border: none;
+        border-radius: 50px; background: transparent; color: var(--ink-soft); font-weight: 800; transition: all 0.3s ease;
+      }
+      .an-nhien .seg button.active { background: var(--gradient-deep); color: #FFFFFF; box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3); }
+      .an-nhien .input-group { margin-bottom: 18px; }
+      .an-nhien .input-group label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; color: #475569; }
+      .an-nhien .input-group input, .an-nhien .input-group select, .an-nhien .input-group textarea { width: 100%; padding: 13px 16px; font-size: 1rem; }
+      .an-nhien .input-wrap { position: relative; }
+      .an-nhien .input-wrap svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94A3B8; pointer-events: none; }
+      .an-nhien .input-group .input-wrap input { padding-left: 44px; }
+      .an-nhien .form-error { background: var(--danger-soft); color: var(--danger-ink); font-size: 0.9rem; font-weight: 600; border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; }
+      .an-nhien .form-note { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 18px; }
+      .an-nhien .form-row { display: flex; gap: 14px; }
+      .an-nhien .form-row > .input-group { flex: 1; min-width: 0; }
+
+      /* ================= FOOTER ================= */
+      .an-nhien .site-footer { background: var(--dark); color: #94A3B8; padding: 60px 5% 26px; position: relative; overflow: hidden; }
+      .an-nhien .footer-blob { position: absolute; width: 300px; height: 300px; background: var(--coral); filter: blur(100px); top: -150px; right: -100px; opacity: 0.2; pointer-events: none; }
+      .an-nhien .footer-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; border-bottom: 1px solid #334155; padding-bottom: 36px; }
+      .an-nhien .footer-grid h3 { color: #FFFFFF; margin-bottom: 16px; font-size: 1.15rem; font-weight: 600; }
+      .an-nhien .footer-grid p, .an-nhien .footer-grid li { font-size: 0.92rem; line-height: 1.7; }
+      .an-nhien .footer-grid ul { list-style: none; margin: 0; padding: 0; }
+      .an-nhien .footer-grid li { margin-bottom: 8px; }
+      .an-nhien .footer-grid strong { color: #FFFFFF; }
+      .an-nhien .footer-bottom { text-align: center; padding-top: 24px; font-size: 0.9rem; position: relative; }
+
+      /* ================= KHUNG ỨNG DỤNG ================= */
+      .an-nhien .app-main { width: 100%; max-width: 1500px; margin: 0 auto; padding: 44px 5% 90px; }
+      .an-nhien .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+      .an-nhien .page-head h2 { font-size: 2.1rem; font-weight: 700; line-height: 1.25; color: var(--dark); }
+      .an-nhien .page-head h2::after { content: ''; display: block; width: 64px; height: 5px; margin-top: 10px; border-radius: 3px; background: var(--gradient-main); }
+      .an-nhien .page-head .page-sub { color: var(--ink-soft); font-size: 1.02rem; margin-top: 12px; max-width: 46rem; }
+      .an-nhien .page-head .hero-tag { margin-bottom: 14px; }
+
+      .an-nhien .empty-state {
+        display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 32px 20px;
+        border: 2px dashed #CBD5E1; border-radius: 22px; background: rgba(79, 70, 229, 0.03); color: var(--ink-soft); font-size: 0.92rem; font-weight: 600;
+      }
+      .an-nhien .empty-state svg { color: var(--indigo); opacity: 0.7; }
+
+      .an-nhien .crisis-banner { display: flex; gap: 14px; align-items: flex-start; background: var(--danger-soft); border: 2px solid rgba(220, 38, 38, 0.18); border-radius: 22px; padding: 16px 18px; }
+      .an-nhien .crisis-icon { width: 38px; height: 38px; border-radius: 50%; background: var(--danger); color: #FFFFFF; display: grid; place-items: center; flex-shrink: 0; }
+
+      .an-nhien .loader { width: 46px; height: 46px; border-radius: 50%; border: 5px solid rgba(79, 70, 229, 0.15); border-top-color: var(--indigo); border-right-color: var(--cyan); animation: anSpin 0.9s linear infinite; }
+      @keyframes anSpin { to { transform: rotate(360deg); } }
 
       .an-nhien .fade-in { animation: anFadeIn 0.25s ease; }
       @keyframes anFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-      @media (prefers-reduced-motion: reduce) { .an-nhien .fade-in { animation: none; } }
+
+      /* ================= RESPONSIVE ================= */
+      @media (max-width: 1100px) {
+        .an-nhien .navbar-app { flex-wrap: wrap; row-gap: 10px; }
+        .an-nhien .stat-card { padding: 16px; gap: 12px; }
+        .an-nhien .stat-card .srv-icon { width: 46px; height: 46px; border-radius: 14px; }
+        .an-nhien .stat-value { font-size: 1.5rem; }
+        .an-nhien .app-nav-links { order: 3; width: 100%; flex: none; justify-content: flex-start; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; }
+      }
+      @media (max-width: 992px) {
+        .an-nhien .hero { flex-direction: column; text-align: center; padding: 50px 5% 60px; min-height: auto; }
+        .an-nhien .hero-cta { justify-content: center; }
+        .an-nhien .hero-img-box { justify-content: center; width: 100%; }
+        .an-nhien .hero-visual { width: 100%; }
+        .an-nhien .float-badge { display: none; }
+        .an-nhien .about-section { flex-direction: column; }
+        .an-nhien .about-img { width: 100%; }
+      }
+      @media (max-width: 768px) {
+        .an-nhien .landing-links { display: none; }
+        .an-nhien .navbar { gap: 12px; }
+        .an-nhien .logo { font-size: 1.4rem; gap: 8px; }
+        .an-nhien .logo svg { width: 26px; height: 26px; }
+        .an-nhien .navbar > .btn { padding: 10px 18px; font-size: 0.9rem; white-space: nowrap; }
+        .an-nhien .tb-hide { display: none !important; }
+        .an-nhien .hero-content h1 { font-size: 2.6rem; }
+        .an-nhien .section-header h2, .an-nhien .about-content h2 { font-size: 2rem; }
+        .an-nhien .booking-info h2 { font-size: 2rem; }
+        .an-nhien .booking-form { padding: 26px 20px; }
+        .an-nhien .form-row { flex-direction: column; gap: 0; }
+        .an-nhien .nav-user-text { display: none; }
+        .an-nhien .page-head h2 { font-size: 1.75rem; }
+        .an-nhien .app-main { padding-top: 30px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .an-nhien .fade-in, .an-nhien .float-badge, .an-nhien .loader { animation: none; }
+        .an-nhien .btn, .an-nhien .btn-primary, .an-nhien .srv-card, .an-nhien .stat-card { transition: none; }
+        .an-nhien .btn-glow:hover, .an-nhien .btn-primary:hover, .an-nhien .srv-card:hover, .an-nhien .stat-card:hover { transform: none; }
+      }
     `}</style>
   );
 }
@@ -176,6 +462,83 @@ const SESSION_PLAN_BY_SEVERITY = {
 };
 function sessionPlanFromSeverity(level) {
   return SESSION_PLAN_BY_SEVERITY[level] ?? 8;
+}
+
+// Nội dung trọng tâm chuẩn cho từng buổi trị liệu CBT (lộ trình gốc 8 buổi).
+// Khi thân chủ đặt lịch thành công, buổi hẹn tiếp theo sẽ tự động gắn với
+// nội dung tương ứng theo số thứ tự buổi (Buổi 1, Buổi 2, ...) để tâm lý viên
+// và thân chủ cùng biết trước sẽ làm gì trong buổi đó.
+const THERAPY_SESSION_PLAN = [
+  {
+    session: 1,
+    title: "Đánh giá & định hướng trị liệu",
+    content: "Đánh giá nguy cơ, giới thiệu mô hình CBT (Tình huống – Suy nghĩ – Cảm xúc) và cùng đặt mục tiêu trị liệu.",
+    modules: "Module 4 (Khái niệm hoá ca) · Module 7/5 (Định hướng) · Module 8/6 (Đặt mục tiêu)",
+  },
+  {
+    session: 2,
+    title: "Kỹ thuật nền tảng",
+    content: "Bắt đầu can thiệp kỹ thuật nền tảng: hướng dẫn ghi nhận tâm trạng/hoạt động (nếu trầm cảm) hoặc tập thở sâu / giãn cơ PMR (nếu lo âu).",
+    modules: "Module 13/11 (Kích hoạt hành vi) hoặc Module 16/13 (Kỹ thuật thư giãn)",
+  },
+  {
+    session: 3,
+    title: "Củng cố kỹ thuật hành vi/thư giãn",
+    content: "Lên lịch các hoạt động tạo niềm vui/thành tựu, hoặc bổ sung bài tập dẫn dắt tưởng tượng.",
+    modules: "Module 13/11 (Kích hoạt hành vi) và/hoặc Module 16/13 (Thư giãn)",
+  },
+  {
+    session: 4,
+    title: "Khởi động can thiệp nhận thức",
+    content: "Nhận diện \"suy nghĩ nóng\" và tập điền bảng ghi nhận suy nghĩ 3 cột đầu (Tình huống – Suy nghĩ – Cảm xúc).",
+    modules: "Module 11/9 (Nhận diện suy nghĩ không lành mạnh)",
+  },
+  {
+    session: 5,
+    title: "Nhận diện lỗi bóp méo nhận thức",
+    content: "Nhận diện 11 lỗi bóp méo nhận thức và hướng dẫn nguyên lý tìm bằng chứng ủng hộ/phản bác suy nghĩ.",
+    modules: "Module 11/9 & Module 12/10 (Thách thức suy nghĩ)",
+  },
+  {
+    session: 6,
+    title: "Bảng ghi nhận suy nghĩ 7 cột",
+    content: "Thực hành hoàn chỉnh bảng ghi nhận suy nghĩ 7 cột: tìm bằng chứng, tạo suy nghĩ cân bằng mới và chấm lại mức độ cảm xúc.",
+    modules: "Module 12/10 (Thách thức suy nghĩ tiêu cực)",
+  },
+  {
+    session: 7,
+    title: "Thân chủ tự làm chủ kỹ năng",
+    content: "Thân chủ tự làm chủ bảng 7 cột; hoặc đẩy mạnh liệu pháp tiếp xúc (với ca ám ảnh/lo âu), hoặc dùng kỹ thuật SOLVED giải quyết vấn đề thực tế.",
+    modules: "Module 12/10 · Module 14 (Tiếp xúc) · hoặc Module 15/12 (Giải quyết vấn đề)",
+  },
+  {
+    session: 8,
+    title: "Tổng kết & phòng ngừa tái phát",
+    content: "Tổng kết kỹ năng, đo lường kết quả, lập kế hoạch phòng ngừa tái phát và lịch tự quản lý (self-management) tại nhà.",
+    modules: "Module 18/14 (Kết thúc điều trị & Duy trì thay đổi)",
+  },
+];
+
+// Với thân chủ trầm cảm/lo âu nặng, lộ trình có thể kéo dài đến tối đa 12 buổi.
+// Các buổi 9–11 (nếu có) tiếp tục củng cố kỹ năng tái cấu trúc nhận thức và ứng
+// dụng thực tế trước khi chuyển sang buổi tổng kết cuối cùng.
+const EXTENDED_SESSION_CONTENT = {
+  title: "Củng cố & áp dụng thực tế",
+  content: "Tiếp tục củng cố kỹ năng tái cấu trúc nhận thức, áp dụng bảng 7 cột vào các tình huống thực tế mới phát sinh, và tăng cường liệu pháp tiếp xúc/giải quyết vấn đề nếu cần.",
+  modules: "Module 12/10 · Module 14 (Tiếp xúc) · Module 15/12 (Giải quyết vấn đề)",
+};
+
+// Trả về nội dung trọng tâm cho một buổi trị liệu cụ thể (1-based), có tính đến
+// tổng số buổi của lộ trình (8–12 buổi tuỳ mức độ nghiêm trọng). Buổi cuối cùng
+// của lộ trình luôn là buổi tổng kết & phòng ngừa tái phát.
+function therapySessionContent(sessionNumber, totalSessions = 8) {
+  if (sessionNumber >= totalSessions) {
+    return { ...THERAPY_SESSION_PLAN[7], session: sessionNumber };
+  }
+  if (sessionNumber <= THERAPY_SESSION_PLAN.length) {
+    return THERAPY_SESSION_PLAN[sessionNumber - 1];
+  }
+  return { ...EXTENDED_SESSION_CONTENT, session: sessionNumber };
 }
 
 // Không còn tài khoản/dữ liệu mẫu dựng sẵn — thân chủ và tâm lý viên tự đăng ký,
@@ -233,50 +596,134 @@ function aiReplyTo(text) {
   return "Mình đang lắng nghe. Bạn có thể mô tả rõ hơn suy nghĩ hoặc tình huống đang khiến bạn bận tâm không? Việc gọi tên nó ra là bước đầu của tái cấu trúc nhận thức.";
 }
 
+const EXERCISE_STATUS_LABEL = { todo: "Chưa làm", submitted: "Đã nộp, chờ chấm", done: "Hoàn thành" };
+const EXERCISE_STATUS_TONE = { todo: "accent", submitted: "primary", done: "success" };
+
+// Chấm bài mô phỏng: đánh giá độ dài & mức đào sâu của bài làm để đưa ra nhận xét gợi ý.
+// Đây là phản hồi tham khảo, không thay thế đánh giá chuyên môn của tâm lý viên.
+function gradeSubmission(exercise, submissionText) {
+  const wordCount = submissionText.trim().split(/\s+/).filter(Boolean).length;
+  if (wordCount < 15) {
+    return {
+      score: 5,
+      feedback: `Bài làm còn khá ngắn. Hãy thử mô tả cụ thể hơn về tình huống, suy nghĩ và cảm xúc liên quan đến bài "${exercise.title}" để bài tập phát huy hiệu quả hơn.`,
+    };
+  }
+  if (wordCount < 40) {
+    return {
+      score: 7,
+      feedback: `Bạn đã mô tả được vấn đề khá rõ. Thử đào sâu thêm một bước: viết ra một suy nghĩ thay thế cân bằng hơn dựa trên bằng chứng thực tế, đúng tinh thần của "${exercise.category}".`,
+    };
+  }
+  return {
+    score: 9,
+    feedback: `Bài làm chi tiết và có chiều sâu suy ngẫm. Bạn đã áp dụng khá tốt tinh thần của bài tập "${exercise.title}".`,
+  };
+}
+
+/* ---------------------------------------------------------------------- */
+/* Ẩn danh hai chiều giữa thân chủ và tâm lý viên                          */
+/* ---------------------------------------------------------------------- */
+// Sinh mã hiển thị ổn định (không đảo ngược được) từ id tài khoản, dùng để
+// thay thế tên thật khi hiển thị chéo cho phía bên kia (thân chủ <-> tâm lý
+// viên), nhằm giữ bí mật danh tính. Admin/giám sát viên vẫn thấy tên thật ở
+// các màn hình quản trị riêng — hàm này chỉ dùng ở các màn hình của thân chủ
+// và tâm lý viên.
+function anonCode(prefix, id) {
+  if (!id) return `${prefix}-•••••`;
+  const str = String(id);
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  return `${prefix}-${(hash % 100000).toString().padStart(5, "0")}`;
+}
+const anonCounselorLabel = (id) => anonCode("TLV", id); // Tâm lý viên
+const anonClientLabel = (id) => anonCode("TC", id); // Thân chủ
+
 /* ---------------------------------------------------------------------- */
 /* Small shared UI                                                         */
 /* ---------------------------------------------------------------------- */
 
 function Badge({ tone = "primary", children }) {
-  const map = {
-    primary: "bg-primary-soft text-primary",
-    accent: "bg-accent-soft text-accent",
-    danger: "bg-danger-soft text-danger",
-    success: "bg-success-soft text-success",
-  };
-  return <span className={`text-xs px-2 py-1 rounded ${map[tone]}`}>{children}</span>;
+  return <span className={`badge badge-${tone}`}>{children}</span>;
 }
 
 function SectionHeading({ eyebrow, title, action }) {
+  // Nhãn ngắn hiển thị dạng thẻ bo tròn; câu dài hiển thị như dòng mô tả dưới tiêu đề.
+  const isShort = eyebrow && eyebrow.length <= 20;
   return (
-    <div className="flex items-end justify-between mb-5 gap-3 flex-wrap">
+    <div className="page-head">
       <div>
-        {eyebrow && <div className="text-sm text-soft mb-1">{eyebrow}</div>}
-        <h2 className="serif text-2xl text-ink">{title}</h2>
+        {isShort && <div className="hero-tag">{eyebrow}</div>}
+        <h2>{title}</h2>
+        {eyebrow && !isShort && <p className="page-sub">{eyebrow}</p>}
       </div>
       {action}
     </div>
   );
 }
 
+// Chọn biểu tượng cho thẻ thống kê dựa trên nhãn, để không phải sửa từng nơi gọi StatCard.
+function statIconFor(label = "") {
+  const l = label.toLowerCase();
+  if (l.includes("cảnh báo")) return ShieldAlert;
+  if (l.includes("chờ duyệt")) return Clock;
+  if (l.includes("đã duyệt")) return UserCheck;
+  if (l.includes("thân chủ")) return Users;
+  if (l.includes("lịch hẹn")) return CalendarDays;
+  if (l.includes("sàng lọc")) return ListChecks;
+  if (l.includes("cảm xúc")) return HeartPulse;
+  if (l.includes("kho")) return Library;
+  if (l.includes("bài tập")) return BookOpen;
+  if (l.includes("đánh giá")) return Star;
+  if (l.includes("ghi chú")) return NotebookPen;
+  if (l.includes("theo dõi")) return Eye;
+  return Sparkles;
+}
+
 function StatCard({ label, value, sub }) {
+  const Icon = statIconFor(label);
   return (
-    <div className="bg-surface border border-app rounded-lg p-5">
-      <div className="serif text-3xl text-ink">{value}</div>
-      <div className="text-sm text-soft mt-1">{label}</div>
-      {sub && <div className="text-xs text-soft mt-2">{sub}</div>}
+    <div className="stat-card">
+      <div className="srv-icon" aria-hidden="true"><Icon size={26} /></div>
+      <div className="min-w-0">
+        <div className="stat-value">{value}</div>
+        <div className="stat-label">{label}</div>
+        {sub && <div className="stat-sub">{sub}</div>}
+      </div>
     </div>
   );
 }
 
 function EmptyState({ text }) {
-  return <div className="border border-dashed border-app rounded-lg p-8 text-center text-soft text-sm">{text}</div>;
+  return (
+    <div className="empty-state">
+      <Sparkles size={20} aria-hidden="true" />
+      <div>{text}</div>
+    </div>
+  );
+}
+
+// Thẻ hiển thị nội dung trọng tâm + module áp dụng cho một buổi trị liệu cụ thể,
+// dùng chung cho cả màn hình của thân chủ và tâm lý viên.
+function SessionPlanCard({ plan }) {
+  if (!plan) return null;
+  return (
+    <div className="bg-surface-soft border border-app rounded-lg p-4">
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+        <div className="font-medium text-ink text-sm flex items-center gap-1.5">
+          <ListChecks size={14} className="text-primary" /> Buổi {plan.session}: {plan.title}
+        </div>
+      </div>
+      <div className="text-sm text-soft mb-2">{plan.content}</div>
+      <div className="text-xs text-primary">{plan.modules}</div>
+    </div>
+  );
 }
 
 function CrisisBanner() {
   return (
-    <div className="bg-danger-soft border border-app rounded-lg p-4 flex gap-3 items-start">
-      <AlertTriangle size={18} className="text-danger shrink-0 mt-0.5" />
+    <div className="crisis-banner" role="alert">
+      <div className="crisis-icon"><AlertTriangle size={18} /></div>
       <div className="text-sm text-ink">
         <div className="font-medium mb-1">Nếu bạn đang gặp nguy hiểm ngay lúc này</div>
         <div className="text-soft">
@@ -291,10 +738,65 @@ function CrisisBanner() {
 
 function LoadingScreen() {
   return (
-    <div className="an-nhien min-h-screen bg-app text-ink flex items-center justify-center">
+    <div className="an-nhien min-h-screen flex flex-col items-center justify-center gap-4">
       <ThemeStyles />
+      <div className="loader" role="status" aria-label="Đang tải" />
       <div className="text-sm text-soft">Đang tải dữ liệu...</div>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* Khung chung: thanh trên cùng, logo, chân trang                          */
+/* ---------------------------------------------------------------------- */
+
+function TopBar() {
+  return (
+    <div className="top-bar">
+      <div className="top-bar-left">
+        <span><Phone size={14} /> Cấp cứu: <strong>{EMERGENCY_PHONE}</strong></span>
+        <span className="tb-hide"><Clock size={14} /> Hotline: {HOTLINE.hours}</span>
+      </div>
+      <div className="top-bar-right">
+        <span className="tb-hide">{HOTLINE.name}: <strong>{HOTLINE.phone}</strong></span>
+      </div>
+    </div>
+  );
+}
+
+function Logo({ onDark = false }) {
+  return (
+    <div className={`logo ${onDark ? "on-dark" : ""}`}>
+      <HeartPulse size={30} color={onDark ? "var(--cyan)" : "var(--indigo)"} aria-hidden="true" />
+      <span className="logo-text">An Nhiên</span>
+    </div>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="footer-blob" />
+      <div className="footer-grid">
+        <div>
+          <div style={{ marginBottom: 16 }}><Logo onDark /></div>
+          <p>Tư vấn tâm lý theo liệu pháp Nhận thức – Hành vi, trong một không gian riêng tư và an toàn.</p>
+        </div>
+        <div>
+          <h3>Hỗ trợ khẩn cấp</h3>
+          <ul>
+            <li>Cấp cứu: <strong>{EMERGENCY_PHONE}</strong></li>
+            <li>{HOTLINE.name}: <strong>{HOTLINE.phone}</strong></li>
+            <li>{HOTLINE.hours}</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Lưu ý</h3>
+          <p>Kết quả sàng lọc và nhận xét của trợ lý AI chỉ mang tính tham khảo. Tâm lý viên sẽ đánh giá thêm khi trao đổi trực tiếp với bạn.</p>
+        </div>
+      </div>
+      <div className="footer-bottom">&copy; {new Date().getFullYear()} An Nhiên. Hồ sơ tài khoản được lưu lại cho lần truy cập sau.</div>
+    </footer>
   );
 }
 
@@ -311,6 +813,47 @@ function firebaseAuthErrorToVi(err) {
   if (code.includes("invalid-email")) return "Email không hợp lệ.";
   if (code.includes("too-many-requests")) return "Bạn đã thử quá nhiều lần, vui lòng thử lại sau.";
   return "Đã có lỗi xảy ra, vui lòng thử lại.";
+}
+
+const LANDING_FEATURES = [
+  { icon: MessageCircle, title: "Sàng lọc cùng trợ lý AI", text: "Trả lời bộ câu hỏi PHQ-9 ngay trong cuộc trò chuyện và nhận kết quả kèm gợi ý tâm lý viên phù hợp." },
+  { icon: CalendarDays, title: "Đặt lịch tham vấn", text: "Chọn khung giờ với tâm lý viên đã được duyệt và theo dõi lộ trình 8–12 buổi ngay trên lịch hẹn." },
+  { icon: BookOpen, title: "Bài tập CBT", text: "Nhận bài tập từ tâm lý viên, nộp bài làm và nhận nhận xét tham khảo từ trợ lý AI." },
+  { icon: HeartPulse, title: "Nhật ký cảm xúc", text: "Ghi lại tâm trạng mỗi ngày và xem biểu đồ thay đổi giữa các buổi tư vấn." },
+];
+const LANDING_POINTS = [
+  "Sàng lọc PHQ-9 ngay trong cuộc trò chuyện với trợ lý AI",
+  "Ghép nối tâm lý viên theo mức độ và chuyên môn phù hợp",
+  "Lộ trình CBT 8–12 buổi, mỗi buổi có nội dung định hướng rõ ràng",
+  "Hồ sơ ẩn danh: thân chủ và tâm lý viên chỉ thấy mã định danh của nhau",
+];
+
+function HeroArt() {
+  return (
+    <svg className="hero-art" viewBox="0 0 550 450" role="img" aria-label="Hình minh họa sự bình an: trái tim giữa các vòng sóng">
+      <defs>
+        <linearGradient id="anHeroBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4F46E5" />
+          <stop offset="1" stopColor="#06B6D4" />
+        </linearGradient>
+      </defs>
+      <rect width="550" height="450" fill="url(#anHeroBg)" />
+      <circle cx="450" cy="70" r="140" fill="#FFFFFF" opacity="0.12" />
+      <circle cx="70" cy="400" r="160" fill="#FFFFFF" opacity="0.10" />
+      <g fill="none" stroke="#FFFFFF" strokeWidth="2">
+        <circle cx="275" cy="215" r="170" opacity="0.14" />
+        <circle cx="275" cy="215" r="125" opacity="0.22" />
+        <circle cx="275" cy="215" r="82" opacity="0.34" />
+      </g>
+      <circle cx="275" cy="215" r="48" fill="#FFFFFF" />
+      <path d="M0 15 C -26 -3, -21 -24, -9 -24 C -3 -24, 0 -19, 0 -14 C 0 -19, 3 -24, 9 -24 C 21 -24, 26 -3, 0 15 Z"
+        transform="translate(275 217) scale(1.15)" fill="var(--coral)" />
+      <path d="M30 380 Q 92 336 154 380 T 278 380 T 402 380 T 520 380" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.55" />
+      <circle cx="96" cy="110" r="11" fill="var(--coral)" />
+      <circle cx="470" cy="300" r="9" fill="#FCD34D" />
+      <circle cx="140" cy="300" r="6" fill="#FFFFFF" opacity="0.8" />
+    </svg>
+  );
 }
 
 function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
@@ -367,139 +910,231 @@ function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
     setSpecialty((s) => s.includes(tag) ? s.filter((x) => x !== tag) : [...s, tag]);
   }
 
+  function switchMode(next) { setMode(next); setError(""); }
+
   return (
-    <div className="an-nhien min-h-screen bg-app text-ink">
+    <div className="an-nhien min-h-screen">
       <ThemeStyles />
-      <div className="max-w-5xl mx-auto px-6 py-14 grid md:grid-cols-2 gap-14 items-start">
-        <div className="hidden md:block pt-10">
-          <div className="text-sm text-accent mb-4">Tư vấn tâm lý theo liệu pháp Nhận thức – Hành vi</div>
-          <h1 className="serif text-5xl leading-tight text-ink mb-6">An Nhiên</h1>
-          <p className="text-lg text-soft leading-relaxed max-w-sm mb-8">
-            Sàng lọc bằng AI, ghép nối đúng tâm lý viên, và đồng hành cùng bạn
-            qua từng bài tập CBT — trong một không gian riêng tư và an toàn.
-          </p>
-          <svg viewBox="0 0 300 300" className="w-56 h-auto" aria-hidden="true">
-            <circle cx="150" cy="150" r="120" fill="var(--primary-soft)" />
-            <circle cx="205" cy="95" r="42" fill="var(--accent-soft)" />
-            <circle cx="150" cy="150" r="30" fill="var(--primary)" />
-          </svg>
+      <TopBar />
+
+      {/* NAVBAR */}
+      <nav className="navbar" aria-label="Điều hướng trang giới thiệu">
+        <Logo />
+        <ul className="nav-links landing-links">
+          <li><a href="#top" className="nav-link">Trang chủ</a></li>
+          <li><a href="#about" className="nav-link">Về An Nhiên</a></li>
+          <li><a href="#services" className="nav-link">Tính năng</a></li>
+        </ul>
+        <a href="#booking" onClick={() => switchMode("login")} className="btn btn-glow">
+          <LogIn size={17} /> Đăng nhập
+        </a>
+      </nav>
+
+      {/* HERO */}
+      <header className="hero" id="top">
+        <div className="blob-1" />
+        <div className="blob-2" />
+
+        <div className="hero-content">
+          <div className="hero-tag"><Sparkles size={16} aria-hidden="true" /> Tư vấn tâm lý theo liệu pháp Nhận thức – Hành vi</div>
+          <h1>Tâm lý khỏe mạnh, <span className="grad-main">cuộc sống an nhiên</span></h1>
+          <p>Sàng lọc bằng AI, ghép nối đúng tâm lý viên và đồng hành cùng bạn qua từng bài tập CBT — trong một không gian riêng tư và an toàn.</p>
+          <div className="hero-cta">
+            <a href="#booking" onClick={() => switchMode("register")} className="btn btn-glow">
+              <UserPlus size={17} /> Bắt đầu ngay
+            </a>
+            <a href="#about" className="btn btn-soft">
+              Tìm hiểu thêm <ChevronRight size={17} />
+            </a>
+          </div>
         </div>
 
-        <div>
-          <div className="flex gap-6 mb-6 border-b border-app">
-            <button onClick={() => { setMode("login"); setError(""); }} className={`tab pb-3 text-sm font-medium flex items-center gap-1.5 ${mode === "login" ? "active" : ""}`}>
-              <LogIn size={15} /> Đăng nhập
+        <div className="hero-img-box">
+          <div className="hero-visual">
+            <div className="float-badge badge-1">
+              <div className="float-icon" style={{ background: "var(--cyan)" }}><MessageCircle size={20} /></div>
+              <div>
+                <h4>Sàng lọc PHQ-9</h4>
+                <p>Ngay trong trò chuyện với AI</p>
+              </div>
+            </div>
+            <div className="float-badge badge-2">
+              <div className="float-icon"><CalendarDays size={20} /></div>
+              <div>
+                <h4>8–12 buổi</h4>
+                <p>Lộ trình CBT theo mức độ</p>
+              </div>
+            </div>
+            <HeroArt />
+          </div>
+        </div>
+      </header>
+
+      {/* VỀ AN NHIÊN */}
+      <section className="about-section" id="about">
+        <div className="about-img" aria-hidden="true">
+          <svg viewBox="0 0 300 300">
+            <circle cx="150" cy="150" r="120" fill="var(--primary-soft)" />
+            <circle cx="150" cy="150" r="84" fill="rgba(6, 182, 212, 0.14)" />
+            <circle cx="215" cy="85" r="34" fill="var(--accent-soft)" />
+            <circle cx="70" cy="230" r="18" fill="rgba(245, 158, 11, 0.35)" />
+          </svg>
+          <div className="about-lock"><Lock size={28} /></div>
+        </div>
+        <div className="about-content">
+          <h2>Tại sao chọn <span className="grad-accent">An Nhiên?</span></h2>
+          <p>An Nhiên gom sàng lọc, đặt lịch, bài tập và nhật ký cảm xúc vào một nơi, để bạn luôn có điểm tựa giữa các buổi tư vấn.</p>
+          <ul className="feature-list">
+            {LANDING_POINTS.map((t) => (
+              <li key={t}><span className="tick"><Check size={17} /></span> {t}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* TÍNH NĂNG */}
+      <section className="services-wrap" id="services">
+        <div className="section-header">
+          <h2>Tính năng <span className="grad-accent">nổi bật</span></h2>
+          <p>Từ lần sàng lọc đầu tiên đến buổi tổng kết cuối lộ trình</p>
+        </div>
+        <div className="services-grid">
+          {LANDING_FEATURES.map((f, i) => (
+            <div className="srv-card" key={f.title}>
+              <div className={`srv-icon ${i === 1 ? "icon-2" : i === 2 ? "icon-3" : i === 3 ? "icon-4" : ""}`}><f.icon size={36} aria-hidden="true" /></div>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ĐĂNG NHẬP / ĐĂNG KÝ */}
+      <section className="booking-section" id="booking">
+        <div className="booking-info">
+          <h2>Bắt đầu hành trình an nhiên <span style={{ color: "#FCD34D" }}>ngay hôm nay</span></h2>
+          <p>Tạo tài khoản thân chủ hoặc tâm lý viên, hoặc đăng nhập để tiếp tục. Hồ sơ tâm lý viên sẽ được quản trị viên duyệt trước khi hiển thị công khai.</p>
+          <div className="booking-perks">
+            <div>
+              <Lock size={32} color="#A5F3FC" aria-hidden="true" />
+              <p>Hồ sơ ẩn danh</p>
+            </div>
+            <div>
+              <Phone size={32} color="#FCD34D" aria-hidden="true" />
+              <p>Hỗ trợ khẩn cấp: {EMERGENCY_PHONE}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="booking-form">
+          <h3>{mode === "login" ? "Chào mừng trở lại" : "Tạo tài khoản mới"}</h3>
+
+          <div className="seg">
+            <button type="button" aria-pressed={mode === "login"} onClick={() => switchMode("login")} className={mode === "login" ? "active" : ""}>
+              <LogIn size={16} /> Đăng nhập
             </button>
-            <button onClick={() => { setMode("register"); setError(""); }} className={`tab pb-3 text-sm font-medium flex items-center gap-1.5 ${mode === "register" ? "active" : ""}`}>
-              <UserPlus size={15} /> Đăng ký
+            <button type="button" aria-pressed={mode === "register"} onClick={() => switchMode("register")} className={mode === "register" ? "active" : ""}>
+              <UserPlus size={16} /> Đăng ký
             </button>
           </div>
 
-          {error && <div className="bg-danger-soft text-danger text-sm rounded-md px-3 py-2 mb-4">{error}</div>}
+          {error && <div className="form-error" role="alert">{error}</div>}
 
           {mode === "login" ? (
-            <form onSubmit={handleLogin} className="space-y-3 max-w-sm">
-              <div>
-                <label className="text-xs text-soft mb-1 block">Email</label>
-                <div className="relative">
-                  <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-md pl-9 pr-3 py-2 text-sm" placeholder="ban@vidu.vn" />
+            <form onSubmit={handleLogin}>
+              <div className="input-group">
+                <label htmlFor="login-email">Email</label>
+                <div className="input-wrap">
+                  <Mail size={17} />
+                  <input id="login-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ban@vidu.vn" />
                 </div>
               </div>
-              <div>
-                <label className="text-xs text-soft mb-1 block">Mật khẩu</label>
-                <div className="relative">
-                  <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-soft" />
-                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-md pl-9 pr-3 py-2 text-sm" placeholder="••••••••" />
+              <div className="input-group">
+                <label htmlFor="login-password">Mật khẩu</label>
+                <div className="input-wrap">
+                  <Lock size={17} />
+                  <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
                 </div>
               </div>
-              <button type="submit" disabled={submitting} className="btn-primary rounded-md px-4 py-2.5 text-sm w-full">
+              <button type="submit" disabled={submitting} className="btn btn-glow" style={{ width: "100%", fontSize: "1.05rem", padding: "14px" }}>
                 {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
               </button>
             </form>
           ) : (
-            <form onSubmit={handleRegister} className="space-y-3 max-w-sm">
-              <div className="flex gap-2 mb-1">
-                <button type="button" onClick={() => setRegRole("client")} className={`chip flex-1 rounded-md px-3 py-2 text-sm ${regRole === "client" ? "selected" : ""}`}>Tôi là thân chủ</button>
-                <button type="button" onClick={() => setRegRole("counselor")} className={`chip flex-1 rounded-md px-3 py-2 text-sm ${regRole === "counselor" ? "selected" : ""}`}>Tôi là tâm lý viên</button>
+            <form onSubmit={handleRegister}>
+              <div className="flex gap-2 mb-4">
+                <button type="button" onClick={() => setRegRole("client")} className={`chip flex-1 px-3 py-2 text-sm ${regRole === "client" ? "selected" : ""}`}>Tôi là thân chủ</button>
+                <button type="button" onClick={() => setRegRole("counselor")} className={`chip flex-1 px-3 py-2 text-sm ${regRole === "counselor" ? "selected" : ""}`}>Tôi là tâm lý viên</button>
               </div>
 
-              <div>
-                <label className="text-xs text-soft mb-1 block">Họ và tên</label>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" />
+              <div className="input-group">
+                <label htmlFor="reg-name">Họ và tên</label>
+                <input id="reg-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nhập họ tên của bạn..." />
               </div>
-              <div>
-                <label className="text-xs text-soft mb-1 block">Email</label>
-                <input type="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" />
+              <div className="input-group">
+                <label htmlFor="reg-email">Email</label>
+                <input id="reg-email" type="email" autoComplete="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder="ban@vidu.vn" />
               </div>
-              <div>
-                <label className="text-xs text-soft mb-1 block">Mật khẩu</label>
-                <input type="password" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" />
+              <div className="input-group">
+                <label htmlFor="reg-password">Mật khẩu</label>
+                <input id="reg-password" type="password" autoComplete="new-password" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} placeholder="Tối thiểu 6 ký tự" />
               </div>
 
               {regRole === "client" ? (
-                <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs text-soft mb-1 block">Ngày sinh</label>
-                      <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-soft mb-1 block">Số điện thoại</label>
-                      <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full rounded-md px-3 py-2 text-sm" />
-                    </div>
+                <div className="form-row">
+                  <div className="input-group">
+                    <label htmlFor="reg-dob">Ngày sinh</label>
+                    <input id="reg-dob" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
                   </div>
-                </>
+                  <div className="input-group">
+                    <label htmlFor="reg-phone">Số điện thoại</label>
+                    <input id="reg-phone" type="text" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="09xx xxx xxx" />
+                  </div>
+                </div>
               ) : (
                 <>
-                  <div>
-                    <label className="text-xs text-soft mb-1 block">Số năm kinh nghiệm</label>
-                    <input type="text" value={exp} onChange={(e) => setExp(e.target.value)} placeholder="vd: 5 năm kinh nghiệm" className="w-full rounded-md px-3 py-2 text-sm" />
+                  <div className="input-group">
+                    <label htmlFor="reg-exp">Số năm kinh nghiệm</label>
+                    <input id="reg-exp" type="text" value={exp} onChange={(e) => setExp(e.target.value)} placeholder="vd: 5 năm kinh nghiệm" />
                   </div>
-                  <div>
-                    <label className="text-xs text-soft mb-1 block">Chuyên môn</label>
-                    <div className="flex flex-wrap gap-1.5">
+                  <div className="input-group">
+                    <label>Chuyên môn</label>
+                    <div className="flex flex-wrap gap-2">
                       {SPECIALTY_TAGS.map((tag) => (
-                        <button type="button" key={tag} onClick={() => toggleSpecialty(tag)} className={`chip rounded-md px-2.5 py-1 text-xs ${specialty.includes(tag) ? "selected" : ""}`}>{tag}</button>
+                        <button type="button" key={tag} onClick={() => toggleSpecialty(tag)} aria-pressed={specialty.includes(tag)} className={`chip px-3 py-1 text-xs ${specialty.includes(tag) ? "selected" : ""}`}>{tag}</button>
                       ))}
                     </div>
                   </div>
-                  <div>
-                    <label className="text-xs text-soft mb-1 block">Giới thiệu ngắn</label>
-                    <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={2} className="w-full rounded-md px-3 py-2 text-sm" />
+                  <div className="input-group">
+                    <label htmlFor="reg-bio">Giới thiệu ngắn</label>
+                    <textarea id="reg-bio" value={bio} onChange={(e) => setBio(e.target.value)} rows={2} />
                   </div>
-                  <div className="text-xs text-soft">Hồ sơ của bạn sẽ cần quản trị viên duyệt trước khi hiển thị công khai cho thân chủ.</div>
+                  <div className="form-note">Hồ sơ của bạn sẽ cần quản trị viên duyệt trước khi hiển thị công khai cho thân chủ.</div>
                 </>
               )}
 
-              <button type="submit" disabled={submitting} className="btn-primary rounded-md px-4 py-2.5 text-sm w-full">
+              <button type="submit" disabled={submitting} className="btn btn-glow" style={{ width: "100%", fontSize: "1.05rem", padding: "14px" }}>
                 {submitting ? "Đang tạo tài khoản..." : "Tạo tài khoản"}
               </button>
             </form>
           )}
         </div>
-      </div>
-      <div className="border-t border-app">
-        <div className="max-w-5xl mx-auto px-6 py-4 text-xs text-soft flex items-center justify-between flex-wrap gap-2">
-          <span className="flex items-center gap-2"><Phone size={14} /> Cần hỗ trợ khẩn cấp? Gọi {EMERGENCY_PHONE} hoặc {HOTLINE.name}: {HOTLINE.phone}</span>
-          <span>Hồ sơ tài khoản được lưu lại cho lần truy cập sau.</span>
-        </div>
-      </div>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }
 
 /* ---------------------------------------------------------------------- */
-/* Sidebar / shell                                                         */
+/* Thanh điều hướng / khung ứng dụng                                       */
 /* ---------------------------------------------------------------------- */
 
 const NAV = {
   client: [
     { id: "dashboard", label: "Tổng quan", icon: Home },
-    { id: "screening", label: "Sàng lọc AI", icon: ClipboardList },
-    { id: "match", label: "Tìm tâm lý viên", icon: Sparkles },
+    { id: "chat", label: "Sàng lọc & Trò chuyện AI", icon: MessageCircle },
     { id: "appointments", label: "Lịch hẹn", icon: CalendarDays },
-    { id: "chat", label: "Trò chuyện", icon: MessageCircle },
     { id: "mood", label: "Nhật ký cảm xúc", icon: HeartPulse },
     { id: "exercises", label: "Bài tập CBT", icon: BookOpen },
   ],
@@ -507,8 +1142,7 @@ const NAV = {
     { id: "dashboard", label: "Tổng quan", icon: Home },
     { id: "schedule", label: "Lịch làm việc", icon: CalendarDays },
     { id: "clients", label: "Thân chủ", icon: Users },
-    { id: "chat", label: "Trò chuyện", icon: MessageCircle },
-    { id: "assign", label: "Giao bài tập CBT", icon: BookOpen },
+    { id: "chat", label: "Trò chuyện & Giao bài tập", icon: MessageCircle },
     { id: "notes", label: "Ghi chú ca", icon: NotebookPen },
   ],
   admin: [
@@ -528,32 +1162,37 @@ const NAV = {
 
 const ROLE_LABEL = { client: "Thân chủ", counselor: "Tâm lý viên", admin: "Quản trị viên", supervisor: "Giám sát viên" };
 
-function Sidebar({ session, view, setView, onLogout }) {
+function AppNavbar({ session, view, setView, onLogout }) {
+  const initial = (session.name || "?").trim().charAt(0).toUpperCase();
   return (
-    <div className="bg-sidebar w-64 shrink-0 min-h-screen flex flex-col">
-      <div className="px-5 py-6">
-        <div className="serif text-xl text-sidebar">An Nhiên</div>
-        <div className="text-xs text-sidebar-soft mt-1">{session.name}</div>
-        <div className="text-xs text-sidebar-soft">{ROLE_LABEL[session.role]}</div>
-      </div>
-      <nav className="flex-1 px-2 space-y-0.5">
+    <nav className="navbar navbar-app" aria-label="Điều hướng chính">
+      <Logo />
+      <ul className="nav-links app-nav-links">
         {NAV[session.role].map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setView(item.id)}
-            className={`sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-r-md transition-colors ${view === item.id ? "active" : ""}`}
-          >
-            <item.icon size={17} />
-            {item.label}
-          </button>
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => setView(item.id)}
+              className="nav-link"
+              aria-current={view === item.id ? "page" : undefined}
+            >
+              <item.icon size={17} aria-hidden="true" />
+              {item.label}
+            </button>
+          </li>
         ))}
-      </nav>
-      <div className="px-2 pb-4 pt-2 border-t border-white/10">
-        <button onClick={onLogout} className="sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-r-md">
-          <LogOut size={17} /> Đăng xuất
+      </ul>
+      <div className="nav-user">
+        <div className="avatar" aria-hidden="true">{initial}</div>
+        <div className="nav-user-text">
+          <div className="nav-user-name">{session.name}</div>
+          <div className="nav-user-role">{ROLE_LABEL[session.role]}</div>
+        </div>
+        <button type="button" onClick={onLogout} className="btn btn-line btn-sm">
+          <LogOut size={16} aria-hidden="true" /> Đăng xuất
         </button>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -568,7 +1207,7 @@ function ClientDashboard({ state, session, setView }) {
   const exercisesAssigned = state.exercisesAssigned.filter((e) => e.clientId === clientId);
   const appointments = state.appointments.filter((a) => a.clientId === clientId);
   const nextAppt = appointments.find((a) => a.status !== "hoan_thanh" && a.status !== "tu_choi");
-  const pendingExercises = exercisesAssigned.filter((e) => e.status === "todo");
+  const pendingExercises = exercisesAssigned.filter((e) => e.status !== "done");
   const lastMood = moodLogs[moodLogs.length - 1];
 
   return (
@@ -579,9 +1218,9 @@ function ClientDashboard({ state, session, setView }) {
         <div className="bg-primary-soft border border-app rounded-lg p-5 flex items-center justify-between gap-4 flex-wrap">
           <div>
             <div className="font-medium text-ink mb-1">Bạn chưa làm bài sàng lọc tâm lý</div>
-            <div className="text-sm text-soft">Chỉ mất khoảng 5 phút để hệ thống hiểu bạn hơn và gợi ý tâm lý viên phù hợp.</div>
+            <div className="text-sm text-soft">Chỉ mất khoảng 5 phút — nhắn tin với trợ lý AI để làm sàng lọc và nhận gợi ý tâm lý viên phù hợp ngay trong cùng một cuộc trò chuyện.</div>
           </div>
-          <button onClick={() => setView("screening")} className="btn-primary rounded-md px-4 py-2 text-sm">Bắt đầu sàng lọc</button>
+          <button onClick={() => setView("chat")} className="btn-primary rounded-md px-4 py-2 text-sm">Trò chuyện với trợ lý AI</button>
         </div>
       )}
 
@@ -596,11 +1235,15 @@ function ClientDashboard({ state, session, setView }) {
           <div className="font-medium text-ink mb-3">Lịch hẹn sắp tới</div>
           {nextAppt ? (
             <div className="text-sm">
-              <div className="text-ink">{nextAppt.counselorName}</div>
+              <div className="text-ink flex items-center gap-2 flex-wrap">
+                <span>{anonCounselorLabel(nextAppt.counselorId)}</span>
+                {nextAppt.counselorMatch != null && <Badge tone="accent">Phù hợp {nextAppt.counselorMatch}%</Badge>}
+              </div>
               <div className="text-soft">{nextAppt.slot}</div>
               <Badge tone={nextAppt.status === "xac_nhan" ? "success" : "accent"}>
                 {nextAppt.status === "cho_xac_nhan" ? "Chờ xác nhận" : nextAppt.status === "xac_nhan" ? "Đã xác nhận" : "Đã từ chối"}
               </Badge>
+              {nextAppt.sessionNumber && <div className="text-xs text-primary mt-2">Buổi {nextAppt.sessionNumber}: {nextAppt.sessionTitle}</div>}
             </div>
           ) : <EmptyState text="Chưa có lịch hẹn nào. Tìm tâm lý viên phù hợp để đặt lịch." />}
         </div>
@@ -613,7 +1256,7 @@ function ClientDashboard({ state, session, setView }) {
                 return (
                   <li key={e.id} className="flex items-center justify-between">
                     <span className="text-ink">{ex?.title}</span>
-                    <Badge tone={e.status === "done" ? "success" : "accent"}>{e.status === "done" ? "Hoàn thành" : "Chưa làm"}</Badge>
+                    <Badge tone={EXERCISE_STATUS_TONE[e.status]}>{EXERCISE_STATUS_LABEL[e.status]}</Badge>
                   </li>
                 );
               })}
@@ -625,162 +1268,95 @@ function ClientDashboard({ state, session, setView }) {
   );
 }
 
-function ScreeningFlow({ state, actions, session, setView }) {
-  const clientId = session.profileId;
-  const existing = state.screeningResults[clientId] ?? null;
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState(Array(PHQ9_QUESTIONS.length).fill(null));
-  const [done, setDone] = useState(false);
-
-  const canNext = answers[step] !== null;
-  const score = useMemo(() => answers.reduce((a, b) => a + (b ?? 0), 0), [answers]);
-  const severity = useMemo(() => severityFromScore(score), [score]);
-  const riskFlag = (answers[8] ?? 0) >= 1;
-
-  function submit() {
-    const result = { score, severity, riskFlag, date: "hôm nay" };
-    actions.setScreeningResult(clientId, result);
-    if (riskFlag) actions.addRiskAlert(clientId, session.name);
-    setDone(true);
-  }
-
-  if (existing && !done) {
-    return (
-      <div className="fade-in space-y-5">
-        <SectionHeading title="Sàng lọc tâm lý ban đầu" />
-        <div className="bg-surface border border-app rounded-lg p-6">
-          <div className="text-sm text-soft mb-2">Kết quả gần nhất của bạn</div>
-          <div className="serif text-3xl text-ink mb-1">{existing.severity.level}</div>
-          <div className="text-sm text-soft mb-4">Điểm PHQ-9: {existing.score}/27 — đây không phải là chẩn đoán y khoa.</div>
-          {existing.riskFlag && <div className="mb-4"><CrisisBanner /></div>}
-          <button onClick={() => { setDone(false); setStep(0); setAnswers(Array(PHQ9_QUESTIONS.length).fill(null)); }} className="btn-outline rounded-md px-4 py-2 text-sm">
-            Làm lại bài sàng lọc
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (done) {
-    return (
-      <div className="fade-in space-y-5 max-w-xl">
-        <SectionHeading title="Kết quả sàng lọc" />
-        {riskFlag && <CrisisBanner />}
-        <div className="bg-surface border border-app rounded-lg p-6">
-          <div className="text-sm text-soft mb-2">Mức độ ước tính</div>
-          <div className="serif text-4xl text-ink mb-2">{severity.level}</div>
-          <div className="text-sm text-soft mb-4">Điểm PHQ-9: {score}/27. Đây là một công cụ sàng lọc, không thay thế chẩn đoán từ chuyên gia.</div>
-          <div className="flex gap-2 flex-wrap mb-5">{severity.tags.map((t) => <Badge key={t} tone="primary">{t}</Badge>)}</div>
-          <button onClick={() => setView("match")} className="btn-primary rounded-md px-4 py-2 text-sm w-full">Xem tâm lý viên phù hợp</button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="fade-in max-w-xl space-y-5">
-      <SectionHeading title="Sàng lọc tâm lý ban đầu" eyebrow={`Câu ${step + 1}/${PHQ9_QUESTIONS.length}`} />
-      <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden">
-        <div className="h-full bg-primary" style={{ width: `${((step + 1) / PHQ9_QUESTIONS.length) * 100}%` }} />
-      </div>
-      <div className="bg-surface border border-app rounded-lg p-6">
-        <div className="text-xs text-soft mb-2">Trong 2 tuần qua, bạn có gặp phải:</div>
-        <div className="text-lg text-ink mb-5">{PHQ9_QUESTIONS[step]}</div>
-        <div className="space-y-2">
-          {PHQ9_OPTIONS.map((opt, i) => (
-            <button key={opt} onClick={() => { const next = [...answers]; next[step] = i; setAnswers(next); }}
-              className={`chip w-full text-left rounded-md px-4 py-2.5 text-sm ${answers[step] === i ? "selected" : ""}`}>
-              {opt}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex justify-between">
-        <button disabled={step === 0} onClick={() => setStep(step - 1)} className="btn-ghost text-sm px-3 py-2 disabled:opacity-40">Quay lại</button>
-        {step < PHQ9_QUESTIONS.length - 1 ? (
-          <button disabled={!canNext} onClick={() => setStep(step + 1)} className="btn-primary rounded-md px-4 py-2 text-sm disabled:opacity-40">Tiếp tục</button>
-        ) : (
-          <button disabled={!canNext} onClick={submit} className="btn-primary rounded-md px-4 py-2 text-sm disabled:opacity-40">Hoàn tất & xem kết quả</button>
-        )}
-      </div>
-    </div>
-  );
+function rankCounselors(approved, tags) {
+  return approved
+    .map((c) => {
+      const overlap = c.specialty.filter((s) => tags.includes(s)).length;
+      const match = Math.min(98, 62 + overlap * 16 + (c.rating - 4.5) * 10);
+      return { ...c, match: Math.round(match) };
+    })
+    .sort((a, b) => b.match - a.match);
 }
 
-function CounselorFinder({ state, actions, session, setView }) {
+function CounselorSuggestionList({ state, actions, session, screeningResult }) {
   const clientId = session.profileId;
   const [bookingId, setBookingId] = useState(null);
   const myAppointments = state.appointments.filter((a) => a.clientId === clientId);
-  const bookedIds = useMemo(() => new Set(myAppointments.map((a) => a.counselorId)), [myAppointments]);
   const approved = state.counselors.filter((c) => c.status === "approved");
-  const screeningResult = state.screeningResults[clientId] ?? null;
   const tags = screeningResult?.severity.tags ?? [];
+  const ranked = useMemo(() => rankCounselors(approved, tags), [approved, tags]);
 
-  const ranked = useMemo(() => {
-    return approved
-      .map((c) => {
-        const overlap = c.specialty.filter((s) => tags.includes(s)).length;
-        const match = Math.min(98, 62 + overlap * 16 + (c.rating - 4.5) * 10);
-        return { ...c, match: Math.round(match) };
-      })
-      .sort((a, b) => b.match - a.match);
-  }, [approved, tags]);
+  // Xác định trạng thái đặt lịch của thân chủ với từng tâm lý viên:
+  // - "course_done": tâm lý viên đã đánh dấu hoàn thành cả liệu trình → không đặt thêm được nữa.
+  // - "active": đang có buổi chờ xác nhận hoặc đã xác nhận → chờ buổi đó diễn ra.
+  // - "can_book_next": buổi gần nhất đã hoàn thành (hoặc bị từ chối) và liệu trình
+  //    chưa kết thúc → thân chủ có thể chủ động hẹn tiếp buổi tiếp theo.
+  // - "new": chưa từng đặt lịch với tâm lý viên này.
+  function bookingStateFor(counselorId) {
+    if (state.courseCompletions?.[`${clientId}-${counselorId}`]) return "course_done";
+    const withThisCounselor = myAppointments.filter((a) => a.counselorId === counselorId);
+    if (withThisCounselor.length === 0) return "new";
+    if (withThisCounselor.some((a) => a.status === "cho_xac_nhan" || a.status === "xac_nhan")) return "active";
+    return "can_book_next";
+  }
 
   function book(counselor, slot) {
     actions.addAppointment(clientId, session.name, counselor, slot);
     setBookingId(null);
   }
 
+  if (ranked.length === 0) {
+    return <EmptyState text="Hiện chưa có tâm lý viên nào sẵn sàng nhận thân chủ mới." />;
+  }
+
   return (
-    <div className="fade-in space-y-5">
-      <SectionHeading
-        title="Tâm lý viên phù hợp với bạn"
-        eyebrow={screeningResult ? "Gợi ý dựa trên kết quả sàng lọc AI" : "Chưa có kết quả sàng lọc — đang hiển thị danh sách chung"}
-        action={!screeningResult && <button onClick={() => setView("screening")} className="btn-outline rounded-md px-3 py-1.5 text-sm">Làm sàng lọc trước</button>}
-      />
-      <div className="space-y-4">
-        {ranked.map((c) => (
-          <div key={c.id} className="bg-surface border border-app rounded-lg p-5">
-            <div className="flex justify-between gap-4 flex-wrap">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-ink">{c.name}</span>
-                  <span className="flex items-center gap-1 text-xs text-soft"><Star size={12} className="text-accent" fill="currentColor" /> {c.rating}</span>
-                </div>
-                <div className="text-xs text-soft mb-2">{c.exp}</div>
-                <p className="text-sm text-soft max-w-md mb-2">{c.bio}</p>
-                <div className="flex gap-1.5 flex-wrap">{c.specialty.map((s) => <Badge key={s} tone="primary">{s}</Badge>)}</div>
+    <div className="space-y-3">
+      {ranked.slice(0, 3).map((c) => {
+        const bState = bookingStateFor(c.id);
+        return (
+        <div key={c.id} className="bg-surface border border-app rounded-lg p-4">
+          <div className="flex justify-between gap-3 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-medium text-ink text-sm">{anonCounselorLabel(c.id)}</span>
+                <span className="flex items-center gap-1 text-xs text-soft"><Star size={11} className="text-accent" fill="currentColor" /> {c.rating}</span>
               </div>
-              <div className="text-right shrink-0">
-                {screeningResult && <div className="text-sm text-accent font-medium mb-2">Phù hợp {c.match}%</div>}
-                {screeningResult && (
-                  <div className="text-xs text-soft mb-2">Lộ trình đề xuất: {sessionPlanFromSeverity(screeningResult.severity.level)} buổi</div>
-                )}
-                {bookedIds.has(c.id) ? (
-                  <Badge tone="success">Đã đặt lịch</Badge>
-                ) : (
-                  <button onClick={() => setBookingId(bookingId === c.id ? null : c.id)} className="btn-primary rounded-md px-4 py-2 text-sm">Đặt lịch</button>
-                )}
+              <div className="text-xs text-soft mb-1">{c.exp}</div>
+              <p className="text-xs text-soft max-w-xs mb-1.5">{c.bio}</p>
+              <div className="flex gap-1 flex-wrap">{c.specialty.map((s) => <Badge key={s} tone="primary">{s}</Badge>)}</div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="text-sm text-accent font-medium mb-1.5">Phù hợp {c.match}%</div>
+              {bState === "active" ? (
+                <Badge tone="success">Đã đặt lịch</Badge>
+              ) : bState === "course_done" ? (
+                <Badge tone="primary">Đã hoàn thành liệu trình</Badge>
+              ) : (
+                <button onClick={() => setBookingId(bookingId === c.id ? null : c.id)} className="btn-primary rounded-md px-3 py-1.5 text-xs">
+                  {bState === "can_book_next" ? "Hẹn buổi tiếp theo" : "Đặt lịch"}
+                </button>
+              )}
+            </div>
+          </div>
+          {bookingId === c.id && (
+            <div className="mt-3 pt-3 border-t border-app">
+              <div className="text-xs text-soft mb-2">Chọn một khung giờ:</div>
+              <div className="flex flex-wrap gap-2">
+                {SLOTS.map((s) => (
+                  <button key={s} onClick={() => book(c, s)} className="chip rounded-md px-2.5 py-1 text-xs flex items-center gap-1">
+                    <Clock size={12} /> {s}
+                  </button>
+                ))}
               </div>
             </div>
-            {bookingId === c.id && (
-              <div className="mt-4 pt-4 border-t border-app">
-                <div className="text-sm text-soft mb-2">Chọn một khung giờ:</div>
-                <div className="flex flex-wrap gap-2">
-                  {SLOTS.map((s) => (
-                    <button key={s} onClick={() => book(c, s)} className="chip rounded-md px-3 py-1.5 text-sm flex items-center gap-1.5">
-                      <Clock size={13} /> {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+          )}
+        </div>
+        );
+      })}
     </div>
   );
 }
+
 
 function AppointmentsView({ state, actions, session }) {
   const clientId = session.profileId;
@@ -809,9 +1385,12 @@ function AppointmentsView({ state, actions, session }) {
             <Badge tone={screeningResult.riskFlag ? "danger" : "primary"}>{screeningResult.severity.level}</Badge>
           </div>
           <div className="text-sm text-soft mb-3">Buổi {completed}/{totalSessions} — tâm lý viên đề xuất khoảng {totalSessions} buổi tham vấn (8–12 buổi) dựa trên kết quả sàng lọc của bạn.</div>
-          <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden max-w-sm">
+          <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden max-w-sm mb-3">
             <div className="h-full bg-primary" style={{ width: `${Math.min(100, (completed / totalSessions) * 100)}%` }} />
           </div>
+          {completed < totalSessions && (
+            <SessionPlanCard plan={therapySessionContent(completed + 1, totalSessions)} />
+          )}
         </div>
       )}
       {myAppointments.length === 0 && <EmptyState text="Bạn chưa có lịch hẹn nào." />}
@@ -819,10 +1398,19 @@ function AppointmentsView({ state, actions, session }) {
         <div key={a.id} className="bg-surface border border-app rounded-lg p-5">
           <div className="flex justify-between items-start flex-wrap gap-3">
             <div>
-              <div className="font-medium text-ink">{a.counselorName}</div>
+              <div className="font-medium text-ink flex items-center gap-2 flex-wrap">
+                <span>{anonCounselorLabel(a.counselorId)}</span>
+                {a.counselorMatch != null && <Badge tone="accent">Phù hợp {a.counselorMatch}%</Badge>}
+              </div>
               <div className="text-sm text-soft flex items-center gap-1.5 mt-1"><CalendarDays size={14} /> {a.slot}</div>
+              {a.sessionNumber && <div className="text-xs text-primary mt-1">Buổi {a.sessionNumber}: {a.sessionTitle}</div>}
             </div>
-            <Badge tone={statusMap[a.status].tone}>{statusMap[a.status].label}</Badge>
+            <div className="flex items-center gap-2">
+              <Badge tone={statusMap[a.status].tone}>{statusMap[a.status].label}</Badge>
+              {state.courseCompletions?.[`${clientId}-${a.counselorId}`] && (
+                <Badge tone="primary">Đã hoàn thành liệu trình</Badge>
+              )}
+            </div>
           </div>
           {a.status === "hoan_thanh" && !a.reviewed && (
             <div className="mt-4 pt-4 border-t border-app">
@@ -868,11 +1456,13 @@ function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole, readOn
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {messages.length === 0 && <div className="text-sm text-soft">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện.</div>}
         {messages.map((m, i) => {
-          const mine = readOnly ? m.sender === rightSenderLabel : m.sender === viewerRole;
+          const isAI = m.sender === "ai";
+          const mine = !isAI && (readOnly ? m.sender === rightSenderLabel : m.sender === viewerRole);
           return (
             <div key={i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-              {readOnly && <div className="text-[11px] text-soft mb-0.5 px-1">{m.sender === leftSenderLabel ? leftSenderLabel : rightSenderLabel}</div>}
-              <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${mine ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
+              {isAI && <div className="text-[11px] text-accent mb-0.5 px-1 flex items-center gap-1"><Sparkles size={11} /> Trợ lý AI chấm bài</div>}
+              {!isAI && readOnly && <div className="text-[11px] text-soft mb-0.5 px-1">{m.sender === leftSenderLabel ? leftSenderLabel : rightSenderLabel}</div>}
+              <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${isAI ? "bg-accent-soft text-ink" : mine ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
             </div>
           );
         })}
@@ -893,6 +1483,267 @@ function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole, readOn
   );
 }
 
+function CounselorClientChat({ state, actions, session, clientId, counselorId }) {
+  const viewerRole = session.role; // "client" | "counselor"
+  const threadId = `${clientId}-${counselorId}`;
+  const messages = state.messages[threadId] ?? [];
+  const [text, setText] = useState("");
+  const [assigning, setAssigning] = useState(false);
+  const [selectedEx, setSelectedEx] = useState(state.exerciseLibrary[0]?.id);
+  const [submissionText, setSubmissionText] = useState("");
+  // Không dùng tên thật ở đây: thân chủ chỉ thấy mã ẩn danh của tâm lý viên
+  // và ngược lại, để đảm bảo bảo mật danh tính hai chiều.
+  const clientLabel = anonClientLabel(clientId);
+  const counselorLabel = anonCounselorLabel(counselorId);
+
+  const assignments = state.exercisesAssigned.filter((e) => e.clientId === clientId && e.counselorId === counselorId);
+  const activeAssignment = [...assignments].reverse().find((e) => e.status !== "done");
+  const activeExercise = activeAssignment ? state.exerciseLibrary.find((x) => x.id === activeAssignment.exerciseId) : null;
+
+  // Buổi trị liệu sắp/đang diễn ra giữa hai bên, cùng nội dung trọng tâm gắn sẵn
+  // từ lúc đặt lịch — dùng để cả hai bên biết cần bắt đầu buổi nào.
+  const upcomingSessionAppt = state.appointments.find(
+    (a) => a.clientId === clientId && a.counselorId === counselorId && (a.status === "xac_nhan" || a.status === "cho_xac_nhan")
+  );
+
+  function send() {
+    if (!text.trim()) return;
+    actions.sendMessage(threadId, text, viewerRole);
+    setText("");
+  }
+
+  function submit() {
+    if (!submissionText.trim()) return;
+    actions.submitExercise(activeAssignment.id, submissionText);
+    setSubmissionText("");
+  }
+
+  return (
+    <div className="bg-surface border border-app rounded-lg flex flex-col h-[560px]">
+      <div className="px-5 py-4 border-b border-app flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <div className="font-medium text-ink">{viewerRole === "counselor" ? clientLabel : counselorLabel}</div>
+          <div className="text-xs text-soft">{viewerRole === "counselor" ? "Thân chủ (ẩn danh)" : "Tâm lý viên của bạn (ẩn danh)"}</div>
+        </div>
+        {viewerRole === "counselor" && (
+          <button onClick={() => setAssigning((v) => !v)} className="btn-outline rounded-md px-3 py-1.5 text-xs flex items-center gap-1.5">
+            <BookOpen size={14} /> Giao bài tập
+          </button>
+        )}
+      </div>
+
+      {upcomingSessionAppt?.sessionNumber && (
+        <div className="px-5 py-3 border-b border-app">
+          <SessionPlanCard plan={{
+            session: upcomingSessionAppt.sessionNumber,
+            title: upcomingSessionAppt.sessionTitle,
+            content: upcomingSessionAppt.sessionContent,
+            modules: upcomingSessionAppt.sessionModules,
+          }} />
+        </div>
+      )}
+
+      {viewerRole === "counselor" && assigning && (
+        <div className="px-5 py-3 border-b border-app bg-surface-soft space-y-2">
+          <div className="flex flex-wrap gap-1.5">
+            {state.exerciseLibrary.map((ex) => (
+              <button key={ex.id} onClick={() => setSelectedEx(ex.id)} className={`chip rounded-md px-3 py-1.5 text-xs ${selectedEx === ex.id ? "selected" : ""}`}>{ex.title}</button>
+            ))}
+          </div>
+          <button
+            onClick={() => { actions.assignExercise(clientId, selectedEx, counselorId); setAssigning(false); }}
+            className="btn-primary rounded-md px-3 py-1.5 text-xs"
+          >
+            Giao bài tập này cho {clientLabel}
+          </button>
+        </div>
+      )}
+
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        {messages.length === 0 && <div className="text-sm text-soft">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện.</div>}
+        {messages.map((m, i) => {
+          const isAI = m.sender === "ai";
+          const mine = !isAI && m.sender === viewerRole;
+          return (
+            <div key={i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+              {isAI && <div className="text-[11px] text-accent mb-0.5 px-1 flex items-center gap-1"><Sparkles size={11} /> Trợ lý AI chấm bài</div>}
+              <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${isAI ? "bg-accent-soft text-ink" : mine ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
+            </div>
+          );
+        })}
+
+        {activeExercise && (
+          <div className="bg-primary-soft border border-app rounded-lg p-4 text-sm">
+            <div className="flex items-center gap-2 flex-wrap mb-1">
+              <BookOpen size={15} className="text-primary" />
+              <span className="font-medium text-ink">{activeExercise.title}</span>
+              <Badge tone={EXERCISE_STATUS_TONE[activeAssignment.status]}>{EXERCISE_STATUS_LABEL[activeAssignment.status]}</Badge>
+            </div>
+            <div className="text-xs text-soft mb-2">{activeExercise.category} · {activeExercise.duration}</div>
+            <p className="text-xs text-soft mb-3">{activeExercise.content}</p>
+
+            {activeAssignment.status === "todo" && viewerRole === "client" && (
+              <div className="space-y-2">
+                <textarea value={submissionText} onChange={(e) => setSubmissionText(e.target.value)} rows={3}
+                  placeholder="Viết bài làm của bạn tại đây..." className="w-full rounded-md px-3 py-2 text-sm" />
+                <button onClick={submit} className="btn-primary rounded-md px-4 py-2 text-sm">Nộp bài</button>
+              </div>
+            )}
+            {activeAssignment.status === "todo" && viewerRole === "counselor" && (
+              <div className="text-xs text-soft">Đang chờ {clientLabel} làm bài.</div>
+            )}
+            {activeAssignment.status === "submitted" && (
+              <div className="space-y-2">
+                <div className="bg-surface rounded-md p-3 text-xs text-ink border border-app">
+                  <div className="text-soft mb-1">Bài làm đã nộp:</div>
+                  {activeAssignment.submission}
+                </div>
+                {viewerRole === "counselor" && (
+                  <button onClick={() => actions.gradeExerciseWithAI(activeAssignment.id)} className="btn-accent rounded-md px-4 py-2 text-sm flex items-center gap-1.5">
+                    <Sparkles size={14} /> Nhờ AI chấm bài
+                  </button>
+                )}
+                {viewerRole === "client" && <div className="text-xs text-soft">Bài làm của bạn đang chờ được chấm.</div>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="p-3 border-t border-app flex gap-2">
+        <input type="text" value={text} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") send(); }}
+          placeholder="Nhập tin nhắn..." className="flex-1 rounded-md px-3 py-2 text-sm" />
+        <button onClick={send} className="btn-primary rounded-md px-3.5"><Send size={16} /></button>
+      </div>
+    </div>
+  );
+}
+
+function AIAssistantThread({ state, actions, session }) {
+  const clientId = session.profileId;
+  const aiThread = `ai-${clientId}`;
+  const screeningResult = state.screeningResults[clientId] ?? null;
+  const freeformMessages = state.messages[aiThread] ?? [];
+
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState(Array(PHQ9_QUESTIONS.length).fill(null));
+  const [text, setText] = useState("");
+
+  const inQuiz = !screeningResult;
+  const revealCount = inQuiz ? step : PHQ9_QUESTIONS.length;
+
+  function selectAnswer(i) {
+    const next = [...answers];
+    next[step] = i;
+    setAnswers(next);
+    if (step < PHQ9_QUESTIONS.length - 1) {
+      setStep(step + 1);
+      return;
+    }
+    const finalScore = next.reduce((a, b) => a + (b ?? 0), 0);
+    const result = { score: finalScore, severity: severityFromScore(finalScore), riskFlag: (next[8] ?? 0) >= 1, date: "hôm nay" };
+    actions.setScreeningResult(clientId, result);
+    if (result.riskFlag) actions.addRiskAlert(clientId, session.name);
+  }
+
+  function retake() {
+    actions.setScreeningResult(clientId, null);
+    setAnswers(Array(PHQ9_QUESTIONS.length).fill(null));
+    setStep(0);
+  }
+
+  function send() {
+    if (!text.trim()) return;
+    actions.sendMessage(aiThread, text, "client");
+    setText("");
+  }
+
+  return (
+    <div className="bg-surface border border-app rounded-lg flex flex-col h-[560px]">
+      <div className="px-5 py-4 border-b border-app">
+        <div className="font-medium text-ink flex items-center gap-2"><Sparkles size={16} className="text-accent" /> Trợ lý AI — Sàng lọc &amp; tìm tâm lý viên</div>
+        <div className="text-xs text-soft">Hỗ trợ tự động, không thay thế tâm lý viên</div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        <div className="flex flex-col items-start">
+          <div className="max-w-[85%] rounded-lg px-3.5 py-2 text-sm bg-surface-soft text-ink">
+            Xin chào {session.name}, mình là trợ lý AI của An Nhiên. Trước tiên mình sẽ hỏi bạn 9 câu ngắn (PHQ-9) về 2 tuần vừa qua để hiểu bạn hơn, sau đó gợi ý tâm lý viên phù hợp ngay tại đây.
+          </div>
+        </div>
+
+        {answers.slice(0, revealCount).map((a, i) => a !== null && (
+          <React.Fragment key={i}>
+            <div className="flex flex-col items-start">
+              <div className="max-w-[85%] rounded-lg px-3.5 py-2 text-sm bg-surface-soft text-ink">{PHQ9_QUESTIONS[i]}</div>
+            </div>
+            <div className="flex flex-col items-end">
+              <div className="max-w-[75%] rounded-lg px-3.5 py-2 text-sm bg-primary text-onprimary">{PHQ9_OPTIONS[a]}</div>
+            </div>
+          </React.Fragment>
+        ))}
+
+        {inQuiz && (
+          <div className="flex flex-col items-start gap-2">
+            <div className="max-w-[85%] rounded-lg px-3.5 py-2 text-sm bg-surface-soft text-ink">
+              <div className="text-[11px] text-soft mb-1">Câu {step + 1}/{PHQ9_QUESTIONS.length} — Trong 2 tuần qua, bạn có gặp phải:</div>
+              {PHQ9_QUESTIONS[step]}
+            </div>
+            <div className="flex flex-wrap gap-2 max-w-[85%]">
+              {PHQ9_OPTIONS.map((opt, i) => (
+                <button key={opt} onClick={() => selectAnswer(i)} className="chip rounded-md px-3 py-1.5 text-sm">{opt}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!inQuiz && (
+          <>
+            <div className="flex flex-col items-start">
+              <div className="max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm bg-surface-soft text-ink space-y-2">
+                <div>Cảm ơn bạn đã chia sẻ. Dựa trên câu trả lời, mức độ ước tính của bạn là:</div>
+                <div className="serif text-2xl text-ink">{screeningResult.severity.level}</div>
+                <div className="text-xs text-soft">
+                  Điểm PHQ-9: {screeningResult.score}/27 — đây là công cụ sàng lọc, không phải chẩn đoán y khoa.
+                  Lộ trình đề xuất: {sessionPlanFromSeverity(screeningResult.severity.level)} buổi.
+                </div>
+                <div className="flex gap-1.5 flex-wrap">{screeningResult.severity.tags.map((t) => <Badge key={t} tone="primary">{t}</Badge>)}</div>
+              </div>
+            </div>
+
+            {screeningResult.riskFlag && <CrisisBanner />}
+
+            <div className="flex flex-col items-start w-full">
+              <div className="max-w-[95%] w-full rounded-lg px-3.5 py-3 text-sm bg-surface-soft text-ink">
+                <div className="mb-3">Dựa trên kết quả, đây là những tâm lý viên phù hợp với bạn:</div>
+                <CounselorSuggestionList state={state} actions={actions} session={session} screeningResult={screeningResult} />
+              </div>
+            </div>
+
+            <div className="flex justify-start">
+              <button onClick={retake} className="btn-ghost text-xs px-2 py-1">Làm lại bài sàng lọc</button>
+            </div>
+
+            {freeformMessages.map((m, i) => (
+              <div key={i} className={`flex flex-col ${m.sender === "client" ? "items-end" : "items-start"}`}>
+                <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${m.sender === "client" ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+      {!inQuiz && (
+        <div className="p-3 border-t border-app flex gap-2">
+          <input type="text" value={text} onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") send(); }}
+            placeholder="Trò chuyện thêm với trợ lý AI..." className="flex-1 rounded-md px-3 py-2 text-sm" />
+          <button onClick={send} className="btn-primary rounded-md px-3.5"><Send size={16} /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ClientChatView({ state, actions, session }) {
   const clientId = session.profileId;
   const bookedCounselors = useMemo(() => {
@@ -902,29 +1753,27 @@ function ClientChatView({ state, actions, session }) {
 
   const aiThread = `ai-${clientId}`;
   const [thread, setThread] = useState(aiThread);
-  const tabs = [{ id: aiThread, label: "Chatbot CBT" }, ...bookedCounselors.map((c) => ({ id: `${clientId}-${c.id}`, label: c.name }))];
+  const tabs = [{ id: aiThread, label: "Trợ lý AI" }, ...bookedCounselors.map((c) => ({ id: `${clientId}-${c.id}`, label: anonCounselorLabel(c.id) }))];
 
   return (
     <div className="fade-in space-y-4">
-      <SectionHeading title="Trò chuyện" />
+      <SectionHeading title="Sàng lọc & Trò chuyện AI" eyebrow="Nhắn tin với trợ lý AI, làm sàng lọc và nhận gợi ý tâm lý viên ngay tại đây" />
       <div className="flex gap-2 flex-wrap">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setThread(t.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${thread === t.id ? "selected" : ""}`}>{t.label}</button>
         ))}
       </div>
       {thread === aiThread ? (
-        <ChatPanel threadLabel="Chatbot hỗ trợ CBT" subtitle="Hỗ trợ tự động, không thay thế tâm lý viên"
-          messages={state.messages[aiThread] ?? []} viewerRole="client"
-          onSend={(text) => actions.sendMessage(aiThread, text, "client")} />
+        <AIAssistantThread state={state} actions={actions} session={session} />
       ) : (
-        <ChatPanel threadLabel={bookedCounselors.find((c) => `${clientId}-${c.id}` === thread)?.name}
-          subtitle="Trò chuyện trực tiếp với tâm lý viên của bạn"
-          messages={state.messages[thread] ?? []} viewerRole="client"
-          onSend={(text) => actions.sendMessage(thread, text, "client")} />
+        <CounselorClientChat state={state} actions={actions} session={session}
+          clientId={clientId}
+          counselorId={bookedCounselors.find((c) => `${clientId}-${c.id}` === thread)?.id} />
       )}
     </div>
   );
 }
+
 
 function MoodJournalView({ state, actions, session }) {
   const clientId = session.profileId;
@@ -997,7 +1846,7 @@ function ExercisesClientView({ state, actions, session }) {
                 <div className="font-medium text-ink">{ex.title}</div>
                 <div className="text-xs text-soft mt-1">{ex.category} · {ex.duration}</div>
               </div>
-              <Badge tone={a.status === "done" ? "success" : "accent"}>{a.status === "done" ? "Hoàn thành" : "Chưa làm"}</Badge>
+              <Badge tone={EXERCISE_STATUS_TONE[a.status]}>{EXERCISE_STATUS_LABEL[a.status]}</Badge>
             </div>
             <button onClick={() => setOpenId(openId === a.id ? null : a.id)} className="text-sm text-primary mt-3">
               {openId === a.id ? "Ẩn chi tiết" : "Xem chi tiết"}
@@ -1005,7 +1854,19 @@ function ExercisesClientView({ state, actions, session }) {
             {openId === a.id && (
               <div className="mt-3 pt-3 border-t border-app text-sm text-soft space-y-3">
                 <p>{ex.content}</p>
-                {a.status !== "done" && <button onClick={() => actions.completeExercise(a.id)} className="btn-primary rounded-md px-4 py-2 text-sm">Đánh dấu hoàn thành</button>}
+                {a.status === "todo" && (
+                  <div className="text-xs text-soft">Bạn có thể nộp bài làm trực tiếp trong khung trò chuyện với tâm lý viên.</div>
+                )}
+                {a.status === "submitted" && (
+                  <div className="text-xs text-soft">Bài làm của bạn đã được gửi và đang chờ tâm lý viên nhờ AI chấm trong khung trò chuyện.</div>
+                )}
+                {a.status === "done" && a.aiGrade && (
+                  <div className="bg-accent-soft rounded-md p-3 text-xs text-ink">
+                    <div className="font-medium mb-1">Nhận xét AI: {a.aiGrade.score}/10</div>
+                    {a.aiGrade.feedback}
+                  </div>
+                )}
+                {a.status !== "done" && <button onClick={() => actions.completeExercise(a.id)} className="btn-outline rounded-md px-4 py-2 text-sm">Đánh dấu hoàn thành thủ công</button>}
               </div>
             )}
           </div>
@@ -1061,7 +1922,7 @@ function CounselorDashboard({ state, session, setView }) {
           <ul className="text-sm divide-y divide-app">
             {pending.map((a) => (
               <li key={a.id} className="py-2.5 flex justify-between">
-                <span>{a.clientName} · {a.slot}</span>
+                <span>{anonClientLabel(a.clientId)} · {a.slot}</span>
                 <Badge tone="accent">Chờ xác nhận</Badge>
               </li>
             ))}
@@ -1100,31 +1961,56 @@ function ScheduleView({ state, actions, session }) {
         const result = state.screeningResults[clientId] ?? null;
         const totalSessions = result ? sessionPlanFromSeverity(result.severity.level) : null;
         const completed = appts.filter((a) => a.status === "hoan_thanh").length;
+        const courseKey = `${clientId}-${counselorId}`;
+        const courseDone = !!state.courseCompletions?.[courseKey];
+        // Chỉ cho phép hoàn thành cả liệu trình khi đã có ít nhất 1 buổi được
+        // xác nhận hoặc hoàn thành (tránh bấm nhầm khi chưa có buổi nào diễn ra).
+        const canCompleteCourse = appts.some((a) => a.status === "xac_nhan" || a.status === "hoan_thanh");
         return (
           <div key={clientId} className="space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="font-medium text-ink flex items-center gap-2">
-                <ListChecks size={16} className="text-primary" /> {appts[0].clientName}
+                <ListChecks size={16} className="text-primary" /> {anonClientLabel(clientId)}
               </div>
-              {totalSessions ? (
-                <div className="flex items-center gap-2 text-sm text-soft">
-                  <Badge tone={result.riskFlag ? "danger" : "primary"}>{result.severity.level}</Badge>
-                  <span>Buổi {completed}/{totalSessions} theo lộ trình tham vấn</span>
-                </div>
-              ) : (
-                <span className="text-xs text-soft">Thân chủ chưa có kết quả sàng lọc để xác định số buổi</span>
-              )}
+              <div className="flex items-center gap-2 flex-wrap">
+                {totalSessions ? (
+                  <div className="flex items-center gap-2 text-sm text-soft">
+                    <Badge tone={result.riskFlag ? "danger" : "primary"}>{result.severity.level}</Badge>
+                    <span>Buổi {completed}/{totalSessions} theo lộ trình tham vấn</span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-soft">Thân chủ chưa có kết quả sàng lọc để xác định số buổi</span>
+                )}
+                {courseDone ? (
+                  <Badge tone="primary">Đã hoàn thành liệu trình</Badge>
+                ) : canCompleteCourse ? (
+                  <button
+                    onClick={() => {
+                      if (window.confirm("Đánh dấu hoàn thành toàn bộ liệu trình với thân chủ này? Thân chủ sẽ không đặt thêm buổi mới với bạn trong lộ trình này nữa.")) {
+                        actions.completeCourse(clientId, counselorId);
+                      }
+                    }}
+                    className="btn-accent rounded-md px-3 py-1.5 text-xs flex items-center gap-1"
+                  >
+                    <ListChecks size={14} /> Hoàn thành liệu trình
+                  </button>
+                ) : null}
+              </div>
             </div>
             {totalSessions && (
               <div className="h-1.5 bg-surface-soft rounded-full overflow-hidden max-w-sm">
                 <div className="h-full bg-primary" style={{ width: `${Math.min(100, (completed / totalSessions) * 100)}%` }} />
               </div>
             )}
+            {totalSessions && !courseDone && completed < totalSessions && (
+              <SessionPlanCard plan={therapySessionContent(completed + 1, totalSessions)} />
+            )}
             <div className="space-y-3">
               {appts.map((a) => (
                 <div key={a.id} className="bg-surface border border-app rounded-lg p-5 flex justify-between items-center flex-wrap gap-3">
                   <div>
                     <div className="text-sm text-soft flex items-center gap-1.5"><CalendarDays size={14} /> {a.slot}</div>
+                    {a.sessionNumber && <div className="text-xs text-primary mt-1">Buổi {a.sessionNumber}: {a.sessionTitle}</div>}
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={statusMap[a.status].tone}>{statusMap[a.status].label}</Badge>
@@ -1134,11 +2020,15 @@ function ScheduleView({ state, actions, session }) {
                         <button onClick={() => actions.updateAppointmentStatus(a.id, "tu_choi")} className="btn-outline rounded-md px-3 py-1.5 text-sm flex items-center gap-1"><X size={14} /> Từ chối</button>
                       </>
                     )}
-                    {a.status === "xac_nhan" && <button onClick={() => actions.updateAppointmentStatus(a.id, "hoan_thanh")} className="btn-outline rounded-md px-3 py-1.5 text-sm">Đánh dấu hoàn thành</button>}
+                    {a.status === "xac_nhan" && (
+                      <button onClick={() => actions.updateAppointmentStatus(a.id, "hoan_thanh")} className="btn-outline rounded-md px-3 py-1.5 text-sm">
+                        Hoàn thành buổi này
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
-              {totalSessions && appts.length < totalSessions && (
+              {totalSessions && !courseDone && appts.length < totalSessions && (
                 <div className="text-xs text-soft px-1">
                   Còn {totalSessions - appts.length} buổi cần lên lịch thêm để hoàn tất lộ trình {totalSessions} buổi.
                 </div>
@@ -1167,7 +2057,12 @@ function ClientsView({ state, session }) {
         return (
           <div key={client.id} className="bg-surface border border-app rounded-lg p-5 space-y-4">
             <div>
-              <div className="font-medium text-ink">{client.name}</div>
+              <div className="font-medium text-ink flex items-center gap-2 flex-wrap">
+                {anonClientLabel(client.id)}
+                {state.courseCompletions?.[`${client.id}-${counselorId}`] && (
+                  <Badge tone="primary">Đã hoàn thành liệu trình</Badge>
+                )}
+              </div>
               <div className="text-sm text-soft">
                 {apptCount} lịch hẹn{totalSessions ? ` · Buổi ${completed}/${totalSessions} theo lộ trình tham vấn` : ""}
               </div>
@@ -1209,65 +2104,21 @@ function CounselorChatView({ state, actions, session }) {
   const myClients = useCounselorClients(state, counselorId);
   const [selected, setSelected] = useState(myClients[0]?.id ?? null);
   const activeClient = myClients.find((c) => c.id === selected) ?? myClients[0];
-  const threadId = activeClient ? `${activeClient.id}-${counselorId}` : null;
 
   return (
     <div className="fade-in space-y-4">
-      <SectionHeading title="Trò chuyện với thân chủ" />
+      <SectionHeading title="Trò chuyện & Giao bài tập CBT" eyebrow="Nhắn tin với thân chủ, giao bài tập và nhờ AI chấm bài ngay tại đây" />
       {myClients.length === 0 ? <EmptyState text="Chưa có thân chủ nào để trò chuyện." /> : (
         <>
           <div className="flex gap-2 flex-wrap">
             {myClients.map((c) => (
-              <button key={c.id} onClick={() => setSelected(c.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${(activeClient?.id === c.id) ? "selected" : ""}`}>{c.name}</button>
+              <button key={c.id} onClick={() => setSelected(c.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${(activeClient?.id === c.id) ? "selected" : ""}`}>{anonClientLabel(c.id)}</button>
             ))}
           </div>
-          <ChatPanel threadLabel={activeClient.name} subtitle="Thân chủ" viewerRole="counselor"
-            messages={state.messages[threadId] ?? []}
-            onSend={(text) => actions.sendMessage(threadId, text, "counselor")} />
+          <CounselorClientChat state={state} actions={actions} session={session}
+            clientId={activeClient.id} counselorId={counselorId} />
         </>
       )}
-    </div>
-  );
-}
-
-function AssignExerciseView({ state, actions, session }) {
-  const counselorId = session.profileId;
-  const myClients = useCounselorClients(state, counselorId);
-  const [clientId, setClientId] = useState(myClients[0]?.id ?? null);
-  const [selectedEx, setSelectedEx] = useState(state.exerciseLibrary[0]?.id);
-  const [justAssigned, setJustAssigned] = useState(false);
-  const activeClientId = clientId ?? myClients[0]?.id;
-  const activeClient = myClients.find((c) => c.id === activeClientId);
-
-  if (myClients.length === 0) return <div className="fade-in"><SectionHeading title="Giao bài tập CBT" /><EmptyState text="Chưa có thân chủ nào để giao bài tập." /></div>;
-
-  return (
-    <div className="fade-in space-y-5 max-w-xl">
-      <SectionHeading title="Giao bài tập CBT" />
-      <div className="bg-surface border border-app rounded-lg p-5 space-y-3">
-        <div>
-          <label className="text-xs text-soft mb-1 block">Thân chủ</label>
-          <div className="flex flex-wrap gap-1.5">
-            {myClients.map((c) => (
-              <button key={c.id} onClick={() => setClientId(c.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${activeClientId === c.id ? "selected" : ""}`}>{c.name}</button>
-            ))}
-          </div>
-        </div>
-        <label className="text-xs text-soft mb-1 block pt-2">Bài tập</label>
-        {state.exerciseLibrary.map((ex) => (
-          <button key={ex.id} onClick={() => setSelectedEx(ex.id)} className={`chip w-full text-left rounded-md px-4 py-3 ${selectedEx === ex.id ? "selected" : ""}`}>
-            <div className="text-sm font-medium text-ink">{ex.title}</div>
-            <div className="text-xs text-soft">{ex.category} · {ex.duration}</div>
-          </button>
-        ))}
-        <button
-          onClick={() => { actions.assignExercise(activeClientId, selectedEx, counselorId); setJustAssigned(true); setTimeout(() => setJustAssigned(false), 2500); }}
-          className="btn-primary rounded-md px-4 py-2 text-sm w-full"
-        >
-          Giao bài tập này
-        </button>
-        {justAssigned && <div className="text-sm text-success">Đã giao bài tập cho {activeClient?.name}.</div>}
-      </div>
     </div>
   );
 }
@@ -1287,7 +2138,7 @@ function CaseNotesView({ state, actions, session }) {
         <div className="bg-surface border border-app rounded-lg p-5 space-y-3">
           <div className="flex flex-wrap gap-1.5">
             {myClients.map((c) => (
-              <button key={c.id} onClick={() => setClientId(c.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${activeClientId === c.id ? "selected" : ""}`}>{c.name}</button>
+              <button key={c.id} onClick={() => setClientId(c.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${activeClientId === c.id ? "selected" : ""}`}>{anonClientLabel(c.id)}</button>
             ))}
           </div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Nội dung ghi chú cho buổi tư vấn..." className="w-full rounded-md px-3 py-2 text-sm" />
@@ -1309,7 +2160,7 @@ function CaseNotesView({ state, actions, session }) {
         {myNotes.length === 0 && <EmptyState text="Chưa có ghi chú nào." />}
         {[...myNotes].reverse().map((n) => (
           <div key={n.id} className="bg-surface border border-app rounded-lg p-4 text-sm">
-            <div className="text-xs text-soft mb-1">{n.clientName} · {n.date}</div>
+            <div className="text-xs text-soft mb-1">{anonClientLabel(n.clientId)} · {n.date}</div>
             <div className="text-ink">{n.text}</div>
           </div>
         ))}
@@ -1732,8 +2583,12 @@ export default function App() {
   const [caseNotes, setCaseNotes] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [supervisionNotes, setSupervisionNotes] = useState([]);
+  // Trạng thái "hoàn thành liệu trình" (toàn bộ các buổi trị liệu) theo từng
+  // cặp thân chủ–tâm lý viên, khoá là `${clientId}-${counselorId}`. Tách biệt
+  // với trạng thái "hoàn thành" của từng buổi riêng lẻ (a.status === "hoan_thanh").
+  const [courseCompletions, setCourseCompletions] = useState({});
 
-  const state = { accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes };
+  const state = { accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions };
 
   // Theo dõi trạng thái đăng nhập Firebase Auth. Khi có người dùng đăng nhập,
   // đọc thêm document users/{uid} trong Firestore để biết vai trò (role) của họ.
@@ -1779,6 +2634,7 @@ export default function App() {
           setCaseNotes(d.caseNotes ?? []);
           setReviews(d.reviews ?? []);
           setSupervisionNotes(d.supervisionNotes ?? []);
+          setCourseCompletions(d.courseCompletions ?? {});
         }
       } catch (e) {
         // chưa có dữ liệu trên Firestore — dùng giá trị mặc định ở trên
@@ -1795,13 +2651,13 @@ export default function App() {
       try {
         await setDoc(APP_DATA_DOC, {
           clients, counselors, exerciseLibrary, screeningResults,
-          appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes,
+          appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions,
         }, { merge: true });
       } catch (e) {
         // lưu thất bại — dữ liệu vẫn dùng được trong phiên hiện tại
       }
     })();
-  }, [dataLoaded, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes]);
+  }, [dataLoaded, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions]);
 
   // Chỉ admin mới cần danh sách toàn bộ tài khoản (collection "users") để duyệt/tạo tài khoản.
   useEffect(() => {
@@ -1815,15 +2671,70 @@ export default function App() {
   const actions = {
     setScreeningResult: (clientId, result) => setScreeningResults((s) => ({ ...s, [clientId]: result })),
     addRiskAlert: (clientId, clientName) => setRiskAlerts((r) => [...r, { id: r.length + 1, clientId, clientName, severity: "cao", status: "moi", source: "Sàng lọc AI", detectedAt: "hôm nay" }]),
-    addAppointment: (clientId, clientName, counselor, slot) => setAppointments((a) => [...a, { id: a.length + 1, clientId, clientName, counselorId: counselor.id, counselorName: counselor.name, slot, status: "cho_xac_nhan", reviewed: false }]),
+    // Khi đặt lịch thành công, tự động gắn buổi hẹn với nội dung trọng tâm của
+    // buổi trị liệu tương ứng (Buổi 1, 2, 3...) dựa trên số buổi đã có của thân
+    // chủ và tổng số buổi của lộ trình (8–12 buổi tuỳ mức độ sàng lọc), để tâm
+    // lý viên biết trước cần chuẩn bị gì khi bắt đầu buổi đó.
+    addAppointment: (clientId, clientName, counselor, slot) => {
+      const result = screeningResults[clientId] ?? null;
+      const totalSessions = result ? sessionPlanFromSeverity(result.severity.level) : 8;
+      // Đếm số buổi đã có với chính tâm lý viên này để buổi mới nối tiếp đúng
+      // lộ trình (Buổi 1, 2, 3...), kể cả khi thân chủ quay lại đặt buổi tiếp
+      // theo sau khi một buổi trước đó đã được đánh dấu hoàn thành.
+      const existingCount = appointments.filter((a) => a.clientId === clientId && a.counselorId === counselor.id).length;
+      const sessionNumber = Math.min(existingCount + 1, totalSessions);
+      const plan = therapySessionContent(sessionNumber, totalSessions);
+      setAppointments((a) => [...a, {
+        id: a.length + 1, clientId, clientName, counselorId: counselor.id, counselorName: counselor.name,
+        counselorMatch: counselor.match ?? null, slot, status: "cho_xac_nhan", reviewed: false,
+        sessionNumber, sessionTitle: plan.title, sessionContent: plan.content, sessionModules: plan.modules,
+      }]);
+    },
+    // Đánh dấu hoàn thành MỘT buổi trị liệu cụ thể (vẫn còn các buổi khác
+    // trong lộ trình). Sau khi buổi này hoàn thành, thân chủ có thể chủ động
+    // đặt tiếp buổi kế tiếp và tâm lý viên này sẽ tiếp tục nhận buổi đó.
     updateAppointmentStatus: (id, status) => setAppointments((appts) => appts.map((a) => a.id === id ? { ...a, status } : a)),
+    // Đánh dấu hoàn thành CẢ LIỆU TRÌNH (toàn bộ các buổi trị liệu) giữa một
+    // thân chủ và một tâm lý viên: mọi buổi đã xác nhận còn lại được chuyển
+    // sang "hoàn thành", và cặp thân chủ–tâm lý viên này được khoá lại — thân
+    // chủ sẽ không đặt thêm buổi mới với tâm lý viên đó trong lộ trình này nữa.
+    completeCourse: (clientId, counselorId) => {
+      setAppointments((appts) => appts.map((a) =>
+        (a.clientId === clientId && a.counselorId === counselorId && a.status === "xac_nhan")
+          ? { ...a, status: "hoan_thanh" }
+          : a
+      ));
+      setCourseCompletions((cc) => ({ ...cc, [`${clientId}-${counselorId}`]: true }));
+    },
     submitReview: (id, rating, comment) => {
       setAppointments((appts) => appts.map((a) => a.id === id ? { ...a, reviewed: true, rating } : a));
       setReviews((r) => [...r, { id: r.length + 1, appointmentId: id, rating, comment }]);
     },
     addMoodLog: (clientId, score, note) => setMoodLogs((m) => ({ ...m, [clientId]: [...(m[clientId] ?? []), { id: (m[clientId]?.length ?? 0) + 1, date: "hôm nay", score, note }] })),
     completeExercise: (id) => setExercisesAssigned((e) => e.map((x) => x.id === id ? { ...x, status: "done" } : x)),
-    assignExercise: (clientId, exerciseId, counselorId) => setExercisesAssigned((e) => [...e, { id: e.length + 1, clientId, exerciseId, counselorId, status: "todo" }]),
+    assignExercise: (clientId, exerciseId, counselorId) => {
+      setExercisesAssigned((e) => [...e, { id: e.length + 1, clientId, exerciseId, counselorId, status: "todo" }]);
+      const ex = exerciseLibrary.find((x) => x.id === exerciseId);
+      const threadId = `${clientId}-${counselorId}`;
+      setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "counselor", text: `📘 Đã giao bài tập: "${ex?.title ?? ""}" (${ex?.category ?? ""} · ${ex?.duration ?? ""}). Hãy làm và gửi bài làm ngay trong khung bên dưới nhé.` }] }));
+    },
+    submitExercise: (id, submissionText) => {
+      const target = exercisesAssigned.find((x) => x.id === id);
+      setExercisesAssigned((e) => e.map((x) => x.id === id ? { ...x, status: "submitted", submission: submissionText } : x));
+      if (target) {
+        const threadId = `${target.clientId}-${target.counselorId}`;
+        setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "client", text: `📝 Đã nộp bài làm: ${submissionText}` }] }));
+      }
+    },
+    gradeExerciseWithAI: (id) => {
+      const target = exercisesAssigned.find((x) => x.id === id);
+      if (!target) return;
+      const ex = exerciseLibrary.find((x) => x.id === target.exerciseId) ?? { title: "", category: "" };
+      const { score, feedback } = gradeSubmission(ex, target.submission ?? "");
+      setExercisesAssigned((e) => e.map((x) => x.id === id ? { ...x, status: "done", aiGrade: { score, feedback } } : x));
+      const threadId = `${target.clientId}-${target.counselorId}`;
+      setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "ai", text: `Nhận xét cho bài "${ex.title}": ${feedback} (Điểm tham khảo: ${score}/10 — chỉ mang tính gợi ý, tâm lý viên sẽ đánh giá thêm khi trao đổi trực tiếp.)` }] }));
+    },
     sendMessage: (threadId, text, senderRole) => {
       setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: senderRole, text }] }));
       if (threadId.startsWith("ai-")) {
@@ -1893,8 +2804,6 @@ export default function App() {
     const role = session.role;
     if (role === "client") {
       if (view === "dashboard") return <ClientDashboard state={state} session={session} setView={setView} />;
-      if (view === "screening") return <ScreeningFlow state={state} actions={actions} session={session} setView={setView} />;
-      if (view === "match") return <CounselorFinder state={state} actions={actions} session={session} setView={setView} />;
       if (view === "appointments") return <AppointmentsView state={state} actions={actions} session={session} />;
       if (view === "chat") return <ClientChatView state={state} actions={actions} session={session} />;
       if (view === "mood") return <MoodJournalView state={state} actions={actions} session={session} />;
@@ -1905,7 +2814,6 @@ export default function App() {
       if (view === "schedule") return <ScheduleView state={state} actions={actions} session={session} />;
       if (view === "clients") return <ClientsView state={state} session={session} />;
       if (view === "chat") return <CounselorChatView state={state} actions={actions} session={session} />;
-      if (view === "assign") return <AssignExerciseView state={state} actions={actions} session={session} />;
       if (view === "notes") return <CaseNotesView state={state} actions={actions} session={session} />;
     }
     if (role === "admin") {
@@ -1925,10 +2833,12 @@ export default function App() {
   }
 
   return (
-    <div className="an-nhien min-h-screen bg-app text-ink flex">
+    <div className="an-nhien min-h-screen flex flex-col">
       <ThemeStyles />
-      <Sidebar session={session} view={view} setView={setView} onLogout={actions.logout} />
-      <main className="flex-1 p-8 max-w-5xl">{renderView()}</main>
+      <TopBar />
+      <AppNavbar session={session} view={view} setView={setView} onLogout={actions.logout} />
+      <main className="app-main flex-1">{renderView()}</main>
+      <SiteFooter />
     </div>
   );
 }
