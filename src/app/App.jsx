@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Home, Users, CalendarDays, MessageCircle, BookOpen,
   HeartPulse, ShieldAlert, UserCheck, BarChart3, LogOut, Send,
   ChevronRight, Check, X, Star, Clock, PlusCircle, AlertTriangle,
   Sparkles, NotebookPen, Library, Phone, Lock, Mail, UserPlus, LogIn,
-  Eye, ListChecks
+  Eye, ListChecks, Newspaper, Pencil, Trash2
 } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -17,6 +17,7 @@ import {
 } from "firebase/auth";
 import {
   getFirestore, doc, getDoc, setDoc, collection, onSnapshot,
+  addDoc, updateDoc, deleteDoc, query, where, serverTimestamp, arrayUnion,
 } from "firebase/firestore";
 import { firebaseConfig } from "./firebase";
 
@@ -26,8 +27,11 @@ import { firebaseConfig } from "./firebase";
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
-const APP_DATA_DOC = doc(db, "appData", "shared"); // 1 document dùng chung cho dữ liệu nghiệp vụ
-const USERS_COLLECTION = "users"; // mỗi tài khoản đăng nhập = 1 document, id = uid của Firebase Auth
+const APP_DATA_DOC = doc(db, "appData", "shared"); 
+const USERS_COLLECTION = "users"; 
+
+const MESSAGES_COLLECTION = "messages";
+const ARTICLES_COLLECTION = "articles";
 
 async function createAuthUserWithoutSignIn(email, password) {
   const secondaryApp = initializeApp(firebaseConfig, `secondary-${Date.now()}`);
@@ -71,7 +75,6 @@ function ThemeStyles() {
         --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.05);
         --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
-        /* Ánh xạ sang tên màu ngữ nghĩa mà toàn bộ giao diện (và biểu đồ) đang dùng */
         --bg: var(--light);
         --surface: #FFFFFF;
         --surface-soft: #EFF2FA;
@@ -102,9 +105,26 @@ function ThemeStyles() {
       .an-nhien .font-medium, .an-nhien .font-semibold { font-weight: 700; }
       .an-nhien button { cursor: pointer; font-family: inherit; }
       .an-nhien button:disabled { cursor: not-allowed; }
+      .an-nhien .news-card {
+        text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .an-nhien .news-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+      .an-nhien .news-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .an-nhien .news-overlay {
+        position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55);
+        display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; overflow-y: auto;
+      }
+      .an-nhien .news-modal { position: relative; width: 100%; max-width: 720px; background: var(--surface); border-radius: 18px; padding: 28px; }
+      .an-nhien .news-body { white-space: pre-wrap; line-height: 1.8; color: var(--ink); }
+      .an-nhien .nav-badge {
+        min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px;
+        background: var(--danger); color: #fff; font-size: 11px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
       .an-nhien :focus-visible { outline: 3px solid rgba(6, 182, 212, 0.55); outline-offset: 2px; }
 
-      /* ================= LỚP MÀU NGỮ NGHĨA ================= */
       .an-nhien .bg-app { background: var(--bg); }
       .an-nhien .bg-surface { background: var(--surface); }
       .an-nhien .bg-surface-soft { background: var(--surface-soft); }
@@ -134,7 +154,6 @@ function ThemeStyles() {
       .an-nhien .rounded-md { border-radius: 14px; }
       .an-nhien .bg-surface.rounded-lg { border-color: #EDF1F7; box-shadow: var(--shadow-card); }
 
-      /* ================= NÚT ================= */
       .an-nhien .btn-primary, .an-nhien .btn-accent, .an-nhien .btn-outline, .an-nhien .btn-ghost {
         display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         border-radius: 50px; font-weight: 800; transition: var(--transition);
@@ -163,7 +182,6 @@ function ThemeStyles() {
       .an-nhien .btn-line:hover { background: var(--primary-soft); transform: translateY(-2px); }
       .an-nhien .btn-sm { padding: 8px 18px; font-size: 0.9rem; }
 
-      /* ================= CHIP / TAB ================= */
       .an-nhien .chip { border: 2px solid var(--border); color: var(--ink-soft); background: #FFFFFF; border-radius: 50px; font-weight: 700; transition: all 0.25s ease; }
       .an-nhien .chip:hover { border-color: var(--cyan); color: var(--indigo-deep); }
       .an-nhien .chip.selected { border-color: var(--primary); color: var(--primary-deep); background: var(--primary-soft); }
@@ -177,7 +195,6 @@ function ThemeStyles() {
       .an-nhien .badge-danger { background: var(--danger-soft); color: var(--danger-ink); }
       .an-nhien .badge-success { background: var(--success-soft); color: var(--success-ink); }
 
-      /* ================= Ô NHẬP LIỆU ================= */
       .an-nhien input[type="text"], .an-nhien input[type="email"], .an-nhien input[type="password"],
       .an-nhien input[type="date"], .an-nhien input[type="tel"], .an-nhien input[type="number"],
       .an-nhien textarea, .an-nhien select {
@@ -189,7 +206,6 @@ function ThemeStyles() {
       }
       .an-nhien input::placeholder, .an-nhien textarea::placeholder { color: #94A3B8; }
 
-      /* ================= TOP BAR ================= */
       .an-nhien .top-bar {
         background: var(--gradient-deep); color: #FFFFFF; padding: 8px 5%;
         display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 20px;
@@ -199,7 +215,6 @@ function ThemeStyles() {
       .an-nhien .top-bar-right span { margin-right: 0; }
       .an-nhien .top-bar svg { color: #A5F3FC; }
 
-      /* ================= NAVBAR (kính mờ) ================= */
       .an-nhien .navbar {
         background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; gap: 24px;
@@ -230,7 +245,6 @@ function ThemeStyles() {
       .an-nhien .nav-user-name { font-weight: 800; font-size: 0.9rem; line-height: 1.2; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .an-nhien .nav-user-role { font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; }
 
-      /* ================= HERO ================= */
       .an-nhien .hero {
         position: relative; padding: 90px 5% 100px; display: flex; align-items: center; justify-content: space-between;
         gap: 40px; min-height: 86vh; background: #FFFFFF; overflow: hidden; scroll-margin-top: 80px;
@@ -265,12 +279,10 @@ function ThemeStyles() {
       .an-nhien .float-badge p { font-size: 0.85rem; color: var(--indigo-deep); margin: 0; }
       @keyframes anFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
 
-      /* ================= TIÊU ĐỀ MỤC ================= */
       .an-nhien .section-header { text-align: center; margin: 0 auto 50px; padding: 0 5%; }
       .an-nhien .section-header h2 { font-size: 2.5rem; font-weight: 700; color: var(--dark); }
       .an-nhien .section-header p { color: #64748B; font-size: 1.1rem; margin-top: 6px; }
 
-      /* ================= VỀ CHÚNG TÔI ================= */
       .an-nhien .about-section { display: flex; align-items: center; gap: 60px; padding: 80px 5%; background: #FFFFFF; scroll-margin-top: 70px; }
       .an-nhien .about-img { flex: 1; position: relative; display: grid; place-items: center; min-height: 340px; border-radius: 20px; background: linear-gradient(135deg, rgba(79, 70, 229, 0.07), rgba(6, 182, 212, 0.12)); }
       .an-nhien .about-img svg { width: 100%; max-width: 340px; height: auto; }
@@ -282,7 +294,6 @@ function ThemeStyles() {
       .an-nhien .feature-list li { margin-bottom: 15px; font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 15px; }
       .an-nhien .tick { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--cyan-ink); background: rgba(6, 182, 212, 0.12); }
 
-      /* ================= DỊCH VỤ ================= */
       .an-nhien .services-wrap { padding: 80px 0 90px; scroll-margin-top: 70px; }
       .an-nhien .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; padding: 0 5%; max-width: 1200px; margin: 0 auto; }
       .an-nhien .srv-card, .an-nhien .stat-card {
@@ -302,7 +313,6 @@ function ThemeStyles() {
       .an-nhien .icon-3 { background: linear-gradient(135deg, #10B981, #34D399); }
       .an-nhien .icon-4 { background: linear-gradient(135deg, #8B5CF6, #C084FC); }
 
-      /* ================= THẺ THỐNG KÊ (trong ứng dụng) ================= */
       .an-nhien .stat-card { padding: 22px; display: flex; align-items: center; gap: 18px; }
       .an-nhien .stat-card:hover { transform: translateY(-6px); }
       .an-nhien .stat-card .srv-icon { width: 58px; height: 58px; margin: 0; border-radius: 16px; flex-shrink: 0; }
@@ -313,7 +323,6 @@ function ThemeStyles() {
       .an-nhien .stat-label { font-size: 0.9rem; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
       .an-nhien .stat-sub { font-size: 0.8rem; color: var(--ink-soft); margin-top: 4px; }
 
-      /* ================= FORM ĐĂNG NHẬP (kiểu booking) ================= */
       .an-nhien .booking-section {
         padding: 80px 5%; background: var(--gradient-deep); color: #FFFFFF;
         display: flex; flex-wrap: wrap; align-items: center; gap: 50px; scroll-margin-top: 60px;
@@ -346,7 +355,6 @@ function ThemeStyles() {
       .an-nhien .form-row { display: flex; gap: 14px; }
       .an-nhien .form-row > .input-group { flex: 1; min-width: 0; }
 
-      /* ================= FOOTER ================= */
       .an-nhien .site-footer { background: var(--dark); color: #94A3B8; padding: 60px 5% 26px; position: relative; overflow: hidden; }
       .an-nhien .footer-blob { position: absolute; width: 300px; height: 300px; background: var(--coral); filter: blur(100px); top: -150px; right: -100px; opacity: 0.2; pointer-events: none; }
       .an-nhien .footer-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; border-bottom: 1px solid #334155; padding-bottom: 36px; }
@@ -357,7 +365,6 @@ function ThemeStyles() {
       .an-nhien .footer-grid strong { color: #FFFFFF; }
       .an-nhien .footer-bottom { text-align: center; padding-top: 24px; font-size: 0.9rem; position: relative; }
 
-      /* ================= KHUNG ỨNG DỤNG ================= */
       .an-nhien .app-main { width: 100%; max-width: 1500px; margin: 0 auto; padding: 44px 5% 90px; }
       .an-nhien .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
       .an-nhien .page-head h2 { font-size: 2.1rem; font-weight: 700; line-height: 1.25; color: var(--dark); }
@@ -380,7 +387,6 @@ function ThemeStyles() {
       .an-nhien .fade-in { animation: anFadeIn 0.25s ease; }
       @keyframes anFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-      /* ================= RESPONSIVE ================= */
       @media (max-width: 1100px) {
         .an-nhien .navbar-app { flex-wrap: wrap; row-gap: 10px; }
         .an-nhien .stat-card { padding: 16px; gap: 12px; }
@@ -451,8 +457,6 @@ function severityFromScore(score) {
   return { level: "Nặng", tags: ["Trầm cảm", "Sang chấn"] };
 }
 
-// Số buổi tham vấn đề xuất cho lộ trình CBT, dao động 8–12 buổi tuỳ mức độ
-// nghiêm trọng của thân chủ theo kết quả sàng lọc PHQ-9.
 const SESSION_PLAN_BY_SEVERITY = {
   "Tối thiểu": 8,
   "Nhẹ": 8,
@@ -464,10 +468,6 @@ function sessionPlanFromSeverity(level) {
   return SESSION_PLAN_BY_SEVERITY[level] ?? 8;
 }
 
-// Nội dung trọng tâm chuẩn cho từng buổi trị liệu CBT (lộ trình gốc 8 buổi).
-// Khi thân chủ đặt lịch thành công, buổi hẹn tiếp theo sẽ tự động gắn với
-// nội dung tương ứng theo số thứ tự buổi (Buổi 1, Buổi 2, ...) để tâm lý viên
-// và thân chủ cùng biết trước sẽ làm gì trong buổi đó.
 const THERAPY_SESSION_PLAN = [
   {
     session: 1,
@@ -519,18 +519,13 @@ const THERAPY_SESSION_PLAN = [
   },
 ];
 
-// Với thân chủ trầm cảm/lo âu nặng, lộ trình có thể kéo dài đến tối đa 12 buổi.
-// Các buổi 9–11 (nếu có) tiếp tục củng cố kỹ năng tái cấu trúc nhận thức và ứng
-// dụng thực tế trước khi chuyển sang buổi tổng kết cuối cùng.
+
 const EXTENDED_SESSION_CONTENT = {
   title: "Củng cố & áp dụng thực tế",
   content: "Tiếp tục củng cố kỹ năng tái cấu trúc nhận thức, áp dụng bảng 7 cột vào các tình huống thực tế mới phát sinh, và tăng cường liệu pháp tiếp xúc/giải quyết vấn đề nếu cần.",
   modules: "Module 12/10 · Module 14 (Tiếp xúc) · Module 15/12 (Giải quyết vấn đề)",
 };
 
-// Trả về nội dung trọng tâm cho một buổi trị liệu cụ thể (1-based), có tính đến
-// tổng số buổi của lộ trình (8–12 buổi tuỳ mức độ nghiêm trọng). Buổi cuối cùng
-// của lộ trình luôn là buổi tổng kết & phòng ngừa tái phát.
 function therapySessionContent(sessionNumber, totalSessions = 8) {
   if (sessionNumber >= totalSessions) {
     return { ...THERAPY_SESSION_PLAN[7], session: sessionNumber };
@@ -541,9 +536,6 @@ function therapySessionContent(sessionNumber, totalSessions = 8) {
   return { ...EXTENDED_SESSION_CONTENT, session: sessionNumber };
 }
 
-// Không còn tài khoản/dữ liệu mẫu dựng sẵn — thân chủ và tâm lý viên tự đăng ký,
-// admin/giám sát viên được tạo qua mục "Người dùng hệ thống" hoặc Firebase Console.
-// Xem HUONG_DAN_FIREBASE.md để biết cách tạo tài khoản admin đầu tiên.
 const INITIAL_CLIENTS = [];
 const INITIAL_COUNSELORS = [];
 
@@ -599,8 +591,7 @@ function aiReplyTo(text) {
 const EXERCISE_STATUS_LABEL = { todo: "Chưa làm", submitted: "Đã nộp, chờ chấm", done: "Hoàn thành" };
 const EXERCISE_STATUS_TONE = { todo: "accent", submitted: "primary", done: "success" };
 
-// Chấm bài mô phỏng: đánh giá độ dài & mức đào sâu của bài làm để đưa ra nhận xét gợi ý.
-// Đây là phản hồi tham khảo, không thay thế đánh giá chuyên môn của tâm lý viên.
+
 function gradeSubmission(exercise, submissionText) {
   const wordCount = submissionText.trim().split(/\s+/).filter(Boolean).length;
   if (wordCount < 15) {
@@ -621,14 +612,6 @@ function gradeSubmission(exercise, submissionText) {
   };
 }
 
-/* ---------------------------------------------------------------------- */
-/* Ẩn danh hai chiều giữa thân chủ và tâm lý viên                          */
-/* ---------------------------------------------------------------------- */
-// Sinh mã hiển thị ổn định (không đảo ngược được) từ id tài khoản, dùng để
-// thay thế tên thật khi hiển thị chéo cho phía bên kia (thân chủ <-> tâm lý
-// viên), nhằm giữ bí mật danh tính. Admin/giám sát viên vẫn thấy tên thật ở
-// các màn hình quản trị riêng — hàm này chỉ dùng ở các màn hình của thân chủ
-// và tâm lý viên.
 function anonCode(prefix, id) {
   if (!id) return `${prefix}-•••••`;
   const str = String(id);
@@ -648,7 +631,6 @@ function Badge({ tone = "primary", children }) {
 }
 
 function SectionHeading({ eyebrow, title, action }) {
-  // Nhãn ngắn hiển thị dạng thẻ bo tròn; câu dài hiển thị như dòng mô tả dưới tiêu đề.
   const isShort = eyebrow && eyebrow.length <= 20;
   return (
     <div className="page-head">
@@ -662,7 +644,6 @@ function SectionHeading({ eyebrow, title, action }) {
   );
 }
 
-// Chọn biểu tượng cho thẻ thống kê dựa trên nhãn, để không phải sửa từng nơi gọi StatCard.
 function statIconFor(label = "") {
   const l = label.toLowerCase();
   if (l.includes("cảnh báo")) return ShieldAlert;
@@ -703,8 +684,6 @@ function EmptyState({ text }) {
   );
 }
 
-// Thẻ hiển thị nội dung trọng tâm + module áp dụng cho một buổi trị liệu cụ thể,
-// dùng chung cho cả màn hình của thân chủ và tâm lý viên.
 function SessionPlanCard({ plan }) {
   if (!plan) return null;
   return (
@@ -804,7 +783,6 @@ function SiteFooter() {
 /* Auth screen (login + register)                                          */
 /* ---------------------------------------------------------------------- */
 
-// Chuyển mã lỗi Firebase Auth sang thông báo tiếng Việt dễ hiểu.
 function firebaseAuthErrorToVi(err) {
   const code = err?.code || "";
   if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "Email hoặc mật khẩu không đúng.";
@@ -1151,6 +1129,7 @@ const NAV = {
     { id: "users", label: "Người dùng", icon: Users },
     { id: "alerts", label: "Cảnh báo", icon: ShieldAlert },
     { id: "library", label: "Kho bài tập", icon: Library },
+    { id: "articles", label: "Bài viết", icon: Newspaper },
     { id: "reports", label: "Thống kê", icon: BarChart3 },
   ],
   supervisor: [
@@ -1162,7 +1141,7 @@ const NAV = {
 
 const ROLE_LABEL = { client: "Thân chủ", counselor: "Tâm lý viên", admin: "Quản trị viên", supervisor: "Giám sát viên" };
 
-function AppNavbar({ session, view, setView, onLogout }) {
+function AppNavbar({ session, view, setView, onLogout, badges = {} }) {
   const initial = (session.name || "?").trim().charAt(0).toUpperCase();
   return (
     <nav className="navbar navbar-app" aria-label="Điều hướng chính">
@@ -1178,6 +1157,7 @@ function AppNavbar({ session, view, setView, onLogout }) {
             >
               <item.icon size={17} aria-hidden="true" />
               {item.label}
+              {badges[item.id] > 0 && <span className="nav-badge" aria-label={`${badges[item.id]} tin nhắn mới`}>{badges[item.id]}</span>}
             </button>
           </li>
         ))}
@@ -1199,6 +1179,220 @@ function AppNavbar({ session, view, setView, onLogout }) {
 /* ---------------------------------------------------------------------- */
 /* Client views                                                            */
 /* ---------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------- */
+/* Psychology news                                                          */
+/* ---------------------------------------------------------------------- */
+
+const ARTICLE_CATEGORIES = ["Kiến thức tâm lý", "Sức khỏe tinh thần", "Kỹ năng sống", "Nghiên cứu mới", "Chuyện nghề"];
+
+const SAMPLE_ARTICLES = [
+  {
+    title: "Giấc ngủ và sức khỏe tinh thần: mối quan hệ hai chiều",
+    category: "Sức khỏe tinh thần",
+    summary: "Thiếu ngủ làm tăng nguy cơ lo âu và trầm cảm, ngược lại căng thẳng kéo dài cũng làm giấc ngủ kém đi.",
+    content: "Giấc ngủ giúp não bộ điều hòa cảm xúc, củng cố trí nhớ và phục hồi năng lượng. Khi ngủ không đủ, chúng ta dễ cáu gắt, khó tập trung và phản ứng mạnh hơn với căng thẳng.\n\nNgược lại, lo âu và trầm cảm thường khiến việc đi vào giấc ngủ khó khăn hoặc thức giấc giữa đêm, tạo thành một vòng lặp khó thoát.\n\nMột vài thói quen giúp cải thiện: đi ngủ và thức dậy đúng giờ, hạn chế màn hình và caffeine vào buổi tối, giữ phòng ngủ tối và mát. Nếu mất ngủ kéo dài hơn vài tuần, hãy trao đổi với chuyên gia tâm lý hoặc bác sĩ.",
+  },
+  {
+    title: "Thở chậm 4-6: kỹ thuật thư giãn đơn giản khi lo âu",
+    category: "Kỹ năng sống",
+    summary: "Chỉ cần vài phút thở chậm, bạn có thể giúp cơ thể thoát khỏi trạng thái căng thẳng.",
+    content: "Khi lo âu, nhịp thở thường nhanh và nông, làm cơ thể càng thêm căng. Thở chậm giúp kích hoạt hệ thần kinh đối giao cảm, đưa cơ thể về trạng thái nghỉ.\n\nCách thực hiện: hít vào bằng mũi trong 4 nhịp đếm, thở ra từ từ bằng miệng trong 6 nhịp đếm. Lặp lại khoảng 5 phút, giữ vai thả lỏng.\n\nKỹ thuật này phù hợp để dùng trước buổi thuyết trình, khi khó ngủ hoặc lúc cảm thấy quá tải. Nếu lo âu ảnh hưởng đến sinh hoạt hằng ngày, hãy tìm đến sự hỗ trợ chuyên môn.",
+  },
+  {
+    title: "Liệu pháp nhận thức hành vi (CBT) hoạt động như thế nào?",
+    category: "Kiến thức tâm lý",
+    summary: "CBT giúp nhận ra mối liên hệ giữa suy nghĩ, cảm xúc và hành vi để thay đổi những mô thức không có lợi.",
+    content: "CBT dựa trên ý tưởng rằng cách chúng ta diễn giải sự việc ảnh hưởng đến cảm xúc và hành động. Những suy nghĩ tự động tiêu cực, như \"mình sẽ thất bại\", có thể duy trì lo âu và trầm cảm.\n\nTrong trị liệu, thân chủ và tâm lý viên cùng nhận diện các suy nghĩ này, kiểm chứng bằng bằng chứng thực tế và thử những cách nhìn cân bằng hơn. Bài tập giữa các buổi, như nhật ký cảm xúc, giúp áp dụng kỹ năng vào đời sống.\n\nCBT là một trong những liệu pháp được nghiên cứu nhiều nhất và thường có cấu trúc rõ ràng, số buổi giới hạn.",
+  },
+];
+
+const formatArticleDate = (ts) => new Date(ts).toLocaleDateString("vi-VN");
+const isHttpUrl = (u) => /^https?:\/\//i.test(u ?? "");
+
+function relatedArticles(article, articles, limit = 3) {
+  return articles
+    .filter((a) => a.id !== article.id && a.published)
+    .sort((a, b) => (b.category === article.category) - (a.category === article.category) || b.ts - a.ts)
+    .slice(0, limit);
+}
+
+function ArticleReader({ article, articles, onSelect, onClose }) {
+  const related = relatedArticles(article, articles);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="news-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={article.title}>
+      <article className="news-modal" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-soft" aria-label="Đóng"><X size={20} /></button>
+        <div className="flex items-center gap-2 flex-wrap mb-2">
+          <Badge tone="primary">{article.category}</Badge>
+          {!article.published && <Badge tone="accent">Bản nháp</Badge>}
+          <span className="text-xs text-soft">{formatArticleDate(article.ts)} · {article.authorName}</span>
+        </div>
+        <h2 className="text-xl font-medium text-ink mb-3">{article.title}</h2>
+        <p className="text-soft mb-4">{article.summary}</p>
+        <div className="news-body">{article.content}</div>
+        {isHttpUrl(article.sourceUrl) && (
+          <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary text-sm inline-block mt-4">Xem nguồn tham khảo</a>
+        )}
+        {related.length > 0 && (
+          <div className="mt-6 pt-4 border-t border-app">
+            <div className="font-medium text-ink text-sm mb-2">Bài viết liên quan</div>
+            <ul className="space-y-2">
+              {related.map((r) => (
+                <li key={r.id}>
+                  <button type="button" onClick={() => onSelect(r.id)} className="text-left text-sm text-primary flex items-center gap-1">
+                    <ChevronRight size={14} /> {r.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}
+
+function NewsSection({ articles, onManage }) {
+  const published = articles.filter((a) => a.published);
+  const [category, setCategory] = useState("Tất cả");
+  const [openId, setOpenId] = useState(null);
+  const categories = ["Tất cả", ...new Set(published.map((a) => a.category))];
+  const shown = published.filter((a) => category === "Tất cả" || a.category === category).slice(0, 6);
+  const opened = published.find((a) => a.id === openId);
+
+  return (
+    <div className="bg-surface border border-app rounded-lg p-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <div className="font-medium text-ink flex items-center gap-2"><Newspaper size={17} /> Tin tức tâm lý học</div>
+        {onManage && <button onClick={onManage} className="text-primary text-sm">Quản lý bài viết</button>}
+      </div>
+      {published.length === 0 ? <EmptyState text="Chưa có bài viết nào." /> : (
+        <>
+          {categories.length > 2 && (
+            <div className="flex gap-2 flex-wrap mb-4">
+              {categories.map((c) => (
+                <button key={c} onClick={() => setCategory(c)} className={`chip rounded-md px-3 py-1 text-xs ${category === c ? "selected" : ""}`}>{c}</button>
+              ))}
+            </div>
+          )}
+          <div className="grid md:grid-cols-2 gap-4">
+            {shown.map((a) => (
+              <button key={a.id} type="button" className="news-card" onClick={() => setOpenId(a.id)}>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge tone="primary">{a.category}</Badge>
+                  <span className="text-xs text-soft">{formatArticleDate(a.ts)}</span>
+                </div>
+                <div className="font-medium text-ink">{a.title}</div>
+                <p className="text-sm text-soft news-clamp">{a.summary}</p>
+                <span className="text-primary text-xs flex items-center gap-1">Đọc tiếp <ChevronRight size={13} /></span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {opened && <ArticleReader article={opened} articles={published} onSelect={setOpenId} onClose={() => setOpenId(null)} />}
+    </div>
+  );
+}
+
+function ArticlesAdminView({ state, actions }) {
+  const emptyForm = { title: "", category: ARTICLE_CATEGORIES[0], summary: "", content: "", sourceUrl: "", published: true };
+  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const preview = state.articles.find((a) => a.id === previewId);
+  const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+
+  function reset() { setForm(emptyForm); setEditingId(null); setError(""); }
+
+  function startEdit(a) {
+    setEditingId(a.id);
+    setForm({ title: a.title, category: a.category, summary: a.summary, content: a.content, sourceUrl: a.sourceUrl ?? "", published: a.published });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function submit() {
+    if (!form.title.trim() || !form.content.trim()) { setError("Cần nhập tiêu đề và nội dung bài viết."); return; }
+    if (form.sourceUrl.trim() && !isHttpUrl(form.sourceUrl.trim())) { setError("Liên kết nguồn phải bắt đầu bằng http:// hoặc https://"); return; }
+    setBusy(true);
+    try {
+      await actions.saveArticle(form, editingId);
+      reset();
+    } catch (e) {
+      setError(`Không lưu được bài viết (${e.code ?? e.message}).`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function run(fn) {
+    try { await fn(); } catch (e) { setError(`Thao tác thất bại (${e.code ?? e.message}).`); }
+  }
+
+  return (
+    <div className="fade-in space-y-6">
+      <SectionHeading title="Quản lý bài viết" eyebrow="Viết bài, lưu nháp hoặc đăng ngay lên trang Tổng quan của mọi người dùng" />
+      <div className="bg-surface border border-app rounded-lg p-5 space-y-3">
+        <div className="font-medium text-ink text-sm">{editingId ? "Chỉnh sửa bài viết" : "Viết bài mới"}</div>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <input type="text" value={form.title} onChange={update("title")} placeholder="Tiêu đề" className="w-full rounded-md px-3 py-2 text-sm" />
+        <input type="text" list="article-categories" value={form.category} onChange={update("category")} placeholder="Chuyên mục" className="w-full rounded-md px-3 py-2 text-sm" />
+        <datalist id="article-categories">{ARTICLE_CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
+        <textarea value={form.summary} onChange={update("summary")} rows={2} placeholder="Tóm tắt ngắn (để trống sẽ tự lấy từ nội dung)" className="w-full rounded-md px-3 py-2 text-sm" />
+        <textarea value={form.content} onChange={update("content")} rows={10} placeholder="Nội dung bài viết (xuống dòng hai lần để tách đoạn)" className="w-full rounded-md px-3 py-2 text-sm" />
+        <input type="url" value={form.sourceUrl} onChange={update("sourceUrl")} placeholder="Liên kết nguồn tham khảo (không bắt buộc)" className="w-full rounded-md px-3 py-2 text-sm" />
+        <label className="flex items-center gap-2 text-sm text-ink">
+          <input type="checkbox" checked={form.published} onChange={update("published")} /> Đăng ngay (bỏ chọn để lưu bản nháp)
+        </label>
+        <div className="flex gap-2 flex-wrap">
+          <button onClick={submit} disabled={busy} className="btn-primary rounded-md px-4 py-2 text-sm flex items-center gap-1.5">
+            <PlusCircle size={15} /> {editingId ? "Cập nhật" : form.published ? "Đăng bài" : "Lưu nháp"}
+          </button>
+          {editingId && <button onClick={reset} className="chip rounded-md px-4 py-2 text-sm">Hủy chỉnh sửa</button>}
+        </div>
+      </div>
+
+      <div className="bg-surface border border-app rounded-lg p-5">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+          <div className="font-medium text-ink text-sm">Tất cả bài viết ({state.articles.length})</div>
+          {state.articles.length === 0 && (
+            <button onClick={() => run(actions.seedSampleArticles)} className="text-primary text-sm">Thêm 3 bài viết mẫu</button>
+          )}
+        </div>
+        {state.articles.length === 0 ? <EmptyState text="Chưa có bài viết nào." /> : (
+          <ul className="divide-y divide-app">
+            {state.articles.map((a) => (
+              <li key={a.id} className="py-3 flex items-center justify-between gap-3 flex-wrap">
+                <div className="min-w-0">
+                  <button type="button" onClick={() => setPreviewId(a.id)} className="text-left font-medium text-ink text-sm">{a.title}</button>
+                  <div className="flex items-center gap-2 flex-wrap mt-1">
+                    <Badge tone={a.published ? "success" : "accent"}>{a.published ? "Đã đăng" : "Bản nháp"}</Badge>
+                    <span className="text-xs text-soft">{a.category} · {formatArticleDate(a.ts)}</span>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => run(() => actions.togglePublishArticle(a))} className="chip rounded-md px-3 py-1.5 text-xs">{a.published ? "Gỡ bài" : "Đăng"}</button>
+                  <button onClick={() => startEdit(a)} className="chip rounded-md px-3 py-1.5 text-xs flex items-center gap-1"><Pencil size={12} /> Sửa</button>
+                  <button onClick={() => { if (window.confirm("Xóa bài viết này?")) run(() => actions.deleteArticle(a.id)); }} className="chip rounded-md px-3 py-1.5 text-xs flex items-center gap-1"><Trash2 size={12} /> Xóa</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {preview && <ArticleReader article={preview} articles={state.articles} onSelect={setPreviewId} onClose={() => setPreviewId(null)} />}
+    </div>
+  );
+}
 
 function ClientDashboard({ state, session, setView }) {
   const clientId = session.profileId;
@@ -1264,6 +1458,7 @@ function ClientDashboard({ state, session, setView }) {
           ) : <EmptyState text="Tâm lý viên chưa giao bài tập nào." />}
         </div>
       </div>
+      <NewsSection articles={state.articles} />
     </div>
   );
 }
@@ -1286,12 +1481,6 @@ function CounselorSuggestionList({ state, actions, session, screeningResult }) {
   const tags = screeningResult?.severity.tags ?? [];
   const ranked = useMemo(() => rankCounselors(approved, tags), [approved, tags]);
 
-  // Xác định trạng thái đặt lịch của thân chủ với từng tâm lý viên:
-  // - "course_done": tâm lý viên đã đánh dấu hoàn thành cả liệu trình → không đặt thêm được nữa.
-  // - "active": đang có buổi chờ xác nhận hoặc đã xác nhận → chờ buổi đó diễn ra.
-  // - "can_book_next": buổi gần nhất đã hoàn thành (hoặc bị từ chối) và liệu trình
-  //    chưa kết thúc → thân chủ có thể chủ động hẹn tiếp buổi tiếp theo.
-  // - "new": chưa từng đặt lịch với tâm lý viên này.
   function bookingStateFor(counselorId) {
     if (state.courseCompletions?.[`${clientId}-${counselorId}`]) return "course_done";
     const withThisCounselor = myAppointments.filter((a) => a.counselorId === counselorId);
@@ -1438,8 +1627,18 @@ function AppointmentsView({ state, actions, session }) {
   );
 }
 
+function useStickToBottom(dep) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [dep]);
+  return ref;
+}
+
 function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole, readOnly = false, leftSenderLabel, rightSenderLabel }) {
   const [text, setText] = useState("");
+  const scrollRef = useStickToBottom(messages.length);
   return (
     <div className="bg-surface border border-app rounded-lg flex flex-col h-[560px]">
       <div className="px-5 py-4 border-b border-app flex items-center justify-between gap-3">
@@ -1453,13 +1652,13 @@ function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole, readOn
           </span>
         )}
       </div>
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {messages.length === 0 && <div className="text-sm text-soft">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện.</div>}
         {messages.map((m, i) => {
           const isAI = m.sender === "ai";
           const mine = !isAI && (readOnly ? m.sender === rightSenderLabel : m.sender === viewerRole);
           return (
-            <div key={i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+            <div key={m.id ?? i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
               {isAI && <div className="text-[11px] text-accent mb-0.5 px-1 flex items-center gap-1"><Sparkles size={11} /> Trợ lý AI chấm bài</div>}
               {!isAI && readOnly && <div className="text-[11px] text-soft mb-0.5 px-1">{m.sender === leftSenderLabel ? leftSenderLabel : rightSenderLabel}</div>}
               <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${isAI ? "bg-accent-soft text-ink" : mine ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
@@ -1484,15 +1683,15 @@ function ChatPanel({ threadLabel, messages, onSend, subtitle, viewerRole, readOn
 }
 
 function CounselorClientChat({ state, actions, session, clientId, counselorId }) {
-  const viewerRole = session.role; // "client" | "counselor"
+  const viewerRole = session.role; 
   const threadId = `${clientId}-${counselorId}`;
   const messages = state.messages[threadId] ?? [];
+  const scrollRef = useStickToBottom(messages.length);
   const [text, setText] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [selectedEx, setSelectedEx] = useState(state.exerciseLibrary[0]?.id);
   const [submissionText, setSubmissionText] = useState("");
-  // Không dùng tên thật ở đây: thân chủ chỉ thấy mã ẩn danh của tâm lý viên
-  // và ngược lại, để đảm bảo bảo mật danh tính hai chiều.
+  
   const clientLabel = anonClientLabel(clientId);
   const counselorLabel = anonCounselorLabel(counselorId);
 
@@ -1500,8 +1699,7 @@ function CounselorClientChat({ state, actions, session, clientId, counselorId })
   const activeAssignment = [...assignments].reverse().find((e) => e.status !== "done");
   const activeExercise = activeAssignment ? state.exerciseLibrary.find((x) => x.id === activeAssignment.exerciseId) : null;
 
-  // Buổi trị liệu sắp/đang diễn ra giữa hai bên, cùng nội dung trọng tâm gắn sẵn
-  // từ lúc đặt lịch — dùng để cả hai bên biết cần bắt đầu buổi nào.
+  
   const upcomingSessionAppt = state.appointments.find(
     (a) => a.clientId === clientId && a.counselorId === counselorId && (a.status === "xac_nhan" || a.status === "cho_xac_nhan")
   );
@@ -1559,13 +1757,13 @@ function CounselorClientChat({ state, actions, session, clientId, counselorId })
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {messages.length === 0 && <div className="text-sm text-soft">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện.</div>}
         {messages.map((m, i) => {
           const isAI = m.sender === "ai";
           const mine = !isAI && m.sender === viewerRole;
           return (
-            <div key={i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+            <div key={m.id ?? i} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
               {isAI && <div className="text-[11px] text-accent mb-0.5 px-1 flex items-center gap-1"><Sparkles size={11} /> Trợ lý AI chấm bài</div>}
               <div className={`max-w-[75%] rounded-lg px-3.5 py-2 text-sm ${isAI ? "bg-accent-soft text-ink" : mine ? "bg-primary text-onprimary" : "bg-surface-soft text-ink"}`}>{m.text}</div>
             </div>
@@ -1747,9 +1945,12 @@ function AIAssistantThread({ state, actions, session }) {
 function ClientChatView({ state, actions, session }) {
   const clientId = session.profileId;
   const bookedCounselors = useMemo(() => {
-    const ids = [...new Set(state.appointments.filter((a) => a.clientId === clientId).map((a) => a.counselorId))];
-    return state.counselors.filter((c) => ids.includes(c.id));
-  }, [state.appointments, state.counselors, clientId]);
+    const ids = new Set(state.appointments.filter((a) => a.clientId === clientId).map((a) => a.counselorId));
+    Object.keys(state.messages).forEach((tid) => {
+      if (tid.startsWith(`${clientId}-`)) ids.add(tid.slice(clientId.length + 1));
+    });
+    return [...ids].map((id) => state.counselors.find((c) => c.id === id) ?? { id });
+  }, [state.appointments, state.counselors, state.messages, clientId]);
 
   const aiThread = `ai-${clientId}`;
   const [thread, setThread] = useState(aiThread);
@@ -1929,6 +2130,7 @@ function CounselorDashboard({ state, session, setView }) {
           </ul>
         )}
       </div>
+      <NewsSection articles={state.articles} />
     </div>
   );
 }
@@ -1943,7 +2145,6 @@ function ScheduleView({ state, actions, session }) {
     hoan_thanh: { label: "Hoàn thành", tone: "primary" },
   };
 
-  // Nhóm lịch hẹn theo từng thân chủ để hiển thị lộ trình tham vấn (8–12 buổi).
   const grouped = useMemo(() => {
     const map = new Map();
     myAppts.forEach((a) => {
@@ -1963,8 +2164,6 @@ function ScheduleView({ state, actions, session }) {
         const completed = appts.filter((a) => a.status === "hoan_thanh").length;
         const courseKey = `${clientId}-${counselorId}`;
         const courseDone = !!state.courseCompletions?.[courseKey];
-        // Chỉ cho phép hoàn thành cả liệu trình khi đã có ít nhất 1 buổi được
-        // xác nhận hoặc hoàn thành (tránh bấm nhầm khi chưa có buổi nào diễn ra).
         const canCompleteCourse = appts.some((a) => a.status === "xac_nhan" || a.status === "hoan_thanh");
         return (
           <div key={clientId} className="space-y-3">
@@ -2102,21 +2301,28 @@ function ClientsView({ state, session }) {
 function CounselorChatView({ state, actions, session }) {
   const counselorId = session.profileId;
   const myClients = useCounselorClients(state, counselorId);
-  const [selected, setSelected] = useState(myClients[0]?.id ?? null);
-  const activeClient = myClients.find((c) => c.id === selected) ?? myClients[0];
+  const clientIds = useMemo(() => {
+    const ids = new Set(myClients.map((c) => c.id));
+    Object.keys(state.messages).forEach((tid) => {
+      if (!tid.startsWith("ai-") && tid.endsWith(`-${counselorId}`)) ids.add(tid.slice(0, tid.length - counselorId.length - 1));
+    });
+    return [...ids];
+  }, [myClients, state.messages, counselorId]);
+  const [selected, setSelected] = useState(null);
+  const activeClientId = clientIds.includes(selected) ? selected : clientIds[0];
 
   return (
     <div className="fade-in space-y-4">
       <SectionHeading title="Trò chuyện & Giao bài tập CBT" eyebrow="Nhắn tin với thân chủ, giao bài tập và nhờ AI chấm bài ngay tại đây" />
-      {myClients.length === 0 ? <EmptyState text="Chưa có thân chủ nào để trò chuyện." /> : (
+      {clientIds.length === 0 ? <EmptyState text="Chưa có thân chủ nào để trò chuyện." /> : (
         <>
           <div className="flex gap-2 flex-wrap">
-            {myClients.map((c) => (
-              <button key={c.id} onClick={() => setSelected(c.id)} className={`chip rounded-md px-3 py-1.5 text-sm ${(activeClient?.id === c.id) ? "selected" : ""}`}>{anonClientLabel(c.id)}</button>
+            {clientIds.map((id) => (
+              <button key={id} onClick={() => setSelected(id)} className={`chip rounded-md px-3 py-1.5 text-sm ${activeClientId === id ? "selected" : ""}`}>{anonClientLabel(id)}</button>
             ))}
           </div>
           <CounselorClientChat state={state} actions={actions} session={session}
-            clientId={activeClient.id} counselorId={counselorId} />
+            clientId={activeClientId} counselorId={counselorId} />
         </>
       )}
     </div>
@@ -2210,6 +2416,7 @@ function AdminDashboard({ state, setView }) {
           </ResponsiveContainer>
         </div>
       </div>
+      <NewsSection articles={state.articles} onManage={() => setView("articles")} />
     </div>
   );
 }
@@ -2440,8 +2647,6 @@ function ReportsView({ state }) {
 /* Supervisor views                                                        */
 /* ---------------------------------------------------------------------- */
 
-// Mỗi cặp thân chủ – tâm lý viên từng có lịch hẹn sẽ tạo thành một "ca"
-// mà giám sát viên có thể theo dõi cuộc trò chuyện giữa hai bên.
 function useSupervisionThreads(state) {
   return useMemo(() => {
     const map = new Map();
@@ -2485,6 +2690,7 @@ function SupervisorDashboard({ state, setView }) {
           </ul>
         )}
       </div>
+      <NewsSection articles={state.articles} />
     </div>
   );
 }
@@ -2565,12 +2771,12 @@ function SupervisionView({ state, actions, session }) {
 /* ---------------------------------------------------------------------- */
 
 export default function App() {
-  const [authLoading, setAuthLoading] = useState(true); // đang chờ Firebase Auth xác định phiên đăng nhập
-  const [dataLoaded, setDataLoaded] = useState(false); // đã tải xong dữ liệu nghiệp vụ từ Firestore
-  const [session, setSession] = useState(null); // { uid, email, role, profileId, name }
+  const [authLoading, setAuthLoading] = useState(true); 
+  const [dataLoaded, setDataLoaded] = useState(false); 
+  const [session, setSession] = useState(null); 
   const [view, setView] = useState("dashboard");
 
-  const [accounts, setAccounts] = useState([]); // chỉ admin mới tải danh sách này (collection "users")
+  const [accounts, setAccounts] = useState([]); 
   const [clients, setClients] = useState(INITIAL_CLIENTS);
   const [counselors, setCounselors] = useState(INITIAL_COUNSELORS);
   const [exerciseLibrary, setExerciseLibrary] = useState(INITIAL_EXERCISES);
@@ -2578,30 +2784,44 @@ export default function App() {
   const [appointments, setAppointments] = useState([]);
   const [moodLogs, setMoodLogs] = useState(INITIAL_MOOD_LOGS);
   const [exercisesAssigned, setExercisesAssigned] = useState([]);
-  const [messages, setMessages] = useState({});
+  const [legacyMessages, setLegacyMessages] = useState({}); 
+  const [liveMessages, setLiveMessages] = useState([]);      
+  const [syncError, setSyncError] = useState(null); 
+  const [msgsLoaded, setMsgsLoaded] = useState(false);
+  const [articles, setArticles] = useState([]);
+  const [seenOther, setSeenOther] = useState(0); 
+  const remoteRef = useRef({}); 
   const [riskAlerts, setRiskAlerts] = useState([]);
   const [caseNotes, setCaseNotes] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [supervisionNotes, setSupervisionNotes] = useState([]);
-  // Trạng thái "hoàn thành liệu trình" (toàn bộ các buổi trị liệu) theo từng
-  // cặp thân chủ–tâm lý viên, khoá là `${clientId}-${counselorId}`. Tách biệt
-  // với trạng thái "hoàn thành" của từng buổi riêng lẻ (a.status === "hoan_thanh").
   const [courseCompletions, setCourseCompletions] = useState({});
 
-  const state = { accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions };
+  const messages = useMemo(() => {
+    const map = {};
+    Object.entries(legacyMessages).forEach(([tid, list]) => { map[tid] = [...list]; });
+    liveMessages.forEach((m) => {
+      if (!map[m.threadId]) map[m.threadId] = [];
+      map[m.threadId].push(m);
+    });
+    return map;
+  }, [legacyMessages, liveMessages]);
 
-  // Theo dõi trạng thái đăng nhập Firebase Auth. Khi có người dùng đăng nhập,
-  // đọc thêm document users/{uid} trong Firestore để biết vai trò (role) của họ.
+  const state = { accounts, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, articles, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) { setSession(null); setAuthLoading(false); return; }
       try {
-        const userSnap = await getDoc(doc(db, USERS_COLLECTION, user.uid));
+        let userSnap = await getDoc(doc(db, USERS_COLLECTION, user.uid));
+        for (let i = 0; i < 6 && !userSnap.exists(); i++) {
+          await new Promise((r) => setTimeout(r, 500));
+          userSnap = await getDoc(doc(db, USERS_COLLECTION, user.uid));
+        }
         if (userSnap.exists()) {
           setSession({ uid: user.uid, ...userSnap.data() });
           setView("dashboard");
         } else {
-          // Tài khoản Auth tồn tại nhưng chưa có hồ sơ vai trò trong Firestore.
           await signOut(auth);
           setSession(null);
         }
@@ -2613,53 +2833,131 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Tải dữ liệu nghiệp vụ dùng chung (thân chủ, tâm lý viên, lịch hẹn, nhật ký...)
-  // từ 1 document Firestore duy nhất khi ứng dụng khởi động.
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const snap = await getDoc(APP_DATA_DOC);
-        if (alive && snap.exists()) {
-          const d = snap.data();
-          setClients(d.clients ?? []);
-          setCounselors(d.counselors ?? []);
-          setExerciseLibrary(d.exerciseLibrary ?? INITIAL_EXERCISES);
-          setScreeningResults(d.screeningResults ?? {});
-          setAppointments(d.appointments ?? []);
-          setMoodLogs(d.moodLogs ?? {});
-          setExercisesAssigned(d.exercisesAssigned ?? []);
-          setMessages(d.messages ?? {});
-          setRiskAlerts(d.riskAlerts ?? []);
-          setCaseNotes(d.caseNotes ?? []);
-          setReviews(d.reviews ?? []);
-          setSupervisionNotes(d.supervisionNotes ?? []);
-          setCourseCompletions(d.courseCompletions ?? {});
-        }
-      } catch (e) {
-        // chưa có dữ liệu trên Firestore — dùng giá trị mặc định ở trên
-      }
-      if (alive) setDataLoaded(true);
-    })();
-    return () => { alive = false; };
-  }, []);
+  const sharedSetters = {
+    clients: setClients, counselors: setCounselors, exerciseLibrary: setExerciseLibrary,
+    screeningResults: setScreeningResults, appointments: setAppointments, moodLogs: setMoodLogs,
+    exercisesAssigned: setExercisesAssigned, riskAlerts: setRiskAlerts, caseNotes: setCaseNotes,
+    reviews: setReviews, supervisionNotes: setSupervisionNotes, courseCompletions: setCourseCompletions,
+  };
+  const sharedDefaults = {
+    clients: [], counselors: [], exerciseLibrary: INITIAL_EXERCISES, screeningResults: {},
+    appointments: [], moodLogs: {}, exercisesAssigned: [], riskAlerts: [], caseNotes: [],
+    reviews: [], supervisionNotes: [], courseCompletions: {},
+  };
 
-  // Ghi lại dữ liệu nghiệp vụ vào Firestore mỗi khi có thay đổi.
   useEffect(() => {
-    if (!dataLoaded) return;
-    (async () => {
-      try {
-        await setDoc(APP_DATA_DOC, {
-          clients, counselors, exerciseLibrary, screeningResults,
-          appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions,
-        }, { merge: true });
-      } catch (e) {
-        // lưu thất bại — dữ liệu vẫn dùng được trong phiên hiện tại
+    if (!session) { setDataLoaded(false); remoteRef.current = {}; return; }
+    const unsub = onSnapshot(APP_DATA_DOC, { includeMetadataChanges: true }, (snap) => {
+      if (snap.metadata.hasPendingWrites) return;
+      if (snap.metadata.fromCache && !snap.exists()) return; // chờ bản thật từ server
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.messages) setLegacyMessages((prev) => (Object.keys(prev).length ? prev : d.messages));
+        Object.keys(sharedSetters).forEach((key) => {
+          const incoming = d[key] ?? sharedDefaults[key];
+          const json = JSON.stringify(incoming);
+          if (json !== remoteRef.current[key]) {
+            remoteRef.current[key] = json;
+            sharedSetters[key](incoming);
+          }
+        });
       }
-    })();
-  }, [dataLoaded, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, messages, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions]);
+      setDataLoaded(true);
+    }, (err) => {
+      console.error("Không nghe được dữ liệu realtime:", err);
+      setSyncError(`Không đọc được dữ liệu chung (${err.code ?? err.message}). Kiểm tra Firestore Rules cho appData/shared.`);
+      setDataLoaded(true);
+    });
+    return () => unsub();
+  }, [session?.uid]);
 
-  // Chỉ admin mới cần danh sách toàn bộ tài khoản (collection "users") để duyệt/tạo tài khoản.
+  useEffect(() => {
+    if (!dataLoaded || !session) return;
+    const current = { clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions };
+    const changed = {};
+    Object.keys(current).forEach((key) => {
+      const json = JSON.stringify(current[key]);
+      if (json !== remoteRef.current[key]) {
+        changed[key] = current[key];
+        remoteRef.current[key] = json;
+      }
+    });
+    const keys = Object.keys(changed);
+    if (keys.length === 0) return;
+    setDoc(APP_DATA_DOC, changed, { merge: true }).catch((e) => {
+      console.error("Lưu dữ liệu thất bại:", e);
+      keys.forEach((k) => { remoteRef.current[k] = undefined; }); 
+    });
+  }, [dataLoaded, session, clients, counselors, exerciseLibrary, screeningResults, appointments, moodLogs, exercisesAssigned, riskAlerts, caseNotes, reviews, supervisionNotes, courseCompletions]);
+
+  useEffect(() => {
+    setMsgsLoaded(false);
+    if (!session) { setLiveMessages([]); return; }
+    const col = collection(db, MESSAGES_COLLECTION);
+    let q = null;
+    if (session.role === "client") q = query(col, where("clientId", "==", session.profileId));
+    else if (session.role === "counselor") q = query(col, where("counselorId", "==", session.profileId));
+    else if (session.role === "supervisor") q = col;
+    if (!q) { setLiveMessages([]); return; }
+
+    const unsub = onSnapshot(q, (snap) => {
+      const list = snap.docs.map((d) => {
+        const x = d.data({ serverTimestamps: "estimate" });
+        return { id: d.id, threadId: x.threadId, sender: x.sender, text: x.text, ts: x.createdAt?.toMillis?.() ?? Date.now() };
+      });
+      list.sort((a, b) => a.ts - b.ts || a.id.localeCompare(b.id));
+      setLiveMessages(list);
+      setMsgsLoaded(true);
+      setSyncError(null);
+    }, (err) => {
+      console.error("Không nghe được tin nhắn realtime:", err);
+      setSyncError(`Không nhận được tin nhắn realtime (${err.code ?? err.message}). Hãy publish Firestore Rules có phần "messages".`);
+    });
+    return () => unsub();
+  }, [session?.uid, session?.role, session?.profileId]);
+
+  useEffect(() => {
+    if (!session) { setArticles([]); return; }
+    const col = collection(db, ARTICLES_COLLECTION);
+    const q = session.role === "admin" ? col : query(col, where("published", "==", true));
+    const unsub = onSnapshot(q, (snap) => {
+      const list = snap.docs.map((d) => {
+        const x = d.data({ serverTimestamps: "estimate" });
+        return {
+          id: d.id, title: x.title, category: x.category, summary: x.summary, content: x.content,
+          sourceUrl: x.sourceUrl ?? "", published: !!x.published, authorName: x.authorName ?? "Ban biên tập",
+          ts: (x.publishedAt ?? x.createdAt)?.toMillis?.() ?? Date.now(),
+        };
+      });
+      list.sort((a, b) => b.ts - a.ts);
+      setArticles(list);
+    }, (err) => {
+      console.error("Articles listener failed:", err);
+      setSyncError(`Không đọc được bài viết (${err.code ?? err.message}). Hãy publish Firestore Rules có phần "articles".`);
+    });
+    return () => unsub();
+  }, [session?.uid, session?.role]);
+
+  const otherRole = session?.role === "client" ? "counselor" : session?.role === "counselor" ? "client" : null;
+  const otherTotal = useMemo(() => {
+    if (!otherRole) return 0;
+    return Object.entries(messages).reduce(
+      (n, [tid, list]) => (tid.startsWith("ai-") ? n : n + list.filter((m) => m.sender === otherRole).length), 0);
+  }, [messages, otherRole]);
+
+  useEffect(() => {
+    if (!session) return;
+    try { setSeenOther(Number(localStorage.getItem(`chatSeen:${session.uid}`)) || 0); } catch (e) { setSeenOther(0); }
+  }, [session?.uid]);
+
+  useEffect(() => {
+    if (!session || !msgsLoaded || view !== "chat") return;
+    setSeenOther(otherTotal);
+    try { localStorage.setItem(`chatSeen:${session.uid}`, String(otherTotal)); } catch (e) { /* bỏ qua */ }
+  }, [session?.uid, msgsLoaded, view, otherTotal]);
+
+  const unreadChat = msgsLoaded && view !== "chat" ? Math.max(0, otherTotal - seenOther) : 0;
+
   useEffect(() => {
     if (session?.role !== "admin") { setAccounts([]); return; }
     const unsub = onSnapshot(collection(db, USERS_COLLECTION), (snap) => {
@@ -2668,19 +2966,26 @@ export default function App() {
     return () => unsub();
   }, [session?.role]);
 
+  const pushMessage = (threadId, sender, text, clientId, counselorId) =>
+    addDoc(collection(db, MESSAGES_COLLECTION), {
+      threadId, clientId, counselorId: counselorId ?? null, sender, text,
+      senderUid: auth.currentUser?.uid ?? null,
+      createdAt: serverTimestamp(),
+    }).catch((e) => console.error("Gửi tin nhắn thất bại:", e));
+
+  const splitThread = (threadId) => {
+    if (threadId.startsWith("ai-")) return { clientId: threadId.slice(3), counselorId: null };
+    if (session.role === "client") return { clientId: session.profileId, counselorId: threadId.slice(session.profileId.length + 1) };
+    if (session.role === "counselor") return { clientId: threadId.slice(0, threadId.length - session.profileId.length - 1), counselorId: session.profileId };
+    return { clientId: null, counselorId: null };
+  };
+
   const actions = {
     setScreeningResult: (clientId, result) => setScreeningResults((s) => ({ ...s, [clientId]: result })),
     addRiskAlert: (clientId, clientName) => setRiskAlerts((r) => [...r, { id: r.length + 1, clientId, clientName, severity: "cao", status: "moi", source: "Sàng lọc AI", detectedAt: "hôm nay" }]),
-    // Khi đặt lịch thành công, tự động gắn buổi hẹn với nội dung trọng tâm của
-    // buổi trị liệu tương ứng (Buổi 1, 2, 3...) dựa trên số buổi đã có của thân
-    // chủ và tổng số buổi của lộ trình (8–12 buổi tuỳ mức độ sàng lọc), để tâm
-    // lý viên biết trước cần chuẩn bị gì khi bắt đầu buổi đó.
     addAppointment: (clientId, clientName, counselor, slot) => {
       const result = screeningResults[clientId] ?? null;
       const totalSessions = result ? sessionPlanFromSeverity(result.severity.level) : 8;
-      // Đếm số buổi đã có với chính tâm lý viên này để buổi mới nối tiếp đúng
-      // lộ trình (Buổi 1, 2, 3...), kể cả khi thân chủ quay lại đặt buổi tiếp
-      // theo sau khi một buổi trước đó đã được đánh dấu hoàn thành.
       const existingCount = appointments.filter((a) => a.clientId === clientId && a.counselorId === counselor.id).length;
       const sessionNumber = Math.min(existingCount + 1, totalSessions);
       const plan = therapySessionContent(sessionNumber, totalSessions);
@@ -2690,14 +2995,7 @@ export default function App() {
         sessionNumber, sessionTitle: plan.title, sessionContent: plan.content, sessionModules: plan.modules,
       }]);
     },
-    // Đánh dấu hoàn thành MỘT buổi trị liệu cụ thể (vẫn còn các buổi khác
-    // trong lộ trình). Sau khi buổi này hoàn thành, thân chủ có thể chủ động
-    // đặt tiếp buổi kế tiếp và tâm lý viên này sẽ tiếp tục nhận buổi đó.
     updateAppointmentStatus: (id, status) => setAppointments((appts) => appts.map((a) => a.id === id ? { ...a, status } : a)),
-    // Đánh dấu hoàn thành CẢ LIỆU TRÌNH (toàn bộ các buổi trị liệu) giữa một
-    // thân chủ và một tâm lý viên: mọi buổi đã xác nhận còn lại được chuyển
-    // sang "hoàn thành", và cặp thân chủ–tâm lý viên này được khoá lại — thân
-    // chủ sẽ không đặt thêm buổi mới với tâm lý viên đó trong lộ trình này nữa.
     completeCourse: (clientId, counselorId) => {
       setAppointments((appts) => appts.map((a) =>
         (a.clientId === clientId && a.counselorId === counselorId && a.status === "xac_nhan")
@@ -2716,14 +3014,14 @@ export default function App() {
       setExercisesAssigned((e) => [...e, { id: e.length + 1, clientId, exerciseId, counselorId, status: "todo" }]);
       const ex = exerciseLibrary.find((x) => x.id === exerciseId);
       const threadId = `${clientId}-${counselorId}`;
-      setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "counselor", text: `📘 Đã giao bài tập: "${ex?.title ?? ""}" (${ex?.category ?? ""} · ${ex?.duration ?? ""}). Hãy làm và gửi bài làm ngay trong khung bên dưới nhé.` }] }));
+      pushMessage(threadId, "counselor", `📘 Đã giao bài tập: "${ex?.title ?? ""}" (${ex?.category ?? ""} · ${ex?.duration ?? ""}). Hãy làm và gửi bài làm ngay trong khung bên dưới nhé.`, clientId, counselorId);
     },
     submitExercise: (id, submissionText) => {
       const target = exercisesAssigned.find((x) => x.id === id);
       setExercisesAssigned((e) => e.map((x) => x.id === id ? { ...x, status: "submitted", submission: submissionText } : x));
       if (target) {
         const threadId = `${target.clientId}-${target.counselorId}`;
-        setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "client", text: `📝 Đã nộp bài làm: ${submissionText}` }] }));
+        pushMessage(threadId, "client", `📝 Đã nộp bài làm: ${submissionText}`, target.clientId, target.counselorId);
       }
     },
     gradeExerciseWithAI: (id) => {
@@ -2733,14 +3031,13 @@ export default function App() {
       const { score, feedback } = gradeSubmission(ex, target.submission ?? "");
       setExercisesAssigned((e) => e.map((x) => x.id === id ? { ...x, status: "done", aiGrade: { score, feedback } } : x));
       const threadId = `${target.clientId}-${target.counselorId}`;
-      setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "ai", text: `Nhận xét cho bài "${ex.title}": ${feedback} (Điểm tham khảo: ${score}/10 — chỉ mang tính gợi ý, tâm lý viên sẽ đánh giá thêm khi trao đổi trực tiếp.)` }] }));
+      pushMessage(threadId, "ai", `Nhận xét cho bài "${ex.title}": ${feedback} (Điểm tham khảo: ${score}/10 — chỉ mang tính gợi ý, tâm lý viên sẽ đánh giá thêm khi trao đổi trực tiếp.)`, target.clientId, target.counselorId);
     },
     sendMessage: (threadId, text, senderRole) => {
-      setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: senderRole, text }] }));
+      const { clientId, counselorId } = splitThread(threadId);
+      pushMessage(threadId, senderRole, text, clientId, counselorId);
       if (threadId.startsWith("ai-")) {
-        setTimeout(() => setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "ai", text: aiReplyTo(text) }] })), 500);
-      } else if (senderRole === "client") {
-        setTimeout(() => setMessages((m) => ({ ...m, [threadId]: [...(m[threadId] ?? []), { sender: "counselor", text: "Cảm ơn bạn đã chia sẻ, mình sẽ phản hồi kỹ hơn trong buổi tư vấn tới nhé." }] })), 900);
+        setTimeout(() => pushMessage(threadId, "ai", aiReplyTo(text), clientId, null), 500);
       }
     },
     addCaseNote: (clientId, clientName, counselorId, text) => setCaseNotes((n) => [...n, { id: n.length + 1, clientId, clientName, counselorId, text, date: "hôm nay" }]),
@@ -2748,25 +3045,46 @@ export default function App() {
     resolveAlert: (id) => setRiskAlerts((r) => r.map((a) => a.id === id ? { ...a, status: "resolved" } : a)),
     addExercise: (title, category, content) => setExerciseLibrary((lib) => [...lib, { id: `ex${lib.length + 1}`, title, category, duration: "10 phút", content }]),
 
-    // --- Đăng nhập / đăng ký / quản lý tài khoản: dùng Firebase Authentication + Firestore ---
     login: async (email, password) => {
       await signInWithEmailAndPassword(auth, email, password);
-      // onAuthStateChanged ở trên sẽ tự nạp session và chuyển sang dashboard
     },
     logout: async () => {
       await signOut(auth);
     },
-    // Hồ sơ thân chủ/tâm lý viên được lưu trong state "clients"/"counselors" — hiệu ứng
-    // persist ở trên sẽ tự ghi chúng vào document appData/shared, nên chỉ cần tạo
-    // thêm document users/{uid} để ánh xạ tài khoản đăng nhập sang vai trò (role).
+    saveArticle: async (form, id) => {
+      const content = form.content.trim();
+      const data = {
+        title: form.title.trim(), category: form.category.trim() || "Khác",
+        summary: form.summary.trim() || content.slice(0, 160), content,
+        sourceUrl: form.sourceUrl.trim(), published: !!form.published, updatedAt: serverTimestamp(),
+      };
+      if (id) {
+        const prev = state.articles.find((a) => a.id === id);
+        if (data.published && !prev?.published) data.publishedAt = serverTimestamp();
+        await updateDoc(doc(db, ARTICLES_COLLECTION, id), data);
+        return;
+      }
+      await addDoc(collection(db, ARTICLES_COLLECTION), {
+        ...data, authorName: session.name, authorUid: auth.currentUser.uid,
+        createdAt: serverTimestamp(), publishedAt: data.published ? serverTimestamp() : null,
+      });
+    },
+    togglePublishArticle: (article) => updateDoc(doc(db, ARTICLES_COLLECTION, article.id), {
+      published: !article.published,
+      ...(article.published ? {} : { publishedAt: serverTimestamp() }),
+    }),
+    deleteArticle: (id) => deleteDoc(doc(db, ARTICLES_COLLECTION, id)),
+    seedSampleArticles: () => Promise.all(SAMPLE_ARTICLES.map((a) => addDoc(collection(db, ARTICLES_COLLECTION), {
+      ...a, sourceUrl: "", published: true, authorName: session.name, authorUid: auth.currentUser.uid,
+      createdAt: serverTimestamp(), publishedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }))),
     registerClient: async ({ name, email, password, dob, phone }) => {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       const uid = cred.user.uid;
       const clientProfile = { id: uid, name, email, dob, phone };
       const account = { email, role: "client", profileId: uid, name };
       await setDoc(doc(db, USERS_COLLECTION, uid), account);
-      setClients((cs) => [...cs, clientProfile]);
-      // onAuthStateChanged sẽ tự nạp session sau khi tài khoản Auth được tạo
+      await setDoc(APP_DATA_DOC, { clients: arrayUnion(clientProfile) }, { merge: true });
     },
     registerCounselor: async ({ name, email, password, exp, bio, specialty }) => {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -2774,7 +3092,7 @@ export default function App() {
       const counselorProfile = { id: uid, name, email, specialty: specialty.length ? specialty : ["Chưa cập nhật"], exp: exp || "Chưa cập nhật", rating: 5, bio: bio || "", status: "pending" };
       const account = { email, role: "counselor", profileId: uid, name };
       await setDoc(doc(db, USERS_COLLECTION, uid), account);
-      setCounselors((cs) => [...cs, counselorProfile]);
+      await setDoc(APP_DATA_DOC, { counselors: arrayUnion(counselorProfile) }, { merge: true });
     },
     addAdminAccount: async (name, email, password) => {
       const uid = await createAuthUserWithoutSignIn(email, password);
@@ -2788,7 +3106,7 @@ export default function App() {
       setSupervisionNotes((n) => [...n, { id: n.length + 1, threadId, clientName, counselorName, supervisorId, text, date: "hôm nay" }]),
   };
 
-  if (authLoading || !dataLoaded) return <LoadingScreen />;
+  if (authLoading || (session && !dataLoaded)) return <LoadingScreen />;
 
   if (!session) {
     return (
@@ -2822,6 +3140,7 @@ export default function App() {
       if (view === "users") return <UsersView state={state} actions={actions} />;
       if (view === "alerts") return <AlertsView state={state} actions={actions} />;
       if (view === "library") return <LibraryView state={state} actions={actions} />;
+      if (view === "articles") return <ArticlesAdminView state={state} actions={actions} />;
       if (view === "reports") return <ReportsView state={state} />;
     }
     if (role === "supervisor") {
@@ -2836,7 +3155,10 @@ export default function App() {
     <div className="an-nhien min-h-screen flex flex-col">
       <ThemeStyles />
       <TopBar />
-      <AppNavbar session={session} view={view} setView={setView} onLogout={actions.logout} />
+      <AppNavbar session={session} view={view} setView={setView} onLogout={actions.logout} badges={{ chat: unreadChat }} />
+      {syncError && (
+        <div role="alert" className="bg-danger-soft text-danger text-sm px-4 py-2 text-center">{syncError}</div>
+      )}
       <main className="app-main flex-1">{renderView()}</main>
       <SiteFooter />
     </div>
