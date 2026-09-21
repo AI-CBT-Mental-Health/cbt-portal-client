@@ -948,7 +948,7 @@ function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
         </div>
       </header>
 
-      {/* VỀ AN NHIÊN */}
+      {/* ABOUT AN NHIÊN */}
       <section className="about-section" id="about">
         <div className="about-img" aria-hidden="true">
           <svg viewBox="0 0 300 300">
@@ -970,7 +970,7 @@ function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
         </div>
       </section>
 
-      {/* TÍNH NĂNG */}
+      {/* FUNCTION */}
       <section className="services-wrap" id="services">
         <div className="section-header">
           <h2>Tính năng <span className="grad-accent">nổi bật</span></h2>
@@ -987,7 +987,7 @@ function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
         </div>
       </section>
 
-      {/* ĐĂNG NHẬP / ĐĂNG KÝ */}
+      {/* LOGIN / REGISTER */}
       <section className="booking-section" id="booking">
         <div className="booking-info">
           <h2>Bắt đầu hành trình an nhiên <span style={{ color: "#FCD34D" }}>ngay hôm nay</span></h2>
@@ -1105,7 +1105,7 @@ function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Thanh điều hướng / khung ứng dụng                                       */
+/* NAVIGATION BAR / APPLICATION FRAMR                                       */
 /* ---------------------------------------------------------------------- */
 
 const NAV = {
