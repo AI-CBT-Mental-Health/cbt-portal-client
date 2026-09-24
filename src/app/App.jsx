@@ -10,6 +10,8 @@ import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, BarChart, Bar
 } from "recharts";
+import { ArticleReader, formatArticleDate, isHttpUrl } from "@/features/articles";
+import "@/features/articles/ui/articles.css";
 import { initializeApp, deleteApp } from "firebase/app";
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword,
@@ -114,9 +116,15 @@ function ThemeStyles() {
       .an-nhien .news-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .an-nhien .news-overlay {
         position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55);
-        display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; overflow-y: auto;
+        display: flex; align-items: flex-start; justify-content: center;
+        padding: 96px 16px 32px; overflow-y: auto;
       }
-      .an-nhien .news-modal { position: relative; width: 100%; max-width: 720px; background: var(--surface); border-radius: 18px; padding: 28px; }
+      .an-nhien .news-modal {
+        position: relative; width: 100%; max-width: 720px;
+        background: var(--surface); border-radius: 18px; padding: 28px;
+        max-height: calc(100vh - 128px);
+        display: flex; flex-direction: column; overflow: hidden;
+      }
       .an-nhien .news-body { white-space: pre-wrap; line-height: 1.8; color: var(--ink); }
       .an-nhien .nav-badge {
         min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px;
@@ -331,7 +339,13 @@ function ThemeStyles() {
       .an-nhien .booking-info h2 { font-size: 2.6rem; font-weight: 700; line-height: 1.25; margin-bottom: 20px; }
       .an-nhien .booking-info > p { font-size: 1.15rem; opacity: 0.95; margin-bottom: 30px; line-height: 1.6; max-width: 34rem; }
       .an-nhien .booking-perks { display: flex; gap: 28px; flex-wrap: wrap; }
-      .an-nhien .booking-perks div { text-align: center; }
+      .an-nhien .booking-perks > div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;                /* căn giữa icon + text trong mỗi perk */
+        justify-content: flex-start;
+        text-align: center;
+      }
       .an-nhien .booking-perks p { font-size: 0.9rem; font-weight: 800; margin-top: 8px; }
       .an-nhien .booking-form {
         flex: 1; min-width: 300px; max-width: 520px; background: #FFFFFF; padding: 36px; border-radius: 25px;
@@ -434,7 +448,7 @@ function ThemeStyles() {
 
 const HOTLINE = { name: "Đường dây nóng Ngày Mai", phone: "096 306 1414", hours: "08:00–20:00 hằng ngày" };
 const EMERGENCY_PHONE = "115";
-const SPECIALTY_TAGS = ["Trầm cảm", "Lo âu", "Căng thẳng", "Gia đình", "Thanh thiếu niên", "Sang chấn"];
+const SPECIALTY_TAGS = ["Trầm cảm", "Lo âu", "Căng thẳng", "Sang chấn", "Mất mát", "Các vấn đề gia đình", "Rối loạn giấc ngủ", "Thanh thiếu niên"];
 
 const PHQ9_QUESTIONS = [
   "Ít hứng thú hoặc niềm vui khi làm việc",
@@ -1041,8 +1055,8 @@ function AuthScreen({ onLogin, onRegisterClient, onRegisterCounselor }) {
           ) : (
             <form onSubmit={handleRegister}>
               <div className="flex gap-2 mb-4">
-                <button type="button" onClick={() => setRegRole("client")} className={`chip flex-1 px-3 py-2 text-sm ${regRole === "client" ? "selected" : ""}`}>Tôi là thân chủ</button>
-                <button type="button" onClick={() => setRegRole("counselor")} className={`chip flex-1 px-3 py-2 text-sm ${regRole === "counselor" ? "selected" : ""}`}>Tôi là tâm lý viên</button>
+                <button type="button" onClick={() => setRegRole("client")} className={`chip flex-1 px-3 py-2 text-sm ${regRole === "client" ? "selected" : ""}`}>Tôi cần được lắng nghe</button>
+                <button type="button" onClick={() => setRegRole("counselor")} className={`chip flex-1 px-3 py-2 text-sm ${regRole === "counselor" ? "selected" : ""}`}>Tôi muốn đồng hành cùng bạn</button>
               </div>
 
               <div className="input-group">
@@ -1207,57 +1221,7 @@ const SAMPLE_ARTICLES = [
   },
 ];
 
-const formatArticleDate = (ts) => new Date(ts).toLocaleDateString("vi-VN");
-const isHttpUrl = (u) => /^https?:\/\//i.test(u ?? "");
-
-function relatedArticles(article, articles, limit = 3) {
-  return articles
-    .filter((a) => a.id !== article.id && a.published)
-    .sort((a, b) => (b.category === article.category) - (a.category === article.category) || b.ts - a.ts)
-    .slice(0, limit);
-}
-
-function ArticleReader({ article, articles, onSelect, onClose }) {
-  const related = relatedArticles(article, articles);
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <div className="news-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={article.title}>
-      <article className="news-modal" onClick={(e) => e.stopPropagation()}>
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-soft" aria-label="Đóng"><X size={20} /></button>
-        <div className="flex items-center gap-2 flex-wrap mb-2">
-          <Badge tone="primary">{article.category}</Badge>
-          {!article.published && <Badge tone="accent">Bản nháp</Badge>}
-          <span className="text-xs text-soft">{formatArticleDate(article.ts)} · {article.authorName}</span>
-        </div>
-        <h2 className="text-xl font-medium text-ink mb-3">{article.title}</h2>
-        <p className="text-soft mb-4">{article.summary}</p>
-        <div className="news-body">{article.content}</div>
-        {isHttpUrl(article.sourceUrl) && (
-          <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary text-sm inline-block mt-4">Xem nguồn tham khảo</a>
-        )}
-        {related.length > 0 && (
-          <div className="mt-6 pt-4 border-t border-app">
-            <div className="font-medium text-ink text-sm mb-2">Bài viết liên quan</div>
-            <ul className="space-y-2">
-              {related.map((r) => (
-                <li key={r.id}>
-                  <button type="button" onClick={() => onSelect(r.id)} className="text-left text-sm text-primary flex items-center gap-1">
-                    <ChevronRight size={14} /> {r.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </article>
-    </div>
-  );
-}
+/* ----- ArticleReader đã được tách sang @/features/articles ----- */
 
 function NewsSection({ articles, onManage }) {
   const published = articles.filter((a) => a.published);
