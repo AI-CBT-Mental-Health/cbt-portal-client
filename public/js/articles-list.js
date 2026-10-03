@@ -49,7 +49,7 @@
     grid.innerHTML = filtered
       .map((a) => `
         <div class="col-lg-4 col-md-6">
-          <a href="/articles?id=${escapeHtml(a.id)}" class="article-card">
+          <a href="/articles.html?id=${escapeHtml(a.id)}" class="article-card">
             <div class="image" style="background-image:url('${escapeHtml(a.image)}')"></div>
             <div class="body">
               <span class="category">${escapeHtml(a.category)}</span>

@@ -60,7 +60,7 @@
           </div>
         ` : ''}
         <div style="margin-top:40px;text-align:center">
-          <a href="/articles" class="btn-cbt-primary">← Quay lại danh sách bài viết</a>
+          <a href="/articles.html" class="btn-cbt-primary">← Quay lại danh sách bài viết</a>
         </div>
       </div>
     `
