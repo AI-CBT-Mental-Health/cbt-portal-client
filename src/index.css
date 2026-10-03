@@ -819,6 +819,94 @@ a {
   .cbt-stagger > *:nth-child(6) { animation-delay: 600ms; }
   .cbt-stagger > *:nth-child(7) { animation-delay: 700ms; }
   .cbt-stagger > *:nth-child(8) { animation-delay: 800ms; }
+
+  /* === HomePage Premium Sections (Phase 3) === */
+
+  /* HowItWorks — gradient numbered circle */
+  .cbt-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-brand);
+    color: white;
+    font-weight: 800;
+    border-radius: 14px;
+    box-shadow: var(--shadow-glow-brand);
+  }
+
+  /* Services grid — service icon wrapper */
+  .cbt-service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    box-shadow: var(--shadow-glow-brand);
+    transition: transform 300ms var(--ease-soft);
+  }
+  .cbt-service-icon:hover {
+    transform: scale(1.05) rotate(3deg);
+  }
+
+  /* Courses tabs — active state */
+  .cbt-course-tab {
+    transition: all 300ms var(--ease-soft);
+    cursor: pointer;
+  }
+  .cbt-course-tab.active {
+    background: var(--gradient-brand);
+    color: white;
+    box-shadow: var(--shadow-glow-brand);
+    transform: translateX(4px);
+  }
+
+  /* Video player — pulse ring on play button */
+  .cbt-video-pulse {
+    animation: pulseRing 2s var(--ease-snap) infinite;
+  }
+
+  /* FAQ accordion — smooth height transition helper */
+  .cbt-faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms var(--ease-soft);
+  }
+  .cbt-faq-panel.open {
+    grid-template-rows: 1fr;
+  }
+  .cbt-faq-panel > * {
+    overflow: hidden;
+  }
+
+  /* Trust badge logo (text-based since we don't load external assets) */
+  .cbt-trust-logo {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    opacity: 0.6;
+    filter: grayscale(100%);
+    transition: all 300ms var(--ease-soft);
+  }
+  .cbt-trust-logo:hover {
+    opacity: 1;
+    filter: grayscale(0%);
+    color: var(--color-brand-700);
+  }
+
+  /* HeroBanner — floating glass card base */
+  .cbt-hero-glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
+    box-shadow: var(--shadow-glow-brand);
+  }
+
+  /* Decorative blob position: center (for HowItWorks) */
+  .cbt-decorative-blob[data-position="center"] {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* ---------------------------------------------------------------------

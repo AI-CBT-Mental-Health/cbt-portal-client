@@ -1,275 +1,89 @@
 {
   "courses": [
     {
-      "id": "course-001",
-      "title": "Khởi đầu 4 tuần — Làm quen với CBT",
-      "description": "Chương trình 4 tuần giúp bạn hiểu cơ bản về trị liệu nhận thức - hành vi, xác định các suy nghĩ tiêu cực và bắt đầu thay đổi.",
-      "level": "Cơ bản",
-      "durationWeeks": 4,
-      "specialty": "Trầm cảm nhẹ",
-      "counselorId": "t-001",
-      "sessions": [
-        {
-          "id": "s-001-1",
-          "week": 1,
-          "title": "Hiểu về CBT và mô hình ABC",
-          "topics": [
-            "CBT là gì?",
-            "Mô hình ABC (Activating event - Beliefs - Consequences)",
-            "Nhận diện suy nghĩ tự động",
-            "Bài tập: Nhật ký suy nghĩ tuần 1"
-          ],
-          "exercises": ["Nhật ký ABC hằng ngày", "Xác định 5 cognitive distortions"]
-        },
-        {
-          "id": "s-001-2",
-          "week": 2,
-          "title": "Nhận diện và thử thách suy nghĩ tiêu cực",
-          "topics": [
-            "10 loại cognitive distortions phổ biến",
-            "Kỹ thuật thử thách suy nghĩ",
-            "Bằng chứng ủng hộ và bác bỏ",
-            "Bài tập: Thought record"
-          ],
-          "exercises": ["Thought record hằng ngày", "Bảng cân bằng suy nghĩ"]
-        },
-        {
-          "id": "s-001-3",
-          "week": 3,
-          "title": "Thay đổi hành vi — Behavioral activation",
-          "topics": [
-            "Mối liên hệ giữa hành vi và cảm xúc",
-            "Lập kế hoạch hoạt động",
-            "Vượt qua trì hoãn",
-            "Bài tập: Activity schedule"
-          ],
-          "exercises": ["Activity schedule hằng ngày", "Pleasure & mastery tracking"]
-        },
-        {
-          "id": "s-001-4",
-          "week": 4,
-          "title": "Duy trì và phòng ngừa tái phát",
-          "topics": [
-            "Phát hiện tín hiệu cảnh báo sớm",
-            "Xây dựng kế hoạch phòng ngừa",
-            "Đánh giá tiến bộ 4 tuần",
-            "Tài nguyên tiếp tục tự học"
-          ],
-          "exercises": ["Relapse prevention plan", "Self-care checklist"]
-        }
-      ]
+      "id": "course-anxiety",
+      "title": "Vượt qua Rối loạn Lo âu",
+      "subtitle": "8 tuần · 12 buổi trị liệu · Hỗ trợ 24/7",
+      "image": "/assets/573-eduwell/images/courses-01.jpg",
+      "price": 5600000,
+      "priceLabel": "5.600.000đ",
+      "originalPrice": "7.000.000đ",
+      "category": "Lo âu",
+      "level": "Trung bình - Nâng cao",
+      "description": "Chương trình CBT 8 tuần dành cho người mắc rối loạn lo âu tổng quát (GAD), rối loạn hoảng sợ (panic disorder) và ám ảnh sợ xã hội. Kết hợp kỹ thuật nhận thức, thư giãn cơ tiến triển và tiếp xúc dần dần.",
+      "outcomes": [
+        "Nhận diện và thay đổi các pattern suy nghĩ lo âu",
+        "Thực hành kỹ thuật thở 4-7-8 và grounding 5-4-3-2-1",
+        "Xây dựng thang tiếp xúc dần dần với tình huống sợ hãi",
+        "Có kế hoạch phòng ngừa tái phát sau 6 tháng"
+      ],
+      "duration": "36 giờ",
+      "sessions": 12,
+      "certificate": true,
+      "featured": true
     },
     {
-      "id": "course-002",
-      "title": "Trầm cảm nặng 8 tuần — Hành trình chữa lành",
-      "description": "Chương trình 8 tuần chuyên sâu cho người đang trải qua trầm cảm ở mức độ trung bình đến nặng. Kết hợp 1-1 với tham vấn viên và tự thực hành.",
-      "level": "Nâng cao",
-      "durationWeeks": 8,
-      "specialty": "Trầm cảm trung bình - nặng",
-      "counselorId": "t-003",
-      "sessions": [
-        {
-          "id": "s-002-1",
-          "week": 1,
-          "title": "Đánh giá tổng quan và xây dựng liên minh trị liệu",
-          "topics": ["PHQ-9 chi tiết", "Mục tiêu trị liệu cá nhân", "Thiết lập routine"],
-          "exercises": ["Mood log 3 lần/ngày", "Goal setting worksheet"]
-        },
-        {
-          "id": "s-002-2",
-          "week": 2,
-          "title": "Hiểu về trầm cảm qua lăng kính CBT",
-          "topics": ["Mô hình Beck về trầm cảm", "Negative triad", "Schema tiêu cực"],
-          "exercises": ["Personal schema map", "Daily thought record"]
-        },
-        {
-          "id": "s-002-3",
-          "week": 3,
-          "title": "Hoạt động và chánh niệm",
-          "topics": ["Behavioral activation chi tiết", "Mindfulness cơ bản", "Pleasure & mastery"],
-          "exercises": ["Activity scheduling", "5 phút mindfulness mỗi ngày"]
-        },
-        {
-          "id": "s-002-4",
-          "week": 4,
-          "title": "Thử thách suy nghĩ lõi",
-          "topics": ["Core beliefs", "Downward arrow technique", "Socratic questioning"],
-          "exercises": ["Core belief worksheet", "Evidence weighing"]
-        },
-        {
-          "id": "s-002-5",
-          "week": 5,
-          "title": "Kỹ năng giải quyết vấn đề",
-          "topics": ["Problem solving therapy", "Coping cards", "Self-care plan"],
-          "exercises": ["Problem solving steps", "Coping cards kit"]
-        },
-        {
-          "id": "s-002-6",
-          "week": 6,
-          "title": "Cải thiện giấc ngủ và năng lượng",
-          "topics": ["Sleep hygiene", "Pacing", "Energy management"],
-          "exercises": ["Sleep diary", "Energy budget"]
-        },
-        {
-          "id": "s-002-7",
-          "week": 7,
-          "title": "Xây dựng các mối quan hệ lành mạnh",
-          "topics": ["Communication skills", "Boundary setting", "Social support"],
-          "exercises": ["Boundary practice", "Social support map"]
-        },
-        {
-          "id": "s-002-8",
-          "week": 8,
-          "title": "Kết thúc và tự duy trì",
-          "topics": ["Đánh giá toàn diện", "Relapse prevention", "Kế hoạch 6 tháng tới"],
-          "exercises": ["Relapse prevention plan", "Letter to future self"]
-        }
-      ]
+      "id": "course-depression",
+      "title": "Phục hồi sau Trầm cảm",
+      "subtitle": "12 tuần · 18 buổi trị liệu · Hỗ trợ 24/7",
+      "image": "/assets/573-eduwell/images/courses-02.jpg",
+      "price": 9800000,
+      "priceLabel": "9.800.000đ",
+      "originalPrice": "12.000.000đ",
+      "category": "Trầm cảm",
+      "level": "Trung bình - Nâng cao",
+      "description": "Chương trình 12 tuần hỗ trợ chuyên sâu cho người đang và sau trầm cảm. Kết hợp CBT với Behavioral Activation, nhật ký hoạt động và kỹ thuật tự thương (self-compassion).",
+      "outcomes": [
+        "Phục hồi năng lượng và hứng thú với cuộc sống",
+        "Xây dựng thói quen hằng ngày có ý nghĩa",
+        "Phát triển kỹ năng tự thương và chấp nhận bản thân",
+        "Ngăn ngừa tái phát bằng kế hoạch cá nhân hoá"
+      ],
+      "duration": "54 giờ",
+      "sessions": 18,
+      "certificate": true
     },
     {
-      "id": "course-003",
-      "title": "Lo âu xã hội 6 tuần — Tự tin trong giao tiếp",
-      "description": "Chương trình 6 tuần giúp bạn vượt qua nỗi sợ bị đánh giá, xây dựng sự tự tin trong các tình huống xã hội.",
+      "id": "course-stress",
+      "title": "Quản lý Stress & Cân bằng Công việc",
+      "subtitle": "6 tuần · 8 buổi trị liệu · Hỗ trợ 24/7",
+      "image": "/assets/573-eduwell/images/courses-03.jpg",
+      "price": 3900000,
+      "priceLabel": "3.900.000đ",
+      "originalPrice": "4.800.000đ",
+      "category": "Căng thẳng",
+      "level": "Cơ bản - Trung bình",
+      "description": "Chương trình 6 tuần dành cho người đi làm và sinh viên muốn cân bằng giữa công việc - cuộc sống. Kết hợp CBT với Mindfulness-Based Stress Reduction (MBSR).",
+      "outcomes": [
+        "Thiết lập ranh giới rõ ràng với công việc",
+        "Thực hành mindfulness 10-15 phút mỗi ngày",
+        "Nhận diện sớm dấu hiệu burnout",
+        "Có kế hoạch work-life balance cá nhân hoá"
+      ],
+      "duration": "24 giờ",
+      "sessions": 8,
+      "certificate": true
+    },
+    {
+      "id": "course-sleep",
+      "title": "Cải thiện Giấc ngủ (CBT-I)",
+      "subtitle": "8 tuần · 10 buổi trị liệu · Hỗ trợ 24/7",
+      "image": "/assets/573-eduwell/images/courses-04.jpg",
+      "price": 4900000,
+      "priceLabel": "4.900.000đ",
+      "originalPrice": "6.000.000đ",
+      "category": "Mất ngủ",
       "level": "Trung bình",
-      "durationWeeks": 6,
-      "specialty": "Lo âu xã hội",
-      "counselorId": "t-002",
-      "sessions": [
-        {
-          "id": "s-003-1",
-          "week": 1,
-          "title": "Hiểu về lo âu xã hội",
-          "topics": ["Định nghĩa & triệu chứng", "Mô hình Clark", "Vòng xoắy an toàn"],
-          "exercises": ["Anxiety log", "Safety behavior checklist"]
-        },
-        {
-          "id": "s-003-2",
-          "week": 2,
-          "title": "Nhận diện suy nghĩ trong giao tiếp",
-          "topics": ["Mind reading", "Fortune telling", "Spotlight effect"],
-          "exercises": ["Thought record xã hội", "Reality testing"]
-        },
-        {
-          "id": "s-003-3",
-          "week": 3,
-          "title": "Tiếp xúc dần dần (Graded exposure)",
-          "topics": ["Hierarchy xây dựng fear", "Exposure planning", "Safety behavior removal"],
-          "exercises": ["Fear hierarchy", "Exposure diary"]
-        },
-        {
-          "id": "s-003-4",
-          "week": 4,
-          "title": "Kỹ năng giao tiếp cơ bản",
-          "topics": ["Active listening", "Assertive communication", "Small talk"],
-          "exercises": ["Role-play scripts", "Conversation diary"]
-        },
-        {
-          "id": "s-003-5",
-          "week": 5,
-          "title": "Đối phó với rejection",
-          "topics": ["Rejection sensitivity", "Self-compassion", "Cognitive defusion"],
-          "exercises": ["Self-compassion letter", "Rejection reframing"]
-        },
-        {
-          "id": "s-003-6",
-          "week": 6,
-          "title": "Duy trì và tự tin dài hạn",
-          "topics": ["Long-term exposure", "Confidence anchor", "Maintenance plan"],
-          "exercises": ["Maintenance exposure schedule", "Confidence journal"]
-        }
-      ]
-    },
-    {
-      "id": "course-004",
-      "title": "Mindfulness 4 tuần — Sống trong hiện tại",
-      "description": "Chương trình 4 tuần nhập môn mindfulness kết hợp MBCT, giúp giảm stress và cải thiện sức khỏe tinh thần.",
-      "level": "Cơ bản",
-      "durationWeeks": 4,
-      "specialty": "Stress, lo âu nhẹ",
-      "counselorId": "t-002",
-      "sessions": [
-        {
-          "id": "s-004-1",
-          "week": 1,
-          "title": "Mindfulness cơ bản",
-          "topics": ["Định nghĩa", "Lợi ích khoa học", "Hơi thở làm neo"],
-          "exercises": ["5 phút hơi thở", "Body scan 10 phút"]
-        },
-        {
-          "id": "s-004-2",
-          "week": 2,
-          "title": "Quan sát suy nghĩ không phán xét",
-          "topics": ["Thought labeling", "Leaves on a stream", "RAIN technique"],
-          "exercises": ["Thought labeling 3 lần/ngày", "RAIN cho 1 sự kiện stress"]
-        },
-        {
-          "id": "s-004-3",
-          "week": 3,
-          "title": "Chấp nhận và biết ơn",
-          "topics": ["Acceptance vs avoidance", "Gratitude practice", "Loving-kindness"],
-          "exercises": ["Gratitude journal", "5 phút loving-kindness"]
-        },
-        {
-          "id": "s-004-4",
-          "week": 4,
-          "title": "Mindfulness trong cuộc sống hằng ngày",
-          "topics": ["Mindful eating", "Mindful walking", "Tích hợp vào routine"],
-          "exercises": ["Mindful eating 1 bữa/ngày", "Tạo routine 10 phút/ngày"]
-        }
-      ]
-    },
-    {
-      "id": "course-005",
-      "title": "Trầm cảm sau sinh 6 tuần — Hành trình làm mẹ",
-      "description": "Chương trình 6 tuần hỗ trợ phụ nữ sau sinh vượt qua trầm cảm, xây dựng sự kết nối với con và tự chăm sóc bản thân.",
-      "level": "Chuyên biệt",
-      "durationWeeks": 6,
-      "specialty": "Trầm cảm sau sinh",
-      "counselorId": "t-005",
-      "sessions": [
-        {
-          "id": "s-005-1",
-          "week": 1,
-          "title": "Hiểu về trầm cảm sau sinh",
-          "topics": ["Baby blues vs PPD", "Nguyên nhân", "Khi nào cần can thiệp"],
-          "exercises": ["Mood tracking", "Self-compassion break"]
-        },
-        {
-          "id": "s-005-2",
-          "week": 2,
-          "title": "Xây dựng hệ thống hỗ trợ",
-          "topics": ["Identify support system", "Asking for help", "Partner communication"],
-          "exercises": ["Support map", "Ask for help script"]
-        },
-        {
-          "id": "s-005-3",
-          "week": 3,
-          "title": "Kết nối với em bé",
-          "topics": ["Bonding challenges", "Skin-to-skin", "Responsive parenting"],
-          "exercises": ["Daily 10 min quality time", "Bonding journal"]
-        },
-        {
-          "id": "s-005-4",
-          "week": 4,
-          "title": "Tự chăm sóc bản thân",
-          "topics": ["Self-care vs selfishness", "Sleep when baby sleeps", "Mini self-care"],
-          "exercises": ["3 mini self-care/ngày", "Pleasure activity list"]
-        },
-        {
-          "id": "s-005-5",
-          "week": 5,
-          "title": "Quản lý suy nghĩ tiêu cực về bản thân",
-          "topics": ["Mom guilt", "Perfectionism", "Cognitive restructuring"],
-          "exercises": ["Thought record cho mom guilt", "Self-talk reframing"]
-        },
-        {
-          "id": "s-005-6",
-          "week": 6,
-          "title": "Kế hoạch dài hạn & sự bền vững",
-          "topics": ["Postpartum plan", "Tái khám định kỳ", "Cộng đồng hỗ trợ"],
-          "exercises": ["6-month postpartum plan", "Find 2 mom friends"]
-        }
-      ]
+      "description": "Chương trình CBT-I (CBT cho mất ngủ) 8 tuần — phương pháp được APA khuyến nghị hàng đầu cho chứng mất ngủ mạn tính. Không dùng thuốc, hiệu quả lâu dài.",
+      "outcomes": [
+        "Áp dụng 10 nguyên tắc vệ sinh giấc ngủ khoa học",
+        "Kiểm soát stimulus control và sleep restriction",
+        "Giảm thời gian trằn trọc xuống dưới 20 phút",
+        "Cải thiện chất lượng giấc ngủ tổng thể"
+      ],
+      "duration": "30 giờ",
+      "sessions": 10,
+      "certificate": true
     }
   ]
 }

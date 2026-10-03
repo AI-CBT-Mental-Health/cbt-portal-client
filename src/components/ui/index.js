@@ -18,8 +18,24 @@ export { Input, Textarea, Label, Select } from './input'
 export { Badge, badgeVariants } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'
 
-// Design Soul Revival — Phase 2.5 (mới)
+// Design Soul Revival — Phase 2.5
 export { SectionHeading } from './section-heading'
 export { DecorativeBlob } from './decorative-blob'
 export { Counter } from './counter'
 export { GradientText } from './gradient-text'
+
+// HomePage Premium Sections (Design Soul Revival — Phase 3)
+export { HeroBanner } from './hero-banner'
+export { TrustBadges } from './trust-badges'
+export { StatsRow } from './stats-row'
+export { HowItWorks } from './how-it-works'
+export { ServicesGrid } from './services-grid'
+export { CoursesTabs } from './courses-tabs'
+export { MidCta } from './mid-cta'
+export { TeamGrid } from './team-grid'
+export { TestimonialsCarousel } from './testimonials-carousel'
+export { VideoPlayer } from './video-player'
+export { FaqAccordion } from './faq-accordion'
+export { NewsletterForm } from './newsletter-form'
+export { CrisisBanner } from './crisis-banner'
+export { RichFooter } from './rich-footer'

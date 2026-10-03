@@ -1,0 +1,40 @@
+{
+  "partners": [
+    {
+      "id": "who",
+      "name": "WHO",
+      "fullName": "World Health Organization",
+      "type": "international"
+    },
+    {
+      "id": "moh",
+      "name": "Bộ Y tế",
+      "fullName": "Bộ Y tế Việt Nam",
+      "type": "government"
+    },
+    {
+      "id": "hmu",
+      "name": "ĐH Y Hà Nội",
+      "fullName": "Đại học Y Hà Nội",
+      "type": "academic"
+    },
+    {
+      "id": "vpa",
+      "name": "Hội Tâm lý học VN",
+      "fullName": "Hội Tâm lý học Việt Nam",
+      "type": "association"
+    },
+    {
+      "id": "cbti",
+      "name": "Hiệp hội CBT",
+      "fullName": "Hiệp hội Liệu pháp Nhận thức - Hành vi",
+      "type": "association"
+    },
+    {
+      "id": "stanford",
+      "name": "Stanford Medicine",
+      "fullName": "Stanford University School of Medicine",
+      "type": "international"
+    }
+  ]
+}
