@@ -178,8 +178,12 @@
 
   <script src="/assets/573-eduwell/vendor/jquery/jquery.min.js"></script>
   <script src="/assets/573-eduwell/vendor/bootstrap/js/bootstrap.min.js"></script>
-  <script src="/assets/573-eduwell/js/custom.js"></script>
+  <!-- Skip 573 custom.js: file này gọi $(".grid").isotope() ngay khi load,
+       nhưng counselors/detail.html không có .grid + không cần isotope.
+       Mock data đã được add mockApi.js. -->
+  <!-- <script src="/assets/573-eduwell/js/custom.js"></script> -->
   <script src="/js/ui/format.js"></script>
+  <script src="/js/mockApi.js"></script>
   <script>
     function getId() {
       return new URLSearchParams(location.search).get('id') || 't-001'

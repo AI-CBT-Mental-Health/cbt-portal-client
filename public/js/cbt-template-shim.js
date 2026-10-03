@@ -75,6 +75,8 @@
 
   // Chạy ngay (nếu jQuery đã load)
   applyShim()
+  // Expose cho external scripts có thể force apply sau khi isotope reset
+  window.__cbt_applyShim = applyShim
 
   // Chạy lại sau DOMContentLoaded (cover late-loaded plugins & isotope reset)
   if (document.readyState === 'loading') {

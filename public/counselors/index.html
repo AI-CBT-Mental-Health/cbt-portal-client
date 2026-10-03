@@ -217,8 +217,13 @@
   <script src="/assets/569-edumeeting/vendor/jquery/jquery.min.js"></script>
   <script src="/assets/569-edumeeting/vendor/bootstrap/js/bootstrap.min.js"></script>
   <script src="/assets/569-edumeeting/js/owl-carousel.js"></script>
-  <script src="/assets/569-edumeeting/js/custom.js"></script>
+  <!-- Skip isotope + custom.js: 569 custom.js gọi $(".grid").isotope() ngay khi load,
+       nhưng counselors/index.html KHÔNG có .grid + không cần isotope (page render
+       qua counselors-list.js). Giữ lại owl-carousel cho các trang khác có dùng. -->
+  <!-- <script src="/assets/569-edumeeting/js/isotope.min.js"></script> -->
+  <!-- <script src="/assets/569-edumeeting/js/custom.js"></script> -->
   <script src="/js/ui/format.js"></script>
+  <script src="/js/mockApi.js"></script>
   <script src="/js/counselors-list.js"></script>
 </body>
 </html>
