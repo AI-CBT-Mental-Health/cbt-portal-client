@@ -26,6 +26,7 @@ export const router = createBrowserRouter([
   { path: '/about', element: <HtmlRedirect htmlPath="/about.html" title="Giới thiệu - CBT Portal" /> },
   { path: '/contact', element: <HtmlRedirect htmlPath="/contact.html" title="Liên hệ - CBT Portal" /> },
   { path: '/counselors', element: <HtmlRedirect htmlPath="/counselors/index.html" title="Danh sách tham vấn viên" /> },
+  { path: '/articles', element: <HtmlRedirect htmlPath="/articles.html" title="Bài viết CBT - CBT Portal" /> },
 
   // ====== Auth pages (AuthLayout - no header) ======
   {

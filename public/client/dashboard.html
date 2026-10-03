@@ -52,7 +52,7 @@
                             <li><a href="/client/chat.html">Chat</a></li>
                             <li><a href="/client/mood.html">Mood log</a></li>
                             <li><a href="/client/exercises.html">Bài tập</a></li>
-                            <li><a href="/client/articles.html">Bài viết</a></li>
+                            <li><a href="/articles">Bài viết</a></li>
                         </ul>
                         <a class="menu-trigger"><span>Menu</span></a>
                     </nav>
@@ -230,7 +230,7 @@
             const recent = (articlesData.articles || []).filter((a) => a.published).slice(0, 3)
             document.getElementById('recentArticles').innerHTML = recent.map((a) => `
         <div class="col-lg-4 col-md-6 col-12" style="margin-bottom:16px">
-          <a href="/client/articles.html?id=${a.id}" style="text-decoration:none;color:inherit">
+          <a href="/articles?id=${a.id}" style="text-decoration:none;color:inherit">
             <div class="cbt-article-card">
               <img src="${a.image}" class="cbt-article-image" alt="${a.title}">
               <div class="cbt-article-body">

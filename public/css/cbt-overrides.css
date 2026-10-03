@@ -196,6 +196,38 @@ body { font-family: 'Open Sans', sans-serif; }
 .hotline-card .phone { font-size: 1.4rem; font-weight: 700; color: #ef4444; }
 .hotline-card .desc { color: #666; font-size: 13px; margin-top: 4px; }
 
+/* Contact section — fix tứ giác decoration (footer-left-dec.png) che nội dung
+ * Vendor CSS đặt section.contact-us:after { z-index:1; left:0; top:60px; 267x396px }
+ * che heading "LIÊN HỆ / Hỗ trợ khẩn cấp" và hotline cards.
+ * Fix: nâng z-index container nội dung + responsive thu nhỏ/ẩn decoration. */
+section.contact-us .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Mobile: ẩn hẳn decoration để không che nội dung */
+@media (max-width: 767px) {
+  section.contact-us:after { display: none; }
+}
+
+/* Tablet: thu nhỏ + giảm opacity */
+@media (min-width: 768px) and (max-width: 991px) {
+  section.contact-us:after {
+    width: 160px;
+    height: 237px;
+    top: 30px;
+    opacity: 0.55;
+  }
+}
+
+/* Desktop: giữ decoration nhưng đẩy ra góc + giảm opacity để không che heading */
+@media (min-width: 992px) {
+  section.contact-us:after {
+    left: -40px;
+    opacity: 0.85;
+  }
+}
+
 /* Footer */
 footer {
   background: #1a1a2e;
