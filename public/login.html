@@ -187,11 +187,38 @@
   </div>
 
   <script>
+    // BUG #7 fix: redirect sang React Router thay vì static HTML để có
+    // React header (logo + logout) + RoleGuard + AppShell.
+    // Nếu next là *.html trong /{role}/ → convert sang React route /{role}/<sub>.
     const HOME_BY_ROLE = {
-      client: '/client/dashboard.html',
-      therapist: '/therapist/dashboard.html',
-      supervisor: '/supervisor/dashboard.html',
-      admin: '/admin/dashboard.html',
+      client: '/client',
+      therapist: '/therapist',
+      supervisor: '/supervisor',
+      admin: '/admin',
+    }
+
+    /**
+     * Convert static HTML path sang React route.
+     *  /client/dashboard.html        -> /client
+     *  /client/intake.html           -> /client/intake
+     *  /client/articles.html?id=123  -> /client/articles?id=123
+     */
+    function staticToReactPath(htmlPath) {
+      try {
+        const url = new URL(htmlPath, window.location.origin)
+        const p = url.pathname
+        const m = p.match(/^\/(client|therapist|supervisor|admin)\/(.+)\.html$/)
+        if (!m) return htmlPath // không phải role static HTML → trả về nguyên
+        const role = m[1]
+        const sub = m[2]
+        const search = url.search || ''
+        // /client/dashboard -> React mặc định là /client (AppShell render default)
+        // Các sub route khác giữ nguyên
+        if (sub === 'dashboard') return `/${role}${search}`
+        return `/${role}/${sub}${search}`
+      } catch {
+        return htmlPath
+      }
     }
 
     const form = document.getElementById('loginForm')
@@ -233,12 +260,23 @@
 
         localStorage.setItem('cbt-mock-user', JSON.stringify(data.user))
 
-        // Redirect: ?next=... > role default
+        // BUG #7 fix: redirect sang React Router thay vì static HTML.
+        // - Nếu ?next=... là React route (/foo) → dùng nguyên
+        // - Nếu ?next=... là static HTML (/client/dashboard.html) → convert sang React
+        // - Nếu không có next → dùng React default của role
         const next = getNext()
-        const target = next || HOME_BY_ROLE[data.user.role] || '/'
-        // If next starts with the user's role, use it
-        if (next && next.startsWith('/' + data.user.role)) {
-          location.href = next
+        let target
+        if (next) {
+          // next có thể là React route (/client/intake) hoặc static HTML
+          target = next.endsWith('.html') || /^\/(client|therapist|supervisor|admin)\//.test(next)
+            ? staticToReactPath(next)
+            : next
+        } else {
+          target = HOME_BY_ROLE[data.user.role] || '/'
+        }
+        // Verify target hợp lệ với role (tránh open redirect)
+        if (target.startsWith('/' + data.user.role)) {
+          location.href = target
         } else {
           location.href = HOME_BY_ROLE[data.user.role] || '/'
         }

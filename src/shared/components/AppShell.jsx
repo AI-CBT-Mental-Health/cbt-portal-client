@@ -42,22 +42,33 @@ export function AppShell({ role }) {
   const location = useLocation()
   const user = getCurrentUser()
 
-  // Tính htmlPath từ location.pathname (hook phải chạy trước early-return).
+  // Tính htmlPath từ location.pathname + location.search (hook phải chạy trước early-return).
   const htmlPath = useMemo(() => {
     const prefix = ROLE_HTML_PREFIX[role]
-    const sub = location.pathname.replace(prefix, '')
-    if (!sub || sub === '' || sub === '/') {
-      return DEFAULT_HTML[role]
+    // pathname có thể là "/client" hoặc "/client/dashboard" hoặc "/client/dashboard.html"
+    // prefix luôn kết thúc bằng "/" nên dùng startsWith thay vì replace
+    let sub
+    if (location.pathname === prefix.replace(/\/$/, '')) {
+      // "/client" exact match → sub rỗng → default
+      sub = ''
+    } else if (location.pathname.startsWith(prefix)) {
+      sub = location.pathname.slice(prefix.length)
+    } else {
+      // Không khớp prefix → fallback default
+      return { path: DEFAULT_HTML[role], search: location.search || '' }
     }
-    // sub có thể chứa segments: "client-detail?id=123" hoặc "client-detail/123"
-    // Tách path và search
-    const [pathPart, searchPart] = sub.split('?')
+    if (!sub || sub === '' || sub === '/') {
+      return { path: DEFAULT_HTML[role], search: location.search || '' }
+    }
+    // sub có thể chứa segments: "client-detail" hoặc "client-detail/123"
+    // Search riêng từ location.search (vd "?id=123")
+    const [pathPart] = sub.split('?')
     const fileName = pathPart.endsWith('.html') ? pathPart : `${pathPart}.html`
     return {
       path: `${prefix}${fileName}`,
-      search: searchPart ? `?${searchPart}` : '',
+      search: location.search || '',
     }
-  }, [location.pathname, role])
+  }, [location.pathname, location.search, role])
 
   // Auth + role check (sau hooks)
   if (!user) {
