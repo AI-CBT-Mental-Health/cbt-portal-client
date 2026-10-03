@@ -1,8 +1,9 @@
+import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { NavLink, Link } from 'react-router-dom'
-import { Heart, Menu, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
 
 import { cn } from '@/lib/utils'
+import { PUBLIC_NAV_ITEMS } from './top-nav.constants'
 
 /**
  * @file TopNav — header với scroll-color swap (573 EduWell pattern) +
@@ -11,14 +12,6 @@ import { cn } from '@/lib/utils'
  * - `variant="eduwell"`: white header, gradient CTA (public pages)
  * - `variant="glass"`: dark glass header (staff dashboards)
  */
-
-export const PUBLIC_NAV_ITEMS = [
-  { to: '/', label: 'Trang chủ', end: true },
-  { to: '/about', label: 'Giới thiệu' },
-  { to: '/counselors', label: 'Tham vấn viên' },
-  { to: '/articles', label: 'Bài viết' },
-  { to: '/contact', label: 'Liên hệ' },
-]
 
 export function TopNav({ variant = 'eduwell' }) {
   const isGlass = variant === 'glass'
@@ -46,15 +39,13 @@ export function TopNav({ variant = 'eduwell' }) {
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-2">
-          <span
-            className={cn(
-              'flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-glow-brand',
-              'bg-eduwell',
-            )}
-          >
-            <Heart className="h-4 w-4" fill="currentColor" />
-          </span>
-          <span className="cbt-logo text-xl">CBT Portal</span>
+          <img
+            src="/images/header-logo.png"
+            alt="CBT Portal"
+            className="h-32 py-2 w-auto"
+            width="146"
+            height="36"
+          />
         </Link>
 
         <nav className="hidden flex-1 items-center gap-1 md:flex">
