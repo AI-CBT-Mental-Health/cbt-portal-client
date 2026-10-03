@@ -1,18 +1,49 @@
 /**
- * @file Router tối giản — chỉ 2 layouts + ~10 route. Mọi UI nghiệp vụ nằm
- * trong public/*.html (HTML tĩnh), React chỉ giữ shell + role guard.
- *
- * Layout:
- * - Public (no AppShell): /, /about, /contact, /login, /register
- * - Protected (AppShell theo role): /client/*, /therapist/*, /supervisor/*, /admin/*
- * - 404: *
+ * @file Router — toàn bộ routes trỏ tới React components.
+ * Đã port xong Phase 1-5, không còn HtmlRedirect.
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
-import { AppShell } from '@/shared/components/AppShell'
 import { AuthLayout } from '@/shared/components/AuthLayout'
-import { HtmlRedirect } from '@/shared/components/HtmlRedirect'
+import { DashboardShell } from '@/shared/components/DashboardShell'
+import { PublicLayout } from '@/shared/components/PublicLayout'
 import { RoleGuard } from '@/shared/components/RoleGuard'
+import { AboutPage } from '@/pages/AboutPage'
+import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
+import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
+import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
+import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
+import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
+import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
+import { AdminReportsPage } from '@/pages/AdminReportsPage'
+import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
+import { AdminUsersPage } from '@/pages/AdminUsersPage'
+import { ArticleDetailPage } from '@/pages/ArticleDetailPage'
+import { ArticlesPage } from '@/pages/ArticlesPage'
+import { ClientArticlesPage } from '@/pages/ClientArticlesPage'
+import { ClientChatPage } from '@/pages/ClientChatPage'
+import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
+import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
+import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
+import { ClientIntakePage } from '@/pages/ClientIntakePage'
+import { ClientMoodPage } from '@/pages/ClientMoodPage'
+import { ContactPage } from '@/pages/ContactPage'
+import { CounselorDetailPage } from '@/pages/CounselorDetailPage'
+import { CounselorsPage } from '@/pages/CounselorsPage'
+import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RegisterPage } from '@/pages/RegisterPage'
+import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
+import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
+import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
+import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
+import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
+import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
+import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
+import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
+import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
+import { TherapistSessionRoomPage } from '@/pages/TherapistSessionRoomPage'
 import {
   ROLE_ADMIN,
   ROLE_CLIENT,
@@ -21,57 +52,109 @@ import {
 } from '@/shared/constants/roles'
 
 export const router = createBrowserRouter([
-  // ====== Public landing pages (no shell) ======
-  { path: '/', element: <HtmlRedirect htmlPath="/home.html" title="CBT Portal" /> },
-  { path: '/about', element: <HtmlRedirect htmlPath="/about.html" title="Giới thiệu - CBT Portal" /> },
-  { path: '/contact', element: <HtmlRedirect htmlPath="/contact.html" title="Liên hệ - CBT Portal" /> },
-  { path: '/counselors', element: <HtmlRedirect htmlPath="/counselors/index.html" title="Danh sách tham vấn viên" /> },
-  { path: '/articles', element: <HtmlRedirect htmlPath="/articles.html" title="Bài viết CBT - CBT Portal" /> },
-
-  // ====== Auth pages (AuthLayout - no header) ======
+  // ====== Public marketing routes ======
   {
-    element: <AuthLayout />,
+    element: <PublicLayout />,
     children: [
-      { path: '/login', element: <HtmlRedirect htmlPath="/login.html" title="Đăng nhập - CBT Portal" /> },
-      { path: '/register', element: <HtmlRedirect htmlPath="/register.html" title="Đăng ký - CBT Portal" /> },
+      { path: '/', element: <HomePage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '/contact', element: <ContactPage /> },
+      { path: '/counselors', element: <CounselorsPage /> },
+      { path: '/counselors/:id', element: <CounselorDetailPage /> },
+      { path: '/articles', element: <ArticlesPage /> },
+      { path: '/articles/:id', element: <ArticleDetailPage /> },
     ],
   },
 
-  // ====== Protected routes - mỗi role có AppShell riêng ======
+  // ====== Auth pages ======
   {
-    path: '/client/*',
+    element: <AuthLayout />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
+    ],
+  },
+
+  // ====== Client dashboard ======
+  {
+    path: '/client',
     element: (
       <RoleGuard role={ROLE_CLIENT}>
-        <AppShell role={ROLE_CLIENT} />
+        <DashboardShell role={ROLE_CLIENT} />
       </RoleGuard>
     ),
+    children: [
+      { index: true, element: <Navigate to="/client/dashboard" replace /> },
+      { path: 'dashboard', element: <ClientDashboardPage /> },
+      { path: 'intake', element: <ClientIntakePage /> },
+      { path: 'counselors', element: <ClientCounselorsPage /> },
+      { path: 'chat', element: <ClientChatPage /> },
+      { path: 'mood', element: <ClientMoodPage /> },
+      { path: 'exercises', element: <ClientExercisesPage /> },
+      { path: 'articles', element: <ClientArticlesPage /> },
+    ],
   },
+
+  // ====== Therapist dashboard ======
   {
-    path: '/therapist/*',
+    path: '/therapist',
     element: (
       <RoleGuard role={ROLE_THERAPIST}>
-        <AppShell role={ROLE_THERAPIST} />
+        <DashboardShell role={ROLE_THERAPIST} />
       </RoleGuard>
     ),
+    children: [
+      { index: true, element: <Navigate to="/therapist/dashboard" replace /> },
+      { path: 'dashboard', element: <TherapistDashboardPage /> },
+      { path: 'clients', element: <TherapistClientsPage /> },
+      { path: 'clients/:id', element: <TherapistClientsPage /> },
+      { path: 'schedule', element: <TherapistSchedulePage /> },
+      { path: 'courses', element: <TherapistCoursesPage /> },
+      { path: 'notes', element: <TherapistNotesPage /> },
+      { path: 'profile', element: <TherapistProfilePage /> },
+      { path: 'session-room', element: <TherapistSessionRoomPage /> },
+    ],
   },
+
+  // ====== Supervisor dashboard ======
   {
-    path: '/supervisor/*',
+    path: '/supervisor',
     element: (
       <RoleGuard role={ROLE_SUPERVISOR}>
-        <AppShell role={ROLE_SUPERVISOR} />
+        <DashboardShell role={ROLE_SUPERVISOR} />
       </RoleGuard>
     ),
+    children: [
+      { index: true, element: <Navigate to="/supervisor/dashboard" replace /> },
+      { path: 'dashboard', element: <SupervisorDashboardPage /> },
+      { path: 'threads', element: <SupervisorThreadsPage /> },
+      { path: 'reports', element: <SupervisorReportsPage /> },
+    ],
   },
+
+  // ====== Admin dashboard ======
   {
-    path: '/admin/*',
+    path: '/admin',
     element: (
       <RoleGuard role={ROLE_ADMIN}>
-        <AppShell role={ROLE_ADMIN} />
+        <DashboardShell role={ROLE_ADMIN} />
       </RoleGuard>
     ),
+    children: [
+      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      { path: 'dashboard', element: <AdminDashboardPage /> },
+      { path: 'users', element: <AdminUsersPage /> },
+      { path: 'counselors', element: <AdminCounselorsPage /> },
+      { path: 'courses', element: <AdminCoursesPage /> },
+      { path: 'articles', element: <AdminArticlesPage /> },
+      { path: 'library', element: <AdminLibraryPage /> },
+      { path: 'alerts', element: <AdminAlertsPage /> },
+      { path: 'sessions', element: <AdminSessionsPage /> },
+      { path: 'reports', element: <AdminReportsPage /> },
+    ],
   },
 
   // ====== 404 ======
-  { path: '/404', element: <HtmlRedirect htmlPath="/404.html" title="Không tìm thấy trang" /> },
+  { path: '/404', element: <NotFoundPage /> },
   { path: '*', element: <Navigate to="/404" replace /> },
 ])

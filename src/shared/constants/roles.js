@@ -30,8 +30,8 @@ export const ROLE_LABELS = Object.freeze({
 })
 
 export const ROLE_HOME_PATH = Object.freeze({
-  [ROLE_CLIENT]: '/client/dashboard.html',
-  [ROLE_THERAPIST]: '/therapist/dashboard.html',
-  [ROLE_SUPERVISOR]: '/supervisor/dashboard.html',
-  [ROLE_ADMIN]: '/admin/dashboard.html',
+  [ROLE_CLIENT]: '/client/dashboard',
+  [ROLE_THERAPIST]: '/therapist/dashboard',
+  [ROLE_SUPERVISOR]: '/supervisor/dashboard',
+  [ROLE_ADMIN]: '/admin/dashboard',
 })

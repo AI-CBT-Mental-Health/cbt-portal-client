@@ -1,12 +1,21 @@
-/**
- * @file Layout cho các trang auth (/login, /register) — KHÔNG có header user,
- * KHÔNG bị redirect về /login khi chưa auth.
- *
- * Tách khỏi `AppShell` trong `router.jsx` để giải quyết vấn đề AppShell ép mọi
- * route về /login (xem git history, commit trước đó).
- */
 import { Outlet } from 'react-router-dom'
 
+import { Card } from '@/components/ui'
+import { TopNav } from './TopNav'
+
+/**
+ * @file AuthLayout — public auth pages (/login, /register).
+ * Có TopNav + centered card cho form.
+ */
 export function AuthLayout() {
-  return <Outlet />
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--color-surface-2)]">
+      <TopNav />
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <Card className="w-full max-w-md">
+          <Outlet />
+        </Card>
+      </main>
+    </div>
+  )
 }
