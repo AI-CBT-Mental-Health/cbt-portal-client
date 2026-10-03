@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
   <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
   <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
 </head>
 <body>
@@ -30,10 +31,10 @@
       <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Cases cao</h3><div class="stat-value" id="statHigh">0</div></div><div class="stat-icon danger"><i class="fas fa-exclamation-triangle"></i></div></div></div>
     </section>
 
-    <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px">
+    <div class="cbt-content-grid-2-1">
       <div class="glass-card">
         <h3 style="margin:0 0 16px"><i class="fas fa-users"></i> Counselors đang giám sát</h3>
-        <table class="cbt-table">
+        <table class="cbt-table cbt-table-mobile">
           <thead><tr><th>Counselor</th><th>Threads</th><th>Alerts</th><th>Rating</th></tr></thead>
           <tbody id="counselorRows"></tbody>
         </table>

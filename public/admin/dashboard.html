@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
   <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
   <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
 </head>
 <body>
@@ -30,10 +31,10 @@
       <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Crisis alerts</h3><div class="stat-value" id="sAlerts">0</div><span class="stat-change negative">⚠️ Cần xử lý</span></div><div class="stat-icon danger"><i class="fas fa-bell"></i></div></div></div>
     </section>
 
-    <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px">
+    <div class="cbt-content-grid-2-1">
       <div class="glass-card">
         <h3 style="margin:0 0 16px">Tăng trưởng người dùng (12 tháng)</h3>
-        <div id="growthChart" style="height:240px;display:flex;align-items:end;gap:6px"></div>
+        <div id="growthChart" class="cbt-chart-bars"></div>
       </div>
       <div class="glass-card">
         <h3 style="margin:0 0 16px">Phân bố risk</h3>
@@ -41,10 +42,10 @@
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+    <div class="cbt-content-grid-1-1">
       <div class="glass-card">
         <h3><i class="fas fa-user-plus"></i> Người dùng mới</h3>
-        <table class="cbt-table"><thead><tr><th>Tên</th><th>Email</th><th>Role</th><th>Ngày tham gia</th></tr></thead><tbody id="newUsers"></tbody></table>
+        <table class="cbt-table cbt-table-mobile"><thead><tr><th>Tên</th><th>Email</th><th>Role</th><th>Ngày tham gia</th></tr></thead><tbody id="newUsers"></tbody></table>
       </div>
       <div class="glass-card">
         <h3><i class="fas fa-clock"></i> Hoạt động gần đây</h3>

@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/assets/569-edumeeting/css/owl.css" />
     <link rel="stylesheet" href="/css/cbt-overrides.css" />
     <link rel="stylesheet" href="/css/client.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
 </head>
 
 <body>
@@ -76,33 +77,31 @@
             <div class="row">
                 <div class="col-lg-12">
                     <!-- Crisis banner nếu có -->
-                    <div id="crisisBanner"
-                        style="display:none;background:#fee;border-left:4px solid #ef4444;padding:16px 20px;border-radius:8px;margin-bottom:24px">
-                        <strong style="color:#dc2626"><i class="fas fa-exclamation-triangle"></i> Chúng tôi nhận thấy
+                    <div id="crisisBanner" class="cbt-crisis-banner" style="display:none">
+                        <strong><i class="fas fa-exclamation-triangle"></i> Chúng tôi nhận thấy
                             bạn có thể đang gặp khó khăn.</strong>
-                        <p style="margin:8px 0 0;color:#7f1d1d;font-size:14px">Nếu bạn đang trong khủng hoảng, hãy gọi
+                        <p>Nếu bạn đang trong khủng hoảng, hãy gọi
                             ngay <strong>111</strong> hoặc <strong>115</strong>. Bạn không cô đơn.</p>
                     </div>
-                    <!-- Stats -->
+                    <!-- Stats: 3 cards cùng 1 row để Bootstrap grid hoạt động -->
                     <div class="row" style="margin-bottom:24px">
-                        <div class="col-lg-3 col-md-6">
+                        <div class="col-lg-4 col-md-4 col-12" style="margin-bottom:16px">
                             <div class="cbt-stat-card">
                                 <div class="value" id="statScore">--</div>
                                 <div class="label">Điểm PHQ-9 hiện tại</div>
                             </div>
                         </div>
-                        <div class="col-lg-3 col-md-6">
+                        <div class="col-lg-4 col-md-4 col-12" style="margin-bottom:16px">
                             <div class="cbt-stat-card">
                                 <div class="value" id="statSessions">0</div>
                                 <div class="label">Phiên trị liệu</div>
                             </div>
                         </div>
-
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                        <div class="cbt-stat-card">
-                            <div class="value" id="statHomework">0</div>
-                            <div class="label">Bài tập chờ nộp</div>
+                        <div class="col-lg-4 col-md-4 col-12" style="margin-bottom:16px">
+                            <div class="cbt-stat-card">
+                                <div class="value" id="statHomework">0</div>
+                                <div class="label">Bài tập chờ nộp</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -180,17 +179,17 @@
             document.getElementById('statSessions').textContent = client.totalSessions
             const counselor = (counselorsData.counselors || []).find((c) => c.id === client.assignedCounselorId)
             const counselorHtml = counselor ? `
-        <div style="display:flex;gap:16px;align-items:center">
-          <img src="${counselor.avatar}" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
-          <div style="flex:1">
+        <div class="cbt-counselor-card">
+          <img src="${counselor.avatar}" class="cbt-counselor-avatar" alt="${counselor.fullName}">
+          <div class="cbt-counselor-info">
             <h4 style="margin:0 0 4px">${counselor.fullName}</h4>
             <p style="margin:0;color:#888;font-size:14px">${counselor.title}</p>
             <p style="margin:4px 0 0;font-size:13px;color:#666">${counselor.specialty.join(' · ')}</p>
           </div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:16px">
-          <a href="/client/chat.html?counselorId=${counselor.id}" class="cbt-btn-primary" style="flex:1;text-align:center"><i class="fas fa-comments"></i> Chat</a>
-          <a href="/client/session-room.html?sessionId=sess-001" class="cbt-btn-outline" style="flex:1;text-align:center"><i class="fas fa-video"></i> Phòng họp</a>
+        <div class="cbt-btn-group">
+          <a href="/client/chat.html?counselorId=${counselor.id}" class="cbt-btn-primary"><i class="fas fa-comments"></i> Chat</a>
+          <a href="/client/session-room.html?sessionId=sess-001" class="cbt-btn-outline"><i class="fas fa-video"></i> Phòng họp</a>
         </div>
       ` : '<div class="cbt-empty">Bạn chưa được kết nối với tham vấn viên nào. <a href="/client/intake.html">Bắt đầu đánh giá</a></div>'
             document.getElementById('activeCounselor').innerHTML = counselorHtml
@@ -199,13 +198,13 @@
             const mySessions = (sessionsData.sessions || []).filter((s) => s.clientId === client.id && s.status === 'scheduled')
             const sessionsHtml = mySessions.length === 0
                 ? '<div class="cbt-empty">Chưa có buổi sắp tới</div>'
-                : '<table class="cbt-table"><thead><tr><th>Buổi</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
+                : '<table class="cbt-table cbt-table-mobile"><thead><tr><th>Buổi</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
                 mySessions.map((s) => `
             <tr>
-              <td><strong>${s.title}</strong></td>
-              <td>${window.CBTui.formatDateTime(s.scheduledAt)}</td>
-              <td><span class="cbt-tag info">Sắp tới</span></td>
-              <td><a href="/client/session-room.html?sessionId=${s.id}" class="cbt-btn-outline" style="padding:4px 12px;font-size:12px">Vào phòng</a></td>
+              <td data-label="Buổi"><strong>${s.title}</strong></td>
+              <td data-label="Thời gian">${window.CBTui.formatDateTime(s.scheduledAt)}</td>
+              <td data-label="Trạng thái"><span class="cbt-tag info">Sắp tới</span></td>
+              <td data-label=""><a href="/client/session-room.html?sessionId=${s.id}" class="cbt-btn-outline" style="padding:4px 12px;font-size:12px">Vào phòng</a></td>
             </tr>
           `).join('') + '</tbody></table>'
             document.getElementById('upcomingSessions').innerHTML = sessionsHtml
@@ -216,13 +215,13 @@
             const hwHtml = pending.length === 0
                 ? '<div class="cbt-empty">Không có bài tập chờ làm 🎉</div>'
                 : pending.map((e) => `
-          <div style="padding:16px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-            <div>
+          <div class="cbt-homework-row">
+            <div class="cbt-homework-info">
               <h5 style="margin:0 0 4px;font-size:16px">${e.title}</h5>
               <p style="margin:0;color:#666;font-size:13px">${e.description}</p>
               <p style="margin:4px 0 0;color:#888;font-size:12px">Hạn: ${window.CBTui.formatDate(e.dueDate)}</p>
             </div>
-            <a href="/client/exercises.html?id=${e.id}" class="cbt-btn-primary" style="padding:6px 16px;font-size:13px">Làm bài</a>
+            <a href="/client/exercises.html?id=${e.id}" class="cbt-btn-primary" style="padding:6px 16px;font-size:13px;white-space:nowrap">Làm bài</a>
           </div>
         `).join('')
             document.getElementById('pendingHomework').innerHTML = hwHtml
@@ -230,14 +229,14 @@
             // Recent articles
             const recent = (articlesData.articles || []).filter((a) => a.published).slice(0, 3)
             document.getElementById('recentArticles').innerHTML = recent.map((a) => `
-        <div class="col-lg-4">
+        <div class="col-lg-4 col-md-6 col-12" style="margin-bottom:16px">
           <a href="/client/articles.html?id=${a.id}" style="text-decoration:none;color:inherit">
-            <div style="border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05)">
-              <img src="${a.image}" style="width:100%;height:160px;object-fit:cover" alt="${a.title}">
-              <div style="padding:14px">
+            <div class="cbt-article-card">
+              <img src="${a.image}" class="cbt-article-image" alt="${a.title}">
+              <div class="cbt-article-body">
                 <span class="cbt-tag">${a.category}</span>
-                <h5 style="margin:8px 0 4px;color:#2d2d2d;font-size:16px">${a.title}</h5>
-                <p style="margin:0;color:#666;font-size:13px">${a.excerpt.slice(0, 90)}...</p>
+                <h5>${a.title}</h5>
+                <p>${a.excerpt.slice(0, 90)}...</p>
               </div>
             </div>
           </a>

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
   <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
   <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
 </head>
 <body>
@@ -97,11 +98,11 @@
       </div>
     </section>
 
-    <div class="content-grid" style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px">
+    <div class="cbt-content-grid-2-1">
       <!-- Sessions chart -->
       <div class="glass-card chart-card">
         <h3 style="margin:0 0 20px;font-size:18px">Sessions 30 ngày qua</h3>
-        <div id="sessionChart" style="height:240px;display:flex;align-items:end;gap:4px"></div>
+        <div id="sessionChart" class="cbt-chart-bars"></div>
       </div>
 
       <!-- Today's schedule -->
@@ -111,11 +112,11 @@
       </div>
     </div>
 
-    <div class="content-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+    <div class="cbt-content-grid-1-1">
       <!-- Active clients -->
       <div class="glass-card">
         <h3 style="margin:0 0 20px;font-size:18px"><i class="fas fa-user-friends"></i> Thân chủ hoạt động</h3>
-        <table class="cbt-table">
+        <table class="cbt-table cbt-table-mobile">
           <thead><tr><th>Thân chủ</th><th>PHQ-9</th><th>Phiên</th><th></th></tr></thead>
           <tbody id="clientsTable"></tbody>
         </table>
