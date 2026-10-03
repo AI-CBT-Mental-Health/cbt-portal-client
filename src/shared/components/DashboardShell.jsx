@@ -1,116 +1,350 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  ClipboardList,
+  Users,
+  MessageCircle,
+  BookOpen,
+  PenLine,
+  Newspaper,
+  Calendar,
+  GraduationCap,
+  FileText,
+  User as UserIcon,
+  AlertTriangle,
+  ListChecks,
+  BarChart3,
+  CheckCircle,
+  Library,
+  Bell,
+  LogOut,
+  Menu,
+  X,
+  Heart,
+} from 'lucide-react'
 
 import { Button } from '@/components/ui'
-import { ROLE_LABELS } from '@/shared/constants/roles'
+import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
 import { getCurrentUser, logoutMock } from '@/data/mockAuth'
 import { cn } from '@/lib/utils'
 
 const ROLE_NAV_ITEMS = {
   client: [
-    { to: '/client/dashboard', label: 'Dashboard', icon: '🏠' },
-    { to: '/client/intake', label: 'Đánh giá PHQ-9', icon: '📊' },
-    { to: '/client/counselors', label: 'Tham vấn viên', icon: '👥' },
-    { to: '/client/chat', label: 'Chat', icon: '💬' },
-    { to: '/client/mood', label: 'Mood log', icon: '📝' },
-    { to: '/client/exercises', label: 'Bài tập', icon: '✏️' },
-    { to: '/client/articles', label: 'Bài viết', icon: '📰' },
+    { to: '/client/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/client/intake', label: 'Đánh giá PHQ-9', icon: ClipboardList },
+    { to: '/client/counselors', label: 'Tham vấn viên', icon: Users },
+    { to: '/client/chat', label: 'Chat', icon: MessageCircle },
+    { to: '/client/mood', label: 'Mood log', icon: PenLine },
+    { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
+    { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
   ],
   therapist: [
-    { to: '/therapist/dashboard', label: 'Dashboard', icon: '🏠' },
-    { to: '/therapist/clients', label: 'Khách hàng', icon: '👥' },
-    { to: '/therapist/schedule', label: 'Lịch', icon: '📅' },
-    { to: '/therapist/courses', label: 'Khóa học', icon: '📚' },
-    { to: '/therapist/notes', label: 'Ghi chú', icon: '📝' },
-    { to: '/therapist/profile', label: 'Hồ sơ', icon: '👤' },
+    { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
+    { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
+    { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap },
+    { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
+    { to: '/therapist/profile', label: 'Hồ sơ', icon: UserIcon },
   ],
   supervisor: [
-    { to: '/supervisor/dashboard', label: 'Dashboard', icon: '🏠' },
-    { to: '/supervisor/threads', label: 'Threads', icon: '💬' },
-    { to: '/supervisor/reports', label: 'Báo cáo', icon: '📊' },
+    { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
+    { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
   ],
   admin: [
-    { to: '/admin/dashboard', label: 'Dashboard', icon: '🏠' },
-    { to: '/admin/users', label: 'Người dùng', icon: '👥' },
-    { to: '/admin/counselors', label: 'Duyệt TVV', icon: '✅' },
-    { to: '/admin/courses', label: 'Khóa học', icon: '📚' },
-    { to: '/admin/articles', label: 'Bài viết', icon: '📰' },
-    { to: '/admin/library', label: 'Thư viện', icon: '📖' },
-    { to: '/admin/alerts', label: 'Cảnh báo', icon: '🚨' },
-    { to: '/admin/sessions', label: 'Phiên', icon: '🗓️' },
-    { to: '/admin/reports', label: 'Báo cáo', icon: '📊' },
+    { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/admin/users', label: 'Người dùng', icon: Users },
+    { to: '/admin/counselors', label: 'Duyệt TVV', icon: CheckCircle },
+    { to: '/admin/courses', label: 'Khóa học', icon: GraduationCap },
+    { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
+    { to: '/admin/library', label: 'Thư viện', icon: Library },
+    { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
+    { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
+    { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
   ],
 }
 
 /**
- * @file DashboardShell — sidebar + topbar cho tất cả role dashboards (client/therapist/supervisor/admin).
- * Thay thế iframe shell cũ (AppShell cũ chỉ render iframe).
+ * @file DashboardShell — role-based layout.
+ * - Client: 569 sub-header pattern (top bar với greeting, no sidebar)
+ * - Staff (therapist/supervisor/admin): 607 glass sidebar với 3D tilt on hover
  */
 export function DashboardShell({ role }) {
   const navigate = useNavigate()
   const user = getCurrentUser()
   const items = ROLE_NAV_ITEMS[role] || []
+  const isStaff = role === 'therapist' || role === 'supervisor' || role === 'admin'
 
   const handleLogout = () => {
     logoutMock()
     navigate('/login', { replace: true })
   }
 
+  if (!isStaff) {
+    return <ClientDashboardShell role={role} items={items} user={user} onLogout={handleLogout} />
+  }
+  return <StaffDashboardShell role={role} items={items} user={user} onLogout={handleLogout} />
+}
+
+/* =====================================================================
+   CLIENT SHELL — 569 Edu Meeting sub-header pattern
+   ===================================================================== */
+function ClientDashboardShell({ role, items, user, onLogout }) {
   return (
-    <div className="flex min-h-screen bg-[var(--color-bg)]">
-      <aside className="sticky top-0 hidden h-screen w-64 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
-        <div className="border-b border-[var(--color-border)] p-4">
-          <div className="flex items-center gap-2 font-semibold">
-            <span className="text-xl">🧠</span>
-            <span>CBT Portal</span>
+    <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
+      {/* Sub-header (569 pattern: greeting + user actions) */}
+      <div className="hidden border-b border-[var(--color-border)] bg-[var(--color-surface-2)] md:block">
+        <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 text-[var(--color-muted)]">
+            <span>Xin chào,</span>
+            <span className="font-semibold text-[var(--color-text)]">
+              {user?.fullName ?? 'Khách'}
+            </span>
+            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+              {ROLE_LABELS[role]}
+            </span>
           </div>
-          <div className="mt-2 inline-block rounded-full bg-[var(--color-brand-50)] px-2 py-0.5 text-xs font-medium text-[var(--color-brand-700)]">
-            {ROLE_LABELS[role]}
+          <div className="flex items-center gap-4 text-[var(--color-muted)]">
+            <button
+              type="button"
+              className="transition-colors hover:text-brand-600"
+              aria-label="Thông báo"
+            >
+              <Bell className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex items-center gap-1 transition-colors hover:text-brand-600"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Đăng xuất</span>
+            </button>
           </div>
         </div>
-        <nav className="flex-1 space-y-1 p-3">
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-[var(--gradient-eduwell)] text-white'
-                    : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
-                )
-              }
-            >
-              <span>{item.icon}</span>
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+      </div>
+
+      {/* Top nav (reuse eduwell variant) */}
+      <div className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+          <NavLink to={ROLE_HOME_PATH[role]} className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
+              <Heart className="h-4 w-4" fill="currentColor" />
+            </span>
+            <span className="cbt-logo text-xl">CBT Portal</span>
+          </NavLink>
+          <nav className="hidden flex-1 items-center gap-1 md:flex">
+            {items.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',
+                      isActive
+                        ? 'bg-eduwell text-white shadow-glow-brand'
+                        : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]',
+                    )
+                  }
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </NavLink>
+              )
+            })}
+          </nav>
+          <ClientMobileMenu items={items} onLogout={onLogout} />
+        </div>
+      </div>
+
+      <main className="flex-1">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  )
+}
+
+function ClientMobileMenu({ items, onLogout }) {
+  return (
+    <details className="ml-auto md:hidden [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
+        <Menu className="h-5 w-5" />
+      </summary>
+      <div className="absolute left-0 right-0 top-16 z-50 animate-slide-down-fade border-b border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        <nav className="flex flex-col gap-1">
+          {items.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
+                    isActive
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                  )
+                }
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </NavLink>
+            )
+          })}
+          <div className="my-2 h-px bg-[var(--color-border)]" />
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-2)]"
+          >
+            <LogOut className="h-4 w-4" /> Đăng xuất
+          </button>
         </nav>
+      </div>
+    </details>
+  )
+}
+
+/* =====================================================================
+   STAFF SHELL — 607 Glass Admin pattern (sidebar glassmorphism)
+   ===================================================================== */
+function StaffDashboardShell({ role, items, user, onLogout }) {
+  return (
+    <div className="flex min-h-screen bg-[var(--color-bg)]">
+      {/* Sidebar glassmorphism (607 pattern) */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
+        <div className="border-b border-[var(--color-border)] p-5">
+          <NavLink to={ROLE_HOME_PATH[role]} className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
+              <Heart className="h-4 w-4" fill="currentColor" />
+            </span>
+            <div>
+              <div className="cbt-logo text-base leading-none">CBT Portal</div>
+              <div className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+                {ROLE_LABELS[role]}
+              </div>
+            </div>
+          </NavLink>
+        </div>
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          {items.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
+                    isActive
+                      ? 'bg-eduwell text-white shadow-glow-brand'
+                      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)] hover:translate-x-0.5',
+                  )
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
+        <div className="border-t border-[var(--color-border)] p-3">
+          <div className="flex items-center gap-3 rounded-lg p-2 hover:bg-[var(--color-surface-2)]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-eduwell text-sm font-bold text-white">
+              {user?.fullName?.charAt(0)?.toUpperCase() ?? 'U'}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-[var(--color-text)]">
+                {user?.fullName ?? 'Người dùng'}
+              </div>
+              <div className="truncate text-xs text-[var(--color-muted)]">
+                {user?.email}
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onLogout}
+              aria-label="Đăng xuất"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
       </aside>
 
       <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4">
-          <details className="md:hidden">
-            <summary className="cursor-pointer list-none rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm">Menu</summary>
-            <div className="absolute left-0 right-0 mt-2 border-b bg-white p-2">
-              {items.map((item) => (
-                <NavLink key={item.to} to={item.to} className="block rounded px-3 py-2 text-sm hover:bg-[var(--color-surface-2)]">
-                  {item.icon} {item.label}
-                </NavLink>
-              ))}
-            </div>
-          </details>
+        {/* Topbar */}
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-white/95 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-3">
+            <StaffMobileMenu items={items} onLogout={onLogout} role={role} />
+            <h2 className="text-base font-semibold text-[var(--color-text)] md:hidden">
+              {ROLE_LABELS[role]}
+            </h2>
+          </div>
           <div className="ml-auto flex items-center gap-3">
-            <span className="text-sm text-[var(--color-muted)]">{user?.fullName}</span>
-            <Button variant="outline" size="sm" onClick={handleLogout}>
-              Đăng xuất
+            <span className="hidden text-sm text-[var(--color-muted)] md:inline">
+              {user?.fullName}
+            </span>
+            <Button variant="outline" size="sm" onClick={onLogout} className="hidden md:inline-flex">
+              <LogOut className="h-4 w-4" /> Đăng xuất
             </Button>
           </div>
         </header>
-        <main className="flex-1 p-6">
-          <Outlet />
+        <main className="flex-1">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
+  )
+}
+
+function StaffMobileMenu({ items, onLogout, role }) {
+  return (
+    <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
+        <Menu className="h-4 w-4" />
+      </summary>
+      <div className="fixed inset-y-0 left-0 z-50 w-72 animate-slide-down-fade border-r border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <div className="cbt-logo text-lg">CBT Portal</div>
+            <div className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+              {ROLE_LABELS[role]}
+            </div>
+          </div>
+          <X className="h-5 w-5 text-[var(--color-muted)]" />
+        </div>
+        <nav className="flex flex-col gap-1">
+          {items.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
+                    isActive
+                      ? 'bg-eduwell text-white'
+                      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                  )
+                }
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </NavLink>
+            )
+          })}
+        </nav>
+      </div>
+    </details>
   )
 }

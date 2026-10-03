@@ -1,26 +1,48 @@
 /* =====================================================================
-   CBT Portal — Design Tokens & Globals
-   - Tailwind v4 (CSS-first config)
+   CBT Portal — Design Tokens, Components & Animations
+   - Tailwind v4 (CSS-first config via @theme)
    - Geist font (variable)
-   - Shared CSS variables cho light/dark theme của glass admin template
+   - 5-layer design system: tokens + components + animations
+   - Sources: 573 EduWell (marketing), 569 Edu Meeting (client dashboard),
+     607 Glass Admin (staff dashboards), 524 Product Admin (admin dense)
    ===================================================================== */
 
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 
-/* ----- Design tokens ----- */
-:root {
-  /* Brand */
-  --color-brand-50: #f3e8ff;
-  --color-brand-100: #e9d5ff;
-  --color-brand-500: #a855f7;
-  --color-brand-600: #9333ea;
-  --color-brand-700: #7c3aed;
+/* ---------------------------------------------------------------------
+   1. THEME TOKENS
+   - Light mode = :root
+   - Dark mode (staff dashboards) = [data-theme="dark"]
+   - All tokens prefixed --color-* and --gradient-* / --shadow-* / --radius-*
+   - In Tailwind v4, @theme registers these as utilities (bg-brand-500, etc.)
+   --------------------------------------------------------------------- */
+@theme {
+  /* === Brand scale (anchor: #dc8cdb from 573 EduWell) === */
+  --color-brand-50: #fdf2fb;
+  --color-brand-100: #fae3f6;
+  --color-brand-200: #f5c8ed;
+  --color-brand-300: #eea3e0;
+  --color-brand-400: #e47bd1;
+  --color-brand-500: #dc8cdb;
+  --color-brand-600: #c463c4;
+  --color-brand-700: #a848a8;
+  --color-brand-800: #7d357f;
+  --color-brand-900: #5b275d;
 
-  /* EduWell gradient (573) — public + counselor profile */
-  --gradient-eduwell: linear-gradient(135deg, #dc8cdb 0%, #f6bf9f 100%);
+  /* === Secondary scale (anchor: #f6bf9f from 573) === */
+  --color-secondary-50: #fdf5f0;
+  --color-secondary-100: #fbe8dc;
+  --color-secondary-200: #f7d2bb;
+  --color-secondary-300: #f2b693;
+  --color-secondary-400: #f6bf9f;
+  --color-secondary-500: #eea07a;
+  --color-secondary-600: #d97d54;
+  --color-secondary-700: #b35d3b;
+  --color-secondary-800: #83442b;
+  --color-secondary-900: #5a2e1d;
 
-  /* Glass theme (607) — admin / therapist / supervisor */
+  /* === Surface / chrome (slate scale) === */
   --color-bg: #f4f6fb;
   --color-surface: #ffffff;
   --color-surface-2: #f8fafc;
@@ -28,85 +50,861 @@
   --color-text: #0f172a;
   --color-muted: #64748b;
 
-  --radius-card: 14px;
+  /* === Risk levels (PHQ-9 + crisis) === */
+  --color-risk-low: #10b981;
+  --color-risk-medium: #f59e0b;
+  --color-risk-high: #ef4444;
+
+  /* === Status / semantic === */
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-danger: #dc2626;
+  --color-info: #0ea5e9;
+
+  /* === Glass admin (607) — used by staff dashboards in dark mode === */
+  --color-emerald: #059669;
+  --color-emerald-light: #34d399;
+  --color-gold: #d4a574;
+  --color-amber: #b45309;
+  --color-cream: #fef3e2;
+  --color-coral: #e07a5f;
+  --color-slate: #475569;
+  --color-bg-dark: #0a0f0d;
+
+  /* === Gradients (the brand signature) === */
+  --gradient-eduwell: linear-gradient(135deg, #dc8cdb 0%, #f6bf9f 100%);
+  --gradient-brand: linear-gradient(-145deg, #dc8cdb 0%, #f6bf9f 100%);
+  --gradient-hero-wash: linear-gradient(135deg, rgba(220, 140, 219, 0.08) 0%, rgba(246, 191, 159, 0.08) 100%);
+  --gradient-cta: linear-gradient(135deg, rgba(220, 140, 219, 0.12) 0%, rgba(246, 191, 159, 0.12) 100%);
+  --gradient-glass: linear-gradient(135deg, var(--color-emerald) 0%, var(--color-gold) 100%);
+  --gradient-emergency: linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%);
+
+  /* === Radii === */
+  --radius-card: 16px;
+  --radius-pill: 9999px;
   --radius-btn: 10px;
+
+  /* === Shadows === */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 12px 28px rgba(15, 23, 42, 0.08), 0 4px 8px rgba(15, 23, 42, 0.04);
   --shadow-glass: 0 4px 24px rgba(15, 23, 42, 0.06);
+  --shadow-glow-brand: 0 8px 24px rgba(220, 140, 219, 0.28);
+  --shadow-glow-brand-hover: 0 12px 32px rgba(220, 140, 219, 0.4);
+  --shadow-glow-emerald: 0 0 20px rgba(52, 211, 153, 0.25);
+  --shadow-emergency: 0 8px 28px rgba(239, 68, 68, 0.18);
+
+  /* === Easing curves (573 signature curve + others) === */
+  --ease-soft: cubic-bezier(0.075, 0.82, 0.165, 1);
+  --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
+/* Light + dark: 607 Glass Admin pattern */
 [data-theme="dark"] {
-  --color-bg: #0f172a;
-  --color-surface: #1e293b;
-  --color-surface-2: #0b1220;
-  --color-border: rgba(148, 163, 184, 0.18);
-  --color-text: #f1f5f9;
-  --color-muted: #94a3b8;
+  --color-bg: #0a0f0d;
+  --color-surface: #132419;
+  --color-surface-2: #0d1a14;
+  --color-border: rgba(245, 245, 244, 0.1);
+  --color-text: #f5f5f4;
+  --color-muted: rgba(245, 245, 244, 0.6);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.5);
 }
 
-/* ----- Base ----- */
+/* ---------------------------------------------------------------------
+   2. BASE
+   --------------------------------------------------------------------- */
 html, body, #root {
   height: 100%;
 }
 
 body {
   margin: 0;
-  font-family: "Geist Variable", "Inter", system-ui, -apple-system, "Segoe UI",
-    Roboto, sans-serif;
+  font-family: "Geist Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 a {
   color: inherit;
+  text-decoration: none;
 }
 
-/* ----- Glass helpers (used by static HTML templates 607/524) ----- */
-.glass-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-glass);
-  padding: 1.25rem;
+::selection {
+  background: rgba(220, 140, 219, 0.3);
+  color: var(--color-text);
 }
 
-[data-theme="dark"] .glass-card {
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(12px);
+/* Reduce motion respect for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-.cbt-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+/* ---------------------------------------------------------------------
+   3. KEYFRAMES (5 essential animations)
+   --------------------------------------------------------------------- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.cbt-table th,
-.cbt-table td {
-  padding: 0.65rem 0.85rem;
-  text-align: left;
-  border-bottom: 1px solid var(--color-border);
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
-.cbt-table th {
-  font-weight: 600;
-  color: var(--color-muted);
-  background: var(--color-surface-2);
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
-.cbt-table tr:hover td {
-  background: rgba(168, 85, 247, 0.04);
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
 }
 
-.cbt-badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
+@keyframes gradientPan {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
-.cbt-badge--brand { background: var(--color-brand-50); color: var(--color-brand-700); }
-.cbt-badge--success { background: #dcfce7; color: #166534; }
-.cbt-badge--warning { background: #fef3c7; color: #92400e; }
-.cbt-badge--danger { background: #fee2e2; color: #991b1b; }
-.cbt-badge--info { background: #e0f2fe; color: #075985; }
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   4. UTILITY CLASSES — Component-class pattern
+   These map directly to the design DNA of legacy templates:
+   - .cbt-* = "cảm xúc, hồn, thần thái" of the original UI
+   --------------------------------------------------------------------- */
+@layer components {
+
+  /* === Logo (gradient text from 573) === */
+  .cbt-logo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* === Section heading pattern (h6 + h4 with <em> + p) === */
+  .cbt-section-heading {
+    margin-bottom: 2.5rem;
+  }
+  .cbt-section-heading h6 {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 0.5rem;
+  }
+  .cbt-section-heading h4 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+  }
+  .cbt-section-heading h4 em {
+    font-style: normal;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+  .cbt-section-heading p {
+    color: var(--color-muted);
+    line-height: 1.6;
+    max-width: 640px;
+  }
+  .cbt-section-heading[data-align="center"] {
+    text-align: center;
+  }
+  .cbt-section-heading[data-align="center"] p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cbt-section-heading[data-divider="true"]::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 4px;
+    margin-top: 1rem;
+    background: var(--gradient-brand);
+    border-radius: var(--radius-pill);
+  }
+  .cbt-section-heading[data-align="center"][data-divider="true"]::after {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* === Hero (573 main-banner with 8% gradient wash) === */
+  .cbt-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 5rem 0 3rem;
+    background: var(--gradient-hero-wash);
+  }
+  .cbt-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle at 20% 0%,
+      rgba(220, 140, 219, 0.08) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 80% 100%,
+      rgba(246, 191, 159, 0.08) 0%,
+      transparent 40%
+    );
+    pointer-events: none;
+  }
+
+  /* === Decorative floating blob (replaces PNG corner decorations) === */
+  .cbt-decorative-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .cbt-decorative-blob[data-color="primary"] {
+    background: var(--color-brand-400);
+  }
+  .cbt-decorative-blob[data-color="secondary"] {
+    background: var(--color-secondary-400);
+  }
+  .cbt-decorative-blob[data-color="both"] {
+    background: var(--gradient-brand);
+  }
+  .cbt-decorative-blob[data-size="sm"] {
+    width: 12rem;
+    height: 12rem;
+  }
+  .cbt-decorative-blob[data-size="md"] {
+    width: 20rem;
+    height: 20rem;
+  }
+  .cbt-decorative-blob[data-size="lg"] {
+    width: 30rem;
+    height: 30rem;
+  }
+  .cbt-decorative-blob[data-size="xl"] {
+    width: 40rem;
+    height: 40rem;
+  }
+  .cbt-decorative-blob[data-position="top-left"] {
+    top: -10%;
+    left: -10%;
+  }
+  .cbt-decorative-blob[data-position="top-right"] {
+    top: -10%;
+    right: -10%;
+  }
+  .cbt-decorative-blob[data-position="bottom-left"] {
+    bottom: -10%;
+    left: -10%;
+  }
+  .cbt-decorative-blob[data-position="bottom-right"] {
+    bottom: -10%;
+    right: -10%;
+  }
+
+  /* === Card (base + interactive hover lift) === */
+  .cbt-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
+    transition: transform 300ms var(--ease-soft), box-shadow 300ms var(--ease-soft), border-color 300ms var(--ease-soft);
+  }
+  .cbt-card-interactive {
+    cursor: pointer;
+  }
+  .cbt-card-interactive:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(220, 140, 219, 0.4);
+  }
+
+  /* === Stat card (gradient text value from 573) === */
+  .cbt-stat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+    transition: transform 300ms var(--ease-soft), box-shadow 300ms var(--ease-soft);
+  }
+  .cbt-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .cbt-stat-card-label {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 0.5rem;
+  }
+  .cbt-stat-card-value {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+  .cbt-stat-card-suffix {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    margin-top: 0.25rem;
+  }
+
+  /* === Pill button (rounded-full 30px gradient from 573) === */
+  .cbt-btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-pill);
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
+    background: var(--gradient-brand);
+    color: white;
+    box-shadow: var(--shadow-glow-brand);
+    transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap), filter 200ms var(--ease-snap);
+    cursor: pointer;
+    border: 0;
+    text-decoration: none;
+  }
+  .cbt-btn-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow-brand-hover);
+    filter: brightness(1.05);
+  }
+  .cbt-btn-pill:active {
+    transform: translateY(0);
+  }
+  .cbt-btn-pill:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .cbt-btn-outline-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-pill);
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    background: transparent;
+    color: var(--color-brand-600);
+    border: 2px solid var(--color-brand-300);
+    transition: all 200ms var(--ease-snap);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .cbt-btn-outline-pill:hover {
+    background: var(--color-brand-50);
+    border-color: var(--color-brand-500);
+    transform: translateY(-2px);
+  }
+  .cbt-btn-outline-pill[data-color="white"] {
+    color: white;
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+  .cbt-btn-outline-pill[data-color="white"]:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: white;
+  }
+
+  /* === Gradient-border tab (573 nacc + gradient-border active state) === */
+  .cbt-gradient-border {
+    transition: all 250ms var(--ease-snap);
+    cursor: pointer;
+    position: relative;
+  }
+  .cbt-gradient-border.active,
+  .cbt-gradient-border:hover {
+    background: var(--gradient-brand);
+    color: white;
+    transform: translateX(4px);
+    box-shadow: var(--shadow-glow-brand);
+  }
+
+  /* === Badges (semantic variants from cbt-overrides.css) === */
+  .cbt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .cbt-badge-brand {
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+  .cbt-badge-low {
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+  }
+  .cbt-badge-medium {
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+  }
+  .cbt-badge-high {
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+  }
+  .cbt-badge-success {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+  }
+  .cbt-badge-warning {
+    background: rgba(234, 179, 8, 0.14);
+    color: #a16207;
+  }
+  .cbt-badge-danger {
+    background: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+  }
+  .cbt-badge-info {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0369a1;
+  }
+  .cbt-badge-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+  }
+
+  /* === Hotline card (red left border + circular icon bg) === */
+  .cbt-hotline-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-risk-high);
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-card);
+    transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+  }
+  .cbt-hotline-card:hover {
+    transform: translateX(4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .cbt-hotline-card-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--color-risk-high);
+  }
+  .cbt-hotline-card-name {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.125rem;
+  }
+  .cbt-hotline-card-phone {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--color-risk-high);
+    letter-spacing: 0.02em;
+  }
+  .cbt-hotline-card-desc {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    margin-top: 0.125rem;
+  }
+
+  /* === Testimonial card (top gradient border + soft shadow) === */
+  .cbt-testimonial-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-card);
+    border-top: 3px solid transparent;
+    border-image: var(--gradient-brand) 1;
+    position: relative;
+    transition: transform 300ms var(--ease-soft), box-shadow 300ms var(--ease-soft);
+  }
+  .cbt-testimonial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .cbt-testimonial-card::before {
+    content: "\201C";
+    position: absolute;
+    top: 0.5rem;
+    left: 1rem;
+    font-size: 3rem;
+    line-height: 1;
+    font-family: Georgia, serif;
+    color: var(--color-brand-300);
+    opacity: 0.4;
+  }
+
+  /* === Crisis banner (top-level emergency call-out) === */
+  .cbt-crisis-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--gradient-emergency);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-left: 4px solid var(--color-risk-high);
+    border-radius: var(--radius-card);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-emergency);
+  }
+  .cbt-crisis-banner-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-risk-high);
+    color: white;
+    animation: pulseRing 2s var(--ease-snap) infinite;
+  }
+
+  /* === Glass card (607 pattern for staff dashboards) === */
+  .cbt-glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-card);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] .cbt-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .cbt-glass-3d {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+    transition: transform 400ms var(--ease-snap), box-shadow 400ms var(--ease-snap);
+  }
+  .cbt-glass-3d:hover {
+    transform: rotateX(2deg) rotateY(-2deg) translateZ(8px);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 40px rgba(52, 211, 153, 0.15);
+  }
+
+  /* === Gradient text (general utility) === */
+  .cbt-gradient-text {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+  .cbt-gradient-text-glass {
+    background: var(--gradient-glass);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* === Avatar ring (gradient border) === */
+  .cbt-avatar-ring {
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--gradient-brand);
+  }
+  .cbt-avatar-ring > * {
+    display: block;
+    border-radius: 50%;
+    border: 2px solid var(--color-surface);
+  }
+
+  /* === Filter pill (articles page) === */
+  .cbt-filter-pill {
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all 200ms var(--ease-snap);
+  }
+  .cbt-filter-pill:hover {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-700);
+  }
+  .cbt-filter-pill.active {
+    background: var(--gradient-brand);
+    color: white;
+    border-color: transparent;
+    box-shadow: var(--shadow-glow-brand);
+  }
+
+  /* === Table (cbt-table pattern from 607) === */
+  .cbt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cbt-table th,
+  .cbt-table td {
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cbt-table th {
+    font-weight: 600;
+    color: var(--color-muted);
+    background: var(--color-surface-2);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .cbt-table tbody tr {
+    transition: background 150ms var(--ease-snap);
+  }
+  .cbt-table tbody tr:hover td {
+    background: rgba(220, 140, 219, 0.04);
+  }
+
+  /* === Footer (rich 3-column) === */
+  .cbt-footer {
+    background: #0f172a;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 3.5rem 0 1.5rem;
+    margin-top: 4rem;
+  }
+  .cbt-footer h5 {
+    color: white;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+  .cbt-footer a {
+    color: rgba(255, 255, 255, 0.7);
+    transition: color 200ms var(--ease-snap);
+  }
+  .cbt-footer a:hover {
+    color: var(--color-brand-300);
+  }
+  .cbt-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1.5rem;
+    margin-top: 2.5rem;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8125rem;
+  }
+  .cbt-social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    transition: background 200ms var(--ease-snap), transform 200ms var(--ease-snap);
+  }
+  .cbt-social-icon:hover {
+    background: var(--color-brand-500);
+    transform: translateY(-2px);
+  }
+
+  /* === Heading page (569 sub-header pattern for client) === */
+  .cbt-heading-page {
+    background-color: rgba(31, 39, 43, 0.75);
+    background-blend-mode: multiply;
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 7rem 0 3rem;
+    position: relative;
+  }
+  .cbt-heading-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
+    pointer-events: none;
+  }
+  .cbt-heading-page > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === Stagger reveal helpers === */
+  .cbt-stagger > * {
+    opacity: 0;
+    animation: fadeInUp 600ms var(--ease-soft) forwards;
+  }
+  .cbt-stagger > *:nth-child(1) { animation-delay: 100ms; }
+  .cbt-stagger > *:nth-child(2) { animation-delay: 200ms; }
+  .cbt-stagger > *:nth-child(3) { animation-delay: 300ms; }
+  .cbt-stagger > *:nth-child(4) { animation-delay: 400ms; }
+  .cbt-stagger > *:nth-child(5) { animation-delay: 500ms; }
+  .cbt-stagger > *:nth-child(6) { animation-delay: 600ms; }
+  .cbt-stagger > *:nth-child(7) { animation-delay: 700ms; }
+  .cbt-stagger > *:nth-child(8) { animation-delay: 800ms; }
+}
+
+/* ---------------------------------------------------------------------
+   5. ANIMATION UTILITIES (Tailwind extend via @layer utilities)
+   --------------------------------------------------------------------- */
+@layer utilities {
+  .animate-fade-in-up {
+    animation: fadeInUp 600ms var(--ease-soft) both;
+  }
+  .animate-float {
+    animation: float 6s var(--ease-soft) infinite;
+  }
+  .animate-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-2) 0%,
+      rgba(255, 255, 255, 0.6) 50%,
+      var(--color-surface-2) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+  .animate-pulse-ring {
+    animation: pulseRing 2s var(--ease-snap) infinite;
+  }
+  .animate-gradient-pan {
+    background-size: 200% 200%;
+    animation: gradientPan 8s var(--ease-soft) infinite;
+  }
+  .animate-slide-down-fade {
+    animation: slideDownFade 250ms var(--ease-snap) both;
+  }
+  /* Staggered animation delay utilities (100-1000ms in 100ms steps) */
+  .animation-delay-100 { animation-delay: 100ms; }
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-300 { animation-delay: 300ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-500 { animation-delay: 500ms; }
+  .animation-delay-600 { animation-delay: 600ms; }
+  .animation-delay-700 { animation-delay: 700ms; }
+  .animation-delay-800 { animation-delay: 800ms; }
+  .animation-delay-900 { animation-delay: 900ms; }
+  .animation-delay-1000 { animation-delay: 1000ms; }
+  /* Custom CSS prop utilities (avoid needing arbitrary values everywhere) */
+  .bg-eduwell {
+    background: var(--gradient-eduwell);
+  }
+  .bg-brand-wash {
+    background: var(--gradient-hero-wash);
+  }
+  .bg-cta-wash {
+    background: var(--gradient-cta);
+  }
+  .bg-emergency {
+    background: var(--gradient-emergency);
+  }
+  .bg-glass {
+    background: var(--gradient-glass);
+  }
+  .text-eduwell {
+    background: var(--gradient-eduwell);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-glass {
+    background: var(--gradient-glass);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+  .shadow-glow-brand {
+    box-shadow: var(--shadow-glow-brand);
+  }
+  .shadow-glow-brand-hover {
+    box-shadow: var(--shadow-glow-brand-hover);
+  }
+  .shadow-glow-emerald {
+    box-shadow: var(--shadow-glow-emerald);
+  }
+  .shadow-emergency {
+    box-shadow: var(--shadow-emergency);
+  }
+  .border-brand-soft {
+    border-color: var(--color-brand-200);
+  }
+}

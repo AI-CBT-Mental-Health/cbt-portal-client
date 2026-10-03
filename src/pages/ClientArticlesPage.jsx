@@ -1,4 +1,12 @@
-import { Badge, Card, CardContent } from '@/components/ui'
+import { Link } from 'react-router-dom'
+import { Clock, User as UserIcon } from 'lucide-react'
+
+import {
+  Badge,
+  Card,
+  CardContent,
+  SectionHeading,
+} from '@/components/ui'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
@@ -10,20 +18,42 @@ export function ClientArticlesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Bài viết gợi ý</h1>
+      <div className="cbt-section-heading" data-divider="true">
+        <h6>Thư viện</h6>
+        <h4>Bài viết <em>gợi ý</em> cho bạn</h4>
+        <p>Các bài viết được tuyển chọn dựa trên nhu cầu và mục tiêu trị liệu của bạn.</p>
+      </div>
+
       {isLoading ? (
-        <p>Đang tải...</p>
+        <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {recommended.map((a) => (
-            <Card key={a.id}>
-              <div className="h-32 w-full bg-cover bg-center" style={{ backgroundImage: `url(${a.image})` }} />
-              <CardContent className="p-4">
-                <Badge variant="brand" className="mb-2">{a.category}</Badge>
-                <h3 className="line-clamp-2 text-sm font-semibold">{a.title}</h3>
-                <p className="mt-1 text-xs text-[var(--color-muted)]">{a.readTime} phút đọc</p>
-              </CardContent>
-            </Card>
+            <Link key={a.id} to={`/articles/${a.id}`} className="group block">
+              <Card interactive className="h-full overflow-hidden">
+                <div className="relative h-32 w-full overflow-hidden bg-brand-50">
+                  <img
+                    src={a.image}
+                    alt={a.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <CardContent className="p-4">
+                  <Badge variant="brand" className="mb-2">{a.category}</Badge>
+                  <h3 className="line-clamp-2 text-sm font-bold transition-colors group-hover:text-brand-700">
+                    {a.title}
+                  </h3>
+                  <div className="mt-2 flex items-center gap-3 text-xs text-[var(--color-muted)]">
+                    <span className="flex items-center gap-1">
+                      <UserIcon className="h-3 w-3" /> {a.author}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {a.readTime} phút
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
           ))}
         </div>
       )}

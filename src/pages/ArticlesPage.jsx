@@ -1,17 +1,25 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, Clock, User as UserIcon } from 'lucide-react'
 
-import { Badge, Card, CardContent } from '@/components/ui'
+import {
+  Badge,
+  Card,
+  CardContent,
+  DecorativeBlob,
+  SectionHeading,
+} from '@/components/ui'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
- * @file ArticlesPage — Phase 2. Replaces public/articles.html.
- * Supports `?id=` query param để hiển thị detail inline (compat với HTML cũ).
+ * @file ArticlesPage — Thư viện bài viết với design soul mới.
+ * - Hero gradient wash với DecorativeBlobs
+ * - Filter pills với .cbt-filter-pill utility
+ * - Article cards với hover lift + image + category badge
  */
 export function ArticlesPage() {
   const { data: articles = [], isLoading } = useArticles()
   const [category, setCategory] = useState('all')
-  const [selectedId, setSelectedId] = useState(null)
 
   const categories = useMemo(() => {
     const set = new Set(articles.map((a) => a.category))
@@ -20,38 +28,35 @@ export function ArticlesPage() {
 
   const filtered = category === 'all' ? articles : articles.filter((a) => a.category === category)
 
-  const selected = selectedId ? articles.find((a) => a.id === selectedId) : null
-
-  if (selected) {
-    return <ArticleDetail article={selected} onBack={() => setSelectedId(null)} />
-  }
-
   return (
     <>
-      <section className="bg-gradient-to-br from-[var(--color-brand-50)] to-white py-12">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      {/* Hero */}
+      <section className="cbt-hero">
+        <DecorativeBlob color="primary" size="lg" position="top-right" opacity={0.16} />
+        <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.14} />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <Badge variant="brand" className="mb-3">
             Thư viện
           </Badge>
-          <h1 className="text-4xl font-bold sm:text-5xl">Bài viết CBT</h1>
-          <p className="mt-3 text-lg text-[var(--color-muted)]">Kiến thức chuyên môn về sức khỏe tinh thần</p>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Bài viết <span className="text-eduwell">CBT</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-muted)]">
+            Kiến thức chuyên môn về sức khỏe tinh thần, được biên soạn bởi đội ngũ tham vấn viên
+          </p>
         </div>
       </section>
 
-      <section className="py-12">
+      <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap gap-2">
+          {/* Filter pills */}
+          <div className="mb-10 flex flex-wrap items-center gap-2">
             {categories.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setCategory(c)}
-                className={
-                  'rounded-full border px-4 py-2 text-sm font-medium transition-colors ' +
-                  (category === c
-                    ? 'border-[var(--color-brand-600)] bg-[var(--color-brand-50)] text-[var(--color-brand-700)]'
-                    : 'border-[var(--color-border)] bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-2)]')
-                }
+                className={`cbt-filter-pill ${category === c ? 'active' : ''}`}
               >
                 {c === 'all' ? 'Tất cả' : c}
               </button>
@@ -61,33 +66,49 @@ export function ArticlesPage() {
           {isLoading ? (
             <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
           ) : filtered.length === 0 ? (
-            <p className="text-center text-[var(--color-muted)]">Chưa có bài viết nào trong chủ đề này.</p>
+            <p className="text-center text-[var(--color-muted)]">
+              Chưa có bài viết nào trong chủ đề này.
+            </p>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="cbt-stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((a) => (
                 <Link
                   key={a.id}
                   to={`/articles/${a.id}`}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setSelectedId(a.id)
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                  }}
                   className="group block"
                 >
-                  <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-lg">
-                    <div
-                      className="h-44 w-full bg-cover bg-center"
-                      style={{ backgroundImage: `url(${a.image})` }}
-                    />
-                    <CardContent className="space-y-2 p-5">
-                      <Badge variant="brand">{a.category}</Badge>
-                      <h3 className="line-clamp-2 text-lg font-semibold">{a.title}</h3>
-                      <p className="line-clamp-3 text-sm text-[var(--color-muted)]">{a.excerpt}</p>
+                  <Card
+                    interactive
+                    className="h-full overflow-hidden border-[var(--color-border)] hover:border-brand-300"
+                  >
+                    <div className="relative h-48 w-full overflow-hidden bg-brand-50">
+                      <img
+                        src={a.image}
+                        alt={a.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <Badge variant="brand" className="absolute left-3 top-3 bg-white/90 text-brand-700 shadow-sm">
+                        {a.category}
+                      </Badge>
+                    </div>
+                    <CardContent className="space-y-3 p-5">
+                      <h3 className="line-clamp-2 text-lg font-bold transition-colors group-hover:text-brand-700">
+                        {a.title}
+                      </h3>
+                      <p className="line-clamp-3 text-sm leading-relaxed text-[var(--color-muted)]">
+                        {a.excerpt}
+                      </p>
                       <div className="flex items-center gap-4 text-xs text-[var(--color-muted)]">
-                        <span>👤 {a.author}</span>
-                        <span>🕒 {a.readTime} phút đọc</span>
+                        <span className="flex items-center gap-1">
+                          <UserIcon className="h-3 w-3" /> {a.author}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" /> {a.readTime} phút
+                        </span>
                       </div>
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition-all duration-200 group-hover:gap-2">
+                        Đọc tiếp <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
                     </CardContent>
                   </Card>
                 </Link>
@@ -97,34 +118,5 @@ export function ArticlesPage() {
         </div>
       </section>
     </>
-  )
-}
-
-function ArticleDetail({ article, onBack }) {
-  return (
-    <section className="py-12">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-6 inline-flex items-center text-sm font-medium text-[var(--color-brand-600)] hover:underline"
-        >
-          ← Quay lại danh sách bài viết
-        </button>
-        <article>
-          <Badge variant="brand" className="mb-3">{article.category}</Badge>
-          <h1 className="text-3xl font-bold sm:text-4xl">{article.title}</h1>
-          <div className="mt-4 flex items-center gap-4 text-sm text-[var(--color-muted)]">
-            <span>👤 {article.author}</span>
-            <span>🕒 {article.readTime} phút đọc</span>
-          </div>
-          <img src={article.image} alt={article.title} className="mt-6 h-64 w-full rounded-lg object-cover" />
-          <div
-            className="prose prose-slate mt-8 max-w-none"
-            dangerouslySetInnerHTML={{ __html: article.body }}
-          />
-        </article>
-      </div>
-    </section>
   )
 }

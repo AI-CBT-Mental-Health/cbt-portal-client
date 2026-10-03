@@ -2,11 +2,15 @@ import { cn } from '@/lib/utils'
 
 /**
  * Skeleton primitive — loading placeholder.
+ * Uses animate-shimmer utility (defined in index.css).
  */
 export function Skeleton({ className, ...props }) {
   return (
     <div
-      className={cn('animate-pulse rounded-md bg-[var(--color-border)]', className)}
+      className={cn(
+        'animate-shimmer rounded-md',
+        className,
+      )}
       {...props}
     />
   )
@@ -31,19 +35,26 @@ export function Separator({ orientation = 'horizontal', className, ...props }) {
 }
 
 /**
- * Alert box — for inline messages (success/info/warning/error).
+ * Alert box — for inline messages.
+ * Variants: info, success, warning, error, brand, crisis
  */
 export function Alert({ variant = 'info', className, children, ...props }) {
   const styles = {
     info: 'bg-sky-50 text-sky-900 border-sky-200',
-    success: 'bg-green-50 text-green-900 border-green-200',
+    success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
     warning: 'bg-amber-50 text-amber-900 border-amber-200',
     error: 'bg-red-50 text-red-900 border-red-200',
+    brand: 'bg-brand-50 text-brand-800 border-brand-200',
+    crisis: 'bg-emergency text-red-900 border-red-200 border-l-4',
   }
   return (
     <div
       role="alert"
-      className={cn('rounded-md border p-4 text-sm', styles[variant], className)}
+      className={cn(
+        'rounded-md border p-4 text-sm',
+        styles[variant],
+        className,
+      )}
       {...props}
     >
       {children}

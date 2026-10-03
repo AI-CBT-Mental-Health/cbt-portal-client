@@ -1,12 +1,19 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Award, Briefcase, Star } from 'lucide-react'
 
-import { Badge, Card, CardContent } from '@/components/ui'
+import {
+  Badge,
+  Card,
+  CardContent,
+  DecorativeBlob,
+  SectionHeading,
+} from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
- * @file CounselorsPage — Phase 2. Replaces public/counselors/index.html.
+ * @file CounselorsPage — Danh sách tham vấn viên với design soul mới.
  */
 export function CounselorsPage() {
   const { data, isLoading } = useCounselors()
@@ -19,36 +26,42 @@ export function CounselorsPage() {
   }, [counselors])
 
   const [filter, setFilter] = useState('all')
-  const filtered = filter === 'all' ? counselors : counselors.filter((c) => c.specialty.some((s) => s.toLowerCase().includes(filter.toLowerCase())))
+  const filtered =
+    filter === 'all'
+      ? counselors
+      : counselors.filter((c) =>
+          c.specialty.some((s) => s.toLowerCase().includes(filter.toLowerCase())),
+        )
 
   return (
     <>
-      <section className="bg-gradient-to-br from-[var(--color-brand-50)] to-white py-12">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+      {/* Hero */}
+      <section className="cbt-hero">
+        <DecorativeBlob color="primary" size="lg" position="top-right" opacity={0.18} />
+        <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.15} />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <Badge variant="brand" className="mb-3">
             Tham vấn viên
           </Badge>
-          <h1 className="text-4xl font-bold sm:text-5xl">Đội ngũ tham vấn viên</h1>
-          <p className="mt-3 text-lg text-[var(--color-muted)]">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Đội ngũ <span className="text-eduwell">tham vấn viên</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-muted)]">
             Được đào tạo chuyên sâu về CBT, có chứng chỉ hành nghề và nhiều năm kinh nghiệm
           </p>
         </div>
       </section>
 
-      <section className="py-12">
+      <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap gap-2">
+          {/* Filter */}
+          <div className="mb-10 flex flex-wrap items-center gap-2">
             {categories.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => setFilter(c)}
-                className={
-                  'rounded-full border px-4 py-2 text-sm font-medium transition-colors ' +
-                  (filter === c
-                    ? 'border-[var(--color-brand-600)] bg-[var(--color-brand-50)] text-[var(--color-brand-700)]'
-                    : 'border-[var(--color-border)] bg-white text-[var(--color-text)] hover:bg-[var(--color-surface-2)]')
-                }
+                className={`cbt-filter-pill ${filter === c ? 'active' : ''}`}
               >
                 {c === 'all' ? 'Tất cả' : c}
               </button>
@@ -58,30 +71,52 @@ export function CounselorsPage() {
           {isLoading ? (
             <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
           ) : filtered.length === 0 ? (
-            <p className="text-center text-[var(--color-muted)]">Không tìm thấy tham vấn viên phù hợp với bộ lọc này.</p>
+            <p className="text-center text-[var(--color-muted)]">
+              Không tìm thấy tham vấn viên phù hợp với bộ lọc này.
+            </p>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="cbt-stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((c) => (
-                <Card key={c.id} className="overflow-hidden">
-                  <img src={c.avatar} alt={c.fullName} className="h-48 w-full object-cover" />
-                  <CardContent className="space-y-2 p-5">
-                    <h3 className="text-lg font-semibold">{c.fullName}</h3>
+                <Card
+                  key={c.id}
+                  interactive
+                  className="overflow-hidden border-[var(--color-border)] hover:border-brand-300"
+                >
+                  <div className="cbt-avatar-ring mx-auto mt-5 h-28 w-28">
+                    <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
+                  </div>
+                  <CardContent className="space-y-3 p-5 text-center">
+                    <h3 className="cbt-gradient-text text-lg font-bold">{c.fullName}</h3>
                     <p className="text-sm text-[var(--color-muted)]">{c.title}</p>
-                    <p className="text-sm">⭐ {c.rating} · {c.totalSessions} phiên</p>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex items-center justify-center gap-3 text-xs text-[var(--color-muted)]">
+                      <span className="flex items-center gap-1">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {c.rating}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Briefcase className="h-3 w-3" />
+                        {c.experience} năm
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Award className="h-3 w-3" />
+                        {c.totalSessions} phiên
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-1">
                       {c.specialty.slice(0, 3).map((s) => (
                         <Badge key={s} variant="brand">
                           {s}
                         </Badge>
                       ))}
                     </div>
-                    <div className="text-lg font-semibold text-[var(--color-brand-700)]">
-                      {formatVND(c.pricePerSession)} <span className="text-xs font-normal text-[var(--color-muted)]">/ buổi</span>
+                    <div className="pt-2">
+                      <div className="cbt-stat-card-value text-2xl">
+                        {formatVND(c.pricePerSession)}
+                      </div>
+                      <div className="text-xs text-[var(--color-muted)]">/ buổi</div>
                     </div>
-                    <Link to={`/counselors/${c.id}`}>
-                      <span className="mt-2 inline-block rounded-md bg-[var(--gradient-eduwell)] px-4 py-2 text-sm font-medium text-white hover:opacity-90">
-                        Xem chi tiết
-                      </span>
+                    <Link to={`/counselors/${c.id}`} className="cbt-btn-pill mt-2 w-full text-sm">
+                      Xem chi tiết
                     </Link>
                   </CardContent>
                 </Card>

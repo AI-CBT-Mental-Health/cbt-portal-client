@@ -1,18 +1,26 @@
 import { useState } from 'react'
+import { Check, Save } from 'lucide-react'
 
-import { Badge, Button, Card, CardContent } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  SectionHeading,
+  Textarea,
+} from '@/components/ui'
 import { useToastStore } from '@/app/providers/toastStore'
 
 const MOODS = [
-  { value: 1, label: 'Rất tệ', emoji: '😢', color: '#ef4444' },
-  { value: 2, label: 'Tệ', emoji: '😔', color: '#f97316' },
-  { value: 3, label: 'Bình thường', emoji: '😐', color: '#eab308' },
-  { value: 4, label: 'Tốt', emoji: '🙂', color: '#84cc16' },
-  { value: 5, label: 'Rất tốt', emoji: '😄', color: '#10b981' },
+  { value: 1, label: 'Rất tệ', emoji: '😢', color: 'text-red-500' },
+  { value: 2, label: 'Tệ', emoji: '😔', color: 'text-orange-500' },
+  { value: 3, label: 'Bình thường', emoji: '😐', color: 'text-amber-500' },
+  { value: 4, label: 'Tốt', emoji: '🙂', color: 'text-lime-500' },
+  { value: 5, label: 'Rất tốt', emoji: '😄', color: 'text-emerald-500' },
 ]
 
 /**
- * @file ClientMoodPage — mood log grid.
+ * @file ClientMoodPage — mood log với design soul.
  */
 export function ClientMoodPage() {
   const push = useToastStore((s) => s.push)
@@ -34,40 +42,48 @@ export function ClientMoodPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Mood log</h1>
+      <div className="cbt-section-heading" data-divider="true">
+        <h6>Theo dõi</h6>
+        <h4>Mood <em>log</em></h4>
+        <p>Ghi lại cảm xúc mỗi ngày để nhận ra pattern và tiến triển của bạn.</p>
+      </div>
 
       <Card>
-        <CardContent className="p-5">
-          <h2 className="text-lg font-semibold">Hôm nay bạn cảm thấy thế nào?</h2>
-          <div className="mt-4 flex flex-wrap gap-3">
+        <CardContent className="p-6">
+          <h2 className="text-lg font-bold">Hôm nay bạn cảm thấy thế nào?</h2>
+          <div className="cbt-stagger mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {MOODS.map((m) => (
               <button
                 key={m.value}
                 type="button"
                 onClick={() => setToday(m.value)}
-                className={
-                  'flex flex-col items-center gap-1 rounded-lg border p-3 transition-colors ' +
-                  (today === m.value
-                    ? 'border-[var(--color-brand-600)] bg-[var(--color-brand-50)]'
-                    : 'border-[var(--color-border)] hover:bg-[var(--color-surface-2)]')
-                }
+                className={`group relative flex flex-col items-center gap-2 rounded-[var(--radius-card)] border-2 p-4 transition-all duration-200 ${
+                  today === m.value
+                    ? 'border-brand-500 bg-brand-50 shadow-glow-brand'
+                    : 'border-[var(--color-border)] bg-white hover:-translate-y-1 hover:border-brand-300 hover:shadow-md'
+                }`}
               >
-                <div className="text-3xl">{m.emoji}</div>
-                <div className="text-xs font-medium">{m.label}</div>
+                {today === m.value && (
+                  <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white">
+                    <Check className="h-3 w-3" />
+                  </span>
+                )}
+                <div className="text-4xl transition-transform duration-200 group-hover:scale-110">{m.emoji}</div>
+                <div className="text-sm font-semibold">{m.label}</div>
               </button>
             ))}
           </div>
           {today && (
-            <div className="mt-4 space-y-2">
-              <textarea
+            <div className="mt-5 space-y-2 animate-fade-in-up">
+              <label className="text-sm font-semibold">Ghi chú (tuỳ chọn)</label>
+              <Textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ghi chú (tuỳ chọn)..."
-                className="w-full rounded-md border border-[var(--color-border)] p-2 text-sm"
-                rows={2}
+                placeholder="Chuyện gì đang xảy ra hôm nay?..."
+                rows={3}
               />
               <Button variant="brand" onClick={save}>
-                Lưu
+                <Save className="h-4 w-4" /> Lưu mood
               </Button>
             </div>
           )}
@@ -75,27 +91,30 @@ export function ClientMoodPage() {
       </Card>
 
       <Card>
-        <CardContent className="p-5">
-          <h2 className="text-lg font-semibold">Lịch sử</h2>
-          <div className="mt-4 space-y-2">
-            {logs.length === 0 ? (
-              <p className="text-sm text-[var(--color-muted)]">Chưa có ghi chép nào.</p>
-            ) : (
-              logs.map((l) => {
+        <CardContent className="p-6">
+          <h2 className="text-lg font-bold">Lịch sử</h2>
+          {logs.length === 0 ? (
+            <p className="mt-4 text-sm text-[var(--color-muted)]">Chưa có ghi chép nào.</p>
+          ) : (
+            <div className="cbt-stagger mt-4 space-y-2">
+              {logs.map((l) => {
                 const mood = MOODS.find((m) => m.value === l.mood)
                 return (
-                  <div key={l.id} className="flex items-center gap-3 rounded-md border border-[var(--color-border)] p-3">
+                  <div
+                    key={l.id}
+                    className="group flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm"
+                  >
                     <div className="text-2xl">{mood?.emoji}</div>
                     <div className="flex-1">
-                      <div className="text-sm font-medium">{l.date}</div>
+                      <div className="text-sm font-semibold">{l.date}</div>
                       <div className="text-xs text-[var(--color-muted)]">{l.note}</div>
                     </div>
                     <Badge variant="brand">{mood?.label}</Badge>
                   </div>
                 )
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
