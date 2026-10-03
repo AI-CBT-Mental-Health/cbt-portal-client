@@ -155,9 +155,11 @@
     <script src="/js/ai/phq9Scoring.js"></script>
     <script src="/js/ai/crisisDetector.js"></script>
     <script src="/js/mockApi.js"></script>
-    <script src="/assets/569-edumeeting/vendor/jquery/jquery.min.js"></script>
-    <script src="/assets/569-edumeeting/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/569-edumeeting/js/custom.js"></script>
+<script src="/assets/569-edumeeting/vendor/jquery/jquery.min.js"></script>
+  <script src="/assets/569-edumeeting/vendor/bootstrap/js/bootstrap.min.js"></script>
+  <!-- Skip 569 custom.js: gọi $(".grid").isotope() ngay khi load, nhưng
+       client/dashboard.html không có .grid + không cần isotope. -->
+  <!-- <script src="/assets/569-edumeeting/js/custom.js"></script> -->
     <script>
         const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
         if (_u) document.getElementById('userName').textContent = _u.fullName
