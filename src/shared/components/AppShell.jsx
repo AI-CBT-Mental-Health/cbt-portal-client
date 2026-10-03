@@ -1,101 +1,148 @@
 /**
- * @file Layout shell chính: header + outlet. Mount quanh mọi route trong
- * `src/app/router.jsx`.
+ * @file Layout shell chính cho các trang role (client/therapist/supervisor/admin).
  *
- * Auth check đơn giản ở đây (chuyển về /login nếu chưa auth và KHÔNG đang ở trang
- * public); route-level guard chi tiết theo role dùng `<RoleGuard>`.
+ * Header tối thiểu (logo + tên user + nút đăng xuất) + iframe render trang
+ * HTML tĩnh tương ứng với route con.
  *
- * Trang public (/login, /register) KHÔNG bọc AppShell — xem `router.jsx`.
+ * Auth check: nếu chưa đăng nhập hoặc sai role → redirect về /login.
  */
-import { LogOut, MessageSquare, User } from 'lucide-react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
+import { HtmlRedirect } from './HtmlRedirect'
 import { LoadingScreen } from './LoadingScreen'
 
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { ROLE_THERAPIST, ROLE_USER } from '@/shared/constants/roles'
-import { useAuthStore, useIsHydrating } from '@/stores/useAuthStore'
+import { getCurrentUser, logoutMock } from '@/data/mockAuth'
+import { ROLE_HOME_PATH, ROLE_LABELS } from '@/shared/constants/roles'
+
 
 /**
- * Whitelist các path KHÔNG cần auth.
- * Lưu ý: /login và /register đã được tách khỏi AppShell ở router.jsx — danh sách
- * này chỉ là defense-in-depth phòng trường hợp AppShell bị mount nhầm chỗ.
+ * Map route con -> file HTML tương ứng trong public/<role>/
+ * Route được match bằng prefix: /client/dashboard -> /client/dashboard.html
  */
-const PUBLIC_PATHS = Object.freeze(['/login', '/register'])
+const ROLE_HTML_PREFIX = {
+  client: '/client/',
+  therapist: '/therapist/',
+  supervisor: '/supervisor/',
+  admin: '/admin/',
+}
+
+const DEFAULT_HTML = {
+  client: '/client/dashboard.html',
+  therapist: '/therapist/dashboard.html',
+  supervisor: '/supervisor/dashboard.html',
+  admin: '/admin/dashboard.html',
+}
 
 /**
- * Layout shell chính: header + outlet.
- * Auth check đơn giản ở đây; route-level guard chi tiết hơn dùng RoleGuard.
+ * @param {{role: 'client'|'therapist'|'supervisor'|'admin'}} props
  */
-export function AppShell() {
+export function AppShell({ role }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, isAuthenticated, logout } = useAuthStore()
-  const isHydrating = useIsHydrating()
+  const user = getCurrentUser()
 
-  if (isHydrating) return <LoadingScreen />
+  // Tính htmlPath từ location.pathname (hook phải chạy trước early-return).
+  const htmlPath = useMemo(() => {
+    const prefix = ROLE_HTML_PREFIX[role]
+    const sub = location.pathname.replace(prefix, '')
+    if (!sub || sub === '' || sub === '/') {
+      return DEFAULT_HTML[role]
+    }
+    // sub có thể chứa segments: "client-detail?id=123" hoặc "client-detail/123"
+    // Tách path và search
+    const [pathPart, searchPart] = sub.split('?')
+    const fileName = pathPart.endsWith('.html') ? pathPart : `${pathPart}.html`
+    return {
+      path: `${prefix}${fileName}`,
+      search: searchPart ? `?${searchPart}` : '',
+    }
+  }, [location.pathname, role])
 
-  if (!isAuthenticated && !PUBLIC_PATHS.includes(location.pathname)) {
+  // Auth + role check (sau hooks)
+  if (!user) {
+    navigate('/login', { replace: true })
+    return <LoadingScreen />
+  }
+  if (user.role !== role) {
+    navigate(ROLE_HOME_PATH[user.role] || '/login', { replace: true })
+    return <LoadingScreen />
+  }
+
+  const iframeSrc = typeof htmlPath === 'string' ? htmlPath : htmlPath.path
+  const iframeSearch = typeof htmlPath === 'string' ? '' : htmlPath.search
+
+  const handleLogout = () => {
+    logoutMock()
     navigate('/login', { replace: true })
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container flex h-14 items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <MessageSquare className="h-5 w-5" />
-            <span>CBT Portal</span>
-          </Link>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <header
+        style={{
+          height: 56,
+          borderBottom: '1px solid #e5e7eb',
+          background: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 1.5rem',
+          gap: 16,
+          position: 'sticky',
+          top: 0,
+          zIndex: 50,
+        }}
+      >
+        <Link
+          to={ROLE_HOME_PATH[role]}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            fontWeight: 600,
+            color: '#111',
+            textDecoration: 'none',
+          }}
+        >
+          <span style={{ fontSize: 20 }}>🧠</span>
+          <span>CBT Portal</span>
+          <span
+            style={{
+              marginLeft: 8,
+              padding: '2px 8px',
+              background: '#f3e8ff',
+              color: '#7c3aed',
+              borderRadius: 12,
+              fontSize: 12,
+              fontWeight: 500,
+            }}
+          >
+            {ROLE_LABELS[role]}
+          </span>
+        </Link>
 
-          <nav className="flex items-center gap-2 text-sm">
-            {user?.role === ROLE_USER && (
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/user">Dashboard</Link>
-              </Button>
-            )}
-            {user?.role === ROLE_THERAPIST && (
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/therapist">Dashboard</Link>
-              </Button>
-            )}
-            {isAuthenticated && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Tài khoản">
-                    <User className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>{user?.fullName ?? user?.email}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      logout()
-                      navigate('/login', { replace: true })
-                    }}
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Đăng xuất
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </nav>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ fontSize: 14, color: '#374151' }}>{user.fullName}</span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            style={{
+              padding: '6px 14px',
+              border: '1px solid #d1d5db',
+              borderRadius: 6,
+              background: '#fff',
+              cursor: 'pointer',
+              fontSize: 14,
+            }}
+          >
+            Đăng xuất
+          </button>
         </div>
       </header>
 
-      <main className="container py-6">
-        <Outlet />
-      </main>
+      <div style={{ flex: 1 }}>
+        <HtmlRedirect htmlPath={iframeSrc} search={iframeSearch} title={ROLE_LABELS[role]} />
+      </div>
     </div>
   )
 }

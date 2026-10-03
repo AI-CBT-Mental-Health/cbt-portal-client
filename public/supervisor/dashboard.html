@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Giám sát - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Giám sát viên — Dashboard</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <section class="stats-grid">
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Counselors giám sát</h3><div class="stat-value" id="statCounselors">0</div></div><div class="stat-icon cyan"><i class="fas fa-user-md"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Threads hoạt động</h3><div class="stat-value" id="statThreads">0</div></div><div class="stat-icon magenta"><i class="fas fa-comments"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Alerts chờ review</h3><div class="stat-value" id="statAlerts">0</div></div><div class="stat-icon warning"><i class="fas fa-bell"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Cases cao</h3><div class="stat-value" id="statHigh">0</div></div><div class="stat-icon danger"><i class="fas fa-exclamation-triangle"></i></div></div></div>
+    </section>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px">
+      <div class="glass-card">
+        <h3 style="margin:0 0 16px"><i class="fas fa-users"></i> Counselors đang giám sát</h3>
+        <table class="cbt-table">
+          <thead><tr><th>Counselor</th><th>Threads</th><th>Alerts</th><th>Rating</th></tr></thead>
+          <tbody id="counselorRows"></tbody>
+        </table>
+      </div>
+      <div class="glass-card">
+        <h3 style="margin:0 0 16px"><i class="fas fa-fire"></i> Threads nóng</h3>
+        <div id="hotThreads"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('supervisor', 'dashboard')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function load() {
+      const [adminsData, counselorsData, alertsData, clientsData] = await Promise.all([
+        window.CBTai.api.get('admins'),
+        window.CBTai.api.get('counselors'),
+        window.CBTai.api.get('alerts'),
+        window.CBTai.api.get('clients'),
+      ])
+      const me = (adminsData.supervisors || []).find((s) => s.email === (_u && _u.email)) || (adminsData.supervisors || [])[0]
+      const myCs = (counselorsData.counselors || []).filter((c) => (me && me.supervisees || []).includes(c.id))
+
+      document.getElementById('statCounselors').textContent = myCs.length
+      document.getElementById('statThreads').textContent = (clientsData.clients || []).filter((c) => myCs.some((x) => x.id === c.assignedCounselorId)).length
+      const myAlerts = (alertsData.alerts || []).filter((a) => myCs.some((c) => c.id === a.counselorId))
+      document.getElementById('statAlerts').textContent = myAlerts.filter((a) => a.status !== 'resolved').length
+      document.getElementById('statHigh').textContent = myAlerts.filter((a) => a.severity === 'high').length
+
+      document.getElementById('counselorRows').innerHTML = myCs.length === 0
+        ? '<tr><td colspan="4"><div class="empty-state">Chưa có counselor</div></td></tr>'
+        : myCs.map((c) => {
+          const cAlerts = myAlerts.filter((a) => a.counselorId === c.id)
+          return `
+            <tr>
+              <td><div class="user-cell"><div class="avatar">${window.CBTui.avatar(c.fullName)}</div><div><div style="color:var(--text-primary)">${c.fullName}</div><div style="font-size:11px;color:var(--text-muted)">${c.specialty[0]}</div></div></div></td>
+              <td>${c.totalSessions}</td>
+              <td>${cAlerts.length > 0 ? `<span class="cbt-tag danger">${cAlerts.length}</span>` : '0'}</td>
+              <td><span style="color:#f59e0b">${'★'.repeat(Math.floor(c.rating))}</span> ${c.rating}</td>
+            </tr>
+          `
+        }).join('')
+
+      // Hot threads (high alerts)
+      const hot = myAlerts.filter((a) => a.severity === 'high')
+      document.getElementById('hotThreads').innerHTML = hot.length === 0
+        ? '<div class="empty-state">Không có thread nóng</div>'
+        : hot.map((a) => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--glass-border)">
+            <div style="color:var(--color-primary);font-size:12px">⚠️ HIGH RISK</div>
+            <div style="margin-top:4px;color:var(--text-primary)">${a.title}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${window.CBTui.relativeTime(a.createdAt)}</div>
+            <a href="/supervisor/threads.html?id=${a.id}" style="color:var(--color-primary);font-size:12px;display:inline-block;margin-top:6px">Xem thread →</a>
+          </div>
+        `).join('')
+    }
+
+    load()
+  </script>
+</body>
+</html>

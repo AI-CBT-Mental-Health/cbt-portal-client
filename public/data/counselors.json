@@ -1,0 +1,247 @@
+{
+  "counselors": [
+    {
+      "id": "t-001",
+      "fullName": "TS. Trần Thanh Hà",
+      "email": "tran.thanh.ha@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-01.jpg",
+      "title": "Tiến sĩ Tâm lý lâm sàng",
+      "specialty": ["Trầm cảm", "Lo âu", "Rối loạn stress sau sang chấn"],
+      "experience": "12 năm hành nghề",
+      "rating": 4.9,
+      "totalSessions": 1240,
+      "languages": ["Tiếng Việt", "English"],
+      "certifications": [
+        "Chứng chỉ hành nghề Tâm lý trị liệu - Bộ Y tế",
+        "Chứng nhận CBT Practitioner - Beck Institute",
+        "Thạc sĩ Tâm lý học lâm sàng - ĐH Quốc gia Hà Nội"
+      ],
+      "experience_detail": [
+        "8 năm làm việc tại Bệnh viện Tâm thần Trung ương 1",
+        "Giảng viên thỉnh giảng ĐH Khoa học Xã hội & Nhân văn",
+        "Đồng sáng lập Trung tâm CBT Việt Nam"
+      ],
+      "bio": "Tôi tập trung vào trị liệu nhận thức - hành vi cho người trưởng thành gặp trầm cảm, lo âu, stress sau sang chấn. Tôi tin rằng mỗi người đều có sức mạnh thay đổi cuộc sống của mình, chỉ cần được hướng dẫn đúng cách.",
+      "courseCount": 5,
+      "available": true,
+      "pricePerSession": 800000,
+      "social": {
+        "facebook": "#",
+        "linkedin": "#",
+        "email": "tran.thanh.ha@cbt.vn"
+      }
+    },
+    {
+      "id": "t-002",
+      "fullName": "ThS. Phạm Minh Châu",
+      "email": "pham.minh.chau@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-02.jpg",
+      "title": "Thạc sĩ Tâm lý trị liệu",
+      "specialty": ["Mất ngủ", "Rối loạn lo âu lan tỏa", "Ám ảnh xã hội"],
+      "experience": "8 năm hành nghề",
+      "rating": 4.8,
+      "totalSessions": 890,
+      "languages": ["Tiếng Việt"],
+      "certifications": [
+        "Chứng chỉ CBT - Viện Tâm lý Học Quốc gia",
+        "Chứng nhận Mindfulness-Based Cognitive Therapy",
+        "Thạc sĩ Tâm lý học - ĐH Sư phạm TPHCM"
+      ],
+      "experience_detail": [
+        "5 năm tại Phòng khám Tâm lý An Viên",
+        "Chuyên gia tư vấn cho chương trình sức khỏe tinh thần sinh viên",
+        "Tác giả 2 cuốn sách về quản lý stress"
+      ],
+      "bio": "Tôi yêu thích làm việc với người trẻ và người trưởng thành gặp vấn đề về giấc ngủ và lo lắng quá mức. Phương pháp của tôi kết hợp CBT với mindfulness, giúp khách hàng có công cụ thực hành hằng ngày.",
+      "courseCount": 3,
+      "available": true,
+      "pricePerSession": 600000,
+      "social": {
+        "facebook": "#",
+        "email": "pham.minh.chau@cbt.vn"
+      }
+    },
+    {
+      "id": "t-003",
+      "fullName": "TS. Nguyễn Đức Anh",
+      "email": "nguyen.duc.anh@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-03.jpg",
+      "title": "Tiến sĩ Tâm lý học Lâm sàng",
+      "specialty": ["Trầm cảm nặng", "Rối loạn lưỡng cực", "Khủng hoảng tâm lý"],
+      "experience": "15 năm hành nghề",
+      "rating": 4.9,
+      "totalSessions": 1680,
+      "languages": ["Tiếng Việt", "English", "Français"],
+      "certifications": [
+        "Chứng chỉ hành nghề Tâm lý trị liệu cấp cao",
+        "Chứng nhận Schema Therapy",
+        "Tiến sĩ Tâm lý học - ĐH Paris Descartes"
+      ],
+      "experience_detail": [
+        "Trưởng khoa Tâm lý lâm sàng - Bệnh viện Bạch Mai (2018-2022)",
+        "Cố vấn chuyên môn cho WHO về sức khỏe tâm thần Việt Nam",
+        "Tác giả 30+ bài báo quốc tế về CBT"
+      ],
+      "bio": "Với hơn 15 năm kinh nghiệm, tôi chuyên điều trị các ca trầm cảm nặng và rối loạn lưỡng cực. Tôi kết hợp CBT với schema therapy và tiếp cận toàn diện để mang lại hiệu quả lâu dài.",
+      "courseCount": 8,
+      "available": false,
+      "pricePerSession": 1200000,
+      "social": {
+        "facebook": "#",
+        "linkedin": "#",
+        "email": "nguyen.duc.anh@cbt.vn"
+      }
+    },
+    {
+      "id": "t-004",
+      "fullName": "ThS. Lê Quỳnh Trang",
+      "email": "le.quynh.trang@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-04.jpg",
+      "title": "Thạc sĩ Tâm lý trị liệu trẻ em",
+      "specialty": ["Trầm cảm tuổi teen", "Áp lực học tập", "Tự gây thương tích"],
+      "experience": "6 năm hành nghề",
+      "rating": 4.7,
+      "totalSessions": 520,
+      "languages": ["Tiếng Việt"],
+      "certifications": [
+        "Chứng nhận CBT cho trẻ em & vị thành niên",
+        "Chứng chỉ Tâm lý học đường",
+        "Thạc sĩ Tâm lý học phát triển - ĐH Giáo dục"
+      ],
+      "experience_detail": [
+        "Tư vấn viên trường THPT chuyên Hà Nội - Amsterdam",
+        "Đồng tác giả dự án \"Khỏe mạnh tinh thần cho học sinh\"",
+        "Diễn giả chương trình phòng chống tự tử tuổi teen"
+      ],
+      "bio": "Tôi đam mê giúp đỡ các bạn trẻ vượt qua khó khăn tâm lý. Tôi sử dụng phương pháp CBT được điều chỉnh cho lứa tuổi, kết hợp với nghệ thuật trị liệu và trò chuyện thân thiện.",
+      "courseCount": 4,
+      "available": true,
+      "pricePerSession": 500000,
+      "social": {
+        "facebook": "#",
+        "email": "le.quynh.trang@cbt.vn"
+      }
+    },
+    {
+      "id": "t-005",
+      "fullName": "TS. Hoàng Minh Đức",
+      "email": "hoang.minh.duc@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-05.jpg",
+      "title": "Tiến sĩ Tâm lý học Xã hội",
+      "specialty": ["Trầm cảm sau sinh", "Rối loạn ăn uống", "Giá trị bản thân"],
+      "experience": "10 năm hành nghề",
+      "rating": 4.8,
+      "totalSessions": 980,
+      "languages": ["Tiếng Việt", "English"],
+      "certifications": [
+        "Chứng nhận ACT (Acceptance & Commitment Therapy)",
+        "Chứng nhận DBT (Dialectical Behavior Therapy)",
+        "Tiến sĩ Tâm lý học - ĐH Melbourne"
+      ],
+      "experience_detail": [
+        "Chuyên gia tư vấn chương trình sức khỏe bà mẹ UNICEF",
+        "Tác giả sách \"Hành trình làm mẹ lành mạnh\"",
+        "Diễn giả TEDx Vietnam về sức khỏe tâm thần phụ nữ"
+      ],
+      "bio": "Tôi chuyên hỗ trợ phụ nữ trong giai đoạn mang thai, sau sinh và những người gặp vấn đề về hình ảnh cơ thể. Tôi dùng ACT và DBT kết hợp với CBT để giúp khách hàng xây dựng giá trị bản thân bền vững.",
+      "courseCount": 6,
+      "available": true,
+      "pricePerSession": 900000,
+      "social": {
+        "facebook": "#",
+        "linkedin": "#",
+        "email": "hoang.minh.duc@cbt.vn"
+      }
+    },
+    {
+      "id": "t-006",
+      "fullName": "ThS. Đỗ Phương Linh",
+      "email": "do.phuong.linh@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-06.jpg",
+      "title": "Thạc sĩ Tâm lý trị liệu cặp đôi & gia đình",
+      "specialty": ["Xung đột gia đình", "Ly hôn", "Trầm cảm sau chia tay"],
+      "experience": "9 năm hành nghề",
+      "rating": 4.6,
+      "totalSessions": 750,
+      "languages": ["Tiếng Việt"],
+      "certifications": [
+        "Chứng nhận Emotionally Focused Therapy (EFT)",
+        "Chứng nhận Gottman Method Couples Therapy",
+        "Thạc sĩ Tâm lý học Gia đình - ĐH Sư phạm Hà Nội"
+      ],
+      "experience_detail": [
+        "8 năm tư vấn tại Trung tâm Hòa giải Gia đình",
+        "Đồng sáng lập dự án \"Gia đình hạnh phúc bền vững\"",
+        "Cố vấn chuyên môn cho nhiều chương trình truyền hông"
+      ],
+      "bio": "Tôi giúp các cặp đôi và gia đình vượt qua xung đột, cải thiện giao tiếp và xây dựng lại sự kết nối. Tôi tin rằng mỗi mối quan hệ đều có thể hồi phục nếu cả hai cùng muốn thay đổi.",
+      "courseCount": 4,
+      "available": true,
+      "pricePerSession": 700000,
+      "social": {
+        "facebook": "#",
+        "email": "do.phuong.linh@cbt.vn"
+      }
+    },
+    {
+      "id": "t-007",
+      "fullName": "TS. Vũ Thanh Tùng",
+      "email": "vu.thanh.tung@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-01.jpg",
+      "title": "Tiến sĩ Tâm lý học Tổ chức",
+      "specialty": ["Burnout", "Căng thẳng nghề nghiệp", "Work-life balance"],
+      "experience": "11 năm hành nghề",
+      "rating": 4.7,
+      "totalSessions": 920,
+      "languages": ["Tiếng Việt", "English"],
+      "certifications": [
+        "Chứng nhận Coaching quốc tế ICF",
+        "Chứng nhận Positive Psychology - UPenn",
+        "Tiến sĩ Tâm lý học - ĐH Stanford"
+      ],
+      "experience_detail": [
+        "Coach điều hành cho 20+ công ty lớn tại Việt Nam",
+        "Cố vấn sức khỏe tinh thần cho nhân viên VinGroup",
+        "Tác giả \"Nghỉ việc thông minh\" - best seller 2023"
+      ],
+      "bio": "Tôi giúp các chuyên gia và quản lý cân bằng giữa công việc và cuộc sống, đối phó với burnout và tìm lại động lực. Phương pháp của tôi kết hợp CBT, coaching và tâm lý học tích cực.",
+      "courseCount": 5,
+      "available": true,
+      "pricePerSession": 1100000,
+      "social": {
+        "linkedin": "#",
+        "email": "vu.thanh.tung@cbt.vn"
+      }
+    },
+    {
+      "id": "t-008",
+      "fullName": "ThS. Bùi Thị Mai",
+      "email": "bui.thi.mai@cbt.vn",
+      "avatar": "/assets/573-eduwell/images/team-member-02.jpg",
+      "title": "Thạc sĩ Tâm lý trị liệu nhóm",
+      "specialty": ["Hỗ trợ đồng đẳng", "Trầm cảm nhẹ", "Kỹ năng đối phó"],
+      "experience": "5 năm hành nghề",
+      "rating": 4.5,
+      "totalSessions": 380,
+      "languages": ["Tiếng Việt"],
+      "certifications": [
+        "Chứng nhận Group Therapy Leader",
+        "Chứng nhận Peer Support Specialist",
+        "Thạc sĩ Công tác xã hội - ĐH Mở"
+      ],
+      "experience_detail": [
+        "Điều phối viên nhóm hỗ trợ trực tuyến \"Khỏe mạnh tinh thần Việt\"",
+        "Đồng tác giả cuốn \"Bạn đồng hành\" - hướng dẫn peer support",
+        "Tình nguyện viên tổng đài 111 từ 2019"
+      ],
+      "bio": "Tôi tin vào sức mạnh của hỗ trợ đồng đẳng và liệu pháp nhóm. Tôi giúp những người trẻ gặp khó khăn tâm lý nhẹ có thể tự giúp mình và giúp người khác trong cùng hoàn cảnh.",
+      "courseCount": 2,
+      "available": true,
+      "pricePerSession": 400000,
+      "social": {
+        "facebook": "#",
+        "email": "bui.thi.mai@cbt.vn"
+      }
+    }
+  ]
+}

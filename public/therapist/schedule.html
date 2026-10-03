@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch trình - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .cal-day-header {
+      text-align: center;
+      padding: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .cal-cell.today { border-color: var(--color-primary); background: rgba(220,140,219,0.1); }
+    .cal-cell.has-session::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 4px; right: 4px;
+      height: 4px;
+      background: var(--gradient-brand);
+      border-radius: 2px;
+    }
+    .cal-cell .num { font-weight: 700; color: var(--text-primary); }
+  </style>
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Lịch trình</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <div class="glass-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <button class="cbt-btn cbt-btn-outline" id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+        <h3 id="monthLabel" style="margin:0"></h3>
+        <button class="cbt-btn cbt-btn-outline" id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+      </div>
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div class="glass-card" style="margin-top:24px">
+      <h3 style="margin:0 0 16px">Lịch sắp tới</h3>
+      <table class="cbt-table">
+        <thead><tr><th>Ngày</th><th>Thân chủ</th><th>Buổi</th><th>Loại</th></tr></thead>
+        <tbody id="scheduleRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('therapist', 'schedule')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    let viewDate = new Date()
+    let mySessions = []
+
+    async function load() {
+      const data = await window.CBTai.api.get('sessions')
+      mySessions = (data.sessions || []).filter((s) => s.counselorId === 't-001' || s.counselorId === (_u && _u.id))
+      render()
+    }
+
+    function render() {
+      const month = viewDate.getMonth()
+      const year = viewDate.getFullYear()
+      document.getElementById('monthLabel').textContent = `Tháng ${month + 1}, ${year}`
+
+      const firstDay = new Date(year, month, 1)
+      const lastDay = new Date(year, month + 1, 0)
+      const startDayOfWeek = (firstDay.getDay() + 6) % 7 // Mon=0
+
+      const today = new Date()
+      const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+      let html = days.map((d) => `<div class="cal-day-header">${d}</div>`).join('')
+
+      for (let i = 0; i < startDayOfWeek; i++) html += '<div class="cal-cell"></div>'
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+        const hasSess = mySessions.some((s) => s.scheduledAt.startsWith(dateStr))
+        html += `<div class="cal-cell ${isToday ? 'today' : ''} ${hasSess ? 'has-session' : ''}"><div class="num">${d}</div></div>`
+      }
+      document.getElementById('calendar').innerHTML = html
+
+      // Upcoming sessions
+      const upcoming = mySessions.filter((s) => new Date(s.scheduledAt) >= today).slice(0, 10)
+      document.getElementById('scheduleRows').innerHTML = upcoming.length === 0
+        ? '<tr><td colspan="4"><div class="empty-state">Không có lịch sắp tới</div></td></tr>'
+        : upcoming.map((s) => `
+          <tr>
+            <td>${window.CBTui.formatDateTime(s.scheduledAt)}</td>
+            <td>${s.clientId.replace('c-', 'Thân chủ #')}</td>
+            <td>${s.title}</td>
+            <td><span class="cbt-tag info">${s.type}</span></td>
+          </tr>
+        `).join('')
+    }
+
+    document.getElementById('prevMonth').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() - 1); render() })
+    document.getElementById('nextMonth').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() + 1); render() })
+    load()
+  </script>
+</body>
+</html>

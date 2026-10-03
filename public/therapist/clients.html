@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thân chủ - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Thân chủ của tôi</h1>
+      <div class="navbar-right">
+        <div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" class="search-input" id="searchInput" placeholder="Tìm theo tên..." /></div>
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <div class="glass-card">
+      <table class="cbt-table">
+        <thead>
+          <tr>
+            <th>Thân chủ</th>
+            <th>Tuổi</th>
+            <th>PHQ-9</th>
+            <th>Phiên</th>
+            <th>Lần cuối</th>
+            <th>Trạng thái</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="clientRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('therapist', 'clients')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function render(filter = '') {
+      const data = await window.CBTai.api.get('clients')
+      const my = (data.clients || []).filter((c) => !filter || c.fullName.toLowerCase().includes(filter.toLowerCase()))
+      document.getElementById('clientRows').innerHTML = my.length === 0
+        ? '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-users"></i>Chưa có thân chủ nào</div></td></tr>'
+        : my.map((c) => `
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="avatar">${window.CBTui.avatar(c.fullName)}</div>
+                <div>
+                  <div style="color:var(--text-primary);font-weight:500">${c.fullName}</div>
+                  <div style="font-size:11px;color:var(--text-muted)">${c.anonCode} · ${c.occupation || ''}</div>
+                </div>
+              </div>
+            </td>
+            <td>${c.age}</td>
+            <td><span class="cbt-tag ${c.phq9Score >= 15 ? 'danger' : c.phq9Score >= 10 ? 'warning' : 'success'}">${c.phq9Score} (${window.CBTui.severityLabel(c.severity)})</span></td>
+            <td>${c.totalSessions}</td>
+            <td>${window.CBTui.relativeTime(c.lastSessionAt)}</td>
+            <td><span class="cbt-tag ${c.status === 'active' ? 'success' : 'warning'}">${c.status === 'active' ? 'Hoạt động' : 'Không hoạt động'}</span></td>
+            <td><a href="/therapist/client-detail.html?id=${c.id}" class="cbt-btn cbt-btn-outline" style="padding:4px 12px;font-size:12px">Chi tiết</a></td>
+          </tr>
+        `).join('')
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => render(e.target.value))
+    render()
+  </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="/therapist/dashboard.html" class="logo">
+        <span class="cbt-logo">🧠 CBT Portal</span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-section-title">Chính</span>
+        <a href="/therapist/dashboard.html" class="nav-item {{ACTIVE_DASHBOARD}}"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/therapist/clients.html" class="nav-item {{ACTIVE_CLIENTS}}"><i class="fas fa-users"></i> Thân chủ</a>
+        <a href="/therapist/schedule.html" class="nav-item {{ACTIVE_SCHEDULE}}"><i class="fas fa-calendar"></i> Lịch trình</a>
+        <a href="/therapist/courses.html" class="nav-item {{ACTIVE_COURSES}}"><i class="fas fa-book"></i> Khóa trị liệu</a>
+        <a href="/therapist/notes.html" class="nav-item {{ACTIVE_NOTES}}"><i class="fas fa-sticky-note"></i> Ghi chú</a>
+      </div>
+      <div class="nav-section">
+        <span class="nav-section-title">Cá nhân</span>
+        <a href="/therapist/profile.html" class="nav-item {{ACTIVE_PROFILE}}"><i class="fas fa-user-md"></i> Hồ sơ</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="userAvatar">TT</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">—</div>
+          <div class="user-role">Tham vấn viên</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">{{TITLE}}</h1>
+      <div class="navbar-right">
+        <div class="search-box">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" class="search-input" placeholder="Tìm kiếm...">
+        </div>
+        <button class="nav-btn" id="theme-toggle" title="Chuyển dark/light mode">
+          <i class="fas fa-sun"></i>
+        </button>
+        <button class="nav-btn" title="Đăng xuất" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    {{CONTENT}}
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName || '—'
+      const parts = (_u.fullName || 'TT').split(' ').slice(-2)
+      document.getElementById('userAvatar').textContent = parts.map((p) => p[0]).join('').toUpperCase()
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    // Theme toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme')
+      document.documentElement.setAttribute('data-theme', cur === 'light' ? '' : 'light')
+    })
+  </script>
+  {{PAGE_SCRIPTS}}
+</body>
+</html>

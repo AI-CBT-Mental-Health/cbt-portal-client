@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ sơ cá nhân - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Hồ sơ cá nhân</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <div id="profileContent"></div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('therapist', 'profile')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function init() {
+      const data = await window.CBTai.api.get('counselors')
+      const c = (data.counselors || []).find((x) => x.email === (_u && _u.email)) || (data.counselors || [])[0]
+      if (!c) return
+
+      document.getElementById('profileContent').innerHTML = `
+        <div class="glass-card">
+          <div style="display:flex;gap:24px;align-items:center;margin-bottom:24px">
+            <img src="${c.avatar}" style="width:120px;height:120px;border-radius:50%;object-fit:cover">
+            <div style="flex:1">
+              <h2 style="margin:0;color:var(--text-primary)">${c.fullName}</h2>
+              <p style="margin:4px 0;color:var(--text-muted)">${c.title}</p>
+              <p style="margin:8px 0;color:var(--text-secondary)">${c.bio}</p>
+            </div>
+            <button class="cbt-btn cbt-btn-primary"><i class="fas fa-edit"></i> Chỉnh sửa</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+          <div class="glass-card">
+            <h3>Chuyên môn</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+              ${c.specialty.map((s) => `<span class="cbt-tag info">${s}</span>`).join('')}
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3>Thống kê</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+              <div><div style="font-size:2rem;font-weight:700;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.rating}</div><div style="font-size:12px;color:var(--text-muted)">Rating trung bình</div></div>
+              <div><div style="font-size:2rem;font-weight:700;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.totalSessions}</div><div style="font-size:12px;color:var(--text-muted)">Tổng phiên</div></div>
+              <div><div style="font-size:2rem;font-weight:700;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.courseCount}</div><div style="font-size:12px;color:var(--text-muted)">Khóa đã tạo</div></div>
+              <div><div style="font-size:2rem;font-weight:700;background:var(--gradient-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.experience.split(' ')[0]}</div><div style="font-size:12px;color:var(--text-muted)">Năm KN</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="margin-top:24px">
+          <h3>Chứng chỉ</h3>
+          <ul style="margin-top:12px;padding-left:20px">${c.certifications.map((x) => `<li style="margin-bottom:6px;color:var(--text-secondary)">${x}</li>`).join('')}</ul>
+        </div>
+
+        <div class="glass-card" style="margin-top:24px">
+          <h3>Kinh nghiệm</h3>
+          <ul style="margin-top:12px;padding-left:20px">${c.experience_detail.map((x) => `<li style="margin-bottom:6px;color:var(--text-secondary)">${x}</li>`).join('')}</ul>
+        </div>
+      `
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
+    else init()
+  </script>
+</body>
+</html>

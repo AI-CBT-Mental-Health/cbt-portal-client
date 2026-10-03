@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết thân chủ - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <style>
+    .tab-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--glass-border); margin-bottom: 20px; }
+    .tab-nav button {
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      font-size: 14px;
+    }
+    .tab-nav button.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Chi tiết thân chủ</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <div class="glass-card" id="clientInfo"></div>
+
+    <div class="glass-card" style="margin-top:24px">
+      <div class="tab-nav">
+        <button class="active" data-tab="sessions">Phiên trị liệu</button>
+        <button data-tab="mood">Mood log</button>
+        <button data-tab="exercises">Bài tập</button>
+        <button data-tab="notes">Ghi chú</button>
+      </div>
+      <div id="tab-sessions" class="tab-content active"></div>
+      <div id="tab-mood" class="tab-content"></div>
+      <div id="tab-exercises" class="tab-content"></div>
+      <div id="tab-notes" class="tab-content"></div>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('therapist', 'clients')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    function getId() { return new URLSearchParams(location.search).get('id') || 'c-001' }
+
+    async function init() {
+      const id = getId()
+      const [clientsData, sessionsData, moodsData, exercisesData] = await Promise.all([
+        window.CBTai.api.get('clients'),
+        window.CBTai.api.get('sessions'),
+        window.CBTai.api.get('moods'),
+        window.CBTai.api.get('exercises'),
+      ])
+      const c = (clientsData.clients || []).find((x) => x.id === id)
+      if (!c) return
+      document.title = c.fullName + ' - CBT Portal'
+
+      document.getElementById('clientInfo').innerHTML = `
+        <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+          <div class="avatar" style="width:80px;height:80px;font-size:24px;border-radius:50%;background:var(--gradient-brand);color:white;display:flex;align-items:center;justify-content:center;font-weight:700">${window.CBTui.avatar(c.fullName)}</div>
+          <div style="flex:1">
+            <h2 style="margin:0;color:var(--text-primary)">${c.fullName}</h2>
+            <div style="color:var(--text-muted);margin:4px 0">${c.anonCode} · ${c.gender}, ${c.age} · ${c.occupation}</div>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+              <span class="cbt-tag ${c.phq9Score >= 15 ? 'danger' : c.phq9Score >= 10 ? 'warning' : 'success'}">PHQ-9: ${c.phq9Score} (${window.CBTui.severityLabel(c.severity)})</span>
+              <span class="cbt-tag info">${c.totalSessions} phiên</span>
+              <span class="cbt-tag ${c.status === 'active' ? 'success' : 'warning'}">${c.status}</span>
+            </div>
+          </div>
+          <a href="/therapist/notes.html?clientId=${c.id}" class="cbt-btn cbt-btn-primary"><i class="fas fa-edit"></i> Ghi chú</a>
+        </div>
+      `
+
+      // Sessions tab
+      const mySessions = (sessionsData.sessions || []).filter((s) => s.clientId === id)
+      document.getElementById('tab-sessions').innerHTML = mySessions.length === 0
+        ? '<div class="empty-state">Chưa có phiên nào</div>'
+        : '<table class="cbt-table"><thead><tr><th>Buổi</th><th>Thời gian</th><th>Trạng thái</th></tr></thead><tbody>' +
+          mySessions.map((s) => `
+            <tr>
+              <td>${s.title}</td>
+              <td>${window.CBTui.formatDateTime(s.scheduledAt)}</td>
+              <td><span class="cbt-tag ${s.status === 'completed' ? 'success' : s.status === 'in-progress' ? 'info' : 'warning'}">${s.status}</span></td>
+            </tr>
+          `).join('') + '</tbody></table>'
+
+      // Mood tab
+      const myMoods = (moodsData.moods || []).filter((m) => m.clientId === id)
+      document.getElementById('tab-mood').innerHTML = myMoods.length === 0
+        ? '<div class="empty-state">Chưa có mood log</div>'
+        : '<table class="cbt-table"><thead><tr><th>Ngày</th><th>Mood</th><th>Energy</th><th>Lo lắng</th><th>Ngủ</th><th>Ghi chú</th></tr></thead><tbody>' +
+          myMoods.map((m) => `
+            <tr>
+              <td>${window.CBTui.formatDate(m.date)}</td>
+              <td><strong>${m.mood}/10</strong></td>
+              <td>${m.energy}</td>
+              <td>${m.anxiety}</td>
+              <td>${m.sleep}</td>
+              <td style="font-size:13px;color:var(--text-muted)">${m.note || '—'}</td>
+            </tr>
+          `).join('') + '</tbody></table>'
+
+      // Exercises tab
+      const myEx = (exercisesData.exercises || []).filter((e) => e.clientId === id)
+      document.getElementById('tab-exercises').innerHTML = myEx.length === 0
+        ? '<div class="empty-state">Chưa có bài tập nào</div>'
+        : myEx.map((ex) => `
+          <div style="padding:16px 0;border-bottom:1px solid var(--glass-border)">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong>${ex.title}</strong>
+                <p style="margin:4px 0 0;font-size:13px;color:var(--text-muted)">${ex.description}</p>
+              </div>
+              <div>
+                <span class="cbt-tag ${ex.status === 'submitted' ? 'success' : 'warning'}">${ex.status}</span>
+                ${ex.grade ? `<span class="cbt-tag info" style="margin-left:6px">${ex.grade.score}/10</span>` : ''}
+              </div>
+            </div>
+            ${ex.grade ? `<p style="margin:8px 0 0;padding:8px 12px;background:rgba(34,197,94,0.1);border-radius:6px;font-size:13px;color:var(--text-primary)">${ex.grade.feedback}</p>` : ''}
+          </div>
+        `).join('')
+
+      // Notes tab
+      const notes = JSON.parse(localStorage.getItem('cbt-notes-' + id) || '[]')
+      renderNotes(notes)
+    }
+
+    function renderNotes(notes) {
+      document.getElementById('tab-notes').innerHTML = `
+        <textarea id="newNote" class="cbt-input" rows="3" placeholder="Viết ghi chú về thân chủ..." style="margin-bottom:12px"></textarea>
+        <button class="cbt-btn cbt-btn-primary" id="addNote"><i class="fas fa-plus"></i> Thêm ghi chú</button>
+        <div style="margin-top:24px">
+          ${notes.length === 0 ? '<div class="empty-state">Chưa có ghi chú</div>' : notes.map((n) => `
+            <div style="padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:8px">
+              <div style="font-size:11px;color:var(--text-muted)">${window.CBTui.relativeTime(n.createdAt)}</div>
+              <div style="margin-top:4px;color:var(--text-primary)">${n.text}</div>
+            </div>
+          `).join('')}
+        </div>
+      `
+      document.getElementById('addNote').addEventListener('click', () => {
+        const text = document.getElementById('newNote').value.trim()
+        if (!text) return
+        notes.push({ id: 'n-' + Date.now(), text, createdAt: new Date().toISOString() })
+        localStorage.setItem('cbt-notes-' + getId(), JSON.stringify(notes))
+        renderNotes(notes)
+      })
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-nav button').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.tab-nav button').forEach((x) => x.classList.remove('active'))
+        document.querySelectorAll('.tab-content').forEach((x) => x.classList.remove('active'))
+        b.classList.add('active')
+        document.getElementById('tab-' + b.dataset.tab).classList.add('active')
+      })
+    })
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
+    else init()
+  </script>
+</body>
+</html>

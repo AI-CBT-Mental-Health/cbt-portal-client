@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Tham vấn viên - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="/therapist/dashboard.html" class="logo"><span class="cbt-logo">🧠 CBT Portal</span></a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-section-title">Chính</span>
+        <a href="/therapist/dashboard.html" class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/therapist/clients.html" class="nav-item"><i class="fas fa-users"></i> Thân chủ</a>
+        <a href="/therapist/schedule.html" class="nav-item"><i class="fas fa-calendar"></i> Lịch trình</a>
+        <a href="/therapist/courses.html" class="nav-item"><i class="fas fa-book"></i> Khóa trị liệu</a>
+        <a href="/therapist/notes.html" class="nav-item"><i class="fas fa-sticky-note"></i> Ghi chú</a>
+      </div>
+      <div class="nav-section">
+        <span class="nav-section-title">Cá nhân</span>
+        <a href="/therapist/profile.html" class="nav-item"><i class="fas fa-user-md"></i> Hồ sơ</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="user-avatar" id="userAvatar">TT</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">—</div>
+          <div class="user-role">Tham vấn viên</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Dashboard Overview</h1>
+      <div class="navbar-right">
+        <div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" class="search-input" placeholder="Tìm kiếm thân chủ..." /></div>
+        <button class="nav-btn" id="theme-toggle"><i class="fas fa-sun"></i></button>
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="glass-card glass-card-3d stat-card">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <h3>Tổng phiên</h3>
+            <div class="stat-value" id="statSessions">0</div>
+            <span class="stat-change positive">+12% tháng này</span>
+          </div>
+          <div class="stat-icon cyan"><i class="fas fa-calendar-check"></i></div>
+        </div>
+      </div>
+      <div class="glass-card glass-card-3d stat-card">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <h3>Thân chủ hoạt động</h3>
+            <div class="stat-value" id="statActive">0</div>
+            <span class="stat-change positive">+3 tuần này</span>
+          </div>
+          <div class="stat-icon magenta"><i class="fas fa-users"></i></div>
+        </div>
+      </div>
+      <div class="glass-card glass-card-3d stat-card">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <h3>Giờ tuần này</h3>
+            <div class="stat-value" id="statHours">0</div>
+            <span class="stat-change positive">+5h so với tuần trước</span>
+          </div>
+          <div class="stat-icon purple"><i class="fas fa-clock"></i></div>
+        </div>
+      </div>
+      <div class="glass-card glass-card-3d stat-card">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <h3>Ca cần chú ý</h3>
+            <div class="stat-value" id="statRisk">0</div>
+            <span class="stat-change negative">⚠️ Cần review</span>
+          </div>
+          <div class="stat-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="content-grid" style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:24px">
+      <!-- Sessions chart -->
+      <div class="glass-card chart-card">
+        <h3 style="margin:0 0 20px;font-size:18px">Sessions 30 ngày qua</h3>
+        <div id="sessionChart" style="height:240px;display:flex;align-items:end;gap:4px"></div>
+      </div>
+
+      <!-- Today's schedule -->
+      <div class="glass-card">
+        <h3 style="margin:0 0 20px;font-size:18px"><i class="fas fa-calendar-day"></i> Lịch hôm nay</h3>
+        <div id="todaySchedule"></div>
+      </div>
+    </div>
+
+    <div class="content-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+      <!-- Active clients -->
+      <div class="glass-card">
+        <h3 style="margin:0 0 20px;font-size:18px"><i class="fas fa-user-friends"></i> Thân chủ hoạt động</h3>
+        <table class="cbt-table">
+          <thead><tr><th>Thân chủ</th><th>PHQ-9</th><th>Phiên</th><th></th></tr></thead>
+          <tbody id="clientsTable"></tbody>
+        </table>
+      </div>
+
+      <!-- Recent activity -->
+      <div class="glass-card">
+        <h3 style="margin:0 0 20px;font-size:18px"><i class="fas fa-bell"></i> Hoạt động gần đây</h3>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      const parts = (_u.fullName || 'TT').split(' ').slice(-2)
+      document.getElementById('userAvatar').textContent = parts.map((p) => p[0]).join('').toUpperCase()
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme')
+      document.documentElement.setAttribute('data-theme', cur === 'light' ? '' : 'light')
+    })
+
+    async function init() {
+      const [clientsData, sessionsData, alertsData] = await Promise.all([
+        window.CBTai.api.get('clients'),
+        window.CBTai.api.get('sessions'),
+        window.CBTai.api.get('alerts'),
+      ])
+      // Mock: t-001 quản lý tất cả clients có assignedCounselorId
+      const myClients = (clientsData.clients || []).filter((c) => c.assignedCounselorId === (_u && _u.id) || c.assignedCounselorId === 't-001')
+      const mySessions = (sessionsData.sessions || []).filter((s) => s.counselorId === (_u && _u.id) || s.counselorId === 't-001')
+      const myAlerts = (alertsData.alerts || []).filter((a) => a.counselorId === (_u && _u.id) || a.assignedTo === (_u && _u.id) || a.assignedTo === 't-001')
+
+      // Stats
+      document.getElementById('statSessions').textContent = mySessions.length
+      document.getElementById('statActive').textContent = myClients.filter((c) => c.status === 'active').length
+      document.getElementById('statHours').textContent = (mySessions.length * 1).toFixed(0)
+      document.getElementById('statRisk').textContent = myAlerts.filter((a) => a.status !== 'resolved').length
+
+      // Session chart (CSS bars)
+      const days = 30
+      const counts = Array.from({ length: days }, (_, i) => Math.floor(Math.random() * 4) + 1)
+      document.getElementById('sessionChart').innerHTML = counts.map((c, i) => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:end">
+          <div style="width:80%;background:var(--gradient-brand);border-radius:4px 4px 0 0;height:${(c / 5) * 100}%;transition:height 0.3s" title="Ngày ${i + 1}: ${c} phiên"></div>
+        </div>
+      `).join('')
+
+      // Today's schedule
+      const today = new Date().toISOString().slice(0, 10)
+      const todays = mySessions.filter((s) => s.scheduledAt.startsWith(today))
+      document.getElementById('todaySchedule').innerHTML = todays.length === 0
+        ? '<div class="empty-state"><i class="fas fa-coffee"></i>Không có lịch hôm nay</div>'
+        : todays.map((s) => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--glass-border)">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${s.title}</strong>
+              <span class="cbt-tag info">${new Date(s.scheduledAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">${s.duration} phút · ${s.type}</div>
+          </div>
+        `).join('')
+
+      // Clients table
+      document.getElementById('clientsTable').innerHTML = myClients.slice(0, 6).map((c) => `
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="avatar">${window.CBTui.avatar(c.fullName)}</div>
+              <div>
+                <div style="color:var(--text-primary);font-weight:500">${c.fullName}</div>
+                <div style="font-size:11px;color:var(--text-muted)">${c.anonCode}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="cbt-tag ${c.phq9Score >= 15 ? 'danger' : c.phq9Score >= 10 ? 'warning' : 'success'}">${c.phq9Score} (${window.CBTui.severityLabel(c.severity)})</span></td>
+          <td>${c.totalSessions}</td>
+          <td><a href="/therapist/client-detail.html?id=${c.id}" class="cbt-btn cbt-btn-outline" style="padding:4px 10px;font-size:12px">Xem</a></td>
+        </tr>
+      `).join('')
+
+      // Recent activity
+      const activity = [
+        ...mySessions.filter((s) => s.status === 'completed').slice(0, 2).map((s) => ({ type: 'session', text: `Hoàn thành phiên "${s.title}"`, time: s.scheduledAt, icon: 'fa-check' })),
+        ...myAlerts.slice(0, 2).map((a) => ({ type: 'alert', text: a.title, time: a.createdAt, icon: 'fa-exclamation' })),
+      ].sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 6)
+      document.getElementById('recentActivity').innerHTML = activity.length === 0
+        ? '<div class="empty-state">Chưa có hoạt động</div>'
+        : activity.map((a) => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--glass-border);display:flex;gap:12px;align-items:flex-start">
+            <i class="fas ${a.icon}" style="color:var(--color-primary);margin-top:4px"></i>
+            <div style="flex:1">
+              <div style="color:var(--text-primary)">${a.text}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${window.CBTui.relativeTime(a.time)}</div>
+            </div>
+          </div>
+        `).join('')
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
+    else init()
+  </script>
+</body>
+</html>
