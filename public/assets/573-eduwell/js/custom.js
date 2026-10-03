@@ -127,45 +127,47 @@
 	});
 
 
-	$('.owl-service-item').owlCarousel({
-		items:4,
-		loop:true,
-		dots: true,
-		nav: false,
-		autoplay: true,
-		margin:15,
-		  responsive:{
-			  0:{
-				  items:1
-			  },
-			  600:{
-				  items:2
-			  },
-			  1000:{
-				  items:4
-			  }
-		  }
-	  })
-
-	$('.owl-testimonials').owlCarousel({
-		items:3,
-		loop:true,
-		dots: true,
-		nav: false,
-		autoplay: true,
-		margin:15,
-		  responsive:{
-			  0:{
-				  items:1
-			  },
-			  600:{
-				  items:2
-			  },
-			  1000:{
-				  items:3
-			  }
-		  }
-	  })
+	// Đợi plugin owlCarousel load xong (shim dynamic load nếu thiếu).
+	// Tránh race condition: custom.js chạy sync SAU shim nhưng dynamic
+	// load chưa xong, gây TypeError: $(...).owlCarousel is not a function.
+	(function initOwlCarousel() {
+		var attempts = 0
+		var maxAttempts = 50 // ~5s
+		var tryInit = function() {
+			if (window.jQuery && window.jQuery.fn && window.jQuery.fn.owlCarousel && window.jQuery.fn.owlCarousel.Constructor) {
+				$('.owl-service-item').owlCarousel({
+					items:4,
+					loop:true,
+					dots: true,
+					nav: false,
+					autoplay: true,
+					margin:15,
+					responsive:{
+						0:{ items:1 },
+						600:{ items:2 },
+						1000:{ items:4 }
+					}
+				})
+				$('.owl-testimonials').owlCarousel({
+					items:3,
+					loop:true,
+					dots: true,
+					nav: false,
+					autoplay: true,
+					margin:15,
+					responsive:{
+						0:{ items:1 },
+						600:{ items:2 },
+						1000:{ items:3 }
+					}
+				})
+			} else if (attempts < maxAttempts) {
+				attempts++
+				setTimeout(tryInit, 100)
+			}
+		}
+		tryInit()
+	})()
 	
 
 	// Menu Dropdown Toggle
@@ -225,8 +227,10 @@
 	    var scrollPos = $(document).scrollTop();
 	    $('.nav a').each(function () {
 	        var currLink = $(this);
-	        var refElement = $(currLink.attr("href"));
-	        if (refElement.position().top <= scrollPos && refElement.position().top + refElement.height() > scrollPos) {
+	        var href = currLink.attr("href");
+	        if (!href || href.charAt(0) !== '#') return; // skip absolute + non-anchor (vd: /login.html, /counselors/index.html)
+	        var refElement = $(href);
+	        if (refElement.length && refElement.position().top <= scrollPos && refElement.position().top + refElement.height() > scrollPos) {
 	            $('.nav ul li a').removeClass("active");
 	            currLink.addClass("active");
 	        }
