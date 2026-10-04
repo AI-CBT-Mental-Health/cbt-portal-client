@@ -16,8 +16,12 @@
  * - Vế phải dùng `rightIdOf(pair)` sinh id riêng, đồng bộ với quizGrader.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react'
 import { Check, Link2, RotateCcw, Unlink, X } from 'lucide-react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+
+import { colorForPair } from './matchingColors'
+import { MatchingConnector } from './MatchingConnector'
+import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 import {
   countMatchingProgress,
@@ -29,38 +33,37 @@ import {
 } from '@/features/quiz/domain/matchingAnswer'
 import { cn } from '@/lib/utils'
 
-import { MatchingConnector } from './MatchingConnector'
-import { colorForPair } from './matchingColors'
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [selectedLeft, setSelectedLeft] = useState(null)
   const mapping = useMemo(() => userAnswer || {}, [userAnswer])
   const containerRef = useRef(null)
   const nodeRefs = useRef({})
-  const settersRef = useRef({})
 
   /**
-   * Ghi ref cho 1 node để MatchingConnector đo vị trí.
+   * Callback ref DUY NHẤT cho mọi thẻ — không tạo closure mới mỗi render.
    *
-   * BUG ĐÃ SỬA: trước đây `setNode(key)` trả về MỘT HÀM MỚI mỗi render →
-   * React coi ref là đổi identity nên gọi callback cũ với `null` (xoá key)
-   * rồi gọi callback mới. Nếu `measure()` chạy đúng giữa 2 nhịp đó thì
-   * đo ra map rỗng → đường nối biến mất. Nay cache lại callback theo key
-   * để identity ổn định suốt vòng đời.
+   * BUG ĐÃ SỬA (3 lần, mỗi bản sửa lại sinh lỗi tệ hơn):
+   * 1. Bản gốc: `ref={setNode(`L:${pair.id}`)}` với `setNode` tạo HÀM MỚI mỗi
+   *    render → React thấy ref đổi identity nên gọi callback cũ với `null` (xoá
+   *    key) rồi gọi callback mới. Nếu `measure()` lọt vào đúng giữa 2 nhịp đó
+   *    thì đo ra map rỗng → đường nối biến mất.
+   * 2. Bản 2: cache setter trong `useRef` + ghi `.current` lúc render → React cấm
+   *    (`react-hooks/refs`), vì render có thể bị bỏ dở.
+   * 3. Bản 3: cache trong `useState(() => ({}))` → vẫn bị chặn
+   *    (`react-hooks/immutability`) vì vẫn ghi biến trong lúc render.
    *
-   * @param {string} key
-   * @returns {(el: HTMLElement|null) => void}
+   * CÁCH ĐÚNG: gắn key vào DOM qua data attribute, dùng MỘT callback ref ổn
+   * định đọc key từ chính element đó. React thấy `ref` không đổi identity nên
+   * không bao giờ detach/attach lại, key lấy trực tiếp từ node nên luôn đúng.
+   *
+   * @param {HTMLElement|null} el
    */
-  const setNode = (key) => {
-    if (!settersRef.current[key]) {
-      settersRef.current[key] = (el) => {
-        if (el) nodeRefs.current[key] = el
-        else delete nodeRefs.current[key]
-      }
-    }
-    return settersRef.current[key]
-  }
+  const attachNode = useCallback((el) => {
+    if (!el) return
+    const key = el.dataset.nodeKey
+    if (key) nodeRefs.current[key] = el
+  }, [])
 
   // Chỉ shuffle 1 lần khi question đổi (bug: trước đây shuffle mỗi render).
   const rightItems = useMemo(
@@ -202,7 +205,8 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
               return (
                 <button
                   key={pair.id}
-                  ref={setNode(`L:${pair.id}`)}
+                  ref={attachNode}
+                  data-node-key={`L:${pair.id}`}
                   type="button"
                   onClick={() => handleLeftClick(pair)}
                   disabled={showFeedback}
@@ -273,7 +277,8 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
               return (
                 <button
                   key={pair.id}
-                  ref={setNode(`R:${myRightId}`)}
+                  ref={attachNode}
+                  data-node-key={`R:${myRightId}`}
                   type="button"
                   onClick={() => handleRightClick(pair)}
                   disabled={!canPick}

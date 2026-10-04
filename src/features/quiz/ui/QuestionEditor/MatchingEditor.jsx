@@ -18,7 +18,7 @@ export function MatchingEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Các cặp nối</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Các cặp nối</span>
         <div className="space-y-1.5">
           {question.pairs.map((pair, i) => (
             <div key={pair.id} className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2">

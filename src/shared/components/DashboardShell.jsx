@@ -1,4 +1,3 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   ClipboardList,
@@ -17,15 +16,17 @@ import {
   CheckCircle,
   Library,
   Bell,
+  Brain,
   LogOut,
   Menu,
   X,
 } from 'lucide-react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
-import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
 import { getCurrentUser, logoutMock } from '@/data/mockAuth'
 import { cn } from '@/lib/utils'
+import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
 
 const ROLE_NAV_ITEMS = {
   client: [
@@ -36,6 +37,7 @@ const ROLE_NAV_ITEMS = {
     { to: '/client/mood', label: 'Mood log', icon: PenLine },
     { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
     { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
+    { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
   ],
   therapist: [
@@ -127,7 +129,7 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
       {/* Top nav (reuse eduwell variant) */}
       <div className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-          <NavLink to={ROLE_HOME_PATH[role]} className="flex items-center gap-2">
+          <NavLink to={ROLE_HOME_PATH[role]} className="flex shrink-0 items-center gap-2">
             <img
               src="/images/header-logo.png"
               alt="CBT Portal"
@@ -136,7 +138,10 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
               height="36"
             />
           </NavLink>
-          <nav className="hidden flex-1 items-center gap-1 md:flex">
+          {/* 9 mục client vượt bề ngang `max-w-7xl` ở màn ~1280px, nên cho phép
+              cuộn ngang thay vì cắt bớt mục (cắt mục = mất tính năng). `xl` trở lên
+              vẫn hiện đủ vì container rộng hơn; dưới đó người dùng cuộn. */}
+          <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex">
             {items.map((item) => {
               const Icon = item.icon
               return (
@@ -145,7 +150,7 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',
+                      'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',
                       isActive
                         ? 'bg-eduwell text-white shadow-glow-brand'
                         : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]',

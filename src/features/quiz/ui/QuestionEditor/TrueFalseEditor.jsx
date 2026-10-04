@@ -18,7 +18,7 @@ export function TrueFalseEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Đáp án đúng</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Đáp án đúng</span>
         <div className="flex gap-2">
           <button
             type="button"

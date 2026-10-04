@@ -2,11 +2,17 @@
  * @file VideoPromptEditor — video question editor.
  */
 
+import { useId } from 'react'
+
 import { Input } from '@/components/ui'
 
 import { OptionList, QuestionShell } from './QuestionShell'
 
 export function VideoPromptEditor({ question, onChange, onRemove, index }) {
+  const uid = useId()
+  const videoId = `${uid}-video`
+  const pauseId = `${uid}-pause`
+  const answerTypeId = `${uid}-answer-type`
   return (
     <QuestionShell
       question={question}
@@ -16,8 +22,9 @@ export function VideoPromptEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">URL Video *</label>
+        <label htmlFor={videoId} className="text-xs font-semibold text-[var(--color-muted)]">URL Video *</label>
         <Input
+          id={videoId}
           value={question.video}
           onChange={(e) => onChange({ video: e.target.value })}
           placeholder="/videos/intro.mp4 hoặc YouTube URL"
@@ -26,10 +33,11 @@ export function VideoPromptEditor({ question, onChange, onRemove, index }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">
+        <label htmlFor={pauseId} className="text-xs font-semibold text-[var(--color-muted)]">
           Auto-pause tại giây thứ (tùy chọn)
         </label>
         <Input
+          id={pauseId}
           type="number"
           value={question.pauseAtSec || ''}
           onChange={(e) => onChange({ pauseAtSec: Number(e.target.value) || undefined })}
@@ -39,8 +47,9 @@ export function VideoPromptEditor({ question, onChange, onRemove, index }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu trả lời</label>
+        <label htmlFor={answerTypeId} className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu trả lời</label>
         <select
+          id={answerTypeId}
           value={question.answerType}
           onChange={(e) => {
             const t = e.target.value

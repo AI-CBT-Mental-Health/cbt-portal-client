@@ -4,7 +4,7 @@
  * Design Soul Revival — Phase 2 đã thêm SectionHeading, DecorativeBlob,
  * Counter, GradientText cho marketing/dashboard pattern.
  */
-export { Button, buttonVariants } from './button'
+export { Button } from './button'
 export {
   Card,
   CardHeader,
@@ -12,11 +12,10 @@ export {
   CardDescription,
   CardContent,
   CardFooter,
-  cardVariants,
 } from './card'
 export { Input, Textarea, Label, Select } from './input'
 export { FileUpload, UPLOAD_ACCEPT } from './file-upload'
-export { Badge, badgeVariants } from './badge'
+export { Badge } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'
 export { Progress } from './progress'
 

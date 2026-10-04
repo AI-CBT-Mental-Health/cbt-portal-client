@@ -5,39 +5,31 @@
  * Edit mode: form sửa (title, client, type, datetime, duration, location, notes, videoUrl, recurring)
  */
 
-import { useEffect, useState } from 'react'
 import {
   Calendar,
   Clock,
   Edit,
   ExternalLink,
-  MapPin,
-  MessageCircle,
   Paperclip,
   Save,
   Trash2,
   Users,
-  Video,
   X,
 } from 'lucide-react'
+import { useState } from 'react'
+
+import { RecurringRuleEditor } from './RecurringRuleEditor'
 
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { findCurriculumForSession } from '@/core/idBridge'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
   detectConflictsForSession,
   detectSeverity,
 } from '@/features/schedule/domain/conflictDetector'
-import { findCurriculumForSession } from '@/core/idBridge'
+import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 
-import { RecurringRuleEditor } from './RecurringRuleEditor'
-
-/** Nhãn + icon cho từng loại buổi hẹn. */
-export const SESSION_TYPES = [
-  { value: 'video', label: 'Video call', Icon: Video },
-  { value: 'in_person', label: 'Tại phòng', Icon: MapPin },
-  { value: 'chat', label: 'Chat ẩn danh', Icon: MessageCircle },
-]
 
 /**
  * Ánh xạ ngược từ curriculum sang `courseId` mà `schedule.json` đang dùng.
@@ -73,16 +65,30 @@ export function SessionDetailModal({
   const [titleError, setTitleError] = useState('')
   const { data: curriculaData } = useCurricula()
 
-  useEffect(() => {
+  /**
+   * Reset form khi đổi buổi được chọn.
+   *
+   * Cố tình KHÔNG dùng `useEffect` cho việc này: setState trong effect tạo thêm
+   * 1 vòng render và có thể lộ trạng thái trung gian (form cũ hiện 1 nháy trước
+   * khi khớp với buổi mới). React khuyến nghị "adjust state during render" —
+   * so sánh với giá trị đã lưu, nếu lệch thì set ngay trong render.
+   *
+   * BUG P0 đã sửa: mở modal "Tạo buổi mới" phải vào thẳng chế độ edit, nếu
+   * không sẽ thấy form trống ở read mode và bấm Lưu không được.
+   */
+  const [lastSessionKey, setLastSessionKey] = useState(
+    /** @type {string|null} */ (null),
+  )
+  const sessionKey = `${session?.id ?? ''}|${isCreating ? 'new' : 'edit'}`
+  if (lastSessionKey !== sessionKey) {
+    // Cả lần đầu mount lẫn khi đổi buổi đều reset như nhau.
+    setLastSessionKey(sessionKey)
     if (session) {
       setDraft({ ...session })
-      // BUG P0: mở modal "Tạo buổi mới" phải vào thẳng chế độ edit,
-      // nếu không sẽ thấy form trống ở read mode và bấm Lưu không được.
       setMode(isCreating ? 'edit' : 'read')
       setTitleError('')
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.id, isCreating])
+  }
 
   if (!open || !session || !draft) return null
 
@@ -124,6 +130,7 @@ export function SessionDetailModal({
     : '09:00'
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong `Card` bên dưới.
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
@@ -131,6 +138,9 @@ export function SessionDetailModal({
       <Card
         className="max-h-[90vh] w-full max-w-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') onClose?.()
+        }}
       >
         <div className="flex items-center justify-between border-b bg-white p-4">
           <div className="flex items-center gap-2">
@@ -228,8 +238,9 @@ export function SessionDetailModal({
           ) : (
             <>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Tiêu đề</label>
+                <label htmlFor="sd-title" className="text-xs font-semibold">Tiêu đề</label>
                 <Input
+                  id="sd-title"
                   value={draft.title}
                   onChange={(e) => {
                     setTitleError('')
@@ -245,8 +256,9 @@ export function SessionDetailModal({
 
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Ngày</label>
+                  <label htmlFor="sd-date" className="text-xs font-semibold">Ngày</label>
                   <Input
+                    id="sd-date"
                     type="date"
                     value={dateValue}
                     onChange={(e) => {
@@ -258,8 +270,9 @@ export function SessionDetailModal({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Giờ</label>
+                  <label htmlFor="sd-time" className="text-xs font-semibold">Giờ</label>
                   <Input
+                    id="sd-time"
                     type="time"
                     value={timeValue}
                     onChange={(e) => {
@@ -274,8 +287,11 @@ export function SessionDetailModal({
 
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Thời lượng (phút)</label>
+                  <label htmlFor="sd-duration" className="text-xs font-semibold">
+                    Thời lượng (phút)
+                  </label>
                   <Input
+                    id="sd-duration"
                     type="number"
                     value={draft.duration}
                     onChange={(e) => update({ duration: Number(e.target.value) })}
@@ -304,8 +320,9 @@ export function SessionDetailModal({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Khách hàng</label>
+                <label htmlFor="sd-client" className="text-xs font-semibold">Khách hàng</label>
                 <Input
+                  id="sd-client"
                   value={draft.clientName || ''}
                   onChange={(e) => update({ clientName: e.target.value })}
                 />
@@ -313,8 +330,11 @@ export function SessionDetailModal({
 
               {draft.type === 'video' && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Video URL</label>
+                  <label htmlFor="sd-video-url" className="text-xs font-semibold">
+                    Video URL
+                  </label>
                   <Input
+                    id="sd-video-url"
                     value={draft.videoUrl || ''}
                     onChange={(e) => update({ videoUrl: e.target.value })}
                   />
@@ -384,8 +404,9 @@ export function SessionDetailModal({
               {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Ghi chú</label>
+                <label htmlFor="sd-notes" className="text-xs font-semibold">Ghi chú</label>
                 <Textarea
+                  id="sd-notes"
                   value={draft.notes || ''}
                   onChange={(e) => update({ notes: e.target.value })}
                   rows={2}

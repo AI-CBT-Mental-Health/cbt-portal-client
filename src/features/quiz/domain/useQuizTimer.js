@@ -16,7 +16,7 @@
  *     onTick: setTimer,
  *   })
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 
 /**
  * Pure countdown engine — không phụ thuộc React, dùng cho unit test.
@@ -52,17 +52,21 @@ export function createTimerEngine({ initialTime, onTick, onExpire, tickMs = 1000
  * @param {(timeLeft: number) => void} [params.onTick] - gọi mỗi giây với timeLeft
  */
 export function useQuizTimer({ initialTime, onExpire, active, onTick }) {
-  const onExpireRef = useRef(onExpire)
-  const onTickRef = useRef(onTick)
-  onExpireRef.current = onExpire
-  onTickRef.current = onTick
+  // `useEffectEvent` là API chính thức của React 19 cho "callback luôn mới nhất,
+  // nhưng không phải dependency của effect". Bản cũ gán `ref.current` trong
+  // render — React cấm (`react-hooks/refs`) vì render có thể bị bỏ dở, khiến ref
+  // chứa callback của render chưa bao giờ commit. Sửa bằng `useEffect` cũng bị
+  // chặn (`react-hooks/immutability`) vì effect không được sửa giá trị mà các
+  // render khác đang đọc.
+  const handleTick = useEffectEvent((timeLeft) => onTick?.(timeLeft))
+  const handleExpire = useEffectEvent(() => onExpire?.())
 
   useEffect(() => {
     if (!active || !Number.isFinite(initialTime) || initialTime <= 0) return undefined
     return createTimerEngine({
       initialTime,
-      onTick: onTickRef.current,
-      onExpire: onExpireRef.current,
+      onTick: handleTick,
+      onExpire: handleExpire,
     })
   }, [active, initialTime])
 }

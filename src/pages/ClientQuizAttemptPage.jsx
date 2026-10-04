@@ -8,41 +8,15 @@
  * sách vẫn hiện "chưa làm" và therapist vẫn thấy bài đang chờ chấm. Nay ghi
  * cả 2 nơi qua `useCompleteAssignment`.
  */
+import { ArrowLeft, Loader2 } from 'lucide-react'
 import { useCallback } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Loader2 } from 'lucide-react'
 
-import { Card, CardContent, Button } from '@/components/ui'
-import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
-import { useCompleteAssignment, useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { toast } from '@/app/providers/toastStore'
-
-const STORAGE_KEY = 'cbt-quiz-results'
-
-function loadResults() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
-}
-
-function saveResult(assignmentId, result) {
-  const all = loadResults()
-  const next = {
-    ...all,
-    [assignmentId]: {
-      ...result,
-      completedAt: new Date().toISOString(),
-    },
-  }
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-  } catch (e) {
-    console.warn('[Quiz] localStorage save failed:', e)
-  }
-}
+import { Card, CardContent, Button } from '@/components/ui'
+import { saveQuizResult } from '@/data/mockQuizResults'
+import { useCompleteAssignment, useQuizzes } from '@/features/quiz/data/useQuizzes'
+import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
 
 export function ClientQuizAttemptPage() {
   const { assignmentId } = useParams()
@@ -53,7 +27,7 @@ export function ClientQuizAttemptPage() {
   const handleComplete = useCallback(
     (result) => {
       // 1) Ghi lịch sử chi tiết (giữ nguyên hành vi cũ).
-      saveResult(assignmentId, result)
+      saveQuizResult(assignmentId, result)
       // 2) Cập nhật trạng thái + điểm vào assignment để therapist thấy.
       complete.mutate({ id: assignmentId, score: result.percent })
 

@@ -13,7 +13,7 @@
  * └─────────────────────────────────────────────────────────┘
  */
 
-import { useCallback, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import {
   Bot,
   CheckCircle2,
@@ -90,6 +90,15 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
   const [aiCount, setAiCount] = useState(5)
   const [aiTypes, setAiTypes] = useState(['mcq'])
 
+  const uid = useId()
+  const titleId = `${uid}-title`
+  const descId = `${uid}-desc`
+  const passingId = `${uid}-passing`
+  const feedbackId = `${uid}-feedback`
+  const aiPromptId = `${uid}-ai-prompt`
+  const aiCountId = `${uid}-ai-count`
+  const aiTypesId = `${uid}-ai-types`
+
   const updateQuiz = (patch) => setQuiz((q) => ({ ...q, ...patch }))
 
   const updateQuestion = (idx, patch) => {
@@ -162,16 +171,18 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
         <CardContent className="space-y-3 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--color-muted)]">Tiêu đề quiz *</label>
+              <label htmlFor={titleId} className="text-xs font-semibold text-[var(--color-muted)]">Tiêu đề quiz *</label>
               <Input
+                id={titleId}
                 value={quiz.title}
                 onChange={(e) => updateQuiz({ title: e.target.value })}
                 placeholder="VD: Buổi 4 — Unhelpful Thinking Styles"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--color-muted)]">Mô tả</label>
+              <label htmlFor={descId} className="text-xs font-semibold text-[var(--color-muted)]">Mô tả</label>
               <Input
+                id={descId}
                 value={quiz.description}
                 onChange={(e) => updateQuiz({ description: e.target.value })}
                 placeholder="Mục đích và hướng dẫn..."
@@ -180,8 +191,9 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--color-muted)]">Điểm đạt (%)</label>
+              <label htmlFor={passingId} className="text-xs font-semibold text-[var(--color-muted)]">Điểm đạt (%)</label>
               <Input
+                id={passingId}
                 type="number"
                 value={quiz.passingScore}
                 onChange={(e) => updateQuiz({ passingScore: Number(e.target.value) })}
@@ -190,8 +202,9 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--color-muted)]">Hiển thị đáp án</label>
+              <label htmlFor={feedbackId} className="text-xs font-semibold text-[var(--color-muted)]">Hiển thị đáp án</label>
               <select
+                id={feedbackId}
                 value={quiz.showFeedback}
                 onChange={(e) => updateQuiz({ showFeedback: e.target.value })}
                 className="cbt-input-pill h-10 w-full text-sm"
@@ -311,10 +324,11 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
         <Card>
           <CardContent className="space-y-3 p-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[var(--color-muted)]">
+              <label htmlFor={aiPromptId} className="text-xs font-semibold text-[var(--color-muted)]">
                 Prompt / Ngữ cảnh (text từ buổi học)
               </label>
               <Textarea
+                id={aiPromptId}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 placeholder="Dán objectives + agenda + homework của buổi học..."
@@ -323,8 +337,9 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[var(--color-muted)]">Số câu</label>
+                <label htmlFor={aiCountId} className="text-xs font-semibold text-[var(--color-muted)]">Số câu</label>
                 <Input
+                  id={aiCountId}
                   type="number"
                   value={aiCount}
                   onChange={(e) => setAiCount(Number(e.target.value))}
@@ -333,7 +348,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu (multi)</label>
+                <label htmlFor={aiTypesId} className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu (multi)</label>
                 <div className="flex flex-wrap gap-1">
                   {aiTypes.map((t) => (
                     <Badge key={t} variant="brand" className="text-[10px]">
@@ -341,6 +356,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                     </Badge>
                   ))}
                   <select
+                    id={aiTypesId}
                     multiple
                     value={aiTypes}
                     onChange={(e) => {

@@ -3,6 +3,8 @@
  * Dùng ___ để đánh dấu blank trong text.
  */
 
+import { useId } from 'react'
+
 import { Plus, X } from 'lucide-react'
 
 import { Button, Input, Textarea } from '@/components/ui'
@@ -10,6 +12,8 @@ import { Button, Input, Textarea } from '@/components/ui'
 import { QuestionShell } from './QuestionShell'
 
 export function FillBlankEditor({ question, onChange, onRemove, index }) {
+  const uid = useId()
+  const textId = `${uid}-text`
   return (
     <QuestionShell
       question={question}
@@ -19,10 +23,11 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">
+        <label htmlFor={textId} className="text-xs font-semibold text-[var(--color-muted)]">
           Đoạn văn (dùng ___ để đánh dấu chỗ trống)
         </label>
         <Textarea
+          id={textId}
           value={question.text}
           onChange={(e) => onChange({ text: e.target.value })}
           placeholder="VD: Con ___ chó ___ nhà"
@@ -35,7 +40,7 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Đáp án cho từng blank</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Đáp án cho từng blank</span>
         {question.blanks.map((blank, i) => (
           <div key={blank.id} className="flex items-center gap-2">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">

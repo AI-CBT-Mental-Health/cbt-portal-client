@@ -75,8 +75,9 @@ export function ClientMoodPage() {
           </div>
           {today && (
             <div className="mt-5 space-y-2 animate-fade-in-up">
-              <label className="text-sm font-semibold">Ghi chú (tuỳ chọn)</label>
+              <label htmlFor="mood-note" className="text-sm font-semibold">Ghi chú (tuỳ chọn)</label>
               <Textarea
+                id="mood-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Chuyện gì đang xảy ra hôm nay?..."

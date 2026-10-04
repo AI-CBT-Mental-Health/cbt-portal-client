@@ -25,9 +25,9 @@ export function OrderingEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">
+        <span className="text-xs font-semibold text-[var(--color-muted)]">
           Items — sắp xếp theo thứ tự ĐÚNG (↑↓)
-        </label>
+        </span>
         <div className="space-y-1.5">
           {question.correctOrder.map((itemId, i) => {
             const item = question.items.find((it) => it.id === itemId) || { text: '?' }

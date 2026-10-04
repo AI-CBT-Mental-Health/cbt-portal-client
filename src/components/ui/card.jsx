@@ -53,6 +53,7 @@ export function CardHeader({ className, ...props }) {
 
 export function CardTitle({ className, ...props }) {
   return (
+    /* eslint-disable-next-line jsx-a11y/heading-has-content -- primitive dùng chung: nội dung heading đến từ props.children của phía gọi nên rule không thấy text tĩnh. */
     <h3
       className={cn(
         'text-lg font-semibold leading-none tracking-tight',
@@ -78,5 +79,3 @@ export function CardFooter({ className, ...props }) {
     <div className={cn('flex items-center p-6 pt-0', className)} {...props} />
   )
 }
-
-export { cardVariants }

@@ -320,10 +320,11 @@ function Step3IntakeText({ data, updateData }) {
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label htmlFor="intake-description" className="text-sm font-medium">
             Mô tả tình trạng hiện tại <span className="text-red-500">*</span>
           </label>
           <Textarea
+            id="intake-description"
             value={data.intakeText}
             onChange={(e) => updateData({ intakeText: e.target.value })}
             placeholder="Ví dụ: Mình cảm thấy lo lắng trước mỗi kỳ thi, mất ngủ 3 đêm qua, không muốn gặp bạn bè..."
@@ -336,8 +337,9 @@ function Step3IntakeText({ data, updateData }) {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Giấc ngủ</label>
+            <label htmlFor="lifestyle-sleep" className="text-sm font-medium">Giấc ngủ</label>
             <select
+              id="lifestyle-sleep"
               value={data.lifestyle.sleep}
               onChange={(e) =>
                 updateData({ lifestyle: { ...data.lifestyle, sleep: e.target.value } })
@@ -351,8 +353,9 @@ function Step3IntakeText({ data, updateData }) {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Vận động</label>
+            <label htmlFor="lifestyle-exercise" className="text-sm font-medium">Vận động</label>
             <select
+              id="lifestyle-exercise"
               value={data.lifestyle.exercise}
               onChange={(e) =>
                 updateData({ lifestyle: { ...data.lifestyle, exercise: e.target.value } })
@@ -366,8 +369,9 @@ function Step3IntakeText({ data, updateData }) {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Hỗ trợ xã hội</label>
+            <label htmlFor="lifestyle-social" className="text-sm font-medium">Hỗ trợ xã hội</label>
             <select
+              id="lifestyle-social"
               value={data.lifestyle.socialSupport}
               onChange={(e) =>
                 updateData({ lifestyle: { ...data.lifestyle, socialSupport: e.target.value } })
@@ -414,10 +418,11 @@ function Step4Goals({ data, updateData }) {
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label htmlFor="broad-goal" className="text-sm font-medium">
             Mục tiêu chính <span className="text-red-500">*</span>
           </label>
           <Textarea
+            id="broad-goal"
             value={data.goals.broadGoal}
             onChange={(e) =>
               updateData({ goals: { ...data.goals, broadGoal: e.target.value } })
@@ -428,7 +433,7 @@ function Step4Goals({ data, updateData }) {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">Mục tiêu cụ thể (chọn nhiều)</label>
+          <span className="text-sm font-medium">Mục tiêu cụ thể (chọn nhiều)</span>
           <div className="flex flex-wrap gap-2">
             {candidates.map((g) => (
               <button
@@ -462,11 +467,12 @@ function Step5Suitability({ data, updateData }) {
 
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium">
+            <label htmlFor="suitability-motivation" className="text-sm font-medium">
               Mức độ motivation thay đổi (0-100)
             </label>
             <div className="mt-2 flex items-center gap-3">
               <input
+                id="suitability-motivation"
                 type="range"
                 min="0"
                 max="100"
@@ -486,8 +492,9 @@ function Step5Suitability({ data, updateData }) {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Cam kết thời gian</label>
+            <label htmlFor="suitability-time-commitment" className="text-sm font-medium">Cam kết thời gian</label>
             <select
+              id="suitability-time-commitment"
               value={data.suitability.timeCommitment}
               onChange={(e) =>
                 updateData({
@@ -504,9 +511,10 @@ function Step5Suitability({ data, updateData }) {
           </div>
 
           <div>
-            <label className="text-sm font-medium">Hỗ trợ xã hội (0-100)</label>
+            <label htmlFor="suitability-social-support" className="text-sm font-medium">Hỗ trợ xã hội (0-100)</label>
             <div className="mt-2 flex items-center gap-3">
               <input
+                id="suitability-social-support"
                 type="range"
                 min="0"
                 max="100"

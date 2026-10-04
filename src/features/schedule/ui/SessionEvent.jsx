@@ -4,7 +4,7 @@
 
 import { Clock, AlertTriangle, Users } from 'lucide-react'
 
-import { SESSION_TYPES } from './SessionDetailModal'
+import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 import { cn } from '@/lib/utils'
 
 const STATUS_STYLES = {

@@ -19,8 +19,9 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">URL hình ảnh *</label>
+        <label htmlFor={`hs-${index}-image`} className="text-xs font-semibold text-[var(--color-muted)]">URL hình ảnh *</label>
         <Input
+          id={`hs-${index}-image`}
           value={question.image}
           onChange={(e) => onChange({ image: e.target.value })}
           placeholder="/images/example.jpg"
@@ -30,7 +31,7 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
 
       {question.image && (
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--color-muted)]">Preview + Hotspots</label>
+          <span className="text-xs font-semibold text-[var(--color-muted)]">Preview + Hotspots</span>
           <div className="relative inline-block max-w-full rounded border bg-brand-50/30">
             <img
               src={question.image}
@@ -65,7 +66,7 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
       )}
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Hotspots</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Hotspots</span>
         {question.hotspots.map((hs, i) => {
           const isCorrect = question.correctHotspotIds.includes(hs.id)
           return (

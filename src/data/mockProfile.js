@@ -50,7 +50,6 @@ export function saveProfileOverride(counselorId, patch) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.warn('[mockProfile] save failed:', err)
   }
   return merged
@@ -68,7 +67,6 @@ export function clearProfileOverride(counselorId) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.warn('[mockProfile] clear failed:', err)
   }
 }

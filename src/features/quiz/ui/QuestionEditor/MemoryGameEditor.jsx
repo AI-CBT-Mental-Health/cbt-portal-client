@@ -2,6 +2,8 @@
  * @file MemoryGameEditor — memory card game editor.
  */
 
+import { useId } from 'react'
+
 import { Plus, X } from 'lucide-react'
 
 import { Button, Input } from '@/components/ui'
@@ -9,6 +11,8 @@ import { Button, Input } from '@/components/ui'
 import { QuestionShell } from './QuestionShell'
 
 export function MemoryGameEditor({ question, onChange, onRemove, index }) {
+  const uid = useId()
+  const gridId = `${uid}-grid`
   return (
     <QuestionShell
       question={question}
@@ -18,8 +22,9 @@ export function MemoryGameEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Kích thước grid</label>
+        <label htmlFor={gridId} className="text-xs font-semibold text-[var(--color-muted)]">Kích thước grid</label>
         <select
+          id={gridId}
           value={question.gridSize}
           onChange={(e) => onChange({ gridSize: e.target.value })}
           className="cbt-input-pill h-8 w-full text-sm"
@@ -32,7 +37,7 @@ export function MemoryGameEditor({ question, onChange, onRemove, index }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Các cặp thẻ</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Các cặp thẻ</span>
         {question.pairs.map((pair, i) => (
           <div key={pair.id} className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2">
             <Input

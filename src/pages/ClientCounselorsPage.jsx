@@ -241,14 +241,24 @@ function CompareModal({ counselors, onClose }) {
   ]
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong khối bên dưới.
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
+      // Chỉ đóng khi bấm TRÚNG lớp phủ, dùng `e.target === e.currentTarget` thay
+      // vì stopPropagation trên lớp con — không cần handler ở lớp bên trong nên
+      // không phát sinh lỗi a11y "static element interactions".
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.()
+      }}
     >
-      <div
-        className="max-h-[90vh] w-full max-w-5xl overflow-auto rounded-[var(--radius-card)] bg-white shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      {
+        /* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- khối nội dung chỉ dùng handler để bắt phím Escape; các điều khiển tương tác thật nằm ở nút bên trong. */
+        <div
+          className="max-h-[90vh] w-full max-w-5xl overflow-auto rounded-[var(--radius-card)] bg-white shadow-2xl"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onClose?.()
+          }}
+        >
         <div className="sticky top-0 flex items-center justify-between border-b bg-white p-4">
           <h2 className="text-xl font-bold">So sánh {counselors.length} tham vấn viên</h2>
           <button onClick={onClose} className="rounded-full p-2 hover:bg-brand-50">
@@ -291,7 +301,8 @@ function CompareModal({ counselors, onClose }) {
             </tbody>
           </table>
         </div>
-      </div>
+        </div>
+      }
     </div>
   )
 }

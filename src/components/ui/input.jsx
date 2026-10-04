@@ -47,6 +47,7 @@ export const Textarea = forwardRef(function Textarea({ className, ...props }, re
  */
 export const Label = forwardRef(function Label({ className, ...props }, ref) {
   return (
+    // eslint-disable-next-line jsx-a11y/label-has-associated-control -- Primitive Label không biết control của nó; consumer truyền `htmlFor` qua props.
     <label
       ref={ref}
       className={cn(

@@ -8,7 +8,7 @@
  * Validation: tổng(agenda.minutes) ≈ session.duration (cảnh báo nếu lệch > 5 phút)
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -64,6 +64,12 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
   const templates = templatesData?.templates || []
   const handouts = providedHandouts || handoutsData?.handouts || []
 
+  // Unique ids cho các label/control trong manual form (modal có thể mở nhiều lần).
+  const baseId = useId()
+  const descriptionId = `${baseId}-description`
+  const objectiveLegendId = `${baseId}-objectives`
+  const agendaLegendId = `${baseId}-agenda`
+
   if (!open) return null
 
   const totalMinutes = agenda.reduce((sum, a) => sum + (Number(a.minutes) || 0), 0)
@@ -117,6 +123,7 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
   const selectedTemplate = templates.find((t) => t.id === selectedTemplateId)
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong `Card` bên dưới (nút đóng + Escape).
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={handleClose}
@@ -124,6 +131,9 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
       <Card
         className="max-h-[90vh] w-full max-w-3xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') handleClose()
+        }}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b p-4">
@@ -256,11 +266,12 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
               {/* Manual form */}
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+                  <label htmlFor={descriptionId} className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
                     <FileText className="h-3 w-3" />
                     Mô tả
                   </label>
                   <Textarea
+                    id={descriptionId}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Mô tả ngắn buổi học..."
@@ -270,11 +281,14 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
                 </div>
 
                 {/* Objectives */}
-                <div className="space-y-1.5">
+                <fieldset className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+                    <legend
+                      id={objectiveLegendId}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
+                    >
                       <Target className="h-3 w-3" /> Mục tiêu
-                    </label>
+                    </legend>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -307,14 +321,17 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
                       </Button>
                     </div>
                   ))}
-                </div>
+                </fieldset>
 
                 {/* Agenda */}
-                <div className="space-y-1.5">
+                <fieldset className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+                    <legend
+                      id={agendaLegendId}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
+                    >
                       <ListChecks className="h-3 w-3" /> Agenda
-                    </label>
+                    </legend>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -360,7 +377,7 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
                       </Button>
                     </div>
                   ))}
-                </div>
+                </fieldset>
               </div>
             </>
           )}

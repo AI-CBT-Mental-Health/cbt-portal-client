@@ -58,6 +58,8 @@ const VideoWrapper = forwardRef(function VideoWrapper(
       showFeedback={showFeedback}
       isCorrect={isCorrect}
     >
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- video mô tả tình
+          huống CBT, không phải lời thoại nên không có track phụ đề. */}
       <video ref={ref} controls className="max-h-64 max-w-full rounded-md border">
         <source src={question.video} />
       </video>

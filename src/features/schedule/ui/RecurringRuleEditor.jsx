@@ -2,8 +2,8 @@
  * @file RecurringRuleEditor — form tạo/sửa recurring rule.
  */
 
-import { useState } from 'react'
 import { Repeat } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
 
@@ -41,8 +41,9 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
         <div className="space-y-2 rounded-md border bg-brand-50/30 p-3">
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Tần suất</label>
+              <label htmlFor="rr-frequency" className="text-xs font-semibold">Tần suất</label>
               <select
+                id="rr-frequency"
                 value={rule?.frequency || 'weekly'}
                 onChange={(e) => onChange?.({ ...rule, frequency: e.target.value })}
                 className="cbt-input-pill h-9 w-full text-sm"
@@ -53,8 +54,9 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Mỗi (interval)</label>
+              <label htmlFor="rr-interval" className="text-xs font-semibold">Mỗi (interval)</label>
               <Input
+                id="rr-interval"
                 type="number"
                 value={rule?.interval || 1}
                 onChange={(e) => onChange?.({ ...rule, interval: Number(e.target.value) })}
@@ -63,8 +65,9 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Số lần (count)</label>
+              <label htmlFor="rr-count" className="text-xs font-semibold">Số lần (count)</label>
               <Input
+                id="rr-count"
                 type="number"
                 value={rule?.count || 8}
                 onChange={(e) => onChange?.({ ...rule, count: Number(e.target.value) })}
@@ -75,8 +78,10 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
           </div>
 
           {rule?.frequency === 'weekly' && (
-            <div className="space-y-1">
-              <label className="text-xs font-semibold">Lặp vào các ngày</label>
+            // Nhóm nút chọn ngày trong tuần: không phải một control duy nhất nên
+            // dùng fieldset/legend thay vì <label> trần.
+            <fieldset className="space-y-1">
+              <legend className="text-xs font-semibold">Lặp vào các ngày</legend>
               <div className="flex flex-wrap gap-1">
                 {DAYS.map((d) => (
                   <button
@@ -93,21 +98,23 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
           )}
 
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Giờ trong ngày</label>
+              <label htmlFor="rr-time" className="text-xs font-semibold">Giờ trong ngày</label>
               <Input
+                id="rr-time"
                 type="time"
                 value={rule?.timeOfDay || '09:00'}
                 onChange={(e) => onChange?.({ ...rule, timeOfDay: e.target.value })}
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold">Ngày kết thúc</label>
+              <label htmlFor="rr-end-date" className="text-xs font-semibold">Ngày kết thúc</label>
               <Input
+                id="rr-end-date"
                 type="date"
                 value={rule?.endDate ? rule.endDate.split('T')[0] : ''}
                 onChange={(e) =>

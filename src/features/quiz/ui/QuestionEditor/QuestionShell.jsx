@@ -9,7 +9,7 @@
  * - Color theme picker (shared)
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ChevronDown, ChevronUp, Image as ImageIcon, Music, Palette, Sparkles, Trash2, Video } from 'lucide-react'
 
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
@@ -27,6 +27,15 @@ import { cn } from '@/lib/utils'
  */
 export function QuestionShell({ question, type, onChange, onRemove, index, children }) {
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const uid = useId()
+  const pointsId = `${uid}-points`
+  const promptId = `${uid}-prompt`
+  const explanationId = `${uid}-explanation`
+  const mediaImageId = `${uid}-media-image`
+  const mediaAudioId = `${uid}-media-audio`
+  const mediaVideoId = `${uid}-media-video`
+  const themePrimaryId = `${uid}-theme-primary`
+  const themeAccentId = `${uid}-theme-accent`
   const label = TYPE_LABELS[type] || { label: type, icon: '?' }
 
   return (
@@ -45,8 +54,9 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <label className="text-xs text-[var(--color-muted)]">Điểm:</label>
+          <label htmlFor={pointsId} className="text-xs text-[var(--color-muted)]">Điểm:</label>
           <Input
+            id={pointsId}
             type="number"
             value={question.points || 1}
             onChange={(e) => onChange({ points: Number(e.target.value) })}
@@ -71,8 +81,9 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
       <CardContent className="space-y-3 p-4">
         {/* Prompt */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--color-muted)]">Câu hỏi *</label>
+          <label htmlFor={promptId} className="text-xs font-semibold text-[var(--color-muted)]">Câu hỏi *</label>
           <Textarea
+            id={promptId}
             value={question.prompt}
             onChange={(e) => onChange({ prompt: e.target.value })}
             placeholder="Nhập câu hỏi..."
@@ -100,8 +111,9 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           {showAdvanced && (
             <div className="mt-2 space-y-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[var(--color-muted)]">Giải thích đáp án</label>
+                <label htmlFor={explanationId} className="text-xs font-semibold text-[var(--color-muted)]">Giải thích đáp án</label>
                 <Textarea
+                  id={explanationId}
                   value={question.explanation || ''}
                   onChange={(e) => onChange({ explanation: e.target.value })}
                   placeholder="Giải thích chi tiết khi học viên trả lời sai..."
@@ -111,6 +123,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
                 <MediaField
+                  id={mediaImageId}
                   label="Hình ảnh"
                   icon={<ImageIcon className="h-3 w-3" />}
                   value={question.media?.image}
@@ -119,6 +132,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
                   }
                 />
                 <MediaField
+                  id={mediaAudioId}
                   label="Audio"
                   icon={<Music className="h-3 w-3" />}
                   value={question.media?.audio}
@@ -127,6 +141,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
                   }
                 />
                 <MediaField
+                  id={mediaVideoId}
                   label="Video"
                   icon={<Video className="h-3 w-3" />}
                   value={question.media?.video}
@@ -137,10 +152,11 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
+                  <label htmlFor={themePrimaryId} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
                     <Palette className="h-3 w-3" /> Màu chính
                   </label>
                   <Input
+                    id={themePrimaryId}
                     type="color"
                     value={question.theme?.primary || '#dc8cdb'}
                     onChange={(e) =>
@@ -150,10 +166,11 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
+                  <label htmlFor={themeAccentId} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
                     <Palette className="h-3 w-3" /> Màu phụ
                   </label>
                   <Input
+                    id={themeAccentId}
                     type="color"
                     value={question.theme?.accent || '#f6bf9f'}
                     onChange={(e) =>
@@ -171,13 +188,14 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
   )
 }
 
-function MediaField({ label, icon, value, onChange }) {
+function MediaField({ id, label, icon, value, onChange }) {
   return (
     <div className="space-y-1">
-      <label className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
+      <label htmlFor={id} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
         {icon} {label}
       </label>
       <Input
+        id={id}
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
         placeholder="URL hoặc /path"

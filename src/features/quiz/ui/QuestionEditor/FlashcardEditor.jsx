@@ -2,11 +2,16 @@
  * @file FlashcardEditor — two-sided card editor.
  */
 
+import { useId } from 'react'
+
 import { Input, Textarea } from '@/components/ui'
 
 import { QuestionShell } from './QuestionShell'
 
 export function FlashcardEditor({ question, onChange, onRemove, index }) {
+  const uid = useId()
+  const frontId = `${uid}-front`
+  const backId = `${uid}-back`
   return (
     <QuestionShell
       question={question}
@@ -17,8 +22,9 @@ export function FlashcardEditor({ question, onChange, onRemove, index }) {
     >
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-[var(--color-muted)]">Mặt trước (Front)</label>
+          <label htmlFor={frontId} className="text-xs font-semibold text-[var(--color-muted)]">Mặt trước (Front)</label>
           <Textarea
+            id={frontId}
             value={question.front}
             onChange={(e) => onChange({ front: e.target.value })}
             placeholder="Câu hỏi / thuật ngữ"
@@ -27,9 +33,9 @@ export function FlashcardEditor({ question, onChange, onRemove, index }) {
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-[var(--color-muted)]">Mặt sau (Back)</label>
+          <label htmlFor={backId} className="text-xs font-semibold text-[var(--color-muted)]">Mặt sau (Back)</label>
           <Textarea
-            value={question.back}
+            id={backId}
             onChange={(e) => onChange({ back: e.target.value })}
             placeholder="Đáp án / định nghĩa"
             rows={3}

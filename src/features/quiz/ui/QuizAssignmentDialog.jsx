@@ -116,6 +116,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
   if (!open) return null
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong `Card` bên dưới.
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
@@ -123,6 +124,9 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
       <Card
         className="max-h-[90vh] w-full max-w-5xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') onClose?.()
+        }}
       >
         <div className="flex items-center justify-between border-b bg-white p-4">
           <div>
@@ -178,9 +182,13 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {myClients.map((c) => {
                       const checked = selected.includes(c.id)
+                      const inputId = `qa-client-${c.id}`
+                      const clientName = c.fullName || c.name || 'Bệnh nhân'
                       return (
                         <label
                           key={c.id}
+                          htmlFor={inputId}
+                          aria-label={`Chọn bệnh nhân ${clientName}`}
                           className={cn(
                             'flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition',
                             checked
@@ -189,6 +197,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                           )}
                         >
                           <input
+                            id={inputId}
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleClient(c.id)}

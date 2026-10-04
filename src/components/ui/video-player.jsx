@@ -81,15 +81,21 @@ export function VideoPlayer() {
 
       {/* Lightbox modal (placeholder - trong production sẽ nhúng YouTube/Vimeo) */}
       {isOpen && (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng lightbox; phần tương tác thật nằm trong khối dialog bên dưới.
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-fade-in-up"
-          onClick={() => setIsOpen(false)}
-          role="dialog"
-          aria-modal="true"
+          // Chỉ đóng khi bấm TRÚNG lớp phủ. Dùng `e.target === e.currentTarget`
+          // thay vì stopPropagation trên lớp con: không cần handler nào ở lớp
+          // bên trong nên không phát sinh lỗi a11y "static element interactions".
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsOpen(false)
+          }}
         >
           <div
             className="relative w-full max-w-5xl overflow-hidden rounded-2xl bg-black shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Video demo"
           >
             <button
               type="button"

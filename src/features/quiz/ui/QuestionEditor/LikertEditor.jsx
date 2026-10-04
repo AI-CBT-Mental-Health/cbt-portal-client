@@ -18,7 +18,7 @@ export function LikertEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Các mức đánh giá</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Các mức đánh giá</span>
         <div className="space-y-1.5">
           {question.scale.map((label, i) => (
             <div key={i} className="flex items-center gap-2">

@@ -3,11 +3,11 @@
  * Target coverage: ≥ 80% of features/quiz/domain/quizGrader.js
  */
 
-import { z } from 'zod'
+import { describe, expect, it } from 'vitest'
 
-import { checkAnswer, gradeQuiz, getCorrectAnswer, validateQuiz } from './quizGrader'
 import { MEMORY_MATCHED, memoryCardIdOf, rightIdOf } from './matchingAnswer'
-import { emptyQuestion, questionSchema, QUIZ_TYPES } from './quizSchema'
+import { checkAnswer, gradeQuiz, getCorrectAnswer, validateQuiz } from './quizGrader'
+import { emptyQuestion, QUIZ_TYPES } from './quizSchema'
 
 /* ============================================================
  * Sample fixtures

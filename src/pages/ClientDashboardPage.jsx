@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { Activity, ArrowRight, Brain, ClipboardList, FileQuestion, Heart, MessageCircle, PenLine, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import {
   Badge,
@@ -195,6 +195,18 @@ export function ClientDashboardPage() {
                 <FileQuestion className="h-6 w-6" />
               </div>
               <span className="text-sm font-semibold">Quiz của tôi</span>
+            </Link>
+
+            {/* Ôn tập AI: sinh câu hỏi ngẫu nhiên/theo chủ đề, không cần tham
+                vấn viên giao bài — tách bạch với "Quiz của tôi" ở trên. */}
+            <Link
+              to="/client/quiz"
+              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
+                <Brain className="h-6 w-6" />
+              </div>
+              <span className="text-sm font-semibold">Ôn tập AI</span>
             </Link>
           </div>
         </CardContent>

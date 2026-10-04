@@ -459,16 +459,18 @@ function BuilderTab({ library, handouts, templates = [] }) {
           <CardContent className="space-y-4 p-6">
             <SectionHeading eyebrow="Bước 1/3" title="Thông tin chung" />
             <div className="space-y-2">
-              <label className="text-sm font-medium">Tên curriculum</label>
+              <label htmlFor="builder-title" className="text-sm font-medium">Tên curriculum</label>
               <Input
+                id="builder-title"
                 value={draft.title}
                 onChange={(e) => updateDraft({ title: e.target.value })}
                 placeholder="VD: Brief CBT cho PTSD"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Mô tả ngắn</label>
+              <label htmlFor="builder-summary" className="text-sm font-medium">Mô tả ngắn</label>
               <Textarea
+                id="builder-summary"
                 value={draft.summary}
                 onChange={(e) => updateDraft({ summary: e.target.value })}
                 placeholder="Tóm tắt mục tiêu và đối tượng phù hợp..."
@@ -477,8 +479,9 @@ function BuilderTab({ library, handouts, templates = [] }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Số buổi</label>
+                <label htmlFor="builder-session-count" className="text-sm font-medium">Số buổi</label>
                 <Input
+                  id="builder-session-count"
                   type="number"
                   value={draft.sessionCount}
                   min={1}
@@ -487,16 +490,18 @@ function BuilderTab({ library, handouts, templates = [] }) {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Phút/buổi</label>
+                <label htmlFor="builder-session-duration" className="text-sm font-medium">Phút/buổi</label>
                 <Input
+                  id="builder-session-duration"
                   type="number"
                   value={draft.sessionDurationMin}
                   onChange={(e) => updateDraft({ sessionDurationMin: Number(e.target.value) })}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Min severity</label>
+                <label htmlFor="builder-min-severity" className="text-sm font-medium">Min severity</label>
                 <select
+                  id="builder-min-severity"
                   value={draft.minSeverity}
                   onChange={(e) => updateDraft({ minSeverity: e.target.value })}
                   className="cbt-input-pill w-full"
@@ -507,8 +512,9 @@ function BuilderTab({ library, handouts, templates = [] }) {
                 </select>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium">Max severity</label>
+                <label htmlFor="builder-max-severity" className="text-sm font-medium">Max severity</label>
                 <select
+                  id="builder-max-severity"
                   value={draft.maxSeverity}
                   onChange={(e) => updateDraft({ maxSeverity: e.target.value })}
                   className="cbt-input-pill w-full"

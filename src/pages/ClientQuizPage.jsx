@@ -103,8 +103,12 @@ export function ClientQuizPage() {
 
             {mode === 'category' && (
               <div className="space-y-2">
-                <label className="text-sm font-medium">Chủ đề</label>
-                <div className="flex flex-wrap gap-2">
+                <span id="quiz-category-label" className="text-sm font-medium">Chủ đề</span>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-labelledby="quiz-category-label"
+                >
                   {categories.map((c) => (
                     <button
                       key={c}

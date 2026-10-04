@@ -2,11 +2,17 @@
  * @file AudioPromptEditor — audio question editor (delegates answer to embedded type).
  */
 
+import { useId } from 'react'
+
 import { Input, Textarea } from '@/components/ui'
 
 import { OptionList, QuestionShell } from './QuestionShell'
 
 export function AudioPromptEditor({ question, onChange, onRemove, index }) {
+  const uid = useId()
+  const audioId = `${uid}-audio`
+  const transcriptId = `${uid}-transcript`
+  const answerTypeId = `${uid}-answer-type`
   return (
     <QuestionShell
       question={question}
@@ -16,8 +22,9 @@ export function AudioPromptEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">URL Audio *</label>
+        <label htmlFor={audioId} className="text-xs font-semibold text-[var(--color-muted)]">URL Audio *</label>
         <Input
+          id={audioId}
           value={question.audio}
           onChange={(e) => onChange({ audio: e.target.value })}
           placeholder="/audio/relaxation.mp3 hoặc URL"
@@ -26,14 +33,16 @@ export function AudioPromptEditor({ question, onChange, onRemove, index }) {
       </div>
 
       {question.audio && (
+        // eslint-disable-next-line jsx-a11y/media-has-caption -- audio mô tả tình huống CBT, không phải lời thoại người nên không có track phụ đề.
         <audio controls className="h-10 w-full">
           <source src={question.audio} />
         </audio>
       )}
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Transcript (tùy chọn)</label>
+        <label htmlFor={transcriptId} className="text-xs font-semibold text-[var(--color-muted)]">Transcript (tùy chọn)</label>
         <Textarea
+          id={transcriptId}
           value={question.transcript || ''}
           onChange={(e) => onChange({ transcript: e.target.value })}
           placeholder="Lời thoại trong audio..."
@@ -43,8 +52,9 @@ export function AudioPromptEditor({ question, onChange, onRemove, index }) {
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu trả lời</label>
+        <label htmlFor={answerTypeId} className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu trả lời</label>
         <select
+          id={answerTypeId}
           value={question.answerType}
           onChange={(e) => {
             const t = e.target.value

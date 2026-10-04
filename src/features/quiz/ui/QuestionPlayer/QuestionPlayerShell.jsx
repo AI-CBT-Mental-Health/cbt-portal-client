@@ -33,11 +33,13 @@ export function QuestionPlayerShell({ question, index, userAnswer, onAnswer, sho
         />
       )}
       {question.media?.audio && (
+        // eslint-disable-next-line jsx-a11y/media-has-caption -- audio mô tả tình huống CBT, không phải lời thoại người nên không có track phụ đề.
         <audio controls className="h-10 w-full">
           <source src={question.media.audio} />
         </audio>
       )}
       {question.media?.video && (
+        // eslint-disable-next-line jsx-a11y/media-has-caption -- xem giải thích ở trên: video mô tả tình huống, không có lời thoại.
         <video controls className="max-h-64 max-w-full rounded-md border">
           <source src={question.media.video} />
         </video>

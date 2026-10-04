@@ -9,7 +9,7 @@
  * Pure controlled component — mọi thay đổi qua onChange(session) callback.
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import {
   ChevronDown,
   ChevronUp,
@@ -59,6 +59,13 @@ export function SessionEditor({
   const totalMinutes = agenda.reduce((sum, a) => sum + (Number(a.minutes) || 0), 0)
   const minutesWarning =
     session.durationMin && totalMinutes > 0 && Math.abs(totalMinutes - session.durationMin) > 5
+
+  // Unique ids cho các label/control — component render trong map, không được dùng id tĩnh.
+  const baseId = useId()
+  const descriptionId = `${baseId}-description`
+  const objectiveLegendId = `${baseId}-objectives`
+  const agendaLegendId = `${baseId}-agenda`
+  const homeworkLegendId = `${baseId}-homework`
 
   return (
     <Card
@@ -138,10 +145,11 @@ export function SessionEditor({
         <CardContent className="space-y-4 border-t bg-brand-50/30 pt-4">
           {/* Description (OPTION A) */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--color-muted)]">
+            <label htmlFor={descriptionId} className="text-xs font-semibold text-[var(--color-muted)]">
               Mô tả buổi học (tùy chọn)
             </label>
             <Textarea
+              id={descriptionId}
               value={session.description || ''}
               onChange={(e) => onChange({ description: e.target.value })}
               placeholder="Tóm tắt nội dung buổi học cho bệnh nhân..."
@@ -151,12 +159,15 @@ export function SessionEditor({
           </div>
 
           {/* Objectives */}
-          <div className="space-y-1.5">
+          <fieldset className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+              <legend
+                id={objectiveLegendId}
+                className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
+              >
                 <Target className="h-3 w-3" />
                 Mục tiêu buổi học
-              </label>
+              </legend>
               <Button
                 variant="ghost"
                 size="sm"
@@ -197,15 +208,18 @@ export function SessionEditor({
                 </div>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* Agenda */}
-          <div className="space-y-1.5">
+          <fieldset className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+              <legend
+                id={agendaLegendId}
+                className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
+              >
                 <ListChecks className="h-3 w-3" />
                 Agenda (phân bổ thời gian)
-              </label>
+              </legend>
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
@@ -283,15 +297,18 @@ export function SessionEditor({
                 điều chỉnh để khớp.
               </p>
             )}
-          </div>
+          </fieldset>
 
           {/* Homework */}
-          <div className="space-y-1.5">
+          <fieldset className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+              <legend
+                id={homeworkLegendId}
+                className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
+              >
                 <FileText className="h-3 w-3" />
                 Homework (handouts cho bệnh nhân)
-              </label>
+              </legend>
             </div>
             {handouts.length === 0 ? (
               <p className="text-xs italic text-[var(--color-muted)]">
@@ -302,9 +319,11 @@ export function SessionEditor({
                 <div className="grid gap-1.5 sm:grid-cols-2">
                   {handouts.map((h) => {
                     const checked = homework.some((x) => x.handoutId === h.id)
+                    const handoutCheckboxId = `${baseId}-handout-${h.id}`
                     return (
                       <label
                         key={h.id}
+                        htmlFor={handoutCheckboxId}
                         className={cn(
                           'flex cursor-pointer items-start gap-2 rounded-md border p-2 text-xs transition',
                           checked
@@ -312,7 +331,9 @@ export function SessionEditor({
                             : 'border-[var(--color-border)] hover:border-brand-300 hover:bg-brand-50/30',
                         )}
                       >
+                        <span className="sr-only">{h.title}</span>
                         <input
+                          id={handoutCheckboxId}
                           type="checkbox"
                           checked={checked}
                           onChange={() => {
@@ -352,7 +373,7 @@ export function SessionEditor({
                 )}
               </>
             )}
-          </div>
+          </fieldset>
 
           {/* Tài liệu đính kèm — therapist tải lên ảnh/video/PDF/Word/Excel
               cho buổi này. File nằm ở IndexedDB, khóa theo

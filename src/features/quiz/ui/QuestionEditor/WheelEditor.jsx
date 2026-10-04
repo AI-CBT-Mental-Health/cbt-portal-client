@@ -20,7 +20,7 @@ export function WheelEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-[var(--color-muted)]">Các phân đoạn (segments)</label>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Các phân đoạn (segments)</span>
         <div className="space-y-1.5">
           {question.segments.map((seg, i) => (
             <div key={seg.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-2">

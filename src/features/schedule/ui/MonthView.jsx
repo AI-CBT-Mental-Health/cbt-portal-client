@@ -64,8 +64,21 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
               className={cn(
                 'min-h-24 border-b border-r p-1 last:border-r-0',
                 !inMonth && 'bg-gray-50/50',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500',
               )}
               onClick={() => onDayClick?.(day)}
+              // Ô ngày là vùng bấm thật nên phải bàn phím tới được: role button +
+              // tabIndex + Enter/Space. Trước đây chỉ bấm chuột được nên
+              // người dùng bàn phím không mở được ngày nào.
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onDayClick?.(day)
+                }
+              }}
+              aria-label={`Ngày ${day.getDate()}/${day.getMonth() + 1}, ${daySessions.length} buổi hẹn`}
             >
               <div
                 className={cn(
