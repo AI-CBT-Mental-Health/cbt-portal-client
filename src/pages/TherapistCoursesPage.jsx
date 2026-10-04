@@ -10,6 +10,7 @@ import {
   Search,
   Sparkles,
   Target,
+  Trash2,
   Users,
 } from 'lucide-react'
 
@@ -25,35 +26,22 @@ import {
 } from '@/components/ui'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
+import { useMyCoursesStore } from '@/stores/myCoursesStore'
 
 /**
  * @file TherapistCoursesPage — 3 tabs: Library | My Courses | Builder.
  * Library: 3 sample curricula (Depression, Anxiety, Panic/PTSD) từ PDF.
- * My Courses: counselor's own published curricula.
+ * My Courses: counselor's own published curricula (cloned từ Library).
  * Builder: tạo/sửa curriculum mới.
  */
 export function TherapistCoursesPage() {
   const [tab, setTab] = useState('library')
   const { data: curriculaData } = useCurricula()
   const { data: handoutsData } = useHandouts()
+  const myCourses = useMyCoursesStore((s) => s.myCourses)
 
   const library = curriculaData?.curricula || []
   const handouts = handoutsData?.handouts || []
-
-  // Mock my courses (counselor's own)
-  const myCourses = useMemo(
-    () => [
-      {
-        ...library[0],
-        id: 'mine-cbt-depression-v2',
-        title: 'CBT Trầm cảm (phiên bản cá nhân)',
-        students: 24,
-        status: 'active',
-        progress: 65,
-      },
-    ],
-    [library],
-  )
 
   return (
     <div className="space-y-6">
@@ -150,6 +138,23 @@ function LibraryTab({ library }) {
 }
 
 function MyCoursesTab({ myCourses }) {
+  const removeMyCourse = useMyCoursesStore((s) => s.remove)
+
+  if (myCourses.length === 0) {
+    return (
+      <Card>
+        <CardContent className="space-y-3 p-8 text-center">
+          <BookOpen className="mx-auto h-10 w-10 text-[var(--color-muted)]" />
+          <h3 className="text-base font-bold">Chưa có khóa học nào của tôi</h3>
+          <p className="text-sm text-[var(--color-muted)]">
+            Vào <strong>Thư viện mẫu</strong> và bấm <strong>Clone về của tôi</strong> trên curriculum
+            bạn muốn dùng, hoặc tạo mới ở tab <strong>Tạo mới</strong>.
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <div className="cbt-stagger grid gap-4 md:grid-cols-2">
       {myCourses.map((c) => (
@@ -162,29 +167,49 @@ function MyCoursesTab({ myCourses }) {
                   {c.status === 'active' ? 'Đang mở' : 'Bản nháp'}
                 </Badge>
                 <h3 className="text-lg font-bold">{c.title}</h3>
+                {c.clonedFromId && (
+                  <p className="mt-1 text-xs text-[var(--color-muted)]">
+                    Clone từ: {c.clonedFromId}
+                  </p>
+                )}
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
                 <BookOpen className="h-5 w-5" />
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Users className="h-4 w-4" /> {c.students} học viên
+              <Users className="h-4 w-4" /> {c.students ?? 0} học viên
             </div>
-            <div className="mt-3">
-              <div className="flex justify-between text-xs">
-                <span className="text-[var(--color-muted)]">Tiến độ trung bình</span>
-                <span className="font-bold text-brand-600">{c.progress}%</span>
+            {c.progress != null && (
+              <div className="mt-3">
+                <div className="flex justify-between text-xs">
+                  <span className="text-[var(--color-muted)]">Tiến độ trung bình</span>
+                  <span className="font-bold text-brand-600">{c.progress}%</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-50">
+                  <div className="h-full rounded-full bg-eduwell" style={{ width: `${c.progress}%` }} />
+                </div>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-50">
-                <div className="h-full rounded-full bg-eduwell" style={{ width: `${c.progress}%` }} />
-              </div>
+            )}
+            <div className="mt-4 flex items-center justify-between">
+              <Link
+                to={`/therapist/courses/${c.id}`}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 hover:text-brand-700"
+              >
+                Quản lý <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault()
+                  if (confirm(`Xóa "${c.title}"?`)) removeMyCourse(c.id)
+                }}
+                className="inline-flex items-center gap-1 text-xs text-[var(--color-muted)] transition-colors hover:text-red-600"
+                aria-label={`Xóa ${c.title}`}
+              >
+                <Trash2 className="h-3 w-3" /> Xóa
+              </button>
             </div>
-            <Link
-              to={`/therapist/courses/${c.id}`}
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 hover:text-brand-700"
-            >
-              Quản lý <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </CardContent>
         </Card>
       ))}

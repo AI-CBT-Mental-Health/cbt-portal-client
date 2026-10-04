@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Clock,
+  Copy,
   Edit,
   Eye,
   FileText,
@@ -22,6 +23,7 @@ import {
   SectionHeading,
 } from '@/components/ui'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
+import { useMyCoursesStore } from '@/stores/myCoursesStore'
 
 const SEVERITY_LABEL = {
   none: 'Không',
@@ -47,8 +49,24 @@ const SEVERITY_VARIANT = {
  */
 export function TherapistCourseDetailPage() {
   const { id } = useParams()
-  const { data: curriculum, isLoading, error } = useCurriculum(id)
+  const navigate = useNavigate()
+  const { data: libraryCurriculum, isLoading } = useCurriculum(id)
+  const myCourses = useMyCoursesStore((s) => s.myCourses)
+  const clone = useMyCoursesStore((s) => s.clone)
   const [view, setView] = useState('overview')
+  const [cloned, setCloned] = useState(false)
+
+  // Ưu tiên tìm trong my-clone trước (khi user đã clone), rồi fallback sang Library.
+  const myMatch = myCourses.find((c) => c.id === id)
+  const curriculum = myMatch || libraryCurriculum
+
+  const handleClone = () => {
+    if (!libraryCurriculum) return
+    const created = clone(libraryCurriculum)
+    setCloned(true)
+    // Sau khi clone thành công, navigate sang bản clone để demo tiếp
+    navigate(`/therapist/courses/${created.id}`)
+  }
 
   if (isLoading) {
     return (
@@ -59,7 +77,7 @@ export function TherapistCourseDetailPage() {
     )
   }
 
-  if (error || !curriculum) {
+  if (!curriculum) {
     return (
       <div className="space-y-4">
         <Link
@@ -83,7 +101,7 @@ export function TherapistCourseDetailPage() {
     )
   }
 
-  const isMyCourse = curriculum.status === 'active'
+  const isMyCourse = !!myMatch || curriculum.status === 'active'
   const sessions = curriculum.sessions || []
 
   return (
@@ -126,8 +144,13 @@ export function TherapistCourseDetailPage() {
                   </Button>
                 </>
               ) : (
-                <Button variant="brand" size="sm">
-                  <ArrowRight className="h-4 w-4" /> Clone về của tôi
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={handleClone}
+                  disabled={cloned || !libraryCurriculum}
+                >
+                  <Copy className="h-4 w-4" /> {cloned ? 'Đã clone' : 'Clone về của tôi'}
                 </Button>
               )}
             </div>
