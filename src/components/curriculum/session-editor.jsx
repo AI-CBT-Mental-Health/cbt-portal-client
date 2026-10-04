@@ -3,8 +3,12 @@
  *
  * HYBRID pattern (A + C):
  * - Mặc định: title + description (OPTION A — linh hoạt, skip được)
- * - Mở rộng: objectives, agenda, homework (OPTION C — có cấu trúc)
+ * - Mở rộng: objectives, agenda (OPTION C — có cấu trúc)
  * - Nút "Tạo từ mẫu" mở SessionTemplateModal để pre-fill đầy đủ
+ *
+ * KHÔNG có ô "Homework": giáo trình chỉ mô tả cấu trúc buổi học. Bài tập giao
+ * riêng cho từng bệnh nhân ở từng buổi — xem
+ * `src/features/treatment/domain/homeworkPolicy.js`.
  *
  * Pure controlled component — mọi thay đổi qua onChange(session) callback.
  */
@@ -14,7 +18,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  FileText,
   GripVertical,
   ListChecks,
   Plus,
@@ -29,10 +32,9 @@ import { cn } from '@/lib/utils'
 
 /**
  * @param {object} props
- * @param {object} props.session - { number, title, description, durationMin, objectives, agenda, homework }
+ * @param {object} props.session - { number, title, description, durationMin, objectives, agenda }
  * @param {function} props.onChange - (patch) => void — patch merged vào session
  * @param {function} props.onRemove - () => void
- * @param {object[]} [props.handouts] - danh sách handouts để chọn homework
  * @param {function} [props.onOpenTemplate] - () => void — mở SessionTemplateModal
  * @param {boolean} [props.isExpanded] - controlled expand state
  * @param {function} [props.onToggle] - () => void
@@ -42,7 +44,6 @@ export function SessionEditor({
   session,
   onChange,
   onRemove,
-  handouts = [],
   onOpenTemplate,
   isExpanded: controlledExpanded,
   onToggle: controlledToggle,
@@ -55,7 +56,6 @@ export function SessionEditor({
 
   const objectives = session.objectives || []
   const agenda = session.agenda || []
-  const homework = session.homework || []
   const totalMinutes = agenda.reduce((sum, a) => sum + (Number(a.minutes) || 0), 0)
   const minutesWarning =
     session.durationMin && totalMinutes > 0 && Math.abs(totalMinutes - session.durationMin) > 5
@@ -65,7 +65,6 @@ export function SessionEditor({
   const descriptionId = `${baseId}-description`
   const objectiveLegendId = `${baseId}-objectives`
   const agendaLegendId = `${baseId}-agenda`
-  const homeworkLegendId = `${baseId}-homework`
 
   return (
     <Card
@@ -110,11 +109,6 @@ export function SessionEditor({
           {agenda.length > 0 && (
             <Badge variant="brand" className="text-[10px]">
               {agenda.length} agenda
-            </Badge>
-          )}
-          {homework.length > 0 && (
-            <Badge variant="success" className="text-[10px]">
-              {homework.length} bài tập
             </Badge>
           )}
         </div>
@@ -299,81 +293,13 @@ export function SessionEditor({
             )}
           </fieldset>
 
-          {/* Homework */}
-          <fieldset className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <legend
-                id={homeworkLegendId}
-                className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
-              >
-                <FileText className="h-3 w-3" />
-                Homework (handouts cho bệnh nhân)
-              </legend>
-            </div>
-            {handouts.length === 0 ? (
-              <p className="text-xs italic text-[var(--color-muted)]">
-                Không có handouts trong thư viện. Có thể bỏ qua.
-              </p>
-            ) : (
-              <>
-                <div className="grid gap-1.5 sm:grid-cols-2">
-                  {handouts.map((h) => {
-                    const checked = homework.some((x) => x.handoutId === h.id)
-                    const handoutCheckboxId = `${baseId}-handout-${h.id}`
-                    return (
-                      <label
-                        key={h.id}
-                        htmlFor={handoutCheckboxId}
-                        className={cn(
-                          'flex cursor-pointer items-start gap-2 rounded-md border p-2 text-xs transition',
-                          checked
-                            ? 'border-brand-400 bg-brand-50'
-                            : 'border-[var(--color-border)] hover:border-brand-300 hover:bg-brand-50/30',
-                        )}
-                      >
-                        <span className="sr-only">{h.title}</span>
-                        <input
-                          id={handoutCheckboxId}
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => {
-                            if (checked) {
-                              onChange({
-                                homework: homework.filter((x) => x.handoutId !== h.id),
-                              })
-                            } else {
-                              onChange({
-                                homework: [
-                                  ...homework,
-                                  { handoutId: h.id, title: h.title },
-                                ],
-                              })
-                            }
-                          }}
-                          className="mt-0.5 accent-brand-500"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="truncate font-semibold">{h.title}</div>
-                          <div className="truncate text-[10px] text-[var(--color-muted)]">
-                            {h.category}
-                          </div>
-                        </div>
-                      </label>
-                    )
-                  })}
-                </div>
-                {homework.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {homework.map((h, i) => (
-                      <Badge key={i} variant="success" className="text-[10px]">
-                        <FileText className="mr-1 h-2.5 w-2.5" /> {h.title}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </fieldset>
+          {/* Ghi chú lâm sàng: giáo trình KHÔNG soạn sẵn bài tập. Mỗi buổi có
+              bệnh nhân khác nhau nên bài tập phải bám tình trạng họ — bác sĩ giao
+              riêng ở `/therapist/assignments` hoặc ngay trong lịch buổi hẹn. */}
+          <p className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+            Buổi học này <strong>không gán bài tập sẵn</strong>. Bài tập sẽ giao
+            riêng cho từng bệnh nhân sau khi đánh giá tình trạng họ tại buổi đó.
+          </p>
 
           {/* Tài liệu đính kèm — therapist tải lên ảnh/video/PDF/Word/Excel
               cho buổi này. File nằm ở IndexedDB, khóa theo

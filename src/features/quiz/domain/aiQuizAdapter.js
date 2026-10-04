@@ -4,7 +4,7 @@
  * Cho phép therapist dùng nút "AI tạo" để generate quiz từ session content.
  *
  * Inputs:
- * - session text (objectives + agenda + homework)
+ * - session text (objectives + agenda + ghi chú tình trạng bệnh nhân)
  * - count, types filter
  *
  * Output: Question[] (compatible với quizSchema)
@@ -15,7 +15,7 @@ import { generateQuiz, generateQuizFromHandouts, getQuestionCategories } from '.
 /**
  * Generate quiz từ session content (text).
  * @param {object} options
- * @param {string} options.text - session content (objectives/agenda/homework joined)
+ * @param {string} options.text - session content (objectives/agenda/notes joined)
  * @param {number} [options.count=5]
  * @param {string[]} [options.types] - filter question types
  * @returns {object[]} questions in new schema format

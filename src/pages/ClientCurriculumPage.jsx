@@ -133,11 +133,6 @@ export function ClientCurriculumPage() {
                         </li>
                       ))}
                     </ul>
-                    {s.homework?.length > 0 && (
-                      <div className="mt-2 text-xs text-[var(--color-muted)]">
-                        <strong>Homework:</strong> {s.homework.map((h) => h.title).join(', ')}
-                      </div>
-                    )}
                   </div>
                   {status === 'current' && (
                     <Link to="/client/sessions">

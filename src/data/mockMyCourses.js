@@ -6,18 +6,30 @@
  */
 
 import { cloneUploads } from '@/core/storage/cloneUploads'
+import { stripCurriculumHomework } from '@/features/treatment/domain/homeworkPolicy'
 
 const STORAGE_KEY = 'cbt-my-courses'
 
-/** Lấy toàn bộ "my courses" của user hiện tại (mock: global). */
-export function getMyCourses() {
+/** Đọc list đã migrate bỏ `homework` (dữ liệu cũ từ trước 2026-10 còn field này). */
+function readAndMigrate() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
-    return JSON.parse(raw)
+    const list = JSON.parse(raw)
+    const migrated = list.map(stripCurriculumHomework)
+    // Ghi lại nếu có thay đổi để dọn sạch localStorage.
+    if (JSON.stringify(migrated) !== JSON.stringify(list)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated))
+    }
+    return migrated
   } catch {
     return []
   }
+}
+
+/** Lấy toàn bộ "my courses" của user hiện tại (mock: global). */
+export function getMyCourses() {
+  return readAndMigrate()
 }
 
 /** Lưu danh sách vào localStorage. */
@@ -41,7 +53,8 @@ function setMyCourses(list) {
 export function cloneCurriculum(source) {
   const list = getMyCourses()
   const id = `mine-${source.id}-${Date.now()}`
-  const myCourse = {
+  // Bỏ `homework` (nếu template cũ còn) — xem features/treatment/domain/homeworkPolicy.js
+  const myCourse = stripCurriculumHomework({
     ...source,
     id,
     title: `${source.title} (bản của tôi)`,
@@ -50,7 +63,7 @@ export function cloneCurriculum(source) {
     progress: 0,
     clonedFromId: source.id,
     clonedAt: new Date().toISOString(),
-  }
+  })
   setMyCourses([myCourse, ...list])
   // Tài liệu mẫu (`template/<sourceId>`) → tài liệu của khoá clone (`course/<id>`).
   const fileClone = cloneUploads('template', source.id, 'course', id)

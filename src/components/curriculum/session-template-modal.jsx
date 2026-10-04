@@ -1,9 +1,12 @@
 /**
- * @file SessionTemplateModal — modal hiển thị OPTION C (form đầy đủ objectives/agenda/homework).
+ * @file SessionTemplateModal — modal hiển thị OPTION C (form objectives/agenda).
  *
  * 2 chế độ:
  * - Pick from library: chọn template có sẵn → auto-fill
  * - Manual: tự điền form
+ *
+ * KHÔNG copy `homework` từ template: giáo trình không soạn sẵn bài tập — xem
+ * `src/features/treatment/domain/homeworkPolicy.js`.
  *
  * Validation: tổng(agenda.minutes) ≈ session.duration (cảnh báo nếu lệch > 5 phút)
  */
@@ -34,9 +37,8 @@ import { cn } from '@/lib/utils'
  * @param {function} props.onClose
  * @param {function} props.onApply - (filledSession) => void
  * @param {object} props.currentSession - session hiện tại (number, durationMin)
- * @param {object[]} [props.handouts] - danh sách handouts (nếu đã load sẵn)
  */
-export function SessionTemplateModal({ open, onClose, onApply, currentSession, handouts: providedHandouts }) {
+export function SessionTemplateModal({ open, onClose, onApply, currentSession }) {
   const [mode, setMode] = useState('library') // 'library' | 'manual'
   const [selectedTemplateId, setSelectedTemplateId] = useState(null)
   const [pickedSession, setPickedSession] = useState(null)
@@ -44,7 +46,6 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
   // Manual form state
   const [objectives, setObjectives] = useState([])
   const [agenda, setAgenda] = useState([])
-  const [homework, setHomework] = useState([])
   const [description, setDescription] = useState('')
 
   const { data: templatesData } = useQuery({
@@ -54,15 +55,7 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
     staleTime: 60 * 60 * 1000,
   })
 
-  const { data: handoutsData } = useQuery({
-    queryKey: ['handouts', 'modal'],
-    queryFn: () => apiFetch('handouts'),
-    enabled: open && !providedHandouts,
-    staleTime: 5 * 60 * 1000,
-  })
-
   const templates = templatesData?.templates || []
-  const handouts = providedHandouts || handoutsData?.handouts || []
 
   // Unique ids cho các label/control trong manual form (modal có thể mở nhiều lần).
   const baseId = useId()
@@ -85,8 +78,7 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
     setPickedSession(s)
     setDescription(s.description || '')
     setObjectives([...(s.objectives || [])])
-    setAgenda([...(s.agenda || []).map((a) => ({ ...a }))])
-    setHomework([...(s.homework || []).map((h) => ({ ...h }))])
+    setAgenda(s.agenda ? s.agenda.map((a) => ({ ...a })) : [])
   }
 
   const handleApply = () => {
@@ -97,13 +89,11 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
           durationMin: pickedSession.durationMin,
           objectives: [...(pickedSession.objectives || [])],
           agenda: [...(pickedSession.agenda || [])],
-          homework: [...(pickedSession.homework || [])],
         }
       : {
           description,
           objectives,
           agenda,
-          homework,
         }
     onApply(payload)
     handleClose()
@@ -115,7 +105,6 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
     setPickedSession(null)
     setObjectives([])
     setAgenda([])
-    setHomework([])
     setDescription('')
     onClose()
   }
@@ -246,8 +235,7 @@ export function SessionTemplateModal({ open, onClose, onApply, currentSession, h
                               <div className="truncate font-semibold">{s.title}</div>
                               <div className="text-[10px] text-[var(--color-muted)]">
                                 {s.objectives?.length || 0} mục tiêu ·{' '}
-                                {s.agenda?.length || 0} agenda ·{' '}
-                                {s.homework?.length || 0} bài tập
+                                {s.agenda?.length || 0} agenda
                               </div>
                             </div>
                             {pickedSession?.number === s.number && (

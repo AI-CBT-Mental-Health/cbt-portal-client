@@ -10,6 +10,7 @@ import {
   Clock,
   Edit,
   ExternalLink,
+  FileQuestion,
   MapPin,
   Paperclip,
   Save,
@@ -25,6 +26,8 @@ import { RecurringRuleEditor } from './RecurringRuleEditor'
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
 import { findCurriculumForSession } from '@/core/idBridge'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
+import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
+import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
   detectConflictsForSession,
@@ -65,7 +68,9 @@ export function SessionDetailModal({
   const [mode, setMode] = useState('read')
   const [draft, setDraft] = useState(session)
   const [titleError, setTitleError] = useState('')
+  const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const { data: curriculaData } = useCurricula()
+  const { handleQuizSubmit } = useQuizAssignment()
 
   /**
    * Reset form khi đổi buổi được chọn.
@@ -90,6 +95,7 @@ export function SessionDetailModal({
       setMode(isCreating ? 'edit' : 'read')
       setTitleError('')
     }
+    setQuizDialogOpen(false)
   }
 
   if (!open || !session || !draft) return null
@@ -208,6 +214,25 @@ export function SessionDetailModal({
 
               {/* Buổi học đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
               {readPreview && <SessionPreview session={readPreview} />}
+
+              {/* Ghi chú lâm sàng: bài tập KHÔNG nằm trong giáo trình. Bác sĩ giao
+                  riêng cho bệnh nhân này ở buổi này, tuỳ tình trạng họ — xem
+                  `src/features/treatment/domain/homeworkPolicy.js`. */}
+              <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                <div className="text-xs font-semibold text-blue-800">Bài tập buổi này</div>
+                <p className="mt-0.5 text-[11px] text-blue-700">
+                  Chưa gán bài tập sẵn. Soạn và giao riêng cho {session.clientName || 'bệnh nhân'} dựa trên
+                  đánh giá tình trạng họ.
+                </p>
+                <Button
+                  variant="brand"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => setQuizDialogOpen(true)}
+                >
+                  <FileQuestion className="mr-1.5 h-4 w-4" /> Soạn &amp; giao bài tập
+                </Button>
+              </div>
 
               {session.notes && (
                 <div>
@@ -453,6 +478,21 @@ export function SessionDetailModal({
           )}
         </div>
       </Card>
+
+      {/* Giao bài tập riêng cho buổi hẹn này — bài tập phụ thuộc tình trạng
+          bệnh nhân nên không bao giờ soạn sẵn trong curriculum. */}
+      <QuizAssignmentDialog
+        open={quizDialogOpen}
+        onClose={() => setQuizDialogOpen(false)}
+        courseContext={{
+          title: readCurriculum
+            ? `Buổi ${session.sessionNumber || 1} — ${session.title}`
+            : session.title,
+          courseId: readCurriculum?.id,
+          sessions: readCurriculum?.sessions || [],
+        }}
+        onSubmit={handleQuizSubmit}
+      />
     </div>
   )
 }

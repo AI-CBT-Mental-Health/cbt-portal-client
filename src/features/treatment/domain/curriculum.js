@@ -4,7 +4,10 @@
  * - validateCurriculumForClient: population suitability + max severity check
  * - recommendCurricula: match curricula với client profile
  * - extractSessionObjectives: lấy objectives theo session number
- * - adaptSessionToHomework: gợi ý next session dựa trên completed homework
+ * - nextSessionAfter: tìm buổi kế tiếp dựa trên buổi đã hoàn thành
+ *
+ * Lưu ý lâm sàng: curriculum KHÔNG chứa bài tập soạn sẵn — xem
+ * `src/features/treatment/domain/homeworkPolicy.js`.
  */
 
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
@@ -166,14 +169,21 @@ export function extractSessionObjectives(curriculum, sessionNumber) {
 }
 
 /**
- * Đề xuất session number tiếp theo dựa trên completed homework.
+ * Tìm buổi học kế tiếp dựa trên các buổi bệnh nhân đã hoàn thành.
+ *
+ * KHÔNG trả về gợi ý bài tập: giáo trình không soạn sẵn homework. Bài tập phụ
+ * thuộc tình trạng từng bệnh nhân nên bác sĩ quyết định ở từng buổi — xem
+ * `src/features/treatment/domain/homeworkPolicy.js`.
+ *
  * @param {object} curriculum
- * @param {Array<{sessionNumber: number, status: string}>} completedHomework
- * @returns {{nextSession: number, reason: string, suggestedHomework: object[]}}
+ * @param {Array<{sessionNumber: number, status: string}>} completedSessions
+ * @returns {{nextSession: number, reason: string}}
  */
-export function adaptSessionToHomework(curriculum, completedHomework) {
+export function nextSessionAfter(curriculum, completedSessions) {
   const completedNums = new Set(
-    completedHomework.filter((h) => h.status === 'submitted' || h.status === 'graded').map((h) => h.sessionNumber),
+    (completedSessions || [])
+      .filter((h) => h.status === 'submitted' || h.status === 'graded' || h.status === 'completed')
+      .map((h) => h.sessionNumber),
   )
   const nextSession = (curriculum.sessions || []).find((s) => !completedNums.has(s.number))
 
@@ -181,14 +191,12 @@ export function adaptSessionToHomework(curriculum, completedHomework) {
     return {
       nextSession: curriculum.sessionCount,
       reason: 'Tất cả sessions đã hoàn thành. Có thể chuyển sang Self-Management Sessions.',
-      suggestedHomework: [],
     }
   }
 
   return {
     nextSession: nextSession.number,
     reason: `Session tiếp theo: Buổi ${nextSession.number} — ${nextSession.title}`,
-    suggestedHomework: nextSession.homework || [],
   }
 }
 

@@ -34,7 +34,6 @@ import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useCurriculumTemplates } from '@/features/curricula/data/useCurriculumTemplates'
-import { useHandouts } from '@/features/handouts/data/useHandouts'
 import { useMyCoursesStore } from '@/stores/myCoursesStore'
 import { useToastStore } from '@/app/providers/toastStore'
 
@@ -47,12 +46,10 @@ import { useToastStore } from '@/app/providers/toastStore'
 export function TherapistCoursesPage() {
   const [tab, setTab] = useState('library')
   const { data: curriculaData } = useCurricula()
-  const { data: handoutsData } = useHandouts()
   const { data: templatesData } = useCurriculumTemplates()
   const myCourses = useMyCoursesStore((s) => s.myCourses)
 
   const library = curriculaData?.curricula || []
-  const handouts = handoutsData?.handouts || []
   const templates = templatesData?.templates || []
 
   return (
@@ -100,7 +97,7 @@ export function TherapistCoursesPage() {
       {tab === 'library' && <LibraryTab library={library} />}
       {tab === 'mine' && <MyCoursesTab myCourses={myCourses} />}
       {tab === 'builder' && (
-        <BuilderTab library={library} handouts={handouts} templates={templates} />
+        <BuilderTab library={library} templates={templates} />
       )}
     </div>
   )
@@ -289,7 +286,7 @@ function MyCoursesTab({ myCourses }) {
   )
 }
 
-function BuilderTab({ library, handouts, templates = [] }) {
+function BuilderTab({ library, templates = [] }) {
   const [step, setStep] = useState(1)
   const [draft, setDraft] = useState({
     title: '',
@@ -327,7 +324,6 @@ function BuilderTab({ library, handouts, templates = [] }) {
     durationMin,
     objectives: [],
     agenda: [],
-    homework: [],
   })
 
   /**
@@ -341,7 +337,7 @@ function BuilderTab({ library, handouts, templates = [] }) {
    * Lần đầu user gõ vào buổi 1: `draft.sessions` = [] (rỗng) nhưng
    * `sessionCount` = 8. `ensureSessions()` setState sinh 8 session, rồi
    * `draft.sessions.map(...)` vẫn đọc MẢNG RỖNG của closure cũ → ghi đè
-   * toàn bộ → mọi chỉnh sửa (objectives / agenda / homework) biến mất.
+   * toàn bộ → mọi chỉnh sửa (objectives / agenda) biến mất.
    *
    * Nay dùng DUY NHẤT functional update: đọc `d.sessions` (luôn mới nhất),
    * materialize đủ `d.sessionCount` phần tử, rồi áp patch — trong 1 lần set.
@@ -395,7 +391,6 @@ function BuilderTab({ library, handouts, templates = [] }) {
           durationMin: tplSession.durationMin,
           objectives: [...(tplSession.objectives || [])],
           agenda: tplSession.agenda ? tplSession.agenda.map((a) => ({ ...a })) : [],
-          homework: tplSession.homework ? tplSession.homework.map((h) => ({ ...h })) : [],
         }
       }
       return {
@@ -405,7 +400,6 @@ function BuilderTab({ library, handouts, templates = [] }) {
         durationMin: tpl.sessionDurationMin,
         objectives: [],
         agenda: [],
-        homework: [],
       }
     })
     updateDraft({
@@ -591,7 +585,7 @@ function BuilderTab({ library, handouts, templates = [] }) {
             <SectionHeading
               eyebrow="Bước 2/3"
               title={`Sessions (${draft.sessionCount} buổi)`}
-              description="Mỗi buổi có title + description (OPTION A). Click 'Mở rộng' để thêm objectives/agenda/homework (OPTION C). Dùng nút 'Tạo từ mẫu' để pre-fill từ Brief CBT."
+              description="Mỗi buổi có tiêu đề + mô tả, mục tiêu và agenda. Bài tập không soạn sẵn trong giáo trình — bác sĩ giao riêng cho từng bệnh nhân ở từng buổi."
             />
 
             <div className="space-y-2">
@@ -603,7 +597,6 @@ function BuilderTab({ library, handouts, templates = [] }) {
                     key={number}
                     session={session}
                     onChange={(patch) => updateSession(number, patch)}
-                    handouts={handouts}
                     attachmentScopeId={draft.id || 'draft'}
                     isExpanded={expandedSession === number}
                     onToggle={() => setExpandedSession(expandedSession === number ? null : number)}
@@ -655,7 +648,7 @@ function BuilderTab({ library, handouts, templates = [] }) {
                   return (
                     <div key={i}>
                       Buổi {i + 1}: {s?.title || '(chưa đặt tên)'} · {s?.objectives?.length || 0} mục
-                      tiêu · {s?.agenda?.length || 0} agenda · {s?.homework?.length || 0} bài tập
+                      tiêu · {s?.agenda?.length || 0} agenda
                     </div>
                   )
                 })}
@@ -688,7 +681,6 @@ function BuilderTab({ library, handouts, templates = [] }) {
           number: templateSessionNumber,
           durationMin: draft.sessionDurationMin,
         }}
-        handouts={handouts}
         onApply={(payload) => {
           if (templateSessionNumber) {
             updateSession(templateSessionNumber, payload)

@@ -331,7 +331,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 id={aiPromptId}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="Dán objectives + agenda + homework của buổi học..."
+                placeholder="Dán objectives + agenda của buổi học, hoặc ghi chú tình trạng bệnh nhân muốn kiểm tra..."
                 rows={3}
               />
             </div>

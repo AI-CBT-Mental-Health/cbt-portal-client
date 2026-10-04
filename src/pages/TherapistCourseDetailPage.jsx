@@ -9,20 +9,14 @@ import {
   Edit,
   Eye,
   FileQuestion,
-  FileText,
   Layers,
   ListChecks,
   Target,
   Users,
 } from 'lucide-react'
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  SectionHeading,
-} from '@/components/ui'
+import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
 import { useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
@@ -62,6 +56,7 @@ export function TherapistCourseDetailPage() {
   const [cloned, setCloned] = useState(false)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const [quizDialogSession, setQuizDialogSession] = useState(null)
+  const [editorOpen, setEditorOpen] = useState(false)
   const { data: quizData } = useQuizzes()
   const { handleQuizSubmit } = useQuizAssignment()
   const assignments = quizData?.assignments || []
@@ -71,6 +66,7 @@ export function TherapistCourseDetailPage() {
   const myMatch = myCourses.find((c) => c.id === id)
   const curriculum = myMatch || libraryCurriculum
   const push = useToastStore((s) => s.push)
+  const updateCourse = useMyCoursesStore((s) => s.update)
 
   const handleClone = async () => {
     if (!libraryCurriculum) return
@@ -88,6 +84,20 @@ export function TherapistCourseDetailPage() {
     setCloned(true)
     // Sau khi clone thành công, navigate sang bản clone để demo tiếp
     navigate(`/therapist/courses/${course.id}`)
+  }
+
+  /**
+   * Lưu thay đổi từ CourseEditorModal xuống my-course.
+   * Chỉ my-course mới sửa được — bản trong thư viện là read-only (nút Clone).
+   */
+  const handleSaveCourse = (patch) => {
+    if (!myMatch) return
+    const updated = updateCourse(myMatch.id, patch)
+    if (updated) {
+      push('success', `Đã lưu "${updated.title}".`)
+    } else {
+      push('danger', 'Không lưu được — thử tải lại trang.')
+    }
   }
 
   if (isLoading) {
@@ -168,7 +178,7 @@ export function TherapistCourseDetailPage() {
                   >
                     <FileQuestion className="h-4 w-4" /> Tạo bài tập
                   </Button>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" onClick={() => setEditorOpen(true)}>
                     <Edit className="h-4 w-4" /> Chỉnh sửa
                   </Button>
                   <Button variant="brand" size="sm">
@@ -255,6 +265,14 @@ export function TherapistCourseDetailPage() {
           sessions: quizDialogSession ? [quizDialogSession] : sessions,
         }}
         onSubmit={handleQuizSubmit}
+      />
+
+      {/* BUG P0 đã sửa: nút "Chỉnh sửa" trước đây không có onClick. */}
+      <CourseEditorModal
+        open={editorOpen}
+        onClose={() => setEditorOpen(false)}
+        course={curriculum}
+        onSave={handleSaveCourse}
       />
     </div>
   )
@@ -352,7 +370,6 @@ function SessionsTab({ sessions, onAssignQuiz, assignments }) {
                         <Clock className="h-3 w-3" /> {s.durationMin} phút
                       </span>
                       <span>{s.agenda?.length || 0} agenda items</span>
-                      <span>{s.homework?.length || 0} homework</span>
                       {sessionAssignments.length > 0 && (
                         <Badge variant="success" className="text-[10px]">
                           {sessionAssignments.length} bài tập đã giao
@@ -402,21 +419,9 @@ function SessionsTab({ sessions, onAssignQuiz, assignments }) {
                 </div>
               )}
 
-              {s.homework?.length > 0 && (
-                <div>
-                  <div className="text-xs font-semibold text-[var(--color-muted)]">Homework</div>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    {s.homework.map((h, i) => (
-                      <span
-                        key={i}
-                        className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800"
-                      >
-                        <FileText className="h-3 w-3" /> {h.title}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {/* Bài tập KHÔNG nằm trong giáo trình — chỉ liệt kê những bài bác sĩ
+                  đã giao riêng cho bệnh nhân ở buổi này. Xem
+                  `src/features/treatment/domain/homeworkPolicy.js`. */}
 
               {/* Session assignments list */}
               {sessionAssignments.length > 0 && (

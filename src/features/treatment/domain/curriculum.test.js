@@ -10,7 +10,7 @@ import {
   scoreCurriculumForClient,
   recommendCurricula,
   extractSessionObjectives,
-  adaptSessionToHomework,
+  nextSessionAfter,
   calculateCurriculumProgress,
   recommendSessionCount,
 } from './curriculum'
@@ -23,10 +23,11 @@ const SAMPLE_CURRICULUM = {
   populationSuitability: ['adults', 'older_adults', 'telehealth_ok', 'comorbidity_ok'],
   targetSpecialty: ['Trầm cảm', 'Lo âu'],
   sessionCount: 8,
+  // KHÔNG có field `homework` — giáo trình không soạn sẵn bài tập.
   sessions: [
-    { number: 1, title: 'Buổi 1', objectives: ['obj1'], homework: [] },
-    { number: 2, title: 'Buổi 2', objectives: ['obj2'], homework: [] },
-    { number: 3, title: 'Buổi 3', objectives: ['obj3'], homework: [] },
+    { number: 1, title: 'Buổi 1', objectives: ['obj1'] },
+    { number: 2, title: 'Buổi 2', objectives: ['obj2'] },
+    { number: 3, title: 'Buổi 3', objectives: ['obj3'] },
   ],
 }
 
@@ -138,21 +139,29 @@ describe('extractSessionObjectives', () => {
   })
 })
 
-describe('adaptSessionToHomework', () => {
+describe('nextSessionAfter', () => {
   it('returns next session not yet completed', () => {
-    const result = adaptSessionToHomework(SAMPLE_CURRICULUM, [
-      { sessionNumber: 1, status: 'graded' },
-    ])
+    const result = nextSessionAfter(SAMPLE_CURRICULUM, [{ sessionNumber: 1, status: 'graded' }])
     expect(result.nextSession).toBe(2)
   })
 
+  it('does NOT suggest homework (giao riêng cho từng bệnh nhân)', () => {
+    const result = nextSessionAfter(SAMPLE_CURRICULUM, [{ sessionNumber: 1, status: 'graded' }])
+    expect(result).not.toHaveProperty('suggestedHomework')
+  })
+
   it('returns sessionCount when all completed', () => {
-    const result = adaptSessionToHomework(SAMPLE_CURRICULUM, [
+    const result = nextSessionAfter(SAMPLE_CURRICULUM, [
       { sessionNumber: 1, status: 'graded' },
       { sessionNumber: 2, status: 'graded' },
       { sessionNumber: 3, status: 'graded' },
     ])
     expect(result.nextSession).toBe(8) // sessionCount
+  })
+
+  it('treats status "completed" as done', () => {
+    const result = nextSessionAfter(SAMPLE_CURRICULUM, [{ sessionNumber: 1, status: 'completed' }])
+    expect(result.nextSession).toBe(2)
   })
 })
 

@@ -119,18 +119,18 @@ export function calculateMoodImprovement(beforeMood, afterMood) {
 }
 
 /**
- * Lấy danh sách handouts referenced trong một curriculum.
- * @param {object} curriculum
+ * Lấy "pool" handouts mà bác sĩ có thể giao cho bệnh nhân.
+ *
+ * Lưu ý lâm sàng: handouts KHÔNG được gán sẵn vào curriculum/session. Mỗi
+ * buổi bác sĩ chọn handout phù hợp tình trạng bệnh nhân rồi giao riêng — xem
+ * `src/features/treatment/domain/homeworkPolicy.js`. Hàm này chỉ liệt kê
+ * những gì CÓ SẴN để chọn, không gợi ý theo giáo trình.
+ *
+ * @param {string} [category] - lọc theo category nếu muốn
  * @returns {object[]}
  */
-export function getHandoutsForCurriculum(curriculum) {
-  const ids = new Set()
-  for (const session of curriculum.sessions || []) {
-    for (const hw of session.homework || []) {
-      if (hw.handoutId) ids.add(hw.handoutId)
-    }
-  }
-  return HANDOUTS.filter((h) => ids.has(h.id))
+export function getHandoutPool(category) {
+  return category ? getHandoutsByCategory(category) : HANDOUTS
 }
 
 /**
