@@ -85,7 +85,8 @@ export function ClientQuizAttemptPage() {
   const handleComplete = (result) => {
     saveResult(assignmentId, result)
     const status = result.passed ? 'success' : 'info'
-    toast[status](`Đã nộp bài — ${result.percent}%`)
+    const emoji = result.passed ? '🎉' : '💪'
+    toast[status](`${emoji} Đã nộp bài — ${result.percent}%`)
     // eslint-disable-next-line no-console
     console.log('[Quiz] Submitted:', { assignmentId, result })
   }
