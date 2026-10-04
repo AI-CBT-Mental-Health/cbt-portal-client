@@ -41,7 +41,7 @@ export function HeroBanner() {
               </Link>
               <Link
                 to="/counselors"
-                className="cbt-btn-outline-pill border-2 border-white bg-white/10 text-white shadow-[0_4px_20px_rgba(0,0,0,0.25)] backdrop-blur-sm hover:bg-white hover:text-brand-700 hover:shadow-[0_6px_28px_rgba(0,0,0,0.35)]"
+                className="cbt-btn-outline-pill border-2 border-white bg-white px-8 text-brand-700 shadow-[0_8px_30px_rgba(0,0,0,0.35)] hover:bg-brand-50 hover:text-brand-800 hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] hover:-translate-y-0.5"
               >
                 Tìm tham vấn viên
               </Link>

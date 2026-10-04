@@ -72,7 +72,20 @@ export function ServicesGrid() {
       className="relative overflow-hidden py-20"
       aria-label="Dịch vụ"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Gradient mesh background */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-indigo-50/70 via-white to-rose-50/60" />
+      <div
+        className="absolute inset-0 -z-10 opacity-50"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 15% 20%, rgba(99,102,241,0.10), transparent 45%), radial-gradient(circle at 85% 80%, rgba(244,63,94,0.10), transparent 45%), radial-gradient(circle at 50% 50%, rgba(20,184,166,0.06), transparent 60%)',
+        }}
+      />
+      {/* Decorative blobs */}
+      <DecorativeBlob color="primary" size="lg" position="top-left" opacity={0.12} />
+      <DecorativeBlob color="secondary" size="md" position="bottom-right" opacity={0.10} />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Dịch vụ"
           title={'Chương trình <em>hỗ trợ</em> toàn diện'}
@@ -90,17 +103,18 @@ export function ServicesGrid() {
                 interactive
                 className="group relative h-full overflow-hidden border-[var(--color-border)] hover:border-brand-300"
               >
-                {/* Top gradient banner with image */}
-                <div className="relative h-32 overflow-hidden bg-gradient-to-br from-brand-50 to-secondary-50">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(220,140,219,0.15),transparent_70%)]" />
+                {/* Top gradient banner with image — unique color per card */}
+                <div className={`relative h-32 overflow-hidden bg-gradient-to-br ${s.color}`}>
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.35),transparent_60%)]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.1)_0%,transparent_50%)]" />
                   <img
                     src={s.image}
                     alt=""
                     aria-hidden="true"
-                    className="absolute right-4 top-1/2 h-20 w-20 -translate-y-1/2 object-contain opacity-90 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3"
+                    className="absolute right-4 top-1/2 h-20 w-20 -translate-y-1/2 object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3"
                   />
                   <div
-                    className={`absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${s.color} text-white shadow-md transition-transform duration-300 group-hover:scale-110`}
+                    className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 text-brand-700 shadow-lg ring-2 ring-white/40 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
                   >
                     <Icon className="h-5 w-5" />
                   </div>
