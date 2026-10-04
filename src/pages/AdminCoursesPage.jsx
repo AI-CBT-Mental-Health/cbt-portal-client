@@ -2,16 +2,28 @@ import {
   BookOpen,
   Clock,
   Layers,
+  ShieldCheck,
   Sparkles,
   Target,
   Users,
 } from 'lucide-react'
 
-import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
+import {
+  Alert,
+  Badge,
+  Card,
+  CardContent,
+  FileUpload,
+  SectionHeading,
+} from '@/components/ui'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 
 /**
  * @file AdminCoursesPage — 3 sample curricula từ PDF.
+ *
+ * Admin là chủ sở hữu thư viện mẫu: đây là nơi DUY NHẤT tài liệu mẫu
+ * (`scope='template'`) được tải lên. Tham vấn viên chỉ xem/tải và clone về
+ * khoá của mình (xem `TherapistCoursesPage` + `core/storage/cloneUploads.js`).
  */
 export function AdminCoursesPage() {
   const { data } = useCurricula()
@@ -24,6 +36,16 @@ export function AdminCoursesPage() {
         <h4>Quản lý <em>curriculum</em></h4>
         <p>3 sample treatment outlines từ Provider Guide Appendix B.</p>
       </div>
+
+      <Alert variant="info">
+        <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện mẫu</p>
+        <p>
+          Tài liệu tải lên ở đây sẽ hiển thị cho mọi tham vấn viên ở tab{' '}
+          <strong>Thư viện mẫu</strong> (chế độ chỉ đọc). Muốn dùng trong phác đồ
+          riêng, tham vấn viên clone khoá kèm tài liệu — bản gốc của bạn không bị
+          ảnh hưởng.
+        </p>
+      </Alert>
 
       <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {curricula.map((c) => (
@@ -81,6 +103,19 @@ export function AdminCoursesPage() {
               </div>
 
               <div className="text-[10px] italic text-[var(--color-muted)]">📖 {c.source}</div>
+
+              <div className="border-t pt-3">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-brand-700">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Tài liệu mẫu — quản trị viên tải lên
+                </div>
+                <FileUpload
+                  scope="template"
+                  scopeId={c.id}
+                  label={`Slide / tài liệu cho "${c.shortTitle || c.title}"`}
+                  hint="Slide deck, handout in, video minh hoạ. Tham vấn viên chỉ xem & clone."
+                />
+              </div>
             </CardContent>
           </Card>
         ))}

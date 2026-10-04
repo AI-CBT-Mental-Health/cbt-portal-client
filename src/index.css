@@ -226,6 +226,19 @@ a {
   }
 }
 
+/* Drawer trượt từ phải (chi tiết bệnh nhân, chi tiết buổi học...).
+   Dùng transform thay vì `right` để không ép trình duyệt reflow mỗi khung hình. */
+@keyframes drawerIn {
+  from {
+    opacity: 0.4;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* ---------------------------------------------------------------------
    4. UTILITY CLASSES — Component-class pattern
    These map directly to the design DNA of legacy templates:
@@ -1007,6 +1020,9 @@ a {
   }
   .animate-slide-down-fade {
     animation: slideDownFade 250ms var(--ease-snap) both;
+  }
+  .animate-drawer-in {
+    animation: drawerIn 220ms var(--ease-snap) both;
   }
   /* Staggered animation delay utilities (100-1000ms in 100ms steps) */
   .animation-delay-100 { animation-delay: 100ms; }

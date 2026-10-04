@@ -55,7 +55,12 @@ const SEVERITY_COLORS = {
   none: '#10b981',
   mild: '#3b82f6',
   moderate: '#eab308',
+  // 2 khoá cùng nghĩa: dữ liệu JSON (`clients.json`) dùng gạch ngang, module
+  // scoring dùng gạch dưới. Trước đó chỉ có 1 khoá nên `severityColor('moderately-severe')`
+  // rơi về màu xám và các so sánh `severity === 'moderately_severe'` luôn false
+  // → âm thầm bỏ qua mức độ nặng của bệnh nhân.
   moderately_severe: '#f97316',
+  'moderately-severe': '#f97316',
   severe: '#ef4444',
 }
 export function severityColor(level) {
@@ -67,6 +72,7 @@ const SEVERITY_LABELS = {
   mild: 'Nhẹ',
   moderate: 'Trung bình',
   moderately_severe: 'TB nặng',
+  'moderately-severe': 'TB nặng',
   severe: 'Nặng',
 }
 export function severityLabel(level) {

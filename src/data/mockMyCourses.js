@@ -5,6 +5,8 @@
  * bằng axios call tới /therapist/my-courses/*; phần UI không cần đổi.
  */
 
+import { cloneUploads } from '@/core/storage/cloneUploads'
+
 const STORAGE_KEY = 'cbt-my-courses'
 
 /** Lấy toàn bộ "my courses" của user hiện tại (mock: global). */
@@ -25,8 +27,16 @@ function setMyCourses(list) {
 
 /**
  * Clone một curriculum (từ Library) thành "my course".
+ *
+ * Tài liệu đính kèm cũng được nhân bản: tài liệu mẫu do admin tải lên nằm ở
+ * `scope='template'`, `scopeId=<curriculumId>`. Nếu chỉ sao metadata thì xoá 1
+ * tài liệu trong khoá của mình sẽ xoá luôn bản gốc. Hàm này gọi
+ * `cloneUploads` để tạo 2 bản độc lập.
+ *
  * @param {object} source - curriculum object từ Library
- * @returns {object} myCourse mới được tạo
+ * @returns {{ course: object, fileClone: Promise<{cloned: number, failed: number}> }}
+ *          `fileClone` resolve sau (IndexedDB bất đồng bộ) — UI chỉ cần
+ *          `void` nó, không cần await để hiển thị curriculum.
  */
 export function cloneCurriculum(source) {
   const list = getMyCourses()
@@ -42,7 +52,9 @@ export function cloneCurriculum(source) {
     clonedAt: new Date().toISOString(),
   }
   setMyCourses([myCourse, ...list])
-  return myCourse
+  // Tài liệu mẫu (`template/<sourceId>`) → tài liệu của khoá clone (`course/<id>`).
+  const fileClone = cloneUploads('template', source.id, 'course', id)
+  return { course: myCourse, fileClone }
 }
 
 /**

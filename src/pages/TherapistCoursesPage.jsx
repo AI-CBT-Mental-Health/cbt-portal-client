@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
   Clock,
+  Copy,
   FileQuestion,
   Layers,
+  Loader2,
   Plus,
   Search,
   Sparkles,
@@ -21,10 +23,10 @@ import {
   Card,
   CardContent,
   DecorativeBlob,
-  FileUpload,
   Input,
   SectionHeading,
   Textarea,
+  UploadList,
 } from '@/components/ui'
 import { SessionEditor } from '@/components/curriculum/session-editor'
 import { SessionTemplateModal } from '@/components/curriculum/session-template-modal'
@@ -58,7 +60,10 @@ export function TherapistCoursesPage() {
       <div className="cbt-section-heading" data-divider="true">
         <h6>Đào tạo</h6>
         <h4>Khóa học <em>của tôi</em></h4>
-        <p>Quản lý curriculum, tạo khóa học mới từ 3 mẫu chuẩn từ Brief CBT Provider Guide.</p>
+        <p>
+          Thư viện mẫu do quản trị viên duyệt — bạn clone về dùng và sửa thoải mái.
+          Hoặc tự tạo khóa học mới với số buổi tùy ý.
+        </p>
       </div>
 
       {/* Tabs */}
@@ -102,6 +107,31 @@ export function TherapistCoursesPage() {
 }
 
 function LibraryTab({ library }) {
+  const clone = useMyCoursesStore((s) => s.clone)
+  const push = useToastStore((s) => s.push)
+  const [cloningId, setCloningId] = useState(null)
+  const navigate = useNavigate()
+
+  /**
+   * Clone curriculum mẫu kèm tài liệu, rồi chuyển sang bản của mình.
+   *
+   * Trước đây chỉ có nút "Xem chi tiết" dẫn tới trang chi tiết, phải bấm thêm
+   * 1 lần nữa mới clone — thêm ma sát không cần thiết.
+   */
+  const handleClone = async (source) => {
+    setCloningId(source.id)
+    const { course, fileClone } = clone(source)
+    const { cloned, failed } = await fileClone
+    push(
+      failed > 0 ? 'warning' : 'success',
+      failed > 0
+        ? `Đã clone "${source.shortTitle || source.title}". ${cloned} tài liệu sao chép, ${failed} tệp lỗi.`
+        : `Đã clone "${source.shortTitle || source.title}"${cloned ? ` kèm ${cloned} tài liệu` : ''}.`,
+    )
+    setCloningId(null)
+    navigate(`/therapist/courses/${course.id}`)
+  }
+
   return (
     <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {library.map((c) => (
@@ -136,22 +166,42 @@ function LibraryTab({ library }) {
               <Clock className="h-3 w-3" />
               Nguồn: {c.source}
             </div>
-            {/* Tài liệu đính kèm của mẫu — therapist có thể tải slide, tài
-                liệu in hoặc video minh hoạ cho bộ mẫu này. */}
+            {/* Tài liệu mẫu do admin tải lên — tham vấn viên chỉ XEM và tải
+                xuống. Muốn dùng lại thì clone cả curriculum kèm tài liệu sang
+                khoá của mình (nút bên dưới). */}
             <div className="border-t pt-3">
-              <FileUpload
+              <UploadList
                 scope="template"
                 scopeId={c.id}
-                label="Tài liệu mẫu"
-                hint="Slide, tài liệu in, video hoặc file đính kèm cho bộ mẫu này."
+                label="Tài liệu mẫu (quản trị viên duyệt)"
+                hint="Ảnh, video, PDF/Word/Excel. Bản gốc không sửa được — hãy clone về khoá của bạn."
+                compact
               />
             </div>
-            <Link
-              to={`/therapist/courses/${c.id}`}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 hover:text-brand-700"
-            >
-              Xem chi tiết <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex items-center justify-between gap-2 border-t pt-3">
+              <Link
+                to={`/therapist/courses/${c.id}`}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 hover:text-brand-700"
+              >
+                Xem chi tiết <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Button
+                variant="brand"
+                size="sm"
+                onClick={() => handleClone(c)}
+                disabled={cloningId === c.id}
+              >
+                {cloningId === c.id ? (
+                  <>
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Đang sao chép…
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1.5 h-3.5 w-3.5" /> Clone về của tôi
+                  </>
+                )}
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ))}

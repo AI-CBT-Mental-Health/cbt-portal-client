@@ -10,10 +10,12 @@ import {
   Clock,
   Edit,
   ExternalLink,
+  MapPin,
   Paperclip,
   Save,
   Trash2,
   Users,
+  Video,
   X,
 } from 'lucide-react'
 import { useState } from 'react'

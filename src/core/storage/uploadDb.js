@@ -128,6 +128,23 @@ export async function getObjectUrl(id) {
 }
 
 /**
+ * Sao chép 1 file sang id mới (giữ nguyên blob).
+ *
+ * Dùng khi clone tài liệu mẫu của admin về khoá của therapist: cần 2 bản độc
+ * lập để xoá/sửa bên này không ảnh hưởng bản gốc.
+ *
+ * @param {string} sourceId
+ * @param {string} targetId
+ * @returns {Promise<Blob|null>} null nếu nguồn không tồn tại
+ */
+export async function copyFile(sourceId, targetId) {
+  const source = await getFile(sourceId)
+  if (!source) return null
+  await putFile(targetId, source)
+  return source
+}
+
+/**
  * Xoá 1 file khỏi IndexedDB.
  *
  * @param {string} id

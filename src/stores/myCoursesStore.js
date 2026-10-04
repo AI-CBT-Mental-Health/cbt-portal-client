@@ -21,10 +21,14 @@ import {
 
 export const useMyCoursesStore = create((set, get) => ({
   myCourses: getMyCourses(),
+  /**
+   * @param {object} source - curriculum từ Library
+   * @returns {{ course: object, fileClone: Promise<{cloned: number, failed: number}> }}
+   */
   clone(source) {
-    const cloned = cloneCurriculum(source)
-    set({ myCourses: [cloned, ...get().myCourses] })
-    return cloned
+    const { course, fileClone } = cloneCurriculum(source)
+    set({ myCourses: [course, ...get().myCourses] })
+    return { course, fileClone }
   },
   add(draft) {
     const saved = saveMyCourse(draft)

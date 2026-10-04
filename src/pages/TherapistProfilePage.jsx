@@ -21,9 +21,8 @@ import { isSameCounselor } from '@/core/idBridge'
 import { getCurrentUser } from '@/data/mockAuth'
 import { mergeProfile, saveProfileOverride } from '@/data/mockProfile'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
-import { useSchedule } from '@/features/schedule/data/useSchedule'
+import { useSchedule, useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
-import { useScheduleStore } from '@/stores/scheduleStore'
 
 /**
  * @file TherapistProfilePage — therapist profile với 5 tabs clinical.
@@ -347,13 +346,8 @@ function ModalitiesTab({ counselor }) {
 function AvailabilityTab({ counselor, userId }) {
   const { data } = useSchedule()
   const navigate = useNavigate()
-  const sessions = useScheduleStore((s) => s.sessions)
-  const setSeed = useScheduleStore((s) => s.setSeed)
-
-  // Nạp seed nếu SchedulePage chưa từng mở (store là singleton toàn app).
-  useEffect(() => {
-    if (data?.sessions && sessions.length === 0) setSeed(data)
-  }, [data, sessions.length, setSeed])
+  // Hook tự nạp seed vào store nếu chưa có (store là singleton toàn app).
+  const { sessions } = useScheduleSessions()
 
   const allSessions = useMemo(
     () => (sessions.length > 0 ? sessions : (data?.sessions || [])),

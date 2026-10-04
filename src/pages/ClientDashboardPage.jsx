@@ -12,13 +12,14 @@ import {
 } from '@/components/ui'
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { getCurrentUser } from '@/data/mockAuth'
+import { severityFromScore } from '@/shared/constants/severity'
 
 /**
  * @file ClientDashboardPage — với design soul: stat cards gradient + quick actions grid.
  */
 export function ClientDashboardPage() {
   const user = getCurrentUser()
-  const phq9 = { score: 12, severity: 'moderate' }
+  const phq9 = { score: 12, severity: severityFromScore(12) }
   const upcomingSessions = [
     { id: 1, counselor: 'TS. Trần Thanh Hà', when: '2026-10-08T09:00:00' },
   ]
@@ -26,7 +27,8 @@ export function ClientDashboardPage() {
     { id: 1, title: 'Nhật ký suy nghĩ tuần 2', due: '2026-10-10' },
   ]
 
-  const isCrisis = phq9.severity === 'severe' || phq9.severity === 'moderately_severe'
+  // Mức nguy hiểm: 15+ điểm PHQ-9 cần can thiệp an toàn tích cực.
+  const isCrisis = phq9.score >= 15
 
   return (
     <div className="space-y-8">

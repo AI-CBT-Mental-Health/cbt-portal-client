@@ -24,7 +24,8 @@ import {
 } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
-import { deleteFile, getObjectUrl, makeUploadId, putFile } from '@/core/storage/uploadDb'
+import { deleteFile, makeUploadId, putFile } from '@/core/storage/uploadDb'
+import { downloadUpload } from '@/core/storage/downloadUpload'
 import {
   addUploadMeta,
   formatFileSize,
@@ -125,17 +126,10 @@ export function FileUpload({
 
   /** Tải file về máy người dùng. */
   const handleDownload = async (item) => {
-    const url = await getObjectUrl(item.id)
-    if (!url) {
+    const ok = await downloadUpload(item.id, item.name)
+    if (!ok) {
       setError('Không tìm thấy nội dung tệp trong bộ nhớ trình duyệt.')
-      return
     }
-    const a = document.createElement('a')
-    a.href = url
-    a.download = item.name
-    a.click()
-    // Thu hồi URL sau khi trình duyệt đã bắt đầu tải.
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const handleDelete = async (item) => {

@@ -11,8 +11,8 @@
       "joinedAt": "2025-09-15T10:00:00Z",
       "status": "active",
       "assignedCounselorId": "t-001",
-      "phq9Score": 14,
-      "severity": "moderately-severe",
+      "phq9Score": 17,
+      "severity": "moderately_severe",
       "lastSessionAt": "2026-09-28T14:00:00Z",
       "totalSessions": 12,
       "anonCode": "CLIENT-AB12"
@@ -63,7 +63,7 @@
       "status": "inactive",
       "assignedCounselorId": "t-007",
       "phq9Score": 17,
-      "severity": "moderately-severe",
+      "severity": "moderately_severe",
       "lastSessionAt": "2025-12-15T15:00:00Z",
       "totalSessions": 6,
       "anonCode": "CLIENT-GH78"

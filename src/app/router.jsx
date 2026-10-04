@@ -47,6 +47,8 @@ import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
 import { TherapistCourseDetailPage } from '@/pages/TherapistCourseDetailPage'
 import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
+import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
+import { TherapistQuizBankPage } from '@/pages/TherapistQuizBankPage'
 import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
 import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
 import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
@@ -120,10 +122,11 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/therapist/dashboard" replace /> },
       { path: 'dashboard', element: <TherapistDashboardPage /> },
       { path: 'clients', element: <TherapistClientsPage /> },
-      { path: 'clients/:id', element: <TherapistClientsPage /> },
       { path: 'schedule', element: <TherapistSchedulePage /> },
       { path: 'courses', element: <TherapistCoursesPage /> },
       { path: 'courses/:id', element: <TherapistCourseDetailPage /> },
+      { path: 'assignments', element: <TherapistAssignmentsPage /> },
+      { path: 'quiz-bank', element: <TherapistQuizBankPage /> },
       { path: 'notes', element: <TherapistNotesPage /> },
       { path: 'profile', element: <TherapistProfilePage /> },
       { path: 'session-room', element: <TherapistSessionRoomPage /> },

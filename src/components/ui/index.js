@@ -15,6 +15,8 @@ export {
 } from './card'
 export { Input, Textarea, Label, Select } from './input'
 export { FileUpload, UPLOAD_ACCEPT } from './file-upload'
+export { UploadList } from './upload-list'
+export { Drawer } from './drawer'
 export { Badge } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'
 export { Progress } from './progress'

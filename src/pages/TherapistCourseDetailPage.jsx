@@ -28,6 +28,7 @@ import { useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useMyCoursesStore } from '@/stores/myCoursesStore'
+import { useToastStore } from '@/app/providers/toastStore'
 
 const SEVERITY_LABEL = {
   none: 'Không',
@@ -69,13 +70,24 @@ export function TherapistCourseDetailPage() {
   // Ưu tiên tìm trong my-clone trước (khi user đã clone), rồi fallback sang Library.
   const myMatch = myCourses.find((c) => c.id === id)
   const curriculum = myMatch || libraryCurriculum
+  const push = useToastStore((s) => s.push)
 
-  const handleClone = () => {
+  const handleClone = async () => {
     if (!libraryCurriculum) return
-    const created = clone(libraryCurriculum)
+    const { course, fileClone } = clone(libraryCurriculum)
+    // Tài liệu mẫu được nhân bản ở IndexedDB (bất đồng bộ) — báo ngay rồi báo
+    // lại khi xong để người dùng biết đủ bao nhiêu tệp sang khoá của mình.
+    push('info', 'Đang sao chép tài liệu mẫu…')
+    const { cloned, failed } = await fileClone
+    push(
+      failed > 0 ? 'warning' : 'success',
+      failed > 0
+        ? `Đã clone khóa học. Sao chép ${cloned} tài liệu, ${failed} tệp không tải được.`
+        : `Đã clone khóa học cùng ${cloned} tài liệu mẫu.`,
+    )
     setCloned(true)
     // Sau khi clone thành công, navigate sang bản clone để demo tiếp
-    navigate(`/therapist/courses/${created.id}`)
+    navigate(`/therapist/courses/${course.id}`)
   }
 
   if (isLoading) {

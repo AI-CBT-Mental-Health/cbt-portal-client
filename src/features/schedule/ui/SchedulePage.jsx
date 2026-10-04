@@ -28,6 +28,7 @@ import { DateNavigator } from './DateNavigator'
 import { DayView } from './DayView'
 import { ListView } from './ListView'
 import { MonthView } from './MonthView'
+import { ScrollRegion } from './ScrollRegion'
 import { SessionDetailModal } from './SessionDetailModal'
 import { WeekView } from './WeekView'
 
@@ -262,42 +263,54 @@ export function SchedulePage() {
         />
       )}
 
-      {/* Views */}
+      {/* Views
+          BUG P0 đã sửa: lịch tuần/ngày cao ~1000-1400px nên trước đây kéo
+          cả trang xuống sâu, mất toolbar và phải cuộn lên mỗi lần muốn bấm
+          "Tạo buổi mới". Nay bọc trong `ScrollRegion` — chỉ vùng lịch cuộn,
+          toolbar và thống kê luôn nằm trong tầm mắt. */}
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
       >
         {view === 'month' && (
-          <MonthView
-            date={date}
-            sessions={visibleSessions}
-            conflicts={visibleConflicts}
-            onSessionClick={handleSessionClick}
-          />
+          <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tháng">
+            <MonthView
+              date={date}
+              sessions={visibleSessions}
+              conflicts={visibleConflicts}
+              onSessionClick={handleSessionClick}
+            />
+          </ScrollRegion>
         )}
         {view === 'week' && (
-          <WeekView
-            date={date}
-            sessions={visibleSessions}
-            conflicts={visibleConflicts}
-            onSessionClick={handleSessionClick}
-          />
+          <ScrollRegion maxHeight="max-h-[calc(100vh-21rem)]" ariaLabel="Lịch tuần">
+            <WeekView
+              date={date}
+              sessions={visibleSessions}
+              conflicts={visibleConflicts}
+              onSessionClick={handleSessionClick}
+            />
+          </ScrollRegion>
         )}
         {view === 'day' && (
-          <DayView
-            date={date}
-            sessions={visibleSessions}
-            conflicts={visibleConflicts}
-            onSessionClick={handleSessionClick}
-          />
+          <ScrollRegion maxHeight="max-h-[calc(100vh-22rem)]" ariaLabel="Lịch ngày">
+            <DayView
+              date={date}
+              sessions={visibleSessions}
+              conflicts={visibleConflicts}
+              onSessionClick={handleSessionClick}
+            />
+          </ScrollRegion>
         )}
         {view === 'list' && (
-          <ListView
-            sessions={visibleSessions}
-            conflicts={visibleConflicts}
-            onSessionClick={handleSessionClick}
-          />
+          <ScrollRegion maxHeight="max-h-[calc(100vh-20rem)]" ariaLabel="Danh sách buổi học">
+            <ListView
+              sessions={visibleSessions}
+              conflicts={visibleConflicts}
+              onSessionClick={handleSessionClick}
+            />
+          </ScrollRegion>
         )}
       </DndContext>
 
