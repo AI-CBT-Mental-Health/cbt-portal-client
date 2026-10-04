@@ -3,7 +3,7 @@
  *
  * Hiển thị:
  * - Prompt (với media nếu có)
- * - Type-specific answer UI
+ * - Type-specific answer UI (children)
  * - Optional feedback (immediate mode)
  */
 
@@ -19,8 +19,9 @@ import { cn } from '@/lib/utils'
  * @param {function} props.onAnswer
  * @param {boolean} [props.showFeedback]
  * @param {boolean} [props.isCorrect]
+ * @param {React.ReactNode} [props.children] - type-specific answer UI
  */
-export function QuestionPlayerShell({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
+export function QuestionPlayerShell({ question, index, userAnswer, onAnswer, showFeedback, isCorrect, children }) {
   return (
     <div className="space-y-3">
       {/* Media */}
@@ -68,7 +69,8 @@ export function QuestionPlayerShell({ question, index, userAnswer, onAnswer, sho
         )}
       </div>
 
-      {/* Type-specific player is rendered by parent */}
+      {/* Type-specific player UI (rendered via children) */}
+      {children}
     </div>
   )
 }

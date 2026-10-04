@@ -35,6 +35,7 @@ const ROLE_NAV_ITEMS = {
     { to: '/client/chat', label: 'Chat', icon: MessageCircle },
     { to: '/client/mood', label: 'Mood log', icon: PenLine },
     { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
+    { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
   ],
   therapist: [
