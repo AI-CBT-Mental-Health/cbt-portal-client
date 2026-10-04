@@ -9,7 +9,7 @@ export function TrustBadges() {
 
   return (
     <section
-      className="border-y border-[var(--color-border)] bg-[var(--color-surface-2)] py-10"
+      className="relative overflow-hidden bg-slate-50 py-10"
       aria-label="Đối tác và chứng nhận"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

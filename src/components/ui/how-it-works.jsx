@@ -26,7 +26,7 @@ export function HowItWorks() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[var(--color-surface-2)] py-20"
+      className="relative overflow-hidden bg-indigo-50/60 py-20"
       aria-label="Quy trình sử dụng"
     >
       <DecorativeBlob color="primary" size="lg" position="top-left" opacity={0.08} />

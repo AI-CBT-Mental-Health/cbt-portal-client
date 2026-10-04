@@ -12,7 +12,7 @@ export function TestimonialsCarousel() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[var(--color-surface-2)] py-20"
+      className="relative overflow-hidden bg-rose-50/60 py-20"
       aria-label="Cảm nhận từ thân chủ"
     >
       <DecorativeBlob color="secondary" size="lg" position="top-right" opacity={0.08} />

@@ -22,7 +22,7 @@ export function FaqAccordion() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[var(--color-surface-2)] py-20"
+      className="relative overflow-hidden bg-slate-50 py-20"
       aria-label="Câu hỏi thường gặp"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">

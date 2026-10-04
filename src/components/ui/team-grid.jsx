@@ -15,7 +15,7 @@ export function TeamGrid() {
 
   return (
     <section
-      className="relative overflow-hidden py-20"
+      className="relative overflow-hidden bg-white py-20"
       aria-label="Đội ngũ tham vấn viên"
     >
       <DecorativeBlob color="primary" size="lg" position="top-left" opacity={0.06} />

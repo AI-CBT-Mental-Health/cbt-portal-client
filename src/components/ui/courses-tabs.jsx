@@ -19,7 +19,7 @@ export function CoursesTabs() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[var(--color-surface-2)] py-20"
+      className="relative overflow-hidden bg-amber-50/70 py-20"
       aria-label="Chương trình trị liệu"
     >
       <DecorativeBlob color="secondary" size="lg" position="top-right" opacity={0.08} />

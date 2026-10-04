@@ -9,7 +9,7 @@ export function StatsRow() {
   const { data: stats = [] } = useStats()
 
   return (
-    <section className="py-20" aria-label="Số liệu thống kê">
+    <section className="relative overflow-hidden bg-white py-20" aria-label="Số liệu thống kê">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Số liệu thực tế"

@@ -12,7 +12,7 @@ export function VideoPlayer() {
 
   return (
     <section
-      className="relative overflow-hidden py-20"
+      className="relative overflow-hidden bg-white py-20"
       aria-label="Video giới thiệu"
     >
       <DecorativeBlob color="primary" size="lg" position="top-right" opacity={0.08} />
