@@ -8,6 +8,7 @@ import {
   Copy,
   Edit,
   Eye,
+  FileQuestion,
   FileText,
   Layers,
   ListChecks,
@@ -23,6 +24,8 @@ import {
   SectionHeading,
 } from '@/components/ui'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
+import { useQuizzes } from '@/features/quiz/data/useQuizzes'
+import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useMyCoursesStore } from '@/stores/myCoursesStore'
 
 const SEVERITY_LABEL = {
@@ -55,6 +58,11 @@ export function TherapistCourseDetailPage() {
   const clone = useMyCoursesStore((s) => s.clone)
   const [view, setView] = useState('overview')
   const [cloned, setCloned] = useState(false)
+  const [quizDialogOpen, setQuizDialogOpen] = useState(false)
+  const [quizDialogSession, setQuizDialogSession] = useState(null)
+  const { data: quizData } = useQuizzes()
+  const assignments = quizData?.assignments || []
+  const myAssignments = assignments.filter((a) => a.courseId === id)
 
   // Ưu tiên tìm trong my-clone trước (khi user đã clone), rồi fallback sang Library.
   const myMatch = myCourses.find((c) => c.id === id)
@@ -136,6 +144,16 @@ export function TherapistCourseDetailPage() {
             <div className="flex flex-wrap gap-2">
               {isMyCourse ? (
                 <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setQuizDialogSession(null)
+                      setQuizDialogOpen(true)
+                    }}
+                  >
+                    <FileQuestion className="h-4 w-4" /> Tạo bài tập
+                  </Button>
                   <Button variant="outline" size="sm">
                     <Edit className="h-4 w-4" /> Chỉnh sửa
                   </Button>
@@ -200,9 +218,32 @@ export function TherapistCourseDetailPage() {
         })}
       </div>
 
-      {view === 'overview' && <OverviewTab curriculum={curriculum} />}
-      {view === 'sessions' && <SessionsTab sessions={sessions} />}
+      {view === 'overview' && <OverviewTab curriculum={curriculum} assignments={myAssignments} />}
+      {view === 'sessions' && (
+        <SessionsTab
+          sessions={sessions}
+          onAssignQuiz={(session) => {
+            setQuizDialogSession(session)
+            setQuizDialogOpen(true)
+          }}
+          assignments={myAssignments}
+        />
+      )}
       {view === 'audience' && <AudienceTab curriculum={curriculum} />}
+
+      {/* Quiz assignment dialog */}
+      <QuizAssignmentDialog
+        open={quizDialogOpen}
+        onClose={() => setQuizDialogOpen(false)}
+        courseContext={{
+          title: curriculum.title,
+          sessions: quizDialogSession ? [quizDialogSession] : sessions,
+        }}
+        onSubmit={(quiz, assignment) => {
+          // In production: POST to /api/assignments
+          console.log('[Quiz] Saved/Assigned:', quiz.id, assignment)
+        }}
+      />
     </div>
   )
 }
@@ -269,7 +310,7 @@ function OverviewTab({ curriculum }) {
   )
 }
 
-function SessionsTab({ sessions }) {
+function SessionsTab({ sessions, onAssignQuiz, assignments }) {
   if (!sessions.length) {
     return (
       <Card>
@@ -282,75 +323,129 @@ function SessionsTab({ sessions }) {
 
   return (
     <div className="cbt-stagger space-y-3">
-      {sessions.map((s) => (
-        <Card key={s.number} className="border-l-4 border-brand-300">
-          <CardContent className="space-y-3 p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-eduwell font-bold text-white">
-                  {s.number}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold">{s.title}</h3>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" /> {s.durationMin} phút
-                    </span>
-                    <span>{s.agenda?.length || 0} agenda items</span>
-                    <span>{s.homework?.length || 0} homework</span>
+      {sessions.map((s) => {
+        const sessionAssignments = (assignments || []).filter((a) => a.sessionId === s.number)
+        return (
+          <Card key={s.number} className="border-l-4 border-brand-300">
+            <CardContent className="space-y-3 p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-eduwell font-bold text-white">
+                    {s.number}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold">{s.title}</h3>
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" /> {s.durationMin} phút
+                      </span>
+                      <span>{s.agenda?.length || 0} agenda items</span>
+                      <span>{s.homework?.length || 0} homework</span>
+                      {sessionAssignments.length > 0 && (
+                        <Badge variant="success" className="text-[10px]">
+                          {sessionAssignments.length} bài tập đã giao
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 </div>
+                {onAssignQuiz && (
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    onClick={() => onAssignQuiz(s)}
+                  >
+                    <FileQuestion className="h-4 w-4" /> Giao bài tập
+                  </Button>
+                )}
               </div>
-            </div>
 
-            {s.objectives?.length > 0 && (
-              <div>
-                <div className="text-xs font-semibold text-[var(--color-muted)]">Objectives</div>
-                <ul className="mt-1 space-y-1 text-sm">
-                  {s.objectives.map((o, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-brand-500">•</span>
-                      <span>{o}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {s.agenda?.length > 0 && (
-              <div>
-                <div className="text-xs font-semibold text-[var(--color-muted)]">Agenda</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  {s.agenda.map((a, i) => (
-                    <span
-                      key={i}
-                      className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700"
-                    >
-                      {a.item} <span className="font-bold">({a.minutes}m)</span>
-                    </span>
-                  ))}
+              {s.objectives?.length > 0 && (
+                <div>
+                  <div className="text-xs font-semibold text-[var(--color-muted)]">Objectives</div>
+                  <ul className="mt-1 space-y-1 text-sm">
+                    {s.objectives.map((o, i) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="text-brand-500">•</span>
+                        <span>{o}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            )}
+              )}
 
-            {s.homework?.length > 0 && (
-              <div>
-                <div className="text-xs font-semibold text-[var(--color-muted)]">Homework</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  {s.homework.map((h, i) => (
-                    <span
-                      key={i}
-                      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800"
-                    >
-                      <FileText className="h-3 w-3" /> {h.title}
-                    </span>
-                  ))}
+              {s.agenda?.length > 0 && (
+                <div>
+                  <div className="text-xs font-semibold text-[var(--color-muted)]">Agenda</div>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {s.agenda.map((a, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700"
+                      >
+                        {a.item} <span className="font-bold">({a.minutes}m)</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      ))}
+              )}
+
+              {s.homework?.length > 0 && (
+                <div>
+                  <div className="text-xs font-semibold text-[var(--color-muted)]">Homework</div>
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {s.homework.map((h, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800"
+                      >
+                        <FileText className="h-3 w-3" /> {h.title}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Session assignments list */}
+              {sessionAssignments.length > 0 && (
+                <div className="border-t pt-2">
+                  <div className="text-xs font-semibold text-[var(--color-muted)]">
+                    Bài tập đã giao ({sessionAssignments.length})
+                  </div>
+                  <div className="mt-1 space-y-1">
+                    {sessionAssignments.map((a) => (
+                      <div
+                        key={a.id}
+                        className="flex items-center justify-between rounded-md bg-brand-50/50 p-2 text-xs"
+                      >
+                        <span className="font-semibold">{a.quizTitle}</span>
+                        <Badge
+                          variant={
+                            a.status === 'completed'
+                              ? 'success'
+                              : a.status === 'overdue'
+                                ? 'danger'
+                                : 'info'
+                          }
+                          className="text-[10px]"
+                        >
+                          {a.status === 'completed'
+                            ? `Hoàn thành ${a.score}%`
+                            : a.status === 'overdue'
+                              ? 'Quá hạn'
+                              : a.status === 'in_progress'
+                                ? 'Đang làm'
+                                : 'Đã giao'}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )
+      })}
     </div>
   )
 }

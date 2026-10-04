@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
+  FileQuestion,
   Layers,
   Plus,
   Search,
@@ -24,7 +25,11 @@ import {
   SectionHeading,
   Textarea,
 } from '@/components/ui'
+import { SessionEditor } from '@/components/curriculum/session-editor'
+import { SessionTemplateModal } from '@/components/curriculum/session-template-modal'
+import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
+import { useCurriculumTemplates } from '@/features/curricula/data/useCurriculumTemplates'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 import { useMyCoursesStore } from '@/stores/myCoursesStore'
 
@@ -38,10 +43,12 @@ export function TherapistCoursesPage() {
   const [tab, setTab] = useState('library')
   const { data: curriculaData } = useCurricula()
   const { data: handoutsData } = useHandouts()
+  const { data: templatesData } = useCurriculumTemplates()
   const myCourses = useMyCoursesStore((s) => s.myCourses)
 
   const library = curriculaData?.curricula || []
   const handouts = handoutsData?.handouts || []
+  const templates = templatesData?.templates || []
 
   return (
     <div className="space-y-6">
@@ -84,7 +91,9 @@ export function TherapistCoursesPage() {
 
       {tab === 'library' && <LibraryTab library={library} />}
       {tab === 'mine' && <MyCoursesTab myCourses={myCourses} />}
-      {tab === 'builder' && <BuilderTab library={library} handouts={handouts} />}
+      {tab === 'builder' && (
+        <BuilderTab library={library} handouts={handouts} templates={templates} />
+      )}
     </div>
   )
 }
@@ -217,23 +226,128 @@ function MyCoursesTab({ myCourses }) {
   )
 }
 
-function BuilderTab({ library, handouts }) {
+function BuilderTab({ library, handouts, templates = [] }) {
   const [step, setStep] = useState(1)
   const [draft, setDraft] = useState({
     title: '',
+    summary: '',
     targetSpecialty: [],
     minSeverity: 'mild',
     maxSeverity: 'moderate',
     sessionCount: 8,
+    sessionDurationMin: 50,
     populationSuitability: ['adults'],
     format: 'video',
     sessions: [],
   })
+  const [templateModalOpen, setTemplateModalOpen] = useState(false)
+  const [templateSessionNumber, setTemplateSessionNumber] = useState(null)
+  const [expandedSession, setExpandedSession] = useState(null)
+  const [quizDialogOpen, setQuizDialogOpen] = useState(false)
 
   const updateDraft = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
+  // Initialize sessions array when session count changes (only if empty)
+  const ensureSessions = () => {
+    if (draft.sessions.length !== draft.sessionCount) {
+      const newSessions = Array.from({ length: draft.sessionCount }, (_, i) => {
+        return (
+          draft.sessions[i] || {
+            number: i + 1,
+            title: '',
+            description: '',
+            durationMin: draft.sessionDurationMin,
+            objectives: [],
+            agenda: [],
+            homework: [],
+          }
+        )
+      })
+      updateDraft({ sessions: newSessions })
+    }
+  }
+
+  const updateSession = (number, patch) => {
+    ensureSessions()
+    updateDraft({
+      sessions: draft.sessions.map((s) => (s.number === number ? { ...s, ...patch } : s)),
+    })
+  }
+
+  const applyTemplateToAll = (templateId) => {
+    const tpl = templates.find((t) => t.id === templateId)
+    if (!tpl) return
+    const sessionCount = tpl.sessionCount
+    const sessions = Array.from({ length: sessionCount }, (_, i) => {
+      const tplSession = tpl.sessions[i]
+      if (tplSession) {
+        return {
+          number: i + 1,
+          title: tplSession.title,
+          description: tplSession.description || '',
+          durationMin: tplSession.durationMin,
+          objectives: [...(tplSession.objectives || [])],
+          agenda: tplSession.agenda ? tplSession.agenda.map((a) => ({ ...a })) : [],
+          homework: tplSession.homework ? tplSession.homework.map((h) => ({ ...h })) : [],
+        }
+      }
+      return {
+        number: i + 1,
+        title: '',
+        description: '',
+        durationMin: tpl.sessionDurationMin,
+        objectives: [],
+        agenda: [],
+        homework: [],
+      }
+    })
+    updateDraft({
+      title: tpl.name,
+      summary: tpl.description,
+      minSeverity: tpl.minSeverity,
+      maxSeverity: tpl.maxSeverity,
+      targetSpecialty: [...(tpl.targetSpecialty || [])],
+      sessionCount: tpl.sessionCount,
+      sessionDurationMin: tpl.sessionDurationMin,
+      sessions,
+    })
+  }
+
   return (
     <>
+      {/* Quick-fill from template banner */}
+      {templates.length > 0 && step === 2 && (
+        <Card className="border-l-4 border-l-brand-500 bg-gradient-to-r from-brand-50 to-white">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <h4 className="font-bold">Áp dụng mẫu Brief CBT chuẩn</h4>
+                <p className="text-xs text-[var(--color-muted)]">
+                  Pre-fill 4-8 buổi theo format chuẩn từ Provider Guide (p.143-159).
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {templates.map((tpl) => (
+                <Button
+                  key={tpl.id}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => applyTemplateToAll(tpl.id)}
+                >
+                  <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                  {tpl.shortTitle || tpl.name}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Stepper */}
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
@@ -272,13 +386,32 @@ function BuilderTab({ library, handouts }) {
                 placeholder="VD: Brief CBT cho PTSD"
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Mô tả ngắn</label>
+              <Textarea
+                value={draft.summary}
+                onChange={(e) => updateDraft({ summary: e.target.value })}
+                placeholder="Tóm tắt mục tiêu và đối tượng phù hợp..."
+                rows={2}
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Số buổi</label>
                 <Input
                   type="number"
                   value={draft.sessionCount}
-                  onChange={(e) => updateDraft({ sessionCount: Number(e.target.value) })}
+                  onChange={(e) => {
+                    updateDraft({ sessionCount: Number(e.target.value) })
+                  }}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Phút/buổi</label>
+                <Input
+                  type="number"
+                  value={draft.sessionDurationMin}
+                  onChange={(e) => updateDraft({ sessionDurationMin: Number(e.target.value) })}
                 />
               </div>
               <div className="space-y-2">
@@ -322,30 +455,50 @@ function BuilderTab({ library, handouts }) {
             <SectionHeading
               eyebrow="Bước 2/3"
               title={`Sessions (${draft.sessionCount} buổi)`}
-              description="Sử dụng các handout từ thư viện làm homework."
+              description="Mỗi buổi có title + description (OPTION A). Click 'Mở rộng' để thêm objectives/agenda/homework (OPTION C). Dùng nút 'Tạo từ mẫu' để pre-fill từ Brief CBT."
             />
-            <div className="space-y-3">
-              {Array.from({ length: draft.sessionCount }).map((_, i) => (
-                <Card key={i} variant="default" className="border-l-4 border-brand-300">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
-                        {i + 1}
-                      </span>
-                      <Input
-                        placeholder={`Tiêu đề Buổi ${i + 1}...`}
-                        className="flex-1"
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+
+            <div className="space-y-2">
+              {Array.from({ length: draft.sessionCount }).map((_, i) => {
+                const number = i + 1
+                const session = draft.sessions[i] || {
+                  number,
+                  title: '',
+                  description: '',
+                  durationMin: draft.sessionDurationMin,
+                  objectives: [],
+                  agenda: [],
+                  homework: [],
+                }
+                return (
+                  <SessionEditor
+                    key={number}
+                    session={session}
+                    onChange={(patch) => updateSession(number, patch)}
+                    handouts={handouts}
+                    isExpanded={expandedSession === number}
+                    onToggle={() => setExpandedSession(expandedSession === number ? null : number)}
+                    onOpenTemplate={() => {
+                      setTemplateSessionNumber(number)
+                      setTemplateModalOpen(true)
+                    }}
+                  />
+                )
+              })}
             </div>
+
             <div className="flex justify-between">
               <Button variant="outline" onClick={() => setStep(1)}>
                 ← Quay lại
               </Button>
-              <Button variant="brand" onClick={() => setStep(3)}>
+              <Button
+                variant="brand"
+                onClick={() => {
+                  ensureSessions()
+                  setStep(3)
+                }}
+                disabled={draft.sessions.some((s) => !s.title)}
+              >
                 Tiếp tục <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
@@ -363,19 +516,56 @@ function BuilderTab({ library, handouts }) {
             />
             <div className="rounded-lg bg-blue-50 p-4 text-sm">
               <strong>Preview:</strong> {draft.title} • {draft.sessionCount} buổi • {draft.minSeverity}-
-              {draft.maxSeverity}
+              {draft.maxSeverity} • {draft.sessionDurationMin} phút/buổi
+              <div className="mt-2 grid gap-1 text-xs">
+                {draft.sessions.map((s) => (
+                  <div key={s.number}>
+                    Buổi {s.number}: {s.title || '(chưa đặt tên)'} · {s.objectives.length} mục tiêu ·{' '}
+                    {s.agenda.length} agenda · {s.homework.length} bài tập
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-2">
               <Button variant="outline" onClick={() => setStep(2)}>
                 ← Quay lại
               </Button>
-              <Button variant="brand" size="lg">
-                <CheckCircle2 className="h-4 w-4" /> Publish curriculum
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => setQuizDialogOpen(true)}>
+                  <FileQuestion className="mr-1.5 h-4 w-4" />
+                  Tạo bài tập
+                </Button>
+                <Button variant="brand" size="lg">
+                  <CheckCircle2 className="h-4 w-4" /> Publish curriculum
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
       )}
+
+      {/* Template modal */}
+      <SessionTemplateModal
+        open={templateModalOpen}
+        onClose={() => setTemplateModalOpen(false)}
+        currentSession={{
+          number: templateSessionNumber,
+          durationMin: draft.sessionDurationMin,
+        }}
+        handouts={handouts}
+        onApply={(payload) => {
+          if (templateSessionNumber) {
+            updateSession(templateSessionNumber, payload)
+          }
+        }}
+      />
+
+      {/* Quiz dialog */}
+      <QuizAssignmentDialog
+        open={quizDialogOpen}
+        onClose={() => setQuizDialogOpen(false)}
+        courseContext={{ title: draft.title, sessions: draft.sessions }}
+      />
     </>
   )
 }

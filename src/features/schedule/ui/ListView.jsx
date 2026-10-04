@@ -1,0 +1,69 @@
+/**
+ * @file ListView — danh sách sessions nhóm theo ngày.
+ */
+
+import { useMemo } from 'react'
+
+import { SessionEvent } from './SessionEvent'
+
+export function ListView({ sessions, conflicts, onSessionClick }) {
+  const conflictingIds = useMemo(() => {
+    const set = new Set()
+    for (const c of conflicts || []) {
+      set.add(c.sessionA.id)
+      set.add(c.sessionB.id)
+    }
+    return set
+  }, [conflicts])
+
+  // Group by date
+  const groups = useMemo(() => {
+    const map = new Map()
+    for (const s of sessions) {
+      const key = new Date(s.scheduledAt).toDateString()
+      if (!map.has(key)) map.set(key, [])
+      map.get(key).push(s)
+    }
+    return [...map.entries()]
+      .map(([key, items]) => ({
+        key,
+        date: new Date(items[0].scheduledAt),
+        items: items.sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()),
+      }))
+      .sort((a, b) => a.date.getTime() - b.date.getTime())
+  }, [sessions])
+
+  if (groups.length === 0) {
+    return (
+      <div className="rounded-lg border bg-white p-12 text-center text-[var(--color-muted)]">
+        Chưa có buổi học nào trong khoảng thời gian này.
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      {groups.map((group) => (
+        <div key={group.key} className="space-y-2">
+          <h4 className="text-sm font-bold text-brand-700">
+            {group.date.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            <span className="ml-2 text-xs text-[var(--color-muted)]">
+              · {group.items.length} buổi
+            </span>
+          </h4>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map((s) => (
+              <SessionEvent
+                key={s.id}
+                session={s}
+                variant="detailed"
+                isConflicting={conflictingIds.has(s.id)}
+                onClick={() => onSessionClick?.(s)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -1,0 +1,263 @@
+/**
+ * @file SchedulePage — Premium Calendar UI với Month/Week/Day/List views.
+ *
+ * Features:
+ * - View switcher (Month/Week/Day/List)
+ * - Date navigator (prev/next/today)
+ * - Conflict detection banner
+ * - Click-to-edit SessionDetailModal
+ * - Drag-to-move (WeekView, DayView) via @dnd-kit
+ * - ICS export
+ * - Optimistic session updates
+ */
+
+import { useMemo, useState } from 'react'
+import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
+import { Calendar, Download, Plus, Sparkles } from 'lucide-react'
+
+import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import { addDays, addMonths, addWeeks, formatMonthRange, formatWeekRange, formatVietnamese } from '@/features/schedule/domain/calendarUtils'
+import { detectConflicts, getOverlapMinutes } from '@/features/schedule/domain/conflictDetector'
+import { downloadIcs } from '@/features/schedule/domain/icsExporter'
+import { useSchedule } from '@/features/schedule/data/useSchedule'
+
+import { ConflictWarning } from './ConflictWarning'
+import { DateNavigator } from './DateNavigator'
+import { DayView } from './DayView'
+import { ListView } from './ListView'
+import { MonthView } from './MonthView'
+import { SessionDetailModal } from './SessionDetailModal'
+import { WeekView } from './WeekView'
+
+export function SchedulePage() {
+  const { data, isLoading } = useSchedule()
+  const [view, setView] = useState('week')
+  const [date, setDate] = useState(new Date('2026-10-12T00:00:00+07:00'))
+  const [sessions, setSessions] = useState([])
+  const [selectedSession, setSelectedSession] = useState(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
+
+  // Sync sessions when data loads
+  useMemo(() => {
+    if (data?.sessions) setSessions(data.sessions)
+  }, [data])
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+
+  const conflicts = useMemo(() => detectConflicts(sessions), [sessions])
+  const visibleConflicts = conflicts.filter((_, i) => !dismissedConflicts.has(i))
+
+  // Filter sessions to current view range
+  const visibleSessions = useMemo(() => {
+    let start, end
+    if (view === 'month') {
+      start = addDays(date, -7)
+      end = addDays(date, 42)
+    } else if (view === 'week') {
+      start = addDays(date, -1)
+      end = addDays(date, 8)
+    } else if (view === 'day') {
+      start = addDays(date, -1)
+      end = addDays(date, 2)
+    } else {
+      start = addDays(date, -30)
+      end = addDays(date, 90)
+    }
+    return sessions.filter((s) => {
+      const sd = new Date(s.scheduledAt)
+      return sd >= start && sd <= end
+    })
+  }, [sessions, date, view])
+
+  // Navigation handlers
+  const handlePrev = () => {
+    if (view === 'month') setDate(addMonths(date, -1))
+    else if (view === 'week') setDate(addWeeks(date, -1))
+    else if (view === 'day') setDate(addDays(date, -1))
+  }
+
+  const handleNext = () => {
+    if (view === 'month') setDate(addMonths(date, 1))
+    else if (view === 'week') setDate(addWeeks(date, 1))
+    else if (view === 'day') setDate(addDays(date, 1))
+  }
+
+  const handleToday = () => setDate(new Date())
+
+  // Session click → open modal
+  const handleSessionClick = (session) => {
+    setSelectedSession(session)
+    setModalOpen(true)
+  }
+
+  // Save → update local state
+  const handleSave = (patch) => {
+    setSessions((prev) => prev.map((s) => (s.id === patch.id ? { ...s, ...patch } : s)))
+    setSelectedSession({ ...selectedSession, ...patch })
+  }
+
+  const handleDelete = (id) => {
+    setSessions((prev) => prev.filter((s) => s.id !== id))
+  }
+
+  // Drag end — update scheduledAt
+  const handleDragEnd = (event) => {
+    const { active, over } = event
+    if (!over) return
+
+    const sessionId = active.id
+    const session = sessions.find((s) => s.id === sessionId)
+    if (!session) return
+
+    const overData = over.data?.current
+    if (!overData?.day || overData?.hour == null) return
+
+    const newDate = new Date(session.scheduledAt)
+    newDate.setFullYear(overData.day.getFullYear(), overData.day.getMonth(), overData.day.getDate())
+    newDate.setHours(overData.hour, newDate.getMinutes(), 0, 0)
+
+    setSessions((prev) =>
+      prev.map((s) => (s.id === sessionId ? { ...s, scheduledAt: newDate.toISOString() } : s)),
+    )
+  }
+
+  const handleExportIcs = () => {
+    downloadIcs(sessions, 'cbt-schedule.ics', { calName: 'Lịch CBT' })
+  }
+
+  // Header label
+  const getLabel = () => {
+    if (view === 'month') return formatMonthRange(date)
+    if (view === 'week') return formatWeekRange(date)
+    if (view === 'day') return formatVietnamese(date)
+    return `${visibleSessions.length} buổi trong khoảng thời gian`
+  }
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="space-y-3 p-6">
+          <div className="cbt-skeleton h-8 w-48" />
+          <div className="cbt-skeleton h-96" />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="cbt-section-heading" data-divider="true">
+        <h6>Lịch học</h6>
+        <h4>Premium <em>Calendar</em></h4>
+        <p>Quản lý buổi học với Month/Week/Day view, kéo thả reschedule, click-to-edit và ICS export.</p>
+      </div>
+
+      {/* Toolbar */}
+      <Card>
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DateNavigator
+              label={getLabel()}
+              view={view}
+              onPrev={handlePrev}
+              onNext={handleNext}
+              onToday={handleToday}
+              onViewChange={setView}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={handleExportIcs}>
+                <Download className="mr-1.5 h-4 w-4" /> Export ICS
+              </Button>
+              <Button variant="brand">
+                <Plus className="mr-1.5 h-4 w-4" /> Tạo buổi mới
+              </Button>
+            </div>
+          </div>
+
+          {/* Stats row */}
+          <div className="flex flex-wrap gap-2 text-xs">
+            <Badge variant="info">
+              <Calendar className="mr-1 h-3 w-3" />
+              {sessions.length} buổi tổng
+            </Badge>
+            <Badge variant="success">
+              {sessions.filter((s) => s.status === 'completed').length} hoàn thành
+            </Badge>
+            <Badge variant="warning">
+              {sessions.filter((s) => s.status === 'scheduled').length} sắp tới
+            </Badge>
+            {data?.recurringRules && (
+              <Badge variant="brand">
+                <Sparkles className="mr-1 h-3 w-3" />
+                {data.recurringRules.length} recurring rules
+              </Badge>
+            )}
+            {visibleConflicts.length > 0 && (
+              <Badge variant="danger">
+                ⚠ {visibleConflicts.length} xung đột
+              </Badge>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Conflict warning */}
+      {visibleConflicts.length > 0 && (
+        <ConflictWarning
+          conflicts={visibleConflicts}
+          onDismiss={(i) => setDismissedConflicts((s) => new Set([...s, i]))}
+        />
+      )}
+
+      {/* Views */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        {view === 'month' && (
+          <MonthView
+            date={date}
+            sessions={visibleSessions}
+            conflicts={visibleConflicts}
+            onSessionClick={handleSessionClick}
+          />
+        )}
+        {view === 'week' && (
+          <WeekView
+            date={date}
+            sessions={visibleSessions}
+            conflicts={visibleConflicts}
+            onSessionClick={handleSessionClick}
+          />
+        )}
+        {view === 'day' && (
+          <DayView
+            date={date}
+            sessions={visibleSessions}
+            conflicts={visibleConflicts}
+            onSessionClick={handleSessionClick}
+          />
+        )}
+        {view === 'list' && (
+          <ListView
+            sessions={visibleSessions}
+            conflicts={visibleConflicts}
+            onSessionClick={handleSessionClick}
+          />
+        )}
+      </DndContext>
+
+      {/* Modal */}
+      <SessionDetailModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        session={selectedSession}
+        allSessions={sessions}
+        onSave={handleSave}
+        onDelete={handleDelete}
+      />
+    </div>
+  )
+}
