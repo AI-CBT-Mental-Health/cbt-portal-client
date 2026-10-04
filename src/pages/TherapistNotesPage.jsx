@@ -1,46 +1,315 @@
-import { Save, StickyNote, User as UserIcon } from 'lucide-react'
+import { useState } from 'react'
+import {
+  AlertTriangle,
+  Award,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Inbox,
+  Save,
+  Search,
+  Sparkles,
+  Star,
+  User as UserIcon,
+} from 'lucide-react'
 
-import { Button, Card, CardContent, DecorativeBlob, SectionHeading, Textarea } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Input,
+  Label,
+  SectionHeading,
+  Textarea,
+} from '@/components/ui'
+import { formatDate } from '@/core/format'
+import { generateRubric } from '@/features/treatment/domain/handoutEngine'
+import { useToastStore } from '@/app/providers/toastStore'
 
 /**
- * @file TherapistNotesPage — session notes editor.
+ * @file TherapistNotesPage — homework grading inbox.
+ * Tabs: Cần chấm | Đã chấm | Tất cả.
+ * Mỗi submission có AI-suggested rubric + counselor override.
  */
+const SUBMISSIONS = [
+  {
+    id: 's-1',
+    client: 'Nguyễn Văn A',
+    clientId: 'c-001',
+    handoutId: 'thought-record-7col',
+    title: 'Thought Record 7-cột (Buổi 3)',
+    submittedAt: '2026-10-02',
+    status: 'pending',
+    formData: {
+      situation: 'Bị sếp phê bình trước nhóm',
+      automaticThought: 'Mình vô dụng, không ai tôn trọng mình',
+      emotion: 'Buồn (80), Tức giận (60)',
+      evidenceFor: 'Hay bị phê bình, nhiều sai sót gần đây',
+      evidenceAgainst: 'Được khen thưởng 3 lần trong năm, đồng nghiệp hay hỏi ý kiến',
+      alternativeThought: 'Mình có thể học hỏi từ feedback để phát triển, đây không phải dấu hiệu vô dụng',
+      rateMoodNow: 50,
+    },
+  },
+  {
+    id: 's-2',
+    client: 'Trần Thị B',
+    clientId: 'c-002',
+    handoutId: 'mood-monitoring-chart',
+    title: 'Mood Monitoring Chart tuần 1',
+    submittedAt: '2026-10-01',
+    status: 'pending',
+    formData: { week: 'CN-T7' },
+  },
+  {
+    id: 's-3',
+    client: 'Lê Văn C',
+    clientId: 'c-003',
+    handoutId: 'solved-problem-solving',
+    title: 'SOLVED Problem-Solving',
+    submittedAt: '2026-09-30',
+    status: 'graded',
+    score: 85,
+    feedback: 'Hoàn thành tốt 6 bước',
+  },
+  {
+    id: 's-4',
+    client: 'Phạm K.D',
+    clientId: 'c-004',
+    handoutId: 'abc-functional',
+    title: 'ABC Functional Analysis',
+    submittedAt: '2026-09-29',
+    status: 'graded',
+    score: 90,
+    feedback: 'Phân tích rõ ràng, nhận diện được short vs long-term consequences',
+  },
+]
+
 export function TherapistNotesPage() {
+  const [tab, setTab] = useState('pending')
+  const [search, setSearch] = useState('')
+  const [selectedId, setSelectedId] = useState(null)
+  const filtered = SUBMISSIONS.filter((s) => {
+    if (tab === 'pending' && s.status !== 'pending') return false
+    if (tab === 'graded' && s.status !== 'graded') return false
+    if (search && !s.client.toLowerCase().includes(search.toLowerCase())) return false
+    return true
+  })
+
+  const selected = filtered.find((s) => s.id === selectedId) || filtered[0]
+
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
-        <h6>Hồ sơ</h6>
-        <h4>Ghi chú <em>phiên</em></h4>
-        <p>Ghi chú chỉ dành cho tham vấn viên — bảo mật theo quy định hành nghề.</p>
+        <h6>Chấm bài</h6>
+        <h4>Hộp thư <em>chấm bài</em></h4>
+        <p>Xem và chấm điểm các bài tập mà thân chủ đã nộp.</p>
       </div>
 
+      {/* Tabs + search */}
       <Card>
-        <CardContent className="space-y-4 p-6">
-          <div className="flex items-center gap-3 rounded-lg bg-brand-50 p-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
-              <UserIcon className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-sm font-bold">Nguyễn Văn A</div>
-              <div className="text-xs text-[var(--color-muted)]">Phiên #5 · 2026-10-06</div>
-            </div>
+        <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
+          <div className="flex gap-2">
+            {[
+              { id: 'pending', label: 'Cần chấm', count: SUBMISSIONS.filter((s) => s.status === 'pending').length },
+              { id: 'graded', label: 'Đã chấm', count: SUBMISSIONS.filter((s) => s.status === 'graded').length },
+              { id: 'all', label: 'Tất cả', count: SUBMISSIONS.length },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm transition ${
+                  tab === t.id ? 'bg-brand-500 text-white' : 'text-[var(--color-muted)] hover:bg-brand-50'
+                }`}
+              >
+                {t.label}
+                <Badge variant={tab === t.id ? 'brand' : 'info'} className="ml-1">
+                  {t.count}
+                </Badge>
+              </button>
+            ))}
           </div>
-
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              <StickyNote className="h-4 w-4 text-brand-600" /> Ghi chú phiên
-            </label>
-            <Textarea rows={12} placeholder="- Tâm trạng ban đầu&#10;- Vấn đề chính được thảo luận&#10;- Bài tập CBT đã giao&#10;- Kế hoạch buổi sau..." />
-          </div>
-
-          <div className="flex justify-end gap-2">
-            <Button variant="outline">Lưu nháp</Button>
-            <Button variant="brand">
-              <Save className="h-4 w-4" /> Lưu ghi chú
-            </Button>
+          <div className="relative flex-1 min-w-[200px] max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+            <Input
+              placeholder="Tìm theo tên..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10"
+            />
           </div>
         </CardContent>
       </Card>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {/* List */}
+        <div className="cbt-stagger space-y-2 lg:col-span-1">
+          {filtered.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center text-[var(--color-muted)]">
+                <Inbox className="mx-auto h-12 w-12 opacity-30" />
+                <p className="mt-2">Không có bài cần chấm</p>
+              </CardContent>
+            </Card>
+          ) : (
+            filtered.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setSelectedId(s.id)}
+                className={`w-full rounded-lg border p-3 text-left transition ${
+                  selected?.id === s.id
+                    ? 'border-brand-500 bg-brand-50'
+                    : 'border-[var(--color-border)] hover:border-brand-300'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+                    {s.client.charAt(0)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-bold">{s.client}</div>
+                    <div className="truncate text-xs text-[var(--color-muted)]">{s.title}</div>
+                  </div>
+                  {s.status === 'pending' ? (
+                    <Badge variant="warning">Mới</Badge>
+                  ) : (
+                    <Badge variant="success">{s.score}</Badge>
+                  )}
+                </div>
+                <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--color-muted)]">
+                  <Clock className="h-3 w-3" />
+                  {s.submittedAt}
+                </div>
+              </button>
+            ))
+          )}
+        </div>
+
+        {/* Detail */}
+        <div className="lg:col-span-2">
+          {selected ? <SubmissionDetail submission={selected} /> : (
+            <Card>
+              <CardContent className="p-12 text-center text-[var(--color-muted)]">
+                Chọn submission để xem chi tiết
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
     </div>
+  )
+}
+
+function SubmissionDetail({ submission }) {
+  const push = useToastStore((s) => s.push)
+  const [score, setScore] = useState(submission.score || 0)
+  const [feedback, setFeedback] = useState(submission.feedback || '')
+
+  const suggested = submission.formData
+    ? generateRubric(submission.handoutId, submission.formData)
+    : null
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        {/* Header */}
+        <div className="flex items-center gap-3 rounded-lg bg-brand-50 p-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white">
+            <UserIcon className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-sm font-bold">{submission.client}</div>
+            <div className="text-xs text-[var(--color-muted)]">
+              {submission.title} • Nộp ngày {formatDate(submission.submittedAt)}
+            </div>
+          </div>
+        </div>
+
+        {/* AI suggested rubric */}
+        {suggested && (
+          <div className="rounded-lg border border-purple-200 bg-purple-50 p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-2 font-bold text-purple-900">
+                <Sparkles className="h-4 w-4" />
+                AI-suggested rubric
+              </h3>
+              <Badge variant="info">{suggested.score}/{suggested.maxScore}</Badge>
+            </div>
+            <p className="mt-2 text-sm text-purple-800">{suggested.feedback}</p>
+            <div className="mt-2 space-y-1 text-xs">
+              {suggested.criteria?.map((c) => (
+                <div key={c.key} className="flex items-center gap-2">
+                  {c.filled ? (
+                    <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                  ) : (
+                    <AlertTriangle className="h-3 w-3 text-amber-500" />
+                  )}
+                  <span className={c.filled ? '' : 'text-[var(--color-muted)]'}>
+                    {c.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Form data preview */}
+        {submission.formData && (
+          <div>
+            <h3 className="mb-2 font-bold">Nội dung bài nộp</h3>
+            <div className="space-y-2 rounded-lg bg-brand-50 p-4 text-sm">
+              {Object.entries(submission.formData).map(([k, v]) => (
+                <div key={k}>
+                  <strong className="text-[var(--color-muted)]">{k}:</strong>{' '}
+                  {String(v).substring(0, 200)}
+                  {String(v).length > 200 && '...'}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Grade */}
+        <div className="space-y-3 border-t pt-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Điểm (0-100)</Label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={score}
+                  onChange={(e) => setScore(Number(e.target.value))}
+                  className="flex-1"
+                />
+                <span className="w-12 text-right text-2xl font-bold text-brand-700">
+                  {score}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Nhận xét cho thân chủ</Label>
+            <Textarea
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              rows={4}
+              placeholder="Nhận xét chi tiết..."
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2 border-t pt-3">
+          <Button variant="outline">Lưu nháp</Button>
+          <Button
+            variant="brand"
+            onClick={() => push('success', `Đã chấm ${score}/100 cho ${submission.client}`)}
+          >
+            <Save className="h-4 w-4" /> Gửi điểm & phản hồi
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   )
 }

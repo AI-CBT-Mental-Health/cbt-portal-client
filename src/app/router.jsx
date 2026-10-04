@@ -23,10 +23,14 @@ import { ArticlesPage } from '@/pages/ArticlesPage'
 import { ClientArticlesPage } from '@/pages/ClientArticlesPage'
 import { ClientChatPage } from '@/pages/ClientChatPage'
 import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
+import { ClientCrisisSupportPage } from '@/pages/ClientCrisisSupportPage'
+import { ClientCurriculumPage } from '@/pages/ClientCurriculumPage'
 import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientIntakePage } from '@/pages/ClientIntakePage'
 import { ClientMoodPage } from '@/pages/ClientMoodPage'
+import { ClientQuizPage } from '@/pages/ClientQuizPage'
+import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { CounselorDetailPage } from '@/pages/CounselorDetailPage'
 import { CounselorsPage } from '@/pages/CounselorsPage'
@@ -87,10 +91,14 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/client/dashboard" replace /> },
       { path: 'dashboard', element: <ClientDashboardPage /> },
       { path: 'intake', element: <ClientIntakePage /> },
+      { path: 'crisis-support', element: <ClientCrisisSupportPage /> },
       { path: 'counselors', element: <ClientCounselorsPage /> },
+      { path: 'curriculum', element: <ClientCurriculumPage /> },
+      { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'chat', element: <ClientChatPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
       { path: 'exercises', element: <ClientExercisesPage /> },
+      { path: 'quiz', element: <ClientQuizPage /> },
       { path: 'articles', element: <ClientArticlesPage /> },
     ],
   },

@@ -1,8 +1,19 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, Award, Briefcase, Star } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  CheckCircle2,
+  GitCompare,
+  Shield,
+  Star,
+  X,
+} from 'lucide-react'
 
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   SectionHeading,
@@ -12,79 +23,275 @@ import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { rankCounselors } from '@/features/matching/domain/matcher'
 
 /**
- * @file ClientCounselorsPage — counselors list với match score.
+ * @file ClientCounselorsPage — ranked counselors với match breakdown + compare modal.
  */
 export function ClientCounselorsPage() {
+  const location = useLocation()
   const { data, isLoading } = useCounselors()
   const counselors = data?.counselors || []
+
+  // State từ intake wizard (navigate từ /client/intake)
+  const intakeContext = location.state || {}
+
+  // Build matching context
+  const phqScore = intakeContext.phqResult?.score ?? 7 // mock default
+  const crisis = intakeContext.phqResult?.crisis ?? false
+
   const ranked = rankCounselors(
     counselors.map((c) => ({ ...c, available: true, courseCount: 3 })),
-    { specialtyNeeded: ['Trầm cảm', 'Lo âu'] },
+    {
+      specialtyNeeded: intakeContext.specialtyNeeded || ['Trầm cảm', 'Lo âu'],
+      phq9Score: phqScore,
+      crisis,
+      populations: intakeContext.populations || ['adults'],
+      preferredFormat: 'video',
+    },
     6,
   )
+
+  // Compare modal state
+  const [compareIds, setCompareIds] = useState([])
+  const [showCompare, setShowCompare] = useState(false)
+
+  const toggleCompare = (id) => {
+    setCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev,
+    )
+  }
+
+  const compareList = ranked.filter((c) => compareIds.includes(c.id))
 
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
         <h6>Matching</h6>
         <h4>Tham vấn viên <em>phù hợp</em></h4>
-        <p>Được xếp hạng theo nhu cầu, chuyên môn và điểm phù hợp với bạn.</p>
+        <p>
+          Được xếp hạng theo chuyên môn, đối tượng phù hợp và điểm match tổng thể.
+          {intakeContext.phqResult && (
+            <> PHQ-9: <strong>{phqScore}/27</strong>{crisis && ' • Crisis flag'}</>
+          )}
+        </p>
       </div>
+
+      {/* Compare bar */}
+      {compareIds.length > 0 && (
+        <Card variant="gradient-border" className="sticky top-20 z-10">
+          <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
+            <div className="flex items-center gap-2">
+              <GitCompare className="h-5 w-5 text-brand-600" />
+              <span className="text-sm font-medium">
+                Đã chọn {compareIds.length}/3 để so sánh
+              </span>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setCompareIds([])}>
+                Xóa hết
+              </Button>
+              <Button variant="brand" size="sm" onClick={() => setShowCompare(true)}>
+                So sánh ngay
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {isLoading ? (
         <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
       ) : (
         <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {ranked.map((c) => (
-            <Card key={c.id} interactive className="overflow-hidden">
-              <CardContent className="p-5">
-                <div className="flex items-start gap-3">
-                  <div className="cbt-avatar-ring h-14 w-14 shrink-0">
-                    <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="truncate font-bold">{c.fullName}</h3>
-                    <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
-                    <div className="mt-1.5">
-                      <Badge variant="brand" className="font-bold">
-                        ⭐ Match: {c.matchScore}%
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-1">
-                  {c.specialty.slice(0, 3).map((s) => (
-                    <Badge key={s} variant="brand">
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="mt-3 flex items-center gap-3 text-xs text-[var(--color-muted)]">
-                  <span className="flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {c.rating}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Briefcase className="h-3 w-3" /> {c.totalSessions} phiên
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Award className="h-3 w-3" /> {c.experience} năm
-                  </span>
-                </div>
-                <div className="mt-3 flex items-baseline justify-between">
-                  <div className="cbt-stat-card-value text-xl">{formatVND(c.pricePerSession)}</div>
-                  <Link
-                    to={`/counselors/${c.id}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition-all duration-200 hover:gap-2 hover:text-brand-700"
-                  >
-                    Xem <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-                <div className="text-xs text-[var(--color-muted)]">/ buổi</div>
-              </CardContent>
-            </Card>
+            <CounselorCard
+              key={c.id}
+              counselor={c}
+              isComparing={compareIds.includes(c.id)}
+              onToggleCompare={() => toggleCompare(c.id)}
+            />
           ))}
         </div>
       )}
+
+      {/* Compare modal */}
+      {showCompare && compareList.length > 1 && (
+        <CompareModal counselors={compareList} onClose={() => setShowCompare(false)} />
+      )}
+    </div>
+  )
+}
+
+function CounselorCard({ counselor, isComparing, onToggleCompare }) {
+  const c = counselor
+  const breakdown = counselor.breakdown || {}
+
+  return (
+    <Card interactive className="relative overflow-hidden">
+      {/* Match badge */}
+      <div className="absolute right-3 top-3">
+        <Badge
+          variant={c.matchScore >= 80 ? 'success' : c.matchScore >= 60 ? 'info' : 'warning'}
+          className="text-base font-bold"
+        >
+          ⭐ {c.matchScore}%
+        </Badge>
+      </div>
+
+      {/* Compare checkbox */}
+      <button
+        onClick={onToggleCompare}
+        className={`absolute left-3 top-3 flex h-6 w-6 items-center justify-center rounded border-2 transition ${
+          isComparing ? 'border-brand-500 bg-brand-500 text-white' : 'border-[var(--color-border)] bg-white'
+        }`}
+        aria-label="Chọn để so sánh"
+      >
+        {isComparing && <CheckCircle2 className="h-4 w-4" />}
+      </button>
+
+      <CardContent className="space-y-3 p-5">
+        <div className="flex items-start gap-3 pt-2">
+          <div className="cbt-avatar-ring h-14 w-14 shrink-0">
+            <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate font-bold">{c.fullName}</h3>
+            <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
+          </div>
+        </div>
+
+        {/* Match reasons */}
+        {counselor.reasons && counselor.reasons.length > 0 && (
+          <div className="rounded-lg bg-brand-50 p-2.5 text-xs">
+            <strong className="text-brand-700">Lý do match:</strong>
+            <ul className="mt-1 space-y-0.5 text-[var(--color-text)]">
+              {counselor.reasons.slice(0, 3).map((r, i) => (
+                <li key={i} className="flex items-start gap-1">
+                  <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-1">
+          {c.specialty.slice(0, 3).map((s) => (
+            <Badge key={s} variant="brand">
+              {s}
+            </Badge>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
+          <span className="flex items-center gap-1">
+            <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {c.rating}
+          </span>
+          <span className="flex items-center gap-1">
+            <Briefcase className="h-3 w-3" /> {c.totalSessions} phiên
+          </span>
+          <span className="flex items-center gap-1">
+            <Award className="h-3 w-3" /> {c.experience} năm
+          </span>
+        </div>
+
+        {/* Clinical indicators */}
+        <div className="flex flex-wrap gap-1">
+          {c.crisisCompetent && (
+            <Badge variant="warning" className="text-xs">
+              <Shield className="mr-1 inline h-3 w-3" />
+              Crisis
+            </Badge>
+          )}
+          {c.maxSeverity && (
+            <Badge variant="info" className="text-xs">
+              Max: {c.maxSeverity}
+            </Badge>
+          )}
+        </div>
+
+        <div className="flex items-baseline justify-between border-t pt-3">
+          <div>
+            <div className="cbt-stat-card-value text-xl">{formatVND(c.pricePerSession)}</div>
+            <div className="text-xs text-[var(--color-muted)]">/ buổi</div>
+          </div>
+          <Link
+            to={`/counselors/${c.id}`}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition-all duration-200 hover:gap-2 hover:text-brand-700"
+          >
+            Xem chi tiết <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function CompareModal({ counselors, onClose }) {
+  const fields = [
+    { key: 'fullName', label: 'Họ tên' },
+    { key: 'specialty', label: 'Chuyên môn', format: (v) => v?.join(', ') },
+    { key: 'rating', label: 'Rating' },
+    { key: 'experience', label: 'Kinh nghiệm', format: (v) => `${v}+ năm` },
+    { key: 'pricePerSession', label: 'Phí / buổi', format: (v) => formatVND(v) },
+    { key: 'location', label: 'Vị trí' },
+    { key: 'languages', label: 'Ngôn ngữ' },
+    { key: 'populationSuitability', label: 'Đối tượng', format: (v) => v?.length },
+    { key: 'treatmentModalities', label: 'Phương pháp', format: (v) => v?.join(', ') },
+    { key: 'crisisCompetent', label: 'Crisis competent', format: (v) => (v ? '✓' : '✗') },
+    { key: 'maxSeverity', label: 'Max severity' },
+    { key: 'matchScore', label: 'Match score', suffix: '%' },
+  ]
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[90vh] w-full max-w-5xl overflow-auto rounded-[var(--radius-card)] bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 flex items-center justify-between border-b bg-white p-4">
+          <h2 className="text-xl font-bold">So sánh {counselors.length} tham vấn viên</h2>
+          <button onClick={onClose} className="rounded-full p-2 hover:bg-brand-50">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="overflow-x-auto p-4">
+          <table className="w-full text-sm">
+            <thead>
+              <tr>
+                <th className="border-b p-3 text-left text-xs text-[var(--color-muted)]">Tiêu chí</th>
+                {counselors.map((c) => (
+                  <th key={c.id} className="border-b p-3 text-center">
+                    <div className="font-bold">{c.fullName}</div>
+                    <div className="text-xs text-[var(--color-muted)]">{c.title}</div>
+                    <Badge variant="info" className="mt-1">
+                      {c.matchScore}%
+                    </Badge>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {fields.map((f) => (
+                <tr key={f.key}>
+                  <td className="border-b p-3 font-medium">{f.label}</td>
+                  {counselors.map((c) => {
+                    const val = c[f.key]
+                    const display = f.format ? f.format(val) : val
+                    return (
+                      <td key={c.id} className="border-b p-3 text-center">
+                        {display}
+                        {f.suffix && f.suffix}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   )
 }

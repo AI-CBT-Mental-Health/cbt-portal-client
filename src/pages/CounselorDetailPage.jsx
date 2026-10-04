@@ -1,12 +1,25 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Award, Briefcase, Calendar, GraduationCap, Languages, Star } from 'lucide-react'
+import {
+  ArrowLeft,
+  Award,
+  Briefcase,
+  Calendar,
+  GraduationCap,
+  Languages,
+  Shield,
+  Sparkles,
+  Star,
+  Users,
+  Video,
+} from 'lucide-react'
 
 import { Badge, Button, Card, CardContent, DecorativeBlob } from '@/components/ui'
 import { formatDateTime, formatVND } from '@/core/format'
 import { useCounselor } from '@/features/counselors/data/useCounselors'
 
 /**
- * @file CounselorDetailPage — Chi tiết tham vấn viên với design soul mới.
+ * @file CounselorDetailPage — Chi tiết tham vấn viên với 5 sections.
+ * Sections: Giới thiệu | Chuyên môn | Bằng cấp | Phương pháp | Lịch khả dụng
  */
 export function CounselorDetailPage() {
   const { id } = useParams()
@@ -54,7 +67,7 @@ export function CounselorDetailPage() {
               className="h-full w-full rounded-full object-cover"
             />
           </div>
-          <div>
+          <div className="flex-1">
             <h1 className="text-3xl font-extrabold sm:text-4xl">
               {counselor.fullName}
             </h1>
@@ -69,6 +82,11 @@ export function CounselorDetailPage() {
               <Badge variant="success">
                 <Award className="h-3 w-3" /> {counselor.experience} năm KN
               </Badge>
+              {counselor.crisisCompetent && (
+                <Badge variant="warning">
+                  <Shield className="h-3 w-3" /> Crisis Competent
+                </Badge>
+              )}
             </div>
           </div>
         </div>
@@ -77,6 +95,7 @@ export function CounselorDetailPage() {
       <section className="py-12">
         <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
           <div className="cbt-stagger space-y-6 lg:col-span-2">
+            {/* Giới thiệu */}
             <Card>
               <CardContent className="space-y-3 p-6">
                 <h2 className="text-xl font-bold">Giới thiệu</h2>
@@ -84,6 +103,7 @@ export function CounselorDetailPage() {
               </CardContent>
             </Card>
 
+            {/* Chuyên môn */}
             <Card>
               <CardContent className="space-y-3 p-6">
                 <h2 className="text-xl font-bold">Chuyên môn</h2>
@@ -106,14 +126,47 @@ export function CounselorDetailPage() {
                       {counselor.languages}
                     </span>
                   </p>
+                  {counselor.location && (
+                    <p>
+                      <strong className="text-[var(--color-text)]">Vị trí:</strong>{' '}
+                      {counselor.location}
+                    </p>
+                  )}
                 </div>
               </CardContent>
             </Card>
 
+            {/* Bằng cấp & Học vấn */}
+            {counselor.education?.length > 0 && (
+              <Card>
+                <CardContent className="space-y-3 p-6">
+                  <h2 className="flex items-center gap-2 text-xl font-bold">
+                    <GraduationCap className="h-5 w-5 text-brand-600" /> Học vấn
+                  </h2>
+                  <div className="space-y-3">
+                    {counselor.education.map((e, i) => (
+                      <div key={i} className="flex gap-3 border-l-2 border-brand-200 pl-4">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                          <GraduationCap className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-semibold">{e.degree}</div>
+                          <div className="text-xs text-[var(--color-muted)]">
+                            {e.institution} • {e.year}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Chứng chỉ */}
             <Card>
               <CardContent className="space-y-3 p-6">
                 <h2 className="flex items-center gap-2 text-xl font-bold">
-                  <GraduationCap className="h-5 w-5 text-brand-600" /> Chứng chỉ
+                  <Award className="h-5 w-5 text-amber-500" /> Chứng chỉ
                 </h2>
                 <ul className="space-y-2 text-sm">
                   {counselor.certifications.map((cert) => (
@@ -127,6 +180,71 @@ export function CounselorDetailPage() {
                 </ul>
               </CardContent>
             </Card>
+
+            {/* Phương pháp & Đối tượng phù hợp */}
+            {(counselor.treatmentModalities?.length > 0 || counselor.populationSuitability?.length > 0) && (
+              <Card>
+                <CardContent className="space-y-4 p-6">
+                  <h2 className="flex items-center gap-2 text-xl font-bold">
+                    <Sparkles className="h-5 w-5 text-purple-500" /> Phương pháp & Đối tượng
+                  </h2>
+
+                  {counselor.treatmentModalities?.length > 0 && (
+                    <div>
+                      <h3 className="mb-2 text-sm font-semibold text-[var(--color-muted)]">
+                        Phương pháp đã đào tạo
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {counselor.treatmentModalities.map((m) => (
+                          <Badge key={m} variant="info">
+                            {m}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {counselor.populationSuitability?.length > 0 && (
+                    <div>
+                      <h3 className="mb-2 text-sm font-semibold text-[var(--color-muted)]">
+                        Đối tượng phù hợp
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {counselor.populationSuitability.map((p) => (
+                          <Badge key={p} variant="success">
+                            {p === 'adolescents' && 'Thanh thiếu niên'}
+                            {p === 'adults' && 'Người trưởng thành'}
+                            {p === 'older_adults' && 'Người cao tuổi'}
+                            {p === 'veterans' && 'Cựu chiến binh'}
+                            {p === 'perinatal' && 'Phụ nữ sau sinh'}
+                            {p === 'telehealth_ok' && 'Tư vấn từ xa'}
+                            {p === 'comorbidity_ok' && 'Đồng bệnh'}
+                            {p === 'axis_ii_ok' && 'Rối loạn nhân cách'}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg bg-amber-50 p-3 text-sm">
+                      <strong>Mức độ tối đa nhận:</strong> {counselor.maxSeverity}
+                    </div>
+                    <div className="rounded-lg bg-emerald-50 p-3 text-sm">
+                      <strong>Khủng hoảng:</strong>{' '}
+                      {counselor.crisisCompetent ? 'Có thể xử lý' : 'Không'}
+                    </div>
+                  </div>
+
+                  {counselor.sessionFormats?.length > 0 && (
+                    <div className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
+                      <Video className="h-4 w-4" />
+                      <span>Hình thức: {counselor.sessionFormats.join(', ')}</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           <div className="space-y-4">
@@ -146,9 +264,14 @@ export function CounselorDetailPage() {
                     {formatDateTime(counselor.nextAvailable)}
                   </div>
                 </div>
+                {counselor.responseTime && (
+                  <div className="rounded-lg bg-blue-50 p-3 text-xs">
+                    <strong>Phản hồi:</strong> {counselor.responseTime}
+                  </div>
+                )}
                 <Link to="/register" className="block">
                   <Button variant="brand" className="w-full" size="lg">
-                    Đặt lịch ngay
+                    <Users className="h-4 w-4" /> Đặt lịch ngay
                   </Button>
                 </Link>
                 <Link to="/counselors" className="block">

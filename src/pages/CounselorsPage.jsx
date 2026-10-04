@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Briefcase, Star } from 'lucide-react'
+import { Award, Briefcase, Shield, Star } from 'lucide-react'
 
 import {
   Badge,
   Card,
   CardContent,
   DecorativeBlob,
-  SectionHeading,
 } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
- * @file CounselorsPage — Danh sách tham vấn viên với design soul mới.
+ * @file CounselorsPage — Danh sách tham vấn viên với filter specialty.
  */
 export function CounselorsPage() {
   const { data, isLoading } = useCounselors()
@@ -47,7 +46,8 @@ export function CounselorsPage() {
             Đội ngũ <span className="text-eduwell">tham vấn viên</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-muted)]">
-            Được đào tạo chuyên sâu về CBT, có chứng chỉ hành nghề và nhiều năm kinh nghiệm
+            Được đào tạo chuyên sâu về CBT, có chứng chỉ hành nghề và nhiều năm kinh nghiệm.
+            Tất cả đều qua đánh giá population suitability và clinical expertise.
           </p>
         </div>
       </section>
@@ -109,6 +109,22 @@ export function CounselorsPage() {
                         </Badge>
                       ))}
                     </div>
+
+                    {/* New clinical badges */}
+                    <div className="flex flex-wrap justify-center gap-1">
+                      {c.crisisCompetent && (
+                        <Badge variant="warning" className="text-xs">
+                          <Shield className="mr-1 inline h-3 w-3" />
+                          Khủng hoảng
+                        </Badge>
+                      )}
+                      {c.maxSeverity && (
+                        <Badge variant="info" className="text-xs">
+                          Max: {c.maxSeverity}
+                        </Badge>
+                      )}
+                    </div>
+
                     <div className="pt-2">
                       <div className="cbt-stat-card-value text-2xl">
                         {formatVND(c.pricePerSession)}

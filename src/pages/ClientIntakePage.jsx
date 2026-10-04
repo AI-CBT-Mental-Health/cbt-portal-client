@@ -1,5 +1,18 @@
 import { useState } from 'react'
-import { RotateCcw, CheckCircle2, AlertTriangle, Sparkles } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  FileCheck,
+  Heart,
+  Phone,
+  RotateCcw,
+  Shield,
+  Sparkles,
+  Target,
+} from 'lucide-react'
 
 import {
   Alert,
@@ -9,124 +22,265 @@ import {
   CardContent,
   DecorativeBlob,
   SectionHeading,
+  Textarea,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
 import { scorePhq9, PHQ9_QUESTIONS, PHQ9_OPTIONS } from '@/features/phq9/domain/scoring'
+import { shouldHardBlockFromPhq } from '@/features/chat/domain/crisisDetector'
+import { suggestSpecialty, suggestPopulations } from '@/features/matching/domain/matcher'
 import { useToastStore } from '@/app/providers/toastStore'
 
 /**
- * @file ClientIntakePage — PHQ-9 form với design soul.
+ * @file ClientIntakePage — 5-step intake wizard với hard-block khi PHQ-9 crisis.
+ *
+ * Steps:
+ * 1. Đồng ý tham gia (informed consent)
+ * 2. PHQ-9 screening (9 câu hỏi)
+ * 3. Tình trạng bổ sung (intake text + lifestyle)
+ * 4. Mục tiêu điều trị (goal setting)
+ * 5. Đánh giá suitability (motivation, time, social support)
+ *
+ * Hard-block: nếu PHQ-9 Q9 ≥ 1 hoặc score ≥ 15 → redirect tới /client/crisis-support
  */
 export function ClientIntakePage() {
   const push = useToastStore((s) => s.push)
-  const [answers, setAnswers] = useState({})
-  const [result, setResult] = useState(null)
+  const navigate = useNavigate()
+  const [step, setStep] = useState(1)
+  const [data, setData] = useState({
+    consent: false,
+    phqAnswers: {},
+    intakeText: '',
+    lifestyle: { sleep: '', exercise: '', socialSupport: '' },
+    goals: { broadGoal: '', operationalGoals: [] },
+    suitability: { motivation: 0, timeCommitment: '', socialSupport: 0 },
+  })
 
-  const setAnswer = (qid, val) => setAnswers((a) => ({ ...a, [qid]: val }))
-  const allAnswered = PHQ9_QUESTIONS.every((q) => answers[q.id] !== undefined)
-  const progress = Math.round((Object.keys(answers).length / PHQ9_QUESTIONS.length) * 100)
+  const totalSteps = 5
 
-  const submit = () => {
-    const r = scorePhq9(answers)
-    setResult(r)
-    push(r.crisis ? 'error' : 'success', r.crisis ? 'Phát hiện dấu hiệu khủng hoảng. Vui lòng liên hệ hỗ trợ.' : 'Đánh giá hoàn tất')
+  const updateData = (patch) => setData((d) => ({ ...d, ...patch }))
+
+  const canProceed = () => {
+    if (step === 1) return data.consent
+    if (step === 2) return PHQ9_QUESTIONS.every((q) => data.phqAnswers[q.id] !== undefined)
+    if (step === 3) return data.intakeText.trim().length > 0
+    if (step === 4) return data.goals.broadGoal.trim().length > 0
+    if (step === 5) return data.suitability.motivation > 0 && data.suitability.timeCommitment
+    return false
   }
 
-  if (result) {
-    return (
-      <div className="space-y-6">
-        <div className="cbt-section-heading" data-divider="true">
-          <h6>Kết quả</h6>
-          <h4>Đánh giá <em>PHQ-9</em> của bạn</h4>
-        </div>
+  const next = () => {
+    if (step === 2) {
+      // Check hard-block ngay sau PHQ-9
+      const result = scorePhq9(data.phqAnswers)
+      if (shouldHardBlockFromPhq(result)) {
+        push('error', 'Phát hiện dấu hiệu khủng hoản. Chuyển sang trang hỗ trợ khẩn cấp.')
+        navigate('/client/crisis-support', {
+          state: { phqResult: result, fromIntake: true },
+        })
+        return
+      }
+    }
+    setStep((s) => Math.min(s + 1, totalSteps))
+  }
 
-        <Card variant="gradient-border">
-          <div className="h-1.5 rounded-t-[var(--radius-card)] bg-eduwell" />
-          <CardContent className="space-y-5 p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm text-[var(--color-muted)]">Điểm PHQ-9</div>
-                <div
-                  className="text-5xl font-black"
-                  style={{ color: severityColor(result.severity.level) }}
-                >
-                  {result.score}<span className="text-lg font-medium text-[var(--color-muted)]">/27</span>
-                </div>
-                <Badge variant="info" className="mt-2">{result.severity.label}</Badge>
-              </div>
-              <div className="rounded-2xl bg-brand-50 p-3">
-                <CheckCircle2 className="h-8 w-8 text-brand-600" />
-              </div>
-            </div>
-            <p className="leading-relaxed text-[var(--color-muted)]">{result.severity.description}</p>
-            {result.crisis && (
-              <Alert variant="crisis">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-5 w-5 shrink-0" />
-                  <div>
-                    <strong>Phát hiện dấu hiệu khủng hoảng.</strong> Vui lòng liên hệ đường dây khẩn cấp hoặc tham vấn viên ngay.
-                  </div>
-                </div>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
+  const prev = () => setStep((s) => Math.max(s - 1, 1))
 
-        <Card>
-          <CardContent className="p-6">
-            <SectionHeading eyebrow="Gợi ý" title="Khuyến nghị cho bạn" />
-            <ul className="mt-4 space-y-2">
-              {result.recommendations.map((r, i) => (
-                <li
-                  key={i}
-                  className="flex items-start gap-2 rounded-lg border border-[var(--color-border)] p-3"
-                >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs text-brand-700">
-                    {i + 1}
-                  </span>
-                  <span className="text-sm">{r}</span>
-                </li>
-              ))}
-            </ul>
-            <Button
-              variant="outline"
-              className="mt-6"
-              onClick={() => { setResult(null); setAnswers({}) }}
-            >
-              <RotateCcw className="h-4 w-4" /> Làm lại
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    )
+  const finish = () => {
+    const phqResult = scorePhq9(data.phqAnswers)
+    if (shouldHardBlockFromPhq(phqResult)) {
+      navigate('/client/crisis-support', { state: { phqResult, fromIntake: true } })
+      return
+    }
+
+    // Compute suggested specialties + populations
+    const specialty = suggestSpecialty(phqResult.score, data.intakeText)
+    const populations = suggestPopulations(data.intakeText)
+
+    push('success', 'Hoàn thành đánh giá!')
+    navigate('/client/counselors', {
+      state: {
+        phqResult,
+        specialtyNeeded: specialty,
+        populations,
+        intakeText: data.intakeText,
+        goals: data.goals,
+        suitability: data.suitability,
+      },
+    })
   }
 
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
-        <h6>Sàng lọc</h6>
-        <h4>Đánh giá <em>PHQ-9</em></h4>
-        <p>Trong 2 tuần qua, bạn thường xuyên gặp phải các vấn đề sau đến mức nào?</p>
+        <h6>Đánh giá ban đầu</h6>
+        <h4>Intake <em>5 bước</em></h4>
+        <p>Trước khi bắt đầu trị liệu, chúng tôi cần hiểu rõ tình trạng và mục tiêu của bạn.</p>
       </div>
 
-      {/* Progress bar */}
-      <div className="sticky top-20 z-10 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-white/95 p-3 backdrop-blur-md">
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-semibold text-[var(--color-muted)]">Tiến độ</span>
-          <span className="font-bold text-brand-600">{progress}%</span>
+      {/* Stepper */}
+      <Card>
+        <CardContent className="p-6">
+          <Stepper currentStep={step} totalSteps={totalSteps} />
+        </CardContent>
+      </Card>
+
+      <div className="cbt-stagger">
+        {step === 1 && <Step1Consent data={data} updateData={updateData} />}
+        {step === 2 && <Step2Phq9 data={data} updateData={updateData} />}
+        {step === 3 && <Step3IntakeText data={data} updateData={updateData} />}
+        {step === 4 && <Step4Goals data={data} updateData={updateData} />}
+        {step === 5 && <Step5Suitability data={data} updateData={updateData} />}
+      </div>
+
+      {/* Navigation */}
+      <div className="flex items-center justify-between">
+        <Button variant="outline" onClick={prev} disabled={step === 1}>
+          <ArrowLeft className="h-4 w-4" /> Quay lại
+        </Button>
+        {step < totalSteps ? (
+          <Button variant="brand" size="lg" onClick={next} disabled={!canProceed()}>
+            Tiếp tục <ArrowRight className="h-4 w-4" />
+          </Button>
+        ) : (
+          <Button variant="brand" size="lg" onClick={finish} disabled={!canProceed()}>
+            <Sparkles className="h-4 w-4" /> Hoàn thành
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Stepper({ currentStep, totalSteps }) {
+  const steps = [
+    { num: 1, label: 'Đồng ý', icon: FileCheck },
+    { num: 2, label: 'PHQ-9', icon: Heart },
+    { num: 3, label: 'Tình trạng', icon: Target },
+    { num: 4, label: 'Mục tiêu', icon: Sparkles },
+    { num: 5, label: 'Suitability', icon: Shield },
+  ]
+  return (
+    <div className="flex items-center justify-between">
+      {steps.map((s, i) => {
+        const Icon = s.icon
+        const done = currentStep > s.num
+        const active = currentStep === s.num
+        return (
+          <div key={s.num} className="flex flex-1 items-center">
+            <div className="flex flex-col items-center">
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-bold transition ${
+                  done
+                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                    : active
+                      ? 'border-brand-500 bg-brand-500 text-white'
+                      : 'border-[var(--color-border)] bg-white text-[var(--color-muted)]'
+                }`}
+              >
+                {done ? <CheckCircle2 className="h-5 w-5" /> : <Icon className="h-4 w-4" />}
+              </div>
+              <div
+                className={`mt-2 text-xs font-medium ${
+                  active ? 'text-brand-700' : done ? 'text-emerald-700' : 'text-[var(--color-muted)]'
+                }`}
+              >
+                {s.label}
+              </div>
+            </div>
+            {i < steps.length - 1 && (
+              <div
+                className={`mx-2 h-0.5 flex-1 ${
+                  currentStep > s.num ? 'bg-emerald-500' : 'bg-[var(--color-border)]'
+                }`}
+              />
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function Step1Consent({ data, updateData }) {
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        <SectionHeading eyebrow="Bước 1/5" title="Đồng ý tham gia" />
+        <div className="space-y-3 rounded-lg bg-blue-50 p-4 text-sm leading-relaxed">
+          <p>
+            <strong>Trị liệu nhận thức - hành vi (CBT)</strong> là phương pháp trị liệu dựa trên bằng chứng,
+            giúp bạn nhận diện và thay đổi suy nghĩ cũng như hành vi không có lợi.
+          </p>
+          <p>
+            Quy trình gồm <strong>4-8 buổi trị liệu</strong> (Brief CBT) qua video/chat ẩn danh,
+            kèm bài tập về nhà hằng tuần. Bạn có quyền dừng bất cứ lúc nào.
+          </p>
+          <p>
+            Mọi thông tin được bảo mật theo tiêu chuẩn <strong>HIPAA</strong>. Trong trường hợp
+            phát hiện ý nghĩ tự hại, hệ thống sẽ tự động hiển thị đường dây khẩn cấp và yêu cầu
+            bạn liên hệ hỗ trợ chuyên nghiệp.
+          </p>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-50">
-          <div
-            className="h-full rounded-full bg-eduwell transition-all duration-500"
-            style={{ width: `${progress}%` }}
+
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div>
+              <strong>Trần trọng lưu ý:</strong> Nếu bạn đang trong tình trạng khẩn cấp,
+              vui lòng gọi <strong>115</strong> (Cấp cứu y tế) hoặc <strong>111</strong> (Bảo vệ trẻ em) ngay lập tức.
+            </div>
+          </div>
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border-2 border-brand-200 bg-brand-50 p-4 transition hover:border-brand-400">
+          <input
+            type="checkbox"
+            checked={data.consent}
+            onChange={(e) => updateData({ consent: e.target.checked })}
+            className="mt-1 h-5 w-5 cursor-pointer"
           />
-        </div>
-      </div>
+          <span className="text-sm">
+            Tôi đã đọc và đồng ý với các điều khoản trên. Tôi hiểu rằng đây là dịch vụ hỗ trợ tâm lý
+            và không thay thế chẩn đoán y khoa.
+          </span>
+        </label>
+      </CardContent>
+    </Card>
+  )
+}
 
-      <div className="cbt-stagger space-y-4">
-        {PHQ9_QUESTIONS.map((q, idx) => (
-          <Card key={q.id} className="border-[var(--color-border)]">
-            <CardContent className="p-5">
+function Step2Phq9({ data, updateData }) {
+  const setAnswer = (qid, val) =>
+    updateData({ phqAnswers: { ...data.phqAnswers, [qid]: val } })
+  const progress = Math.round(
+    (Object.keys(data.phqAnswers).length / PHQ9_QUESTIONS.length) * 100,
+  )
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        <SectionHeading
+          eyebrow="Bước 2/5"
+          title="Sàng lọc PHQ-9"
+          description="9 câu hỏi đánh giá mức độ trầm cảm trong 2 tuần qua."
+        />
+
+        <div className="sticky top-20 z-10 rounded-lg border border-[var(--color-border)] bg-white/95 p-3 backdrop-blur-md">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-[var(--color-muted)]">Tiến độ</span>
+            <span className="font-bold text-brand-600">{progress}%</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-50">
+            <div
+              className="h-full rounded-full bg-eduwell transition-all duration-500"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {PHQ9_QUESTIONS.map((q, idx) => (
+            <div key={q.id} className="rounded-lg border border-[var(--color-border)] p-4">
               <div className="flex gap-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
                   {idx + 1}
@@ -139,7 +293,7 @@ export function ClientIntakePage() {
                         key={opt.value}
                         type="button"
                         onClick={() => setAnswer(q.id, opt.value)}
-                        className={`cbt-filter-pill ${answers[q.id] === opt.value ? 'active' : ''}`}
+                        className={`cbt-filter-pill ${data.phqAnswers[q.id] === opt.value ? 'active' : ''}`}
                       >
                         {opt.label}
                       </button>
@@ -147,16 +301,238 @@ export function ClientIntakePage() {
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
-      <div className="flex justify-end">
-        <Button variant="brand" size="lg" disabled={!allAnswered} onClick={submit}>
-          <Sparkles className="h-4 w-4" /> Xem kết quả
-        </Button>
-      </div>
-    </div>
+function Step3IntakeText({ data, updateData }) {
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        <SectionHeading
+          eyebrow="Bước 3/5"
+          title="Tình trạng của bạn"
+          description="Mô tả chi tiết để tham vấn viên hiểu rõ hơn."
+        />
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium">
+            Mô tả tình trạng hiện tại <span className="text-red-500">*</span>
+          </label>
+          <Textarea
+            value={data.intakeText}
+            onChange={(e) => updateData({ intakeText: e.target.value })}
+            placeholder="Ví dụ: Mình cảm thấy lo lắng trước mỗi kỳ thi, mất ngủ 3 đêm qua, không muốn gặp bạn bè..."
+            rows={5}
+          />
+          <p className="text-xs text-[var(--color-muted)]">
+            AI sẽ dùng thông tin này để gợi ý chuyên môn tham vấn viên phù hợp.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Giấc ngủ</label>
+            <select
+              value={data.lifestyle.sleep}
+              onChange={(e) =>
+                updateData({ lifestyle: { ...data.lifestyle, sleep: e.target.value } })
+              }
+              className="cbt-input-pill w-full"
+            >
+              <option value="">Chọn...</option>
+              <option value="good">Tốt (7-9h/đêm)</option>
+              <option value="fair">Trung bình (5-7h)</option>
+              <option value="poor">Kém (&lt;5h hoặc mất ngủ)</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Vận động</label>
+            <select
+              value={data.lifestyle.exercise}
+              onChange={(e) =>
+                updateData({ lifestyle: { ...data.lifestyle, exercise: e.target.value } })
+              }
+              className="cbt-input-pill w-full"
+            >
+              <option value="">Chọn...</option>
+              <option value="regular">Thường xuyên (3+ lần/tuần)</option>
+              <option value="occasional">Thỉnh thoảng (1-2 lần/tuần)</option>
+              <option value="sedentary">Ít vận động</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Hỗ trợ xã hội</label>
+            <select
+              value={data.lifestyle.socialSupport}
+              onChange={(e) =>
+                updateData({ lifestyle: { ...data.lifestyle, socialSupport: e.target.value } })
+              }
+              className="cbt-input-pill w-full"
+            >
+              <option value="">Chọn...</option>
+              <option value="strong">Mạnh (gia đình/bạn bè hỗ trợ)</option>
+              <option value="moderate">Trung bình</option>
+              <option value="weak">Yếu/ít</option>
+            </select>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function Step4Goals({ data, updateData }) {
+  const goals = data.goals.operationalGoals || []
+  const toggle = (g) => {
+    const next = goals.includes(g) ? goals.filter((x) => x !== g) : [...goals, g]
+    updateData({ goals: { ...data.goals, operationalGoals: next } })
+  }
+
+  const candidates = [
+    'Giảm lo lắng hằng ngày',
+    'Cải thiện giấc ngủ',
+    'Tăng hoạt động pleasant',
+    'Nhận diện suy nghĩ tiêu cực',
+    'Xây dựng kỹ năng thư giãn',
+    'Cải thiện quan hệ',
+    'Tăng motivation công việc',
+    'Quản lý cơn hoảng sợ',
+  ]
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        <SectionHeading
+          eyebrow="Bước 4/5"
+          title="Mục tiêu điều trị"
+          description="Đặt mục tiêu cụ thể giúp đo lường tiến triển."
+        />
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium">
+            Mục tiêu chính <span className="text-red-500">*</span>
+          </label>
+          <Textarea
+            value={data.goals.broadGoal}
+            onChange={(e) =>
+              updateData({ goals: { ...data.goals, broadGoal: e.target.value } })
+            }
+            placeholder="Ví dụ: Mình muốn giảm lo lắng trước khi thi và cải thiện giấc ngủ trong vòng 8 tuần."
+            rows={3}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Mục tiêu cụ thể (chọn nhiều)</label>
+          <div className="flex flex-wrap gap-2">
+            {candidates.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => toggle(g)}
+                className={`cbt-filter-pill ${goals.includes(g) ? 'active' : ''}`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function Step5Suitability({ data, updateData }) {
+  const motivation = data.suitability.motivation || 0
+  const social = data.suitability.socialSupport || 0
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-6">
+        <SectionHeading
+          eyebrow="Bước 5/5"
+          title="Đánh giá phù hợp"
+          description="Giúp đảm bảo Brief CBT phù hợp với bạn."
+        />
+
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm font-medium">
+              Mức độ motivation thay đổi (0-100)
+            </label>
+            <div className="mt-2 flex items-center gap-3">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={motivation}
+                onChange={(e) =>
+                  updateData({
+                    suitability: { ...data.suitability, motivation: Number(e.target.value) },
+                  })
+                }
+                className="flex-1"
+              />
+              <span className="w-12 text-right font-bold text-brand-700">{motivation}</span>
+            </div>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">
+              Bạn có thực sự muốn thay đổi tình trạng hiện tại?
+            </p>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Cam kết thời gian</label>
+            <select
+              value={data.suitability.timeCommitment}
+              onChange={(e) =>
+                updateData({
+                  suitability: { ...data.suitability, timeCommitment: e.target.value },
+                })
+              }
+              className="cbt-input-pill mt-2 w-full"
+            >
+              <option value="">Chọn...</option>
+              <option value="weekly">Hằng tuần (45-50 phút/buổi)</option>
+              <option value="biweekly">2 tuần/lần</option>
+              <option value="flexible">Linh hoạt</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Hỗ trợ xã hội (0-100)</label>
+            <div className="mt-2 flex items-center gap-3">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={social}
+                onChange={(e) =>
+                  updateData({
+                    suitability: { ...data.suitability, socialSupport: Number(e.target.value) },
+                  })
+                }
+                className="flex-1"
+              />
+              <span className="w-12 text-right font-bold text-brand-700">{social}</span>
+            </div>
+            <p className="mt-1 text-xs text-[var(--color-muted)]">
+              Gia đình/bạn bè có hỗ trợ bạn trong quá trình trị liệu?
+            </p>
+          </div>
+        </div>
+
+        <Alert variant="info">
+          <div className="text-sm">
+            <strong>Sau khi hoàn thành:</strong> Hệ thống sẽ gợi ý {`3-5 tham vấn viên`} phù hợp
+            dựa trên PHQ-9, mục tiêu và profile của bạn.
+          </div>
+        </Alert>
+      </CardContent>
+    </Card>
   )
 }

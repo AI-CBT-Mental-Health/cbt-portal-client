@@ -1,7 +1,17 @@
 import { useState } from 'react'
-import { Bot, Send, User as UserIcon } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import {
+  AlertTriangle,
+  Bot,
+  Phone,
+  Send,
+  ShieldAlert,
+  Sparkles,
+  User as UserIcon,
+} from 'lucide-react'
 
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -10,11 +20,12 @@ import {
   Textarea,
 } from '@/components/ui'
 import { analyzeChatMessage } from '@/features/chat/domain/analyzer'
-import { detectCrisis } from '@/features/chat/domain/crisisDetector'
-import { CrisisBanner } from '@/features/chat/ui/CrisisBanner'
+import { detectCrisis, formatHotlineMessage } from '@/features/chat/domain/crisisDetector'
+import { suggestHotlines } from '@/features/crisis/domain/safetyPlan'
 
 /**
- * @file ClientChatPage — chat với AI analyzer (design soul).
+ * @file ClientChatPage — chat với AI analyzer + realtime crisis detection.
+ * Khi detect high severity → hiển thị hotline + link tới /client/crisis-support.
  */
 export function ClientChatPage() {
   const [messages, setMessages] = useState([
@@ -25,7 +36,7 @@ export function ClientChatPage() {
   const send = () => {
     if (!input.trim()) return
     const text = input.trim()
-    const crisis = detectCrisis(text)
+    const crisis = detectCrisis(text, { location: 'Hà Nội' })
     const analysis = analyzeChatMessage(text)
     const userMsg = { id: Date.now(), sender: 'user', text }
     const aiMsg = { id: Date.now() + 1, sender: 'ai', text: analysis.aiReply, analysis, crisis }
@@ -34,7 +45,9 @@ export function ClientChatPage() {
   }
 
   const lastMessage = messages[messages.length - 1]
-  const showCrisis = lastMessage?.crisis?.severity === 'high' || lastMessage?.crisis?.severity === 'medium'
+  const crisis = lastMessage?.crisis
+  const isHighCrisis = crisis?.severity === 'high'
+  const isMediumCrisis = crisis?.severity === 'medium'
 
   return (
     <div className="space-y-6">
@@ -44,8 +57,57 @@ export function ClientChatPage() {
         <p>Chia sẻ cảm xúc, nhận gợi ý CBT framework phù hợp.</p>
       </div>
 
-      {showCrisis && lastMessage?.crisis && (
-        <CrisisBanner severity={lastMessage.crisis.severity} />
+      {/* High crisis hard-block banner */}
+      {isHighCrisis && (
+        <Alert variant="crisis">
+          <div className="space-y-3">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="h-6 w-6 shrink-0 animate-pulse" />
+              <div className="flex-1">
+                <strong className="text-base">Phát hiện dấu hiệu khủng hoảng nghiêm trọng.</strong>
+                <p className="mt-1 text-sm">
+                  Bạn đang gặp khó khăn nghiêm trọng. Vui lòng liên hệ hỗ trợ ngay lập tức.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-lg border border-red-300 bg-white p-3 text-sm">
+              <strong className="text-red-900">📞 Đường dây khẩn cấp:</strong>
+              <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-red-800">
+                {formatHotlineMessage(crisishotlines(crisis))}
+              </pre>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/client/crisis-support" className="flex-1">
+                <Button variant="destructive" size="lg" className="w-full">
+                  <Phone className="h-4 w-4" /> Tạo Safety Plan ngay
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </Alert>
+      )}
+
+      {/* Medium crisis gentle warning */}
+      {isMediumCrisis && (
+        <Alert variant="warning">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 shrink-0" />
+            <div className="flex-1">
+              <strong>Mình nhận thấy bạn đang trong giai đoạn khó khăn.</strong>
+              <p className="mt-1 text-sm">
+                Nếu bạn cảm thấy không an toàn, vui lòng liên hệ hotline tâm lý:{' '}
+                <a href="tel:1900" className="font-bold text-amber-900">
+                  1900 1533
+                </a>
+              </p>
+            </div>
+            <Link to="/client/crisis-support">
+              <Button variant="outline" size="sm">
+                Safety Plan
+              </Button>
+            </Link>
+          </div>
+        </Alert>
       )}
 
       <Card>
@@ -78,7 +140,9 @@ export function ClientChatPage() {
                       <div className="text-[var(--color-muted)]">📌 {m.analysis.distortions.join(', ')}</div>
                     )}
                     {m.analysis.suggestedFrameworks.length > 0 && (
-                      <div className="text-[var(--color-muted)]">💡 {m.analysis.suggestedFrameworks.join(', ')}</div>
+                      <div className="text-[var(--color-muted)]">
+                        💡 {m.analysis.suggestedFrameworks.join(', ')}
+                      </div>
                     )}
                   </div>
                 )}
@@ -99,21 +163,38 @@ export function ClientChatPage() {
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Nhập tin nhắn... (Enter để gửi, Shift+Enter xuống dòng)"
+              placeholder={
+                isHighCrisis
+                  ? 'Vui lòng gọi 115 hoặc liên hệ hotline để được hỗ trợ ngay'
+                  : 'Nhập tin nhắn... (Enter để gửi, Shift+Enter xuống dòng)'
+              }
               rows={2}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && !e.shiftKey && !isHighCrisis) {
                   e.preventDefault()
                   send()
                 }
               }}
             />
-            <Button variant="brand" onClick={send} className="h-auto">
+            <Button
+              variant="brand"
+              onClick={send}
+              className="h-auto"
+              disabled={isHighCrisis}
+              title={isHighCrisis ? 'Tạm khóa — vui lòng liên hệ hotline' : 'Gửi'}
+            >
               <Send className="h-4 w-4" />
             </Button>
           </div>
+          <p className="mt-2 text-[10px] text-[var(--color-muted)]">
+            <Sparkles className="inline h-3 w-3" /> AI tự động phát hiện dấu hiệu khủng hoảng và hiển thị hỗ trợ phù hợp.
+          </p>
         </CardContent>
       </Card>
     </div>
   )
+}
+
+function crisishotlines(crisis) {
+  return crisis?.hotlines || suggestHotlines({ location: 'Hà Nội' })
 }

@@ -1,47 +1,86 @@
-import { BookOpen, Users } from 'lucide-react'
+import {
+  BookOpen,
+  Clock,
+  Layers,
+  Sparkles,
+  Target,
+  Users,
+} from 'lucide-react'
 
 import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
-
-const COURSES = [
-  { id: 1, title: 'CBT cho trầm cảm', students: 24, status: 'published' },
-  { id: 2, title: 'Quản lý lo âu', students: 18, status: 'draft' },
-  { id: 3, title: 'Mindfulness cơ bản', students: 32, status: 'published' },
-]
+import { useCurricula } from '@/features/curricula/data/useCurricula'
 
 /**
- * @file AdminCoursesPage — courses grid với design soul.
+ * @file AdminCoursesPage — 3 sample curricula từ PDF.
  */
 export function AdminCoursesPage() {
+  const { data } = useCurricula()
+  const curricula = data?.curricula || []
+
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
         <h6>CMS</h6>
-        <h4>Quản lý <em>khóa học</em></h4>
-        <p>Danh sách khóa học CBT cho client và TVV.</p>
+        <h4>Quản lý <em>curriculum</em></h4>
+        <p>3 sample treatment outlines từ Provider Guide Appendix B.</p>
       </div>
 
-      <div className="cbt-stagger grid gap-4 md:grid-cols-2">
-        {COURSES.map((c) => (
+      <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {curricula.map((c) => (
           <Card key={c.id} interactive className="overflow-hidden">
             <div className="h-1.5 bg-eduwell" />
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <Badge
-                    variant={c.status === 'published' ? 'success' : 'info'}
-                    className="mb-2"
-                  >
-                    {c.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}
+            <CardContent className="space-y-3 p-5">
+              <div className="flex items-center justify-between">
+                <Badge variant="info">{c.shortTitle || c.title}</Badge>
+                <Badge variant="success">Published</Badge>
+              </div>
+              <h3 className="line-clamp-2 text-lg font-bold leading-tight">{c.title}</h3>
+              <p className="line-clamp-3 text-sm text-[var(--color-muted)]">{c.summary}</p>
+
+              <div className="flex flex-wrap gap-1.5">
+                {c.targetSpecialty?.slice(0, 3).map((s) => (
+                  <Badge key={s} variant="brand" className="text-[10px]">
+                    {s}
                   </Badge>
-                  <h3 className="text-lg font-bold">{c.title}</h3>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 border-t pt-2 text-xs">
+                <div className="flex items-center gap-1">
+                  <Layers className="h-3 w-3 text-brand-600" />
+                  <span>
+                    <strong className="text-brand-700">{c.sessionCount}</strong> buổi
+                  </span>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
-                  <BookOpen className="h-5 w-5" />
+                <div className="flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-brand-600" />
+                  <span>
+                    <strong className="text-brand-700">{c.sessionDurationMin}</strong>p/buổi
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Target className="h-3 w-3 text-brand-600" />
+                  <span>
+                    Max: <strong className="text-brand-700">{c.maxSeverity}</strong>
+                  </span>
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-2 text-sm text-[var(--color-muted)]">
-                <Users className="h-4 w-4" /> {c.students} học viên
+
+              <div>
+                <p className="mb-1 text-[10px] font-bold uppercase text-[var(--color-muted)]">
+                  Techniques
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {c.techniques?.slice(0, 3).map((t) => (
+                    <Badge key={t} variant="info" className="text-[10px]">
+                      <Sparkles className="mr-1 inline h-3 w-3" />
+                      {t}
+                    </Badge>
+                  ))}
+                </div>
               </div>
+
+              <div className="text-[10px] italic text-[var(--color-muted)]">📖 {c.source}</div>
             </CardContent>
           </Card>
         ))}

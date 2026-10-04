@@ -1,55 +1,182 @@
-import { Check, X } from 'lucide-react'
+import { useState } from 'react'
+import {
+  Award,
+  Check,
+  Filter,
+  Search,
+  Shield,
+  ShieldCheck,
+  X,
+} from 'lucide-react'
 
-import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
-
-const PENDING = [
-  { id: 1, name: 'Nguyễn Mới Tốt Nghiệp', specialty: 'CBT, Trầm cảm', applied: '2026-10-01' },
-  { id: 2, name: 'Trần Thanh Hà', specialty: 'Lo âu, Stress', applied: '2026-09-28' },
-  { id: 3, name: 'Lê Minh Khoa', specialty: 'CBT, Mindfulness', applied: '2026-09-25' },
-]
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Input,
+  SectionHeading,
+  Select,
+} from '@/components/ui'
+import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
- * @file AdminCounselorsPage — approval queue với design soul.
+ * @file AdminCounselorsPage — counselor management với clinical filters.
+ * Filter: crisis competent, max severity, modalities, populations.
  */
 export function AdminCounselorsPage() {
+  const { data } = useCounselors()
+  const counselors = data?.counselors || []
+
+  const [search, setSearch] = useState('')
+  const [filterCrisis, setFilterCrisis] = useState('all')
+  const [filterMaxSev, setFilterMaxSev] = useState('all')
+
+  const filtered = counselors.filter((c) => {
+    if (search && !c.fullName.toLowerCase().includes(search.toLowerCase())) return false
+    if (filterCrisis === 'yes' && !c.crisisCompetent) return false
+    if (filterCrisis === 'no' && c.crisisCompetent) return false
+    if (filterMaxSev !== 'all' && c.maxSeverity !== filterMaxSev) return false
+    return true
+  })
+
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
-        <h6>Duyệt</h6>
-        <h4>Duyệt tham vấn <em>viên</em></h4>
-        <p>Danh sách TVV đang chờ phê duyệt hồ sơ chuyên môn.</p>
+        <h6>Quản lý</h6>
+        <h4>Tham vấn <em>viên</em></h4>
+        <p>Quản lý tất cả TVV, filter theo tiêu chí lâm sàng.</p>
       </div>
 
-      <div className="cbt-stagger space-y-3">
-        {PENDING.map((p) => (
-          <Card key={p.id} className="group border-[var(--color-border)]">
-            <CardContent className="flex items-center gap-4 p-4">
-              <div className="cbt-avatar-ring h-12 w-12 shrink-0">
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-eduwell text-base font-bold text-white">
-                  {p.name.charAt(0)}
-                </div>
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="truncate font-bold">{p.name}</h3>
-                <p className="mt-1 truncate text-sm text-[var(--color-muted)]">
-                  {p.specialty}
-                </p>
-                <div className="mt-1 text-xs text-[var(--color-muted)]">
-                  Ứng tuyển: {p.applied}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="brand" size="sm">
-                  <Check className="h-4 w-4" /> Duyệt
-                </Button>
-                <Button variant="outline" size="sm">
-                  <X className="h-4 w-4" /> Từ chối
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* Filters */}
+      <Card>
+        <CardContent className="flex flex-wrap items-end gap-2 p-3">
+          <div className="flex-1 min-w-[200px]">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Input
+                placeholder="Tìm theo tên..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+          <div className="min-w-[160px]">
+            <Select
+              value={filterCrisis}
+              onChange={(e) => setFilterCrisis(e.target.value)}
+              aria-label="Crisis competent"
+            >
+              <option value="all">Tất cả</option>
+              <option value="yes">Crisis competent ✓</option>
+              <option value="no">Không crisis competent</option>
+            </Select>
+          </div>
+          <div className="min-w-[160px]">
+            <Select
+              value={filterMaxSev}
+              onChange={(e) => setFilterMaxSev(e.target.value)}
+              aria-label="Max severity"
+            >
+              <option value="all">Tất cả severity</option>
+              <option value="mild">Mild</option>
+              <option value="moderate">Moderate</option>
+              <option value="moderately-severe">Mod-Severe</option>
+              <option value="severe">Severe</option>
+            </Select>
+          </div>
+          <Badge variant="info" className="px-3 py-2">
+            {filtered.length} kết quả
+          </Badge>
+        </CardContent>
+      </Card>
+
+      {/* Counselors table */}
+      <Card>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-brand-50/50">
+                  <th className="p-3 text-left font-semibold">Tham vấn viên</th>
+                  <th className="p-3 text-left font-semibold">Chuyên môn</th>
+                  <th className="p-3 text-center font-semibold">Phương pháp</th>
+                  <th className="p-3 text-center font-semibold">Đối tượng</th>
+                  <th className="p-3 text-center font-semibold">Max Sev</th>
+                  <th className="p-3 text-center font-semibold">Crisis</th>
+                  <th className="p-3 text-right font-semibold">Hành động</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((c) => (
+                  <tr key={c.id} className="border-b transition hover:bg-brand-50/30">
+                    <td className="p-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-xs font-bold text-white">
+                          {c.fullName.charAt(0)}
+                        </div>
+                        <div>
+                          <div className="font-semibold">{c.fullName}</div>
+                          <div className="text-xs text-[var(--color-muted)]">{c.title}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      <div className="flex flex-wrap gap-1">
+                        {c.specialty.slice(0, 2).map((s) => (
+                          <Badge key={s} variant="brand">
+                            {s}
+                          </Badge>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="p-3 text-center">
+                      <div className="flex flex-wrap justify-center gap-1">
+                        {c.treatmentModalities?.slice(0, 3).map((m) => (
+                          <Badge key={m} variant="info" className="text-[10px]">
+                            {m}
+                          </Badge>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="p-3 text-center">
+                      <div className="text-xs">{c.populationSuitability?.length || 0} nhóm</div>
+                    </td>
+                    <td className="p-3 text-center">
+                      <Badge
+                        variant={
+                          c.maxSeverity === 'severe'
+                            ? 'destructive'
+                            : c.maxSeverity === 'moderately-severe'
+                              ? 'warning'
+                              : 'info'
+                        }
+                      >
+                        {c.maxSeverity}
+                      </Badge>
+                    </td>
+                    <td className="p-3 text-center">
+                      {c.crisisCompetent ? (
+                        <ShieldCheck className="mx-auto h-5 w-5 text-emerald-500" />
+                      ) : (
+                        <Shield className="mx-auto h-5 w-5 text-[var(--color-muted)]" />
+                      )}
+                    </td>
+                    <td className="p-3 text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button variant="ghost" size="sm">
+                          <Award className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

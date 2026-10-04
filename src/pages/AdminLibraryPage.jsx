@@ -1,44 +1,96 @@
-import { Download, FileText, Headphones, Music } from 'lucide-react'
+import {
+  BookOpen,
+  ClipboardList,
+  Download,
+  FileText,
+  Heart,
+  Sparkles,
+} from 'lucide-react'
 
 import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
+import { useHandouts } from '@/features/handouts/data/useHandouts'
 
-const ITEMS = [
-  { id: 1, title: 'Worksheet - Nhật ký suy nghĩ', type: 'PDF', size: '120 KB', icon: FileText },
-  { id: 2, title: 'Audio - Hít thở 4-7-8', type: 'MP3', size: '2.4 MB', icon: Music },
-  { id: 3, title: 'Template - ABC Analysis', type: 'PDF', size: '85 KB', icon: FileText },
-  { id: 4, title: 'Audio - Body scan', type: 'MP3', size: '5.1 MB', icon: Headphones },
-  { id: 5, title: 'Worksheet - Mood tracker', type: 'PDF', size: '95 KB', icon: FileText },
-  { id: 6, title: 'Template - Thought record', type: 'PDF', size: '110 KB', icon: FileText },
-]
+const CATEGORY_META = {
+  foundation: { label: 'Foundation', icon: BookOpen, color: 'bg-brand-100 text-brand-700' },
+  thought_record: { label: 'Thought Record', icon: ClipboardList, color: 'bg-purple-100 text-purple-700' },
+  relaxation: { label: 'Relaxation', icon: Heart, color: 'bg-pink-100 text-pink-700' },
+  behavioral: { label: 'Behavioral', icon: Sparkles, color: 'bg-emerald-100 text-emerald-700' },
+  safety: { label: 'Safety', icon: Heart, color: 'bg-red-100 text-red-700' },
+  psychoeducation: { label: 'Psychoeducation', icon: BookOpen, color: 'bg-amber-100 text-amber-700' },
+}
 
 /**
- * @file AdminLibraryPage — library grid với design soul.
+ * @file AdminLibraryPage — handout library từ PDF Appendix A.
  */
 export function AdminLibraryPage() {
+  const { data } = useHandouts()
+  const handouts = data?.handouts || []
+  const categories = [...new Set(handouts.map((h) => h.category))]
+
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
         <h6>Tài nguyên</h6>
-        <h4>Thư viện <em>tài liệu</em></h4>
-        <p>Worksheets, audio hướng dẫn và templates CBT cho client.</p>
+        <h4>Thư viện <em>handouts</em></h4>
+        <p>{handouts.length} handouts từ Therapist Guide Appendix A.</p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {categories.map((cat) => {
+          const meta = CATEGORY_META[cat] || CATEGORY_META.foundation
+          const Icon = meta.icon
+          const count = handouts.filter((h) => h.category === cat).length
+          return (
+            <Badge key={cat} variant="brand" className="gap-1.5 px-3 py-1.5">
+              <Icon className="h-3.5 w-3.5" />
+              {meta.label}: {count}
+            </Badge>
+          )
+        })}
       </div>
 
       <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {ITEMS.map((it) => {
-          const Icon = it.icon
+        {handouts.map((h) => {
+          const meta = CATEGORY_META[h.category] || CATEGORY_META.foundation
+          const Icon = h.format === 'interactive' ? ClipboardList : FileText
           return (
-            <Card key={it.id} interactive className="group">
+            <Card key={h.id} interactive className="group">
+              <div className="h-1.5 bg-eduwell" />
               <CardContent className="p-5">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 transition-transform duration-200 group-hover:scale-110">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 ${meta.color}`}
+                  >
                     <Icon className="h-5 w-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="line-clamp-2 text-sm font-bold">{it.title}</h3>
-                    <div className="mt-2 flex items-center gap-2">
-                      <Badge variant="brand">{it.type}</Badge>
-                      <span className="text-xs text-[var(--color-muted)]">{it.size}</span>
+                    <h3 className="line-clamp-2 text-sm font-bold">{h.title}</h3>
+                    <p className="mt-1 text-[10px] text-[var(--color-muted)]">
+                      {h.source}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      <Badge variant="brand" className="text-[10px]">
+                        {meta.label}
+                      </Badge>
+                      <Badge variant="info" className="text-[10px]">
+                        {h.format || 'worksheet'}
+                      </Badge>
+                      <Badge variant="success" className="text-[10px]">
+                        {h.estimatedMinutes}p
+                      </Badge>
                     </div>
+                    {h.curricula?.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {h.curricula.slice(0, 2).map((c) => (
+                          <span
+                            key={c}
+                            className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700"
+                          >
+                            📚 {c}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <button

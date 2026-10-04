@@ -14,7 +14,19 @@
       "approach": "CBT + Mindfulness",
       "languages": "Tiếng Việt, Tiếng Anh",
       "certifications": ["Chứng chỉ hành nghề Tâm lý trị liệu", "Chứng nhận CBT quốc tế (IAPT)"],
-      "nextAvailable": "2026-10-08T09:00:00"
+      "nextAvailable": "2026-10-08T09:00:00",
+      "education": [
+        { "year": 2014, "degree": "Tiến sĩ Tâm lý học lâm sàng", "institution": "Đại học Y Hà Nội" },
+        { "year": 2008, "degree": "Thạc sĩ Tâm lý học", "institution": "Đại học Quốc gia Hà Nội" },
+        { "year": 2005, "degree": "Cử nhân Tâm lý học", "institution": "Đại học Khoa học Xã hội & Nhân văn" }
+      ],
+      "populationSuitability": ["adults", "older_adults", "telehealth_ok", "comorbidity_ok"],
+      "crisisCompetent": true,
+      "maxSeverity": "severe",
+      "treatmentModalities": ["bCBT", "BA", "PMR", "mindfulness", "imagery"],
+      "sessionFormats": ["video", "chat"],
+      "location": "Hà Nội",
+      "responseTime": "Trong 4 giờ"
     },
     {
       "id": "t-002",
@@ -26,11 +38,22 @@
       "pricePerSession": 650000,
       "avatar": "/assets/573-eduwell/images/team-member-02.jpg",
       "experience": 8,
-      "bio": "Chuyên gia tư vấn tâm lý cho thanh thiếu niên và người trưởng thành trẻ. 8 năm kinh nghiệm làm việc với các rối loạn tâm lý phổ biến.",
+      "bio": "Chuyên gia tư vấn tâm lý cho thanh thiếu niên và người trưởng thành trẻ. 8 năm kinh nghiệm làm việc với các rối loạn tâm lý phổng thường gặp.",
       "approach": "CBT + Person-centered",
       "languages": "Tiếng Việt",
       "certifications": ["Chứng chỉ Tư vấn tâm lý", "Chứng nhận ACT"],
-      "nextAvailable": "2026-10-06T14:00:00"
+      "nextAvailable": "2026-10-06T14:00:00",
+      "education": [
+        { "year": 2016, "degree": "Thạc sĩ Tâm lý học", "institution": "Đại học Sư phạm Hà Nội" },
+        { "year": 2012, "degree": "Cử nhân Tâm lý học", "institution": "Đại học Khoa học Xã hội & Nhân văn" }
+      ],
+      "populationSuitability": ["adolescents", "adults", "telehealth_ok"],
+      "crisisCompetent": false,
+      "maxSeverity": "moderate",
+      "treatmentModalities": ["bCBT", "BA", "mindfulness"],
+      "sessionFormats": ["video", "chat", "audio"],
+      "location": "Hà Nội",
+      "responseTime": "Trong 8 giờ"
     },
     {
       "id": "t-003",
@@ -46,7 +69,18 @@
       "approach": "CBT + Systemic Therapy",
       "languages": "Tiếng Việt, Tiếng Pháp",
       "certifications": ["Chứng chỉ Tâm lý trị liệu", "Chứng nhận Gottman Method"],
-      "nextAvailable": "2026-10-09T10:30:00"
+      "nextAvailable": "2026-10-09T10:30:00",
+      "education": [
+        { "year": 2015, "degree": "Tiến sĩ Tâm lý học phát triển", "institution": "Đại học Sư phạm TP.HCM" },
+        { "year": 2010, "degree": "Thạc sĩ Tâm lý học", "institution": "Đại học Quốc gia TP.HCM" }
+      ],
+      "populationSuitability": ["adolescents", "adults", "perinatal", "telehealth_ok", "comorbidity_ok"],
+      "crisisCompetent": false,
+      "maxSeverity": "moderately-severe",
+      "treatmentModalities": ["bCBT", "BA", "exposure", "PMR"],
+      "sessionFormats": ["video", "chat"],
+      "location": "TP. Hồ Chí Minh",
+      "responseTime": "Trong 6 giờ"
     },
     {
       "id": "t-004",
@@ -62,7 +96,18 @@
       "approach": "CBT-I (CBT cho mất ngủ)",
       "languages": "Tiếng Việt",
       "certifications": ["Chứng chỉ Hỗ trợ khủng hoảng", "Chứng nhận CBT-I"],
-      "nextAvailable": "2026-10-07T16:00:00"
+      "nextAvailable": "2026-10-07T16:00:00",
+      "education": [
+        { "year": 2018, "degree": "Thạc sĩ Công tác xã hội", "institution": "Đại học Mở TP.HCM" },
+        { "year": 2014, "degree": "Cử nhân Xã hội học", "institution": "Đại học Cần Thơ" }
+      ],
+      "populationSuitability": ["adults", "veterans", "telehealth_ok", "axis_ii_ok", "comorbidity_ok"],
+      "crisisCompetent": true,
+      "maxSeverity": "severe",
+      "treatmentModalities": ["bCBT", "CBT-I", "PMR", "imagery", "BA"],
+      "sessionFormats": ["video", "chat", "audio"],
+      "location": "Cần Thơ",
+      "responseTime": "Trong 2 giờ"
     },
     {
       "id": "t-005",
@@ -78,7 +123,18 @@
       "approach": "CBT + Schema Therapy",
       "languages": "Tiếng Việt, Tiếng Anh",
       "certifications": ["Chứng chỉ hành nghề Tâm lý", "Chứng nhận Schema Therapy"],
-      "nextAvailable": "2026-10-10T08:00:00"
+      "nextAvailable": "2026-10-10T08:00:00",
+      "education": [
+        { "year": 2010, "degree": "Tiến sĩ Tâm lý học", "institution": "Đại học Y Hà Nội" },
+        { "year": 2004, "degree": "Thạc sĩ Tâm lý học lâm sàng", "institution": "Đại học Quốc gia Hà Nội" }
+      ],
+      "populationSuitability": ["adults", "older_adults", "telehealth_ok", "comorbidity_ok", "axis_ii_ok"],
+      "crisisCompetent": true,
+      "maxSeverity": "severe",
+      "treatmentModalities": ["bCBT", "BA", "exposure", "PMR", "mindfulness", "imagery"],
+      "sessionFormats": ["video", "chat"],
+      "location": "Hà Nội",
+      "responseTime": "Trong 4 giờ"
     },
     {
       "id": "t-006",
@@ -94,7 +150,18 @@
       "approach": "CBT + Behavioral Intervention",
       "languages": "Tiếng Việt",
       "certifications": ["Chứng chỉ Tư vấn học đường", "Chứng nhận DBT"],
-      "nextAvailable": "2026-10-08T15:30:00"
+      "nextAvailable": "2026-10-08T15:30:00",
+      "education": [
+        { "year": 2017, "degree": "Thạc sĩ Giáo dục đặc biệt", "institution": "Đại học Sư phạm Hà Nội" },
+        { "year": 2013, "degree": "Cử nhân Tâm lý học - Giáo dục", "institution": "Đại học Sư phạm Huế" }
+      ],
+      "populationSuitability": ["adolescents", "adults", "telehealth_ok"],
+      "crisisCompetent": false,
+      "maxSeverity": "moderate",
+      "treatmentModalities": ["bCBT", "BA", "mindfulness"],
+      "sessionFormats": ["video", "chat"],
+      "location": "Đà Nẵng",
+      "responseTime": "Trong 12 giờ"
     }
   ]
 }

@@ -69,6 +69,7 @@ export function MidCta() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/register"
+              style={{ color: '#1a5a5a' }}
               className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3 font-semibold text-brand-700 shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-2xl"
             >
               Làm bài đánh giá ngay

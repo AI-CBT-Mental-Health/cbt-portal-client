@@ -17,6 +17,7 @@ export {
 export { Input, Textarea, Label, Select } from './input'
 export { Badge, badgeVariants } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'
+export { Progress } from './progress'
 
 // Design Soul Revival — Phase 2.5
 export { SectionHeading } from './section-heading'

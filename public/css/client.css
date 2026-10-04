@@ -12,7 +12,7 @@
   box-shadow: 0 8px 24px rgba(0,0,0,0.1);
 }
 .cbt-card h3 {
-  color: #2d2d2d;
+  color: #0F2A47;
   margin: 0 0 16px;
   font-size: 1.25rem;
   font-weight: 600;
@@ -66,15 +66,15 @@
   display: inline-block;
   padding: 10px 24px;
   background: white;
-  color: #b953a8 !important;
-  border: 2px solid #b953a8;
+  color: #1a5a5a !important;
+  border: 2px solid #1a5a5a;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   transition: all 0.2s;
 }
-.cbt-btn-outline:hover { background: #b953a8; color: white !important; }
+.cbt-btn-outline:hover { background: #1a5a5a; color: white !important; }
 .cbt-input, .cbt-select, .cbt-textarea {
   width: 100%;
   padding: 10px 14px;
@@ -86,7 +86,7 @@
 .cbt-input:focus, .cbt-select:focus, .cbt-textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(220,140,219,0.15);
+  box-shadow: 0 0 0 3px rgba(45,139,139,0.15);
 }
 .cbt-table {
   width: 100%;
@@ -104,10 +104,10 @@
   padding: 3px 10px;
   border-radius: 12px;
   font-size: 11px;
-  background: rgba(220,140,219,0.1);
-  color: #b953a8;
+  background: rgba(45,139,139,0.1);
+  color: #1a5a5a;
 }
-.cbt-tag.success { background: rgba(16,185,129,0.1); color: #059669; }
+.cbt-tag.success { background: rgba(109,184,147,0.1); color: #427c5c; }
 .cbt-tag.warning { background: rgba(245,158,11,0.1); color: #d97706; }
 .cbt-tag.danger { background: rgba(239,68,68,0.1); color: #dc2626; }
 .cbt-tag.info { background: rgba(59,130,246,0.1); color: #2563eb; }

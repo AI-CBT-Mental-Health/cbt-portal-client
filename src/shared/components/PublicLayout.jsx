@@ -67,7 +67,9 @@ export function PublicLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <PublicFooter />
+      {/* 2026-10-04: PublicFooter commented out — HomePage already renders RichFooter
+          (richer hotline/quicklinks block). Re-enable if other public pages need it. */}
+      {/* <PublicFooter /> */}
     </div>
   )
 }

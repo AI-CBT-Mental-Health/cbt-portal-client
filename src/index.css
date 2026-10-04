@@ -5,6 +5,7 @@
    - 5-layer design system: tokens + components + animations
    - Sources: 573 EduWell (marketing), 569 Edu Meeting (client dashboard),
      607 Glass Admin (staff dashboards), 524 Product Admin (admin dense)
+   - REBRAND 2026: Healthcare Teal-Sage-Navy palette (from EduWell purple-pink)
    ===================================================================== */
 
 @import "tailwindcss";
@@ -16,50 +17,51 @@
    - Dark mode (staff dashboards) = [data-theme="dark"]
    - All tokens prefixed --color-* and --gradient-* / --shadow-* / --radius-*
    - In Tailwind v4, @theme registers these as utilities (bg-brand-500, etc.)
+   - BRAND: Teal-Sage-Navy — clinical professional, calming, trustworthy
    --------------------------------------------------------------------- */
 @theme {
-  /* === Brand scale (anchor: #dc8cdb from 573 EduWell) === */
-  --color-brand-50: #fdf2fb;
-  --color-brand-100: #fae3f6;
-  --color-brand-200: #f5c8ed;
-  --color-brand-300: #eea3e0;
-  --color-brand-400: #e47bd1;
-  --color-brand-500: #dc8cdb;
-  --color-brand-600: #c463c4;
-  --color-brand-700: #a848a8;
-  --color-brand-800: #7d357f;
-  --color-brand-900: #5b275d;
+  /* === Brand scale (anchor: Teal #2D8B8B from header-logo.png) === */
+  --color-brand-50: #e6f4f3;
+  --color-brand-100: #cce8e6;
+  --color-brand-200: #99d1cd;
+  --color-brand-300: #66b9b4;
+  --color-brand-400: #33a79b;
+  --color-brand-500: #2D8B8B;
+  --color-brand-600: #237171;
+  --color-brand-700: #1a5a5a;
+  --color-brand-800: #0F2A47;
+  --color-brand-900: #0a1a2a;
 
-  /* === Secondary scale (anchor: #f6bf9f from 573) === */
-  --color-secondary-50: #fdf5f0;
-  --color-secondary-100: #fbe8dc;
-  --color-secondary-200: #f7d2bb;
-  --color-secondary-300: #f2b693;
-  --color-secondary-400: #f6bf9f;
-  --color-secondary-500: #eea07a;
-  --color-secondary-600: #d97d54;
-  --color-secondary-700: #b35d3b;
-  --color-secondary-800: #83442b;
-  --color-secondary-900: #5a2e1d;
+  /* === Secondary scale (anchor: Sage #8BCFB4 from header-logo.png) === */
+  --color-secondary-50: #f0f7f2;
+  --color-secondary-100: #dcedde;
+  --color-secondary-200: #b8dabd;
+  --color-secondary-300: #93c69c;
+  --color-secondary-400: #8BCFB4;
+  --color-secondary-500: #6db893;
+  --color-secondary-600: #549972;
+  --color-secondary-700: #427c5c;
+  --color-secondary-800: #365e47;
+  --color-secondary-900: #2a4636;
 
   /* === Surface / chrome (slate scale) === */
-  --color-bg: #f4f6fb;
+  --color-bg: #F8FAFB;
   --color-surface: #ffffff;
-  --color-surface-2: #f8fafc;
-  --color-border: rgba(15, 23, 42, 0.08);
-  --color-text: #0f172a;
+  --color-surface-2: #f1f5f9;
+  --color-border: rgba(15, 42, 71, 0.08);
+  --color-text: #0F2A47;
   --color-muted: #64748b;
 
   /* === Risk levels (PHQ-9 + crisis) === */
-  --color-risk-low: #10b981;
-  --color-risk-medium: #f59e0b;
+  --color-risk-low: #6db893;
+  --color-risk-medium: #d4a574;
   --color-risk-high: #ef4444;
 
   /* === Status / semantic === */
-  --color-success: #22c55e;
-  --color-warning: #eab308;
+  --color-success: #6db893;
+  --color-warning: #d4a574;
   --color-danger: #dc2626;
-  --color-info: #0ea5e9;
+  --color-info: #0EA5E9;
 
   /* === Glass admin (607) — used by staff dashboards in dark mode === */
   --color-emerald: #059669;
@@ -71,11 +73,11 @@
   --color-slate: #475569;
   --color-bg-dark: #0a0f0d;
 
-  /* === Gradients (the brand signature) === */
-  --gradient-eduwell: linear-gradient(135deg, #dc8cdb 0%, #f6bf9f 100%);
-  --gradient-brand: linear-gradient(-145deg, #dc8cdb 0%, #f6bf9f 100%);
-  --gradient-hero-wash: linear-gradient(135deg, rgba(220, 140, 219, 0.08) 0%, rgba(246, 191, 159, 0.08) 100%);
-  --gradient-cta: linear-gradient(135deg, rgba(220, 140, 219, 0.12) 0%, rgba(246, 191, 159, 0.12) 100%);
+  /* === Gradients (Healthcare Teal-Sage brand signature) === */
+  --gradient-eduwell: linear-gradient(135deg, #2D8B8B 0%, #8BCFB4 100%);
+  --gradient-brand: linear-gradient(-145deg, #2D8B8B 0%, #8BCFB4 100%);
+  --gradient-hero-wash: linear-gradient(135deg, rgba(45, 139, 139, 0.06) 0%, rgba(139, 207, 180, 0.06) 100%);
+  --gradient-cta: linear-gradient(135deg, rgba(45, 139, 139, 0.10) 0%, rgba(139, 207, 180, 0.10) 100%);
   --gradient-glass: linear-gradient(135deg, var(--color-emerald) 0%, var(--color-gold) 100%);
   --gradient-emergency: linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%);
 
@@ -85,11 +87,11 @@
   --radius-btn: 10px;
 
   /* === Shadows === */
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover: 0 12px 28px rgba(15, 23, 42, 0.08), 0 4px 8px rgba(15, 23, 42, 0.04);
-  --shadow-glass: 0 4px 24px rgba(15, 23, 42, 0.06);
-  --shadow-glow-brand: 0 8px 24px rgba(220, 140, 219, 0.28);
-  --shadow-glow-brand-hover: 0 12px 32px rgba(220, 140, 219, 0.4);
+  --shadow-card: 0 1px 3px rgba(15, 42, 71, 0.04), 0 1px 2px rgba(15, 42, 71, 0.06);
+  --shadow-card-hover: 0 12px 28px rgba(15, 42, 71, 0.08), 0 4px 8px rgba(15, 42, 71, 0.04);
+  --shadow-glass: 0 4px 24px rgba(15, 42, 71, 0.06);
+  --shadow-glow-brand: 0 8px 24px rgba(45, 139, 139, 0.28);
+  --shadow-glow-brand-hover: 0 12px 32px rgba(45, 139, 139, 0.4);
   --shadow-glow-emerald: 0 0 20px rgba(52, 211, 153, 0.25);
   --shadow-emergency: 0 8px 28px rgba(239, 68, 68, 0.18);
 
@@ -133,7 +135,7 @@ a {
 }
 
 ::selection {
-  background: rgba(220, 140, 219, 0.3);
+  background: rgba(45, 139, 139, 0.25);
   color: var(--color-text);
 }
 
@@ -295,12 +297,12 @@ a {
     inset: 0;
     background-image: radial-gradient(
       circle at 20% 0%,
-      rgba(220, 140, 219, 0.08) 0%,
+      rgba(45, 139, 139, 0.06) 0%,
       transparent 40%
     ),
     radial-gradient(
       circle at 80% 100%,
-      rgba(246, 191, 159, 0.08) 0%,
+      rgba(139, 207, 180, 0.06) 0%,
       transparent 40%
     );
     pointer-events: none;
@@ -371,7 +373,7 @@ a {
   .cbt-card-interactive:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-card-hover);
-    border-color: rgba(220, 140, 219, 0.4);
+    border-color: rgba(45, 139, 139, 0.4);
   }
 
   /* === Stat card (gradient text value from 573) === */
@@ -735,12 +737,12 @@ a {
     transition: background 150ms var(--ease-snap);
   }
   .cbt-table tbody tr:hover td {
-    background: rgba(220, 140, 219, 0.04);
+    background: rgba(45, 139, 139, 0.04);
   }
 
   /* === Footer (rich 3-column) === */
   .cbt-footer {
-    background: #0f172a;
+    background: #0F2A47;
     color: rgba(255, 255, 255, 0.85);
     padding: 3.5rem 0 1.5rem;
     margin-top: 4rem;
@@ -995,4 +997,28 @@ a {
   .border-brand-soft {
     border-color: var(--color-brand-200);
   }
+
+  /* === Brand color utilities (explicit, ensures Tailwind v4 always generates
+     even if auto-detection misses JSX usage in some build configs) === */
+  .text-brand-50  { color: #e6f4f3; }
+  .text-brand-100 { color: #cce8e6; }
+  .text-brand-200 { color: #99d1cd; }
+  .text-brand-300 { color: #66b9b4; }
+  .text-brand-400 { color: #33a79b; }
+  .text-brand-500 { color: #2D8B8B; }
+  .text-brand-600 { color: #237171; }
+  .text-brand-700 { color: #1a5a5a; }
+  .text-brand-800 { color: #0F2A47; }
+  .text-brand-900 { color: #0a1a2a; }
+
+  .bg-brand-50  { background-color: #e6f4f3; }
+  .bg-brand-100 { background-color: #cce8e6; }
+  .bg-brand-200 { background-color: #99d1cd; }
+  .bg-brand-300 { background-color: #66b9b4; }
+  .bg-brand-400 { background-color: #33a79b; }
+  .bg-brand-500 { background-color: #2D8B8B; }
+  .bg-brand-600 { background-color: #237171; }
+  .bg-brand-700 { background-color: #1a5a5a; }
+  .bg-brand-800 { background-color: #0F2A47; }
+  .bg-brand-900 { background-color: #0a1a2a; }
 }
