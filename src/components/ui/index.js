@@ -24,6 +24,7 @@ export { SectionHeading } from './section-heading'
 export { DecorativeBlob } from './decorative-blob'
 export { Counter } from './counter'
 export { GradientText } from './gradient-text'
+export { SmartImage } from './smart-image'
 
 // HomePage Premium Sections (Design Soul Revival — Phase 3)
 export { HeroBanner } from './hero-banner'

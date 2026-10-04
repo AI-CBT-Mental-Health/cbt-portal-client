@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Brain, Shield, Sparkles, Star } from 'lucide-react'
 
-import { Badge, DecorativeBlob } from '@/components/ui'
+import { Badge, SmartImage } from '@/components/ui'
 
 /**
- * @file HeroBanner — 50/50 split hero với text bên trái + image bên phải
- * Pattern từ 573 EduWell main-banner + image, kết hợp Counter stats từ glass card.
+ * @file HeroBanner — 50/50 split hero: copy left, real photograph right.
+ *
+ * Redesign note: the right column previously showed `banner-right-image.png`,
+ * a 67 KB app mock-up from the 573 template. A stock illustration of a product
+ * that doesn't exist yet actively hurts credibility on a health platform, so
+ * it is now a real CC0 photograph of people, with the same two floating stat
+ * cards kept as trust signals.
  */
 export function HeroBanner() {
   return (
     <section className="cbt-hero relative overflow-hidden">
-      {/* Decorative blobs */}
-      {/* <DecorativeBlob color="primary" size="xl" position="top-right" opacity={0.18} />
-      <DecorativeBlob color="secondary" size="lg" position="bottom-left" opacity={0.15} />
-      <DecorativeBlob color="both" size="md" position="center" opacity={0.08} /> */}
-
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           {/* Left: text content */}
@@ -71,18 +71,12 @@ export function HeroBanner() {
           {/* Right: image + glass card overlay */}
           <div className="relative animate-fade-in-up animation-delay-200">
             <div className="relative">
-              {/* Main hero image */}
-              <div className="relative overflow-hidden rounded-3xl shadow-2xl">
-                <img
-                  src="/assets/573-eduwell/images/banner-right-image.png"
-                  alt="CBT Portal app"
-                  className="h-auto w-full object-cover"
-                  width="540"
-                  height="450"
-                />
-                {/* Subtle gradient overlay for depth */}
-                {/* <div className="absolute inset-0 bg-gradient-to-tr from-brand-500/10 via-transparent to-secondary-400/15" /> */}
-              </div>
+              {/* Main hero image — real photograph, not an app mock-up. */}
+              <SmartImage
+                name="hero-counselor"
+                priority
+                className="aspect-[4/3] w-full rounded-3xl shadow-2xl ring-1 ring-white/20"
+              />
 
               {/* Floating glass card - 1 */}
               <div className="absolute -left-4 top-1/4 hidden animate-float rounded-2xl border border-white/40 bg-white/80 p-4 shadow-glow-brand backdrop-blur-md sm:block">

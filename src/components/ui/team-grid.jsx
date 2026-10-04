@@ -1,13 +1,18 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Briefcase, Star } from 'lucide-react'
 
-import { Badge, Card, CardContent, DecorativeBlob, SectionHeading } from '@/components/ui'
+import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
- * @file TeamGrid — 6 counselors grid với avatar ring + stats + CTA.
- * Pattern từ 573 "Team" section với 5 team-member + 569 counselor cards.
+ * @file TeamGrid — counselor cards with a real portrait, rating and session count.
+ *
+ * Redesign note: portraits sat in a 192px `bg-gradient-to-br from-brand-50`
+ * box, the name used `cbt-gradient-text` (rainbow gradient per card), and a
+ * `DecorativeBlob` floated behind the whole section. Photos are now 4:5 so a
+ * face is not cropped, names use solid slate-900, and the decorative blob is
+ * gone — a therapist roster should look like a roster, not a showcase.
  */
 export function TeamGrid() {
   const { data, isLoading } = useCounselors()
@@ -18,8 +23,6 @@ export function TeamGrid() {
       className="relative overflow-hidden bg-white py-20"
       aria-label="Đội ngũ tham vấn viên"
     >
-      <DecorativeBlob color="primary" size="lg" position="top-left" opacity={0.06} />
-
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Đội ngũ chuyên gia"
@@ -37,22 +40,29 @@ export function TeamGrid() {
               <Card
                 key={c.id}
                 interactive
-                className="group overflow-hidden border-[var(--color-border)] hover:border-brand-300"
+                className="group flex h-full flex-col overflow-hidden border-slate-200 bg-white shadow-sm hover:border-teal-300 hover:shadow-xl"
               >
-                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-brand-50 to-secondary-50">
+                {/* 4:5 portrait — faces are not cropped at the top. */}
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
                   <img
                     src={c.avatar}
-                    alt={c.fullName}
+                    alt={`${c.fullName} — ${c.title}`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    decoding="async"
+                    width="800"
+                    height="1000"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
-                  {/* Specialty overlay */}
-                  <div className="absolute left-3 top-3 flex flex-col gap-1">
+                  {/* Bottom scrim so the specialty badges stay legible. */}
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/70 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
                     {c.specialty.slice(0, 2).map((s) => (
                       <Badge
                         key={s}
-                        variant="brand"
-                        className="bg-white/90 text-brand-700 shadow-sm backdrop-blur"
+                        className="border-0 bg-white/95 text-slate-700 shadow-sm backdrop-blur"
                       >
                         {s}
                       </Badge>
@@ -60,36 +70,36 @@ export function TeamGrid() {
                   </div>
                 </div>
 
-                <CardContent className="space-y-3 p-5 text-center">
-                  <h3 className="cbt-gradient-text text-lg font-bold">{c.fullName}</h3>
-                  <p className="text-sm text-[var(--color-muted)]">{c.title}</p>
+                <CardContent className="flex flex-1 flex-col p-5 text-center">
+                  <h3 className="text-lg font-bold tracking-tight text-slate-900">{c.fullName}</h3>
+                  <p className="mt-0.5 text-sm text-slate-600">{c.title}</p>
 
-                  <div className="flex items-center justify-center gap-3 text-xs text-[var(--color-muted)]">
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-600">
                     <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      <strong className="text-[var(--color-text)]">{c.rating}</strong>
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                      <strong className="font-semibold text-slate-800">{c.rating}</strong>
                     </span>
                     <span className="flex items-center gap-1">
-                      <Briefcase className="h-3 w-3" />
+                      <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
                       {c.experience} năm
                     </span>
                     <span className="flex items-center gap-1">
-                      <Award className="h-3 w-3" />
+                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
                       {c.totalSessions}+ phiên
                     </span>
                   </div>
 
-                  <div className="border-t border-[var(--color-border)] pt-3">
-                    <div className="text-xs text-[var(--color-muted)]">Từ</div>
-                    <div className="cbt-stat-card-value text-2xl">
+                  <div className="mt-4 flex-1 border-t border-slate-100 pt-3">
+                    <div className="text-xs text-slate-500">Từ</div>
+                    <div className="text-2xl font-extrabold tracking-tight text-teal-700">
                       {formatVND(c.pricePerSession)}
                     </div>
-                    <div className="text-[10px] text-[var(--color-muted)]">/ buổi 50 phút</div>
+                    <div className="text-[10px] text-slate-500">/ buổi 50 phút</div>
                   </div>
 
                   <Link
                     to={`/counselors/${c.id}`}
-                    className="cbt-btn-outline-pill mt-2 w-full text-sm"
+                    className="cbt-btn-outline-pill mt-4 w-full text-sm"
                   >
                     Xem chi tiết
                     <ArrowRight className="h-3.5 w-3.5" />

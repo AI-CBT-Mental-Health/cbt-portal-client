@@ -1,38 +1,21 @@
 import { Counter, SectionHeading } from '@/components/ui'
 import { useStats } from '@/features/home/data/useHomeData'
 
-const ACCENTS = [
-  'before:bg-brand-500', // teal
-  'before:bg-amber-500', // amber
-  'before:bg-indigo-500', // indigo
-  'before:bg-rose-500', // rose
-  'before:bg-emerald-500', // emerald
-]
-
 /**
- * @file StatsRow — Multi-tone gradient bg + animated counters với accent border trái theo index.
- * Mỗi stat có màu nhấn riêng (teal/amber/indigo/rose/emerald) → tạo nhịp rainbow nhẹ.
+ * @file StatsRow — animated counters with a cited source under each figure.
+ *
+ * Redesign note: this used a teal→amber→rose→indigo gradient, a 24px dot
+ * pattern, two `blur-3xl` blobs, a per-index rainbow accent bar, and rainbow
+ * gradient text on every number. Four different colour systems in one 5-up
+ * grid. The credibility here comes from the *numbers and their citations*, so
+ * the styling is now deliberately quiet: one brand colour, a hairline
+ * separator, and the source always visible.
  */
 export function StatsRow() {
   const { data: stats = [] } = useStats()
 
   return (
-    <section className="relative overflow-hidden py-20" aria-label="Số liệu thống kê">
-      {/* Gradient mesh bg: teal → amber → rose → indigo */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-50/60 via-amber-50/40 to-rose-50/60" />
-      {/* Dot pattern overlay */}
-      <div
-        className="absolute inset-0 -z-10 opacity-[0.35]"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle, rgba(45,139,139,0.15) 1px, transparent 1px)',
-          backgroundSize: '24px 24px',
-        }}
-      />
-      {/* Soft blobs */}
-      <div className="absolute -top-20 -left-20 -z-10 h-72 w-72 rounded-full bg-amber-200/30 blur-3xl" />
-      <div className="absolute -bottom-20 -right-20 -z-10 h-72 w-72 rounded-full bg-rose-200/30 blur-3xl" />
-
+    <section className="relative overflow-hidden bg-slate-50 py-20" aria-label="Số liệu thống kê">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Số liệu thực tế"
@@ -42,24 +25,26 @@ export function StatsRow() {
           withDivider
         />
 
-        <div className="cbt-stagger mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <dl className="cbt-stagger mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map((s, i) => (
-            <div
-              key={s.id}
-              className={`cbt-stat-card relative text-center before:absolute before:left-0 before:top-1/2 before:h-12 before:w-1 before:-translate-y-1/2 before:rounded-r-full ${ACCENTS[i % ACCENTS.length]}`}
-            >
-              <div className="cbt-stat-card-value bg-gradient-to-br from-brand-700 via-indigo-600 to-rose-600 bg-clip-text text-4xl text-transparent sm:text-5xl">
+            <div key={s.id} className="relative text-center">
+              {/* Hairline divider between stats, wide screens only. */}
+              {i > 0 && (
+                <div
+                  className="absolute -left-3 top-1/2 hidden h-16 w-px -translate-y-1/2 bg-slate-200 lg:block"
+                  aria-hidden="true"
+                />
+              )}
+              <dd className="text-4xl font-extrabold tracking-tight text-teal-700 sm:text-5xl">
                 <Counter target={s.value} duration={2000} suffix={s.suffix} />
-              </div>
-              <div className="cbt-stat-card-label mt-2 font-semibold">{s.label}</div>
+              </dd>
+              <dt className="mt-2 text-sm font-semibold text-slate-700">{s.label}</dt>
               {s.source && (
-                <div className="mt-1 text-[10px] text-[var(--color-muted)] opacity-70">
-                  {s.source}
-                </div>
+                <dd className="mt-1.5 text-[11px] leading-snug text-slate-500">{s.source}</dd>
               )}
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   )

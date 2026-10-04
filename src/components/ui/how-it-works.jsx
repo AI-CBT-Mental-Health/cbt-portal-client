@@ -1,23 +1,18 @@
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  CheckCircle2,
-  ClipboardList,
-  MessageCircle,
-  UserPlus,
-  Users,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2, ClipboardList, MessageCircle, UserPlus, Users } from 'lucide-react'
 
-import { DecorativeBlob, SectionHeading } from '@/components/ui'
+import { SectionHeading, SmartImage } from '@/components/ui'
 import { useHowItWorks } from '@/features/home/data/useHomeData'
 
 /**
- * @file HowItWorks — Timeline 4 bước với rail ngang, mỗi step có accent color riêng.
- * Pattern SaaS 2026: numbered timeline + progress rail + duration badge.
+ * @file HowItWorks — 4-step journey from sign-up to first session.
  *
- * Visual:
- *  - Mobile:  rail dọc trái, step card bên phải
- *  - Desktop: rail ngang trên, 4 step card bên dưới nối tiếp nhau
+ * Redesign note: the previous version stacked a full-bleed teal→indigo→rose
+ * gradient, two radial wash layers, two `DecorativeBlob`s, a horizontal rail
+ * plus a dashed overlay, and gave each of the 4 cards its own accent colour
+ * (teal / indigo / amber / rose). Eight competing signals, zero photography —
+ * it read as generated filler. This version keeps a single brand accent, one
+ * quiet rail, and gives every step a real photo so the flow feels concrete.
  */
 const ICON_MAP = {
   'user-plus': UserPlus,
@@ -26,78 +21,29 @@ const ICON_MAP = {
   'message-circle': MessageCircle,
 }
 
-// Mỗi step có accent riêng (teal → indigo → amber → rose) tạo rainbow journey
-const STEP_THEMES = [
-  {
-    // Step 1: teal — bắt đầu
-    ring: 'ring-teal-400/40',
-    bg: 'bg-teal-50',
-    bgDeep: 'from-teal-400 to-teal-600',
-    text: 'text-teal-700',
-    textDeep: 'text-teal-600',
-    badge: 'bg-teal-100 text-teal-700 ring-teal-200',
-    border: 'border-teal-200 hover:border-teal-400',
-    shadow: 'hover:shadow-[0_10px_30px_-5px_rgba(20,184,166,0.35)]',
-    iconBg: 'bg-teal-100 text-teal-700',
-  },
-  {
-    // Step 2: indigo — đánh giá
-    ring: 'ring-indigo-400/40',
-    bg: 'bg-indigo-50',
-    bgDeep: 'from-indigo-400 to-indigo-600',
-    text: 'text-indigo-700',
-    textDeep: 'text-indigo-600',
-    badge: 'bg-indigo-100 text-indigo-700 ring-indigo-200',
-    border: 'border-indigo-200 hover:border-indigo-400',
-    shadow: 'hover:shadow-[0_10px_30px_-5px_rgba(99,102,241,0.35)]',
-    iconBg: 'bg-indigo-100 text-indigo-700',
-  },
-  {
-    // Step 3: amber — matching
-    ring: 'ring-amber-400/40',
-    bg: 'bg-amber-50',
-    bgDeep: 'from-amber-400 to-orange-500',
-    text: 'text-amber-700',
-    textDeep: 'text-amber-600',
-    badge: 'bg-amber-100 text-amber-700 ring-amber-200',
-    border: 'border-amber-200 hover:border-amber-400',
-    shadow: 'hover:shadow-[0_10px_30px_-5px_rgba(245,158,11,0.35)]',
-    iconBg: 'bg-amber-100 text-amber-700',
-  },
-  {
-    // Step 4: rose — chữa lành
-    ring: 'ring-rose-400/40',
-    bg: 'bg-rose-50',
-    bgDeep: 'from-rose-400 to-pink-600',
-    text: 'text-rose-700',
-    textDeep: 'text-rose-600',
-    badge: 'bg-rose-100 text-rose-700 ring-rose-200',
-    border: 'border-rose-200 hover:border-rose-400',
-    shadow: 'hover:shadow-[0_10px_30px_-5px_rgba(244,63,94,0.35)]',
-    iconBg: 'bg-rose-100 text-rose-700',
-  },
-]
+/** One photo per step, matched to what the step actually describes. */
+const STEP_IMAGE = {
+  register: 'step-1-register',
+  assess: 'step-2-assess',
+  match: 'step-3-match',
+  start: 'step-4-heal',
+}
 
 export function HowItWorks() {
   const { data: steps = [] } = useHowItWorks()
   if (!steps.length) return null
 
   return (
-    <section
-      className="relative overflow-hidden py-24"
-      aria-label="Quy trình sử dụng"
-    >
-      {/* Multi-layer gradient bg */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-teal-50/70 via-indigo-50/50 to-rose-50/60" />
+    <section className="relative overflow-hidden bg-white py-24" aria-label="Quy trình sử dụng">
+      {/* A single quiet wash replaces the previous 4 stacked layers. */}
       <div
-        className="absolute inset-0 -z-10 opacity-50"
+        className="pointer-events-none absolute inset-0 -z-10"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 10% 0%, rgba(20,184,166,0.10), transparent 35%), radial-gradient(circle at 50% 50%, rgba(99,102,241,0.08), transparent 40%), radial-gradient(circle at 90% 100%, rgba(244,63,94,0.10), transparent 35%)',
+            'radial-gradient(50rem 26rem at 50% 0%, rgba(13,148,136,0.06), transparent 65%)',
         }}
+        aria-hidden="true"
       />
-      <DecorativeBlob color="primary" size="lg" position="top-left" opacity={0.08} />
-      <DecorativeBlob color="secondary" size="md" position="bottom-right" opacity={0.08} />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
@@ -108,181 +54,137 @@ export function HowItWorks() {
           withDivider
         />
 
-        {/* DESKTOP: horizontal timeline */}
-        <div className="cbt-stagger relative mt-16 hidden lg:block">
-          {/* Rail background */}
+        {/* DESKTOP: horizontal stepper with photos */}
+        <ol className="cbt-stagger relative mt-16 hidden gap-6 lg:grid lg:grid-cols-4">
+          {/* One rail, one colour. */}
           <div
-            className="absolute left-[8%] right-[8%] top-[40px] h-1 rounded-full bg-gradient-to-r from-teal-300 via-indigo-300 via-amber-300 to-rose-300 opacity-60"
-            aria-hidden="true"
-          />
-          {/* Rail dots (decorative) */}
-          <div
-            className="absolute left-[8%] right-[8%] top-[36px] h-3 rounded-full"
-            style={{
-              backgroundImage:
-                'linear-gradient(90deg, transparent 0%, transparent 50%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.7) 100%)',
-              backgroundSize: '12px 3px',
-              opacity: 0.6,
-            }}
+            className="absolute left-[12.5%] right-[12.5%] top-[7.5rem] h-px bg-slate-200"
             aria-hidden="true"
           />
 
-          <ol className="relative grid grid-cols-4 gap-6">
-            {steps.map((s, idx) => {
-              const theme = STEP_THEMES[idx] || STEP_THEMES[0]
-              const Icon = ICON_MAP[s.icon] || MessageCircle
-              return (
-                <li key={s.id} className="group relative">
-                  {/* Big numbered node on rail */}
-                  <div className="mb-6 flex justify-center">
-                    <div className="relative">
-                      {/* Glow ring */}
-                      <div
-                        className={`absolute inset-0 rounded-full bg-gradient-to-br ${theme.bgDeep} opacity-30 blur-xl transition-opacity duration-500 group-hover:opacity-60`}
+          {steps.map((s) => {
+            const Icon = ICON_MAP[s.icon] || MessageCircle
+            return (
+              <li key={s.id} className="group relative flex flex-col">
+                {/* Number node sits on the rail. */}
+                <div className="relative z-10 mb-6 flex justify-center">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-teal-200 bg-white text-base font-bold text-teal-700 shadow-sm transition-colors duration-300 group-hover:border-teal-500 group-hover:bg-teal-600 group-hover:text-white">
+                    {s.step}
+                  </span>
+                </div>
+
+                <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-xl">
+                  <SmartImage
+                    name={STEP_IMAGE[s.id] || 'step-1-register'}
+                    className="aspect-[3/2] w-full"
+                    imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  />
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span
+                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700"
                         aria-hidden="true"
-                      />
-                      <div
-                        className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br ${theme.bgDeep} text-3xl font-extrabold text-white shadow-xl ring-8 ${theme.ring} ring-offset-4 ring-offset-white transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105`}
                       >
-                        {s.step}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card */}
-                  <div
-                    className={`group/card relative h-full rounded-2xl border-2 bg-white p-6 transition-all duration-300 hover:-translate-y-1 ${theme.border} ${theme.shadow}`}
-                  >
-                    {/* Top accent bar */}
-                    <div
-                      className={`absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r ${theme.bgDeep}`}
-                    />
-
-                    {/* Header: icon + duration badge */}
-                    <div className="mb-4 flex items-center justify-between">
-                      <div
-                        className={`flex h-11 w-11 items-center justify-center rounded-xl ${theme.iconBg} transition-transform duration-300 group-hover/card:scale-110 group-hover/card:rotate-6`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
                       {s.duration && (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ${theme.badge}`}
-                        >
-                          <svg
-                            className="h-3 w-3"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                          </svg>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                           {s.duration}
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-lg font-extrabold leading-tight">
+                    <h3 className="text-base font-bold leading-snug tracking-tight text-slate-900">
                       {s.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
                       {s.description}
                     </p>
 
                     {s.cta && (
                       <Link
                         to={s.cta.href}
-                        className={`mt-4 inline-flex items-center gap-1 text-sm font-bold ${theme.textDeep} transition-all duration-200 group-hover/card:gap-2`}
+                        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 transition-all duration-200 hover:gap-2.5 hover:text-teal-800"
                       >
                         {s.cta.label}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     )}
                   </div>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-
-        {/* MOBILE: vertical timeline */}
-        <ol className="cbt-stagger relative mt-12 space-y-5 lg:hidden">
-          {steps.map((s, idx) => {
-            const theme = STEP_THEMES[idx] || STEP_THEMES[0]
-            const Icon = ICON_MAP[s.icon] || MessageCircle
-            return (
-              <li key={s.id} className="relative flex gap-4">
-                {/* Rail line */}
-                {idx < steps.length - 1 && (
-                  <div
-                    className="absolute left-5 top-12 h-[calc(100%-2.5rem)] w-0.5 bg-gradient-to-b from-indigo-200 via-amber-200 to-rose-200"
-                    aria-hidden="true"
-                  />
-                )}
-                {/* Number node */}
-                <div
-                  className={`relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${theme.bgDeep} text-base font-extrabold text-white shadow-lg ring-4 ring-white`}
-                >
-                  {s.step}
-                </div>
-                {/* Card */}
-                <div
-                  className={`flex-1 rounded-2xl border-2 bg-white p-5 ${theme.border} transition-shadow duration-300 ${theme.shadow}`}
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg ${theme.iconBg}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    {s.duration && (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${theme.badge}`}
-                      >
-                        {s.duration}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-base font-extrabold">{s.title}</h3>
-                  <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-                    {s.description}
-                  </p>
-                  {s.cta && (
-                    <Link
-                      to={s.cta.href}
-                      className={`mt-3 inline-flex items-center gap-1 text-xs font-bold ${theme.textDeep}`}
-                    >
-                      {s.cta.label}
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  )}
                 </div>
               </li>
             )
           })}
         </ol>
 
-        {/* Bottom reassurance row */}
-        <div className="mt-14 flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/60 bg-white/70 px-6 py-5 backdrop-blur-sm sm:flex-row sm:gap-8">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-            Miễn phí 100% — không cần thẻ tín dụng
-          </div>
-          <div className="hidden h-4 w-px bg-slate-200 sm:block" />
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-            Ẩn danh & bảo mật theo NĐ 13/2023
-          </div>
-          <div className="hidden h-4 w-px bg-slate-200 sm:block" />
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-            Hủy bất kỳ lúc nào
-          </div>
+        {/* MOBILE: vertical timeline with photos */}
+        <ol className="cbt-stagger relative mt-12 space-y-6 lg:hidden">
+          {steps.map((s) => {
+            const Icon = ICON_MAP[s.icon] || MessageCircle
+            return (
+              <li key={s.id} className="group relative flex gap-4">
+                {s.step < steps.length && (
+                  <div
+                    className="absolute left-5 top-12 h-[calc(100%+1.5rem)] w-px bg-slate-200"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-teal-200 bg-white text-sm font-bold text-teal-700 shadow-sm">
+                  {s.step}
+                </span>
+
+                <div className="flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <SmartImage
+                    name={STEP_IMAGE[s.id] || 'step-1-register'}
+                    className="aspect-[16/9] w-full"
+                  />
+                  <div className="p-5">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700"
+                        aria-hidden="true"
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      {s.duration && (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          {s.duration}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-base font-bold tracking-tight text-slate-900">{s.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                      {s.description}
+                    </p>
+                    {s.cta && (
+                      <Link
+                        to={s.cta.href}
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700"
+                      >
+                        {s.cta.label}
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+
+        {/* Reassurance row — flat, not a glass panel on a gradient. */}
+        <div className="mt-14 flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5 sm:flex-row sm:gap-8">
+          {[
+            'Miễn phí 100% — không cần thẻ tín dụng',
+            'Ẩn danh & bảo mật theo NĐ 13/2023',
+            'Hủy bất kỳ lúc nào',
+          ].map((label) => (
+            <div key={label} className="flex items-center gap-2 text-sm font-medium text-slate-700">
+              <CheckCircle2 className="h-4.5 w-4.5 flex-shrink-0 text-teal-600" aria-hidden="true" />
+              {label}
+            </div>
+          ))}
         </div>
       </div>
     </section>
