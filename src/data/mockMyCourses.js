@@ -61,3 +61,44 @@ export function removeMyCourse(id) {
 export function getMyCourseById(id) {
   return getMyCourses().find((c) => c.id === id) || null
 }
+
+/**
+ * Publish một curriculum mới từ Builder.
+ *
+ * BUG P0: trước đây nút "Publish curriculum" không có onClick nên mọi chỉnh
+ * sửa trong Builder đều mất. Hàm này là chỗ ghi thật xuống localStorage.
+ *
+ * @param {object} draft - curriculum từ Builder (chưa có id)
+ * @returns {object} curriculum đã lưu
+ */
+export function saveMyCourse(draft) {
+  const list = getMyCourses()
+  const myCourse = {
+    ...draft,
+    id: draft.id || `mine-new-${Date.now()}`,
+    status: 'active',
+    students: draft.students ?? 0,
+    progress: draft.progress ?? 0,
+    publishedAt: new Date().toISOString(),
+  }
+  setMyCourses([myCourse, ...list])
+  return myCourse
+}
+
+/**
+ * Cập nhật một my course đã có.
+ * @param {string} id
+ * @param {object} patch
+ * @returns {object|null} curriculum sau cập nhật, null nếu không tìm thấy
+ */
+export function updateMyCourse(id, patch) {
+  const list = getMyCourses()
+  let updated = null
+  const next = list.map((c) => {
+    if (c.id !== id) return c
+    updated = { ...c, ...patch, updatedAt: new Date().toISOString() }
+    return updated
+  })
+  if (updated) setMyCourses(next)
+  return updated
+}

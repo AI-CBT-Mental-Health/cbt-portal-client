@@ -32,6 +32,7 @@ import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useCurriculumTemplates } from '@/features/curricula/data/useCurriculumTemplates'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 import { useMyCoursesStore } from '@/stores/myCoursesStore'
+import { useToastStore } from '@/app/providers/toastStore'
 
 /**
  * @file TherapistCoursesPage — 3 tabs: Library | My Courses | Builder.
@@ -245,34 +246,77 @@ function BuilderTab({ library, handouts, templates = [] }) {
   const [expandedSession, setExpandedSession] = useState(null)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
 
+  const addCourse = useMyCoursesStore((s) => s.add)
+  const push = useToastStore((s) => s.push)
+
   const updateDraft = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
-  // Initialize sessions array when session count changes (only if empty)
-  const ensureSessions = () => {
-    if (draft.sessions.length !== draft.sessionCount) {
-      const newSessions = Array.from({ length: draft.sessionCount }, (_, i) => {
-        return (
-          draft.sessions[i] || {
-            number: i + 1,
-            title: '',
-            description: '',
-            durationMin: draft.sessionDurationMin,
-            objectives: [],
-            agenda: [],
-            homework: [],
-          }
-        )
-      })
-      updateDraft({ sessions: newSessions })
-    }
+  /**
+   * Sinh 1 session trống.
+   * @param {number} number
+   * @param {number} durationMin
+   * @returns {object}
+   */
+  const blankSession = (number, durationMin) => ({
+    number,
+    title: '',
+    description: '',
+    durationMin,
+    objectives: [],
+    agenda: [],
+    homework: [],
+  })
+
+  /**
+   * BUG P0 ĐÃ SỬA — mất dữ liệu khi sửa buổi học.
+   *
+   * Code cũ:
+   *   const updateSession = (number, patch) => {
+   *     ensureSessions()                                                   // setState
+   *     updateDraft({ sessions: draft.sessions.map(...) })                // stale closure!
+   *   }
+   * Lần đầu user gõ vào buổi 1: `draft.sessions` = [] (rỗng) nhưng
+   * `sessionCount` = 8. `ensureSessions()` setState sinh 8 session, rồi
+   * `draft.sessions.map(...)` vẫn đọc MẢNG RỖNG của closure cũ → ghi đè
+   * toàn bộ → mọi chỉnh sửa (objectives / agenda / homework) biến mất.
+   *
+   * Nay dùng DUY NHẤT functional update: đọc `d.sessions` (luôn mới nhất),
+   * materialize đủ `d.sessionCount` phần tử, rồi áp patch — trong 1 lần set.
+   *
+   * @param {number} number
+   * @param {object} patch
+   */
+  const updateSession = (number, patch) => {
+    setDraft((d) => ({
+      ...d,
+      sessions: Array.from({ length: d.sessionCount }, (_, i) => {
+        const s = d.sessions[i] || blankSession(i + 1, d.sessionDurationMin)
+        return s.number === number ? { ...s, ...patch } : s
+      }),
+    }))
   }
 
-  const updateSession = (number, patch) => {
-    ensureSessions()
-    updateDraft({
-      sessions: draft.sessions.map((s) => (s.number === number ? { ...s, ...patch } : s)),
-    })
+  /** Đổi số buổi: giữ nguyên nội dung các buổi đã có, thêm/xoá phần dư. */
+  const setSessionCount = (sessionCount) => {
+    setDraft((d) => ({
+      ...d,
+      sessionCount,
+      sessions: Array.from({ length: sessionCount }, (_, i) => {
+        const s = d.sessions[i]
+        if (s) return { ...s, number: i + 1 }
+        return blankSession(i + 1, d.sessionDurationMin)
+      }),
+    }))
   }
+
+  /** Buổi đang có tiêu đề hay chưa — dùng cho validate, KHÔNG đụng state. */
+  const untitledSessions = useMemo(
+    () =>
+      Array.from({ length: draft.sessionCount }, (_, i) => draft.sessions[i]).filter(
+        (s) => !s?.title,
+      ).length,
+    [draft.sessionCount, draft.sessions],
+  )
 
   const applyTemplateToAll = (templateId) => {
     const tpl = templates.find((t) => t.id === templateId)
@@ -313,10 +357,33 @@ function BuilderTab({ library, handouts, templates = [] }) {
     })
   }
 
+  /**
+   * Publish curriculum xuống store (ghi thật vào localStorage).
+   * BUG P0: nút Publish trước đây không có onClick.
+   */
+  const handlePublish = () => {
+    if (!draft.title.trim()) {
+      push('warning', 'Chưa có tiêu đề — không thể publish.')
+      return
+    }
+    const saved = addCourse({
+      ...draft,
+      shortTitle: draft.shortTitle || draft.title,
+      sessionCount: draft.sessionCount,
+      sessions: Array.from({ length: draft.sessionCount }, (_, i) => {
+        const s = draft.sessions[i]
+        return s || blankSession(i + 1, draft.sessionDurationMin)
+      }),
+    })
+    push('success', `Đã publish "${saved.title}" vào Khóa học của tôi.`)
+    setStep(3)
+  }
+
   return (
     <>
-      {/* Quick-fill from template banner */}
-      {templates.length > 0 && step === 2 && (
+      {/* Quick-fill from template banner — hiện ở cả bước 1 và 2 (bug P0:
+          trước đây chỉ render ở step 2 nên bấm ở bước 1 không có phản hồi). */}
+      {templates.length > 0 && step >= 1 && step <= 2 && (
         <Card className="border-l-4 border-l-brand-500 bg-gradient-to-r from-brand-50 to-white">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="flex items-center gap-3">
@@ -401,9 +468,9 @@ function BuilderTab({ library, handouts, templates = [] }) {
                 <Input
                   type="number"
                   value={draft.sessionCount}
-                  onChange={(e) => {
-                    updateDraft({ sessionCount: Number(e.target.value) })
-                  }}
+                  min={1}
+                  max={20}
+                  onChange={(e) => setSessionCount(Number(e.target.value))}
                 />
               </div>
               <div className="space-y-2">
@@ -461,15 +528,7 @@ function BuilderTab({ library, handouts, templates = [] }) {
             <div className="space-y-2">
               {Array.from({ length: draft.sessionCount }).map((_, i) => {
                 const number = i + 1
-                const session = draft.sessions[i] || {
-                  number,
-                  title: '',
-                  description: '',
-                  durationMin: draft.sessionDurationMin,
-                  objectives: [],
-                  agenda: [],
-                  homework: [],
-                }
+                const session = draft.sessions[i] || blankSession(number, draft.sessionDurationMin)
                 return (
                   <SessionEditor
                     key={number}
@@ -487,17 +546,20 @@ function BuilderTab({ library, handouts, templates = [] }) {
               })}
             </div>
 
+            {untitledSessions > 0 && (
+              <p className="rounded bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                Còn {untitledSessions} buổi chưa đặt tên — hãy điền tiêu đề trước khi tiếp tục.
+              </p>
+            )}
+
             <div className="flex justify-between">
               <Button variant="outline" onClick={() => setStep(1)}>
                 ← Quay lại
               </Button>
               <Button
                 variant="brand"
-                onClick={() => {
-                  ensureSessions()
-                  setStep(3)
-                }}
-                disabled={draft.sessions.some((s) => !s.title)}
+                onClick={() => setStep(3)}
+                disabled={untitledSessions > 0}
               >
                 Tiếp tục <ArrowRight className="h-4 w-4" />
               </Button>
@@ -518,12 +580,15 @@ function BuilderTab({ library, handouts, templates = [] }) {
               <strong>Preview:</strong> {draft.title} • {draft.sessionCount} buổi • {draft.minSeverity}-
               {draft.maxSeverity} • {draft.sessionDurationMin} phút/buổi
               <div className="mt-2 grid gap-1 text-xs">
-                {draft.sessions.map((s) => (
-                  <div key={s.number}>
-                    Buổi {s.number}: {s.title || '(chưa đặt tên)'} · {s.objectives.length} mục tiêu ·{' '}
-                    {s.agenda.length} agenda · {s.homework.length} bài tập
-                  </div>
-                ))}
+                {Array.from({ length: draft.sessionCount }, (_, i) => {
+                  const s = draft.sessions[i]
+                  return (
+                    <div key={i}>
+                      Buổi {i + 1}: {s?.title || '(chưa đặt tên)'} · {s?.objectives?.length || 0} mục
+                      tiêu · {s?.agenda?.length || 0} agenda · {s?.homework?.length || 0} bài tập
+                    </div>
+                  )
+                })}
               </div>
             </div>
             <div className="flex flex-wrap justify-between gap-2">
@@ -535,7 +600,8 @@ function BuilderTab({ library, handouts, templates = [] }) {
                   <FileQuestion className="mr-1.5 h-4 w-4" />
                   Tạo bài tập
                 </Button>
-                <Button variant="brand" size="lg">
+                {/* BUG P0: nút này trước đây không có onClick nên bấm không ăn. */}
+                <Button variant="brand" size="lg" onClick={handlePublish}>
                   <CheckCircle2 className="h-4 w-4" /> Publish curriculum
                 </Button>
               </div>

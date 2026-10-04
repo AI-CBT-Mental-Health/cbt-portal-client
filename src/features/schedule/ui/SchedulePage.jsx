@@ -11,7 +11,7 @@
  * - Optimistic session updates
  */
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { Calendar, Download, Plus, Sparkles } from 'lucide-react'
 
@@ -37,9 +37,12 @@ export function SchedulePage() {
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
+  const [isCreating, setIsCreating] = useState(false)
 
-  // Sync sessions when data loads
-  useMemo(() => {
+  // Sync sessions when data loads.
+  // BUG P0: trước đây dùng `useMemo` cho side-effect này — React không đảm
+  // bảo useMemo phải chạy, nên có thể lỡ cập nhật state. Phải dùng useEffect.
+  useEffect(() => {
     if (data?.sessions) setSessions(data.sessions)
   }, [data])
 
@@ -87,14 +90,48 @@ export function SchedulePage() {
 
   // Session click → open modal
   const handleSessionClick = (session) => {
+    setIsCreating(false)
     setSelectedSession(session)
     setModalOpen(true)
   }
 
-  // Save → update local state
+  /**
+   * BUG P0: nút "Tạo buổi mới" trước đây không có onClick nên bấm không
+   * phản hồi. Nay mở modal với 1 draft trắng, mặc định nhảy tới ngày đang xem.
+   */
+  const handleCreate = () => {
+    // Đặt giờ 09:00 đúng ngày đang xem trên lịch.
+    const start = new Date(date)
+    start.setHours(9, 0, 0, 0)
+    setIsCreating(true)
+    setSelectedSession({
+      id: `ses-new-${Date.now()}`,
+      title: '',
+      description: '',
+      scheduledAt: start.toISOString(),
+      duration: 50,
+      type: 'video',
+      status: 'scheduled',
+      clientName: '',
+      notes: '',
+    })
+    setModalOpen(true)
+  }
+
+  // Save → update local state (hoặc thêm mới nếu là buổi vừa tạo)
   const handleSave = (patch) => {
-    setSessions((prev) => prev.map((s) => (s.id === patch.id ? { ...s, ...patch } : s)))
+    setSessions((prev) => {
+      const exists = prev.some((s) => s.id === patch.id)
+      // BUG P0: `.map()` cũ chỉ update, nên buổi mới KHÔNG BAO GIỜ được thêm
+      // vào danh sách dù đã bấm Lưu thành công.
+      if (!exists) return [...prev, patch]
+      return prev.map((s) => (s.id === patch.id ? { ...s, ...patch } : s))
+    })
     setSelectedSession({ ...selectedSession, ...patch })
+    if (isCreating) {
+      setIsCreating(false)
+      setModalOpen(false)
+    }
   }
 
   const handleDelete = (id) => {
@@ -169,7 +206,7 @@ export function SchedulePage() {
               <Button variant="outline" onClick={handleExportIcs}>
                 <Download className="mr-1.5 h-4 w-4" /> Export ICS
               </Button>
-              <Button variant="brand">
+              <Button variant="brand" onClick={handleCreate}>
                 <Plus className="mr-1.5 h-4 w-4" /> Tạo buổi mới
               </Button>
             </div>
@@ -257,6 +294,7 @@ export function SchedulePage() {
         allSessions={sessions}
         onSave={handleSave}
         onDelete={handleDelete}
+        isCreating={isCreating}
       />
     </div>
   )

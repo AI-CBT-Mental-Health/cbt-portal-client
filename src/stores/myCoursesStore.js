@@ -1,12 +1,20 @@
 import { create } from 'zustand'
 
-import { cloneCurriculum, getMyCourses, removeMyCourse } from '@/data/mockMyCourses'
+import {
+  cloneCurriculum,
+  getMyCourses,
+  removeMyCourse,
+  saveMyCourse,
+  updateMyCourse,
+} from '@/data/mockMyCourses'
 
 /**
  * @file My Courses store — Zustand wrapper quanh mockMyCourses (localStorage).
  *
- * - `myCourses`: list curriculum user đã clone
+ * - `myCourses`: list curriculum user đã clone / tự tạo
  * - `clone(source)`: clone từ Library
+ * - `add(draft)`: publish curriculum mới từ Builder (bug P0: trước đây mất data)
+ * - `update(id, patch)`: sửa my course đã có
  * - `remove(id)`: xóa my course
  * - `refresh()`: đọc lại từ localStorage (sau khi mutation từ nơi khác)
  */
@@ -17,6 +25,18 @@ export const useMyCoursesStore = create((set, get) => ({
     const cloned = cloneCurriculum(source)
     set({ myCourses: [cloned, ...get().myCourses] })
     return cloned
+  },
+  add(draft) {
+    const saved = saveMyCourse(draft)
+    set({ myCourses: [saved, ...get().myCourses] })
+    return saved
+  },
+  update(id, patch) {
+    const updated = updateMyCourse(id, patch)
+    if (updated) {
+      set({ myCourses: get().myCourses.map((c) => (c.id === id ? updated : c)) })
+    }
+    return updated
   },
   remove(id) {
     removeMyCourse(id)

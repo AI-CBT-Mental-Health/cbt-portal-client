@@ -9,7 +9,12 @@
  * vì chúng là self-assessed (người chơi tự đánh giá).
  */
 
-import { questionSchema, quizSchema } from './quizSchema'
+import {
+  isPairCorrect,
+  memoryCardIdOf,
+  MEMORY_MATCHED,
+} from './matchingAnswer'
+import { quizSchema } from './quizSchema'
 
 /* ============================================================
  * Dispatch tables
@@ -33,7 +38,7 @@ const checkByType = {
   matching: function checkMatching(q, ans) {
     if (!ans || typeof ans !== 'object') return false
     for (const pair of q.pairs) {
-      if (ans[pair.id] !== pair.id) return false
+      if (!isPairCorrect(ans, pair)) return false
     }
     return true
   },
@@ -89,7 +94,9 @@ const checkByType = {
   memory: function checkMemory(q, ans) {
     if (!ans || typeof ans !== 'object') return false
     for (const pair of q.pairs) {
-      if (ans[pair.id] !== pair.id) return false
+      // Player đánh dấu 'matched' trên CẢ 2 thẻ khi ghép đúng.
+      if (ans[memoryCardIdOf(pair, 'FIRST')] !== MEMORY_MATCHED) return false
+      if (ans[memoryCardIdOf(pair, 'SECOND')] !== MEMORY_MATCHED) return false
     }
     return true
   },
@@ -110,8 +117,7 @@ const correctByType = {
   },
   matching: function correctMatching(q) {
     return q.pairs.map((p) => ({ left: p.left, right: p.right }))
-  },
-  fillblank: function correctFillBlank(q) {
+  },  fillblank: function correctFillBlank(q) {
     return q.blanks.map((b) => b.correctAnswers[0])
   },
   ordering: function correctOrdering(q) {

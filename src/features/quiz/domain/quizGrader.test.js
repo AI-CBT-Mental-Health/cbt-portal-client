@@ -6,6 +6,7 @@
 import { z } from 'zod'
 
 import { checkAnswer, gradeQuiz, getCorrectAnswer, validateQuiz } from './quizGrader'
+import { MEMORY_MATCHED, memoryCardIdOf, rightIdOf } from './matchingAnswer'
 import { emptyQuestion, questionSchema, QUIZ_TYPES } from './quizSchema'
 
 /* ============================================================
@@ -223,14 +224,25 @@ describe('True/False', () => {
 })
 
 describe('Matching', () => {
-  it('correct mapping returns true', () => {
-    expect(checkAnswer(MATCHING_Q, { p1: 'p1', p2: 'p2' })).toBe(true)
+  it('correct mapping (right id has ::right suffix) returns true', () => {
+    expect(checkAnswer(MATCHING_Q, { p1: 'p1::right', p2: 'p2::right' })).toBe(true)
   })
-  it('wrong mapping returns false', () => {
-    expect(checkAnswer(MATCHING_Q, { p1: 'p2', p2: 'p1' })).toBe(false)
+  it('swapped mapping returns false', () => {
+    expect(checkAnswer(MATCHING_Q, { p1: 'p2::right', p2: 'p1::right' })).toBe(false)
   })
   it('missing pair returns false', () => {
-    expect(checkAnswer(MATCHING_Q, { p1: 'p1' })).toBe(false)
+    expect(checkAnswer(MATCHING_Q, { p1: 'p1::right' })).toBe(false)
+  })
+  it('legacy self-mapping (old buggy format) is now REJECTED', () => {
+    // Bug P0: player cũ ghi { p1: 'p1' } vì dùng chung id 2 vế → luôn "đúng".
+    expect(checkAnswer(MATCHING_Q, { p1: 'p1', p2: 'p2' })).toBe(false)
+  })
+  it('unrelated answer returns false', () => {
+    expect(checkAnswer(MATCHING_Q, null)).toBe(false)
+    expect(checkAnswer(MATCHING_Q, 'p1::right')).toBe(false)
+  })
+  it('rightIdOf is consistent with the accepted format', () => {
+    expect(rightIdOf(MATCHING_Q.pairs[0])).toBe('p1::right')
   })
 })
 
@@ -330,11 +342,34 @@ describe('Video', () => {
 })
 
 describe('Memory game', () => {
-  it('all pairs matched correctly returns true', () => {
-    expect(checkAnswer(MEMORY_Q, { p1: 'p1', p2: 'p2' })).toBe(true)
+  it('all pairs matched on BOTH cards returns true', () => {
+    expect(
+      checkAnswer(MEMORY_Q, {
+        'p1-1': MEMORY_MATCHED,
+        'p1-2': MEMORY_MATCHED,
+        'p2-1': MEMORY_MATCHED,
+        'p2-2': MEMORY_MATCHED,
+      }),
+    ).toBe(true)
   })
-  it('wrong match returns false', () => {
-    expect(checkAnswer(MEMORY_Q, { p1: 'p2', p2: 'p1' })).toBe(false)
+  it('only FIRST card marked matched returns false', () => {
+    expect(
+      checkAnswer(MEMORY_Q, {
+        [memoryCardIdOf(MEMORY_Q.pairs[0], 'FIRST')]: MEMORY_MATCHED,
+        [memoryCardIdOf(MEMORY_Q.pairs[0], 'SECOND')]: MEMORY_MATCHED,
+        [memoryCardIdOf(MEMORY_Q.pairs[1], 'FIRST')]: MEMORY_MATCHED,
+      }),
+    ).toBe(false)
+  })
+  it('legacy format { p1: p1 } is now REJECTED', () => {
+    // Bug P0: player ghi { 'p1-1': 'matched' } còn grader đọc ans['p1'].
+    expect(checkAnswer(MEMORY_Q, { p1: 'p1', p2: 'p2' })).toBe(false)
+  })
+  it('flipped-but-not-matched returns false', () => {
+    expect(checkAnswer(MEMORY_Q, { 'p1-1': 'flipped' })).toBe(false)
+  })
+  it('unrelated answer returns false', () => {
+    expect(checkAnswer(MEMORY_Q, null)).toBe(false)
   })
 })
 

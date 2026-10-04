@@ -3,7 +3,13 @@
  */
 
 import { useMemo, useState } from 'react'
+import { Check } from 'lucide-react'
 
+import {
+  countMemoryProgress,
+  memoryCardIdOf,
+  MEMORY_MATCHED,
+} from '@/features/quiz/domain/matchingAnswer'
 import { cn } from '@/lib/utils'
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
@@ -12,18 +18,17 @@ export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFe
   const allCards = useMemo(() => {
     const cards = []
     for (const pair of question.pairs) {
-      cards.push({ id: `${pair.id}-1`, pairId: pair.id, face: pair.face1, key: `${pair.id}1` })
-      cards.push({ id: `${pair.id}-2`, pairId: pair.id, face: pair.face2, key: `${pair.id}2` })
+      cards.push({ id: memoryCardIdOf(pair, 'FIRST'), pairId: pair.id, face: pair.face1, key: `${pair.id}1` })
+      cards.push({ id: memoryCardIdOf(pair, 'SECOND'), pairId: pair.id, face: pair.face2, key: `${pair.id}2` })
     }
     return shuffleArray(cards)
   }, [question.pairs])
 
-  const mapping = userAnswer || {}
-  const flipped = Object.keys(mapping)
-  const matchedCount = Object.values(mapping).filter((v) => v === v).length // sanity
-  const fullMatches = useMemo(() => {
-    return Object.entries(mapping).filter(([_, v]) => v === 'matched').length
-  }, [mapping])
+  const mapping = useMemo(() => userAnswer || {}, [userAnswer])
+  const progress = useMemo(
+    () => countMemoryProgress(question.pairs, mapping),
+    [question.pairs, mapping],
+  )
 
   const flip = (card) => {
     if (showFeedback) return
@@ -32,11 +37,11 @@ export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFe
     // Check if first card of pair already flipped
     const pairCard = allCards.find((c) => c.pairId === card.pairId && c.id !== card.id)
     if (mapping[pairCard.id] === 'flipped') {
-      // Match!
+      // Match! Đánh dấu 'matched' trên CẢ 2 thẻ (grader đọc cả 2).
       onAnswer({
         ...mapping,
-        [card.id]: 'matched',
-        [pairCard.id]: 'matched',
+        [card.id]: MEMORY_MATCHED,
+        [pairCard.id]: MEMORY_MATCHED,
       })
     } else {
       onAnswer({ ...mapping, [card.id]: 'flipped' })
@@ -82,9 +87,30 @@ export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFe
           )
         })}
       </div>
-      <p className="mt-2 text-xs text-[var(--color-muted)]">
-        Đã ghép: {fullMatches / 2}/{question.pairs.length} cặp
-      </p>
+      <div className="mt-2 flex items-center justify-between text-xs text-[var(--color-muted)]">
+        <span>
+          Đã ghép: {progress.matched}/{progress.total} cặp
+        </span>
+        {progress.complete && !showFeedback && (
+          <span className="font-semibold text-emerald-600">Hoàn thành!</span>
+        )}
+        {showFeedback && (
+          <span
+            className={cn(
+              'font-semibold',
+              isCorrect ? 'text-emerald-600' : 'text-red-600',
+            )}
+          >
+            {isCorrect ? (
+              <span className="inline-flex items-center gap-1">
+                <Check className="h-3 w-3" /> Ghép đúng hết
+              </span>
+            ) : (
+              'Chưa ghép hết'
+            )}
+          </span>
+        )}
+      </div>
     </QuestionPlayerShell>
   )
 }

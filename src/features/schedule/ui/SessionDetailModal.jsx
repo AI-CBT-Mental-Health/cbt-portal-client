@@ -36,23 +36,41 @@ import { RecurringRuleEditor } from './RecurringRuleEditor'
  * @param {object[]} props.allSessions
  * @param {function} props.onSave - (patch) => void
  * @param {function} props.onDelete - () => void
+ * @param {boolean} [props.isCreating] - mở ở chế độ tạo buổi mới
  */
-export function SessionDetailModal({ open, onClose, session, allSessions, onSave, onDelete }) {
+export function SessionDetailModal({
+  open,
+  onClose,
+  session,
+  allSessions,
+  onSave,
+  onDelete,
+  isCreating = false,
+}) {
   const [mode, setMode] = useState('read')
   const [draft, setDraft] = useState(session)
+  const [titleError, setTitleError] = useState('')
 
   useEffect(() => {
     if (session) {
       setDraft({ ...session })
-      setMode('read')
+      // BUG P0: mở modal "Tạo buổi mới" phải vào thẳng chế độ edit,
+      // nếu không sẽ thấy form trống ở read mode và bấm Lưu không được.
+      setMode(isCreating ? 'edit' : 'read')
+      setTitleError('')
     }
-  }, [session?.id])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.id, isCreating])
 
   if (!open || !session || !draft) return null
 
   const conflicts = detectConflictsForSession(draft, allSessions || [])
 
   const handleSave = () => {
+    if (!draft.title || !draft.title.trim()) {
+      setTitleError('Vui lòng nhập tiêu đề buổi học.')
+      return
+    }
     onSave?.(draft)
     setMode('read')
   }
@@ -84,7 +102,11 @@ export function SessionDetailModal({ open, onClose, session, allSessions, onSave
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-brand-500" />
             <h3 className="text-lg font-bold">
-              {mode === 'read' ? 'Chi tiết buổi học' : 'Chỉnh sửa buổi học'}
+              {mode === 'read'
+                ? 'Chi tiết buổi học'
+                : isCreating
+                  ? 'Tạo buổi học mới'
+                  : 'Chỉnh sửa buổi học'}
             </h3>
             <Badge variant={session.status === 'completed' ? 'success' : session.status === 'cancelled' ? 'danger' : 'info'}>
               {session.status}
@@ -169,8 +191,16 @@ export function SessionDetailModal({ open, onClose, session, allSessions, onSave
                 <label className="text-xs font-semibold">Tiêu đề</label>
                 <Input
                   value={draft.title}
-                  onChange={(e) => update({ title: e.target.value })}
+                  onChange={(e) => {
+                    setTitleError('')
+                    update({ title: e.target.value })
+                  }}
+                  placeholder="VD: Buổi 3 — Nhận diện suy nghĩ tự động"
+                  className={titleError ? 'border-red-400' : undefined}
                 />
+                {titleError && (
+                  <p className="text-xs text-red-600">{titleError}</p>
+                )}
               </div>
 
               <div className="grid gap-2 sm:grid-cols-2">
@@ -275,9 +305,12 @@ export function SessionDetailModal({ open, onClose, session, allSessions, onSave
         <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-brand-50/30 p-4">
           {mode === 'read' ? (
             <>
-              <Button variant="ghost" onClick={handleDelete} className="text-red-500">
-                <Trash2 className="mr-1 h-4 w-4" /> Xóa
-              </Button>
+              {/* BUG P0: buổi đang soạn chưa lưu thì không có nút Xoá. */}
+              {!isCreating && (
+                <Button variant="ghost" onClick={handleDelete} className="text-red-500">
+                  <Trash2 className="mr-1 h-4 w-4" /> Xóa
+                </Button>
+              )}
               <div className="flex gap-2">
                 <Button variant="outline" onClick={onClose}>
                   Đóng
@@ -289,11 +322,11 @@ export function SessionDetailModal({ open, onClose, session, allSessions, onSave
             </>
           ) : (
             <>
-              <Button variant="outline" onClick={() => setMode('read')}>
+              <Button variant="outline" onClick={() => (isCreating ? onClose() : setMode('read'))}>
                 Hủy
               </Button>
               <Button variant="brand" onClick={handleSave}>
-                <Save className="mr-1 h-4 w-4" /> Lưu
+                <Save className="mr-1 h-4 w-4" /> {isCreating ? 'Tạo buổi học' : 'Lưu'}
               </Button>
             </>
           )}

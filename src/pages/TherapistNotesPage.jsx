@@ -28,11 +28,19 @@ import { generateRubric } from '@/features/treatment/domain/handoutEngine'
 import { useToastStore } from '@/app/providers/toastStore'
 
 /**
- * @file TherapistNotesPage — homework grading inbox.
+ * @file TherapistNotesPage — hộp thư chấm bài.
  * Tabs: Cần chấm | Đã chấm | Tất cả.
  * Mỗi submission có AI-suggested rubric + counselor override.
+ *
+ * BUG ĐÃ SỬA (P0 — "điểm dính giữa 2 người"):
+ * - Trước đây render `<SubmissionDetail submission={selected} />` KHÔNG có
+ *   `key`, nên React tái sử dụng đúng instance cũ và `useState(submission.score)`
+ *   chỉ chạy 1 lần → điểm đã chấm của người A hiện sang người B.
+ *   Nay dùng `key={selected.id}` để remount component khi đổi người.
+ * - `SUBMISSIONS` giờ nằm trong `useState` và nút "Gửi điểm" thực sự cập
+ *   nhật state (trước đây chỉ `toast`, không lưu gì cả).
  */
-const SUBMISSIONS = [
+const SEED_SUBMISSIONS = [
   {
     id: 's-1',
     client: 'Nguyễn Văn A',
@@ -89,7 +97,10 @@ export function TherapistNotesPage() {
   const [tab, setTab] = useState('pending')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
-  const filtered = SUBMISSIONS.filter((s) => {
+  // BUG P0: submissions giờ là state thật để điểm đã chấm không bị mất/ghi đè.
+  const [submissions, setSubmissions] = useState(SEED_SUBMISSIONS)
+
+  const filtered = submissions.filter((s) => {
     if (tab === 'pending' && s.status !== 'pending') return false
     if (tab === 'graded' && s.status !== 'graded') return false
     if (search && !s.client.toLowerCase().includes(search.toLowerCase())) return false
@@ -97,6 +108,26 @@ export function TherapistNotesPage() {
   })
 
   const selected = filtered.find((s) => s.id === selectedId) || filtered[0]
+
+  /**
+   * Lưu điểm + nhận xét. `commit` = true thì chuyển sang trạng thái 'graded'.
+   * Immutability: luôn trả mảng mới, không mutate object cũ.
+   */
+  const saveGrade = (id, score, feedback, commit) => {
+    setSubmissions((prev) =>
+      prev.map((s) =>
+        s.id === id
+          ? {
+              ...s,
+              score,
+              feedback,
+              status: commit ? 'graded' : s.status,
+              gradedAt: commit ? new Date().toISOString() : s.gradedAt,
+            }
+          : s,
+      ),
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -111,9 +142,9 @@ export function TherapistNotesPage() {
         <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
           <div className="flex gap-2">
             {[
-              { id: 'pending', label: 'Cần chấm', count: SUBMISSIONS.filter((s) => s.status === 'pending').length },
-              { id: 'graded', label: 'Đã chấm', count: SUBMISSIONS.filter((s) => s.status === 'graded').length },
-              { id: 'all', label: 'Tất cả', count: SUBMISSIONS.length },
+              { id: 'pending', label: 'Cần chấm', count: submissions.filter((s) => s.status === 'pending').length },
+              { id: 'graded', label: 'Đã chấm', count: submissions.filter((s) => s.status === 'graded').length },
+              { id: 'all', label: 'Tất cả', count: submissions.length },
             ].map((t) => (
               <button
                 key={t.id}
@@ -185,9 +216,15 @@ export function TherapistNotesPage() {
           )}
         </div>
 
-        {/* Detail */}
+        {/* Detail — key bắt buộc để reset state khi đổi người (bug P0) */}
         <div className="lg:col-span-2">
-          {selected ? <SubmissionDetail submission={selected} /> : (
+          {selected ? (
+            <SubmissionDetail
+              key={selected.id}
+              submission={selected}
+              onSave={saveGrade}
+            />
+          ) : (
             <Card>
               <CardContent className="p-12 text-center text-[var(--color-muted)]">
                 Chọn submission để xem chi tiết
@@ -200,10 +237,15 @@ export function TherapistNotesPage() {
   )
 }
 
-function SubmissionDetail({ submission }) {
+/**
+ * @param {object} props
+ * @param {object} props.submission
+ * @param {function} props.onSave - (id, score, feedback, commit) => void
+ */
+function SubmissionDetail({ submission, onSave }) {
   const push = useToastStore((s) => s.push)
-  const [score, setScore] = useState(submission.score || 0)
-  const [feedback, setFeedback] = useState(submission.feedback || '')
+  const [score, setScore] = useState(submission.score ?? 0)
+  const [feedback, setFeedback] = useState(submission.feedback ?? '')
 
   const suggested = submission.formData
     ? generateRubric(submission.handoutId, submission.formData)
@@ -301,10 +343,21 @@ function SubmissionDetail({ submission }) {
         </div>
 
         <div className="flex justify-end gap-2 border-t pt-3">
-          <Button variant="outline">Lưu nháp</Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              onSave?.(submission.id, score, feedback, false)
+              push('info', `Đã lưu nháp ${score}/100 cho ${submission.client}`)
+            }}
+          >
+            Lưu nháp
+          </Button>
           <Button
             variant="brand"
-            onClick={() => push('success', `Đã chấm ${score}/100 cho ${submission.client}`)}
+            onClick={() => {
+              onSave?.(submission.id, score, feedback, true)
+              push('success', `Đã chấm ${score}/100 cho ${submission.client}`)
+            }}
           >
             <Save className="h-4 w-4" /> Gửi điểm & phản hồi
           </Button>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Award,
   Briefcase,
@@ -17,6 +17,8 @@ import {
 import { Badge, Button, Card, CardContent, DecorativeBlob, Input, Label, SectionHeading } from '@/components/ui'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { getCurrentUser } from '@/data/mockAuth'
+import { mergeProfile, saveProfileOverride } from '@/data/mockProfile'
+import { useToastStore } from '@/app/providers/toastStore'
 
 /**
  * @file TherapistProfilePage — therapist profile với 5 tabs clinical.
@@ -25,8 +27,29 @@ import { getCurrentUser } from '@/data/mockAuth'
 export function TherapistProfilePage() {
   const user = getCurrentUser()
   const { data: counselorsData } = useCounselors()
-  const counselor = (counselorsData?.counselors || []).find((c) => c.id === user?.id) || counselorsData?.counselors?.[0]
+  const push = useToastStore((s) => s.push)
+
+  // BUG P0: `counselor` giờ là state để nút "Lưu thay đổi" thực sự có tác
+  // dụng — trước đây nó là hằng số suy ra từ query nên không bao giờ đổi.
+  const [counselor, setCounselor] = useState(null)
+  useEffect(() => {
+    const list = counselorsData?.counselors || []
+    const found = list.find((c) => c.id === user?.id) || list[0]
+    setCounselor(mergeProfile(found))
+  }, [counselorsData, user?.id])
+
   const [activeTab, setActiveTab] = useState('overview')
+
+  /**
+   * Lưu thay đổi hồ sơ xuống localStorage + cập nhật state.
+   * @param {object} patch
+   */
+  const handleSaveProfile = (patch) => {
+    const next = { ...(counselor || {}), ...patch }
+    setCounselor(next)
+    saveProfileOverride(next.id, patch)
+    push('success', 'Đã lưu thay đổi hồ sơ.')
+  }
 
   return (
     <div className="space-y-6">
@@ -114,7 +137,9 @@ export function TherapistProfilePage() {
       {activeTab === 'education' && <EducationTab counselor={counselor} />}
       {activeTab === 'modalities' && <ModalitiesTab counselor={counselor} />}
       {activeTab === 'availability' && <AvailabilityTab counselor={counselor} />}
-      {activeTab === 'edit' && <EditTab user={user} />}
+      {activeTab === 'edit' && (
+        <EditTab user={user} counselor={counselor} onSave={handleSaveProfile} />
+      )}
     </div>
   )
 }
@@ -326,43 +351,109 @@ function AvailabilityTab({ counselor }) {
   )
 }
 
-function EditTab({ user }) {
+/**
+ * BUG P0 ĐÃ SỬA: trước đây input dùng `defaultValue` (uncontrolled) và nút
+ * "Lưu thay đổi" không có `onClick` → bấm không ăn, mọi thay đổi mất.
+ * Nay dùng controlled state + form submit.
+ *
+ * @param {object} props
+ * @param {object} props.user
+ * @param {object} props.counselor
+ * @param {function} props.onSave - (patch) => void
+ */
+function EditTab({ user, counselor, onSave }) {
+  /**
+   * counselors.json lưu `specialty` dạng MẢNG (["Trầm cảm","Lo âu","CBT"])
+   * còn mockAuth lưu dạng CHUỖI. Input cần chuỗi → luôn chuẩn hoá về string.
+   * @param {*} value
+   * @returns {string}
+   */
+  const toText = (value) => (Array.isArray(value) ? value.join(', ') : value || '')
+
+  const [form, setForm] = useState({
+    fullName: counselor?.fullName || user?.fullName || '',
+    email: counselor?.email || user?.email || '',
+    specialty: toText(counselor?.specialty) || toText(user?.specialty) || 'CBT, Trầm cảm, Lo âu',
+  })
+
+  // Đồng bộ lại form khi counselor tải xong (chỉ lần đầu, không ghi đè
+  // những gì người dùng đang sửa).
+  useEffect(() => {
+    setForm((f) => ({
+      ...f,
+      fullName: counselor?.fullName || f.fullName,
+      email: counselor?.email || f.email,
+      specialty: toText(counselor?.specialty) || f.specialty,
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [counselor?.fullName, counselor?.email, counselor?.specialty])
+
+  const update = (patch) => setForm((f) => ({ ...f, ...patch }))
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (!form.fullName.trim()) return
+    onSave?.({
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      // counselors.json lưu `specialty` dạng mảng → nối chuỗi người dùng nhập.
+      specialty: toText(form.specialty)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    })
+  }
+
   return (
     <Card>
-      <CardContent className="space-y-4 p-6">
-        <SectionHeading eyebrow="Chỉnh sửa" title="Thông tin cơ bản" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="fullName">Họ và tên</Label>
-            <div className="relative">
-              <UserIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-              <Input id="fullName" defaultValue={user?.fullName} className="pl-10" />
+      <CardContent className="p-6">
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <SectionHeading eyebrow="Chỉnh sửa" title="Thông tin cơ bản" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="fullName">Họ và tên</Label>
+              <div className="relative">
+                <UserIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+                <Input
+                  id="fullName"
+                  value={form.fullName}
+                  onChange={(e) => update({ fullName: e.target.value })}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+                <Input
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => update({ email: e.target.value })}
+                  className="pl-10"
+                />
+              </div>
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="specialty">Chuyên môn (phân tách bằng dấu phẩy)</Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-              <Input id="email" type="email" defaultValue={user?.email} className="pl-10" />
+              <Briefcase className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Input
+                id="specialty"
+                value={form.specialty}
+                onChange={(e) => update({ specialty: e.target.value })}
+                className="pl-10"
+              />
             </div>
           </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="specialty">Chuyên môn</Label>
-          <div className="relative">
-            <Briefcase className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-            <Input
-              id="specialty"
-              defaultValue={user?.specialty || 'CBT, Trầm cảm, Lo âu'}
-              className="pl-10"
-            />
+          <div className="flex justify-end pt-2">
+            <Button type="submit" variant="brand" disabled={!form.fullName.trim()}>
+              <Save className="h-4 w-4" /> Lưu thay đổi
+            </Button>
           </div>
-        </div>
-        <div className="flex justify-end pt-2">
-          <Button variant="brand">
-            <Save className="h-4 w-4" /> Lưu thay đổi
-          </Button>
-        </div>
+        </form>
       </CardContent>
     </Card>
   )
