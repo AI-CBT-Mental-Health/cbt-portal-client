@@ -20,6 +20,8 @@ import { addDays, addMonths, addWeeks, formatMonthRange, formatWeekRange, format
 import { detectConflicts, getOverlapMinutes } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
 import { useSchedule } from '@/features/schedule/data/useSchedule'
+import { useScheduleStore } from '@/stores/scheduleStore'
+import { useToastStore } from '@/app/providers/toastStore'
 
 import { ConflictWarning } from './ConflictWarning'
 import { DateNavigator } from './DateNavigator'
@@ -33,18 +35,24 @@ export function SchedulePage() {
   const { data, isLoading } = useSchedule()
   const [view, setView] = useState('week')
   const [date, setDate] = useState(new Date('2026-10-12T00:00:00+07:00'))
-  const [sessions, setSessions] = useState([])
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
   const [isCreating, setIsCreating] = useState(false)
 
-  // Sync sessions when data loads.
-  // BUG P0: trước đây dùng `useMemo` cho side-effect này — React không đảm
-  // bảo useMemo phải chạy, nên có thể lỡ cập nhật state. Phải dùng useEffect.
+  // Sessions sống trong store để tồn tại qua các lần chuyển trang
+  // (bug P0: trước đây chỉ nằm trong useState nên tạo xong rời trang là mất).
+  const sessions = useScheduleStore((s) => s.sessions)
+  const createSession = useScheduleStore((s) => s.create)
+  const updateSession = useScheduleStore((s) => s.update)
+  const removeSession = useScheduleStore((s) => s.remove)
+  const setSeed = useScheduleStore((s) => s.setSeed)
+  const push = useToastStore((s) => s.push)
+
+  // Nạp seed gốc từ query rồi hợp nhất overlay lưu trong localStorage.
   useEffect(() => {
-    if (data?.sessions) setSessions(data.sessions)
-  }, [data])
+    if (data?.sessions) setSeed(data)
+  }, [data, setSeed])
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
@@ -98,6 +106,8 @@ export function SchedulePage() {
   /**
    * BUG P0: nút "Tạo buổi mới" trước đây không có onClick nên bấm không
    * phản hồi. Nay mở modal với 1 draft trắng, mặc định nhảy tới ngày đang xem.
+   * Thêm toast vì modal mở lên ngay dưới thanh công cụ, người dùng dễ tưởng
+   * nút chết nếu không có phản hồi rõ ràng.
    */
   const handleCreate = () => {
     // Đặt giờ 09:00 đúng ngày đang xem trên lịch.
@@ -116,26 +126,33 @@ export function SchedulePage() {
       notes: '',
     })
     setModalOpen(true)
+    push('info', 'Điền thông tin buổi học rồi bấm lưu.')
   }
 
-  // Save → update local state (hoặc thêm mới nếu là buổi vừa tạo)
+  // Save → ghi vào store (đã bọc overlay localStorage nên tồn tại qua các trang).
   const handleSave = (patch) => {
-    setSessions((prev) => {
-      const exists = prev.some((s) => s.id === patch.id)
-      // BUG P0: `.map()` cũ chỉ update, nên buổi mới KHÔNG BAO GIỜ được thêm
-      // vào danh sách dù đã bấm Lưu thành công.
-      if (!exists) return [...prev, patch]
-      return prev.map((s) => (s.id === patch.id ? { ...s, ...patch } : s))
-    })
+    // BUG P0: `.map()` cũ chỉ update, nên buổi mới KHÔNG BAO GIỜ được thêm
+    // vào danh sách dù đã bấm Lưu thành công.
+    const exists = sessions.some((s) => s.id === patch.id)
+    if (exists) {
+      updateSession(patch.id, patch)
+    } else {
+      createSession(patch)
+    }
     setSelectedSession({ ...selectedSession, ...patch })
     if (isCreating) {
       setIsCreating(false)
       setModalOpen(false)
     }
+    push(
+      'success',
+      exists ? `Đã cập nhật: ${patch.title || 'buổi học'}` : `Đã tạo: ${patch.title || 'buổi học'}`,
+    )
   }
 
   const handleDelete = (id) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id))
+    removeSession(id)
+    push('info', 'Đã xoá buổi học khỏi lịch.')
   }
 
   // Drag end — update scheduledAt
@@ -154,9 +171,7 @@ export function SchedulePage() {
     newDate.setFullYear(overData.day.getFullYear(), overData.day.getMonth(), overData.day.getDate())
     newDate.setHours(overData.hour, newDate.getMinutes(), 0, 0)
 
-    setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, scheduledAt: newDate.toISOString() } : s)),
-    )
+    updateSession(sessionId, { scheduledAt: newDate.toISOString() })
   }
 
   const handleExportIcs = () => {

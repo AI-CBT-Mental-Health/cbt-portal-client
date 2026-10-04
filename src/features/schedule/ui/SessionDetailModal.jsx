@@ -12,6 +12,8 @@ import {
   Edit,
   ExternalLink,
   MapPin,
+  MessageCircle,
+  Paperclip,
   Save,
   Trash2,
   Users,
@@ -20,13 +22,32 @@ import {
 } from 'lucide-react'
 
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
   detectConflictsForSession,
   detectSeverity,
 } from '@/features/schedule/domain/conflictDetector'
+import { findCurriculumForSession } from '@/core/idBridge'
 
 import { RecurringRuleEditor } from './RecurringRuleEditor'
+
+/** Nhãn + icon cho từng loại buổi hẹn. */
+export const SESSION_TYPES = [
+  { value: 'video', label: 'Video call', Icon: Video },
+  { value: 'in_person', label: 'Tại phòng', Icon: MapPin },
+  { value: 'chat', label: 'Chat ẩn danh', Icon: MessageCircle },
+]
+
+/**
+ * Ánh xạ ngược từ curriculum sang `courseId` mà `schedule.json` đang dùng.
+ * Xem `src/core/idBridge.js` để hiểu vì sao hai hệ id này không trùng nhau.
+ */
+const SCHEDULE_COURSE_OPTIONS = [
+  { curriculumId: 'curriculum-depression-001', courseId: 'depression-cbt' },
+  { curriculumId: 'curriculum-anxiety-001', courseId: 'anxiety-cbt' },
+  { curriculumId: 'curriculum-panic-ptsd-001', courseId: 'ptsd-cbt' },
+]
 
 /**
  * @param {object} props
@@ -50,6 +71,7 @@ export function SessionDetailModal({
   const [mode, setMode] = useState('read')
   const [draft, setDraft] = useState(session)
   const [titleError, setTitleError] = useState('')
+  const { data: curriculaData } = useCurricula()
 
   useEffect(() => {
     if (session) {
@@ -83,6 +105,18 @@ export function SessionDetailModal({
   }
 
   const update = (patch) => setDraft((d) => ({ ...d, ...patch }))
+
+  // Curriculum gắn với buổi hẹn đang soạn (dùng cho dropdown + xem trước).
+  const linkedSession = findCurriculumForSession(draft, curriculaData)
+  // Chi tiết buổi học tương ứng sessionNumber, để xem trước tài liệu.
+  const linkedSessionDetail = linkedSession
+    ? (linkedSession.sessions || []).find((s) => s.number === (draft.sessionNumber || 1))
+    : null
+  // Ở chế độ đọc, session chưa bị sửa nên tra theo bản gốc.
+  const readCurriculum = findCurriculumForSession(session, curriculaData)
+  const readPreview = readCurriculum
+    ? (readCurriculum.sessions || []).find((s) => s.number === (session.sessionNumber || 1))
+    : null
 
   const dateValue = draft.scheduledAt ? draft.scheduledAt.split('T')[0] : ''
   const timeValue = draft.scheduledAt
@@ -155,7 +189,13 @@ export function SessionDetailModal({
                     {session.location}
                   </InfoRow>
                 )}
+                <InfoRow icon={<Calendar className="h-4 w-4" />} label="Loại buổi">
+                  {SESSION_TYPES.find((t) => t.value === session.type)?.label || session.type}
+                </InfoRow>
               </div>
+
+              {/* Buổi học đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
+              {readPreview && <SessionPreview session={readPreview} />}
 
               {session.notes && (
                 <div>
@@ -244,15 +284,21 @@ export function SessionDetailModal({
                     step="5"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Loại</label>
-                  <select
-                    value={draft.type}
+              <div className="space-y-1.5">
+                <label htmlFor="sd-type" className="text-xs font-semibold">
+                  Loại
+                </label>
+                <select
+                  id="sd-type"
+                  value={draft.type}
                     onChange={(e) => update({ type: e.target.value })}
                     className="cbt-input-pill h-10 w-full text-sm"
                   >
-                    <option value="video">Video call</option>
-                    <option value="in_person">Tại phòng</option>
+                    {SESSION_TYPES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -275,15 +321,67 @@ export function SessionDetailModal({
                 </div>
               )}
 
-              {draft.type === 'in_person' && (
+              {/* Địa điểm không bắt buộc, và hiện với MỌI loại buổi (kể cả chat
+                  ẩn danh) vì người dùng có thể muốn ghi "gặp online qua Zalo"
+                  hay địa chỉ gửi tài liệu. Trước đây field này chỉ hiện khi
+                  type === 'in_person'. */}
+              <div className="space-y-1.5">
+                <label htmlFor="sd-location" className="text-xs font-semibold">
+                  Địa điểm (không bắt buộc)
+                </label>
+                <Input
+                  id="sd-location"
+                  value={draft.location || ''}
+                  onChange={(e) => update({ location: e.target.value })}
+                  placeholder="VD: Phòng 305, hoặc bỏ trống"
+                />
+              </div>
+
+              {/* Gắn buổi hẹn vào 1 buổi học trong curriculum để kiểm soát
+                  nội dung dạy và cho người dùng xem trước tài liệu. */}
+              <div className="space-y-1.5">
+                <label htmlFor="sd-course" className="text-xs font-semibold">
+                  Gắn buổi học (không bắt buộc)
+                </label>
+                <select
+                  id="sd-course"
+                  value={draft.courseId || ''}
+                  onChange={(e) => {
+                    const courseId = e.target.value
+                    update({ courseId, sessionNumber: courseId ? draft.sessionNumber || 1 : undefined })
+                  }}
+                  className="cbt-input-pill h-10 w-full text-sm"
+                >
+                  <option value="">— Chưa gắn —</option>
+                  {(curriculaData?.curricula || []).map((c) => (
+                    <option key={c.id} value={SCHEDULE_COURSE_OPTIONS.find((o) => o.curriculumId === c.id)?.courseId || c.id}>
+                      {c.shortTitle || c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {draft.courseId && linkedSession && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold">Địa điểm</label>
-                  <Input
-                    value={draft.location || ''}
-                    onChange={(e) => update({ location: e.target.value })}
-                  />
+                  <label htmlFor="sd-session-num" className="text-xs font-semibold">
+                    Buổi thứ mấy
+                  </label>
+                  <select
+                    id="sd-session-num"
+                    value={draft.sessionNumber || 1}
+                    onChange={(e) => update({ sessionNumber: Number(e.target.value) })}
+                    className="cbt-input-pill h-10 w-full text-sm"
+                  >
+                    {(linkedSession.sessions || []).map((s) => (
+                      <option key={s.number} value={s.number}>
+                        Buổi {s.number} — {s.title}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               )}
+
+              {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold">Ghi chú</label>
@@ -344,6 +442,74 @@ function InfoRow({ icon, label, children }) {
         <div className="font-semibold text-[var(--color-muted)]">{label}</div>
         <div className="mt-0.5 break-words">{children}</div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Xem trước nội dung buổi học đã gắn: mục tiêu + phân bổ thời gian +
+ * tài liệu đính kèm. Cho người dùng biết buổi sắp tới dạy cái gì trước khi
+ * vào học.
+ *
+ * @param {{ session: { number?: number, title?: string, objectives?: string[],
+ *   agenda?: {item: string, minutes: number}[], attachments?: object[] } }} props
+ */
+function SessionPreview({ session }) {
+  const objectives = session.objectives || []
+  const agenda = session.agenda || []
+  const attachments = session.attachments || []
+
+  return (
+    <div className="space-y-2 rounded-lg border border-brand-200 bg-brand-50/40 p-3">
+      <div className="text-xs font-semibold text-brand-700">
+        Xem trước buổi {session.number} — {session.title}
+      </div>
+
+      {objectives.length > 0 && (
+        <div>
+          <div className="text-[11px] font-semibold text-[var(--color-muted)]">Mục tiêu</div>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
+            {objectives.map((o, i) => (
+              <li key={i}>{o}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {agenda.length > 0 && (
+        <div>
+          <div className="text-[11px] font-semibold text-[var(--color-muted)]">
+            Phân bổ thời gian
+          </div>
+          <ul className="mt-1 space-y-0.5 text-xs">
+            {agenda.map((a, i) => (
+              <li key={i} className="flex justify-between gap-2">
+                <span>{a.item}</span>
+                <span className="shrink-0 font-mono text-[var(--color-muted)]">{a.minutes}p</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {attachments.length > 0 && (
+        <div>
+          <div className="text-[11px] font-semibold text-[var(--color-muted)]">Tài liệu</div>
+          <ul className="mt-1 space-y-0.5 text-xs">
+            {attachments.map((a) => (
+              <li key={a.id} className="flex items-center gap-1">
+                <Paperclip className="h-3 w-3" /> {a.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {objectives.length === 0 && agenda.length === 0 && attachments.length === 0 && (
+        <p className="text-xs text-[var(--color-muted)]">
+          Buổi học này chưa có mục tiêu, agenda hay tài liệu.
+        </p>
+      )}
     </div>
   )
 }

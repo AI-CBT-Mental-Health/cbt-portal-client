@@ -21,6 +21,7 @@ import {
   Card,
   CardContent,
   DecorativeBlob,
+  FileUpload,
   Input,
   SectionHeading,
   Textarea,
@@ -28,6 +29,7 @@ import {
 import { SessionEditor } from '@/components/curriculum/session-editor'
 import { SessionTemplateModal } from '@/components/curriculum/session-template-modal'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
+import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useCurriculumTemplates } from '@/features/curricula/data/useCurriculumTemplates'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
@@ -133,6 +135,16 @@ function LibraryTab({ library }) {
             <div className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
               <Clock className="h-3 w-3" />
               Nguồn: {c.source}
+            </div>
+            {/* Tài liệu đính kèm của mẫu — therapist có thể tải slide, tài
+                liệu in hoặc video minh hoạ cho bộ mẫu này. */}
+            <div className="border-t pt-3">
+              <FileUpload
+                scope="template"
+                scopeId={c.id}
+                label="Tài liệu mẫu"
+                hint="Slide, tài liệu in, video hoặc file đính kèm cho bộ mẫu này."
+              />
             </div>
             <Link
               to={`/therapist/courses/${c.id}`}
@@ -248,6 +260,7 @@ function BuilderTab({ library, handouts, templates = [] }) {
 
   const addCourse = useMyCoursesStore((s) => s.add)
   const push = useToastStore((s) => s.push)
+  const { handleQuizSubmit } = useQuizAssignment()
 
   const updateDraft = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
@@ -535,6 +548,7 @@ function BuilderTab({ library, handouts, templates = [] }) {
                     session={session}
                     onChange={(patch) => updateSession(number, patch)}
                     handouts={handouts}
+                    attachmentScopeId={draft.id || 'draft'}
                     isExpanded={expandedSession === number}
                     onToggle={() => setExpandedSession(expandedSession === number ? null : number)}
                     onOpenTemplate={() => {
@@ -630,7 +644,12 @@ function BuilderTab({ library, handouts, templates = [] }) {
       <QuizAssignmentDialog
         open={quizDialogOpen}
         onClose={() => setQuizDialogOpen(false)}
-        courseContext={{ title: draft.title, sessions: draft.sessions }}
+        courseContext={{
+          title: draft.title,
+          courseId: draft.id || 'draft',
+          sessions: draft.sessions,
+        }}
+        onSubmit={handleQuizSubmit}
       />
     </>
   )

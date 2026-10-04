@@ -2,8 +2,9 @@
  * @file SessionEvent — card hiển thị 1 session (dùng chung các view).
  */
 
-import { Video, MapPin, Clock, Users, AlertTriangle } from 'lucide-react'
+import { Clock, AlertTriangle, Users } from 'lucide-react'
 
+import { SESSION_TYPES } from './SessionDetailModal'
 import { cn } from '@/lib/utils'
 
 const STATUS_STYLES = {
@@ -32,6 +33,8 @@ export function SessionEvent({
   const endTime = new Date(startTime.getTime() + (session.duration || 60) * 60000)
   const startLabel = `${String(startTime.getHours()).padStart(2, '0')}:${String(startTime.getMinutes()).padStart(2, '0')}`
   const endLabel = `${String(endTime.getHours()).padStart(2, '0')}:${String(endTime.getMinutes()).padStart(2, '0')}`
+  // Icon theo loại buổi (video / tại phòng / chat ẩn danh).
+  const TypeIcon = SESSION_TYPES.find((t) => t.value === session.type)?.Icon
 
   if (variant === 'compact') {
     return (
@@ -54,7 +57,7 @@ export function SessionEvent({
           <div className="flex items-center gap-1 text-[9px] opacity-80">
             <Clock className="h-2.5 w-2.5" />
             {startLabel}
-            {session.type === 'video' ? <Video className="h-2.5 w-2.5" /> : <MapPin className="h-2.5 w-2.5" />}
+            {TypeIcon && <TypeIcon className="h-2.5 w-2.5" />}
           </div>
         </div>
       </button>
@@ -82,11 +85,7 @@ export function SessionEvent({
       <div className="flex items-center gap-2 text-xs opacity-80">
         <Clock className="h-3 w-3" />
         {startLabel}–{endLabel}
-        {session.type === 'video' ? (
-          <Video className="h-3 w-3" />
-        ) : (
-          <MapPin className="h-3 w-3" />
-        )}
+        {TypeIcon && <TypeIcon className="h-3 w-3" />}
         {session.location && <span className="truncate">{session.location}</span>}
       </div>
       {session.clientName && (

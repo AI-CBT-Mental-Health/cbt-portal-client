@@ -25,6 +25,7 @@ import {
 } from '@/components/ui'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
 import { useQuizzes } from '@/features/quiz/data/useQuizzes'
+import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useMyCoursesStore } from '@/stores/myCoursesStore'
 
@@ -61,6 +62,7 @@ export function TherapistCourseDetailPage() {
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const [quizDialogSession, setQuizDialogSession] = useState(null)
   const { data: quizData } = useQuizzes()
+  const { handleQuizSubmit } = useQuizAssignment()
   const assignments = quizData?.assignments || []
   const myAssignments = assignments.filter((a) => a.courseId === id)
 
@@ -237,12 +239,10 @@ export function TherapistCourseDetailPage() {
         onClose={() => setQuizDialogOpen(false)}
         courseContext={{
           title: curriculum.title,
+          courseId: curriculum.id,
           sessions: quizDialogSession ? [quizDialogSession] : sessions,
         }}
-        onSubmit={(quiz, assignment) => {
-          // In production: POST to /api/assignments
-          console.log('[Quiz] Saved/Assigned:', quiz.id, assignment)
-        }}
+        onSubmit={handleQuizSubmit}
       />
     </div>
   )

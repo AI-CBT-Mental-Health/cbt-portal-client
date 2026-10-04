@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import {
   Award,
   Briefcase,
@@ -13,12 +12,18 @@ import {
   Users,
   Video,
 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
-import { Badge, Button, Card, CardContent, DecorativeBlob, Input, Label, SectionHeading } from '@/components/ui'
-import { useCounselors } from '@/features/counselors/data/useCounselors'
+import { useToastStore } from '@/app/providers/toastStore'
+import { Badge, Button, Card, CardContent, FileUpload, Input, Label, SectionHeading } from '@/components/ui'
+import { isSameCounselor } from '@/core/idBridge'
 import { getCurrentUser } from '@/data/mockAuth'
 import { mergeProfile, saveProfileOverride } from '@/data/mockProfile'
-import { useToastStore } from '@/app/providers/toastStore'
+import { useCounselors } from '@/features/counselors/data/useCounselors'
+import { useSchedule } from '@/features/schedule/data/useSchedule'
+import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
+import { useScheduleStore } from '@/stores/scheduleStore'
 
 /**
  * @file TherapistProfilePage — therapist profile với 5 tabs clinical.
@@ -31,23 +36,35 @@ export function TherapistProfilePage() {
 
   // BUG P0: `counselor` giờ là state để nút "Lưu thay đổi" thực sự có tác
   // dụng — trước đây nó là hằng số suy ra từ query nên không bao giờ đổi.
-  const [counselor, setCounselor] = useState(null)
-  useEffect(() => {
+  //
+  // LINT FIX (react-hooks/set-state-in-effect): trước đây copy dữ liệu từ
+  // query vào state trong useEffect → 2 lần render mỗi lần counselorsData
+  // đổi. Nay suy ra trong lúc render bằng useMemo, và chỉ giữ `patch` (phần
+  // người dùng thực sự sửa) trong state. Đây là ranh giới đúng:
+  // dữ liệu server = dữ liệu, chỉ sửa của user mới là state.
+  const baseCounselor = useMemo(() => {
     const list = counselorsData?.counselors || []
     const found = list.find((c) => c.id === user?.id) || list[0]
-    setCounselor(mergeProfile(found))
+    return mergeProfile(found)
   }, [counselorsData, user?.id])
+
+  /** Chỉ chứa các field người dùng đã bấm "Lưu thay đổi". */
+  const [patch, setPatch] = useState({})
+
+  const counselor = useMemo(
+    () => (baseCounselor ? { ...baseCounselor, ...patch } : null),
+    [baseCounselor, patch],
+  )
 
   const [activeTab, setActiveTab] = useState('overview')
 
   /**
    * Lưu thay đổi hồ sơ xuống localStorage + cập nhật state.
-   * @param {object} patch
+   * @param {object} nextPatch
    */
-  const handleSaveProfile = (patch) => {
-    const next = { ...(counselor || {}), ...patch }
-    setCounselor(next)
-    saveProfileOverride(next.id, patch)
+  const handleSaveProfile = (nextPatch) => {
+    setPatch((prev) => ({ ...prev, ...nextPatch }))
+    saveProfileOverride(baseCounselor?.id, nextPatch)
     push('success', 'Đã lưu thay đổi hồ sơ.')
   }
 
@@ -136,7 +153,9 @@ export function TherapistProfilePage() {
       {activeTab === 'overview' && <OverviewTab counselor={counselor} />}
       {activeTab === 'education' && <EducationTab counselor={counselor} />}
       {activeTab === 'modalities' && <ModalitiesTab counselor={counselor} />}
-      {activeTab === 'availability' && <AvailabilityTab counselor={counselor} />}
+      {activeTab === 'availability' && (
+        <AvailabilityTab counselor={counselor} userId={user?.id} />
+      )}
       {activeTab === 'edit' && (
         <EditTab user={user} counselor={counselor} onSave={handleSaveProfile} />
       )}
@@ -242,6 +261,26 @@ function EducationTab({ counselor }) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Tải lên bằng cấp / chứng chỉ dạng ảnh, PDF hoặc Word. File nhị phân
+          nằm ở IndexedDB, metadata khoá theo id tham vấn viên. */}
+      <Card>
+        <CardContent className="p-6">
+          <SectionHeading
+            eyebrow="Tài liệu"
+            title="Minh chứng bằng cấp & chứng chỉ"
+            description="Tải lên bản scan hoặc file gốc để hồ sơ được kiểm chứng đầy đủ."
+          />
+          <div className="mt-4">
+            <FileUpload
+              scope="profile"
+              scopeId={counselor.id}
+              label="Bằng cấp / Chứng chỉ"
+              hint="Ảnh chụp, PDF hoặc file Word. Tối đa 50MB mỗi tệp."
+            />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
@@ -294,17 +333,63 @@ function ModalitiesTab({ counselor }) {
   )
 }
 
-function AvailabilityTab({ counselor }) {
-  if (!counselor) return null
-  // Generate 7 days × 4 slots mock schedule
+/**
+ * Tab Lịch khả dụng — lấy dữ liệu thật từ `/therapist/schedule`.
+ *
+ * BUG P0: trước đây bảng này dùng công thức `(s.charCodeAt(0) + i) % 3 !== 0`
+ * nên "lịch rảnh" hoàn toàn bịa, không liên quan gì tới lịch thật. Ngoài ra nút
+ * "Trống" không có onClick dù text hứa click được, và dòng "cập nhật realtime"
+ * sai sự thật.
+ *
+ * Nay đọc `useSchedule()` (đã qua store để có phần tạo/sửa của phiên này) và
+ * chỉ hiện "Trống" khi ô đó THẬT SỰ không có buổi hẹn nào của tham vấn viên.
+ */
+function AvailabilityTab({ counselor, userId }) {
+  const { data } = useSchedule()
+  const navigate = useNavigate()
+  const sessions = useScheduleStore((s) => s.sessions)
+  const setSeed = useScheduleStore((s) => s.setSeed)
+
+  // Nạp seed nếu SchedulePage chưa từng mở (store là singleton toàn app).
+  useEffect(() => {
+    if (data?.sessions && sessions.length === 0) setSeed(data)
+  }, [data, sessions.length, setSeed])
+
+  const allSessions = useMemo(
+    () => (sessions.length > 0 ? sessions : (data?.sessions || [])),
+    [sessions, data],
+  )
+  const mySessions = useMemo(
+    () => allSessions.filter((s) => isSameCounselor(s.counselorId, userId || counselor?.id)),
+    [allSessions, userId, counselor],
+  )
+
   const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
   const slots = ['09:00', '11:00', '14:00', '16:00']
-  const today = new Date()
+  const today = startOfDay(new Date())
+
+  /** Buổi hẹn có trùng đúng ngày + giờ không. */
+  const isBusy = (dayOffset, hour) => {
+    const target = addDays(today, dayOffset)
+    return mySessions.some((s) => {
+      if (s.status === 'cancelled') return false
+      const d = new Date(s.scheduledAt)
+      if (d.getDate() !== target.getDate() || d.getMonth() !== target.getMonth()) return false
+      // Buổi sắp tới 50-240 phút tính từ giờ bắt đầu có thể chồng lên ô kế.
+      const startH = d.getHours()
+      const endH = startH + (s.duration || 50) / 60
+      return hour >= startH && hour < endH
+    })
+  }
 
   return (
     <Card>
       <CardContent className="p-6">
-        <SectionHeading eyebrow="Lịch" title="Lịch khả dụng tuần này" />
+        <SectionHeading
+          eyebrow="Lịch"
+          title="Lịch khả dụng tuần này"
+          description="Các ô trống là khung giờ chưa có buổi hẹn nào trong lịch của bạn."
+        />
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[600px] border-collapse text-sm">
             <thead>
@@ -313,38 +398,50 @@ function AvailabilityTab({ counselor }) {
                 {days.map((d, i) => (
                   <th key={i} className="p-2 text-center text-xs">
                     <div className="font-bold">{d}</div>
-                    <div className="text-[var(--color-muted)]">
-                      {new Date(today.getTime() + i * 86400000).getDate()}
-                    </div>
+                    <div className="text-[var(--color-muted)]">{addDays(today, i).getDate()}</div>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {slots.map((s) => (
-                <tr key={s} className="border-b">
-                  <td className="p-2 font-mono text-xs">{s}</td>
-                  {days.map((_, i) => {
-                    const available = (s.charCodeAt(0) + i) % 3 !== 0
-                    return (
-                      <td key={i} className="p-2 text-center">
-                        {available ? (
-                          <button className="rounded bg-emerald-50 px-2 py-1 text-xs text-emerald-700 hover:bg-emerald-100">
-                            Trống
-                          </button>
-                        ) : (
-                          <span className="text-xs text-[var(--color-muted)]">—</span>
-                        )}
-                      </td>
-                    )
-                  })}
-                </tr>
-              ))}
+              {slots.map((s) => {
+                const hour = Number(s.split(':')[0])
+                return (
+                  <tr key={s} className="border-b">
+                    <td className="p-2 font-mono text-xs">{s}</td>
+                    {days.map((_, i) => {
+                      const free = !isBusy(i, hour)
+                      return (
+                        <td key={i} className="p-2 text-center">
+                          {free ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                // Mở lịch đúng ngày đã chọn để tạo buổi mới.
+                                const target = addDays(today, i)
+                                const mm = String(target.getMonth() + 1).padStart(2, '0')
+                                const dd = String(target.getDate()).padStart(2, '0')
+                                navigate(`/therapist/schedule?date=${mm}/${dd}/${target.getFullYear()}`)
+                              }}
+                              className="rounded bg-emerald-50 px-2 py-1 text-xs text-emerald-700 hover:bg-emerald-100"
+                            >
+                              Trống
+                            </button>
+                          ) : (
+                            <span className="text-xs text-[var(--color-muted)]">Đã có lịch</span>
+                          )}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
         <p className="mt-3 text-xs text-[var(--color-muted)]">
-          Click vào ô "Trống" để tạo session mới. Lịch khả dụng cập nhật realtime.
+          Bấm vào ô &quot;Trống&quot; để sang trang Lịch tạo buổi học mới. Dữ liệu lấy trực tiếp
+          từ lịch của bạn.
         </p>
       </CardContent>
     </Card>
@@ -352,9 +449,19 @@ function AvailabilityTab({ counselor }) {
 }
 
 /**
+ * @file Tab chỉnh sửa hồ sơ.
+ *
  * BUG P0 ĐÃ SỬA: trước đây input dùng `defaultValue` (uncontrolled) và nút
  * "Lưu thay đổi" không có `onClick` → bấm không ăn, mọi thay đổi mất.
  * Nay dùng controlled state + form submit.
+ *
+ * LINT FIX (react-hooks/set-state-in-effect): trước đây có `useEffect` setForm
+ * để đồng bộ khi `counselor` tải xong. Nay bỏ hẳn effect: `form` chỉ chứa
+ * phần người dùng ĐÃ SỬA (draft), còn lại suy ra trong lúc render từ
+ * `counselor`. Nhờ vậy:
+ *  - không render kép khi dữ liệu tải xong,
+ *  - không cần effect để "đồng bộ",
+ *  - hành vi "không ghi đè thứ người dùng đang nhập" được giữ nguyên.
  *
  * @param {object} props
  * @param {object} props.user
@@ -370,26 +477,26 @@ function EditTab({ user, counselor, onSave }) {
    */
   const toText = (value) => (Array.isArray(value) ? value.join(', ') : value || '')
 
-  const [form, setForm] = useState({
-    fullName: counselor?.fullName || user?.fullName || '',
-    email: counselor?.email || user?.email || '',
-    specialty: toText(counselor?.specialty) || toText(user?.specialty) || 'CBT, Trầm cảm, Lo âu',
-  })
+  /** Chỉ chứa field người dùng đang sửa; chưa sửa thì để rỗng. */
+  const [draft, setDraft] = useState({})
 
-  // Đồng bộ lại form khi counselor tải xong (chỉ lần đầu, không ghi đè
-  // những gì người dùng đang sửa).
-  useEffect(() => {
-    setForm((f) => ({
-      ...f,
-      fullName: counselor?.fullName || f.fullName,
-      email: counselor?.email || f.email,
-      specialty: toText(counselor?.specialty) || f.specialty,
-    }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [counselor?.fullName, counselor?.email, counselor?.specialty])
+  /** Giá trị hiển thị trong ô input = draft nếu có, ngược lại lấy từ server. */
+  const form = useMemo(
+    () => ({
+      fullName: draft.fullName ?? counselor?.fullName ?? user?.fullName ?? '',
+      email: draft.email ?? counselor?.email ?? user?.email ?? '',
+      specialty:
+        draft.specialty ??
+        toText(counselor?.specialty) ??
+        toText(user?.specialty) ??
+        'CBT, Trầm cảm, Lo âu',
+    }),
+    [draft, counselor, user],
+  )
 
-  const update = (patch) => setForm((f) => ({ ...f, ...patch }))
+  const update = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
+  // Đóng form xong thì xoá draft → các ô quay về giá trị từ server.
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!form.fullName.trim()) return

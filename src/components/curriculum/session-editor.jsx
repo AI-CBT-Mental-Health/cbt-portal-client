@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react'
 
-import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { Badge, Button, Card, CardContent, FileUpload, Input, Textarea } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
 /**
@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils'
  * @param {function} [props.onOpenTemplate] - () => void — mở SessionTemplateModal
  * @param {boolean} [props.isExpanded] - controlled expand state
  * @param {function} [props.onToggle] - () => void
+ * @param {string} [props.attachmentScopeId] - id curriculum để khoá tài liệu theo buổi
  */
 export function SessionEditor({
   session,
@@ -45,6 +46,7 @@ export function SessionEditor({
   onOpenTemplate,
   isExpanded: controlledExpanded,
   onToggle: controlledToggle,
+  attachmentScopeId,
 }) {
   const [internalExpanded, setInternalExpanded] = useState(false)
   const isControlled = controlledExpanded !== undefined
@@ -351,6 +353,17 @@ export function SessionEditor({
               </>
             )}
           </div>
+
+          {/* Tài liệu đính kèm — therapist tải lên ảnh/video/PDF/Word/Excel
+              cho buổi này. File nằm ở IndexedDB, khóa theo
+              scopeId = `${scopeId ?? 'draft'}-${session.number}` nên các buổi
+              khác nhau không đè lên nhau. */}
+          <FileUpload
+            scope="session"
+            scopeId={`${attachmentScopeId ?? 'draft'}-${session.number}`}
+            label="Tài liệu buổi học"
+            hint="Slide, tài liệu in, video minh hoạ. Bệnh nhân có thể xem trước phần này."
+          />
 
           {/* Template button */}
           {onOpenTemplate && (

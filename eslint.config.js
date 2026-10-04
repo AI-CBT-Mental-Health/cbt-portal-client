@@ -3,6 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import prettier from 'eslint-config-prettier'
 import importX from 'eslint-plugin-import-x'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
@@ -21,13 +22,20 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { 'import-x': importX },
+    plugins: { 'import-x': importX, react },
     settings: {
       'import-x/resolver': {
         node: true,
       },
+      react: { version: 'detect' },
     },
     rules: {
+      // QUAN TRỌNG: rule core `no-unused-vars` chạy trên scope analysis của
+      // ESLint và KHÔNG hiểu cú pháp JSX — nên `<Star />` không được coi là
+      // "đã dùng" và import/component đang dùng thật bị báo sai hàng loạt.
+      // `react/jsx-uses-vars` đánh dấu các biến dùng trong JSX là đã dùng
+      // để `no-unused-vars` không báo nhầm. Phải bật TRƯỚC no-unused-vars.
+      'react/jsx-uses-vars': 'error',
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'import-x/order': [
         'warn',

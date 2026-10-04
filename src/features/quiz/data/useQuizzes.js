@@ -1,26 +1,48 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from '@/core/http/httpClient'
 import { getCurrentUser } from '@/data/mockAuth'
+import {
+  assignQuiz,
+  mergeWithSeed,
+  saveQuiz,
+  updateAssignment,
+} from '@/data/mockQuizAssignments'
+import { isSameClient } from '@/core/idBridge'
 
 /**
  * @file Quiz data hooks.
  *
- * Mock: dùng localStorage + quiz-assignments.json (qua mockApiAdapter).
+ * Đọc: seed từ `quiz-assignments.json` qua mockApiAdapter, rồi gộp thêm phần
+ * lưu cục bộ (`mockQuizAssignments`) — vì `mockApiAdapter` chỉ hỗ trợ GET nên
+ * mọi mutation đi thẳng qua module localStorage.
  */
 
 const RESOURCE = 'quiz-assignments'
 
 /**
- * Map mockAuth user id (c-001) → json clientId (client-001).
- * Mock data hard-codes client IDs with "client-" prefix.
+ * Lấy danh sách client mà 1 tham vấn viên đang phụ trách, dùng cho bước
+ * "chọn bệnh nhân" khi giao bài tập.
  *
- * @param {string | undefined} userId
- * @returns {string | null}
+ * @returns {import('@tanstack/react-query').UseQueryResult<{clients: object[]}>}
  */
-function resolveClientId(userId) {
-  if (!userId) return null
-  return `client-${userId.replace(/^c-/, '')}`
+export function useMyClients() {
+  return useQuery({
+    queryKey: ['clients', 'mine'],
+    queryFn: async () => {
+      const data = await apiFetch('clients')
+      const user = getCurrentUser()
+      // `clients.json` dùng id `c-001` còn mockAuth cũng dùng `c-001`, nên so
+      // trực tiếp được; vẫn dùng isSameClient để chịu được cả 2 hệ id.
+      const clients = (data.clients || []).filter((c) => {
+        const assigned = c.assignedCounselorId
+        if (!assigned) return true
+        return isSameClient(assigned, user?.id) || assigned === user?.fullName
+      })
+      return { clients }
+    },
+    staleTime: 5 * 60 * 1000,
+  })
 }
 
 /**
@@ -29,7 +51,10 @@ function resolveClientId(userId) {
 export function useQuizzes() {
   return useQuery({
     queryKey: [RESOURCE],
-    queryFn: () => apiFetch(RESOURCE),
+    queryFn: async () => {
+      const seed = await apiFetch(RESOURCE)
+      return mergeWithSeed(seed)
+    },
     staleTime: 60 * 1000,
   })
 }
@@ -38,44 +63,78 @@ export function useQuizzes() {
  * @param {string} quizId
  */
 export function useQuiz(quizId) {
-  return useQuery({
-    queryKey: [RESOURCE, 'quiz', quizId],
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
-      return data.quizzes?.find((q) => q.id === quizId) || null
-    },
-    enabled: !!quizId,
-    staleTime: 60 * 1000,
-  })
+  const { data } = useQuizzes()
+  const quiz = data?.quizzes?.find((q) => q.id === quizId) || null
+  return { data: quiz, isLoading: false }
 }
 
 /**
  * @param {string} clientId
  */
 export function useAssignmentsByClient(clientId) {
-  return useQuery({
-    queryKey: [RESOURCE, 'client', clientId],
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
-      return (data.assignments || []).filter((a) => a.clientId === clientId)
-    },
-    enabled: !!clientId,
-    staleTime: 30 * 1000,
-  })
+  const { data, isLoading } = useQuizzes()
+  const assignments = (data?.assignments || []).filter((a) =>
+    isSameClient(a.clientId, clientId),
+  )
+  return { data: assignments, isLoading }
 }
 
 /**
  * Assignments của client hiện tại (lấy từ mockAuth).
- * Match bằng clientId resolved từ user.id, fallback match theo fullName.
+ * So sánh bằng `isSameClient` vì `clients.json`/`mockAuth` dùng `c-001` còn
+ * seed `quiz-assignments.json` dùng `client-001`.
  *
  * @returns {{ assignments: object[], isLoading: boolean }}
  */
 export function useMyAssignments() {
   const { data, isLoading } = useQuizzes()
   const user = getCurrentUser()
-  const myClientId = resolveClientId(user?.id)
   const assignments = (data?.assignments || []).filter(
-    (a) => a.clientId === myClientId || a.clientName === user?.fullName,
+    (a) => isSameClient(a.clientId, user?.id) || a.clientName === user?.fullName,
   )
   return { assignments, isLoading }
+}
+
+/**
+ * Lưu quiz nháp (therapist bấm "Lưu nháp").
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useSaveQuizDraft() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ quiz, meta }) => saveQuiz(quiz, meta),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
+}
+
+/**
+ * Giao quiz cho danh sách bệnh nhân.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useAssignQuiz() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ quiz, clients, options }) => assignQuiz(quiz, clients, options),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
+}
+
+/**
+ * Bệnh nhân nộp bài xong → cập nhật trạng thái + điểm của assignment.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useCompleteAssignment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, score }) =>
+      updateAssignment(id, {
+        status: 'completed',
+        score: score ?? null,
+        completedAt: new Date().toISOString(),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
 }

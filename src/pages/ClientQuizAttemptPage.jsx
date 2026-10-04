@@ -2,14 +2,19 @@
  * @file ClientQuizAttemptPage — Client làm 1 quiz cụ thể từ assignment.
  *
  * Resolve assignmentId → assignment → quiz → render <QuizPlayer />.
- * Lưu kết quả vào localStorage (`cbt-quiz-results`) để demo persistence.
+ *
+ * BUG P0 đã sửa: trước đây kết quả chỉ ghi vào `cbt-quiz-results` (một key
+ * riêng) mà KHÔNG cập nhật lại assignment, nên bệnh nhân làm xong thì danh
+ * sách vẫn hiện "chưa làm" và therapist vẫn thấy bài đang chờ chấm. Nay ghi
+ * cả 2 nơi qua `useCompleteAssignment`.
  */
+import { useCallback } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 
 import { Card, CardContent, Button } from '@/components/ui'
 import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
-import { useQuizzes } from '@/features/quiz/data/useQuizzes'
+import { useCompleteAssignment, useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { toast } from '@/app/providers/toastStore'
 
 const STORAGE_KEY = 'cbt-quiz-results'
@@ -25,12 +30,15 @@ function loadResults() {
 
 function saveResult(assignmentId, result) {
   const all = loadResults()
-  all[assignmentId] = {
-    ...result,
-    completedAt: new Date().toISOString(),
+  const next = {
+    ...all,
+    [assignmentId]: {
+      ...result,
+      completedAt: new Date().toISOString(),
+    },
   }
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   } catch (e) {
     console.warn('[Quiz] localStorage save failed:', e)
   }
@@ -40,6 +48,21 @@ export function ClientQuizAttemptPage() {
   const { assignmentId } = useParams()
   const navigate = useNavigate()
   const { data, isLoading, error } = useQuizzes()
+  const complete = useCompleteAssignment()
+
+  const handleComplete = useCallback(
+    (result) => {
+      // 1) Ghi lịch sử chi tiết (giữ nguyên hành vi cũ).
+      saveResult(assignmentId, result)
+      // 2) Cập nhật trạng thái + điểm vào assignment để therapist thấy.
+      complete.mutate({ id: assignmentId, score: result.percent })
+
+      const status = result.passed ? 'success' : 'info'
+      const emoji = result.passed ? '🎉' : '💪'
+      toast[status](`${emoji} Đã nộp bài — ${result.percent}%`)
+    },
+    [assignmentId, complete],
+  )
 
   if (isLoading) {
     return (
@@ -80,15 +103,6 @@ export function ClientQuizAttemptPage() {
         </CardContent>
       </Card>
     )
-  }
-
-  const handleComplete = (result) => {
-    saveResult(assignmentId, result)
-    const status = result.passed ? 'success' : 'info'
-    const emoji = result.passed ? '🎉' : '💪'
-    toast[status](`${emoji} Đã nộp bài — ${result.percent}%`)
-    // eslint-disable-next-line no-console
-    console.log('[Quiz] Submitted:', { assignmentId, result })
   }
 
   return (
