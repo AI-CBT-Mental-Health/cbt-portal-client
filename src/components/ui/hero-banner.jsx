@@ -11,23 +11,25 @@ export function HeroBanner() {
   return (
     <section className="cbt-hero relative overflow-hidden">
       {/* Decorative blobs */}
-      <DecorativeBlob color="primary" size="xl" position="top-right" opacity={0.18} />
+      {/* <DecorativeBlob color="primary" size="xl" position="top-right" opacity={0.18} />
       <DecorativeBlob color="secondary" size="lg" position="bottom-left" opacity={0.15} />
-      <DecorativeBlob color="both" size="md" position="center" opacity={0.08} />
+      <DecorativeBlob color="both" size="md" position="center" opacity={0.08} /> */}
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           {/* Left: text content */}
           <div className="animate-fade-in-up">
-            <Badge variant="brand" className="mb-4">
+            <Badge variant="brand" className="mb-4 bg-white/90 text-brand-700">
               <Sparkles className="h-3 w-3" /> Nền tảng sức khỏe tinh thần #1 Việt Nam
             </Badge>
-            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-[var(--color-text)] sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
               Chăm sóc{' '}
-              <span className="text-eduwell">sức khỏe tinh thần</span>{' '}
+              <span className="bg-gradient-to-r from-secondary-300 to-secondary-500 bg-clip-text text-transparent">
+                sức khỏe tinh thần
+              </span>{' '}
               cho mọi người Việt
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-muted)]">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 drop-shadow">
               CBT Portal kết nối bạn với đội ngũ tham vấn viên chuyên môn cao, cung cấp các công
               cụ tự trợ giúp dựa trên liệu pháp nhận thức - hành vi (CBT) được chứng minh hiệu
               quả nhất thế giới bởi hàng nghìn nghiên cứu lâm sàng.
@@ -37,26 +39,29 @@ export function HeroBanner() {
                 Bắt đầu miễn phí
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/counselors" className="cbt-btn-outline-pill">
+              <Link
+                to="/counselors"
+                className="cbt-btn-outline-pill border-white/80 text-white hover:bg-white hover:text-brand-700"
+              >
                 Tìm tham vấn viên
               </Link>
             </div>
 
             {/* Trust micro-bullets */}
-            <ul className="mt-8 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              <li className="flex items-center gap-2 text-[var(--color-muted)]">
-                <Shield className="h-4 w-4 flex-shrink-0 text-brand-600" />
+            <ul className="mt-8 grid grid-cols-1 gap-3 text-sm text-white/90 sm:grid-cols-2">
+              <li className="flex items-center gap-2">
+                <Shield className="h-4 w-4 flex-shrink-0 text-secondary-300" />
                 Bảo mật end-to-end · Nghị định 13/2023
               </li>
-              <li className="flex items-center gap-2 text-[var(--color-muted)]">
-                <BadgeCheck className="h-4 w-4 flex-shrink-0 text-brand-600" />
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="h-4 w-4 flex-shrink-0 text-secondary-300" />
                 Tham vấn viên có chứng chỉ hành nghề
               </li>
-              <li className="flex items-center gap-2 text-[var(--color-muted)]">
-                <Brain className="h-4 w-4 flex-shrink-0 text-brand-600" />
+              <li className="flex items-center gap-2">
+                <Brain className="h-4 w-4 flex-shrink-0 text-secondary-300" />
                 Liệu pháp CBT — khoa học & hiệu quả
               </li>
-              <li className="flex items-center gap-2 text-[var(--color-muted)]">
+              <li className="flex items-center gap-2">
                 <Star className="h-4 w-4 flex-shrink-0 fill-amber-400 text-amber-400" />
                 4.8/5 từ 2,500+ thân chủ
               </li>
@@ -76,7 +81,7 @@ export function HeroBanner() {
                   height="450"
                 />
                 {/* Subtle gradient overlay for depth */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-brand-500/10 via-transparent to-secondary-400/15" />
+                {/* <div className="absolute inset-0 bg-gradient-to-tr from-brand-500/10 via-transparent to-secondary-400/15" /> */}
               </div>
 
               {/* Floating glass card - 1 */}

@@ -222,15 +222,15 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
       {/* Sidebar glassmorphism (607 pattern) */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
         <div className="border-b border-[var(--color-border)] p-5">
-          <NavLink to={ROLE_HOME_PATH[role]} className="flex items-center gap-2">
+          <NavLink to={ROLE_HOME_PATH[role]} className="flex flex-col items-center gap-3">
             <img
               src="/images/header-logo.png"
               alt="CBT Portal"
-              className="h-10 w-auto"
-              width="146"
-              height="36"
+              className="h-32 w-auto" // hạ từ h-32 xuống h-12 để vừa sidebar w-64
+              // width="146"
+              // height="36"
             />
-            <div className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+            <div className="rounded-full bg-brand-50 px-4 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-brand-700">
               {ROLE_LABELS[role]}
             </div>
           </NavLink>
@@ -266,16 +266,9 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
               <div className="truncate text-sm font-semibold text-[var(--color-text)]">
                 {user?.fullName ?? 'Người dùng'}
               </div>
-              <div className="truncate text-xs text-[var(--color-muted)]">
-                {user?.email}
-              </div>
+              <div className="truncate text-xs text-[var(--color-muted)]">{user?.email}</div>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onLogout}
-              aria-label="Đăng xuất"
-            >
+            <Button variant="ghost" size="icon" onClick={onLogout} aria-label="Đăng xuất">
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
@@ -295,7 +288,12 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
             <span className="hidden text-sm text-[var(--color-muted)] md:inline">
               {user?.fullName}
             </span>
-            <Button variant="outline" size="sm" onClick={onLogout} className="hidden md:inline-flex">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onLogout}
+              className="hidden md:inline-flex"
+            >
               <LogOut className="h-4 w-4" /> Đăng xuất
             </Button>
           </div>
