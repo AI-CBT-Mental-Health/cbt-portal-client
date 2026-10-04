@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   FileText,
-  LayoutGrid,
   ListChecks,
   Search,
   Sparkles,
@@ -68,7 +67,7 @@ export function ClientExercisesPage() {
       <div className="flex gap-2 border-b border-[var(--color-border)]">
         {[
           { id: 'mine', label: 'Của tôi', icon: ListChecks, count: 3 },
-          { id: 'library', label: 'Thư viện', icon: Library, count: allHandouts.length },
+          { id: 'library', label: 'Thư viện', icon: BookOpen, count: allHandouts.length },
           { id: 'submitted', label: 'Đã nộp', icon: CheckCircle2, count: 5 },
         ].map((t) => {
           const Icon = t.icon

@@ -20,7 +20,6 @@ import {
   LogOut,
   Menu,
   X,
-  Heart,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui'
@@ -128,10 +127,13 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
       <div className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
           <NavLink to={ROLE_HOME_PATH[role]} className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
-              <Heart className="h-4 w-4" fill="currentColor" />
-            </span>
-            <span className="cbt-logo text-xl">CBT Portal</span>
+            <img
+              src="/images/header-logo.png"
+              alt="CBT Portal"
+              className="h-32 w-auto py-2"
+              width="146"
+              height="36"
+            />
           </NavLink>
           <nav className="hidden flex-1 items-center gap-1 md:flex">
             {items.map((item) => {
@@ -220,14 +222,15 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
         <div className="border-b border-[var(--color-border)] p-5">
           <NavLink to={ROLE_HOME_PATH[role]} className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
-              <Heart className="h-4 w-4" fill="currentColor" />
-            </span>
-            <div>
-              <div className="cbt-logo text-base leading-none">CBT Portal</div>
-              <div className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
-                {ROLE_LABELS[role]}
-              </div>
+            <img
+              src="/images/header-logo.png"
+              alt="CBT Portal"
+              className="h-10 w-auto"
+              width="146"
+              height="36"
+            />
+            <div className="inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+              {ROLE_LABELS[role]}
             </div>
           </NavLink>
         </div>
@@ -314,9 +317,15 @@ function StaffMobileMenu({ items, onLogout, role }) {
       </summary>
       <div className="fixed inset-y-0 left-0 z-50 w-72 animate-slide-down-fade border-r border-[var(--color-border)] bg-white p-4 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <div>
-            <div className="cbt-logo text-lg">CBT Portal</div>
-            <div className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+          <div className="flex flex-col gap-1">
+            <img
+              src="/images/header-logo.png"
+              alt="CBT Portal"
+              className="h-8 w-auto"
+              width="146"
+              height="36"
+            />
+            <div className="inline-block w-fit rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
               {ROLE_LABELS[role]}
             </div>
           </div>

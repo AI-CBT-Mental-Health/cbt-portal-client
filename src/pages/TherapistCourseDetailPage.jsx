@@ -1,0 +1,373 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Edit,
+  Eye,
+  FileText,
+  Layers,
+  ListChecks,
+  Target,
+  Users,
+} from 'lucide-react'
+
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  SectionHeading,
+} from '@/components/ui'
+import { useCurriculum } from '@/features/curricula/data/useCurricula'
+
+const SEVERITY_LABEL = {
+  none: 'Không',
+  mild: 'Nhẹ',
+  moderate: 'Trung bình',
+  'moderately-severe': 'TB-Nặng',
+  severe: 'Nặng',
+}
+
+const SEVERITY_VARIANT = {
+  none: 'success',
+  mild: 'success',
+  moderate: 'warning',
+  'moderately-severe': 'warning',
+  severe: 'high',
+}
+
+/**
+ * @file TherapistCourseDetailPage — curriculum detail view.
+ *
+ * Cùng component dùng cho cả Library ("Xem chi tiết") và My Courses ("Quản lý").
+ * Khi curriculum có status = "active", page render thêm "Quản lý" tab.
+ */
+export function TherapistCourseDetailPage() {
+  const { id } = useParams()
+  const { data: curriculum, isLoading, error } = useCurriculum(id)
+  const [view, setView] = useState('overview')
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="cbt-skeleton h-32 rounded-2xl" />
+        <div className="cbt-skeleton h-64 rounded-2xl" />
+      </div>
+    )
+  }
+
+  if (error || !curriculum) {
+    return (
+      <div className="space-y-4">
+        <Link
+          to="/therapist/courses"
+          className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-brand-600"
+        >
+          <ArrowLeft className="h-4 w-4" /> Quay lại danh sách
+        </Link>
+        <Card>
+          <CardContent className="p-8 text-center">
+            <h3 className="text-lg font-bold">Không tìm thấy giáo trình</h3>
+            <p className="mt-2 text-sm text-[var(--color-muted)]">
+              Giáo trình với ID <code>{id}</code> không tồn tại hoặc đã bị xóa.
+            </p>
+            <Button variant="brand" className="mt-4">
+              <Link to="/therapist/courses">Về trang khóa học</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const isMyCourse = curriculum.status === 'active'
+  const sessions = curriculum.sessions || []
+
+  return (
+    <div className="space-y-6">
+      {/* Back link */}
+      <Link
+        to="/therapist/courses"
+        className="inline-flex items-center gap-1 text-sm text-[var(--color-muted)] transition-colors hover:text-brand-600"
+      >
+        <ArrowLeft className="h-4 w-4" /> Quay lại danh sách
+      </Link>
+
+      {/* Header card */}
+      <Card className="overflow-hidden">
+        <div className="h-1.5 bg-eduwell" />
+        <CardContent className="space-y-4 p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="info">
+                  <Layers className="mr-1 h-3 w-3" />
+                  {curriculum.shortTitle || curriculum.title}
+                </Badge>
+                {isMyCourse && <Badge variant="success">Đang mở</Badge>}
+                <Badge variant="brand">
+                  {SEVERITY_LABEL[curriculum.minSeverity]} → {SEVERITY_LABEL[curriculum.maxSeverity]}
+                </Badge>
+              </div>
+              <h2 className="mt-2 text-2xl font-bold leading-tight">{curriculum.title}</h2>
+              <p className="mt-2 text-sm text-[var(--color-muted)]">{curriculum.summary}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {isMyCourse ? (
+                <>
+                  <Button variant="outline" size="sm">
+                    <Edit className="h-4 w-4" /> Chỉnh sửa
+                  </Button>
+                  <Button variant="brand" size="sm">
+                    <Users className="h-4 w-4" /> Quản lý học viên
+                  </Button>
+                </>
+              ) : (
+                <Button variant="brand" size="sm">
+                  <ArrowRight className="h-4 w-4" /> Clone về của tôi
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4">
+            <Metric label="Số buổi" value={curriculum.sessionCount} />
+            <Metric label="Phút / buổi" value={`${curriculum.sessionDurationMin}'`} />
+            <Metric label="Format" value={curriculum.format === 'video' ? 'Video' : 'In-person'} />
+            <Metric label="Source" value={curriculum.source?.split('—')[0]?.trim() || '—'} small />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+            <span className="text-xs font-semibold text-[var(--color-muted)]">Techniques:</span>
+            {curriculum.techniques?.map((t) => (
+              <Badge key={t} variant="brand">
+                {t}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Tabs */}
+      <div className="flex gap-2 border-b border-[var(--color-border)]">
+        {[
+          { id: 'overview', label: 'Tổng quan', icon: Eye },
+          { id: 'sessions', label: `Sessions (${sessions.length})`, icon: ListChecks },
+          { id: 'audience', label: 'Đối tượng', icon: Target },
+        ].map((t) => {
+          const Icon = t.icon
+          const active = view === t.id
+          return (
+            <button
+              key={t.id}
+              onClick={() => setView(t.id)}
+              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
+                active
+                  ? 'border-brand-500 text-brand-700'
+                  : 'border-transparent text-[var(--color-muted)] hover:text-brand-900'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {t.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {view === 'overview' && <OverviewTab curriculum={curriculum} />}
+      {view === 'sessions' && <SessionsTab sessions={sessions} />}
+      {view === 'audience' && <AudienceTab curriculum={curriculum} />}
+    </div>
+  )
+}
+
+function Metric({ label, value, small }) {
+  return (
+    <div>
+      <div className="text-xs text-[var(--color-muted)]">{label}</div>
+      <div className={`font-bold text-brand-700 ${small ? 'text-xs' : 'text-base'}`}>{value}</div>
+    </div>
+  )
+}
+
+function OverviewTab({ curriculum }) {
+  return (
+    <div className="cbt-stagger grid gap-4 md:grid-cols-2">
+      <Card>
+        <CardContent className="space-y-3 p-5">
+          <SectionHeading eyebrow="Mục tiêu" title="Kết quả mong đợi" />
+          <ul className="space-y-2 text-sm">
+            <li className="flex gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <span>
+                Giảm triệu chứng trầm cảm / lo âu từ <strong>{SEVERITY_LABEL[curriculum.maxSeverity]}</strong> xuống{' '}
+                {SEVERITY_LABEL[curriculum.minSeverity]}.
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <span>Học viên nắm vững {curriculum.techniques?.length || 0} kỹ thuật CBT cốt lõi.</span>
+            </li>
+            <li className="flex gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <span>Tự quản lý sau điều trị với Relapse Prevention Plan.</span>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-3 p-5">
+          <SectionHeading eyebrow="Nội dung" title={`${curriculum.sessions?.length || 0} buổi`} />
+          <div className="space-y-2">
+            {curriculum.sessions?.slice(0, 4).map((s) => (
+              <div key={s.number} className="flex items-start gap-3 rounded-lg bg-brand-50 p-2 text-sm">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-eduwell text-xs font-bold text-white">
+                  {s.number}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="truncate font-semibold">{s.title}</div>
+                  <div className="text-xs text-[var(--color-muted)]">{s.durationMin} phút</div>
+                </div>
+              </div>
+            ))}
+            {curriculum.sessions?.length > 4 && (
+              <p className="text-center text-xs text-[var(--color-muted)]">
+                + {curriculum.sessions.length - 4} buổi nữa — xem tab Sessions.
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function SessionsTab({ sessions }) {
+  if (!sessions.length) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center text-[var(--color-muted)]">
+          Chưa có sessions nào.
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="cbt-stagger space-y-3">
+      {sessions.map((s) => (
+        <Card key={s.number} className="border-l-4 border-brand-300">
+          <CardContent className="space-y-3 p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-eduwell font-bold text-white">
+                  {s.number}
+                </div>
+                <div>
+                  <h3 className="text-base font-bold">{s.title}</h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {s.durationMin} phút
+                    </span>
+                    <span>{s.agenda?.length || 0} agenda items</span>
+                    <span>{s.homework?.length || 0} homework</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {s.objectives?.length > 0 && (
+              <div>
+                <div className="text-xs font-semibold text-[var(--color-muted)]">Objectives</div>
+                <ul className="mt-1 space-y-1 text-sm">
+                  {s.objectives.map((o, i) => (
+                    <li key={i} className="flex gap-2">
+                      <span className="text-brand-500">•</span>
+                      <span>{o}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {s.agenda?.length > 0 && (
+              <div>
+                <div className="text-xs font-semibold text-[var(--color-muted)]">Agenda</div>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {s.agenda.map((a, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700"
+                    >
+                      {a.item} <span className="font-bold">({a.minutes}m)</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {s.homework?.length > 0 && (
+              <div>
+                <div className="text-xs font-semibold text-[var(--color-muted)]">Homework</div>
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {s.homework.map((h, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800"
+                    >
+                      <FileText className="h-3 w-3" /> {h.title}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+function AudienceTab({ curriculum }) {
+  const specialty = curriculum.targetSpecialty || []
+  const population = curriculum.populationSuitability || []
+  const populationLabel = {
+    adults: 'Người lớn',
+    older_adults: 'Người cao tuổi',
+    telehealth_ok: 'Telehealth phù hợp',
+    comorbidity_ok: 'Có đồng bệnh',
+    adolescents: 'Vị thành niên',
+  }
+  return (
+    <div className="cbt-stagger grid gap-4 md:grid-cols-2">
+      <Card>
+        <CardContent className="space-y-3 p-5">
+          <SectionHeading eyebrow="Đối tượng" title="Chuyên khoa mục tiêu" />
+          <div className="flex flex-wrap gap-2">
+            {specialty.map((s) => (
+              <Badge key={s} variant="brand">
+                {s}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="space-y-3 p-5">
+          <SectionHeading eyebrow="Quần thể" title="Phù hợp với" />
+          <div className="flex flex-wrap gap-2">
+            {population.map((p) => (
+              <Badge key={p} variant={SEVERITY_VARIANT[p === 'telehealth_ok' ? 'mild' : 'moderate']}>
+                {populationLabel[p] || p}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
