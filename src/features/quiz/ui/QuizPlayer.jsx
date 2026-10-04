@@ -2,13 +2,14 @@
  * @file QuizPlayer.jsx — UI cho client (bệnh nhân) chơi quiz.
  *
  * Layout (UI/UX migrated từ react-tailwind-quiz-app template):
- * - Left: <QuizSidebar /> (sticky, hidden mobile, show lg:flex)
+ * - Desktop: <QuizSidebar /> (sticky left, 300px, lg+)
  *   - Brand mini-logo + quiz title
- *   - <CircularTimer /> (replaces linear progress bar)
- *   - Vertical ordered question list (replaces question grid)
- * - Right: main area
- *   - Mobile: <CircularTimer /> + current question + navigation
- *   - Desktop: current question + navigation
+ *   - <CircularTimer /> hoặc progress card (khi không có timer)
+ *   - Vertical ordered question list
+ * - Mobile + tablet: hero card + timer/progress card + question-jump strip
+ *   - Quiz title + progress badge
+ *   - CircularTimer (nếu có) hoặc progress card (nếu không có timer)
+ *   - Compact horizontal question-jump strip (grid 1-2 chữ số)
  *
  * Submit flow:
  * - Click "Nộp bài" → Done modal → "Xem kết quả" → render QuizResults
@@ -89,6 +90,8 @@ export function QuizPlayer({ quiz, onComplete }) {
     answers[qId] !== undefined && answers[qId] !== null
   const totalTime = quiz.timeLimitSec || 0
   const timerEnabled = totalTime > 0
+  // Template: sidebar luôn hiển thị trên desktop, dù có timer hay không.
+  // Mobile: hiển thị compact "question nav + timer card" ở dưới hero.
 
   // Drive timer hook
   useQuizTimer({
@@ -130,7 +133,7 @@ export function QuizPlayer({ quiz, onComplete }) {
 
   const activeContent = (
     <>
-      {/* Mobile-only: circular timer card */}
+      {/* Mobile + tablet-only: timer card (chỉ khi có timeLimitSec) */}
       {timerEnabled && (
         <Card className="lg:hidden">
           <CardContent className="flex flex-col items-center gap-3 py-4">
@@ -145,6 +148,63 @@ export function QuizPlayer({ quiz, onComplete }) {
           </CardContent>
         </Card>
       )}
+
+      {/* Mobile + tablet: progress card khi KHÔNG có timer */}
+      {!timerEnabled && (
+        <Card className="lg:hidden">
+          <CardContent className="flex items-center justify-between py-3">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                Tiến độ
+              </p>
+              <p className="font-mono text-xl font-bold tabular-nums text-brand-700">
+                {String(currentIdx + 1).padStart(2, '0')}/{String(quiz.questions.length).padStart(2, '0')}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                Đã trả lời
+              </p>
+              <p className="font-mono text-xl font-bold tabular-nums text-emerald-600">
+                {answeredCount}/{quiz.questions.length}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Mobile + tablet: compact question-jump strip (grid buttons) */}
+      <div className="lg:hidden">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+            Câu:
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {quiz.questions.map((q, idx) => {
+              const isActive = idx === currentIdx
+              const answered = isAnswered(q.id)
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => goToQuestion(idx)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={cn(
+                    'flex h-8 min-w-[2rem] shrink-0 items-center justify-center rounded-md px-2 text-xs font-bold transition',
+                    isActive
+                      ? 'bg-brand-500 text-white shadow-glow-brand'
+                      : answered
+                        ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500'
+                        : 'bg-[var(--color-surface-2)] text-[var(--color-muted)] hover:bg-brand-50',
+                  )}
+                >
+                  {idx + 1}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
 
       {/* Header card: quiz title + progress badge */}
       <Card>
@@ -217,29 +277,18 @@ export function QuizPlayer({ quiz, onComplete }) {
 
   return (
     <div className={cn('grid grid-cols-1 items-start lg:grid-cols-[300px_1fr]')}>
-      {timerEnabled && (
-        <QuizSidebar
-          questions={quiz.questions}
-          activeIdx={currentIdx}
-          timer={timer}
-          totalTime={totalTime}
-          quizTitle={quiz.title}
-          onSelectQuestion={goToQuestion}
-          isAnswered={isAnswered}
-        />
-      )}
+      {/* Desktop sidebar — luôn hiển thị, có timer card nếu timeLimitSec */}
+      <QuizSidebar
+        questions={quiz.questions}
+        activeIdx={currentIdx}
+        timer={timer}
+        totalTime={totalTime}
+        quizTitle={quiz.title}
+        onSelectQuestion={goToQuestion}
+        isAnswered={isAnswered}
+      />
 
       <div className="space-y-4 px-4 py-6 lg:px-8">
-        {!timerEnabled && (
-          <Card className="hidden lg:block">
-            <CardContent className="flex items-center justify-between p-3">
-              <span className="text-sm font-bold">{quiz.title}</span>
-              <Badge variant="info">
-                Câu {currentIdx + 1}/{quiz.questions.length}
-              </Badge>
-            </CardContent>
-          </Card>
-        )}
         {activeContent}
       </div>
 

@@ -52,20 +52,37 @@ export function QuizSidebar({
         </div>
       </div>
 
-      {/* Circular timer */}
-      <div className="flex flex-col items-center gap-2">
-        <CircularTimer
-          progress={elapsed}
-          timeLeft={timer}
-          content={`${String(activeNumber).padStart(2, '0')}/${String(questions.length).padStart(2, '0')}`}
-        />
-        <p className="text-xs font-medium text-[var(--color-muted)]">
-          Thời gian còn lại
-        </p>
-      </div>
+      {/* Circular timer (chỉ hiển thị khi quiz có timeLimitSec) */}
+      {totalTime > 0 && (
+        <div className="flex flex-col items-center gap-2">
+          <CircularTimer
+            progress={elapsed}
+            timeLeft={timer}
+            content={`${String(activeNumber).padStart(2, '0')}/${String(questions.length).padStart(2, '0')}`}
+          />
+          <p className="text-xs font-medium text-[var(--color-muted)]">
+            Thời gian còn lại
+          </p>
+        </div>
+      )}
 
-      {/* Question list */}
-      <ol className="space-y-1 px-1">
+      {/* Progress summary khi không có timer */}
+      {totalTime === 0 && (
+        <div className="flex flex-col items-center gap-2 rounded-lg bg-brand-50 px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-700">
+            Tiến độ
+          </p>
+          <p className="font-mono text-2xl font-bold tabular-nums text-brand-700">
+            {String(activeNumber).padStart(2, '0')}/{String(questions.length).padStart(2, '0')}
+          </p>
+          <p className="text-xs text-[var(--color-muted)]">
+            Không giới hạn thời gian
+          </p>
+        </div>
+      )}
+
+      {/* Question list (scrollable khi nhiều câu) */}
+      <ol className="flex-1 space-y-1 overflow-y-auto px-1">
         {questions.map((q, idx) => {
           const isActive = idx === activeIdx
           const answered = isAnswered(q.id)
