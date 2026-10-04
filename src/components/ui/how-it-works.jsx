@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 
 import { DecorativeBlob, SectionHeading } from '@/components/ui'
+import { useHowItWorks } from '@/features/home/data/useHomeData'
 
 /**
  * @file HowItWorks — Timeline 4 bước với rail ngang, mỗi step có accent color riêng.
