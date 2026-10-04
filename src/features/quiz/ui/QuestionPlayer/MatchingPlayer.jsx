@@ -1,36 +1,66 @@
 /**
  * @file MatchingPlayer — nối cặp vế trái ↔ vế phải.
  *
- * Flow: click 1 thẻ cột trái → click 1 thẻ cột phải → tạo 1 đường nối.
+ * Flow: click 1 thẻ cột trái → di chuột ngắm đường nối → click 1 thẻ cột phải.
  *
- * BUG ĐÃ SỬA (P0 — "không nối thành công được"):
- * 1. `shuffleRight` trước đây gọi `shuffleArray()` mỗi render → cột phải
- *    nhảy loạn mỗi lần click. Nay bọc trong `useMemo`.
- * 2. Player ghi `mapping[leftId] = rightPair.id` — vì schema dùng CHUNG id cho
- *    2 vế nên mapping luôn tự map và mọi nút cột phải đều sáng. Nay dùng
- *    `rightIdOf(pair)` sinh id riêng cho vế phải, đồng bộ với quizGrader.
- * 3. Cho phép bấm lại thẻ trái đã nối để nối sang cặp khác, và tự gỡ
- *    mapping cũ (mỗi vế phải chỉ thuộc về 1 vế trái).
- * 4. Hiển thị tiến độ + trạng thái đúng/sai rõ ràng khi showFeedback.
+ * UX (sau khi sửa "khó nhận biết đã nối cặp nào"):
+ * 1. Mỗi cặp mang 1 MÀU riêng + SỐ THỨ TỰ. Thẻ trái "1" luôn nối tới thẻ
+ *    phải cùng màu/cùng số → nhìn là biết cặp nào ứng với cặp nào, không cần nhớ.
+ * 2. VẼ ĐƯỜNG NỐI THẬT bằng SVG từ mép phải thẻ trái tới mép trái thẻ phải.
+ * 3. Khi đang chọn 1 thẻ trái, hiện đường nối đứt (dashed) chạy theo con trỏ
+ *    để người dùng thấy trước mình đang nối tới đâu.
+ * 4. Click vào 1 thẻ đã nối để BỎ nối cặp đó.
+ *
+ * BUG P0 đã sửa (giữ nguyên từ lần trước):
+ * - `shuffleRight` phải bọc `useMemo` (trước đây shuffle mỗi render).
+ * - Vế phải dùng `rightIdOf(pair)` sinh id riêng, đồng bộ với quizGrader.
  */
 
-import { useMemo, useState } from 'react'
-import { Check, Link2, RotateCcw, X } from 'lucide-react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Check, Link2, RotateCcw, Unlink, X } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
 import {
   countMatchingProgress,
   findLeftByRight,
   isPairCorrect,
   linkPair,
   rightIdOf,
+  unlinkPair,
 } from '@/features/quiz/domain/matchingAnswer'
+import { cn } from '@/lib/utils'
 
+import { MatchingConnector } from './MatchingConnector'
+import { colorForPair } from './matchingColors'
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [selectedLeft, setSelectedLeft] = useState(null)
   const mapping = useMemo(() => userAnswer || {}, [userAnswer])
+  const containerRef = useRef(null)
+  const nodeRefs = useRef({})
+  const settersRef = useRef({})
+
+  /**
+   * Ghi ref cho 1 node để MatchingConnector đo vị trí.
+   *
+   * BUG ĐÃ SỬA: trước đây `setNode(key)` trả về MỘT HÀM MỚI mỗi render →
+   * React coi ref là đổi identity nên gọi callback cũ với `null` (xoá key)
+   * rồi gọi callback mới. Nếu `measure()` chạy đúng giữa 2 nhịp đó thì
+   * đo ra map rỗng → đường nối biến mất. Nay cache lại callback theo key
+   * để identity ổn định suốt vòng đời.
+   *
+   * @param {string} key
+   * @returns {(el: HTMLElement|null) => void}
+   */
+  const setNode = (key) => {
+    if (!settersRef.current[key]) {
+      settersRef.current[key] = (el) => {
+        if (el) nodeRefs.current[key] = el
+        else delete nodeRefs.current[key]
+      }
+    }
+    return settersRef.current[key]
+  }
 
   // Chỉ shuffle 1 lần khi question đổi (bug: trước đây shuffle mỗi render).
   const rightItems = useMemo(
@@ -43,6 +73,43 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
     [question.pairs, mapping],
   )
 
+  /**
+   * Số thứ tự + màu cho 1 vế trái. Số dùng chung cho cả 2 vế của cùng 1 cặp
+   * → người dùng nhìn số là biết cặp.
+   * @param {string} leftId
+   * @returns {{ number: number, color: {stroke:string,fill:string,text:string} }}
+   */
+  const identityOfLeft = useCallback(    (leftId) => {
+      const index = question.pairs.findIndex((p) => p.id === leftId)
+      return { number: index + 1, color: colorForPair(index) }
+    },
+    [question.pairs],
+  )
+
+  /**
+   * Danh sách đường nối cần vẽ.
+   * - `linked`: cặp đã nối → vẽ đường đặc.
+   * - `waiting`: thẻ trái đang được chọn → vẽ đường đứt tới con trỏ.
+   */
+  const links = useMemo(() => {
+    const out = []
+    for (const pair of question.pairs) {
+      const colorIndex = question.pairs.indexOf(pair)
+      const mappedRightId = mapping[pair.id]
+      if (mappedRightId) {
+        out.push({
+          leftKey: `L:${pair.id}`,
+          rightKey: `R:${mappedRightId}`,
+          colorIndex,
+          state: 'linked',
+        })
+      } else if (selectedLeft === pair.id) {
+        out.push({ leftKey: `L:${pair.id}`, rightKey: null, colorIndex, state: 'waiting' })
+      }
+    }
+    return out
+  }, [question.pairs, mapping, selectedLeft])
+
   const handleLeftClick = (pair) => {
     if (showFeedback) return
     // Bấm lại thẻ đang chọn → bỏ chọn.
@@ -54,6 +121,14 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
     if (!selectedLeft) return
     // linkPair tự gỡ mapping cũ nếu vế phải này đang thuộc vế trái khác.
     onAnswer(linkPair(mapping, selectedLeft, rightIdOf(rightPair)))
+    setSelectedLeft(null)
+  }
+
+  /** Bấm vào 1 cặp đã nối → bỏ nối cặp đó. */
+  const handleUnlink = (pair) => {
+    if (showFeedback) return
+    if (!mapping[pair.id]) return
+    onAnswer(unlinkPair(mapping, pair.id))
     setSelectedLeft(null)
   }
 
@@ -107,81 +182,132 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        {/* Left column */}
-        <div className="space-y-1.5">
-          {question.pairs.map((pair) => {
-            const mappedRightId = mapping[pair.id]
-            const linked = Boolean(mappedRightId)
-            const correctPair = isPairCorrect(mapping, pair)
+      {/* Wrapper `relative` làm mốc toạ độ cho các đường nối SVG. */}
+      <div className="relative" ref={containerRef}>
+        <MatchingConnector
+          containerRef={containerRef}
+          nodeRefsRef={nodeRefs}
+          links={links}
+          showPreview={Boolean(selectedLeft) && !showFeedback}
+        />
+        <div className="grid grid-cols-[1fr_88px_1fr] items-start">
+          {/* Left column */}
+          <div className="space-y-2">
+            {question.pairs.map((pair) => {
+              const linked = Boolean(mapping[pair.id])
+              const correctPair = isPairCorrect(mapping, pair)
+              const isSelected = selectedLeft === pair.id
+              const { number, color } = identityOfLeft(pair.id)
 
-            return (
-              <button
-                key={pair.id}
-                type="button"
-                onClick={() => handleLeftClick(pair)}
-                disabled={showFeedback}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-md border-2 p-2 text-sm transition',
-                  selectedLeft === pair.id && 'border-brand-500 bg-brand-50 ring-2 ring-brand-200',
-                  showFeedback && correctPair && 'border-emerald-500 bg-emerald-50',
-                  showFeedback && linked && !correctPair && 'border-red-500 bg-red-50',
-                  !showFeedback && linked && 'border-brand-400 bg-brand-50',
-                  !showFeedback && !linked && 'border-[var(--color-border)] hover:border-brand-300',
-                  showFeedback && 'cursor-default',
-                )}
-              >
-                <Link2 className="h-3 w-3 shrink-0" />
-                <span className="flex-1 text-left">{pair.left}</span>
-                {showFeedback && linked && (
-                  correctPair ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  ) : (
-                    <X className="h-3.5 w-3.5 shrink-0 text-red-600" />
-                  )
-                )}
-              </button>
-            )
-          })}
-        </div>
+              return (
+                <button
+                  key={pair.id}
+                  ref={setNode(`L:${pair.id}`)}
+                  type="button"
+                  onClick={() => handleLeftClick(pair)}
+                  disabled={showFeedback}
+                  className={cn(
+                    'group flex w-full items-center gap-2 rounded-lg border-2 p-2.5 text-sm transition-all',
+                    // Cặp đã nối: tô đậm bằng màu riêng của cặp.
+                    linked && !showFeedback && 'shadow-sm',
+                    showFeedback && correctPair && 'border-emerald-500 bg-emerald-50',
+                    showFeedback && linked && !correctPair && 'border-red-500 bg-red-50',
+                    !showFeedback && linked && 'border-2',
+                    !showFeedback && !linked && 'border-[var(--color-border)] hover:border-brand-300',
+                    isSelected && 'ring-2 ring-offset-1',
+                    showFeedback && 'cursor-default',
+                  )}
+                  style={
+                    linked || isSelected
+                      ? {
+                          borderColor: color.stroke,
+                          backgroundColor: isSelected ? color.fill : color.fill,
+                          '--tw-ring-color': color.stroke,
+                        }
+                      : undefined
+                  }
+                >
+                  {/* Badge số thứ tự cặp — điểm nhận diện chính. */}
+                  <span
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                    style={{ backgroundColor: linked || isSelected ? color.stroke : '#c9cdd4' }}
+                  >
+                    {linked || isSelected ? number : '·'}
+                  </span>
+                  <span className="flex-1 text-left font-medium">{pair.left}</span>
+                  {showFeedback && linked && (
+                    correctPair ? (
+                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                    ) : (
+                      <X className="h-4 w-4 shrink-0 text-red-600" />
+                    )
+                  )}
+                  {!showFeedback && linked && (
+                    <Unlink
+                      className="h-3.5 w-3.5 shrink-0 opacity-0 transition group-hover:opacity-60"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleUnlink(pair)
+                      }}
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
 
-        {/* Right column */}
-        <div className="space-y-1.5">
-          {rightItems.map((pair) => {
-            const myRightId = rightIdOf(pair)
-            const matchedLeft = findLeftByRight(mapping, myRightId)
-            const isLinked = Boolean(matchedLeft)
-            const thisPair = question.pairs.find((p) => p.id === matchedLeft?.id)
-            const correctRight = Boolean(thisPair) && rightIdOf(thisPair) === myRightId
-            const canPick = !showFeedback && Boolean(selectedLeft)
+          {/* Rỗng giữa 2 cột = khe để các đường nối chạy qua. */}
+          <div aria-hidden="true" />
 
-            return (
-              <button
-                key={pair.id}
-                type="button"
-                onClick={() => handleRightClick(pair)}
-                disabled={!canPick}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-md border-2 p-2 text-sm transition',
-                  showFeedback && isLinked && correctRight && 'border-emerald-500 bg-emerald-50',
-                  showFeedback && isLinked && !correctRight && 'border-red-500 bg-red-50',
-                  !showFeedback && isLinked && 'border-brand-400 bg-brand-50',
-                  !showFeedback && !isLinked && 'border-[var(--color-border)] hover:border-brand-300',
-                  !canPick && !showFeedback && 'opacity-50',
-                  canPick && 'cursor-pointer hover:border-brand-400',
-                )}
-              >
-                <span className="flex-1 text-left">{pair.right}</span>
-                {showFeedback && isLinked && (
-                  correctRight ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  ) : (
-                    <X className="h-3.5 w-3.5 shrink-0 text-red-600" />
-                  )
-                )}
-              </button>
-            )
-          })}
+          {/* Right column */}
+          <div className="space-y-2">
+            {rightItems.map((pair) => {
+              const myRightId = rightIdOf(pair)
+              const matchedLeft = findLeftByRight(mapping, myRightId)
+              const isLinked = Boolean(matchedLeft)
+              const thisPair = question.pairs.find((p) => p.id === matchedLeft?.id)
+              const correctRight = Boolean(thisPair) && rightIdOf(thisPair) === myRightId
+              const canPick = !showFeedback && Boolean(selectedLeft)
+              const { number, color } = identityOfLeft(thisPair?.id ?? pair.id)
+
+              return (
+                <button
+                  key={pair.id}
+                  ref={setNode(`R:${myRightId}`)}
+                  type="button"
+                  onClick={() => handleRightClick(pair)}
+                  disabled={!canPick}
+                  className={cn(
+                    'flex w-full items-center gap-2 rounded-lg border-2 p-2.5 text-sm transition-all',
+                    showFeedback && isLinked && correctRight && 'border-emerald-500 bg-emerald-50',
+                    showFeedback && isLinked && !correctRight && 'border-red-500 bg-red-50',
+                    !showFeedback && isLinked && 'border-2 shadow-sm',
+                    !showFeedback && !isLinked && 'border-[var(--color-border)] hover:border-brand-300',
+                    canPick && 'cursor-pointer hover:shadow-sm',
+                    !canPick && !showFeedback && !isLinked && 'opacity-60',
+                  )}
+                  style={
+                    isLinked && !showFeedback
+                      ? { borderColor: color.stroke, backgroundColor: color.fill }
+                      : undefined
+                  }
+                >
+                  <span className="flex-1 text-left">{pair.right}</span>
+                  {/* Badge số cặp — khớp với số ở cột trái. */}
+                  <span
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+                    style={
+                      isLinked
+                        ? { backgroundColor: color.stroke, color: '#fff' }
+                        : { backgroundColor: 'transparent', color: 'var(--color-muted)' }
+                    }
+                  >
+                    {isLinked ? number : '·'}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
     </QuestionPlayerShell>
