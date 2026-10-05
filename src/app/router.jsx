@@ -4,10 +4,6 @@
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
-import { AuthLayout } from '@/shared/components/AuthLayout'
-import { DashboardShell } from '@/shared/components/DashboardShell'
-import { PublicLayout } from '@/shared/components/PublicLayout'
-import { RoleGuard } from '@/shared/components/RoleGuard'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
 import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
@@ -15,6 +11,7 @@ import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
 import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
 import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
+import { AdminQuestionBankPage } from '@/pages/AdminQuestionBankPage'
 import { AdminReportsPage } from '@/pages/AdminReportsPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
 import { AdminUsersPage } from '@/pages/AdminUsersPage'
@@ -43,16 +40,20 @@ import { RegisterPage } from '@/pages/RegisterPage'
 import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
 import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
 import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
+import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
 import { TherapistCourseDetailPage } from '@/pages/TherapistCourseDetailPage'
 import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
-import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
-import { TherapistQuizBankPage } from '@/pages/TherapistQuizBankPage'
 import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
 import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
+import { TherapistQuestionBankPage } from '@/pages/TherapistQuestionBankPage'
 import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
 import { TherapistSessionRoomPage } from '@/pages/TherapistSessionRoomPage'
+import { AuthLayout } from '@/shared/components/AuthLayout'
+import { DashboardShell } from '@/shared/components/DashboardShell'
+import { PublicLayout } from '@/shared/components/PublicLayout'
+import { RoleGuard } from '@/shared/components/RoleGuard'
 import {
   ROLE_ADMIN,
   ROLE_CLIENT,
@@ -126,7 +127,7 @@ export const router = createBrowserRouter([
       { path: 'courses', element: <TherapistCoursesPage /> },
       { path: 'courses/:id', element: <TherapistCourseDetailPage /> },
       { path: 'assignments', element: <TherapistAssignmentsPage /> },
-      { path: 'quiz-bank', element: <TherapistQuizBankPage /> },
+      { path: 'quiz-bank', element: <TherapistQuestionBankPage /> },
       { path: 'notes', element: <TherapistNotesPage /> },
       { path: 'profile', element: <TherapistProfilePage /> },
       { path: 'session-room', element: <TherapistSessionRoomPage /> },
@@ -163,6 +164,7 @@ export const router = createBrowserRouter([
       { path: 'users', element: <AdminUsersPage /> },
       { path: 'counselors', element: <AdminCounselorsPage /> },
       { path: 'courses', element: <AdminCoursesPage /> },
+      { path: 'question-bank', element: <AdminQuestionBankPage /> },
       { path: 'articles', element: <AdminArticlesPage /> },
       { path: 'library', element: <AdminLibraryPage /> },
       { path: 'alerts', element: <AdminAlertsPage /> },

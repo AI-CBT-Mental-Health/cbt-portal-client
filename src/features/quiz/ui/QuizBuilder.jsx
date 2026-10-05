@@ -13,25 +13,18 @@
  * └─────────────────────────────────────────────────────────┘
  */
 
-import { useCallback, useId, useState } from 'react'
 import {
   Bot,
   CheckCircle2,
   FileSpreadsheet,
   Hand,
-  Plus,
+  Library,
   Save,
   Send,
-  Sparkles,
   Trash2,
   Wand2,
 } from 'lucide-react'
-
-import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
-import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
-import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
-import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
-import { cn } from '@/lib/utils'
+import { useCallback, useId, useState } from 'react'
 
 import {
   AudioPromptEditor,
@@ -49,6 +42,15 @@ import {
   WheelEditor,
   WordBankEditor,
 } from './QuestionEditor'
+
+import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { copyQuestionFromBank } from '@/features/questionBank/domain/questionBank'
+import { BankPicker } from '@/features/questionBank/ui/BankPicker'
+import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
+import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
+import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
+import { cn } from '@/lib/utils'
+
 
 const EDITORS = {
   mcq: McqEditor,
@@ -112,6 +114,18 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
     updateQuiz({ questions: [...quiz.questions, newQ] })
     setExpandedIdx(quiz.questions.length) // auto expand new
     setMode('manual')
+  }
+
+  /**
+   * Thêm 1 câu có sẵn từ kho vào bài đang soạn.
+   *
+   * Việc sinh lại id (kể cả id option) do `copyQuestionFromBank` lo — xem
+   * comment ở đó vì sao bắt buộc phải đổi id.
+   */
+  const addQuestionFromBank = (bankQuestion) => {
+    const cloned = copyQuestionFromBank(bankQuestion, { index: quiz.questions.length })
+    updateQuiz({ questions: [...quiz.questions, cloned] })
+    setExpandedIdx(quiz.questions.length)
   }
 
   const removeQuestion = (idx) => {
@@ -226,6 +240,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
       {/* Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)]">
         {[
+          { id: 'bank', label: 'Từ ngân hàng câu hỏi', icon: Library },
           { id: 'manual', label: 'Tạo thủ công', icon: Hand },
           { id: 'excel', label: 'Upload Excel/CSV', icon: FileSpreadsheet },
           { id: 'ai', label: 'AI tạo', icon: Bot },
@@ -249,6 +264,15 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           )
         })}
       </div>
+
+      {/* Bank tab — kéo câu có sẵn từ kho chung (admin) hoặc kho riêng. */}
+      {mode === 'bank' && (
+        <Card>
+          <CardContent className="p-4">
+            <BankPicker onPick={addQuestionFromBank} />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Manual tab — Add question picker */}
       {mode === 'manual' && (

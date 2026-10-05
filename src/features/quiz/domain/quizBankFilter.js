@@ -33,7 +33,13 @@ export function inferTopic(question) {
     return question.topic
   }
   const hay = `${question?.prompt || ''} ${question?.explanation || ''} ${question?.front || ''}`.toLowerCase()
-  if (/distortion|all-or-nothing|catastroph|overgeneral|mind reading|should statement|emotional reasoning|personaliz/.test(hay)) {
+  // `All-or-Nothing` trong dữ liệu thật hay bị viết cụt ("All-or-N"), nên
+  // chỉ cần khớp tiền tố `all-or-n` là đủ — không đòi hậu tố "othing".
+  if (
+    /distortion|all[-\s]?or[-\s]?n|catastroph|overgeneral|mind reading|should[-\s]?statements?|emotional reasoning|personaliz|disqualifying positive/.test(
+      hay,
+    )
+  ) {
     return 'cognitive-distortions'
   }
   if (/thought record|evidence for|evidence against|alternative thought|hot thought/.test(hay)) {

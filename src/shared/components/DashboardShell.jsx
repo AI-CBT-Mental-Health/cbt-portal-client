@@ -61,6 +61,7 @@ const ROLE_NAV_ITEMS = {
     { to: '/admin/users', label: 'Người dùng', icon: Users },
     { to: '/admin/counselors', label: 'Duyệt TVV', icon: CheckCircle },
     { to: '/admin/courses', label: 'Khóa học', icon: GraduationCap },
+    { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
     { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
     { to: '/admin/library', label: 'Thư viện', icon: Library },
     { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
