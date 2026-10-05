@@ -793,6 +793,49 @@ a {
     box-shadow: var(--shadow-glow-brand);
   }
 
+  /* === Input pill (select / filter dropdown dạng viên) ===
+     Class này được dùng ở 19 chỗ (TherapistQuizBankPage, TherapistAssignmentsPage,
+     course-editor-modal, SessionDetailModal, RecurringRuleEditor, các QuestionEditor...)
+     nhưng trước đây chưa được định nghĩa ở file nào → select hiển thị style mặc định
+     của trình duyệt, không có viền. Chiều cao (h-8/h-9/h-10) và cỡ chữ do Tailwind
+     utility lo, nên class này chỉ phụ trách viền + bo góc + trạng thái tương tác. */
+  .cbt-input-pill {
+    /* KHÔNG set width/height ở đây: width do `w-full` (nơi cần) và auto (nơi không)
+       quyết định — giữ nguyên hành vi co giãn sẵn có. Tương tự, chiều cao do
+       h-8/h-9/h-10 lo nên padding chỉ đặt theo trục ngang cho khỏi tràn. */
+    padding: 0 2.25rem 0 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    /* Mũi tên SVG nội tuyến (không phụ thuộc asset ngoài) */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+    transition: border-color 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+  }
+  .cbt-input-pill:hover:not(:disabled) {
+    border-color: var(--color-brand-400);
+  }
+  .cbt-input-pill:focus-visible {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgba(45, 139, 139, 0.18);
+  }
+  .cbt-input-pill:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* Dark mode: mũi tên dùng màu sáng hơn để không chìm vào nền */
+  [data-theme="dark"] .cbt-input-pill {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
+  }
+
   /* === Table (cbt-table pattern from 607) === */
   .cbt-table {
     width: 100%;

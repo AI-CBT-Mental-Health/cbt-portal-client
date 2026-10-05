@@ -26,8 +26,8 @@ import { RecurringRuleEditor } from './RecurringRuleEditor'
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
 import { findCurriculumForSession } from '@/core/idBridge'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
-import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
+import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
   detectConflictsForSession,
@@ -480,16 +480,27 @@ export function SessionDetailModal({
       </Card>
 
       {/* Giao bài tập riêng cho buổi hẹn này — bài tập phụ thuộc tình trạng
-          bệnh nhân nên không bao giờ soạn sẵn trong curriculum. */}
+          bệnh nhân nên không bao giờ soạn sẵn trong curriculum.
+
+          Buổi hẹn đã mang sẵn `courseId` + `sessionNumber`, nên dialog tự gắn
+          đúng chương trình và đúng buổi — bác sĩ không phải chọn lại. */}
       <QuizAssignmentDialog
         open={quizDialogOpen}
         onClose={() => setQuizDialogOpen(false)}
         courseContext={{
+          // Tên chương trình để bác sĩ thấy mình đang giao cho ai, học khoá nào.
           title: readCurriculum
-            ? `Buổi ${session.sessionNumber || 1} — ${session.title}`
+            ? `${readCurriculum.shortTitle || readCurriculum.title} — Buổi ${session.sessionNumber || 1}`
             : session.title,
           courseId: readCurriculum?.id,
           sessions: readCurriculum?.sessions || [],
+          clientId: session.clientId,
+          clientName: session.clientName,
+          // Đường chính xác nhất: gắn sẵn chương trình + buổi của chính buổi hẹn
+          // này, ghi đè giá trị suy ra từ lịch.
+          enrollment: readCurriculum
+            ? { courseId: readCurriculum.id, sessionNumber: session.sessionNumber || null }
+            : null,
         }}
         onSubmit={handleQuizSubmit}
       />

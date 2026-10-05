@@ -33,7 +33,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
   }, [conflicts])
 
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-white">
+    <div className="rounded-lg bg-white">
       {/* Header dính: vùng này cuộn trong `ScrollRegion`, không có nó thì cuộn
           xuống 10 giờ sẽ mất luôn ngày đang xem. */}
       <div className="sticky top-0 z-20 border-b bg-brand-50/95 p-3 backdrop-blur-sm">

@@ -37,7 +37,7 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
   }, [conflicts])
 
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-white">
+    <div className="rounded-lg bg-white">
       {/* Day headers — `sticky` vì vùng này cuộn trong `ScrollRegion`. */}
       <div className="sticky top-0 z-20 grid grid-cols-7 border-b bg-brand-50/95 backdrop-blur-sm">
         {DAYS_VN.map((d) => (

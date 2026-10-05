@@ -9,6 +9,12 @@
  *
  * Nay chỉ vùng lịch cuộn; toolbar đứng yên. `maxHeight` mặc định bám theo
  * viewport để luôn vừa màn hình, không sinh thanh cuộn trang.
+ *
+ * VIỀN Ở ĐÂY, KHÔNG Ở VIEW BÊN TRONG:
+ * Khung (viền + bo góc + nền) thuộc về chính vùng cuộn. Trước đây viền nằm ở
+ * WeekView/MonthView/DayView — nhưng các view đó cao hơn vùng cuộn, nên viền
+ * trên/dưới trôi mất khi cuộn và người dùng không thấy khung bao quanh. Cùng
+ * lý do, không thêm viền ở cả hai nơi để tránh viền đôi.
  */
 
 import { cn } from '@/lib/utils'
@@ -37,7 +43,7 @@ export function ScrollRegion({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        'overflow-auto overscroll-contain rounded-lg',
+        'overflow-auto overscroll-contain rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]',
         maxHeight,
         className,
       )}

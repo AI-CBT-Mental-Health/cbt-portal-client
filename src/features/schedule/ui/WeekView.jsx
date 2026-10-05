@@ -41,7 +41,7 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
   }, [conflicts])
 
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-white">
+    <div className="rounded-lg bg-white">
       {/* Day headers — `sticky` vì vùng này nằm trong `ScrollRegion`: không có nó
           thì cuộn xuống giữa tuần sẽ không biết cột nào là thứ tư. */}
       <div className="sticky top-0 z-20 grid grid-cols-[64px_repeat(7,1fr)] border-b bg-brand-50/95 backdrop-blur-sm">

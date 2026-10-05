@@ -35,7 +35,7 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-lg border bg-white p-12 text-center text-[var(--color-muted)]">
+      <div className="rounded-lg bg-white p-12 text-center text-[var(--color-muted)]">
         Chưa có buổi học nào trong khoảng thời gian này.
       </div>
     )

@@ -79,8 +79,10 @@ export function mergeWithSeed(seed) {
   for (const a of assignments) assignmentById.set(a.id, a)
 
   return {
-    quizzes: [...assignmentById.values()].map(
-      (a) => quizById.get(a.quizId) || { id: a.quizId, title: a.title, questions: [] },
+    // Trước đây lấy từ `assignmentById` — sai: mỗi assignment lại sinh ra 1
+    // quiz rỗng, làm danh sách "bài tập đã soạn" nhân bản theo số bệnh nhân.
+    quizzes: [...quizById.values()].map(
+      (q) => q,
     ),
     assignments: [...assignmentById.values()],
   }
@@ -135,7 +137,10 @@ export function assignQuiz(quiz, clients, options = {}) {
     dueDate,
     status: 'assigned',
     score: null,
+    // 3 trường này trả lời "bài này giao cho ai, trong chương trình nào, buổi
+    // nào" — đủ để hồ sơ bệnh nhân và lịch hiển thị lại mà không cần join bảng.
     courseId: options.courseId,
+    courseTitle: options.courseTitle,
     sessionNumber: options.sessionNumber,
   }))
 
