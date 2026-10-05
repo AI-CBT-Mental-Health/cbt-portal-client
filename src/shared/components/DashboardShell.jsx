@@ -25,9 +25,10 @@ import {
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
-import { getCurrentUser, logoutMock } from '@/data/mockAuth'
+import { useLogout } from '@/features/auth/data/useAuth'
 import { cn } from '@/lib/utils'
 import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
+import { useAuthStore } from '@/stores/authStore'
 
 const ROLE_NAV_ITEMS = {
   client: [
@@ -77,12 +78,17 @@ const ROLE_NAV_ITEMS = {
  */
 export function DashboardShell({ role }) {
   const navigate = useNavigate()
-  const user = getCurrentUser()
+  const logout = useLogout()
+  // Đọc từ store để component re-render khi user đổi (đăng nhập/đăng xuất),
+  // thay vì đọc localStorage một lần rồi giữ giá trị cũ.
+  const user = useAuthStore((s) => s.user)
   const items = ROLE_NAV_ITEMS[role] || []
   const isStaff = role === 'therapist' || role === 'supervisor' || role === 'admin'
 
   const handleLogout = () => {
-    logoutMock()
+    // `mutate` chạy bất đồng bộ nhưng `onSettled` đã xoá store, nên chuyển
+    // trang ngay là an toàn (điều hướng không phụ thuộc kết quả mạng).
+    logout.mutate()
     navigate('/login', { replace: true })
   }
 

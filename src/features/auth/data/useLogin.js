@@ -1,26 +1,6 @@
-import { useMutation } from '@tanstack/react-query'
-
-import { loginMock } from '@/data/mockAuth'
-import { useToastStore } from '@/app/providers/toastStore'
-
 /**
- * Login mutation. Wraps mockAuth.loginMock với react-query để cache + retry
- * + loading state chuẩn. Khi tích hợp BE thật, đổi loginMock → httpClient.
+ * @file Deprecated path — dùng `@/features/auth/data/useAuth` thay thế.
  *
- * @param {{ onSuccess?: (user: any) => void }} opts
+ * Giữ lại file để không phá các import cũ đang trỏ tới `useLogin`.
  */
-export function useLogin(opts = {}) {
-  const push = useToastStore((s) => s.push)
-  return useMutation({
-    mutationFn: async (/** @type {{email: string, password: string}} */ input) => {
-      return loginMock(input.email, input.password)
-    },
-    onSuccess: (user) => {
-      push('success', `Chào mừng ${user.fullName}`)
-      opts.onSuccess?.(user)
-    },
-    onError: (err) => {
-      push('error', err?.message || 'Đăng nhập thất bại')
-    },
-  })
-}
+export { useLogin, useLogout, useRegister, useCurrentUser } from './useAuth'

@@ -4,9 +4,29 @@
  */
 import { z } from 'zod'
 
+/**
+ * Chuẩn hoá base URL: bỏ dấu `/` ở cuối.
+ * `http://localhost:8000/api/v1/` và `http://localhost:8000/api/v1` phải cho
+ * cùng kết quả, nếu không axios sẽ ghép thành `//health` và 404.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function normalizeBaseUrl(value) {
+  return value.replace(/\/+$/, '')
+}
+
 const envSchema = z.object({
   MODE: z.enum(['development', 'production', 'test']).default('development'),
+  /**
+   * Base URL của BE. Phải khớp `API_PREFIX` của api-cbt-portal-client
+   * (mặc định `/api/v1`).
+   *
+   * `VITE_API_BASE_URL` là tên cũ vẫn còn trong một số script — giữ làm alias
+   * để không âm thầm rơi về `/api` (gốc rễ của bug baseURL sai trước đây).
+   */
   VITE_API_URL: z.string().url().optional(),
+  VITE_API_BASE_URL: z.string().url().optional(),
   VITE_USE_MOCK: z
     .union([z.literal('true'), z.literal('false')])
     .optional()
@@ -22,4 +42,15 @@ export const env = envSchema.parse(import.meta.env)
 /** Quick flags */
 export const isDev = env.MODE === 'development'
 export const isProd = env.MODE === 'production'
-export const useMock = env.VITE_USE_MOCK ?? true
+export const useMock = env.VITE_USE_MOCK ?? false
+
+/**
+ * Base URL dùng cho mọi request.
+ * Ưu tiên `VITE_API_URL`, fallback `VITE_API_BASE_URL`, cuối cùng mới dùng
+ * `/api/v1` tương đối (để dùng được với reverse proxy cùng origin).
+ *
+ * @type {string}
+ */
+export const apiBaseUrl = normalizeBaseUrl(
+  env.VITE_API_URL || env.VITE_API_BASE_URL || '/api/v1',
+)

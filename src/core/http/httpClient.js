@@ -1,55 +1,174 @@
 import axios from 'axios'
 
-import { env, useMock } from '../config/env'
-import { getCurrentUser } from '@/data/mockAuth'
-import { mockApiAdapter } from './mockApiAdapter'
+import { useAuthStore } from '@/stores/authStore'
+import { apiBaseUrl } from '../config/env'
 import { toAppError } from '../errors/AppError'
 
 /**
- * @file httpClient — axios instance với interceptors.
+ * @file httpClient — axios instance cho API thật.
  *
- * - Auth header tự động gắn từ mockAuth (sau này đổi sang Firebase idToken).
- * - Response interceptor convert lỗi axios → AppError.
- * - Nếu VITE_USE_MOCK=true, mọi request bị adapter chặn và trả về mock data
- *   từ public/data/*.json (single source of truth qua mockApiAdapter).
+ * Phiên đăng nhập nằm trong httpOnly cookie:
+ *  - `withCredentials: true` để browser gửi cookie tới BE khác origin.
+ *  - Mọi request đổi state (POST/PATCH/PUT/DELETE) phải kèm header
+ *    `X-CSRF-Token` — BE dùng signed double-submit cookie để chống CSRF.
+ *  - 401 sẽ thử refresh một lần rồi retry, đồng thời chống gọi refresh song song.
  */
 
+/** Header chứa CSRF token (phải khớp `CSRF_HEADER` ở BE). */
+const CSRF_HEADER = 'X-CSRF-Token'
+
+/** Method không đổi state — không cần CSRF token (khớp `ignoredMethods` ở BE). */
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+/** Endpoint này được BE miễn CSRF, tự gọi lấy token sẽ vô nghĩa. */
+const CSRF_ENDPOINT = '/auth/csrf'
+
 export const httpClient = axios.create({
-  baseURL: env.VITE_API_URL || '/api',
+  baseURL: apiBaseUrl,
   timeout: 15000,
+  // Bắt buộc: không có thì cookie không được gửi cross-origin.
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 })
 
-// Request interceptor: gắn auth header nếu có user
-httpClient.interceptors.request.use((config) => {
-  const user = getCurrentUser()
-  if (user) {
-    config.headers = config.headers || {}
-    config.headers['X-Mock-User'] = user.email
+/**
+ * CSRF token đang cache + promise dùng chung.
+ *
+ * Nhiều request có thể cùng lúc cần token (React render song song). Dùng
+ * chung một promise để chỉ gọi `GET /auth/csrf` đúng một lần.
+ *
+ * @type {string|null}
+ */
+let csrfToken = null
+
+/** @type {Promise<string>|null} */
+let csrfRequest = null
+
+/** Refresh đang chạy — các request 401 cùng lúc sẽ chờ chung một lần gọi. */
+let refreshRequest = null
+
+/**
+ * Lấy CSRF token, có cache.
+ *
+ * @returns {Promise<string>}
+ */
+async function fetchCsrfToken() {
+  if (csrfToken) return csrfToken
+  if (csrfRequest) return csrfRequest
+
+  csrfRequest = axios
+    .get(`${apiBaseUrl}${CSRF_ENDPOINT}`, { withCredentials: true, timeout: 15000 })
+    .then((resp) => {
+      csrfToken = resp.data?.csrfToken ?? null
+      return csrfToken
+    })
+    .finally(() => {
+      csrfRequest = null
+    })
+
+  return csrfRequest
+}
+
+/** Xoá cache token (sau refresh, hoặc khi đăng xuất). */
+function clearCsrfToken() {
+  csrfToken = null
+  csrfRequest = null
+}
+
+httpClient.interceptors.request.use(async (config) => {
+  const method = (config.method || 'get').toUpperCase()
+  if (SAFE_METHODS.has(method)) return config
+  // Endpoint miễn CSRF — gọi lấy token sẽ tạo vòng lặp.
+  if ((config.url || '').includes(CSRF_ENDPOINT)) return config
+
+  try {
+    const token = await fetchCsrfToken()
+    if (token) {
+      config.headers = config.headers || {}
+      config.headers[CSRF_HEADER] = token
+    }
+  } catch {
+    // Không lấy được token thì cứ gửi đi: BE trả 403 với thông báo rõ ràng,
+    // hơn là im lặng nuốt lỗi ở tầng interceptor.
   }
   return config
 })
 
-// Response interceptor: unwrap data, normalize errors
+/** Đánh dấu request đã thử refresh để không lặp vô hạn khi 401. */
+const RETRIED_FLAG = '__cbtRetried'
+
 httpClient.interceptors.response.use(
   (resp) => resp.data,
-  (err) => Promise.reject(toAppError(err)),
+  async (error) => {
+    const config = error?.config
+
+    // 401 hết phiên → thử refresh một lần rồi retry.
+    if (error?.response?.status === 401 && config && !config[RETRIED_FLAG]) {
+      config[RETRIED_FLAG] = true
+      try {
+        await refreshSession()
+        // Refresh đã xoay refresh token → CSRF token cũ không còn hợp lệ.
+        clearCsrfToken()
+        return await httpClient.request(config)
+      } catch {
+        handleSessionExpired()
+      }
+    }
+
+    return Promise.reject(toAppError(error))
+  },
 )
 
 /**
- * Fetch wrapper — dùng cho các call không qua axios (mock mode shortcut).
+ * Xoay access token. Cookie tự được gửi nên không cần truyền body.
  *
- * @param {string} resource — tên resource trong /data/{resource}.json
+ * @returns {Promise<void>}
+ */
+async function refreshSession() {
+  if (!refreshRequest) {
+    refreshRequest = axios
+      .post(`${apiBaseUrl}/auth/refresh`, {}, { withCredentials: true, timeout: 15000 })
+      .then(() => undefined)
+      .finally(() => {
+        refreshRequest = null
+      })
+  }
+  return refreshRequest
+}
+
+/**
+ * Phiên không thể cứu: xoá cache và đưa người dùng về trang đăng nhập.
+ *
+ * Không redirect khi chính request đó là `/auth/login` hoặc `/auth/me` —
+ * nếu không sẽ bắt người dùng đăng nhập lại liên tục.
+ */
+function handleSessionExpired() {
+  clearCsrfToken()
+  useAuthStore.getState().clear()
+
+  const url = window.location.pathname
+  const isAuthRoute = url === '/login' || url === '/register'
+  if (!isAuthRoute) {
+    window.location.assign(`/login?next=${encodeURIComponent(url)}`)
+  }
+}
+
+/**
+ * Wrapper gọn cho các call không qua hook.
+ *
+ * @param {string} path — đường dẫn tương đối so với `apiBaseUrl`, ví dụ `/auth/me`
  * @param {object} [opts]
  * @param {'GET'|'POST'|'PUT'|'PATCH'|'DELETE'} [opts.method='GET']
  * @param {object} [opts.body]
+ * @param {object} [opts.params]
  * @returns {Promise<any>}
  */
-export async function apiFetch(resource, opts = {}) {
-  if (useMock) {
-    return mockApiAdapter(resource, opts)
-  }
+export async function apiFetch(path, opts = {}) {
   const method = opts.method || 'GET'
-  const cfg = { method, url: `/${resource}`, data: opts.body }
-  return httpClient.request(cfg)
+  return httpClient.request({
+    method,
+    url: path,
+    data: opts.body,
+    params: opts.params,
+  })
 }
