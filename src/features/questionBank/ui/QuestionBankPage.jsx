@@ -1,10 +1,17 @@
-import { BookMarked, Copy, Filter, Plus, Search, Users } from 'lucide-react'
+import { BookMarked, Copy, Filter, Plus, Search, Send, Trash2, Undo2, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, Input } from '@/components/ui'
-import { useQuestionBankByScope, useSaveQuestion, useDeleteQuestion, useCloneQuestionsToPersonal } from '@/features/questionBank/data/useQuestionBank'
+import {
+  useQuestionBankByScope,
+  useSaveQuestion,
+  useDeleteQuestion,
+  useSetQuestionStatus,
+  useCloneQuestionsToPersonal,
+} from '@/features/questionBank/data/useQuestionBank'
 import { SCOPE_GLOBAL, bankStats } from '@/features/questionBank/domain/questionBank'
+import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
 import { QuestionBankEditor } from '@/features/questionBank/ui/QuestionBankEditor'
 import { TOPIC_GROUPS, filterBankQuestions, inferTopic, questionPreview } from '@/features/quiz/domain/quizBankFilter'
 import { TYPE_LABELS } from '@/features/quiz/domain/quizSchema'
@@ -31,6 +38,7 @@ export function QuestionBankPage({ userRole, counselorId }) {
   const { global, personal, all, isLoading } = useQuestionBankByScope()
   const saveQuestion = useSaveQuestion()
   const deleteQuestion = useDeleteQuestion()
+  const setStatus = useSetQuestionStatus()
   const cloneToPersonal = useCloneQuestionsToPersonal()
   const push = useToastStore((s) => s.push)
 
@@ -39,13 +47,30 @@ export function QuestionBankPage({ userRole, counselorId }) {
   const [search, setSearch] = useState('')
   const [topic, setTopic] = useState('all')
   const [type, setType] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [editing, setEditing] = useState(null) // { mode:'create'|'edit', question }
+  // Hộp xác nhận inline: chỉ 1 câu mở xác nhận tại 1 thời điểm. Dùng 2 state
+  // thay vì 1 object để render so sánh id nhanh và tránh tạo object mới mỗi
+  // lần render.
+  const [confirmingId, setConfirmingId] = useState(null)
+  const [confirmAction, setConfirmAction] = useState(null) // 'publish'|'unpublish'|'delete'
+
+  const openConfirm = (id, action) => {
+    setConfirmingId(id)
+    setConfirmAction(action)
+  }
+  // Đóng hộp xác nhận sau khi hành động chạy xong.
+  const closeConfirm = () => {
+    setConfirmingId(null)
+    setConfirmAction(null)
+  }
 
   const source = tab === SCOPE_GLOBAL ? global : personal
-  const filtered = useMemo(
-    () => filterBankQuestions(source, { search, topic, type }),
-    [source, search, topic, type],
-  )
+  const filtered = useMemo(() => {
+    const byText = filterBankQuestions(source, { search, topic, type })
+    if (statusFilter === 'all') return byText
+    return byText.filter((q) => q.status === statusFilter)
+  }, [source, search, topic, type, statusFilter])
   // Thống kê tính trên `global + personal` đã lọc chứ không phải `all`: `all`
   // còn chứa bản nháp của admin mà tham vấn viên không được thấy — đếm vào
   // thẻ thống kê sẽ khiến con số không khớp với danh sách họ nhìn thấy.
@@ -68,13 +93,24 @@ export function QuestionBankPage({ userRole, counselorId }) {
   }
 
   const handleDelete = async (question) => {
-    if (!window.confirm('Xoá câu hỏi này khỏi kho? Bài tập đã giao vẫn giữ nguyên.')) return
+    closeConfirm()
     try {
       await deleteQuestion.mutateAsync({ question })
       push('success', 'Đã xoá câu hỏi.')
       setEditing(null)
     } catch (err) {
       push('error', err.message || 'Không xoá được.')
+    }
+  }
+
+  const handleSetStatus = async (question, status) => {
+    const isPublish = status === 'published'
+    closeConfirm()
+    try {
+      await setStatus.mutateAsync({ question, status })
+      push('success', isPublish ? 'Đã xuất bản câu hỏi.' : 'Đã chuyển về bản nháp.')
+    } catch (err) {
+      push('error', err.message || 'Không đổi được trạng thái.')
     }
   }
 
@@ -182,13 +218,29 @@ export function QuestionBankPage({ userRole, counselorId }) {
             </option>
           ))}
         </select>
+        {/* Bộ lọc trạng thái chỉ có ý nghĩa với admin ở kho chung: câu nháp là
+            việc soạn dở cần theo dõi, còn tham vấn viên không thấy nháp nên
+            lọc theo nó chỉ gây nhầm lẫn. */}
+        {isAdmin && tab === SCOPE_GLOBAL && (
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="cbt-input-pill h-9 w-auto text-sm"
+            aria-label="Lọc theo trạng thái duyệt"
+          >
+            <option value="all">Mọi trạng thái</option>
+            <option value="draft">Bản nháp ({global.filter((q) => q.status === 'draft').length})</option>
+            <option value="published">
+              Đã xuất bản ({global.filter((q) => q.status === 'published').length})
+            </option>
+          </select>
+        )}
         {canEditHere && (
           <Button variant="brand" size="sm" onClick={() => setEditing({ mode: 'create' })}>
             <Plus className="h-4 w-4" /> Thêm câu hỏi
           </Button>
         )}
       </div>
-
       {editing && (
         <QuestionBankEditor
           question={editing.question}
@@ -196,7 +248,6 @@ export function QuestionBankPage({ userRole, counselorId }) {
           scope={scopeOfTab}
           createdBy={scopeOfTab === SCOPE_GLOBAL ? 'admin' : counselorId}
           onSave={handleSave}
-          onDelete={canEditHere ? handleDelete : undefined}
           onCancel={() => setEditing(null)}
         />
       )}
@@ -236,8 +287,8 @@ export function QuestionBankPage({ userRole, counselorId }) {
                         {topicLabel}
                       </Badge>
                       {q.status === 'draft' && (
-                        <Badge variant="warning" className="text-[10px]">
-                          Bản nháp
+                        <Badge variant="warning" className="text-[10px]" title="Bản nháp — tham vấn viên chưa thấy câu này">
+                          Bản nháp · chưa cho bác sĩ dùng
                         </Badge>
                       )}
                       {q.clonedFrom && (
@@ -266,6 +317,26 @@ export function QuestionBankPage({ userRole, counselorId }) {
                         <Copy className="h-3.5 w-3.5" /> Sao chép về kho của tôi
                       </Button>
                     )}
+                    {canEditHere && isAdmin && q.status === 'draft' && (
+                      <Button
+                        variant="brand"
+                        size="sm"
+                        onClick={() => openConfirm(q.id, 'publish')}
+                        disabled={setStatus.isPending}
+                      >
+                        <Send className="h-3.5 w-3.5" /> Xuất bản
+                      </Button>
+                    )}
+                    {canEditHere && isAdmin && q.status === 'published' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openConfirm(q.id, 'unpublish')}
+                        disabled={setStatus.isPending}
+                      >
+                        <Undo2 className="h-3.5 w-3.5" /> Về bản nháp
+                      </Button>
+                    )}
                     {canEditHere && (
                       <Button
                         variant="ghost"
@@ -275,8 +346,55 @@ export function QuestionBankPage({ userRole, counselorId }) {
                         Sửa
                       </Button>
                     )}
+                    {canEditHere && isAdmin && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600"
+                        onClick={() => openConfirm(q.id, 'delete')}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Xoá
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
+                {/* Xác nhận nằm ở dòng riêng dưới card: hộp xác nhận rộng hơn
+                    hẳn hàng nút, nhồi vào cùng hàng sẽ vỡ layout trên màn
+                    hình hẹp. */}
+                {confirmingId === q.id && (
+                  <CardContent className="border-t pt-3">
+                    {confirmAction === 'publish' && (
+                      <ConfirmAction
+                        open
+                        onCancel={closeConfirm}
+                        confirmLabel="Xuất bản"
+                        prompt="Cho mọi tham vấn viên thấy và dùng câu hỏi này?"
+                        hint="Bệnh nhân có thể nhận câu này trong bài tập được giao."
+                        onConfirm={() => handleSetStatus(q, 'published')}
+                      />
+                    )}
+                    {confirmAction === 'unpublish' && (
+                      <ConfirmAction
+                        open
+                        onCancel={closeConfirm}
+                        confirmLabel="Chuyển về nháp"
+                        prompt="Ẩn câu hỏi này khỏi kho của tham vấn viên?"
+                        hint="Câu đã giao trong bài tập vẫn giữ nguyên."
+                        onConfirm={() => handleSetStatus(q, 'draft')}
+                      />
+                    )}
+                    {confirmAction === 'delete' && (
+                      <ConfirmAction
+                        open
+                        onCancel={closeConfirm}
+                        confirmLabel="Xoá khỏi kho"
+                        prompt="Xoá câu hỏi này khỏi kho?"
+                        hint="Câu sẽ không còn trong danh sách chọn. Bài tập đã giao vẫn giữ nguyên."
+                        onConfirm={() => handleDelete(q)}
+                      />
+                    )}
+                  </CardContent>
+                )}
               </Card>
             )
           })}

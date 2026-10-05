@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
 import {
   BANK_EDITABLE_TYPES,
+  STATUS_DRAFT,
   STATUS_PUBLISHED,
   createEmptyQuestion,
   normalizeQuestion,
@@ -29,7 +30,6 @@ import { cn } from '@/lib/utils'
  * @param {string} props.scope
  * @param {string} props.createdBy
  * @param {function} props.onSave - (question) => Promise|void
- * @param {function} [props.onDelete] - (question) => void, bỏ trống = ẩn nút xoá
  * @param {function} props.onCancel
  * @param {string} [props.submitLabel]
  */
@@ -39,7 +39,6 @@ export function QuestionBankEditor({
   scope,
   createdBy,
   onSave,
-  onDelete,
   onCancel,
   submitLabel,
 }) {
@@ -127,17 +126,10 @@ export function QuestionBankEditor({
               </span>
             </h4>
             <div className="flex gap-1.5">
-              {question && onDelete && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="text-red-600"
-                  onClick={() => onDelete(draft)}
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Xoá
-                </Button>
-              )}
+              {/* Không đặt nút Xoá ở đây: xoá là hành động không thể hoàn tác
+                  và cần bước xác nhận, nên nó nằm ở card danh sách (nơi có
+                  `ConfirmAction`). Đặt ở đây sẽ tạo 2 đường xoá với 2 hành
+                  vi xác nhận khác nhau — dễ xảy ra xoá nhầm. */}
               <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
                 <X className="h-3.5 w-3.5" /> Đóng
               </Button>
@@ -336,7 +328,7 @@ export function QuestionBankEditor({
           )}
 
           <div className="flex items-center justify-between gap-2 border-t pt-3">
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="info" className="text-[10px]">
                 {draft.points || 1} điểm
               </Badge>
@@ -347,6 +339,25 @@ export function QuestionBankEditor({
                 >
                   {draft.status === STATUS_PUBLISHED ? 'Đã xuất bản' : 'Bản nháp'}
                 </Badge>
+              )}
+              {/* Ô tick này là cách nhanh nhất để admin cho câu ra khỏi nháp
+                  mà không phải lưu xong lại mở form sửa lần nữa. Nội dung
+                  câu kho chung nên có bước duyệt: bệnh nhân sẽ nhận câu này
+                  trong bài tập, nên admin cần thời gian kiểm trước. */}
+              {scope === 'global' && (
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[var(--color-muted)]">
+                  <input
+                    type="checkbox"
+                    checked={draft.status === STATUS_PUBLISHED}
+                    onChange={(e) =>
+                      patch({
+                        status: e.target.checked ? STATUS_PUBLISHED : STATUS_DRAFT,
+                      })
+                    }
+                    className="h-3.5 w-3.5"
+                  />
+                  Cho tham vấn viên dùng ngay
+                </label>
               )}
             </div>
             <Button type="submit" variant="brand" size="sm" disabled={saving}>

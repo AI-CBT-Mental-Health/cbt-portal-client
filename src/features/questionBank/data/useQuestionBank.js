@@ -10,7 +10,9 @@ import {
 } from '@/data/mockQuestionBank'
 import {
   SCOPE_GLOBAL,
+  STATUS_ARCHIVED,
   STATUS_DRAFT,
+  STATUS_PUBLISHED,
   canDeleteQuestion,
   canEditQuestion,
   cloneToPersonalBank,
@@ -158,6 +160,36 @@ export function useDeleteQuestion() {
         throw new Error('Không có quyền xoá câu hỏi này.')
       }
       return archiveQuestion(question.id)
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
+}
+
+/**
+ * Chuyển câu hỏi giữa các trạng thái duyệt (bản nháp ↔ đã xuất bản).
+ *
+ * VÌ SAO CẦN: câu mới trong kho chung mặc định là bản nháp — chỉ admin thấy,
+ * bác sĩ không dùng được cho tới khi admin bấm "Xuất bản". Không có hàm đổi
+ * trạng thái thì câu đó kẹt nháp vĩnh viễn.
+ *
+ * Quyền: chỉ admin với câu kho chung, hoặc chủ sở hữu với câu kho cá nhân.
+ * Chặn ở tầng data chứ không chỉ ẩn nút ở UI, vì UI có thể bị gọi bỏ qua.
+ *
+ * @param {{ question: object, status: string }} params
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useSetQuestionStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ question, status }) => {
+      const user = getCurrentUser()
+      if (!canEditQuestion(question, user)) {
+        throw new Error('Không có quyền đổi trạng thái câu hỏi này.')
+      }
+      if (![STATUS_DRAFT, STATUS_PUBLISHED, STATUS_ARCHIVED].includes(status)) {
+        throw new Error(`Trạng thái "${status}" không hợp lệ.`)
+      }
+      return upsertQuestion({ ...question, status })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
