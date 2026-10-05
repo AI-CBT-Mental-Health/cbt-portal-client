@@ -15,6 +15,14 @@
  * WeekView/MonthView/DayView — nhưng các view đó cao hơn vùng cuộn, nên viền
  * trên/dưới trôi mất khi cuộn và người dùng không thấy khung bao quanh. Cùng
  * lý do, không thêm viền ở cả hai nơi để tránh viền đôi.
+ *
+ * ẨN THANH CUỘN MẶC ĐỊNH:
+ * Lịch ngày/tuần cao hơn vùng cuộn rất nhiều, nhưng thanh cuộn (thường 15-17px)
+ * chỉ dùng để chỉ ra một vị trí giữa hàng chục giờ — ít giá trị, lại làm khung
+ * bị "hụt" mất một dải và khiến vùng nội dung lệch so với lề trang. Ẩn nó đi thì
+ * vùng lịch gọn và cân với phần còn lại. Cuộn vẫn hoạt động bình thường (chuột,
+ * bàn phím, trackpad) — `.scrollbar-hide` chỉ ẩn thanh trượt, không vô hiệu hoá
+ * cuộn. Truyền `hideScrollbar={false}` nếu cần thấy thanh (ví dụ để debug).
  */
 
 import { cn } from '@/lib/utils'
@@ -24,11 +32,14 @@ import { cn } from '@/lib/utils'
  * @param {import('react').ReactNode} props.children
  * @param {string} [props.maxHeight] - class height, mặc định co theo viewport
  * @param {string} [props.ariaLabel] - nhãn cho vùng (mặc định "Khu vực xem lịch")
+ * @param {boolean} [props.hideScrollbar] - ẩn thanh cuộn (mặc định true)
+ * @param {string} [props.className] - class bổ sung
  */
 export function ScrollRegion({
   children,
   maxHeight = 'max-h-[calc(100vh-20rem)]',
   ariaLabel = 'Khu vực xem lịch',
+  hideScrollbar = true,
   className,
 }) {
   return (
@@ -44,6 +55,7 @@ export function ScrollRegion({
       aria-label={ariaLabel}
       className={cn(
         'overflow-auto overscroll-contain rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]',
+        hideScrollbar && 'scrollbar-hide',
         maxHeight,
         className,
       )}

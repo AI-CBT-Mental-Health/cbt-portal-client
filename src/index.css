@@ -1147,4 +1147,22 @@ a {
   .bg-brand-700 { background-color: #1a5a5a; }
   .bg-brand-800 { background-color: #0F2A47; }
   .bg-brand-900 { background-color: #0a1a2a; }
+
+  /* === Ẩn thanh cuộn (scrollbar) nhưng VẪN cuộn được ===
+     Dùng cho vùng lịch (`ScrollRegion`): nội dung dài hơn viewport, cuộn
+     bằng chuột/bàn phím vẫn hoạt động bình thường — chỉ bỏ thanh trượt.
+     Ba cách cần dùng CÙNG lúc:
+       - `scrollbar-width: none`     → Firefox + chuẩn CSS
+       - `::-webkit-scrollbar`        → Chrome/Edge/Safari (legacy)
+       - `-ms-overflow-style: none`   → hỗ trợ IE/Edge cũ
+     Không dùng `display: none` trên scrollbar vì sẽ vô hiệu hoá cuộn. */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
