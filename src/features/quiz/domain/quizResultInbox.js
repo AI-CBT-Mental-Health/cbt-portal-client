@@ -1,14 +1,12 @@
 /**
  * @file quizResultInbox — thuần logic lọc/nhóm assignment cho tab "Kết quả quiz".
  *
- * Tách ra domain (pure) vì đây là nơi dễ sai nhất: seed `quiz-assignments.json`
- * dùng `therapistId: "therapist-1"` còn user đang đăng nhập là `t-001` (xem
- * `src/core/idBridge.js`), nên so trực tiếp `===` sẽ luôn cho danh sách rỗng.
+ * Tách ra domain (pure) vì đây là nơi dễ sai nhất: assignment trả về từ BE
+ * dùng `therapistId` chính là id của counselor đang đăng nhập (BE seed bằng
+ * `IdResolver`), nên so trực tiếp `===`.
  *
  * Pure module: không import React, không import axios.
  */
-
-import { isSameCounselor } from '@/core/idBridge'
 
 /**
  * @typedef {object} InboxAssignment
@@ -46,7 +44,7 @@ export function assignmentTitle(a) {
  */
 export function filterByCounselor(assignments, userId) {
   if (!userId) return []
-  return (assignments || []).filter((a) => isSameCounselor(a.therapistId, userId))
+  return (assignments || []).filter((a) => a.therapistId === userId)
 }
 
 /**
@@ -63,9 +61,9 @@ export function filterByTab(assignments, tab) {
 }
 
 /**
- * Có chi tiết từng câu không (do bệnh nhân nộp trong app mới có).
+ * Có chi tiết từng câu không (chỉ có sau khi bệnh nhân nộp trên hệ thống).
  *
- * @param {import('@/data/mockQuizResults').StoredResult|null} result
+ * @param {{ perQuestion?: object[] }|null} result - từ `GET /quizzes/assignments/:id/result`
  * @returns {boolean}
  */
 export function hasPerQuestion(result) {
@@ -77,7 +75,7 @@ export function hasPerQuestion(result) {
  * trên assignment.
  *
  * @param {InboxAssignment} a
- * @param {import('@/data/mockQuizResults').StoredResult|null} result
+ * @param {{ percent?: number }|null} result
  * @returns {number|null}
  */
 export function displayedScore(a, result) {

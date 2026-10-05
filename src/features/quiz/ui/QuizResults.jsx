@@ -4,6 +4,11 @@
  * - Score tổng + % + passed/failed
  * - Per-question feedback (nếu showFeedback == after-submit)
  * - Có thể review lại đáp án
+ *
+ * Dữ liệu do BE chấm và trả về (`POST /quizzes/submit`). Khi quiz đặt
+ * `showFeedback='never'`, BE cố tình bỏ `userAnswer`/`correctAnswer` khỏi
+ * `perQuestion` — vì vậy phần review dưới đây phải chịu được thiếu 2 field
+ * đó thay vì giả định luôn có.
  */
 
 import { useState } from 'react'
@@ -50,7 +55,11 @@ const PLAYERS = {
 export function QuizResults({ result, quiz, answers, onRetake }) {
   const [expandedIdx, setExpandedIdx] = useState(null)
 
-  const correctCount = result.perQuestion.filter((q) => q.isCorrect).length
+  const perQuestion = result.perQuestion || []
+  const correctCount = perQuestion.filter((q) => q.isCorrect).length
+  // BE cắt bớt `perQuestion` khi `showFeedback='never'` — hiện banner thay vì
+  // vẽ ra danh sách rỗng khiến người dùng tưởng bài không có câu nào.
+  const hasDetail = perQuestion.length > 0
   const feedback =
     result.percent >= 90
       ? '🎉 Xuất sắc! Bạn đã nắm vững các khái niệm CBT.'
@@ -97,58 +106,70 @@ export function QuizResults({ result, quiz, answers, onRetake }) {
       </Card>
 
       {/* Per-question feedback */}
-      <div className="space-y-2">
-        <h3 className="text-sm font-bold">Chi tiết từng câu</h3>
-        {result.perQuestion.map((pq, i) => {
-          const question = quiz.questions[i]
-          const isExpanded = expandedIdx === i
-          const Player = PLAYERS[question.type]
-          return (
-            <Card key={pq.id} className="overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setExpandedIdx(isExpanded ? null : i)}
-                className="flex w-full items-center gap-2 p-3 text-left"
-              >
-                {pq.isCorrect ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
-                ) : (
-                  <XCircle className="h-5 w-5 shrink-0 text-red-500" />
-                )}
-                <span className="text-xs text-[var(--color-muted)]">
-                  {TYPE_LABELS[question.type]?.icon}
-                </span>
-                <span className="flex-1 truncate text-sm">{question.prompt}</span>
-                <Badge variant={pq.isCorrect ? 'success' : 'danger'} className="text-[10px]">
-                  +{pq.earned}/{pq.points}
-                </Badge>
-                {isExpanded ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </button>
-              {isExpanded && Player && (
-                <CardContent className="border-t bg-brand-50/30 p-4">
-                  <Player
-                    question={question}
-                    index={i}
-                    userAnswer={pq.userAnswer}
-                    onAnswer={() => {}}
-                    showFeedback
-                    isCorrect={pq.isCorrect}
-                  />
-                  {pq.explanation && (
-                    <div className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-2 text-xs text-blue-900">
-                      <strong>Giải thích:</strong> {pq.explanation}
-                    </div>
+      {hasDetail && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold">Chi tiết từng câu</h3>
+          {perQuestion.map((pq, i) => {
+            const question = quiz.questions[i]
+            if (!question) return null
+            const isExpanded = expandedIdx === i
+            const Player = PLAYERS[question.type]
+            return (
+              <Card key={pq.id} className="overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setExpandedIdx(isExpanded ? null : i)}
+                  className="flex w-full items-center gap-2 p-3 text-left"
+                >
+                  {pq.isCorrect ? (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                  ) : (
+                    <XCircle className="h-5 w-5 shrink-0 text-red-500" />
                   )}
-                </CardContent>
-              )}
-            </Card>
-          )
-        })}
-      </div>
+                  <span className="text-xs text-[var(--color-muted)]">
+                    {TYPE_LABELS[question.type]?.icon}
+                  </span>
+                  <span className="flex-1 truncate text-sm">{question.prompt}</span>
+                  <Badge variant={pq.isCorrect ? 'success' : 'danger'} className="text-[10px]">
+                    +{pq.earned}/{pq.points}
+                  </Badge>
+                  {isExpanded ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+                {isExpanded && Player && (
+                  <CardContent className="border-t bg-brand-50/30 p-4">
+                    <Player
+                      question={question}
+                      index={i}
+                      userAnswer={pq.userAnswer ?? answers?.[question.id]}
+                      onAnswer={() => {}}
+                      showFeedback
+                      isCorrect={pq.isCorrect}
+                    />
+                    {pq.explanation && (
+                      <div className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-2 text-xs text-blue-900">
+                        <strong>Giải thích:</strong> {pq.explanation}
+                      </div>
+                    )}
+                  </CardContent>
+                )}
+              </Card>
+            )
+          })}
+        </div>
+      )}
+
+      {!hasDetail && (
+        <Card>
+          <CardContent className="p-4 text-sm text-[var(--color-muted)]">
+            Bài này không hiển thị chi tiết từng câu — tham vấn viên sẽ trao đổi
+            với bạn khi xem lại.
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }

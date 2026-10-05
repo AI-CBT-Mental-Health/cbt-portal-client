@@ -11,7 +11,9 @@
  * từng buổi qua `/therapist/assignments` hoặc từ lịch buổi hẹn.
  *
  * Pure controlled modal — mọi sửa đổi nằm trong state cục bộ, chỉ ghi xuống
- * store khi bấm "Lưu thay đổi".
+ * API (`PATCH /curricula/:id`) khi bấm "Lưu thay đổi". Modal chỉ đóng sau khi
+ * lưu thành công — nếu đóng ngay, lỗi 422/403 sẽ bay mất cùng nội dung đã
+ * nhập.
  */
 
 import { useId, useState } from 'react'
@@ -82,13 +84,14 @@ function normalizeSession(s, index, defaultDuration) {
  * @param {boolean} props.open
  * @param {function} props.onClose
  * @param {object} props.course - curriculum gốc (để khởi tạo draft)
- * @param {function} props.onSave - (patch) => void — patch chỉ gồm field đã sửa
+ * @param {function} props.onSave - (patch) => Promise|void — patch chỉ gồm field đã sửa
  */
 export function CourseEditorModal({ open, onClose, course, onSave }) {
   const baseId = useId()
   const [draft, setDraft] = useState(null)
   const [expanded, setExpanded] = useState(null)
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
   /**
    * Mỗi lần mở modal về lại bản gốc (không giữ sửa đổi dang dở của lần trước).
@@ -161,7 +164,8 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         : [...d[field], value],
     }))
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (isSaving) return
     if (!draft.title.trim()) {
       setError('Tên giáo trình không được để trống.')
       return
@@ -178,21 +182,31 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         return
       }
     }
-    onSave({
-      title: draft.title.trim(),
-      shortTitle: draft.shortTitle.trim() || draft.title.trim(),
-      summary: draft.summary,
-      minSeverity: draft.minSeverity,
-      maxSeverity: draft.maxSeverity,
-      sessionCount: draft.sessions.length,
-      sessionDurationMin: draft.sessionDurationMin,
-      format: draft.format,
-      targetSpecialty: draft.targetSpecialty,
-      populationSuitability: draft.populationSuitability,
-      techniques: draft.techniques,
-      sessions: draft.sessions,
-    })
-    onClose()
+
+    setIsSaving(true)
+    setError('')
+    try {
+      await onSave({
+        title: draft.title.trim(),
+        shortTitle: draft.shortTitle.trim() || draft.title.trim(),
+        summary: draft.summary,
+        minSeverity: draft.minSeverity,
+        maxSeverity: draft.maxSeverity,
+        sessionCount: draft.sessions.length,
+        sessionDurationMin: draft.sessionDurationMin,
+        format: draft.format,
+        targetSpecialty: draft.targetSpecialty,
+        populationSuitability: draft.populationSuitability,
+        techniques: draft.techniques,
+        sessions: draft.sessions,
+      })
+      onClose()
+    } catch (err) {
+      // Giữ modal mở để không mất phần đã nhập — lỗi hiển thị ngay dưới form.
+      setError(err?.message || 'Không lưu được giáo trình.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   const titleId = `${baseId}-title`
@@ -465,11 +479,11 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             )}
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={onClose} disabled={isSaving}>
               Hủy
             </Button>
-            <Button variant="brand" onClick={handleSave}>
-              Lưu thay đổi
+            <Button variant="brand" onClick={handleSave} disabled={isSaving}>
+              {isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}
             </Button>
           </div>
         </div>

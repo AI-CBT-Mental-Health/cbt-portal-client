@@ -429,3 +429,47 @@ export const TYPE_LABELS = {
   memory: { label: 'Memory game', icon: '🧠', description: 'Lật thẻ ghép cặp' },
   wheel: { label: 'Spin wheel', icon: '🎡', description: 'Vòng quay chọn random' },
 }
+
+/**
+ * Chuẩn hoá `showFeedback` về enum của BE.
+ *
+ * Giao diện dùng `immediate` (hiện đáp án ngay sau từng câu) còn BE dùng
+ * `always` — cùng ý nghĩa, khác tên. Gửi thẳng `immediate` sẽ bị Zod chặn
+ * 422 với message kỹ thuật.
+ */
+const FEEDBACK_TO_API = { immediate: 'always', 'after-submit': 'after-submit', never: 'never' }
+
+/**
+ * Đổi quiz từ shape của `QuizBuilder` sang payload `POST /quizzes`.
+ *
+ * Khác biệt phải xử lý:
+ *  - `id` bỏ hết: quiz và câu hỏi do BE sinh id (`qz-...`, `qz-...-q1`). Gửi id
+ *    lên sẽ bị từ chối và còn nguy hiểm hơn là ghi đè quiz của người khác.
+ *  - `showFeedback`: `immediate` → `always`.
+ *  - `points`: BE bắt buộc ≥ 1, `QuizBuilder` cho phép 0 (câu không tính điểm)
+ *    → kẹp lên 1 để không bị chặn cả bài vì 1 câu 0 điểm.
+ *  - Phần đặc thù của từng dạng (`options`, `blanks`, `pairs`...) nhét vào
+ *    `payload` — BE đọc đáp án từ đó, không để nổi ở cấp câu.
+ *
+ * @param {object} quiz
+ * @returns {object} payload đúng schema của BE
+ */
+export function toQuizApiBody(quiz) {
+  return {
+    title: (quiz?.title || '').trim(),
+    description: quiz?.description?.trim() || null,
+    passingScore: Math.min(Math.max(Number(quiz?.passingScore ?? 70), 0), 100),
+    showFeedback: FEEDBACK_TO_API[quiz?.showFeedback] ?? 'after-submit',
+    questions: (quiz?.questions || []).map((q) => {
+      const { id: _id, type, prompt, points, explanation, ...rest } = q
+      return {
+        type,
+        prompt: (prompt || '').trim(),
+        points: Math.max(1, Math.min(Number(points ?? 1), 100)),
+        explanation: explanation?.trim() || null,
+        topic: rest.topic ?? null,
+        payload: rest,
+      }
+    }),
+  }
+}

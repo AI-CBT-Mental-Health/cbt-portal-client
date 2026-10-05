@@ -9,9 +9,13 @@
  * (2) 2 chỗ khác nhau cũng cần cùng cách tính.
  *
  * Pure module: không import React, không đọc network. Mọi hàm trả object MỚI.
+ *
+ * LƯU Ý ID: id đã thống nhất sau khi BE seed bằng `IdResolver`, nên so sánh
+ * trực tiếp `===` thay cho `isSameClient`/`isSameCounselor` của `idBridge`.
+ * Fallback khớp theo `clientName` vẫn giữ vì vài buổi hẹn seed không có
+ * `clientId` (buổi intake).
  */
 
-import { isSameClient, isSameCounselor } from '@/core/idBridge'
 import {
   SEVERITY,
   clientSeverity,
@@ -35,9 +39,8 @@ export function phq9Band(score) {
 /**
  * Buổi học của 1 bệnh nhân, mới nhất trước.
  *
- * `schedule.json` lưu `clientName` (tên hiển thị) chứ không có `clientId` ở
- * mọi bản ghi, nên phải khớp theo tên — đây là hạn chế của mock data, ghi lại
- * ở đây để khi có backend thì đổi 1 chỗ.
+ * Fallback khớp theo `clientName` vì vài buổi hẹn seed (buổi intake) không có
+ * `clientId`; các buổi có `clientId` thì so trực tiếp — id đã thống nhất.
  *
  * @param {object[]} sessions
  * @param {object} client
@@ -47,7 +50,7 @@ export function sessionsForClient(sessions, client) {
   if (!client) return []
   return (sessions || [])
     .filter((s) => {
-      if (s.clientId) return isSameClient(s.clientId, client.id)
+      if (s.clientId) return s.clientId === client.id
       return s.clientName === client.fullName
     })
     .slice()
@@ -64,7 +67,7 @@ export function sessionsForClient(sessions, client) {
 export function assignmentsForClient(assignments, client) {
   if (!client) return []
   return (assignments || [])
-    .filter((a) => isSameClient(a.clientId, client.id) || a.clientName === client.fullName)
+    .filter((a) => a.clientId === client.id || a.clientName === client.fullName)
     .slice()
     .sort((a, b) => new Date(b.assignedAt || 0) - new Date(a.assignedAt || 0))
 }

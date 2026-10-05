@@ -29,6 +29,7 @@ import { ClientMoodPage } from '@/pages/ClientMoodPage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientQuizPage } from '@/pages/ClientQuizPage'
 import { ClientQuizzesPage } from '@/pages/ClientQuizzesPage'
+import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
 import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { CounselorDetailPage } from '@/pages/CounselorDetailPage'
@@ -103,6 +104,7 @@ export const router = createBrowserRouter([
       { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'chat', element: <ClientChatPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
+      { path: 'screening', element: <ClientScreeningPage /> },
       { path: 'exercises', element: <ClientExercisesPage /> },
       { path: 'quiz', element: <ClientQuizPage /> },
       { path: 'quizzes', element: <ClientQuizzesPage /> },

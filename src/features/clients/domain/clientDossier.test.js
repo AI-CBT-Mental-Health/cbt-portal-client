@@ -35,10 +35,23 @@ describe('phq9Band', () => {
 describe('sessionsForClient', () => {
   it('khớp theo clientId khi có', () => {
     const rows = [
-      { id: 'a', clientId: 'client-001', scheduledAt: '2026-10-01T09:00:00Z' },
+      { id: 'a', clientId: 'c-001', scheduledAt: '2026-10-01T09:00:00Z' },
       { id: 'b', clientId: 'c-002', scheduledAt: '2026-10-02T09:00:00Z' },
     ]
     expect(sessionsForClient(rows, CLIENT).map((s) => s.id)).toEqual(['a'])
+  })
+
+  /**
+   * REGRESSION: trước đây dùng `isSameClient` nên `client-001` khớp `c-001` vì
+   * cùng số thứ tự. Nay BE seed đã gộp 1 hệ id nên `client-001` là người
+   * KHÁC — hàm phải loại nó, nếu không hồ sơ bệnh nhân lẫn dữ liệu của nhau.
+   */
+  it('KHÔNG khớp id khác hệ (client-001 ≠ c-001)', () => {
+    const rows = [
+      { id: 'a', clientId: 'client-001', scheduledAt: '2026-10-01T09:00:00Z' },
+      { id: 'b', clientId: 'c-001', scheduledAt: '2026-10-02T09:00:00Z' },
+    ]
+    expect(sessionsForClient(rows, CLIENT).map((s) => s.id)).toEqual(['b'])
   })
 
   it('khớp theo tên khi bản ghi không có clientId', () => {
@@ -65,13 +78,13 @@ describe('sessionsForClient', () => {
 })
 
 describe('assignmentsForClient', () => {
-  it('chấp nhận cả 2 hệ id (client-001 và c-001)', () => {
+  it('so khớp clientId trực tiếp', () => {
     const rows = [
-      { id: 'a1', clientId: 'client-001' },
-      { id: 'a2', clientId: 'c-001' },
+      { id: 'a1', clientId: 'c-001' },
+      { id: 'a2', clientId: 'client-001' },
       { id: 'a3', clientId: 'c-002' },
     ]
-    expect(assignmentsForClient(rows, CLIENT).map((a) => a.id)).toEqual(['a1', 'a2'])
+    expect(assignmentsForClient(rows, CLIENT).map((a) => a.id)).toEqual(['a1'])
   })
 })
 

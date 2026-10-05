@@ -1,16 +1,26 @@
 /**
  * @file Safety Plan domain logic — pure module, no React/axios.
  * Stanley-Brown Safety Plan (6 bước) theo Provider Guide p.47 + p.135.
+ *
  * - buildSafetyPlan: tạo plan từ input
  * - validateSafetyPlan: check required steps
  * - escalateToEmergency: routing logic cho crisis
+ *
+ * Lưu ý: validate + completion **cũng** chạy lại ở BE (`POST /crisis/safety-plan`
+ * gọi chính `validateSafetyPlan` phía server). Giữ bản ở đây vì nó chạy tức
+ * thời khi người dùng bấm "Lưu" — chặn ở client tiết kiệm 1 round-trip trên
+ * đúng đường dẫn khẩn cấp. Bản server là bản quyết định.
+ *
+ * Danh sách hotline **không** nằm ở đây nữa: trước đây import thẳng
+ * `public/data/crisis-resources.json` khiến số điện thoại cứu người bị đóng
+ * băng vào bundle FE — không sửa được sau khi build, không có audit, và mất
+ * ngay khi BE đổi số. Nay đọc từ `GET /crisis/hotlines` (xem
+ * `features/crisis/data/useCrisisResources.js`).
  */
-
-import crisisResources from '@/../public/data/crisis-resources.json'
 
 /**
  * Tạo Safety Plan object từ input.
- * @param {object} input — 6 bước + reasonsToLiving optional
+ * @param {object} input — 6 bước + reasonsToLive optional
  * @returns {object}
  */
 export function buildSafetyPlan(input) {
@@ -31,6 +41,16 @@ export function buildSafetyPlan(input) {
   }
 }
 
+/** 6 bước bắt buộc của Stanley-Brown, dùng cho cả validate lẫn completion. */
+export const SAFETY_PLAN_STEPS = [
+  { key: 'warningSigns', label: '1. Warning Signs' },
+  { key: 'internalCoping', label: '2. Internal Coping' },
+  { key: 'socialDistractions', label: '3. Social Distractions' },
+  { key: 'supportContacts', label: '4. Support Contacts' },
+  { key: 'professionalContacts', label: '5. Professional Contacts' },
+  { key: 'lethalMeans', label: '6. Lethal Means' },
+]
+
 /**
  * Validate safety plan — check required steps có ít nhất 1 item.
  * @param {object} plan
@@ -44,17 +64,8 @@ export function validateSafetyPlan(plan) {
     return { valid: false, missingSteps: [], errors: ['Plan không tồn tại'] }
   }
 
-  const stepMap = {
-    warningSigns: '1. Warning Signs',
-    internalCoping: '2. Internal Coping',
-    socialDistractions: '3. Social Distractions',
-    supportContacts: '4. Support Contacts',
-    professionalContacts: '5. Professional Contacts',
-    lethalMeans: '6. Lethal Means',
-  }
-
-  for (const [key, label] of Object.entries(stepMap)) {
-    if (!plan[key] || !Array.isArray(plan[key]) || plan[key].length === 0) {
+  for (const { key, label } of SAFETY_PLAN_STEPS) {
+    if (!Array.isArray(plan[key]) || plan[key].length === 0) {
       missingSteps.push(label)
     }
   }
@@ -167,43 +178,98 @@ export function escalateToEmergency(severity, context = {}) {
 }
 
 /**
- * Lấy hotlines theo region.
+ * Chuẩn hoá hotline từ `GET /crisis/hotlines` về shape UI dùng.
+ *
+ * BE map entity `CrisisResource` → `Hotline` (bỏ `availability` thành boolean
+ * `available24h`, không có `address`). Giữ 1 hàm chuyển đổi để UI không phải
+ * nhớ 2 shape khác nhau, và để sau này BE đổi envelope chỉ sửa 1 chỗ.
+ *
+ * @param {object} h
+ * @returns {object}
+ */
+export function toHotlineCard(h) {
+  if (!h) return h
+  return {
+    ...h,
+    availability: h.available24h ? '24/7' : h.availability || 'Theo giờ',
+    address: h.address || '',
+  }
+}
+
+/**
+ * Sắp xếp ưu tiên đường dây cứu người.
+ *
+ * Màn hình khủng hoảng chỉ hiện 6 thẻ đầu, nên thứ tự phải bảo đảm 115 (cấp
+ * cứu) và 111 (khủng hoảng) luôn nằm trong đó. Trước đây lấy `slice(0, 6)` theo
+ * thứ tự DB trả về — không có gì đảm bảo điều đó.
+ *
+ * @param {{id?: string, type?: string}} h
+ * @returns {number} số nhỏ = hiện sớm hơn
+ */
+export function hotlinePriority(h) {
+  const id = String(h?.id || '').toLowerCase()
+  const phone = String(h?.phone || '').replace(/\D/g, '')
+  if (id.includes('115') || phone === '115' || h?.type === 'emergency') return 0
+  if (id.includes('111') || phone === '111') return 1
+  if (h?.type === 'crisis') return 2
+  if (h?.type === 'text') return 4
+  return 3
+}
+
+/**
+ * Lấy hotlines theo region từ danh sách đã tải.
+ *
+ * Khớp cả có dấu lẫn không dấu vì người dùng gõ tay ("Ha Noi") trong khi DB
+ * lưu tiếng Việt có dấu ("Hà Nội"). BE đã xử lý việc này ở `?region=`; hàm
+ * này là fallback phía client cho khi đã có sẵn cả danh sách.
+ *
+ * @param {object[]} hotlines
  * @param {string} [region]
  * @returns {object[]}
  */
-export function getHotlinesByRegion(region) {
-  if (!region) return crisisResources.hotlines
-  return crisisResources.hotlines.filter(
-    (h) => h.region === region || h.region === 'Toàn quốc',
-  )
+export function getHotlinesByRegion(hotlines, region) {
+  const list = hotlines || []
+  if (!region) return list
+  const fold = (s) =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .trim()
+  const target = fold(region)
+  return list.filter((h) => {
+    const hr = fold(h.region)
+    return hr === target || hr === 'toan quoc' || !hr
+  })
 }
 
 /**
  * Lấy hotlines theo type.
+ * @param {object[]} hotlines
  * @param {'crisis'|'emergency'|'psychological'|'facility'|'text'} type
  * @returns {object[]}
  */
-export function getHotlinesByType(type) {
-  return crisisResources.hotlines.filter((h) => h.type === type)
+export function getHotlinesByType(hotlines, type) {
+  return (hotlines || []).filter((h) => h.type === type)
 }
 
 /**
- * Suggest hotlines cho crisis.
- * Ưu tiên: 115 (emergency) → 111 (crisis) → regional psychological.
- * @param {object} context
+ * Gợi ý hotline cho một ca crisis.
+ *
+ * Ưu tiên theo mức khẩn cấp thật, không phụ thuộc id cụ thể (`hotline-115`):
+ * 115 cấp cứu → 111 khủng hoảng → tư vấn tâm lý → theo vùng. Sắp xếp theo
+ * `hotlinePriority` để id đổi trong DB không làm hỏng thứ tự cứu người.
+ *
+ * @param {object[]} hotlines - danh sách từ `useCrisisResources()`
+ * @param {object} [context] — { location }
  * @returns {object[]}
  */
-export function suggestHotlines(context = {}) {
-  const suggested = []
-  const emergency = crisisResources.hotlines.find((h) => h.id === 'hotline-115')
-  const crisis = crisisResources.hotlines.find((h) => h.id === 'hotline-tong-dai-111')
-  if (emergency) suggested.push(emergency)
-  if (crisis) suggested.push(crisis)
-  const regional = getHotlinesByRegion(context.location)
-  for (const h of regional) {
-    if (!suggested.find((s) => s.id === h.id)) suggested.push(h)
-  }
-  return suggested
+export function suggestHotlines(hotlines, context = {}) {
+  const list = hotlines || []
+  return getHotlinesByRegion(list, context.location)
+    .slice()
+    .sort((a, b) => hotlinePriority(a) - hotlinePriority(b))
+    .slice(0, 3)
 }
 
 /**
@@ -213,9 +279,9 @@ export function suggestHotlines(context = {}) {
  */
 export function calculateSafetyPlanCompletion(plan) {
   if (!plan) return 0
-  const total = 6
+  const total = SAFETY_PLAN_STEPS.length
   let filled = 0
-  for (const key of ['warningSigns', 'internalCoping', 'socialDistractions', 'supportContacts', 'professionalContacts', 'lethalMeans']) {
+  for (const { key } of SAFETY_PLAN_STEPS) {
     if (plan[key]?.length > 0) filled++
   }
   return Math.round((filled / total) * 100)

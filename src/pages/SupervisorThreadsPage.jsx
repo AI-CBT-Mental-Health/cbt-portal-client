@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   AlertTriangle,
   Bot,
@@ -9,11 +8,11 @@ import {
   Save,
   Search,
   ShieldAlert,
-  StickyNote,
-  Trash2,
-  User as UserIcon,
+  TrendingDown,
 } from 'lucide-react'
+import { useState } from 'react'
 
+import { useToastStore } from '@/app/providers/toastStore'
 import {
   Alert,
   Badge,
@@ -24,99 +23,90 @@ import {
   SectionHeading,
   Textarea,
 } from '@/components/ui'
-import { detectCrisis } from '@/features/chat/domain/crisisDetector'
-import { useToastStore } from '@/app/providers/toastStore'
+import { formatDateTime } from '@/core/format'
+import { useAlerts, useTriageAlert } from '@/features/alerts/data/useAlerts'
 
 /**
- * @file SupervisorThreadsPage — giám sát threads realtime với crisis detection.
- * Hiển thị threads theo severity, tìm kiếm, note nhanh.
+ * @file SupervisorThreadsPage — bảng triage cảnh báo khủng hoảng.
+ *
+ * Nguồn: `GET /alerts` — cùng một bảng `alerts` mà `POST /crisis/detect` ghi vào
+ * khi phát hiện ngôn ngữ khủng hoảng trong chat, cùng các alert tham vấn viên tạo
+ * tay khi gặp bệnh nhân.
+ *
+ * Trước đây trang này dựng 4 thread giả trong component với nội dung tin nhắn
+ * bịa ("mình nghĩ đến việc tự tử nhiều hơn tuần trước") và ghi chú giám sát vào
+ * `localStorage`. Hệ quả nặng nhất: cảnh báo khủng hoảng **thật** từ bệnh nhân đang
+ * diễn ra không xuất hiện ở bất kỳ đâu — và người giám sát tin vào những dòng
+ * không tồn tại.
+ *
+ * Thao tác triage ghi thật qua `PATCH /alerts/:id` nên có audit trail ai đã xử lý.
  */
-const MOCK_THREADS = [
-  {
-    id: 't-1',
-    client: 'Nguyễn Văn A',
-    counselor: 'TS. Trần Thanh Hà',
-    lastMessage: 'Mình cảm thấy mọi thứ đều vô nghĩa, không muốn làm gì cả',
-    severity: 'medium',
-    timestamp: '2026-10-04T08:30',
-    unread: true,
-  },
-  {
-    id: 't-2',
-    client: 'Trần Thị B',
-    counselor: 'ThS. Nguyễn Minh Khoa',
-    lastMessage: 'Hôm nay mình tập deep-breathing 3 lần, tâm trạng tốt hơn nhiều!',
-    severity: 'none',
-    timestamp: '2026-10-04T07:45',
-    unread: false,
-  },
-  {
-    id: 't-3',
-    client: 'Lê Văn C',
-    counselor: 'TS. Lê Thị Mai Anh',
-    lastMessage: 'Mình nghĩ đến việc tự tử nhiều hơn tuần trước',
-    severity: 'high',
-    timestamp: '2026-10-04T09:15',
-    unread: true,
-  },
-  {
-    id: 't-4',
-    client: 'Phạm K.D',
-    counselor: 'TS. Hoàng Văn Nam',
-    lastMessage: 'Mình vừa hoàn thành Thought Record 7-cột, tâm trạng cải thiện rõ',
-    severity: 'low',
-    timestamp: '2026-10-04T06:20',
-    unread: false,
-  },
-]
-
 const severityMeta = {
   high: { label: 'CRISIS', color: 'destructive', icon: ShieldAlert },
   medium: { label: 'Cảnh báo', color: 'warning', icon: AlertTriangle },
   low: { label: 'Theo dõi', color: 'info', icon: Eye },
-  none: { label: 'Bình thường', color: 'success', icon: CheckCircle2 },
+}
+
+const STATUS_LABEL = {
+  pending: 'Chờ xử lý',
+  acknowledged: 'Đã tiếp nhận',
+  resolved: 'Đã xử lý',
+  dismissed: 'Đã bỏ qua',
 }
 
 export function SupervisorThreadsPage() {
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState('pending')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
-  const [notes, setNotes] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('supervisor-thread-notes') || '{}')
-    } catch {
-      return {}
-    }
-  })
   const [draft, setDraft] = useState('')
   const push = useToastStore((s) => s.push)
+  const triage = useTriageAlert()
 
-  const filtered = MOCK_THREADS.filter((t) => {
-    if (filter !== 'all' && t.severity !== filter) return false
-    if (search && !t.client.toLowerCase().includes(search.toLowerCase())) return false
-    return true
+  const { data, isLoading } = useAlerts({ status: filter === 'all' ? undefined : filter })
+  const alerts = data?.alerts || []
+
+  const filtered = alerts.filter((a) => {
+    const haystack = `${a.title ?? ''} ${a.description ?? ''} ${a.clientId ?? ''}`.toLowerCase()
+    return !search || haystack.includes(search.toLowerCase())
   })
 
-  const selected = filtered.find((t) => t.id === selectedId) || filtered[0]
+  const selected = filtered.find((a) => a.id === selectedId) || filtered[0] || null
 
-  const saveNote = () => {
-    if (!draft.trim() || !selected) return
-    const updated = { ...notes, [selected.id]: draft }
-    setNotes(updated)
-    localStorage.setItem('supervisor-thread-notes', JSON.stringify(updated))
-    setDraft('')
-    push('success', 'Đã lưu ghi chú')
+  const crisisCount = alerts.filter((a) => a.severity === 'high').length
+  const mediumCount = alerts.filter((a) => a.severity === 'medium').length
+
+  const closeAlert = (status) => {
+    if (!selected) return
+    // BE từ chối `resolved`/`dismissed` khi thiếu resolutionNotes — đóng alert
+    // không ghi ai chịu trách nhiệm sẽ mất dấu vết trong hồ sơ điều trị.
+    const notes = status === 'acknowledged' ? draft.trim() || 'Đã tiếp nhận' : draft.trim()
+    if (status !== 'acknowledged' && !notes) {
+      push('error', 'Cần ghi chú xử lý trước khi đóng cảnh báo')
+      return
+    }
+
+    triage.mutate(
+      { id: selected.id, status, resolutionNotes: notes },
+      {
+        onSuccess: () => {
+          setSelectedId(null)
+          setDraft('')
+          push('success', 'Đã cập nhật cảnh báo')
+        },
+        onError: (err) => push('error', err?.message || 'Không cập nhật được cảnh báo'),
+      },
+    )
   }
-
-  const crisisCount = MOCK_THREADS.filter((t) => t.severity === 'high').length
-  const mediumCount = MOCK_THREADS.filter((t) => t.severity === 'medium').length
 
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
         <h6>Giám sát</h6>
-        <h4>Threads <em>chat</em></h4>
-        <p>Giám sát realtime các thread chat giữa client và therapist.</p>
+        <h4>Triage <em>cảnh báo</em></h4>
+        <p>
+          Cảnh báo khủng hoảng từ phát hiện ngôn ngữ trong chat và do tham vấn viên
+          tạo khi gặp bệnh nhân.
+        </p>
       </div>
 
       {/* Stats */}
@@ -142,11 +132,11 @@ export function SupervisorThreadsPage() {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-[var(--color-muted)]">Bình thường</span>
+              <span className="text-sm text-[var(--color-muted)]">Theo dõi</span>
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             </div>
             <div className="text-2xl font-bold text-emerald-600">
-              {MOCK_THREADS.length - crisisCount - mediumCount}
+              {alerts.length - crisisCount - mediumCount}
             </div>
           </CardContent>
         </Card>
@@ -157,24 +147,25 @@ export function SupervisorThreadsPage() {
         <CardContent className="flex flex-wrap items-center gap-2 p-3">
           <Filter className="h-4 w-4 text-[var(--color-muted)]" />
           {[
+            { id: 'pending', label: 'Chờ xử lý' },
+            { id: 'acknowledged', label: 'Đã tiếp nhận' },
+            { id: 'resolved', label: 'Đã xử lý' },
             { id: 'all', label: 'Tất cả' },
-            { id: 'high', label: 'CRISIS' },
-            { id: 'medium', label: 'Cảnh báo' },
-            { id: 'low', label: 'Theo dõi' },
-            { id: 'none', label: 'Bình thường' },
           ].map((f) => (
             <button
               key={f.id}
+              type="button"
               onClick={() => setFilter(f.id)}
+              aria-pressed={filter === f.id}
               className={`cbt-filter-pill ${filter === f.id ? 'active' : ''}`}
             >
               {f.label}
             </button>
           ))}
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative min-w-[200px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
             <Input
-              placeholder="Tìm theo tên..."
+              placeholder="Tìm theo nội dung cảnh báo..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
@@ -184,56 +175,66 @@ export function SupervisorThreadsPage() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Thread list */}
+        {/* Danh sách */}
         <div className="space-y-2 lg:col-span-1">
-          {filtered.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Không có thread</p>
+          {isLoading ? (
+            <p className="text-center text-sm text-[var(--color-muted)]">Đang tải...</p>
+          ) : filtered.length === 0 ? (
+            <Card>
+              <CardContent className="p-6 text-center text-sm text-[var(--color-muted)]">
+                Không có cảnh báo nào ở trạng thái này.
+              </CardContent>
+            </Card>
           ) : (
-            filtered.map((t) => {
-              const meta = severityMeta[t.severity]
+            filtered.map((a) => {
+              const meta = severityMeta[a.severity] ?? severityMeta.low
               const Icon = meta.icon
-              const crisisAnalysis = detectCrisis(t.lastMessage)
               return (
                 <button
-                  key={t.id}
-                  onClick={() => setSelectedId(t.id)}
+                  key={a.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(a.id)
+                    setDraft(a.resolutionNotes ?? '')
+                  }}
                   className={`w-full rounded-lg border p-3 text-left transition ${
-                    selected?.id === t.id
+                    selected?.id === a.id
                       ? 'border-brand-500 bg-brand-50'
-                      : t.severity === 'high'
+                      : a.severity === 'high'
                         ? 'border-red-300 bg-red-50'
-                        : t.severity === 'medium'
+                        : a.severity === 'medium'
                           ? 'border-amber-300 bg-amber-50'
                           : 'border-[var(--color-border)] hover:border-brand-300'
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
-                      {t.client.charAt(0)}
+                      <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
-                        <span className="truncate text-sm font-bold">{t.client}</span>
-                        {t.unread && <span className="h-2 w-2 rounded-full bg-red-500" />}
+                        <span className="truncate text-sm font-bold">{a.title || 'Cảnh báo'}</span>
+                        {a.status === 'pending' && (
+                          <span className="h-2 w-2 rounded-full bg-red-500" aria-label="Chờ xử lý" />
+                        )}
                       </div>
-                      <div className="truncate text-xs text-[var(--color-muted)]">
-                        với {t.counselor}
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs">{t.lastMessage}</p>
+                      {a.clientId && (
+                        <div className="truncate text-xs text-[var(--color-muted)]">
+                          Bệnh nhân: {a.clientId}
+                        </div>
+                      )}
+                      {a.description && (
+                        <p className="mt-1 line-clamp-2 text-xs">{a.description}</p>
+                      )}
                       <div className="mt-1.5 flex items-center gap-2">
                         <Badge variant={meta.color} className="text-[10px]">
                           <Icon className="mr-1 inline h-3 w-3" />
                           {meta.label}
                         </Badge>
                         <span className="text-[10px] text-[var(--color-muted)]">
-                          <Clock className="inline h-3 w-3" /> {t.timestamp.slice(11, 16)}
+                          <Clock className="inline h-3 w-3" /> {formatDateTime(a.triggeredAt ?? a.createdAt)}
                         </span>
                       </div>
-                      {crisisAnalysis.flaggedTerms.length > 0 && (
-                        <div className="mt-1 text-[10px] italic text-red-700">
-                          🚨 Flagged: {crisisAnalysis.flaggedTerms.join(', ')}
-                        </div>
-                      )}
                     </div>
                   </div>
                 </button>
@@ -242,12 +243,22 @@ export function SupervisorThreadsPage() {
           )}
         </div>
 
-        {/* Detail */}
+        {/* Chi tiết */}
         <div className="lg:col-span-2">
-          {selected ? <ThreadDetail thread={selected} note={notes[selected.id]} draft={draft} setDraft={setDraft} onSave={saveNote} /> : (
+          {selected ? (
+            <AlertDetail
+              alert={selected}
+              draft={draft}
+              setDraft={setDraft}
+              onAcknowledge={() => closeAlert('acknowledged')}
+              onResolve={() => closeAlert('resolved')}
+              onDismiss={() => closeAlert('dismissed')}
+              busy={triage.isPending}
+            />
+          ) : (
             <Card>
               <CardContent className="p-12 text-center text-[var(--color-muted)]">
-                Chọn thread để xem chi tiết
+                Chọn cảnh báo để xem chi tiết
               </CardContent>
             </Card>
           )}
@@ -257,23 +268,32 @@ export function SupervisorThreadsPage() {
   )
 }
 
-function ThreadDetail({ thread, note, draft, setDraft, onSave }) {
-  const meta = severityMeta[thread.severity]
+function AlertDetail({
+  alert,
+  draft,
+  setDraft,
+  onAcknowledge,
+  onResolve,
+  onDismiss,
+  busy,
+}) {
+  const meta = severityMeta[alert.severity] ?? severityMeta.low
   const Icon = meta.icon
-  const crisis = detectCrisis(thread.lastMessage)
+  const closed = alert.status === 'resolved' || alert.status === 'dismissed'
 
   return (
     <Card>
       <CardContent className="space-y-4 p-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-              <UserIcon className="h-5 w-5" />
+              <Icon className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="font-bold">{thread.client}</h3>
+              <h3 className="font-bold">{alert.title || 'Cảnh báo'}</h3>
               <p className="text-xs text-[var(--color-muted)]">
-                với {thread.counselor} • {thread.timestamp}
+                {formatDateTime(alert.triggeredAt ?? alert.createdAt)} ·{' '}
+                {STATUS_LABEL[alert.status] ?? alert.status}
               </p>
             </div>
           </div>
@@ -282,48 +302,58 @@ function ThreadDetail({ thread, note, draft, setDraft, onSave }) {
           </Badge>
         </div>
 
-        {thread.severity === 'high' && (
+        {alert.severity === 'high' && (
           <Alert variant="crisis">
-            <strong>CRISIS DETECTED.</strong> Cần review ngay lập tức. Đã flag các thuật ngữ: {crisis.flaggedTerms.join(', ')}.
+            <strong>CRISIS DETECTED.</strong> Cần review ngay lập tức và liên hệ bệnh nhân.
           </Alert>
         )}
 
-        <div className="rounded-lg bg-brand-50 p-4">
-          <p className="text-sm">{thread.lastMessage}</p>
-        </div>
-
-        {/* Crisis actions */}
-        {thread.severity === 'high' && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm">
-            <strong className="text-red-900">Hành động khẩn cấp:</strong>
-            <ul className="mt-1 list-disc pl-5 text-red-800">
-              <li>Thông báo therapist xử lý trong 5 phút</li>
-              <li>Đảm bảo client đã nhận hotline 111/115</li>
-              <li>Yêu cầu tạo Safety Plan</li>
-              <li>Audit trail cho admin</li>
-            </ul>
+        {alert.description ? (
+          <div className="rounded-lg bg-brand-50 p-4 text-sm">
+            <Bot className="mr-1 inline h-3.5 w-3.5" />
+            {alert.description}
           </div>
+        ) : null}
+
+        {alert.clientId && (
+          <p className="text-xs text-[var(--color-muted)]">
+            Bệnh nhân liên quan: <span className="font-mono">{alert.clientId}</span>
+          </p>
         )}
 
-        {/* Note */}
+        {/* Ghi chú + triage */}
         <div className="space-y-2 border-t pt-4">
-          <SectionHeading eyebrow="Ghi chú giám sát" title="Supervisor note" />
-          {note && (
+          <SectionHeading eyebrow="Triage" title="Ghi chú xử lý" />
+          {alert.resolutionNotes && !draft && (
             <div className="rounded-lg bg-emerald-50 p-3 text-sm">
-              <strong>Note đã lưu:</strong> {note}
+              <strong>Note đã lưu:</strong> {alert.resolutionNotes}
             </div>
           )}
           <Textarea
             rows={3}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ghi chú nhanh về thread này..."
+            placeholder="Ghi chú xử lý cảnh báo này... (bắt buộc khi đóng)"
+            disabled={closed}
           />
-          <div className="flex justify-end">
-            <Button variant="brand" onClick={onSave} disabled={!draft.trim()}>
-              <Save className="h-4 w-4" /> Lưu note
-            </Button>
-          </div>
+          {!closed ? (
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={onAcknowledge} disabled={busy}>
+                Tiếp nhận
+              </Button>
+              <Button variant="outline" onClick={onDismiss} disabled={busy}>
+                Bỏ qua
+              </Button>
+              <Button variant="brand" onClick={onResolve} disabled={busy}>
+                <Save className="h-4 w-4" /> Đánh dấu đã xử lý
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-end gap-1 text-sm text-emerald-600">
+              <TrendingDown className="h-4 w-4" />
+              Đã đóng — có ghi nhận trong audit trail
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

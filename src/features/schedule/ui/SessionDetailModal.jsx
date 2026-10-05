@@ -6,6 +6,7 @@
  */
 
 import {
+  AlertCircle,
   Calendar,
   Clock,
   Edit,
@@ -24,7 +25,6 @@ import { useState } from 'react'
 import { RecurringRuleEditor } from './RecurringRuleEditor'
 
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
-import { findCurriculumForSession } from '@/core/idBridge'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
@@ -35,16 +35,21 @@ import {
 } from '@/features/schedule/domain/conflictDetector'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 
-
 /**
- * Ánh xạ ngược từ curriculum sang `courseId` mà `schedule.json` đang dùng.
- * Xem `src/core/idBridge.js` để hiểu vì sao hai hệ id này không trùng nhau.
+ * Tra curriculum theo `courseId` của buổi hẹn.
+ *
+ * `courseId` giờ là curriculum id chuẩn (`curriculum-depression-001`) vì BE đã
+ * tự ánh xạ các slug cũ (`depression-cbt`) sang id đầy đủ ở cả route ghi và
+ * route đọc, nên FE so trực tiếp `===`.
+ *
+ * @param {{ courseId?: string }} session
+ * @param {{ curricula?: object[] }} curriculaData
+ * @returns {object|null}
  */
-const SCHEDULE_COURSE_OPTIONS = [
-  { curriculumId: 'curriculum-depression-001', courseId: 'depression-cbt' },
-  { curriculumId: 'curriculum-anxiety-001', courseId: 'anxiety-cbt' },
-  { curriculumId: 'curriculum-panic-ptsd-001', courseId: 'ptsd-cbt' },
-]
+function findCurriculumForSession(session, curriculaData) {
+  if (!session?.courseId) return null
+  return (curriculaData?.curricula || []).find((c) => c.id === session.courseId) || null
+}
 
 /**
  * @param {object} props
@@ -68,6 +73,8 @@ export function SessionDetailModal({
   const [mode, setMode] = useState('read')
   const [draft, setDraft] = useState(session)
   const [titleError, setTitleError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const { data: curriculaData } = useCurricula()
   const { handleQuizSubmit } = useQuizAssignment()
@@ -94,6 +101,8 @@ export function SessionDetailModal({
       setDraft({ ...session })
       setMode(isCreating ? 'edit' : 'read')
       setTitleError('')
+      setSaveError('')
+      setIsSaving(false)
     }
     setQuizDialogOpen(false)
   }
@@ -102,19 +111,43 @@ export function SessionDetailModal({
 
   const conflicts = detectConflictsForSession(draft, allSessions || [])
 
-  const handleSave = () => {
+  /**
+   * Lưu buổi hẹn. Chỉ chuyển về chế độ đọc khi API trả thành công — trước
+   * đây `onSave` bị gọi kiểu fire-and-forget nên modal báo "đã lưu" rồi im lặng
+   * khi request 422/403, người dùng tin là đã xong và mất cả buổi đó.
+   */
+  const handleSave = async () => {
+    if (isSaving) return
     if (!draft.title || !draft.title.trim()) {
       setTitleError('Vui lòng nhập tiêu đề buổi học.')
       return
     }
-    onSave?.(draft)
-    setMode('read')
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await onSave?.(draft)
+      setMode('read')
+    } catch (err) {
+      setSaveError(err?.message || 'Không lưu được buổi học. Thử lại.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
-  const handleDelete = () => {
-    if (confirm(`Xóa buổi "${session.title}"?`)) {
-      onDelete?.(session.id)
+  /**
+   * Xoá buổi hẹn. Chỉ đóng modal khi xoá thành công; thất bại thì để người
+   * dùng thấy lý do thay vì mất buổi đang xem mà không hiểu vì sao.
+   */
+  const handleDelete = async () => {
+    if (!confirm(`Xóa buổi "${session.title}"?`)) return
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await onDelete?.(session.id)
       onClose?.()
+    } catch (err) {
+      setSaveError(err?.message || 'Không xoá được buổi học.')
+      setIsSaving(false)
     }
   }
 
@@ -401,7 +434,7 @@ export function SessionDetailModal({
                 >
                   <option value="">— Chưa gắn —</option>
                   {(curriculaData?.curricula || []).map((c) => (
-                    <option key={c.id} value={SCHEDULE_COURSE_OPTIONS.find((o) => o.curriculumId === c.id)?.courseId || c.id}>
+                    <option key={c.id} value={c.id}>
                       {c.shortTitle || c.title}
                     </option>
                   ))}
@@ -453,7 +486,7 @@ export function SessionDetailModal({
             <>
               {/* BUG P0: buổi đang soạn chưa lưu thì không có nút Xoá. */}
               {!isCreating && (
-                <Button variant="ghost" onClick={handleDelete} className="text-red-500">
+                <Button variant="ghost" onClick={handleDelete} className="text-red-500" disabled={isSaving}>
                   <Trash2 className="mr-1 h-4 w-4" /> Xóa
                 </Button>
               )}
@@ -468,12 +501,27 @@ export function SessionDetailModal({
             </>
           ) : (
             <>
-              <Button variant="outline" onClick={() => (isCreating ? onClose() : setMode('read'))}>
-                Hủy
-              </Button>
-              <Button variant="brand" onClick={handleSave}>
-                <Save className="mr-1 h-4 w-4" /> {isCreating ? 'Tạo buổi học' : 'Lưu'}
-              </Button>
+              {saveError ? (
+                <p className="flex items-center gap-1.5 text-xs text-red-600" role="alert">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  {saveError}
+                </p>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => (isCreating ? onClose() : setMode('read'))}
+                  disabled={isSaving}
+                >
+                  Hủy
+                </Button>
+                <Button variant="brand" onClick={handleSave} disabled={isSaving}>
+                  <Save className="mr-1 h-4 w-4" />{' '}
+                  {isSaving ? 'Đang lưu…' : isCreating ? 'Tạo buổi học' : 'Lưu'}
+                </Button>
+              </div>
             </>
           )}
         </div>

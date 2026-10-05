@@ -11,7 +11,7 @@
  * - Optimistic session updates
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { Calendar, Download, Plus, Sparkles } from 'lucide-react'
 
@@ -19,8 +19,13 @@ import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/u
 import { addDays, addMonths, addWeeks, formatMonthRange, formatWeekRange, formatVietnamese } from '@/features/schedule/domain/calendarUtils'
 import { detectConflicts, getOverlapMinutes } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
-import { useSchedule } from '@/features/schedule/data/useSchedule'
-import { useScheduleStore } from '@/stores/scheduleStore'
+import {
+  useCreateSession,
+  useDeleteSession,
+  useRecurringRules,
+  useScheduleSessions,
+  useUpdateSession,
+} from '@/features/schedule/data/useSchedule'
 import { useToastStore } from '@/app/providers/toastStore'
 
 import { ConflictWarning } from './ConflictWarning'
@@ -33,7 +38,8 @@ import { SessionDetailModal } from './SessionDetailModal'
 import { WeekView } from './WeekView'
 
 export function SchedulePage() {
-  const { data, isLoading } = useSchedule()
+  const { sessions: allSessions, isLoading } = useScheduleSessions()
+  const { data: rulesData } = useRecurringRules()
   const [view, setView] = useState('week')
   const [date, setDate] = useState(new Date('2026-10-12T00:00:00+07:00'))
   const [selectedSession, setSelectedSession] = useState(null)
@@ -41,23 +47,18 @@ export function SchedulePage() {
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
   const [isCreating, setIsCreating] = useState(false)
 
-  // Sessions sống trong store để tồn tại qua các lần chuyển trang
+  // Sessions sống trong React Query cache nên tồn tại qua các lần chuyển trang
   // (bug P0: trước đây chỉ nằm trong useState nên tạo xong rời trang là mất).
-  const sessions = useScheduleStore((s) => s.sessions)
-  const createSession = useScheduleStore((s) => s.create)
-  const updateSession = useScheduleStore((s) => s.update)
-  const removeSession = useScheduleStore((s) => s.remove)
-  const setSeed = useScheduleStore((s) => s.setSeed)
+  // Mọi mutation đều `invalidateQueries(['schedule','sessions'])` nên danh sách
+  // tự đồng bộ sau khi tạo / sửa / xoá.
+  const { mutate: createSession } = useCreateSession()
+  const { mutate: updateSession } = useUpdateSession()
+  const { mutate: deleteSession } = useDeleteSession()
   const push = useToastStore((s) => s.push)
-
-  // Nạp seed gốc từ query rồi hợp nhất overlay lưu trong localStorage.
-  useEffect(() => {
-    if (data?.sessions) setSeed(data)
-  }, [data, setSeed])
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
-  const conflicts = useMemo(() => detectConflicts(sessions), [sessions])
+  const conflicts = useMemo(() => detectConflicts(allSessions), [allSessions])
   const visibleConflicts = conflicts.filter((_, i) => !dismissedConflicts.has(i))
 
   // Filter sessions to current view range
@@ -76,11 +77,11 @@ export function SchedulePage() {
       start = addDays(date, -30)
       end = addDays(date, 90)
     }
-    return sessions.filter((s) => {
+    return allSessions.filter((s) => {
       const sd = new Date(s.scheduledAt)
       return sd >= start && sd <= end
     })
-  }, [sessions, date, view])
+  }, [allSessions, date, view])
 
   // Navigation handlers
   const handlePrev = () => {
@@ -109,6 +110,10 @@ export function SchedulePage() {
    * phản hồi. Nay mở modal với 1 draft trắng, mặc định nhảy tới ngày đang xem.
    * Thêm toast vì modal mở lên ngay dưới thanh công cụ, người dùng dễ tưởng
    * nút chết nếu không có phản hồi rõ ràng.
+   *
+   * `id: null` — buổi mới chưa có id (BE tự sinh). Id giả `ses-new-...` từng
+   * khiến `exists` luôn false; nay quyết định tạo/sửa dựa trên `isCreating`
+   * nên không còn phụ thuộc id giả.
    */
   const handleCreate = () => {
     // Đặt giờ 09:00 đúng ngày đang xem trên lịch.
@@ -116,7 +121,7 @@ export function SchedulePage() {
     start.setHours(9, 0, 0, 0)
     setIsCreating(true)
     setSelectedSession({
-      id: `ses-new-${Date.now()}`,
+      id: null,
       title: '',
       description: '',
       scheduledAt: start.toISOString(),
@@ -130,31 +135,55 @@ export function SchedulePage() {
     push('info', 'Điền thông tin buổi học rồi bấm lưu.')
   }
 
-  // Save → ghi vào store (đã bọc overlay localStorage nên tồn tại qua các trang).
-  const handleSave = (patch) => {
-    // BUG P0: `.map()` cũ chỉ update, nên buổi mới KHÔNG BAO GIỜ được thêm
-    // vào danh sách dù đã bấm Lưu thành công.
-    const exists = sessions.some((s) => s.id === patch.id)
-    if (exists) {
-      updateSession(patch.id, patch)
-    } else {
-      createSession(patch)
-    }
-    setSelectedSession({ ...selectedSession, ...patch })
-    if (isCreating) {
-      setIsCreating(false)
-      setModalOpen(false)
-    }
-    push(
-      'success',
-      exists ? `Đã cập nhật: ${patch.title || 'buổi học'}` : `Đã tạo: ${patch.title || 'buổi học'}`,
-    )
-  }
+  /**
+   * Lưu buổi hẹn — `SessionDetailModal` trả về patch; tạo mới hay sửa đều đi
+   * qua mutation thật rồi invalidate query nên lịch tự đồng bộ.
+   *
+   * Trả Promise để modal chỉ chuyển về chế độ đọc khi ghi thành công — trước
+   * đây UI báo "thành công" ngay cả khi request sau đó thất bại.
+   */
+  const handleSave = (patch) =>
+    new Promise((resolve, reject) => {
+      const title = patch.title || 'buổi học'
+      const onSuccess = (result) => {
+        push('success', isCreating ? `Đã tạo: ${title}` : `Đã cập nhật: ${title}`)
+        if (isCreating) {
+          setIsCreating(false)
+          setModalOpen(false)
+        } else {
+          const saved = Array.isArray(result) ? result[0] : result
+          setSelectedSession((prev) => ({ ...prev, ...(saved || patch) }))
+        }
+        resolve(result)
+      }
+      const onError = (err) => {
+        push('danger', err?.message || `Không lưu được "${title}".`)
+        reject(err)
+      }
 
-  const handleDelete = (id) => {
-    removeSession(id)
-    push('info', 'Đã xoá buổi học khỏi lịch.')
-  }
+      if (isCreating || !patch.id) {
+        createSession({ ...patch, id: undefined }, { onSuccess, onError })
+      } else {
+        updateSession(patch, { onSuccess, onError })
+      }
+    })
+
+  const handleDelete = (id) =>
+    new Promise((resolve, reject) => {
+      deleteSession(
+        { id },
+        {
+          onSuccess: () => {
+            push('info', 'Đã xoá buổi học khỏi lịch.')
+            resolve()
+          },
+          onError: (err) => {
+            push('danger', err?.message || 'Không xoá được buổi học.')
+            reject(err)
+          },
+        },
+      )
+    })
 
   // Drag end — update scheduledAt
   const handleDragEnd = (event) => {
@@ -162,7 +191,7 @@ export function SchedulePage() {
     if (!over) return
 
     const sessionId = active.id
-    const session = sessions.find((s) => s.id === sessionId)
+    const session = allSessions.find((s) => s.id === sessionId)
     if (!session) return
 
     const overData = over.data?.current
@@ -172,11 +201,16 @@ export function SchedulePage() {
     newDate.setFullYear(overData.day.getFullYear(), overData.day.getMonth(), overData.day.getDate())
     newDate.setHours(overData.hour, newDate.getMinutes(), 0, 0)
 
-    updateSession(sessionId, { scheduledAt: newDate.toISOString() })
+    // Kéo thả là thao tác tức thời — không toast từng lần kéo sẽ gây nhiễu.
+    // Chỉ báo lỗi, còn thành công thì lịch tự dịch ngay sau invalidate.
+    updateSession(
+      { id: sessionId, scheduledAt: newDate.toISOString() },
+      { onError: (err) => push('danger', err?.message || 'Không dời được buổi học.') },
+    )
   }
 
   const handleExportIcs = () => {
-    downloadIcs(sessions, 'cbt-schedule.ics', { calName: 'Lịch CBT' })
+    downloadIcs(allSessions, 'cbt-schedule.ics', { calName: 'Lịch CBT' })
   }
 
   // Header label
@@ -232,18 +266,18 @@ export function SchedulePage() {
           <div className="flex flex-wrap gap-2 text-xs">
             <Badge variant="info">
               <Calendar className="mr-1 h-3 w-3" />
-              {sessions.length} buổi tổng
+              {allSessions.length} buổi tổng
             </Badge>
             <Badge variant="success">
-              {sessions.filter((s) => s.status === 'completed').length} hoàn thành
+              {allSessions.filter((s) => s.status === 'completed').length} hoàn thành
             </Badge>
             <Badge variant="warning">
-              {sessions.filter((s) => s.status === 'scheduled').length} sắp tới
+              {allSessions.filter((s) => s.status === 'scheduled').length} sắp tới
             </Badge>
-            {data?.recurringRules && (
+            {rulesData?.recurringRules?.length > 0 && (
               <Badge variant="brand">
                 <Sparkles className="mr-1 h-3 w-3" />
-                {data.recurringRules.length} recurring rules
+                {rulesData.recurringRules.length} recurring rules
               </Badge>
             )}
             {visibleConflicts.length > 0 && (
@@ -319,7 +353,7 @@ export function SchedulePage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         session={selectedSession}
-        allSessions={sessions}
+        allSessions={allSessions}
         onSave={handleSave}
         onDelete={handleDelete}
         isCreating={isCreating}

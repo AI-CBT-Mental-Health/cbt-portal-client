@@ -1,18 +1,15 @@
-import { Link } from 'react-router-dom'
 import {
   Activity,
   AlertTriangle,
-  Award,
-  CheckCircle2,
+  Calendar,
   ClipboardList,
   Eye,
   Heart,
   MessageCircle,
   ShieldAlert,
-  TrendingDown,
-  TrendingUp,
   Users,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import {
   Badge,
@@ -20,80 +17,58 @@ import {
   CardContent,
   Counter,
   DecorativeBlob,
-  Progress,
   SectionHeading,
 } from '@/components/ui'
+import { severityLabel } from '@/core/format'
+import { useSupervisorDashboard } from '@/features/dashboard/data/useDashboard'
 
-const STATS = [
-  { label: 'TVV đang hoạt động', value: 8, icon: Users, color: 'text-brand-600' },
-  { label: 'Threads theo dõi', value: 24, icon: MessageCircle, color: 'text-emerald-600' },
-  { label: 'Cảnh báo', value: 3, icon: AlertTriangle, color: 'text-red-600' },
-  { label: 'PHQ-9 cải thiện TB', value: 42, icon: TrendingDown, suffix: '%', color: 'text-emerald-600' },
-]
+/** Thứ tự hiển thị phân bố mức độ — từ nặng xuống nhẹ để người giám sát nhìn đúng thứ tự ưu tiên. */
+const SEVERITY_ORDER = ['severe', 'moderately-severe', 'moderate', 'mild', 'minimal']
 
-const RECENT_ALERTS = [
-  {
-    id: 1,
-    level: 'high',
-    text: 'KH #C-203: PHQ-9 Q9 = 2, tăng từ 0 tuần trước',
-    when: '5 phút trước',
-    type: 'crisis',
-  },
-  {
-    id: 2,
-    level: 'high',
-    text: 'TVV #5 chưa review note 3 ngày',
-    when: '2h trước',
-    type: 'supervision',
-  },
-  {
-    id: 3,
-    level: 'medium',
-    text: 'PHQ-9 KH #12 tăng từ 8 → 14 (cần theo dõi)',
-    when: '5h trước',
-    type: 'phq9',
-  },
-  {
-    id: 4,
-    level: 'medium',
-    text: 'Tỷ lệ hoàn thành homework tuần giảm 8%',
-    when: '1 ngày',
-    type: 'completion',
-  },
-  { id: 5, level: 'low', text: 'KH #45 chưa đăng nhập 5 ngày', when: '1 ngày', type: 'engagement' },
-]
+/** Màu thanh phân bố: đậm dần theo mức độ. */
+const SEVERITY_BAR = {
+  severe: 'bg-red-600',
+  'moderately-severe': 'bg-orange-500',
+  moderate: 'bg-amber-500',
+  mild: 'bg-yellow-400',
+  minimal: 'bg-emerald-500',
+}
 
-const COUNSELOR_PERFORMANCE = [
-  {
-    id: 't-001',
-    name: 'TS. Trần Thanh Hà',
-    activeClients: 12,
-    avgPhq9Improvement: 48,
-    homeworkCompletion: 92,
-    crisisCases: 2,
-  },
-  {
-    id: 't-004',
-    name: 'ThS. Phạm Quốc Đạt',
-    activeClients: 8,
-    avgPhq9Improvement: 52,
-    homeworkCompletion: 88,
-    crisisCases: 3,
-  },
-  {
-    id: 't-005',
-    name: 'TS. Hoàng Văn Nam',
-    activeClients: 15,
-    avgPhq9Improvement: 45,
-    homeworkCompletion: 85,
-    crisisCases: 1,
-  },
-]
+const STATUS_LABEL = {
+  scheduled: 'Đã lên lịch',
+  in_progress: 'Đang diễn ra',
+  completed: 'Hoàn thành',
+  cancelled: 'Đã huỷ',
+  'no-show': 'Không đến',
+}
 
 /**
- * @file SupervisorDashboardPage — clinical-grade với PHQ-9 trends, crisis tracking, performance.
+ * @file SupervisorDashboardPage — tổng quan toàn hệ thống + triage cảnh báo.
+ *
+ * Toàn bộ số liệu đến từ `GET /dashboard/supervisor` (`?from=&to=`): tổng bệnh
+ * nhân/TVV, cảnh báo chờ xử lý, phiên theo trạng thái và phân bố mức độ.
+ *
+ * Trước đây 4 ô "8 TVV / 24 threads / 3 cảnh báo / 42% PHQ-9 cải thiện" và 3
+ * thẻ hiệu quả TVV đều là số ghi cứng trong component — không ai đo được, và
+ * "42% cải thiện" là con số điều trị bịa ra trên màn hình giám sát lâm sàng.
  */
 export function SupervisorDashboardPage() {
+  const { data, isLoading, isError } = useSupervisorDashboard()
+
+  const totals = data?.totals || { clients: 0, counselors: 0 }
+  const alerts = data?.alerts || { pending: 0, highSeverity: 0 }
+  const sessions = data?.sessions || { inRange: 0, byStatus: {} }
+  const severity = data?.clientSeverity || {}
+  const severityTotal = SEVERITY_ORDER.reduce((sum, key) => sum + (severity[key] ?? 0), 0)
+
+  const stats = [
+    { label: 'Bệnh nhân', value: totals.clients, icon: Users, color: 'text-brand-600' },
+    { label: 'Tham vấn viên', value: totals.counselors, icon: Eye, color: 'text-emerald-600' },
+    { label: 'Cảnh báo chờ xử lý', value: alerts.pending, icon: AlertTriangle, color: 'text-red-600' },
+    { label: 'Cảnh báo mức cao', value: alerts.highSeverity, icon: ShieldAlert, color: 'text-red-600' },
+    { label: 'Phiên trong kỳ', value: sessions.inRange, icon: Calendar, color: 'text-brand-600' },
+  ]
+
   return (
     <div className="space-y-6">
       {/* Hero */}
@@ -114,9 +89,19 @@ export function SupervisorDashboardPage() {
         </div>
       </div>
 
+      {isError && (
+        <Card>
+          <CardContent className="p-6">
+            <p className="text-sm text-red-600">
+              Không tải được dữ liệu giám sát. Kiểm tra kết nối rồi tải lại trang.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Stats grid */}
-      <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {STATS.map((s) => {
+      <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        {stats.map((s) => {
           const Icon = s.icon
           return (
             <div key={s.label} className="cbt-stat-card">
@@ -124,8 +109,11 @@ export function SupervisorDashboardPage() {
                 <div>
                   <div className="cbt-stat-card-label">{s.label}</div>
                   <div className="cbt-stat-card-value mt-1">
-                    <Counter target={s.value} duration={1500} />
-                    {s.suffix}
+                    {isLoading ? (
+                      <div className="h-9 w-12 animate-pulse rounded bg-brand-50" />
+                    ) : (
+                      <Counter target={s.value} duration={1500} />
+                    )}
                   </div>
                 </div>
                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 ${s.color}`}>
@@ -137,96 +125,63 @@ export function SupervisorDashboardPage() {
         })}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Crisis alerts */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Phân bố mức độ trầm cảm */}
         <Card>
           <CardContent className="p-6">
-            <SectionHeading
-              eyebrow="Cảnh báo"
-              title="Cảnh báo cần xử lý"
-              icon={ShieldAlert}
-            />
-            <div className="cbt-stagger mt-4 space-y-2">
-              {RECENT_ALERTS.map((a) => (
-                <div
-                  key={a.id}
-                  className={`flex items-start gap-3 rounded-lg border p-3 ${
-                    a.level === 'high'
-                      ? 'border-red-300 bg-red-50'
-                      : a.level === 'medium'
-                        ? 'border-amber-300 bg-amber-50'
-                        : 'border-[var(--color-border)]'
-                  }`}
-                >
-                  {a.level === 'high' ? (
-                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
-                  ) : (
-                    <AlertTriangle
-                      className={`mt-0.5 h-5 w-5 shrink-0 ${
-                        a.level === 'medium' ? 'text-amber-500' : 'text-sky-500'
-                      }`}
-                    />
-                  )}
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold">{a.text}</div>
-                    <div className="text-xs text-[var(--color-muted)]">{a.when}</div>
-                  </div>
-                  <Badge
-                    variant={a.level === 'high' ? 'destructive' : a.level === 'medium' ? 'warning' : 'info'}
-                  >
-                    {a.type}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-            <Link
-              to="/supervisor/threads"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:gap-2 hover:text-brand-700"
-            >
-              Xem tất cả threads <Activity className="h-3.5 w-3.5" />
-            </Link>
+            <SectionHeading eyebrow="Phân bố" title="Mức độ trầm cảm toàn hệ thống" icon={Heart} />
+            {severityTotal === 0 ? (
+              <p className="mt-4 text-sm text-[var(--color-muted)]">Chưa có dữ liệu đánh giá.</p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {SEVERITY_ORDER.map((key) => {
+                  const count = severity[key] ?? 0
+                  const pct = severityTotal > 0 ? Math.round((count / severityTotal) * 100) : 0
+                  return (
+                    <div key={key}>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium">{severityLabel(key)}</span>
+                        <span className="text-[var(--color-muted)]">
+                          {count} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-brand-50">
+                        <div
+                          className={`h-full rounded-full ${SEVERITY_BAR[key]}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        {/* Counselor performance */}
+        {/* Trạng thái phiên trị liệu */}
         <Card>
           <CardContent className="p-6">
-            <SectionHeading
-              eyebrow="Hiệu quả"
-              title="Hiệu quả TVV"
-              icon={Award}
-            />
-            <div className="mt-4 space-y-3">
-              {COUNSELOR_PERFORMANCE.map((c) => (
-                <div key={c.id} className="rounded-lg border p-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold">{c.name}</h3>
-                    <Badge variant="info">{c.activeClients} KH</Badge>
+            <SectionHeading eyebrow="Vận hành" title="Trạng thái phiên trị liệu" icon={Activity} />
+            {sessions.inRange === 0 ? (
+              <p className="mt-4 text-sm text-[var(--color-muted)]">Chưa có phiên nào.</p>
+            ) : (
+              <div className="mt-4 space-y-2">
+                {Object.entries(sessions.byStatus).map(([status, count]) => (
+                  <div
+                    key={status}
+                    className="flex items-center justify-between rounded-lg border border-[var(--color-border)] p-3"
+                  >
+                    <span className="text-sm font-medium">{STATUS_LABEL[status] ?? status}</span>
+                    <Badge variant={status === 'completed' ? 'success' : status === 'cancelled' ? 'warning' : 'info'}>
+                      {count}
+                    </Badge>
                   </div>
-                  <div className="mt-2 space-y-1.5 text-xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[var(--color-muted)]">PHQ-9 cải thiện TB</span>
-                        <span className="font-bold text-emerald-600">
-                          <TrendingDown className="inline h-3 w-3" /> {c.avgPhq9Improvement}%
-                        </span>
-                      </div>
-                      <Progress value={c.avgPhq9Improvement} className="mt-1 h-1" />
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[var(--color-muted)]">Hoàn thành homework</span>
-                        <span className="font-bold text-brand-700">{c.homeworkCompletion}%</span>
-                      </div>
-                      <Progress value={c.homeworkCompletion} className="mt-1 h-1" />
-                    </div>
-                    <div className="flex items-center justify-between text-[var(--color-muted)]">
-                      <span>Crisis cases</span>
-                      <span className="font-bold text-red-600">{c.crisisCases}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+            <div className="mt-4 border-t pt-3 text-xs text-[var(--color-muted)]">
+              {data?.counselorsNeedingSupervision ?? 0} tham vấn viên đang hoạt động dưới giám sát
             </div>
           </CardContent>
         </Card>

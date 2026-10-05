@@ -17,11 +17,12 @@ import {
 
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
+import { cloneUploads } from '@/core/storage/cloneUploads'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
+import { useCloneCurriculum, useMyCurricula, useUpdateCurriculum } from '@/features/curricula/data/useMyCurricula'
 import { useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
-import { useMyCoursesStore } from '@/stores/myCoursesStore'
 import { useToastStore } from '@/app/providers/toastStore'
 
 const SEVERITY_LABEL = {
@@ -50,10 +51,10 @@ export function TherapistCourseDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { data: libraryCurriculum, isLoading } = useCurriculum(id)
-  const myCourses = useMyCoursesStore((s) => s.myCourses)
-  const clone = useMyCoursesStore((s) => s.clone)
+  const { data: mineData } = useMyCurricula()
+  const { mutate: clone, isPending: isCloning } = useCloneCurriculum()
+  const { mutate: updateCourse, isPending: isSaving } = useUpdateCurriculum()
   const [view, setView] = useState('overview')
-  const [cloned, setCloned] = useState(false)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const [quizDialogSession, setQuizDialogSession] = useState(null)
   const [editorOpen, setEditorOpen] = useState(false)
@@ -61,44 +62,69 @@ export function TherapistCourseDetailPage() {
   const { handleQuizSubmit } = useQuizAssignment()
   const assignments = quizData?.assignments || []
   const myAssignments = assignments.filter((a) => a.courseId === id)
+  const push = useToastStore((s) => s.push)
 
-  // Ưu tiên tìm trong my-clone trước (khi user đã clone), rồi fallback sang Library.
+  // Bản của tôi được ưu tiên: cùng id xuất hiện ở cả thư viện lẫn "khóa của
+  // tôi" thì bản sửa được là bản cần hiển thị (khóa thư viện là read-only).
+  const myCourses = mineData?.curricula || []
   const myMatch = myCourses.find((c) => c.id === id)
   const curriculum = myMatch || libraryCurriculum
-  const push = useToastStore((s) => s.push)
-  const updateCourse = useMyCoursesStore((s) => s.update)
 
   const handleClone = async () => {
     if (!libraryCurriculum) return
-    const { course, fileClone } = clone(libraryCurriculum)
-    // Tài liệu mẫu được nhân bản ở IndexedDB (bất đồng bộ) — báo ngay rồi báo
-    // lại khi xong để người dùng biết đủ bao nhiêu tệp sang khoá của mình.
     push('info', 'Đang sao chép tài liệu mẫu…')
-    const { cloned, failed } = await fileClone
-    push(
-      failed > 0 ? 'warning' : 'success',
-      failed > 0
-        ? `Đã clone khóa học. Sao chép ${cloned} tài liệu, ${failed} tệp không tải được.`
-        : `Đã clone khóa học cùng ${cloned} tài liệu mẫu.`,
-    )
-    setCloned(true)
-    // Sau khi clone thành công, navigate sang bản clone để demo tiếp
-    navigate(`/therapist/courses/${course.id}`)
+    try {
+      const course = await new Promise((resolve, reject) => {
+        clone(libraryCurriculum, { onSuccess: resolve, onError: reject })
+      })
+      // Tài liệu mẫu được nhân bản ở IndexedDB (bất đồng bộ) — báo ngay rồi báo
+      // lại khi xong để người dùng biết đủ bao nhiêu tệp sang khoá của mình.
+      const { cloned, failed } = await cloneUploads(
+        'template',
+        libraryCurriculum.id,
+        'course',
+        course.id,
+      )
+      push(
+        failed > 0 ? 'warning' : 'success',
+        failed > 0
+          ? `Đã clone khóa học. Sao chép ${cloned} tài liệu, ${failed} tệp không tải được.`
+          : `Đã clone khóa học cùng ${cloned} tài liệu mẫu.`,
+      )
+      // Sang bản clone (id do BE sinh) để thấy ngay bản sửa được.
+      navigate(`/therapist/courses/${course.id}`)
+    } catch (err) {
+      push('danger', err?.message || 'Không clone được khóa học.')
+    }
   }
 
   /**
-   * Lưu thay đổi từ CourseEditorModal xuống my-course.
+   * Lưu thay đổi từ CourseEditorModal xuống DB.
+   *
    * Chỉ my-course mới sửa được — bản trong thư viện là read-only (nút Clone).
+   * Trả về Promise để modal đóng sau khi ghi thành công và giữ nguyên nội dung
+   * đã nhập nếu API trả lỗi.
    */
-  const handleSaveCourse = (patch) => {
-    if (!myMatch) return
-    const updated = updateCourse(myMatch.id, patch)
-    if (updated) {
-      push('success', `Đã lưu "${updated.title}".`)
-    } else {
-      push('danger', 'Không lưu được — thử tải lại trang.')
-    }
-  }
+  const handleSaveCourse = (patch) =>
+    new Promise((resolve, reject) => {
+      if (!myMatch) {
+        reject(new Error('Chỉ khóa học của bạn mới sửa được. Hãy clone về trước.'))
+        return
+      }
+      updateCourse(
+        { id: myMatch.id, patch: { ...myMatch, ...patch } },
+        {
+          onSuccess: (updated) => {
+            push('success', `Đã lưu "${updated.title}".`)
+            resolve(updated)
+          },
+          onError: (err) => {
+            push('danger', err?.message || 'Không lưu được — thử tải lại trang.')
+            reject(err)
+          },
+        },
+      )
+    })
 
   if (isLoading) {
     return (
@@ -133,7 +159,7 @@ export function TherapistCourseDetailPage() {
     )
   }
 
-  const isMyCourse = !!myMatch || curriculum.status === 'active'
+  const isMyCourse = !!myMatch
   const sessions = curriculum.sessions || []
 
   return (
@@ -181,7 +207,7 @@ export function TherapistCourseDetailPage() {
                   <Button variant="outline" size="sm" onClick={() => setEditorOpen(true)}>
                     <Edit className="h-4 w-4" /> Chỉnh sửa
                   </Button>
-                  <Button variant="brand" size="sm">
+                  <Button variant="brand" size="sm" onClick={() => setQuizDialogOpen(true)}>
                     <Users className="h-4 w-4" /> Quản lý học viên
                   </Button>
                 </>
@@ -190,9 +216,9 @@ export function TherapistCourseDetailPage() {
                   variant="brand"
                   size="sm"
                   onClick={handleClone}
-                  disabled={cloned || !libraryCurriculum}
+                  disabled={isCloning || !libraryCurriculum}
                 >
-                  <Copy className="h-4 w-4" /> {cloned ? 'Đã clone' : 'Clone về của tôi'}
+                  <Copy className="h-4 w-4" /> {isCloning ? 'Đang clone…' : 'Clone về của tôi'}
                 </Button>
               )}
             </div>

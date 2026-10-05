@@ -27,10 +27,6 @@ const envSchema = z.object({
    */
   VITE_API_URL: z.string().url().optional(),
   VITE_API_BASE_URL: z.string().url().optional(),
-  VITE_USE_MOCK: z
-    .union([z.literal('true'), z.literal('false')])
-    .optional()
-    .transform((v) => v !== 'false'),
   VITE_FIREBASE_API_KEY: z.string().optional(),
   VITE_FIREBASE_AUTH_DOMAIN: z.string().optional(),
   VITE_FIREBASE_PROJECT_ID: z.string().optional(),
@@ -42,7 +38,6 @@ export const env = envSchema.parse(import.meta.env)
 /** Quick flags */
 export const isDev = env.MODE === 'development'
 export const isProd = env.MODE === 'production'
-export const useMock = env.VITE_USE_MOCK ?? false
 
 /**
  * Base URL dùng cho mọi request.

@@ -1,46 +1,90 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from '@/core/http/httpClient'
 
 /**
- * @file Articles data hooks.
+ * @file Articles data hooks — đọc/ghi `GET|POST|PUT|DELETE /articles` của BE.
+ *
+ * Envelope BE trả về giống hệt file `public/data/articles.json` từng làm
+ * seed nên không cần adapter ở tầng UI.
  */
-
-/** @typedef {{
- *   id: string, category: string, title: string, excerpt: string,
- *   author: string, readTime: number, ts: number, published: boolean,
- *   image: string, body: string
- * }} Article */
 
 const RESOURCE = 'articles'
 
-/** @returns {import('@tanstack/react-query').UseQueryResult<{articles: Article[]}>} */
+/**
+ * Bài đã xuất bản, mới nhất lên đầu.
+ *
+ * BE trả toàn bộ bài (kể cả bản nháp) vì đó là dữ liệu công khai của ban
+ * biên tập — lọc `published` ở đây để bảo đảm bài nháp không lọt lên
+ * trang công khai dù admin có quên bỏ tick.
+ *
+ * @returns {import('@tanstack/react-query').UseQueryResult<object[]>}
+ */
 export function useArticles() {
   return useQuery({
     queryKey: [RESOURCE],
     queryFn: async () => {
       const data = await apiFetch(RESOURCE)
-      const items = (data.articles || []).filter((a) => a.published)
-      items.sort((a, b) => b.ts - a.ts)
-      return items
+      return (data.articles || [])
+        .filter((a) => a.published)
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    },
+    staleTime: 60 * 1000,
+  })
+}
+
+/** Tất cả bài gồm bản nháp — trang quản trị viên cần thấy để duyệt. */
+export function useAllArticles() {
+  return useQuery({
+    queryKey: [RESOURCE, 'all'],
+    queryFn: async () => {
+      const data = await apiFetch(RESOURCE)
+      return data.articles || []
     },
     staleTime: 60 * 1000,
   })
 }
 
 /**
+ * 1 bài theo id.
+ *
+ * BE chưa có `GET /articles/:id` mà danh sách bài công khai vẫn nhỏ (vài chục
+ * bản ghi) nên lọc client-side thay vì thêm endpoint chỉ để tra 1 dòng.
+ *
  * @param {string} id
  */
 export function useArticle(id) {
-  return useQuery({
-    queryKey: [RESOURCE, id],
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
-      const found = (data.articles || []).find((a) => a.id === id)
-      if (!found) throw new Error('Không tìm thấy bài viết')
-      return found
-    },
-    enabled: !!id,
-    staleTime: 60 * 1000,
+  const { data, isLoading, isError } = useArticles()
+  const found = (data || []).find((a) => a.id === id) || null
+  return { data: found, isLoading, isError: isError || (!!id && !found && !isLoading) }
+}
+
+/** Tạo bài mới. `id` do BE sinh, client không tự đặt. */
+export function useCreateArticle() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (/** @type {object} */ body) =>
+      apiFetch(RESOURCE, { method: 'POST', body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
+}
+
+/** Sửa bài. */
+export function useUpdateArticle() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (/** @type {{id: string}} */ { id, ...body }) =>
+      apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
+}
+
+/** Xoá bài (BE xoá mềm qua `deleted_at`). */
+export function useDeleteArticle() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (/** @type {{id: string}} */ { id }) =>
+      apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }

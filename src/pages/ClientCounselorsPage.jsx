@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   Award,
@@ -10,44 +8,48 @@ import {
   Star,
   X,
 } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
 import {
   Badge,
   Button,
   Card,
   CardContent,
-  SectionHeading,
 } from '@/components/ui'
-import { formatVND } from '@/core/format'
-import { useCounselors } from '@/features/counselors/data/useCounselors'
-import { rankCounselors } from '@/features/matching/domain/matcher'
+import { avatarColor, avatarInitials, formatVND } from '@/core/format'
+import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
  * @file ClientCounselorsPage — ranked counselors với match breakdown + compare modal.
+ *
+ * Xếp hạng do BE tính (`GET /counselors/match/ranked`, thuật toán 7 trọng số
+ * nằm ở `modules/matching/domain/matcher.ts`). Trước đây FE chấm lại bằng
+ * `rankCounselors` với dữ liệu bịa thêm (`courseCount: 3`, `available: true`) —
+ * cùng một người có thể ra hạng khác nhau giữa trang này và trang `/counselors`,
+ * nên người bệnh không biết con số nào mới đúng.
  */
 export function ClientCounselorsPage() {
   const location = useLocation()
-  const { data, isLoading } = useCounselors()
-  const counselors = data?.counselors || []
-
-  // State từ intake wizard (navigate từ /client/intake)
   const intakeContext = location.state || {}
 
-  // Build matching context
-  const phqScore = intakeContext.phqResult?.score ?? 7 // mock default
+  // Không có kết quả PHQ-9 thì để BE tự suy ra chuyên môn/đối tượng từ intake
+  // text — bịa `score: 7` để có sẵn "mặc định trung bình" là ra lệnh chỉ định
+  // giả cho người chưa được đánh giá.
+  const phqScore = intakeContext.phqResult?.score
   const crisis = intakeContext.phqResult?.crisis ?? false
 
-  const ranked = rankCounselors(
-    counselors.map((c) => ({ ...c, available: true, courseCount: 3 })),
-    {
-      specialtyNeeded: intakeContext.specialtyNeeded || ['Trầm cảm', 'Lo âu'],
-      phq9Score: phqScore,
-      crisis,
-      populations: intakeContext.populations || ['adults'],
-      preferredFormat: 'video',
-    },
-    6,
-  )
+  const { data, isLoading } = useRankedCounselors({
+    phq9Score: phqScore,
+    crisis,
+    specialtyNeeded: intakeContext.specialtyNeeded,
+    populations: intakeContext.populations,
+    preferredFormat: 'video',
+    intakeText: intakeContext.intakeText,
+    ageGroup: intakeContext.ageGroup,
+    limit: 6,
+  })
+  const ranked = data?.counselors || []
 
   // Compare modal state
   const [compareIds, setCompareIds] = useState([])
@@ -68,8 +70,12 @@ export function ClientCounselorsPage() {
         <h4>Tham vấn viên <em>phù hợp</em></h4>
         <p>
           Được xếp hạng theo chuyên môn, đối tượng phù hợp và điểm match tổng thể.
-          {intakeContext.phqResult && (
-            <> PHQ-9: <strong>{phqScore}/27</strong>{crisis && ' • Crisis flag'}</>
+          {phqScore != null && (
+            <>
+              {' '}
+              PHQ-9: <strong>{phqScore}/27</strong>
+              {crisis && ' • Crisis flag'}
+            </>
           )}
         </p>
       </div>
@@ -98,6 +104,10 @@ export function ClientCounselorsPage() {
 
       {isLoading ? (
         <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
+      ) : ranked.length === 0 ? (
+        <p className="text-center text-[var(--color-muted)]">
+          Chưa có tham vấn viên nào phù hợp với nhu cầu hiện tại.
+        </p>
       ) : (
         <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {ranked.map((c) => (
@@ -121,7 +131,6 @@ export function ClientCounselorsPage() {
 
 function CounselorCard({ counselor, isComparing, onToggleCompare }) {
   const c = counselor
-  const breakdown = counselor.breakdown || {}
 
   return (
     <Card interactive className="relative overflow-hidden">
@@ -149,7 +158,16 @@ function CounselorCard({ counselor, isComparing, onToggleCompare }) {
       <CardContent className="space-y-3 p-5">
         <div className="flex items-start gap-3 pt-2">
           <div className="cbt-avatar-ring h-14 w-14 shrink-0">
-            <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
+            {c.avatar ? (
+              <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
+            ) : (
+              <div
+                className="flex h-full w-full items-center justify-center text-sm font-bold text-white"
+                style={{ backgroundColor: avatarColor(c.fullName) }}
+              >
+                {avatarInitials(c.fullName)}
+              </div>
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-bold">{c.fullName}</h3>

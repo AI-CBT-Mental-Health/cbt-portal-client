@@ -1,9 +1,12 @@
 /**
  * @file quizResultInbox.test.js — unit test cho logic lọc tab "Kết quả quiz".
  *
- * Trọng tâm: chứng minh việc lọc theo tham vấn viên chịu được 2 hệ id
- * (`therapist-1` trong seed vs `t-001` của user đăng nhập) — đây chính là chỗ
- * dễ làm tab hiện rỗng mà không có lỗi nào báo.
+ * REGRESSION quan trọng: trước đây `filterByCounselor` dùng `isSameCounselor`
+ * nên `therapist-1` (seed) khớp `t-001` (user đăng nhập) vì cùng số thứ tự.
+ * Nay BE trả `therapistId` chính là id của counselor đang đăng nhập (seed đã
+ * gộp 1 hệ id qua `IdResolver`), nên phải so trực tiếp `===`. Test bên dưới
+ * chốt lại điều này: nếu đồng nghĩa số thứ tự lại khớp nhau thì hồ sơ của 2
+ * tham vấn viên sẽ trộn vào nhau — đúng loại lỗi im lặng cần chặn.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -18,20 +21,23 @@ import {
   INBOX_STATUS,
 } from './quizResultInbox'
 
+const ME = 't-001'
+
 const ASSIGNMENTS = [
-  { id: 'qa-001', therapistId: 'therapist-1', clientName: 'Nguyễn Văn A', quizTitle: 'Bài 4', status: 'completed', score: 90 },
-  { id: 'qa-002', therapistId: 'therapist-1', clientName: 'Nguyễn Văn A', quizTitle: 'Bài 5', status: 'in_progress', score: null },
-  { id: 'qa-003', therapistId: 'therapist-2', clientName: 'Trần Thị B', quizTitle: 'Bài 2', status: 'completed', score: 75 },
+  { id: 'qa-001', therapistId: ME, clientName: 'Nguyễn Văn A', quizTitle: 'Bài 4', status: 'completed', score: 90 },
+  { id: 'qa-002', therapistId: ME, clientName: 'Nguyễn Văn A', quizTitle: 'Bài 5', status: 'in_progress', score: null },
+  { id: 'qa-003', therapistId: 't-002', clientName: 'Trần Thị B', quizTitle: 'Bài 2', status: 'completed', score: 75 },
+  { id: 'qa-004', therapistId: 'therapist-1', clientName: 'X', quizTitle: 'Bài cũ', status: 'completed', score: 10 },
 ]
 
 describe('filterByCounselor', () => {
-  it('khớp được seed `therapist-1` với user `t-001`', () => {
-    const result = filterByCounselor(ASSIGNMENTS, 't-001')
+  it('chỉ lấy bài của chính tham vấn viên đang đăng nhập', () => {
+    const result = filterByCounselor(ASSIGNMENTS, ME)
     expect(result.map((a) => a.id)).toEqual(['qa-001', 'qa-002'])
   })
 
-  it('khớp được cả khi user id trùng hệ với seed', () => {
-    expect(filterByCounselor(ASSIGNMENTS, 'therapist-1')).toHaveLength(2)
+  it('KHÔNG khớp id khác hệ (therapist-1 ≠ t-001)', () => {
+    expect(filterByCounselor(ASSIGNMENTS, 'therapist-1').map((a) => a.id)).toEqual(['qa-004'])
   })
 
   it('trả về rỗng khi chưa đăng nhập', () => {
@@ -40,13 +46,13 @@ describe('filterByCounselor', () => {
   })
 
   it('chịu được input rỗng', () => {
-    expect(filterByCounselor(undefined, 't-001')).toEqual([])
-    expect(filterByCounselor([], 't-001')).toEqual([])
+    expect(filterByCounselor(undefined, ME)).toEqual([])
+    expect(filterByCounselor([], ME)).toEqual([])
   })
 })
 
 describe('filterByTab', () => {
-  const mine = filterByCounselor(ASSIGNMENTS, 't-001')
+  const mine = filterByCounselor(ASSIGNMENTS, ME)
 
   it("tab 'all' giữ nguyên tất cả", () => {
     expect(filterByTab(mine, 'all')).toHaveLength(2)

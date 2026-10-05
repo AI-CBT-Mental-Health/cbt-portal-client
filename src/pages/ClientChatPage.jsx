@@ -21,27 +21,55 @@ import {
 } from '@/components/ui'
 import { analyzeChatMessage } from '@/features/chat/domain/analyzer'
 import { detectCrisis, formatHotlineMessage } from '@/features/chat/domain/crisisDetector'
-import { suggestHotlines } from '@/features/crisis/domain/safetyPlan'
+import { useDetectCrisis } from '@/features/clinical/data/useClinical'
+import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
 
 /**
  * @file ClientChatPage — chat với AI analyzer + realtime crisis detection.
  * Khi detect high severity → hiển thị hotline + link tới /client/crisis-support.
+ *
+ * Luồng an toàn 2 lớp:
+ *  1. `detectCrisis` chạy ngay trong trình duyệt để hiện cảnh báo tức thời —
+ *     chờ round-trip thì bệnh nhân đã đọc xong tin nhắn của mình.
+ *  2. `useDetectCrisis` gửi **cùng nội dung** lên `POST /crisis/detect` để
+ *     server ghi audit trail khi severity >= medium. Không có bước 2 thì các
+ *     ca khủng hoảng chỉ tồn tại trong RAM của tab và mất khi bệnh nhân đóng
+ *     trình duyệt — không ai biết để can thiệp.
  */
 export function ClientChatPage() {
   const [messages, setMessages] = useState([
     { id: 1, sender: 'ai', text: 'Chào bạn! Mình ở đây để lắng nghe. Bạn muốn chia sẻ điều gì hôm nay?' },
   ])
   const [input, setInput] = useState('')
+  const { data: crisisData } = useCrisisResources()
+  const detectCrisisMutation = useDetectCrisis()
 
   const send = () => {
     if (!input.trim()) return
     const text = input.trim()
-    const crisis = detectCrisis(text, { location: 'Hà Nội' })
+    const crisis = detectCrisis(text, { hotlines: crisisData?.hotlines, location: '' })
     const analysis = analyzeChatMessage(text)
     const userMsg = { id: Date.now(), sender: 'user', text }
     const aiMsg = { id: Date.now() + 1, sender: 'ai', text: analysis.aiReply, analysis, crisis }
     setMessages((m) => [...m, userMsg, aiMsg])
     setInput('')
+
+    // Không chặn giao diện chờ server. Khi trả về, nếu server nghiêm trọng hơn
+    // bản local (từ điểm khóa tiếng Việt) thì thay thế kết quả để banner
+    // phản ánh đúng điều đã ghi nhận.
+    detectCrisisMutation.mutate(
+      { text },
+      {
+        onSuccess: (serverResult) => {
+          if (!serverResult) return
+          setMessages((m) =>
+            m.map((msg) =>
+              msg.id === aiMsg.id ? { ...msg, crisis: serverResult } : msg,
+            ),
+          )
+        },
+      },
+    )
   }
 
   const lastMessage = messages[messages.length - 1]
@@ -73,7 +101,7 @@ export function ClientChatPage() {
             <div className="rounded-lg border border-red-300 bg-white p-3 text-sm">
               <strong className="text-red-900">📞 Đường dây khẩn cấp:</strong>
               <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-red-800">
-                {formatHotlineMessage(crisishotlines(crisis))}
+                {formatHotlineMessage(crisis?.hotlines || crisisData?.hotlines || [])}
               </pre>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -193,8 +221,4 @@ export function ClientChatPage() {
       </Card>
     </div>
   )
-}
-
-function crisishotlines(crisis) {
-  return crisis?.hotlines || suggestHotlines({ location: 'Hà Nội' })
 }

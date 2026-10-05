@@ -17,11 +17,9 @@ import { useNavigate } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, FileUpload, Input, Label, SectionHeading } from '@/components/ui'
-import { isSameCounselor } from '@/core/idBridge'
 import { getCurrentUser } from '@/data/mockAuth'
-import { mergeProfile, saveProfileOverride } from '@/data/mockProfile'
-import { useCounselors } from '@/features/counselors/data/useCounselors'
-import { useSchedule, useScheduleSessions } from '@/features/schedule/data/useSchedule'
+import { useCounselors, useMyCounselorProfile, useUpdateCounselor } from '@/features/counselors/data/useCounselors'
+import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
 
 /**
@@ -31,23 +29,23 @@ import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
 export function TherapistProfilePage() {
   const user = getCurrentUser()
   const { data: counselorsData } = useCounselors()
+  const { counselor: myProfile } = useMyCounselorProfile()
+  const { mutate: saveProfile, isPending: isSaving } = useUpdateCounselor()
   const push = useToastStore((s) => s.push)
 
-  // BUG P0: `counselor` giờ là state để nút "Lưu thay đổi" thực sự có tác
-  // dụng — trước đây nó là hằng số suy ra từ query nên không bao giờ đổi.
-  //
-  // LINT FIX (react-hooks/set-state-in-effect): trước đây copy dữ liệu từ
-  // query vào state trong useEffect → 2 lần render mỗi lần counselorsData
-  // đổi. Nay suy ra trong lúc render bằng useMemo, và chỉ giữ `patch` (phần
-  // người dùng thực sự sửa) trong state. Đây là ranh giới đúng:
-  // dữ liệu server = dữ liệu, chỉ sửa của user mới là state.
+  /**
+   * Dữ liệu hồ sơ: ưu tiên bản chi tiết của chính mình (`GET /counselors/:id`),
+   * fallback sang danh sách. Trước đây đây là localStorage override
+   * (`mockProfile.saveProfileOverride`) — sửa hồ sơ chỉ tồn tại trên máy mình
+   * và tham vấn viên khác không thấy.
+   */
   const baseCounselor = useMemo(() => {
+    if (myProfile) return myProfile
     const list = counselorsData?.counselors || []
-    const found = list.find((c) => c.id === user?.id) || list[0]
-    return mergeProfile(found)
-  }, [counselorsData, user?.id])
+    return list.find((c) => c.id === user?.id) || list[0] || null
+  }, [myProfile, counselorsData, user?.id])
 
-  /** Chỉ chứa các field người dùng đã bấm "Lưu thay đổi". */
+  /** Chỉ chứa các field người dùng đã bấm "Lưu thay đổi" và chưa được server xác nhận. */
   const [patch, setPatch] = useState({})
 
   const counselor = useMemo(
@@ -58,14 +56,37 @@ export function TherapistProfilePage() {
   const [activeTab, setActiveTab] = useState('overview')
 
   /**
-   * Lưu thay đổi hồ sơ xuống localStorage + cập nhật state.
+   * Lưu hồ sơ qua `PATCH /counselors/:id`.
+   *
+   * Trả Promise để form chỉ báo thành công khi server đã nhận; nếu không, người
+   * dùng tưởng đã lưu trong khi thay đổi thực ra chưa được ghi.
+   *
    * @param {object} nextPatch
+   * @returns {Promise<object>}
    */
-  const handleSaveProfile = (nextPatch) => {
-    setPatch((prev) => ({ ...prev, ...nextPatch }))
-    saveProfileOverride(baseCounselor?.id, nextPatch)
-    push('success', 'Đã lưu thay đổi hồ sơ.')
-  }
+  const handleSaveProfile = (nextPatch) =>
+    new Promise((resolve, reject) => {
+      if (!user?.id) {
+        reject(new Error('Chưa đăng nhập — không sửa được hồ sơ.'))
+        return
+      }
+      saveProfile(
+        { id: user.id, patch: nextPatch },
+        {
+          onSuccess: (updated) => {
+            // Xoá draft sau khi server đã xác nhận: giữ lại sẽ che dữ liệu mới
+            // bằng giá trị cũ mỗi lần refetch.
+            setPatch({})
+            push('success', 'Đã lưu thay đổi hồ sơ.')
+            resolve(updated)
+          },
+          onError: (err) => {
+            push('danger', err?.message || 'Không lưu được hồ sơ.')
+            reject(err)
+          },
+        },
+      )
+    })
 
   return (
     <div className="space-y-6">
@@ -156,7 +177,12 @@ export function TherapistProfilePage() {
         <AvailabilityTab counselor={counselor} userId={user?.id} />
       )}
       {activeTab === 'edit' && (
-        <EditTab user={user} counselor={counselor} onSave={handleSaveProfile} />
+        <EditTab
+          user={user}
+          counselor={counselor}
+          onSave={handleSaveProfile}
+          isSaving={isSaving}
+        />
       )}
     </div>
   )
@@ -333,29 +359,26 @@ function ModalitiesTab({ counselor }) {
 }
 
 /**
- * Tab Lịch khả dụng — lấy dữ liệu thật từ `/therapist/schedule`.
+ * Tab Lịch khả dụng — lấy dữ liệu thật từ `/schedule/sessions`.
  *
  * BUG P0: trước đây bảng này dùng công thức `(s.charCodeAt(0) + i) % 3 !== 0`
  * nên "lịch rảnh" hoàn toàn bịa, không liên quan gì tới lịch thật. Ngoài ra nút
  * "Trống" không có onClick dù text hứa click được, và dòng "cập nhật realtime"
  * sai sự thật.
  *
- * Nay đọc `useSchedule()` (đã qua store để có phần tạo/sửa của phiên này) và
- * chỉ hiện "Trống" khi ô đó THẬT SỰ không có buổi hẹn nào của tham vấn viên.
+ * Nay đọc `useScheduleSessions()` (đã ép `duration` từ `durationMin`) và chỉ
+ * hiện "Trống" khi ô đó THẬT SỰ không có buổi hẹn nào của tham vấn viên.
+ * BE đã lọc theo `counselorId` nên không cần so id ở đây — id đã thống nhất.
  */
 function AvailabilityTab({ counselor, userId }) {
-  const { data } = useSchedule()
   const navigate = useNavigate()
-  // Hook tự nạp seed vào store nếu chưa có (store là singleton toàn app).
-  const { sessions } = useScheduleSessions()
-
-  const allSessions = useMemo(
-    () => (sessions.length > 0 ? sessions : (data?.sessions || [])),
-    [sessions, data],
+  const { sessions } = useScheduleSessions(
+    userId ? { counselorId: userId } : undefined,
   )
+
   const mySessions = useMemo(
-    () => allSessions.filter((s) => isSameCounselor(s.counselorId, userId || counselor?.id)),
-    [allSessions, userId, counselor],
+    () => sessions.filter((s) => s.counselorId === userId || s.counselorId === counselor?.id),
+    [sessions, userId, counselor],
   )
 
   const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
@@ -460,12 +483,13 @@ function AvailabilityTab({ counselor, userId }) {
  * @param {object} props
  * @param {object} props.user
  * @param {object} props.counselor
- * @param {function} props.onSave - (patch) => void
+ * @param {function} props.onSave - (patch) => Promise
+ * @param {boolean} [props.isSaving]
  */
-function EditTab({ user, counselor, onSave }) {
+function EditTab({ user, counselor, onSave, isSaving = false }) {
   /**
-   * counselors.json lưu `specialty` dạng MẢNG (["Trầm cảm","Lo âu","CBT"])
-   * còn mockAuth lưu dạng CHUỖI. Input cần chuỗi → luôn chuẩn hoá về string.
+   * `specialty` ở FE lưu dạng MẢNG (["Trầm cảm","Lo âu","CBT"]) còn `User`
+   * lưu dạng CHUỖI. Input cần chuỗi → luôn chuẩn hoá về string.
    * @param {*} value
    * @returns {string}
    */
@@ -490,19 +514,24 @@ function EditTab({ user, counselor, onSave }) {
 
   const update = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
-  // Đóng form xong thì xoá draft → các ô quay về giá trị từ server.
-  const handleSubmit = (e) => {
+  /**
+   * Submit form → `PATCH /counselors/:id`.
+   *
+   * Chỉ xoá draft khi server đã nhận — nếu xoá sớm và request lỗi, người dùng
+   * mất trắng những gì vừa gõ mà không có gì hiện lại.
+   */
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.fullName.trim()) return
-    onSave?.({
+    await onSave?.({
       fullName: form.fullName.trim(),
       email: form.email.trim(),
-      // counselors.json lưu `specialty` dạng mảng → nối chuỗi người dùng nhập.
       specialty: toText(form.specialty)
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
     })
+    setDraft({})
   }
 
   return (
@@ -550,8 +579,8 @@ function EditTab({ user, counselor, onSave }) {
             </div>
           </div>
           <div className="flex justify-end pt-2">
-            <Button type="submit" variant="brand" disabled={!form.fullName.trim()}>
-              <Save className="h-4 w-4" /> Lưu thay đổi
+            <Button type="submit" variant="brand" disabled={!form.fullName.trim() || isSaving}>
+              <Save className="h-4 w-4" /> {isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}
             </Button>
           </div>
         </form>

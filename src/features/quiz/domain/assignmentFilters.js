@@ -8,8 +8,6 @@
  * Pure module: không import React, không đọc localStorage.
  */
 
-import { isSameCounselor } from '@/core/idBridge'
-
 /** Trạng thái hiển thị sau khi quy về "còn hiệu lực" hay không. */
 export function isOverdue(assignment, now = new Date()) {
   if (!assignment?.dueDate) return false
@@ -60,7 +58,7 @@ export function filterAssignments(assignments, filters = {}) {
   const q = search?.trim().toLowerCase()
 
   return (assignments || []).filter((a) => {
-    if (therapistId && !isSameCounselor(a.therapistId, therapistId)) return false
+    if (therapistId && a.therapistId !== therapistId) return false
     if (clientId && a.clientId !== clientId) return false
     if (courseId && a.courseId !== courseId) return false
     if (status && status !== 'all' && effectiveStatus(a, now) !== status) return false

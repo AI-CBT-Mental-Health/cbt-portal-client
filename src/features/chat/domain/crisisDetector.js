@@ -1,9 +1,21 @@
 /**
- * @file Crisis detector — port từ public/js/ai/crisisDetector.js.
- * Keyword scan tiếng Việt + sentiment cue. Trả severity (none/low/medium/high) + flagged terms + escalation actions.
+ * @file Crisis detector — bản chạy tức thời trong trình duyệt.
  *
- * Update Phase 0.3 (Brief CBT Clinical Integration): thêm hard-block action cho high severity,
- * Vietnam hotline routing, location-aware escalation.
+ * Keyword scan tiếng Việt + sentiment cue. Trả severity (none/low/medium/high)
+ * + flagged terms + escalation actions.
+ *
+ * ⚠ Bản server (`POST /crisis/detect` → `modules/crisis/domain/crisisDetector.ts`)
+ * mới là bản **quyết định**: nó ghi audit trail khi severity >= medium — bắt
+ * buộc cho hồ sơ lâm sàng, bản trong trình duyệt không ai ghi lại được.
+ * Xem `useDetectCrisis()` trong `features/clinical/data/useClinical.js`.
+ *
+ * Vì sao vẫn giữ bản local: chat gửi tin nhắn phải hiện cảnh báo ngay, chờ
+ * round-trip thì bệnh nhân đã đọc xong tin. Luồng an toàn là: dùng kết quả
+ * local để hiển thị ngay, đồng thời gửi lên server để ghi nhận.
+ *
+ * `suggestHotlines` cần danh sách hotline đã tải từ `useCrisisResources()` —
+ * truyền vào qua `context.hotlines`. Trước đây nó đọc thẳng JSON trong
+ * bundle, tức số cứu người bị đóng băng vào build.
  */
 
 import { escalateToEmergency, suggestHotlines } from '@/features/crisis/domain/safetyPlan'
@@ -34,7 +46,7 @@ const LOW_RISK_KEYWORDS = [
 /**
  * Detect crisis từ text.
  * @param {string} text
- * @param {object} [context] — { location, hasSafetyPlan, language }
+ * @param {object} [context] — { location, hasSafetyPlan, language, hotlines }
  * @returns {{
  *   severity: CrisisSeverity,
  *   flaggedTerms: string[],
@@ -74,7 +86,7 @@ export function detectCrisis(text, context = {}) {
 
   // Get escalation actions + hotlines
   const actions = escalateToEmergency(severity, context)
-  const hotlines = severity === 'none' ? [] : suggestHotlines(context)
+  const hotlines = severity === 'none' ? [] : suggestHotlines(context.hotlines, context)
 
   // Hard-block: when severity is high → user cannot continue using chat/intake
   const hardBlock = severity === 'high'

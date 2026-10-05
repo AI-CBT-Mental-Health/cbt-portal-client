@@ -19,11 +19,14 @@ describe('executeHandout - thought record 7-col', () => {
       evidenceFor: 'Hay sai sót',
       evidenceAgainst: 'Được khen tuần trước',
       alternativeThought: 'Mình có thể cải thiện',
-      rateMoodNow: 50,
+      rateMoodBefore: 30,
+      rateMoodNow: 60,
     })
     expect(result.valid).toBe(true)
     expect(result.outputs.completed).toBe(true)
-    expect(result.moodDelta.improvement).toBe(true)
+    // Thought Record delta uses evidenceFor/evidenceAgainst balance,
+    // not mood. Khi cả hai phía đều có, `balanced` = true.
+    expect(result.moodDelta.balanced).toBe(true)
   })
 
   it('fails with missing required', () => {

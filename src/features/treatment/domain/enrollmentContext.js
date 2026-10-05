@@ -14,10 +14,13 @@
  *   3. `null` — bệnh nhân mới, chưa gán chương trình → để bác sĩ chọn tay.
  *
  * Buổi hiện tại = `sessionNumber` của buổi hẹn đang mở (schedule đã có sẵn).
+ *
+ * LƯU Ý ID: trước đây file này gọi `isSameClient` / `curriculumIdForCourseId`
+ * từ `@/core/idBridge` để gộp 3 hệ id của mock data (`c-001` vs `client-001`,
+ * `depression-cbt` vs `curriculum-depression-001`). Nay BE đã gom về 1 id
+ * thống nhất qua `IdResolver` và dịch slug `courseId` ngay ở route, nên so
+ * sánh trực tiếp `===` là đúng — giữ shim chỉ che lỗi so khớp sai.
  */
-
-import { isSameClient } from '@/core/idBridge'
-import { curriculumIdForCourseId } from '@/core/idBridge'
 
 /**
  * Buổi hẹn của 1 bệnh nhân, mới nhất trước.
@@ -28,7 +31,7 @@ import { curriculumIdForCourseId } from '@/core/idBridge'
 export function sessionsOfClient(sessions, clientId) {
   if (!clientId) return []
   return (sessions || [])
-    .filter((s) => isSameClient(s.clientId, clientId))
+    .filter((s) => s.clientId === clientId)
     .sort((a, b) => new Date(a.scheduledAt || 0) - new Date(b.scheduledAt || 0))
 }
 
@@ -39,7 +42,7 @@ export function sessionsOfClient(sessions, clientId) {
  *
  * @param {object[]} sessions - tất cả buổi hẹn
  * @param {string} clientId
- * @returns {string|null} courseId dạng schedule (`depression-cbt`) hoặc null
+ * @returns {string|null} `courseId` (đã là id curriculum thật) hoặc null
  */
 export function inferCourseIdFromSchedule(sessions, clientId) {
   const counts = new Map()
@@ -82,11 +85,10 @@ export function resolveEnrolledCurriculum({ client, sessions, curricula }) {
     }
   }
 
-  // 2. Suy ra từ lịch hẹn.
+  // 2. Suy ra từ lịch hẹn. BE đã dịch `courseId` sang id curriculum thật.
   const scheduleCourseId = inferCourseIdFromSchedule(sessions, client?.id)
   if (scheduleCourseId) {
-    const curriculumId = curriculumIdForCourseId(scheduleCourseId)
-    const curriculum = list.find((c) => c.id === curriculumId) || null
+    const curriculum = list.find((c) => c.id === scheduleCourseId) || null
     if (curriculum) {
       return { curriculum, courseId: curriculum.id, sessionNumber: null, source: 'schedule' }
     }
@@ -117,8 +119,7 @@ export function resolveFromScheduleSession({ session, curricula }) {
   if (!session?.courseId) {
     return { curriculum: null, courseId: null, sessionNumber: null, source: null }
   }
-  const curriculumId = curriculumIdForCourseId(session.courseId)
-  const curriculum = (curricula || []).find((c) => c.id === curriculumId) || null
+  const curriculum = (curricula || []).find((c) => c.id === session.courseId) || null
   const sessionNumber = Number.isFinite(session.sessionNumber) && session.sessionNumber > 0
     ? session.sessionNumber
     : null
@@ -164,9 +165,8 @@ export function listClientEnrollments({ client, sessions, curricula }) {
   }
 
   const rows = []
-  for (const [scheduleCourseId, entry] of byCourse) {
-    const curriculumId = curriculumIdForCourseId(scheduleCourseId)
-    const curriculum = list.find((c) => c.id === curriculumId)
+  for (const [courseId, entry] of byCourse) {
+    const curriculum = list.find((c) => c.id === courseId)
     if (!curriculum) continue
     const num = entry.lastSession?.sessionNumber
     rows.push({

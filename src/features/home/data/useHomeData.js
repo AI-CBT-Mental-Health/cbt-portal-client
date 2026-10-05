@@ -3,8 +3,16 @@ import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/core/http/httpClient'
 
 /**
- * @file Data hooks cho HomePage sections.
- * Mỗi hook trả về array các items từ mock data.
+ * @file Data hooks cho HomePage sections — đọc từ content endpoints của BE.
+ *
+ * Mỗi hook trả về mảng items đã tách khỏi envelope `{ key: [...] }` để
+ * component không phải biết tên key.
+ *
+ * VÌ SAO `useStats` dùng `/dashboard/stats` chứ không phải `/stats`:
+ * BE có cả 2 route trỏ cùng bảng `platform_stats`. Route `/dashboard/*` là
+ * bền về sau (nếu sau này số liệu marketing tính theo ngày thì chỉ đổi route
+ * dashboard), còn `/stats` đứng ở root content sẽ bị lẫn với
+ * `/dashboard/client`, `/dashboard/therapist` khi đọc.
  */
 
 const STALE = 5 * 60 * 1000
@@ -24,7 +32,7 @@ export function useStats() {
   return useQuery({
     queryKey: ['stats'],
     queryFn: async () => {
-      const data = await apiFetch('stats')
+      const data = await apiFetch('dashboard/stats')
       return data.stats || []
     },
     staleTime: STALE,

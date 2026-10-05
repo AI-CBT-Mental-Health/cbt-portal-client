@@ -17,24 +17,20 @@ import {
   Users,
 } from 'lucide-react'
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  DecorativeBlob,
-  Input,
-  SectionHeading,
-  Textarea,
-  UploadList,
-} from '@/components/ui'
+import { Badge, Button, Card, CardContent, DecorativeBlob, Input, SectionHeading, Textarea, UploadList } from '@/components/ui'
 import { SessionEditor } from '@/components/curriculum/session-editor'
 import { SessionTemplateModal } from '@/components/curriculum/session-template-modal'
+import { cloneUploads } from '@/core/storage/cloneUploads'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useCurriculumTemplates } from '@/features/curricula/data/useCurriculumTemplates'
-import { useMyCoursesStore } from '@/stores/myCoursesStore'
+import {
+  useCloneCurriculum,
+  useCreateCurriculum,
+  useDeleteCurriculum,
+  useMyCurricula,
+} from '@/features/curricula/data/useMyCurricula'
 import { useToastStore } from '@/app/providers/toastStore'
 
 /**
@@ -47,7 +43,8 @@ export function TherapistCoursesPage() {
   const [tab, setTab] = useState('library')
   const { data: curriculaData } = useCurricula()
   const { data: templatesData } = useCurriculumTemplates()
-  const myCourses = useMyCoursesStore((s) => s.myCourses)
+  const { data: mineData } = useMyCurricula()
+  const myCourses = mineData?.curricula || []
 
   const library = curriculaData?.curricula || []
   const templates = templatesData?.templates || []
@@ -104,29 +101,38 @@ export function TherapistCoursesPage() {
 }
 
 function LibraryTab({ library }) {
-  const clone = useMyCoursesStore((s) => s.clone)
   const push = useToastStore((s) => s.push)
   const [cloningId, setCloningId] = useState(null)
   const navigate = useNavigate()
+  const { mutate: clone, isPending } = useCloneCurriculum()
 
   /**
    * Clone curriculum mẫu kèm tài liệu, rồi chuyển sang bản của mình.
    *
-   * Trước đây chỉ có nút "Xem chi tiết" dẫn tới trang chi tiết, phải bấm thêm
-   * 1 lần nữa mới clone — thêm ma sát không cần thiết.
+   * Metadata + sessions do BE nhân bản; tài liệu đính kèm vẫn nằm trong
+   * IndexedDB nên vẫn phải copy thủ công (Blob không nằm trong DB của BE).
+   * `scopeId` đích là id do **BE sinh** — không dùng id local như trước.
    */
   const handleClone = async (source) => {
     setCloningId(source.id)
-    const { course, fileClone } = clone(source)
-    const { cloned, failed } = await fileClone
-    push(
-      failed > 0 ? 'warning' : 'success',
-      failed > 0
-        ? `Đã clone "${source.shortTitle || source.title}". ${cloned} tài liệu sao chép, ${failed} tệp lỗi.`
-        : `Đã clone "${source.shortTitle || source.title}"${cloned ? ` kèm ${cloned} tài liệu` : ''}.`,
-    )
-    setCloningId(null)
-    navigate(`/therapist/courses/${course.id}`)
+    try {
+      const course = await new Promise((resolve, reject) => {
+        clone(source, { onSuccess: resolve, onError: reject })
+      })
+      // Tài liệu mẫu (`template/<sourceId>`) → tài liệu của khoá clone (`course/<id>`).
+      const { cloned, failed } = await cloneUploads('template', source.id, 'course', course.id)
+      push(
+        failed > 0 ? 'warning' : 'success',
+        failed > 0
+          ? `Đã clone "${source.shortTitle || source.title}". ${cloned} tài liệu sao chép, ${failed} tệp lỗi.`
+          : `Đã clone "${source.shortTitle || source.title}"${cloned ? ` kèm ${cloned} tài liệu` : ''}.`,
+      )
+      navigate(`/therapist/courses/${course.id}`)
+    } catch (err) {
+      push('danger', err?.message || 'Không clone được khóa học.')
+    } finally {
+      setCloningId(null)
+    }
   }
 
   return (
@@ -207,7 +213,20 @@ function LibraryTab({ library }) {
 }
 
 function MyCoursesTab({ myCourses }) {
-  const removeMyCourse = useMyCoursesStore((s) => s.remove)
+  const push = useToastStore((s) => s.push)
+  const { mutate: removeCourse, isPending: isRemoving } = useDeleteCurriculum()
+
+  /**
+   * Xoá khóa học — BE xoá mềm nên enrollment cũ vẫn còn, chỉ ẩn khỏi danh sách.
+   * Nút bị khoá trong lúc gọi để tránh bấm hai lần tạo hai request.
+   */
+  const handleRemove = (course) => {
+    if (!confirm(`Xóa "${course.title}"?`)) return
+    removeCourse(course.id, {
+      onSuccess: () => push('info', `Đã xoá "${course.title}".`),
+      onError: (err) => push('danger', err?.message || 'Không xoá được khóa học.'),
+    })
+  }
 
   if (myCourses.length === 0) {
     return (
@@ -271,8 +290,9 @@ function MyCoursesTab({ myCourses }) {
                 type="button"
                 onClick={(e) => {
                   e.preventDefault()
-                  if (confirm(`Xóa "${c.title}"?`)) removeMyCourse(c.id)
+                  handleRemove(c)
                 }}
+                disabled={isRemoving}
                 className="inline-flex items-center gap-1 text-xs text-[var(--color-muted)] transition-colors hover:text-red-600"
                 aria-label={`Xóa ${c.title}`}
               >
@@ -305,7 +325,7 @@ function BuilderTab({ library, templates = [] }) {
   const [expandedSession, setExpandedSession] = useState(null)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
 
-  const addCourse = useMyCoursesStore((s) => s.add)
+  const { mutate: createCourse, isPending: isPublishing } = useCreateCurriculum()
   const push = useToastStore((s) => s.push)
   const { handleQuizSubmit } = useQuizAssignment()
 
@@ -415,25 +435,36 @@ function BuilderTab({ library, templates = [] }) {
   }
 
   /**
-   * Publish curriculum xuống store (ghi thật vào localStorage).
-   * BUG P0: nút Publish trước đây không có onClick.
+   * Publish curriculum xuống DB qua `POST /curricula`.
+   *
+   * BE bắt buộc `title` khác rỗng ở cả curriculum lẫn từng session, nên draft
+   * đang soạn dở (buổi chưa đặt tên) vẫn publish được — `toCurriculumApiBody`
+   * điền tên mặc định. Việc này quan trọng: nếu siết ở BE thì người dùng mất
+   * toàn bộ nội dung đã gõ chỉ vì 1 buổi còn trống.
    */
   const handlePublish = () => {
     if (!draft.title.trim()) {
       push('warning', 'Chưa có tiêu đề — không thể publish.')
       return
     }
-    const saved = addCourse({
-      ...draft,
-      shortTitle: draft.shortTitle || draft.title,
-      sessionCount: draft.sessionCount,
-      sessions: Array.from({ length: draft.sessionCount }, (_, i) => {
-        const s = draft.sessions[i]
-        return s || blankSession(i + 1, draft.sessionDurationMin)
-      }),
-    })
-    push('success', `Đã publish "${saved.title}" vào Khóa học của tôi.`)
-    setStep(3)
+    createCourse(
+      {
+        ...draft,
+        shortTitle: draft.shortTitle || draft.title,
+        sessionCount: draft.sessionCount,
+        sessions: Array.from({ length: draft.sessionCount }, (_, i) => {
+          const s = draft.sessions[i]
+          return s || blankSession(i + 1, draft.sessionDurationMin)
+        }),
+      },
+      {
+        onSuccess: (saved) => {
+          push('success', `Đã publish "${saved.title}" vào Khóa học của tôi.`)
+          setStep(3)
+        },
+        onError: (err) => push('danger', err?.message || 'Không publish được khóa học.'),
+      },
+    )
   }
 
   return (
@@ -664,8 +695,21 @@ function BuilderTab({ library, templates = [] }) {
                   Tạo bài tập
                 </Button>
                 {/* BUG P0: nút này trước đây không có onClick nên bấm không ăn. */}
-                <Button variant="brand" size="lg" onClick={handlePublish}>
-                  <CheckCircle2 className="h-4 w-4" /> Publish curriculum
+                <Button
+                  variant="brand"
+                  size="lg"
+                  onClick={handlePublish}
+                  disabled={isPublishing}
+                >
+                  {isPublishing ? (
+                    <>
+                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Đang lưu…
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" /> Publish curriculum
+                    </>
+                  )}
                 </Button>
               </div>
             </div>

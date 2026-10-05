@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   Building2,
@@ -23,18 +23,30 @@ import {
   SectionHeading,
   Textarea,
 } from '@/components/ui'
-import { formatDateTime, severityColor } from '@/core/format'
-import crisisResources from '@/../public/data/crisis-resources.json'
+import { useToastStore } from '@/app/providers/toastStore'
+import {
+  useSaveSafetyPlan,
+  useSafetyPlan,
+} from '@/features/clinical/data/useClinical'
+import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
 import {
   buildSafetyPlan,
+  hotlinePriority,
+  toHotlineCard,
   validateSafetyPlan,
   calculateSafetyPlanCompletion,
 } from '@/features/crisis/domain/safetyPlan'
-import { useToastStore } from '@/app/providers/toastStore'
 
 /**
  * @file ClientCrisisSupportPage — Hard-block destination khi PHQ-9 Q9 ≥ 1 hoặc score ≥ 15.
  * Hiển thị hotline cards, Stanley-Brown Safety Plan builder (6 bước).
+ *
+ * Cả hotline lẫn safety plan đã sang BE:
+ *  - hotline: `GET /crisis/hotlines` (trước đây import thẳng
+ *    `public/data/crisis-resources.json` — tức là số điện thoại cứu người nằm
+ *    trong bundle của FE, không sửa được ngoài production và không có audit).
+ *  - plan: `GET/POST /crisis/safety-plan*` (trước đây chỉ `localStorage` — tham
+ *    vấn viên không bao giờ thấy kế hoạch an toàn mà bệnh nhân đã lập).
  */
 export function ClientCrisisSupportPage() {
   const navigate = useNavigate()
@@ -44,9 +56,15 @@ export function ClientCrisisSupportPage() {
   const phqResult = location.state?.phqResult
   const fromIntake = location.state?.fromIntake || false
 
+  const { data: hotlinesData, isLoading: hotlinesLoading } = useCrisisResources()
+  const { data: savedPlanData } = useSafetyPlan()
+  const savePlanMutation = useSaveSafetyPlan()
+
   const [step, setStep] = useState(1)
-  const [plan, setPlan] = useState(
-    buildSafetyPlan({
+  // Khởi tạo từ plan đã lưu nếu có — bệnh nhân quay lại sau lần khủng hoảng
+  // trước không phải soạn lại 6 bước từ đầu.
+  const [plan, setPlan] = useState(() =>
+    buildSafetyPlan(savedPlanData?.plan || {
       clientId: 'current',
       warningSigns: [],
       internalCoping: [],
@@ -61,6 +79,10 @@ export function ClientCrisisSupportPage() {
   )
   const [confirmSafe, setConfirmSafe] = useState(false)
 
+  // `toHotlineCard` chuẩn hoá entity của BE (`available24h: boolean`) về shape
+  // UI dùng (`availability: string`). Làm ở đây một lần thay vì rải ở từng chỗ.
+  const hotlines = (hotlinesData?.hotlines || []).map(toHotlineCard)
+  const planId = savedPlanData?.plan?.id
   const completion = calculateSafetyPlanCompletion(plan)
 
   const updatePlan = (patch) => setPlan((p) => ({ ...p, ...patch }))
@@ -74,16 +96,21 @@ export function ClientCrisisSupportPage() {
     updatePlan({ [key]: plan[key].filter((_, i) => i !== idx) })
   }
 
-  const savePlan = () => {
+  const savePlan = async () => {
     const validation = validateSafetyPlan(plan)
     if (!validation.valid) {
       push('error', `Cần hoàn thiện: ${validation.missingSteps.join(', ')}`)
       return
     }
-    push('success', 'Đã lưu Safety Plan!')
-    // In real app: send to backend. Here: save to localStorage
-    localStorage.setItem('safetyPlan', JSON.stringify(plan))
-    setStep(3)
+    try {
+      // BE tự validate lại bằng `validateSafetyPlan` phía server và trả
+      // `completionPercent`; ta dùng kết quả đó để không tự tính 2 lần.
+      await savePlanMutation.mutateAsync({ plan, planId })
+      push('success', 'Đã lưu Safety Plan!')
+      setStep(3)
+    } catch (err) {
+      push('error', err?.message || 'Không lưu được Safety Plan. Vui lòng thử lại.')
+    }
   }
 
   return (
@@ -130,6 +157,8 @@ export function ClientCrisisSupportPage() {
 
       {step === 1 && (
         <Step1Hotlines
+          hotlines={hotlines}
+          isLoading={hotlinesLoading}
           plan={plan}
           updatePlan={updatePlan}
           onContinue={() => setStep(2)}
@@ -141,6 +170,7 @@ export function ClientCrisisSupportPage() {
           addItem={addItem}
           removeItem={removeItem}
           completion={completion}
+          isSaving={savePlanMutation.isPending}
           onBack={() => setStep(1)}
           onSave={savePlan}
         />
@@ -160,22 +190,27 @@ export function ClientCrisisSupportPage() {
   )
 }
 
-function Step1Hotlines({ plan, updatePlan, onContinue }) {
-  const [newContact, setNewContact] = useState('')
+function Step1Hotlines({ hotlines, isLoading, plan, updatePlan, onContinue }) {
   const [location, setLocation] = useState(plan.location)
   const [emergencyContact, setEmergencyContact] = useState(plan.emergencyContact)
-
-  const grouped = crisisResources.hotlines.reduce((acc, h) => {
-    if (!acc[h.type]) acc[h.type] = []
-    acc[h.type].push(h)
-    return acc
-  }, {})
 
   return (
     <>
       {/* Emergency call cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {crisisResources.hotlines.slice(0, 6).map((h) => (
+        {isLoading && (
+          <p className="text-sm text-[var(--color-muted)] md:col-span-2 lg:col-span-3">
+            Đang tải đường dây khẩn cấp…
+          </p>
+        )}
+        {/* Sắp xếp lại: đường dây cứu người (115) và khủng hoảng (111) luôn
+            lên đầu. Trước đây lấy `slice(0, 6)` theo thứ tự file JSON — nếu DB
+            xếp khác thì số cứu người có thể không xuất hiện, mà đây là màn
+            hình khủng hoảng, thiếu số là thiếu an toàn. */}
+        {[...hotlines]
+          .sort((a, b) => hotlinePriority(a) - hotlinePriority(b))
+          .slice(0, 6)
+          .map((h) => (
           <Card key={h.id} className="border-2 border-red-200">
             <CardContent className="p-5">
               <div className="flex items-start justify-between">

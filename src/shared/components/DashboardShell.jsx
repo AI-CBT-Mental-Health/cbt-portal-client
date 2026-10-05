@@ -34,6 +34,7 @@ const ROLE_NAV_ITEMS = {
   client: [
     { to: '/client/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/client/intake', label: 'Đánh giá PHQ-9', icon: ClipboardList },
+    { to: '/client/screening', label: 'Sàng lọc & Tiến triển', icon: BarChart3 },
     { to: '/client/counselors', label: 'Tham vấn viên', icon: Users },
     { to: '/client/chat', label: 'Chat', icon: MessageCircle },
     { to: '/client/mood', label: 'Mood log', icon: PenLine },

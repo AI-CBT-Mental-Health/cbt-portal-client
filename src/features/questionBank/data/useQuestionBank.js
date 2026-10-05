@@ -3,12 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/core/http/httpClient'
 import { getCurrentUser } from '@/data/mockAuth'
 import {
-  archiveQuestion,
-  mergeWithSeed,
-  upsertManyQuestions,
-  upsertQuestion,
-} from '@/data/mockQuestionBank'
-import {
   SCOPE_GLOBAL,
   STATUS_ARCHIVED,
   STATUS_DRAFT,
@@ -20,11 +14,16 @@ import {
 } from '@/features/questionBank/domain/questionBank'
 
 /**
- * @file useQuestionBank — hooks đọc/ghi ngân hàng câu hỏi.
+ * @file useQuestionBank — hooks đọc/ghi ngân hàng câu hỏi qua API BE.
  *
  * Mô hình quyền (xem `domain/questionBank.js`):
  *   - `scope: 'global'`  → admin soạn, mọi tham vấn viên đọc, không ai sửa.
  *   - `scope: 'personal'` → mỗi tham vấn viên tự thêm, chỉ chính họ thấy/sửa.
+ *
+ * BE đã lo phần lọc: `GET /question-bank` chỉ trả kho chung + kho riêng của
+ * người đang đăng nhập, và tự chặn ghi vượt quyền (`403`). FE vẫn kiểm tra
+ * lại trước khi gọi để báo lỗi bằng tiếng Việt dễ hiểu thay vì hiện message
+ * kỹ thuật từ server.
  */
 
 const RESOURCE = 'question-bank'
@@ -41,9 +40,8 @@ export function useQuestionBank() {
   return useQuery({
     queryKey: [RESOURCE],
     queryFn: async () => {
-      const seed = await apiFetch(RESOURCE)
-      const { questions } = mergeWithSeed(seed)
-      return { questions: questions.filter((q) => q.status !== 'archived') }
+      const data = await apiFetch(RESOURCE)
+      return { questions: (data.questions || []).filter((q) => q.status !== STATUS_ARCHIVED) }
     },
     staleTime: 60 * 1000,
   })
@@ -90,7 +88,38 @@ export function useBankQuestion(id) {
 }
 
 /**
+ * Tách payload cua 1 câu thanh cac truong BE nhan truc tiep.
+ *
+ * BE luu phan dac thu cua cau (`options`, `blanks`, `pairs`...) trong cot
+ * `payload` rieng, con FE lam viec tren shape phang. Ghep 2 lai o day de
+ * `useSaveQuestion` khong phai biet chi tiet luu tru.
+ *
+ * @param {object} question
+ */
+function toApiBody(question) {
+  const {
+    id: _id,
+    scope: _scope,
+    status: _status,
+    createdBy: _createdBy,
+    clonedFrom: clonedFromProp,
+    updatedAt: _updatedAt,
+    createdAt: _createdAt,
+    // `quizId` chi co o cau da keo vao bai — ngan hang thi luon NULL.
+    quizId: _quizId,
+    ...rest
+  } = question
+  return {
+    ...rest,
+    clonedFrom: clonedFromProp ?? null,
+    payload: rest,
+  }
+}
+
+/**
  * Thêm/sửa 1 câu hỏi. Tự kiểm tra quyền sở hữu trước khi ghi.
+ *
+ * `id` do BE sinh khi tạo, nên câu chưa có id = thêm mới, có id = sửa.
  *
  * @returns {import('@tanstack/react-query').UseMutationResult}
  */
@@ -105,7 +134,18 @@ export function useSaveQuestion() {
       if (question.scope !== SCOPE_GLOBAL && question.createdBy && question.createdBy !== user?.id) {
         throw new Error('Chỉ sửa được câu hỏi trong kho của chính mình.')
       }
-      return upsertQuestion({ ...question, createdBy: question.createdBy || user?.id })
+
+      const body = {
+        ...toApiBody(question),
+        createdBy: question.createdBy || user?.id,
+      }
+      if (!question.id) {
+        return apiFetch(RESOURCE, { method: 'POST', body })
+      }
+      return apiFetch(`${RESOURCE}/${encodeURIComponent(question.id)}`, {
+        method: 'PUT',
+        body,
+      })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
@@ -115,8 +155,8 @@ export function useSaveQuestion() {
  * Sao chép câu từ kho chung sang kho cá nhân.
  *
  * Gọi `cloneToPersonalBank` cho từng câu nguồn (domain xử lý việc đổi id đáp án
- * và ghi `clonedFrom`), rồi lưu cả lô. Câu đã có bản clone trong kho cá nhân
- * thì bỏ qua — tránh bấm 2 lần sinh 2 bản trùng nội dung.
+ * và ghi `clonedFrom`), rồi tạo từng bản sao qua API. Câu đã có bản clone
+ * trong kho cá nhân thì bỏ qua — tránh bấm 2 lần sinh 2 bản trùng nội dung.
  *
  * @param {{ sources: object[] }} params
  * @returns {import('@tanstack/react-query').UseMutationResult<{created: number}>}
@@ -126,8 +166,8 @@ export function useCloneQuestionsToPersonal() {
   return useMutation({
     mutationFn: async ({ sources }) => {
       const user = getCurrentUser()
-      const { questions } = mergeWithSeed(await apiFetch(RESOURCE))
-      const { personal } = splitByScope(questions, user?.id)
+      const { questions } = await apiFetch(RESOURCE)
+      const { personal } = splitByScope(questions.questions || [], user?.id)
       const personalIds = new Set(personal.map((q) => q.id))
       const clonedSources = (sources || []).filter((s) => s.scope === SCOPE_GLOBAL)
 
@@ -135,11 +175,18 @@ export function useCloneQuestionsToPersonal() {
       const alreadyCloned = new Set(personal.map((q) => q.clonedFrom).filter(Boolean))
       const todo = clonedSources.filter((s) => !alreadyCloned.has(s.id))
 
-      if (todo.length === 0) {
-        return { created: 0 }
-      }
-      const clones = todo.map((s) => cloneToPersonalBank(s, { existingIds: [...personalIds], clonedBy: user?.id }))
-      upsertManyQuestions(clones)
+      if (todo.length === 0) return { created: 0 }
+
+      const clones = todo.map((s) =>
+        cloneToPersonalBank(s, { existingIds: [...personalIds], clonedBy: user?.id }),
+      )
+      // Clone la thao tac tao ban sao: BE KHONG duoc gan `id` tu client (do
+      // server sinh de tranh trung), nen bo id di truoc khi gui.
+      await Promise.all(
+        clones.map(({ id, ...clone }) =>
+          apiFetch(RESOURCE, { method: 'POST', body: { ...clone, payload: clone } }),
+        ),
+      )
       return { created: clones.length }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
@@ -159,7 +206,7 @@ export function useDeleteQuestion() {
       if (!canDeleteQuestion(question, user)) {
         throw new Error('Không có quyền xoá câu hỏi này.')
       }
-      return archiveQuestion(question.id)
+      return apiFetch(`${RESOURCE}/${encodeURIComponent(question.id)}`, { method: 'DELETE' })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
@@ -189,7 +236,10 @@ export function useSetQuestionStatus() {
       if (![STATUS_DRAFT, STATUS_PUBLISHED, STATUS_ARCHIVED].includes(status)) {
         throw new Error(`Trạng thái "${status}" không hợp lệ.`)
       }
-      return upsertQuestion({ ...question, status })
+      return apiFetch(`${RESOURCE}/${encodeURIComponent(question.id)}`, {
+        method: 'PUT',
+        body: { status },
+      })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })

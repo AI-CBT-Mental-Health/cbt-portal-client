@@ -1,9 +1,18 @@
-import { Activity, ArrowRight, Brain, ClipboardList, FileQuestion, Heart, MessageCircle, PenLine, Sparkles } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  Brain,
+  ClipboardList,
+  FileQuestion,
+  Heart,
+  MessageCircle,
+  PenLine,
+  Sparkles,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import {
   Badge,
-  Button,
   Card,
   CardContent,
   Counter,
@@ -11,24 +20,38 @@ import {
   SectionHeading,
 } from '@/components/ui'
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
-import { getCurrentUser } from '@/data/mockAuth'
-import { severityFromScore } from '@/shared/constants/severity'
+import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
+import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
+import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
+import { getCurrentUser } from '@/stores/authStore'
 
 /**
  * @file ClientDashboardPage — với design soul: stat cards gradient + quick actions grid.
+ *
+ * Toàn bộ số liệu đến từ `GET /dashboard/client` + `GET /schedule/sessions`.
+ * Trước đây số PHQ-9 (12), phiên sắp tới và bài tập đều **ghi cứng** trong
+ * component — mọi bệnh nhân thấy đúng một bệnh nhân giả, và bệnh nhân thật vẫn
+ * không thấy điểm của mình. Đây là lý do cần đọc API chứ không phải mock.
  */
 export function ClientDashboardPage() {
   const user = getCurrentUser()
-  const phq9 = { score: 12, severity: severityFromScore(12) }
-  const upcomingSessions = [
-    { id: 1, counselor: 'TS. Trần Thanh Hà', when: '2026-10-08T09:00:00' },
-  ]
-  const homework = [
-    { id: 1, title: 'Nhật ký suy nghĩ tuần 2', due: '2026-10-10' },
-  ]
+  const { data, isLoading, isError } = useClientDashboard()
+  const { sessions } = useScheduleSessions()
 
-  // Mức nguy hiểm: 15+ điểm PHQ-9 cần can thiệp an toàn tích cực.
-  const isCrisis = phq9.score >= 15
+  // Điểm PHQ-9 mới nhất. BE trả `phq9History` tối đa 10 bản ghi, mới nhất trước.
+  const latestPhq9 = data?.phq9History?.[0]
+  const phq9Score = latestPhq9?.score ?? null
+  const phq9Severity = phq9Score != null ? phq9SeverityFromScore(phq9Score) : null
+
+  // Buổi hẹn sắp tới: BE đã lọc theo `clientId = req.user.id` cho role client.
+  const upcomingSessions = (sessions || [])
+    .filter((s) => new Date(s.scheduledAt) >= new Date() && s.status !== 'cancelled')
+    .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+    .slice(0, 3)
+
+  // Mức nguy hiểm: 15+ điểm PHQ-9 cần can thiệp an toàn tích cực. Cờ `crisis`
+  // (câu 9) ưu tiên hơn vì là dấu hiệu trực tiếp hơn tổng điểm.
+  const isCrisis = latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
 
   return (
     <div className="space-y-8">
@@ -63,11 +86,15 @@ export function ClientDashboardPage() {
           <div>
             <div className="font-bold text-red-900">Chúng tôi quan tâm đến bạn</div>
             <div className="text-sm text-red-800">
-              Điểm PHQ-9 của bạn đang ở mức đáng lo ngại. Hãy gọi ngay đường dây hỗ trợ{' '}
-              <a href="tel:18001567" className="font-bold underline">
-                1800 1567
+              Điểm PHQ-9 của bạn đang ở mức đáng lo ngại. Hãy gọi ngay{' '}
+              <a href="tel:111" className="font-bold underline">
+                111
               </a>{' '}
-              (miễn phí, 24/7) hoặc liên hệ tham vấn viên.
+              (khủng hoảng tâm lý, miễn phí, 24/7) hoặc{' '}
+              <a href="tel:115" className="font-bold underline">
+                115
+              </a>{' '}
+              (cấp cứu y tế).
             </div>
           </div>
         </div>
@@ -79,23 +106,35 @@ export function ClientDashboardPage() {
           <div className="flex items-start justify-between">
             <div>
               <div className="cbt-stat-card-label">PHQ-9 gần nhất</div>
-              <div
-                className="mt-1 text-3xl font-black"
-                style={{ color: severityColor(phq9.severity) }}
-              >
-                {phq9.score}<span className="text-base font-medium text-[var(--color-muted)]">/27</span>
-              </div>
-              <Badge variant="info" className="mt-2">{severityLabel(phq9.severity)}</Badge>
+              {isLoading ? (
+                <div className="mt-1 h-9 w-24 animate-pulse rounded bg-brand-50" />
+              ) : phq9Score == null ? (
+                <>
+                  <div className="cbt-stat-card-value mt-1">—</div>
+                  <Badge variant="info" className="mt-2">Chưa đánh giá</Badge>
+                </>
+              ) : (
+                <>
+                  <div
+                    className="mt-1 text-3xl font-black"
+                    style={{ color: severityColor(phq9Severity.level) }}
+                  >
+                    {phq9Score}
+                    <span className="text-base font-medium text-[var(--color-muted)]">/27</span>
+                  </div>
+                  <Badge variant="info" className="mt-2">{severityLabel(phq9Severity.level)}</Badge>
+                </>
+              )}
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
               <ClipboardList className="h-5 w-5" />
             </div>
           </div>
           <Link
-            to="/client/intake"
+            to="/client/screening"
             className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            Làm lại đánh giá <ArrowRight className="h-3.5 w-3.5" />
+            Xem tiến triển &amp; làm lại <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -106,9 +145,9 @@ export function ClientDashboardPage() {
               <div className="cbt-stat-card-value mt-1">
                 <Counter target={upcomingSessions.length} duration={1200} />
               </div>
-              {upcomingSessions[0] && (
+              {data?.counselor && (
                 <p className="mt-2 text-sm text-[var(--color-muted)]">
-                  với {upcomingSessions[0].counselor}
+                  với {data.counselor.title} {data.counselor.fullName}
                 </p>
               )}
             </div>
@@ -118,7 +157,7 @@ export function ClientDashboardPage() {
           </div>
           <p className="mt-3 text-xs text-[var(--color-muted)]">
             {upcomingSessions[0]
-              ? formatDateTime(upcomingSessions[0].when)
+              ? formatDateTime(upcomingSessions[0].scheduledAt)
               : 'Chưa có lịch'}
           </p>
         </div>
@@ -126,9 +165,9 @@ export function ClientDashboardPage() {
         <div className="cbt-stat-card">
           <div className="flex items-start justify-between">
             <div>
-              <div className="cbt-stat-card-label">Bài tập chưa nộp</div>
+              <div className="cbt-stat-card-label">Chương trình đang học</div>
               <div className="cbt-stat-card-value mt-1">
-                <Counter target={homework.length} duration={1200} />
+                <Counter target={data?.counts?.activeEnrollments ?? 0} duration={1200} />
               </div>
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
@@ -136,111 +175,127 @@ export function ClientDashboardPage() {
             </div>
           </div>
           <Link
-            to="/client/exercises"
+            to="/client/curriculum"
             className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            Xem bài tập <ArrowRight className="h-3.5 w-3.5" />
+            Xem chương trình <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
+
+      {/* Safety plan + mood summary từ BE */}
+      {(data?.safetyPlan || data?.counts?.moodLogs > 0) && !isError && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {data?.safetyPlan && (
+            <Card>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold">Safety Plan</h3>
+                  <Badge variant={data.safetyPlan.completionPercent >= 100 ? 'success' : 'warning'}>
+                    {data.safetyPlan.completionPercent}% hoàn thành
+                  </Badge>
+                </div>
+                <p className="mt-2 text-sm text-[var(--color-muted)]">
+                  Cập nhật lần cuối {formatDateTime(data.safetyPlan.updatedAt)}
+                </p>
+                {data.safetyPlan.completionPercent < 100 && (
+                  <Link
+                    to="/client/crisis-support"
+                    className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
+                  >
+                    Hoàn thiện kế hoạch an toàn <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+              </CardContent>
+            </Card>
+          )}
+          {data?.counts?.moodLogs > 0 && (
+            <Card>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold">Mood log</h3>
+                  <Badge variant="brand">{data.counts.moodLogs} lần ghi</Badge>
+                </div>
+                <p className="mt-2 text-sm text-[var(--color-muted)]">
+                  Ghi cảm xúc hằng ngày giúp tham vấn viên theo dõi diễn biến của bạn.
+                </p>
+                <Link
+                  to="/client/mood"
+                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
+                >
+                  Mở mood log <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
 
       {/* Quick actions */}
       <Card>
         <CardContent className="p-6">
           <SectionHeading eyebrow="Nhanh" title="Hành động nhanh" />
           <div className="cbt-stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              to="/client/intake"
-              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-                <ClipboardList className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-semibold">Đánh giá PHQ-9</span>
-            </Link>
-
-            <Link
-              to="/client/chat"
-              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-                <MessageCircle className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-semibold">Chat với AI</span>
-            </Link>
-
-            <Link
-              to="/client/mood"
-              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-                <Activity className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-semibold">Ghi mood</span>
-            </Link>
-
-            <Link
-              to="/client/articles"
-              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-                <Brain className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-semibold">Đọc bài viết</span>
-            </Link>
-
-            <Link
-              to="/client/quizzes"
-              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-                <FileQuestion className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-semibold">Quiz của tôi</span>
-            </Link>
-
-            {/* Ôn tập AI: sinh câu hỏi ngẫu nhiên/theo chủ đề, không cần tham
-                vấn viên giao bài — tách bạch với "Quiz của tôi" ở trên. */}
-            <Link
-              to="/client/quiz"
-              className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-                <Brain className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-semibold">Ôn tập AI</span>
-            </Link>
+            <QuickAction to="/client/intake" icon={ClipboardList} label="Đánh giá PHQ-9" />
+            <QuickAction to="/client/screening" icon={Activity} label="Tiến triển &amp; GAD-7" />
+            <QuickAction to="/client/chat" icon={MessageCircle} label="Chat với AI" />
+            <QuickAction to="/client/mood" icon={PenLine} label="Ghi mood" />
+            <QuickAction to="/client/articles" icon={Brain} label="Đọc bài viết" />
+            <QuickAction to="/client/quizzes" icon={FileQuestion} label="Quiz của tôi" />
+            <QuickAction to="/client/curriculum" icon={ClipboardList} label="Chương trình" />
           </div>
         </CardContent>
       </Card>
 
-      {/* Recent activity / homework */}
+      {/* Buổi hẹn sắp tới */}
       <Card>
         <CardContent className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold">Bài tập sắp đến hạn</h2>
-            <Link to="/client/exercises" className="text-sm font-semibold text-brand-600 hover:underline">
+            <h2 className="text-lg font-bold">Buổi hẹn sắp tới</h2>
+            <Link to="/client/sessions" className="text-sm font-semibold text-brand-600 hover:underline">
               Xem tất cả
             </Link>
           </div>
-          <div className="space-y-3">
-            {homework.map((h) => (
-              <div
-                key={h.id}
-                className="flex items-center justify-between rounded-lg border border-[var(--color-border)] p-3 transition-colors hover:bg-[var(--color-surface-2)]"
-              >
-                <div>
-                  <div className="font-semibold">{h.title}</div>
-                  <div className="text-xs text-[var(--color-muted)]">
-                    Hạn nộp: {h.due}
+          {upcomingSessions.length === 0 ? (
+            <p className="text-sm text-[var(--color-muted)]">Chưa có buổi hẹn nào sắp tới.</p>
+          ) : (
+            <div className="space-y-3">
+              {upcomingSessions.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex items-center justify-between rounded-lg border border-[var(--color-border)] p-3 transition-colors hover:bg-[var(--color-surface-2)]"
+                >
+                  <div>
+                    <div className="font-semibold">{s.title}</div>
+                    <div className="text-xs text-[var(--color-muted)]">
+                      {formatDateTime(s.scheduledAt)}
+                      {s.clientName ? ` · ${s.clientName}` : ''}
+                    </div>
                   </div>
+                  <Badge variant="info">{s.duration} phút</Badge>
                 </div>
-                <Badge variant="warning">Sắp đến hạn</Badge>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+/**
+ * @param {{ to: string, icon: React.ComponentType<{className?: string}>, label: string }} props
+ */
+function QuickAction({ to, icon: Icon, label }) {
+  return (
+    <Link
+      to={to}
+      className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
+    >
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
+        <Icon className="h-6 w-6" />
+      </div>
+      <span className="text-sm font-semibold">{label}</span>
+    </Link>
   )
 }

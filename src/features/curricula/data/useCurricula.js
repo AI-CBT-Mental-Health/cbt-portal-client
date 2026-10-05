@@ -1,11 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueries } from '@tanstack/react-query'
 
 import { apiFetch } from '@/core/http/httpClient'
+import { fromCurriculumApi } from './useMyCurricula'
 
 /**
- * @file Curricula data hooks.
- * - useCurricula: list all curricula
- * - useCurriculum: single by id
+ * @file Curricula data hooks — đọc `GET /curricula` và `GET /curricula/:id`.
+ *
+ * BE lưu `agenda` dạng chuỗi trong cột `simple-json`, còn `SessionEditor` /
+ * `CourseEditorModal` cần `{ item, minutes }` — `fromCurriculumApi` ép 2 chiều
+ * nên các component không phải biết về khác biệt lưu trữ.
  */
 
 const RESOURCE = 'curricula'
@@ -16,39 +19,56 @@ const RESOURCE = 'curricula'
 export function useCurricula() {
   return useQuery({
     queryKey: [RESOURCE],
-    queryFn: () => apiFetch(RESOURCE),
+    queryFn: async () => {
+      const data = await apiFetch(RESOURCE)
+      return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
+    },
     staleTime: 5 * 60 * 1000,
   })
 }
 
 /**
+ * Chi tiết giáo trình + danh sách bệnh nhân đang học.
+ *
+ * BE trả `{ curriculum, enrollments }` — hook chỉ lấy `curriculum` ra để
+ * call site cũ (`useCurriculum(id).data`) không phải đổi.
+ *
  * @param {string} id
  */
 export function useCurriculum(id) {
-  return useQuery({
+  const query = useQuery({
     queryKey: [RESOURCE, id],
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
-      const found = (data.curricula || []).find((c) => c.id === id)
-      if (!found) throw new Error('Không tìm thấy giáo trình')
-      return found
-    },
+    queryFn: () => apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`),
     enabled: !!id,
     staleTime: 5 * 60 * 1000,
   })
+  return {
+    ...query,
+    data: fromCurriculumApi(query.data?.curriculum),
+    enrollments: query.data?.enrollments || [],
+  }
 }
 
 /**
- * @param {string[]} ids - curriculum ids
+ * Giáo trình theo danh sách id.
+ *
+ * Mỗi id là 1 request `GET /curricula/:id` chạy song song. `useQueries` giữ
+ * cache riêng cho từng id nên thêm/xoá 1 id không refetch lại cả danh sách.
+ *
+ * @param {string[]} ids
  */
 export function useCurriculaByIds(ids) {
-  return useQuery({
-    queryKey: [RESOURCE, 'byIds', ids],
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
-      return (data.curricula || []).filter((c) => ids.includes(c.id))
-    },
-    enabled: ids?.length > 0,
-    staleTime: 5 * 60 * 1000,
+  const wanted = ids || []
+  return useQueries({
+    queries: wanted.map((id) => ({
+      queryKey: [RESOURCE, id],
+      queryFn: () => apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`),
+      staleTime: 5 * 60 * 1000,
+    })),
+    combine: (results) => ({
+      data: results.map((r) => fromCurriculumApi(r.data?.curriculum)).filter(Boolean),
+      isLoading: results.some((r) => r.isLoading),
+      isError: results.some((r) => r.isError),
+    }),
   })
 }

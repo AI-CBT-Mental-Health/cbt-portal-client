@@ -12,20 +12,24 @@
  *   - Compact horizontal question-jump strip (grid 1-2 chữ số)
  *
  * Submit flow:
- * - Click "Nộp bài" → Done modal → "Xem kết quả" → render QuizResults
- * - Timer = 0 → Timeout modal → "Xem kết quả" → render QuizResults
+ * - Click "Nộp bài" → Done modal → "Xem kết quả" → gửi answers lên BE
+ * - Timer = 0 → Timeout modal → gửi answers lên BE
  *
  * Tính năng:
  * - 14 question types (mcq/multi/matching/ordering/...)
  * - Progress tracking
  * - Optional timer
- * - Submit → gọi gradeQuiz → render QuizResults
+ * - Submit → BE chấm điểm (`POST /quizzes/submit`) → render QuizResults
+ *
+ * VÌ SAO KHÔNG CHẤM Ở CLIENT: đáp án không được gửi xuống trình duyệt nữa
+ * (xem `GET /quizzes/:id` của BE — đáp án bị xoá khỏi payload trước khi trả).
+ * Chấm ở client đồng nghĩa bệnh nhân mở DevTools là biết đáp án, nên điểm số
+ * không còn ý nghĩa lâm sàng.
  */
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Send, Timer as TimerIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Loader2, Send, Timer as TimerIcon } from 'lucide-react'
 
 import { Badge, Button, Card, CardContent } from '@/components/ui'
-import { gradeQuiz } from '@/features/quiz/domain/quizGrader'
 import { useQuizTimer } from '@/features/quiz/domain/useQuizTimer'
 import { cn } from '@/lib/utils'
 
@@ -70,13 +74,17 @@ const PLAYERS = {
 /**
  * @param {object} props
  * @param {object} props.quiz - { id, title, questions, passingScore, showFeedback, timeLimitSec? }
- * @param {function} [props.onComplete] - (result) => void
+ * @param {function} [props.onComplete] - (answers, done) => void.
+ *   `answers` là map `{ [questionId]: userAnswer }` để trang cha gửi lên BE.
+ *   `done(result)` được gọi khi BE trả kết quả — nếu không có `onComplete`
+ *   hoặc BE lỗi thì trang cha tự hiện kết quả/thông báo.
+ * @param {object} [props.result] - kết quả BE đã trả, dùng để chuyển sang màn hình điểm
  */
-export function QuizPlayer({ quiz, onComplete }) {
+export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
   const [answers, setAnswers] = useState({})
   const [currentIdx, setCurrentIdx] = useState(0)
   const [submitted, setSubmitted] = useState(false)
-  const [result, setResult] = useState(null)
+  const [isGrading, setIsGrading] = useState(false)
   const [timer, setTimer] = useState(quiz.timeLimitSec || 0)
   const [showDoneModal, setShowDoneModal] = useState(false)
   const [showTimeoutModal, setShowTimeoutModal] = useState(false)
@@ -113,22 +121,38 @@ export function QuizPlayer({ quiz, onComplete }) {
 
   const finalizeSubmission = () => {
     if (submitted) return
-    const gradingResult = gradeQuiz(quiz.questions, answers, {
-      passingScore: quiz.passingScore,
-    })
-    setResult(gradingResult)
     setSubmitted(true)
+    setIsGrading(true)
     setShowDoneModal(false)
     setShowTimeoutModal(false)
-    onComplete?.(gradingResult)
+    // Trả về map trả lời; điểm do BE quyết định nên không có `result` tức thì.
+    onComplete?.(answers)
   }
 
   const goToQuestion = (idx) => {
     if (idx >= 0 && idx < quiz.questions.length) setCurrentIdx(idx)
   }
 
-  if (submitted && result) {
-    return <QuizResults result={result} quiz={quiz} answers={answers} />
+  if (submitted && serverResult) {
+    return <QuizResults result={serverResult} quiz={quiz} answers={answers} />
+  }
+
+  // Đã bấm nộp nhưng BE chưa trả kết quả → chặn màn hình làm bài lại và báo
+  // đang chấm, tránh bệnh nhân sửa đáp án rồi nộp lần 2.
+  if (submitted) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
+          <h3 className="text-lg font-bold">Đang chấm bài...</h3>
+          <p className="text-sm text-[var(--color-muted)]">
+            {isGrading
+              ? 'Kết quả sẽ hiện ngay sau khi hệ thống xử lý xong.'
+              : 'Bài đã nộp. Nếu lâu hơn vài giây vẫn chưa thấy kết quả, hãy tải lại trang.'}
+          </p>
+        </CardContent>
+      </Card>
+    )
   }
 
   const activeContent = (

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -8,15 +8,14 @@ import {
   FileCheck,
   Heart,
   Phone,
-  RotateCcw,
   Shield,
   Sparkles,
   Target,
 } from 'lucide-react'
 
+import { useToastStore } from '@/app/providers/toastStore'
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -24,11 +23,8 @@ import {
   SectionHeading,
   Textarea,
 } from '@/components/ui'
-import { severityColor, severityLabel } from '@/core/format'
-import { scorePhq9, PHQ9_QUESTIONS, PHQ9_OPTIONS } from '@/features/phq9/domain/scoring'
-import { shouldHardBlockFromPhq } from '@/features/chat/domain/crisisDetector'
-import { suggestSpecialty, suggestPopulations } from '@/features/matching/domain/matcher'
-import { useToastStore } from '@/app/providers/toastStore'
+import { useScorePhq9 } from '@/features/clinical/data/useClinical'
+import { PHQ9_OPTIONS, PHQ9_QUESTIONS } from '@/features/phq9/domain/scoring'
 
 /**
  * @file ClientIntakePage — 5-step intake wizard với hard-block khi PHQ-9 crisis.
@@ -41,10 +37,15 @@ import { useToastStore } from '@/app/providers/toastStore'
  * 5. Đánh giá suitability (motivation, time, social support)
  *
  * Hard-block: nếu PHQ-9 Q9 ≥ 1 hoặc score ≥ 15 → redirect tới /client/crisis-support
+ *
+ * Chấm điểm PHQ-9 **gọi server** (`POST /clients/:id/phq9/score`): kết quả phải
+ * nằm trong DB để bác sĩ đọc được, không chỉ tồn tại trong RAM của tab. Xem
+ * `features/clinical/data/useClinical.js`.
  */
 export function ClientIntakePage() {
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
+  const scorePhq9Mutation = useScorePhq9()
   const [step, setStep] = useState(1)
   const [data, setData] = useState({
     consent: false,
@@ -68,40 +69,55 @@ export function ClientIntakePage() {
     return false
   }
 
-  const next = () => {
-    if (step === 2) {
-      // Check hard-block ngay sau PHQ-9
-      const result = scorePhq9(data.phqAnswers)
-      if (shouldHardBlockFromPhq(result)) {
+  /**
+   * Bước sau bước 2: gửi PHQ-9 lên server rồi mới quyết định có chặn hay không.
+   *
+   * Vì sao chặn phải chờ server: hard-block dựa trên **điểm đã lưu**. Chấm ở
+   * FE rồi chặn thì bệnh nhân có thể bypass (đổi bước, sửa state) và bác sĩ
+   * không thấy bản ghi crisis — mất dấu vết. Ở đây chặn dựa trên response của
+   * `POST /phq9/score` nên bản ghi luôn tồn tại trước khi bị chuyển trang.
+   *
+   * @returns {Promise<{ok: true, result: object}|{ok: false}>}
+   */
+  const advanceFromPhq9 = async () => {
+    try {
+      const result = await scorePhq9Mutation.mutateAsync({ answers: data.phqAnswers })
+      if (result?.crisis || result?.score >= 15) {
         push('error', 'Phát hiện dấu hiệu khủng hoản. Chuyển sang trang hỗ trợ khẩn cấp.')
-        navigate('/client/crisis-support', {
-          state: { phqResult: result, fromIntake: true },
-        })
-        return
+        navigate('/client/crisis-support', { state: { phqResult: result, fromIntake: true } })
+        return { ok: false }
       }
+      return { ok: true, result }
+    } catch (err) {
+      // Chặn lại thay vì cho qua: nếu không lưu được điểm sàng lọc thì mọi
+      // khuyến nghị phía sau đều thiếu căn cứ lâm sàng.
+      push('error', err?.message || 'Không lưu được kết quả PHQ-9. Vui lòng thử lại.')
+      return { ok: false }
+    }
+  }
+
+  const next = async () => {
+    if (step === 2) {
+      await advanceFromPhq9()
+      return
     }
     setStep((s) => Math.min(s + 1, totalSteps))
   }
 
   const prev = () => setStep((s) => Math.max(s - 1, 1))
 
-  const finish = () => {
-    const phqResult = scorePhq9(data.phqAnswers)
-    if (shouldHardBlockFromPhq(phqResult)) {
-      navigate('/client/crisis-support', { state: { phqResult, fromIntake: true } })
-      return
-    }
+  const finish = async () => {
+    const scored = await advanceFromPhq9()
+    if (!scored.ok) return
+    const phqResult = scored.result
 
-    // Compute suggested specialties + populations
-    const specialty = suggestSpecialty(phqResult.score, data.intakeText)
-    const populations = suggestPopulations(data.intakeText)
-
+    // Chuyên môn + nhóm đối tượng do BE suy ra từ `intakeText` khi gọi
+    // `/counselors/match/ranked` — không tự đoán ở FE nữa vì thuật toán này
+    // đã có sẵn ở server (`modules/matching/domain/matcher.ts`).
     push('success', 'Hoàn thành đánh giá!')
     navigate('/client/counselors', {
       state: {
         phqResult,
-        specialtyNeeded: specialty,
-        populations,
         intakeText: data.intakeText,
         goals: data.goals,
         suitability: data.suitability,
@@ -138,12 +154,24 @@ export function ClientIntakePage() {
           <ArrowLeft className="h-4 w-4" /> Quay lại
         </Button>
         {step < totalSteps ? (
-          <Button variant="brand" size="lg" onClick={next} disabled={!canProceed()}>
-            Tiếp tục <ArrowRight className="h-4 w-4" />
+          <Button
+            variant="brand"
+            size="lg"
+            onClick={next}
+            disabled={!canProceed() || scorePhq9Mutation.isPending}
+          >
+            {scorePhq9Mutation.isPending ? 'Đang lưu kết quả…' : 'Tiếp tục'}{' '}
+            <ArrowRight className="h-4 w-4" />
           </Button>
         ) : (
-          <Button variant="brand" size="lg" onClick={finish} disabled={!canProceed()}>
-            <Sparkles className="h-4 w-4" /> Hoàn thành
+          <Button
+            variant="brand"
+            size="lg"
+            onClick={finish}
+            disabled={!canProceed() || scorePhq9Mutation.isPending}
+          >
+            <Sparkles className="h-4 w-4" />
+            {scorePhq9Mutation.isPending ? 'Đang hoàn tất…' : 'Hoàn thành'}
           </Button>
         )}
       </div>

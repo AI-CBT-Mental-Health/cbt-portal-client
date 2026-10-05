@@ -162,18 +162,16 @@ export function generateRubric(handoutId, formData) {
   let score = 0
   const maxScore = 10
 
-  // Generic: check required fields filled
+  // Generic: check required fields filled. Schema hỗ trợ cả `id` (mới) và
+  // `key` (cũ) — tránh schema nào quên một trong hai thì rubric báo 0.
   for (const field of handout.fields || []) {
-    if (field.required) {
-      const value = formData?.[field.key]
-      const filled = value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0)
-      criteria.push({
-        key: field.key,
-        label: field.label,
-        filled,
-      })
-      if (filled) score += 1
-    }
+    if (!field.required) continue
+    const fieldKey = field.key ?? field.id
+    const value = formData?.[fieldKey]
+    const filled =
+      value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0)
+    criteria.push({ key: fieldKey, label: field.label, filled })
+    if (filled) score += 1
   }
 
   // Bonus: depth of thought

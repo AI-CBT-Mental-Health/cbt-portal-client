@@ -1,44 +1,64 @@
 /**
  * @file ClientQuizAttemptPage — Client làm 1 quiz cụ thể từ assignment.
  *
- * Resolve assignmentId → assignment → quiz → render <QuizPlayer />.
+ * Luồng: `GET /quizzes/assignments` tìm assignment → `GET /quizzes/:id` lấy câu
+ * hỏi (BE đã che đáp án) → làm bài → `POST /quizzes/submit` để BE chấm điểm.
  *
- * BUG P0 đã sửa: trước đây kết quả chỉ ghi vào `cbt-quiz-results` (một key
- * riêng) mà KHÔNG cập nhật lại assignment, nên bệnh nhân làm xong thì danh
- * sách vẫn hiện "chưa làm" và therapist vẫn thấy bài đang chờ chấm. Nay ghi
- * cả 2 nơi qua `useCompleteAssignment`.
+ * VÌ SAO KHÔNG CHẤM Ở CLIENT: trước đây `gradeQuiz` chạy trong trình duyệt
+ * bằng đáp án đã nằm sẵn trong `quiz.questions` — bệnh nhân chỉ cần mở
+ * DevTools là thấy đáp án và tự chấm 100%. Nay BE chấm và tự quyết định
+ * `passed`, client chỉ nhận kết quả.
  */
 import { ArrowLeft, Loader2 } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 
 import { toast } from '@/app/providers/toastStore'
 import { Card, CardContent, Button } from '@/components/ui'
-import { saveQuizResult } from '@/data/mockQuizResults'
-import { useCompleteAssignment, useQuizzes } from '@/features/quiz/data/useQuizzes'
+import { useAssignmentDetail, useQuizDetail, useSubmitQuiz } from '@/features/quiz/data/useQuizzes'
 import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
 
 export function ClientQuizAttemptPage() {
   const { assignmentId } = useParams()
   const navigate = useNavigate()
-  const { data, isLoading, error } = useQuizzes()
-  const complete = useCompleteAssignment()
+
+  const { data: assignmentData, isLoading, error } = useAssignmentDetail(assignmentId)
+  const assignment = assignmentData?.assignment || null
+
+  const { data: quizData, isLoading: quizLoading } = useQuizDetail(assignment?.quizId)
+  const submit = useSubmitQuiz()
+
+  // Kết quả BE trả về — `QuizPlayer` chỉ chuyển sang màn hình điểm khi có
+  // giá trị này. Giữ trong state thay vì đọc từ mutation vì `mutate` chạy 1 lần,
+  // còn component có thể render lại nhiều lần.
+  const [result, setResult] = useState(null)
+
+  const quiz = useMemo(() => {
+    if (!quizData?.quiz) return null
+    return { ...quizData.quiz, questions: quizData.questions || [] }
+  }, [quizData])
 
   const handleComplete = useCallback(
-    (result) => {
-      // 1) Ghi lịch sử chi tiết (giữ nguyên hành vi cũ).
-      saveQuizResult(assignmentId, result)
-      // 2) Cập nhật trạng thái + điểm vào assignment để therapist thấy.
-      complete.mutate({ id: assignmentId, score: result.percent })
-
-      const status = result.passed ? 'success' : 'info'
-      const emoji = result.passed ? '🎉' : '💪'
-      toast[status](`${emoji} Đã nộp bài — ${result.percent}%`)
+    (/** @type {Record<string, unknown>} */ answers) => {
+      submit.mutate(
+        { assignmentId, answers, startedAt: new Date().toISOString() },
+        {
+          onSuccess: (res) => {
+            setResult(res)
+            const status = res.passed ? 'success' : 'info'
+            const emoji = res.passed ? '🎉' : '💪'
+            toast[status](`${emoji} Đã nộp bài — ${res.percent}%`)
+          },
+          // Đã nộp xong mà báo lỗi mạng thì không chặn người dùng ở lại
+          // trang: nút "Về danh sách" vẫn dùng được.
+          onError: () => toast.error('Nộp bài không thành công. Vui lòng thử lại.'),
+        },
+      )
     },
-    [assignmentId, complete],
+    [assignmentId, submit],
   )
 
-  if (isLoading) {
+  if (isLoading || quizLoading) {
     return (
       <div className="flex items-center justify-center py-12 text-[var(--color-muted)]">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Đang tải bài tập...
@@ -60,10 +80,7 @@ export function ClientQuizAttemptPage() {
     )
   }
 
-  const assignment = data?.assignments?.find((a) => a.id === assignmentId)
-  const quiz = data?.quizzes?.find((q) => q.id === assignment?.quizId)
-
-  if (!assignment || !quiz) {
+  if (!assignment || !quiz || quiz.questions.length === 0) {
     return (
       <Card>
         <CardContent className="space-y-3 p-8 text-center">
@@ -88,7 +105,7 @@ export function ClientQuizAttemptPage() {
         <ArrowLeft className="h-4 w-4" /> Về danh sách bài tập
       </Link>
 
-      <QuizPlayer quiz={quiz} onComplete={handleComplete} />
+      <QuizPlayer quiz={quiz} onComplete={handleComplete} result={result} />
     </div>
   )
 }

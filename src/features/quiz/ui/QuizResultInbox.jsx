@@ -2,17 +2,17 @@
  * @file QuizResultInbox.jsx — tab "Kết quả quiz" cho tham vấn viên.
  *
  * MỤC ĐÍCH: thay thế phần chấm tay bằng việc ĐỌC kết quả bệnh nhân tự làm.
- * Quiz đã tự chấm (`gradeQuiz` chạy trong browser của bệnh nhân), nên therapist
- * không chấm lại — chỉ cần nhìn kết quả và theo dõi tiến độ.
+ * Bài được chấm trên BE (`POST /quizzes/submit` → `gradeQuiz`), lưu vào
+ * `QuizAttempt.responses`, và tái dựng chi tiết từng câu qua
+ * `GET /quizzes/assignments/:id/result`.
  *
- * NGUỒN DỮ LIỆU (2 store, đều có thật từ P1.2):
- *   `cbt-quiz-assignments` → assignment + `score` + `status`
- *   `cbt-quiz-results`     → `perQuestion` chi tiết từng câu
+ * Trước đây kết quả nằm trong localStorage (`cbt-quiz-results`) — tham vấn
+ * viên mở máy khác là không thấy, và dữ liệu lâm sàng thì không được để trên
+ * thiết bị người dùng.
  *
- * LƯU Ý QUAN TRỌNG: seed `quiz-assignments.json` có sẵn `score` cho bài
- * `completed` nhưng KHÔNG có `perQuestion` — chi tiết chỉ được ghi khi bệnh
- * nhân thực sự làm bài trong app. Vì vậy panel chi tiết phải nói rõ
- * "chưa có dữ liệu chi tiết" thay vì hiển thị rỗng/giả.
+ * LƯU Ý: assignment seed có sẵn `score` nhưng không có `QuizAttempt`, nên
+ * `result` là `null` — panel phải nói rõ "chưa có dữ liệu chi tiết" thay vì
+ * hiển thị rỗng/giả.
  */
 
 import {
@@ -32,8 +32,7 @@ import { useMemo, useState } from 'react'
 import { Badge, Card, CardContent, Input } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { getCurrentUser } from '@/data/mockAuth'
-import { getQuizResult } from '@/data/mockQuizResults'
-import { useQuizzes } from '@/features/quiz/data/useQuizzes'
+import { useAssignmentResult, useQuizzes } from '@/features/quiz/data/useQuizzes'
 import {
   assignmentTitle,
   describeAnswer,
@@ -196,7 +195,7 @@ export function QuizResultInbox() {
  */
 function QuizResultRow({ assignment: a, isSelected, onSelect }) {
   const status = INBOX_STATUS[a.status] || INBOX_STATUS.assigned
-  const result = getQuizResult(a.id)
+  const { result } = useAssignmentResult(a.id)
   const score = displayedScore(a, result)
 
   return (
@@ -246,7 +245,7 @@ function QuizResultRow({ assignment: a, isSelected, onSelect }) {
  */
 function QuizResultDetail({ assignment: a, questions }) {
   const status = INBOX_STATUS[a.status] || INBOX_STATUS.assigned
-  const result = getQuizResult(a.id)
+  const { result, isLoading } = useAssignmentResult(a.id)
   const detailed = hasPerQuestion(result)
   const score = displayedScore(a, result)
 
@@ -270,11 +269,12 @@ function QuizResultDetail({ assignment: a, questions }) {
         </div>
 
         {/* Bảng điểm tự chấm */}
-        {a.status === 'assigned' || a.status === 'in_progress' ? (
+        {a.status === 'assigned' || a.status === 'in_progress' || isLoading ? (
           <div className="flex items-center gap-3 rounded-lg border border-dashed border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]">
             <Clock className="h-5 w-5 shrink-0" />
-            Bệnh nhân chưa nộp bài — hệ thống sẽ hiện điểm ngay khi họ bấm
-            "Nộp bài".
+            {isLoading
+              ? 'Đang tải kết quả…'
+              : 'Bệnh nhân chưa nộp bài — hệ thống sẽ hiện điểm ngay khi họ bấm "Nộp bài".'}
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
@@ -297,7 +297,7 @@ function QuizResultDetail({ assignment: a, questions }) {
               <div className="text-right text-xs text-emerald-800">
                 {result.score}/{result.total} điểm
                 <div className="mt-0.5">
-                  Nộp lúc {formatDate(result.completedAt)}
+                  Nộp lúc {formatDate(result.submittedAt ?? result.completedAt)}
                 </div>
               </div>
             )}
@@ -308,19 +308,19 @@ function QuizResultDetail({ assignment: a, questions }) {
         {detailed ? (
           <PerQuestionList result={result} questions={questions} />
         ) : (
-          a.status === 'completed' && (
-            <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <ClipboardList className="mt-0.5 h-5 w-5 shrink-0" />
-              <div>
-                <div className="font-bold">Chưa có chi tiết từng câu</div>
-                <p className="mt-1 text-xs">
-                  Bài này nằm trong dữ liệu mẫu — chỉ có tổng điểm. Chi tiết
-                  từng câu sẽ xuất hiện sau khi bệnh nhân tự làm bài trên
-                  hệ thống.
-                </p>
+          a.status === 'completed' &&
+            !isLoading && (
+              <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <ClipboardList className="mt-0.5 h-5 w-5 shrink-0" />
+                <div>
+                  <div className="font-bold">Chưa có chi tiết từng câu</div>
+                  <p className="mt-1 text-xs">
+                    Bài này chỉ có tổng điểm trong dữ liệu mẫu. Chi tiết từng câu
+                    sẽ xuất hiện sau khi bệnh nhân tự làm bài trên hệ thống.
+                  </p>
+                </div>
               </div>
-            </div>
-          )
+            )
         )}
       </CardContent>
     </Card>
@@ -333,7 +333,7 @@ function QuizResultDetail({ assignment: a, questions }) {
  * lại", văn phong khen/ nhắc) vì đây là màn hình của tham vấn viên.
  *
  * @param {object} props
- * @param {import('@/data/mockQuizResults').StoredResult} props.result
+ * @param {{ perQuestion: object[], submittedAt?: string }} props.result
  * @param {object[]} [props.questions] - câu hỏi gốc để lấy `prompt`
  */
 function PerQuestionList({ result, questions }) {

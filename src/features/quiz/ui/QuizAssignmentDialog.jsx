@@ -42,7 +42,6 @@ import { useMemo, useState } from 'react'
 import { QuizBuilder } from './QuizBuilder'
 
 import { Badge, Button, Card, Input } from '@/components/ui'
-import { isSameClient } from '@/core/idBridge'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
@@ -115,12 +114,10 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
   //
   // Tick lúc render chứ không phải trong `useEffect`: `myClients` là query bất
   // đồng bộ, lúc modal vừa mở danh sách thường chưa có nên effect sẽ bỏ sót.
-  //
-  // `isSameClient` vì lịch dùng `client-001` còn `clients.json` dùng `c-001`.
   const autoClientId = courseContext?.clientId
   if (open && autoClientId && myClients.length > 0 && autoTickedFor !== autoClientId) {
     setAutoTickedFor(autoClientId)
-    setSelected(myClients.filter((c) => isSameClient(autoClientId, c.id)).map((c) => c.id))
+    setSelected(myClients.filter((c) => c.id === autoClientId).map((c) => c.id))
   }
 
   /**
@@ -138,13 +135,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
       })
       // Khi mở từ trang lịch, `courseContext.enrollment` là nguồn chính xác nhất
       // (đúng buổi đang xem) — ghi đè giá trị suy ra.
-      //
-      // So khớp bằng `isSameClient` chứ không phải `===`: lịch dùng `client-001`
-      // còn `clients.json` dùng `c-001` (xem `src/core/idBridge.js`).
-      if (
-        courseContext?.enrollment?.courseId &&
-        isSameClient(courseContext.clientId, c.id)
-      ) {
+      if (courseContext?.enrollment?.courseId && courseContext.clientId === c.id) {
         const preset = courseContext.enrollment
         const matched = curricula.find((x) => x.id === preset.courseId)
         map[c.id] = matched
