@@ -16,7 +16,10 @@
     "test:coverage": "vitest run --coverage",
     "images:fetch": "node tools/fetch-home-images.mjs",
     "images:optimize": "node tools/optimize-home-images.mjs",
-    "images:setup": "npm run images:fetch && npm run images:optimize"
+    "images:setup": "npm run images:fetch && npm run images:optimize",
+    "e2e": "playwright test",
+    "e2e:headed": "playwright test --headed",
+    "e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -49,6 +52,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.0.3",
     "autoprefixer": "^10.5.6",
+    "@playwright/test": "^1.49.1",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-import-x": "^4.17.1",
