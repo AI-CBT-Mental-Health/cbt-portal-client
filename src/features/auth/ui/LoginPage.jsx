@@ -124,7 +124,7 @@ export function LoginPage() {
         {/* Demo accounts */}
         <div className="mt-6 rounded-lg border border-dashed border-brand-300 bg-brand-50/40 p-4">
           <div className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-            Tài khoản demo (mật khẩu bất kỳ)
+            Tài khoản demo (mật khẩu: 123456)
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {DEMO_ACCOUNTS.map((acc) => (

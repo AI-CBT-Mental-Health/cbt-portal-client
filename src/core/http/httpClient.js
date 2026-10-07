@@ -25,7 +25,9 @@ const CSRF_ENDPOINT = '/auth/csrf'
 
 export const httpClient = axios.create({
   baseURL: apiBaseUrl,
-  timeout: 15000,
+  // LLM (Vilao/kimi-k3) mất 14-40s để draft SOAP/quiz/coach → timeout 60s.
+  // CSRF/auth/refresh giữ 15s trong helper riêng (xem `fetchCsrfToken`).
+  timeout: 60_000,
   // Bắt buộc: không có thì cookie không được gửi cross-origin.
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
