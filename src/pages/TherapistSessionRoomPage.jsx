@@ -30,6 +30,7 @@ import {
   Textarea,
 } from '@/components/ui'
 import { defaultAgenda, formatAgenda, validateAgenda } from '@/features/treatment/domain/sessionAgenda'
+import { useAiSoapDraft } from '@/features/ai/data/useAi'
 import { useToastStore } from '@/app/providers/toastStore'
 
 /**
@@ -55,6 +56,7 @@ export function TherapistSessionRoomPage() {
     goals: 'Hoàn thành Thought Record 7-cột, chuẩn bị thử thách catastrophic thinking',
   })
   const [notes, setNotes] = useState('')
+  const [transcript, setTranscript] = useState('')
   const [homeworkAssign, setHomeworkAssign] = useState([
     { handoutId: 'thought-record-7col', description: 'Hoàn thành 2 thought records 7-cột trong tuần' },
     { handoutId: 'mood-monitoring-chart', description: 'Tiếp tục theo dõi tâm trạng hằng ngày' },
@@ -118,6 +120,8 @@ export function TherapistSessionRoomPage() {
         <BridgingTab
           bridging={bridging}
           setBridging={setBridging}
+          transcript={transcript}
+          setTranscript={setTranscript}
           agenda={agenda}
           validation={agendaValidation}
         />
@@ -134,7 +138,15 @@ export function TherapistSessionRoomPage() {
           navigate={navigate}
         />
       )}
-      {tab === 'notes' && <NotesTab notes={notes} setNotes={setNotes} />}
+      {tab === 'notes' && (
+        <NotesTab
+          notes={notes}
+          setNotes={setNotes}
+          transcript={transcript}
+          agenda={agenda.map((a) => a.item)}
+          clientHistory={bridging.homework}
+        />
+      )}
       {tab === 'homework' && (
         <HomeworkTab homework={homeworkAssign} setHomework={setHomeworkAssign} onSave={saveSession} />
       )}
@@ -142,7 +154,7 @@ export function TherapistSessionRoomPage() {
   )
 }
 
-function BridgingTab({ bridging, setBridging, agenda, validation }) {
+function BridgingTab({ bridging, setBridging, transcript, setTranscript, agenda, validation }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
@@ -182,6 +194,17 @@ function BridgingTab({ bridging, setBridging, agenda, validation }) {
               value={bridging.goals}
               onChange={(e) => setBridging({ ...bridging, goals: e.target.value })}
               rows={2}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>
+              Transcript buổi (paste transcript phiên — dùng để AI soạn SOAP note)
+            </Label>
+            <Textarea
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              rows={4}
+              placeholder="Paste transcript phiên trị liệu tại đây (sau khi kết thúc live tab)..."
             />
           </div>
         </CardContent>
@@ -282,31 +305,93 @@ function LiveTab({ mm, ss, ready, micOn, videoOn, setMicOn, setVideoOn, navigate
   )
 }
 
-function NotesTab({ notes, setNotes }) {
+function NotesTab({ notes, setNotes, transcript, agenda, clientHistory }) {
   const templates = [
     { id: 'soap', name: 'SOAP Note', content: 'S: \nO: \nA: \nP: ' },
     { id: 'dart', name: 'DART', content: 'D - Describe: \nA - Analyze: \nR - Respond: \nT - Track: ' },
     { id: 'free', name: 'Tự do', content: '' },
   ]
   const [template, setTemplate] = useState('soap')
+  const soapMutation = useAiSoapDraft()
+  const { addToast } = useToastStore()
+
+  const draftSoap = () => {
+    if (!transcript || transcript.trim().length < 50) {
+      addToast({
+        type: 'warning',
+        title: 'Transcript quá ngắn',
+        description: 'Cần ít nhất 50 ký tự transcript để AI draft SOAP note.',
+      })
+      return
+    }
+    soapMutation.mutate(
+      { transcript, agenda: agenda ?? [], clientHistory: clientHistory ?? '' },
+      {
+        onSuccess: (draft) => {
+          if (!draft) {
+            addToast({
+              type: 'error',
+              title: 'AI không trả lời',
+              description: 'Vui lòng thử lại hoặc tự soạn SOAP note.',
+            })
+            return
+          }
+          const formatted =
+            `S: ${draft.subjective || '(trống)'}\n\n` +
+            `O: ${draft.objective || '(trống)'}\n\n` +
+            `A: ${draft.assessment || '(trống)'}\n\n` +
+            `P: ${draft.plan || '(trống)'}\n\n` +
+            (draft.homeworkSuggestions?.length > 0
+              ? `Homework gợi ý:\n${draft.homeworkSuggestions.map((h) => `- ${h}`).join('\n')}`
+              : '')
+          setNotes(formatted)
+          setTemplate('soap')
+          addToast({
+            type: 'success',
+            title: 'AI đã soạn SOAP note',
+            description: 'Vui lòng review và chỉnh sửa trước khi lưu.',
+          })
+        },
+        onError: () => {
+          addToast({
+            type: 'error',
+            title: 'AI không trả lời',
+            description: 'Vui lòng thử lại hoặc tự soạn SOAP note.',
+          })
+        },
+      },
+    )
+  }
 
   return (
     <Card>
       <CardContent className="space-y-3 p-6">
         <SectionHeading eyebrow="Bước 3: Notes" title="Ghi chú phiên trị liệu" />
-        <div className="flex gap-2">
-          {templates.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => {
-                setTemplate(t.id)
-                setNotes(t.content)
-              }}
-              className={`cbt-filter-pill ${template === t.id ? 'active' : ''}`}
-            >
-              {t.name}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            {templates.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => {
+                  setTemplate(t.id)
+                  setNotes(t.content)
+                }}
+                className={`cbt-filter-pill ${template === t.id ? 'active' : ''}`}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="brand"
+            size="sm"
+            onClick={draftSoap}
+            disabled={soapMutation.isPending}
+            title="AI (kimi-k3) soạn SOAP note từ transcript"
+          >
+            <Sparkles className="h-4 w-4" />
+            {soapMutation.isPending ? 'Đang soạn...' : 'AI soạn SOAP'}
+          </Button>
         </div>
         <Textarea
           value={notes}

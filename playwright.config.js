@@ -1,38 +1,37 @@
+/**
+ * Playwright config — E2E cho tích hợp AI trên CBT Portal.
+ *
+ * Test giả định:
+ * - BE API chạy ở http://localhost:8000 (đã có VILAO_API_KEY trong .env).
+ * - FE dev server chạy ở http://localhost:5173.
+ * - Đã seed DB với 4 demo accounts (SEED_DEMO_PASSWORD = 123456).
+ */
 import { defineConfig, devices } from '@playwright/test'
 
-/**
- * Playwright config — smoke test 4 role x 1 marketing route.
- *
- * Môi trường chạy cần:
- *  - MSSQL Docker: `docker compose -f api-cbt-portal-client/docker/docker-compose.yml up -d`
- *  - BE: `cd api-cbt-portal-client && npm run seed && npm run dev` (port 8000)
- *  - FE: `cd cbt-portal-client && npm run dev` (port 5173)
- *
- * 4 demo account đều dùng password `123456` (`SEED_DEMO_PASSWORD`).
- */
+const BASE_URL = process.env.E2E_BASE_URL || 'http://localhost:5173'
+
 export default defineConfig({
-  testDir: './e2e',
-  fullyParallel: true,
+  testDir: './tests/e2e',
+  timeout: 90_000, // LLM có thể chậm 30-60s, đặc biệt quiz/SOAP.
+  expect: { timeout: 15_000 },
+  fullyParallel: false, // Tránh rate-limit BE khi gọi AI đồng thời.
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? 'github' : [['list'], ['html', { open: 'never' }]],
+  retries: 0,
+  workers: 1,
+  reporter: [['list'], ['json', { outputFile: 'playwright-report/results.json' }]],
+  outputDir: 'playwright-report/',
   use: {
-    baseURL: process.env.FE_URL || 'http://localhost:5173',
-    trace: 'on-first-retry',
+    baseURL: BASE_URL,
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
-  webServer: process.env.SKIP_WEB_SERVER
-    ? undefined
-    : [
-        {
-          command: 'cd ../api-cbt-portal-client && npm run dev',
-          url: 'http://localhost:8000/api/v1/health',
-          reuseExistingServer: !process.env.CI,
-          timeout: 60_000,
-        },
-      ],
 })

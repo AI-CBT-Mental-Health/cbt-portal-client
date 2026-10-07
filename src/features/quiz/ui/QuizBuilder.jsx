@@ -49,6 +49,8 @@ import { BankPicker } from '@/features/questionBank/ui/BankPicker'
 import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
 import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
 import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
+import { useAiQuizGen } from '@/features/ai/data/useAi'
+import { useToastStore } from '@/app/providers/toastStore'
 import { cn } from '@/lib/utils'
 
 
@@ -91,6 +93,8 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
   const [aiPrompt, setAiPrompt] = useState(courseContext?.title || '')
   const [aiCount, setAiCount] = useState(5)
   const [aiTypes, setAiTypes] = useState(['mcq'])
+  const aiQuizGen = useAiQuizGen()
+  const { addToast } = useToastStore()
 
   const uid = useId()
   const titleId = `${uid}-title`
@@ -165,17 +169,43 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
 
   /* ---- AI generation ---- */
   const handleAIGenerate = () => {
-    const generated = generateQuizFromText({
-      text: aiPrompt,
-      count: aiCount,
-      types: aiTypes,
-    })
-    // Convert to new schema (aiQuizAdapter already converts to MCQ)
-    const newQuestions = generated.map((q, i) => {
-      const base = emptyQuestion(q.type || 'mcq', quiz.questions.length + i)
-      return { ...base, ...q }
-    })
-    updateQuiz({ questions: [...quiz.questions, ...newQuestions] })
+    // Đầu tiên thử kimi-k3 (Vilao). Nếu fail/timeout → fallback về seed bank.
+    aiQuizGen.mutate(
+      {
+        topic: aiPrompt,
+        questionTypes: aiTypes,
+        count: aiCount,
+        difficulty: 'medium',
+      },
+      {
+        onSuccess: (result) => {
+          if (result?.questions?.length > 0) {
+            const newQuestions = result.questions.map((q, i) => {
+              const base = emptyQuestion(q.type || 'mcq', quiz.questions.length + i)
+              return { ...base, ...q }
+            })
+            updateQuiz({ questions: [...quiz.questions, ...newQuestions] })
+            addToast({
+              type: 'success',
+              title: `AI đã tạo ${newQuestions.length} câu hỏi`,
+              description: 'Vui lòng review trước khi lưu.',
+            })
+            return
+          }
+          // AI không trả về → fallback seed bank.
+          const generated = generateQuizFromText({
+            text: aiPrompt,
+            count: aiCount,
+            types: aiTypes,
+          })
+          const newQuestions = generated.map((q, i) => {
+            const base = emptyQuestion(q.type || 'mcq', quiz.questions.length + i)
+            return { ...base, ...q }
+          })
+          updateQuiz({ questions: [...quiz.questions, ...newQuestions] })
+        },
+      },
+    )
   }
 
   return (
@@ -398,9 +428,13 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 </div>
               </div>
             </div>
-            <Button variant="brand" onClick={handleAIGenerate} disabled={!aiPrompt.trim()}>
+            <Button
+              variant="brand"
+              onClick={handleAIGenerate}
+              disabled={!aiPrompt.trim() || aiQuizGen.isPending}
+            >
               <Wand2 className="mr-1.5 h-4 w-4" />
-              Generate với AI
+              {aiQuizGen.isPending ? 'AI đang tạo...' : 'Generate với AI'}
             </Button>
           </CardContent>
         </Card>

@@ -29,6 +29,7 @@ import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { generateRubric } from '@/features/treatment/domain/handoutEngine'
+import { useAiThoughtCoach } from '@/features/ai/data/useAi'
 import { cn } from '@/lib/utils'
 
 const SEED_SUBMISSIONS = [
@@ -240,10 +241,48 @@ function SubmissionDetail({ submission, onSave }) {
   const push = useToastStore((s) => s.push)
   const [score, setScore] = useState(submission.score ?? 0)
   const [feedback, setFeedback] = useState(submission.feedback ?? '')
+  const aiThoughtCoach = useAiThoughtCoach()
 
   const suggested = submission.formData
     ? generateRubric(submission.handoutId, submission.formData)
     : null
+
+  /**
+   * Dùng AI (kimi-k3) để draft nhận xét cá nhân hoá cho thân chủ từ formData.
+   * Đặc biệt hữu ích cho thought-record: distortion + balanced thought → mẫu
+   * nhận xét dựa trên CBT, counselor review + sửa trước khi gửi.
+   */
+  const draftAIFeedback = () => {
+    const thoughts = submission.formData?.automaticThought ?? submission.formData?.thoughts ?? ''
+    if (!thoughts || thoughts.trim().length < 5) {
+      push('warning', 'Cần có automaticThought để AI draft nhận xét.')
+      return
+    }
+    aiThoughtCoach.mutate(
+      {
+        automaticThoughts: thoughts,
+        emotions: submission.formData?.emotion
+          ? submission.formData.emotion.split(',').map((s) => s.trim())
+          : [],
+        situation: submission.formData?.situation ?? '',
+      },
+      {
+        onSuccess: (result) => {
+          if (!result) {
+            push('error', 'AI không trả lời — vui lòng tự soạn nhận xét.')
+            return
+          }
+          const draft =
+            `${result.balancedThought}\n\n` +
+            `Gợi ý thảo luận:\n${result.socraticQuestions.map((q) => `- ${q}`).join('\n')}\n\n` +
+            `Distortion nhận diện: ${result.distortions.map((d) => d.type).join(', ')}.`
+          setFeedback(draft)
+          push('success', 'AI đã draft nhận xét. Vui lòng review trước khi gửi.')
+        },
+        onError: () => push('error', 'AI không trả lời — vui lòng tự soạn nhận xét.'),
+      },
+    )
+  }
 
   return (
     <Card>
@@ -327,7 +366,18 @@ function SubmissionDetail({ submission, onSave }) {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`feedback-${submission.id}`}>Nhận xét cho thân chủ</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor={`feedback-${submission.id}`}>Nhận xét cho thân chủ</Label>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={draftAIFeedback}
+                disabled={aiThoughtCoach.isPending}
+              >
+                <Sparkles className="mr-1 h-3 w-3" />
+                {aiThoughtCoach.isPending ? 'AI đang soạn...' : 'AI draft nhận xét'}
+              </Button>
+            </div>
             <Textarea
               id={`feedback-${submission.id}`}
               value={feedback}

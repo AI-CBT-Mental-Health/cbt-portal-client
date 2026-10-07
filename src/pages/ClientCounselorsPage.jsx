@@ -5,10 +5,11 @@ import {
   CheckCircle2,
   GitCompare,
   Shield,
+  Sparkles,
   Star,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import {
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui'
 import { avatarColor, avatarInitials, formatVND } from '@/core/format'
 import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
+import { useAiMatching } from '@/features/ai/data/useAi'
 
 /**
  * @file ClientCounselorsPage — ranked counselors với match breakdown + compare modal.
@@ -51,6 +53,27 @@ export function ClientCounselorsPage() {
   })
   const ranked = data?.counselors || []
 
+  // AI matching (kimi-k3): đề xuất specialty/population + rationale từ intake.
+  // Gọi 1 lần khi có intakeText, fallback sang regex matcher nếu LLM fail.
+  const intakeText = intakeContext.intakeText
+  const aiMatching = useAiMatching()
+  const aiRationale = aiMatching.data?.matchRationale
+  const aiSpecialties = aiMatching.data?.suggestedSpecialties ?? []
+  const crisisCompetenceRequired = aiMatching.data?.crisisCompetenceRequired
+
+  // Gọi AI matching 1 lần khi mount nếu có intakeText.
+  useEffect(() => {
+    if (intakeText && intakeText.trim().length > 0 && !aiMatching.data && !aiMatching.isPending) {
+      aiMatching.mutate({
+        intakeText,
+        phq9Score: phqScore,
+        ageGroup: intakeContext.ageGroup,
+        crisisFlag: crisis,
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intakeText])
+
   // Compare modal state
   const [compareIds, setCompareIds] = useState([])
   const [showCompare, setShowCompare] = useState(false)
@@ -79,6 +102,34 @@ export function ClientCounselorsPage() {
           )}
         </p>
       </div>
+
+      {/* AI matching rationale */}
+      {(aiRationale || aiMatching.isPending) && (
+        <Card variant="gradient-border">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-2">
+              <Sparkles className="h-5 w-5 shrink-0 text-brand-600" />
+              <div className="flex-1">
+                <div className="text-sm font-bold text-brand-700">
+                  {aiMatching.isPending ? 'AI đang phân tích intake...' : 'AI gợi ý'}
+                </div>
+                {aiRationale && (
+                  <p className="mt-1 text-sm text-[var(--color-text)]">{aiRationale}</p>
+                )}
+                {aiSpecialties.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {aiSpecialties.map((s) => (
+                      <Badge key={s} variant="brand" className="text-xs">
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Compare bar */}
       {compareIds.length > 0 && (

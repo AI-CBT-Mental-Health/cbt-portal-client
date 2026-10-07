@@ -1,0 +1,235 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/02-client-chat.spec.js"
+    ],
+    "configFile": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\playwright.config.js",
+    "rootDir": "D:/Sources/ai-cbt-mental-health/cbt-portal-client/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Sources/ai-cbt-mental-health/cbt-portal-client/playwright-report",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/Sources/ai-cbt-mental-health/cbt-portal-client/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "playwright-report/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "02-client-chat.spec.js",
+      "file": "02-client-chat.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "ClientChatPage — AI Integration",
+          "file": "02-client-chat.spec.js",
+          "line": 13,
+          "column": 15,
+          "specs": [
+            {
+              "title": "chat analyze: sentiment + empathic reply từ kimi-k3",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\02-client-chat.spec.js",
+                        "line": 13,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 405,
+                      "error": {
+                        "message": "Error: Login failed: 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"So lan thu dang nhap qua nhieu, vui long thu lai sau\",\"stack\":\"AppError: So lan thu dang nhap qua nhieu, vui long thu lai sau\\n    at Object.handler (D:\\\\Sources\\\\ai-cbt-mental-health\\\\api-cbt-portal-client\\\\src\\\\core\\\\http\\\\rateLimit.ts:13:12)\\n    at file:///D:/Sources/ai-cbt-mental-health/api-cbt-portal-client/node_modules/express-rate-limit/dist/index.mjs:1015:16\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at async file:///D:/Sources/ai-cbt-mental-health/api-cbt-portal-client/node_modules/express-rate-limit/dist/index.mjs:836:5\"}}",
+                        "stack": "Error: Login failed: 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"So lan thu dang nhap qua nhieu, vui long thu lai sau\",\"stack\":\"AppError: So lan thu dang nhap qua nhieu, vui long thu lai sau\\n    at Object.handler (D:\\\\Sources\\\\ai-cbt-mental-health\\\\api-cbt-portal-client\\\\src\\\\core\\\\http\\\\rateLimit.ts:13:12)\\n    at file:///D:/Sources/ai-cbt-mental-health/api-cbt-portal-client/node_modules/express-rate-limit/dist/index.mjs:1015:16\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at async file:///D:/Sources/ai-cbt-mental-health/api-cbt-portal-client/node_modules/express-rate-limit/dist/index.mjs:836:5\"}}\n    at loginAs (D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\_helpers.js:38:11)\n    at D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\02-client-chat.spec.js:15:5",
+                        "location": {
+                          "file": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\_helpers.js",
+                          "column": 11,
+                          "line": 38
+                        },
+                        "snippet": "   at _helpers.js:38\n\n  36 |   })\n  37 |   if (!loginResp.ok()) {\n> 38 |     throw new Error(`Login failed: ${loginResp.status()} ${await loginResp.text()}`)\n     |           ^\n  39 |   }\n  40 |   // Navigate để client-side router pick up user state.\n  41 |   await page.goto(acc.home)"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\_helpers.js",
+                            "column": 11,
+                            "line": 38
+                          },
+                          "message": "Error: Login failed: 429 {\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"So lan thu dang nhap qua nhieu, vui long thu lai sau\",\"stack\":\"AppError: So lan thu dang nhap qua nhieu, vui long thu lai sau\\n    at Object.handler (D:\\\\Sources\\\\ai-cbt-mental-health\\\\api-cbt-portal-client\\\\src\\\\core\\\\http\\\\rateLimit.ts:13:12)\\n    at file:///D:/Sources/ai-cbt-mental-health/api-cbt-portal-client/node_modules/express-rate-limit/dist/index.mjs:1015:16\\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at async file:///D:/Sources/ai-cbt-mental-health/api-cbt-portal-client/node_modules/express-rate-limit/dist/index.mjs:836:5\"}}\n\n   at _helpers.js:38\n\n  36 |   })\n  37 |   if (!loginResp.ok()) {\n> 38 |     throw new Error(`Login failed: ${loginResp.status()} ${await loginResp.text()}`)\n     |           ^\n  39 |   }\n  40 |   // Navigate để client-side router pick up user state.\n  41 |   await page.goto(acc.home)\n    at loginAs (D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\_helpers.js:38:11)\n    at D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\02-client-chat.spec.js:15:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-07T05:28:51.237Z",
+                      "annotations": [
+                        {
+                          "type": "serial",
+                          "location": {
+                            "file": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\02-client-chat.spec.js",
+                            "line": 13,
+                            "column": 15
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\playwright-report\\02-client-chat-ClientChatP-39bef-t-empathic-reply-từ-kimi-k3-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\playwright-report\\02-client-chat-ClientChatP-39bef-t-empathic-reply-từ-kimi-k3-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\playwright-report\\02-client-chat-ClientChatP-39bef-t-empathic-reply-từ-kimi-k3-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\playwright-report\\02-client-chat-ClientChatP-39bef-t-empathic-reply-từ-kimi-k3-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\_helpers.js",
+                        "column": 11,
+                        "line": 38
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "62aaf31f2c86282d6cd2-270936d0d5080261a833",
+              "file": "02-client-chat.spec.js",
+              "line": 22,
+              "column": 3
+            },
+            {
+              "title": "crisis detect: severity HIGH được escalate và hotline hiển thị",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\tests\\e2e\\02-client-chat.spec.js",
+                        "line": 13,
+                        "column": 15
+                      }
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-10-07T05:28:51.886Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62aaf31f2c86282d6cd2-5847f3c951055cae00a2",
+              "file": "02-client-chat.spec.js",
+              "line": 57,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-07T05:28:50.609Z",
+    "duration": 1321.0220000000002,
+    "expected": 0,
+    "skipped": 1,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

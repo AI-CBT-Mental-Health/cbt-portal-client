@@ -23,6 +23,7 @@ import { analyzeChatMessage } from '@/features/chat/domain/analyzer'
 import { detectCrisis, formatHotlineMessage } from '@/features/chat/domain/crisisDetector'
 import { useDetectCrisis } from '@/features/clinical/data/useClinical'
 import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
+import { useAiChatAnalyze, useAiCrisisDetect } from '@/features/ai/data/useAi'
 
 /**
  * @file ClientChatPage — chat với AI analyzer + realtime crisis detection.
@@ -43,6 +44,8 @@ export function ClientChatPage() {
   const [input, setInput] = useState('')
   const { data: crisisData } = useCrisisResources()
   const detectCrisisMutation = useDetectCrisis()
+  const aiCrisisMutation = useAiCrisisDetect()
+  const aiChatMutation = useAiChatAnalyze()
 
   const send = () => {
     if (!input.trim()) return
@@ -55,7 +58,7 @@ export function ClientChatPage() {
     setInput('')
 
     // Không chặn giao diện chờ server. Khi trả về, nếu server nghiêm trọng hơn
-    // bản local (từ điểm khóa tiếng Việt) thì thay thế kết quả để banner
+    // bản local (từ điển khóa tiếng Việt) thì thay thế kết quả để banner
     // phản ánh đúng điều đã ghi nhận.
     detectCrisisMutation.mutate(
       { text },
@@ -65,6 +68,70 @@ export function ClientChatPage() {
           setMessages((m) =>
             m.map((msg) =>
               msg.id === aiMsg.id ? { ...msg, crisis: serverResult } : msg,
+            ),
+          )
+        },
+      },
+    )
+
+    // Lớp AI thật (kimi-k3 qua Vilao): nếu LLM phát hiện crisis nghiêm trọng
+    // hơn keyword detector (ví dụ: diễn đạt gián tiếp) → escalate banner.
+    // Nếu fail/timeout → im lặng, không hiện false negative.
+    aiCrisisMutation.mutate(
+      { text },
+      {
+        onSuccess: (aiResult) => {
+          if (!aiResult) return
+          // Severity cao hơn keyword → override. Thấp hơn → không đổi.
+          const aiSevRank = { none: 0, low: 1, medium: 2, high: 3 }
+          const current = aiMsg.crisis?.severity ?? 'none'
+          if ((aiSevRank[aiResult.severity] ?? 0) > (aiSevRank[current] ?? 0)) {
+            setMessages((m) =>
+              m.map((msg) =>
+                msg.id === aiMsg.id
+                  ? {
+                      ...msg,
+                      crisis: {
+                        ...msg.crisis,
+                        severity: aiResult.severity,
+                        flaggedTerms: aiResult.flaggedTerms,
+                        recommendation: aiResult.recommendation,
+                        hardBlock: aiResult.severity === 'high',
+                      },
+                    }
+                  : msg,
+              ),
+            )
+          }
+        },
+      },
+    )
+
+    // LLM chat analyzer: cải thiện empathic reply + distortions nếu có.
+    aiChatMutation.mutate(
+      { text, history: messages.slice(-5).map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text })) },
+      {
+        onSuccess: (aiResult) => {
+          if (!aiResult?.empathicReply) return
+          setMessages((m) =>
+            m.map((msg) =>
+              msg.id === aiMsg.id
+                ? {
+                    ...msg,
+                    text: aiResult.empathicReply,
+                    analysis: {
+                      ...msg.analysis,
+                      // Merge distortions từ LLM (nếu có) — union với keyword.
+                      distortions: Array.from(
+                        new Set([...(msg.analysis?.distortions ?? []), ...(aiResult.distortions ?? [])]),
+                      ),
+                      suggestedFrameworks:
+                        aiResult.suggestedFrameworks?.length > 0
+                          ? aiResult.suggestedFrameworks
+                          : msg.analysis?.suggestedFrameworks ?? [],
+                    },
+                  }
+                : msg,
             ),
           )
         },
