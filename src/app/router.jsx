@@ -133,6 +133,7 @@ export const router = createBrowserRouter([
       { path: 'notes', element: <TherapistNotesPage /> },
       { path: 'profile', element: <TherapistProfilePage /> },
       { path: 'session-room', element: <TherapistSessionRoomPage /> },
+      { path: 'session-room/:id', element: <TherapistSessionRoomPage /> },
     ],
   },
 

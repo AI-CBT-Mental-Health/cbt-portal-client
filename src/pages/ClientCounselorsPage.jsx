@@ -33,7 +33,20 @@ import { useAiMatching } from '@/features/ai/data/useAi'
  */
 export function ClientCounselorsPage() {
   const location = useLocation()
-  const intakeContext = location.state || {}
+  // Fallback đọc từ sessionStorage: `location.state` chỉ tồn tại trong 1 lần
+  // navigate qua Link có `state` — mất khi user F5 hoặc click sidebar link.
+  // Lưu ở `finish()` của ClientIntakePage giúp user thấy lại context sau
+  // refresh, đồng thời cho phép test E2E inject context mà không cần đi qua
+  // từng bước intake wizard.
+  const persistedContext = (() => {
+    try {
+      const raw = sessionStorage.getItem('cbt-intake-context')
+      return raw ? JSON.parse(raw) : {}
+    } catch {
+      return {}
+    }
+  })()
+  const intakeContext = location.state || persistedContext || {}
 
   // Không có kết quả PHQ-9 thì để BE tự suy ra chuyên môn/đối tượng từ intake
   // text — bịa `score: 7` để có sẵn "mặc định trung bình" là ra lệnh chỉ định

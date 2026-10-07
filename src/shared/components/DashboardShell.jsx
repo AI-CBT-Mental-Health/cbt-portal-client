@@ -47,6 +47,7 @@ const ROLE_NAV_ITEMS = {
     { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
     { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
+    { to: '/therapist/session-room', label: 'Phòng phiên', icon: MessageCircle },
     { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap },
     { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
     { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },

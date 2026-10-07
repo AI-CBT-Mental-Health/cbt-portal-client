@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
+  ArrowLeft,
   CheckCircle2,
-  ChevronRight,
   ClipboardList,
   FileText,
   Home,
@@ -16,7 +14,10 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
+import { useToastStore } from '@/app/providers/toastStore'
 import {
   Alert,
   Badge,
@@ -24,37 +25,56 @@ import {
   Card,
   CardContent,
   DecorativeBlob,
-  Input,
   Label,
   SectionHeading,
   Textarea,
 } from '@/components/ui'
-import { defaultAgenda, formatAgenda, validateAgenda } from '@/features/treatment/domain/sessionAgenda'
 import { useAiSoapDraft } from '@/features/ai/data/useAi'
-import { useToastStore } from '@/app/providers/toastStore'
+import { useSession } from '@/features/schedule/data/useSchedule'
+import { defaultAgenda, validateAgenda } from '@/features/treatment/domain/sessionAgenda'
+
 
 /**
  * @file TherapistSessionRoomPage — full session workflow với 4 tabs.
  * 1. Bridging: review homework + agenda setup (10 min đầu)
  * 2. Live: video call với timer
- * 3. Notes: SOAP notes real-time
+ * 3. Notes: SOAP notes real-time (AI-draftable)
  * 4. Homework: assign mới + save session
+ *
+ * Data flow:
+ *  - URL param `:id` (optional) → `useSession(id)` → aggregate từ
+ *    `GET /api/v1/sessions/:id` (session + clientProgress + curriculum).
+ *  - Khi không có `:id` hoặc load fail → hiển thị empty state thay vì mock.
  */
 export function TherapistSessionRoomPage() {
   const navigate = useNavigate()
-  const { sessionId } = useParams()
+  const { id: routeId, sessionId: legacySessionId } = useParams()
+  const sessionId = routeId ?? legacySessionId
   const push = useToastStore((s) => s.push)
+
+  const { data: sessionData, isLoading, error } = useSession(sessionId)
+  const session = sessionData?.session ?? null
+  const clientProgress = sessionData?.clientProgress ?? null
+  const curriculumContext = sessionData?.curriculumContext ?? null
 
   const [tab, setTab] = useState('bridging')
   const [timeLeft, setTimeLeft] = useState(600)
   const [micOn, setMicOn] = useState(true)
   const [videoOn, setVideoOn] = useState(true)
   const [agenda] = useState(defaultAgenda(50))
-  const [bridging, setBridging] = useState({
-    homework: 'Bệnh nhân hoàn thành 3 thought records tuần qua. Tâm trạng cải thiện từ 70 → 50.',
-    mood: 5,
-    goals: 'Hoàn thành Thought Record 7-cột, chuẩn bị thử thách catastrophic thinking',
-  })
+  // Hydrate từ aggregate: homework review = homework gần nhất, mood = mood log mới nhất.
+  const [bridging, setBridging] = useState(() => ({
+    homework:
+      clientProgress?.homeworkRecent?.[0]?.title
+        ? `${clientProgress.homeworkRecent[0].title}${
+            clientProgress.homeworkRecent[0].description
+              ? ` — ${clientProgress.homeworkRecent[0].description}`
+              : ''
+          }`
+        : '',
+    mood: clientProgress?.moodLogsRecent?.[0]?.mood ?? 5,
+    goals: '',
+  }))
   const [notes, setNotes] = useState('')
   const [transcript, setTranscript] = useState('')
   const [homeworkAssign, setHomeworkAssign] = useState([
@@ -73,6 +93,37 @@ export function TherapistSessionRoomPage() {
   const ready = timeLeft <= 0
   const agendaValidation = validateAgenda(agenda, 50)
 
+  // Loading state — pattern giống CounselorDetailPage / ArticleDetailPage.
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-12">
+        <p className="text-center text-[var(--color-muted)]">Đang tải phiên...</p>
+      </div>
+    )
+  }
+
+  // Error state — không có id, session 404, hoặc therapist không phải owner (403).
+  // BE đã trả 403 với cùng envelope, nên user nhìn thấy message lỗi thực.
+  if (error || !session || !sessionId) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center">
+          <h2 className="text-xl font-semibold">Không tìm thấy buổi hẹn</h2>
+          <p className="mt-2 text-[var(--color-muted)]">
+            {error?.message ??
+              'Buổi hẹn không tồn tại hoặc bạn không có quyền truy cập.'}
+          </p>
+          <Link
+            to="/therapist/schedule"
+            className="mt-4 inline-flex items-center gap-1 text-brand-600 hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" /> Quay lại lịch
+          </Link>
+        </CardContent>
+      </Card>
+    )
+  }
+
   const saveSession = () => {
     push('success', 'Đã lưu session notes!')
     navigate('/therapist/dashboard')
@@ -82,10 +133,24 @@ export function TherapistSessionRoomPage() {
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
         <h6>Trực tuyến</h6>
-        <h4>Phòng phiên <em>trực tuyến</em></h4>
+        <h4>
+          Phòng phiên <em>trực tuyến</em>
+        </h4>
         <p>
-          Phiên trị liệu CBT #{sessionId || 'live'} — Buổi 4/8 (Trầm cảm) — 50 phút
+          Phiên trị liệu CBT #{session.id} —{' '}
+          {session.title ?? `Buổi ${session.sessionNumber ?? '?'}/${curriculumContext ? curriculumContext.sessionNumber : '?'}`}{' '}
+          ({session.clientName ?? 'Bệnh nhân'}) — {session.durationMin} phút
         </p>
+        {clientProgress?.phq9Latest && (
+          <p className="mt-1 text-xs text-[var(--color-muted)]">
+            PHQ-9 gần nhất: {clientProgress.phq9Latest.score} ({clientProgress.phq9Latest.severity})
+            {clientProgress.phq9Latest.crisis && (
+              <span className="ml-2 inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">
+                Crisis flag
+              </span>
+            )}
+          </p>
+        )}
       </div>
 
       <Card>
@@ -124,6 +189,8 @@ export function TherapistSessionRoomPage() {
           setTranscript={setTranscript}
           agenda={agenda}
           validation={agendaValidation}
+          phq9Latest={clientProgress?.phq9Latest ?? null}
+          moodLogsRecent={clientProgress?.moodLogsRecent ?? []}
         />
       )}
       {tab === 'live' && (
@@ -154,7 +221,16 @@ export function TherapistSessionRoomPage() {
   )
 }
 
-function BridgingTab({ bridging, setBridging, transcript, setTranscript, agenda, validation }) {
+function BridgingTab({
+  bridging,
+  setBridging,
+  transcript,
+  setTranscript,
+  agenda,
+  validation,
+  phq9Latest,
+  moodLogsRecent,
+}) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
@@ -163,6 +239,15 @@ function BridgingTab({ bridging, setBridging, transcript, setTranscript, agenda,
             eyebrow="Bước 1: Bridging (10 phút đầu)"
             title="Review homework + tâm trạng + mục tiêu"
           />
+          {phq9Latest && (
+            <Alert variant={phq9Latest.crisis ? 'crisis' : 'info'}>
+              <div className="text-xs">
+                PHQ-9 gần nhất: <strong>{phq9Latest.score}</strong> ({phq9Latest.severity})
+                — đo ngày {new Date(phq9Latest.assessedAt).toLocaleDateString('vi-VN')}
+                {phq9Latest.crisis && ' — cần theo dõi câu 9'}
+              </div>
+            </Alert>
+          )}
           <div className="space-y-2">
             <Label>Homework review</Label>
             <Textarea
@@ -241,6 +326,31 @@ function BridgingTab({ bridging, setBridging, transcript, setTranscript, agenda,
               </div>
             ))}
           </div>
+
+          {moodLogsRecent && moodLogsRecent.length > 0 && (
+            <div className="space-y-2 border-t pt-3">
+              <Label className="text-xs text-[var(--color-muted)]">
+                Mood log 7 ngày gần nhất
+              </Label>
+              <div className="flex items-end gap-1">
+                {moodLogsRecent.slice(0, 7).reverse().map((m, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-1 flex-col items-center gap-1"
+                    title={`${m.loggedOn}: ${m.mood}/10`}
+                  >
+                    <div
+                      className="w-full rounded-t bg-brand-500"
+                      style={{ height: `${Math.max(8, m.mood * 6)}px` }}
+                    />
+                    <span className="text-[10px] text-[var(--color-muted)]">
+                      {new Date(m.loggedOn).getDate()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

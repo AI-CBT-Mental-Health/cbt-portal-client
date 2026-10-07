@@ -89,6 +89,44 @@ export function useScheduleSessions(filters = {}) {
 }
 
 /**
+ * 1 buổi hẹn aggregate (session + client progress + curriculum) — dùng cho
+ * trang Phòng phiên của tham vấn viên (`/therapist/session-room/:id`).
+ *
+ * Endpoint BE: `GET /sessions/:id` (mount tại `/sessions`, không phải
+ * `/schedule/sessions` — BE tách riêng vì aggregate span 4 module).
+ *
+ * Cache key: `[RESOURCE, 'sessions', 'detail', sessionId]` để không đụng
+ * cache với `useScheduleSessionsQuery` (key có filter object).
+ *
+ * @param {string} sessionId
+ * @returns {import('@tanstack/react-query').UseQueryResult<{
+ *   session: object|null,
+ *   clientProgress: {
+ *     phq9Latest: object|null,
+ *     phq9Trend: object[],
+ *     moodLogsRecent: object[],
+ *     homeworkRecent: object[]
+ *   }|null,
+ *   curriculumContext: object|null
+ * }>}
+ */
+export function useSession(sessionId) {
+  return useQuery({
+    queryKey: [...SESSIONS_KEY, 'detail', sessionId],
+    queryFn: async () => {
+      const data = await apiFetch(`sessions/${encodeURIComponent(sessionId)}`)
+      return {
+        session: data?.session ? toSessionShape(data.session) : null,
+        clientProgress: data?.clientProgress ?? null,
+        curriculumContext: data?.curriculumContext ?? null,
+      }
+    },
+    enabled: !!sessionId,
+    staleTime: 30 * 1000,
+  })
+}
+
+/**
  * Chuẩn hoá body gửi lên BE.
  *
  * UI dùng `duration` / `description` (từ `schedule.json` cũ), BE đòi

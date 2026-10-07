@@ -114,15 +114,23 @@ export function ClientIntakePage() {
     // Chuyên môn + nhóm đối tượng do BE suy ra từ `intakeText` khi gọi
     // `/counselors/match/ranked` — không tự đoán ở FE nữa vì thuật toán này
     // đã có sẵn ở server (`modules/matching/domain/matcher.ts`).
+    const intakePayload = {
+      phqResult,
+      intakeText: data.intakeText,
+      goals: data.goals,
+      suitability: data.suitability,
+    }
+    // Lưu vào sessionStorage làm fallback khi user F5 hoặc navigate qua
+    // sidebar — `location.state` chỉ tồn tại trong 1 lần navigate qua Link
+    // có `state`, mất khi refresh hoặc click Link từ dashboard.
+    try {
+      sessionStorage.setItem('cbt-intake-context', JSON.stringify(intakePayload))
+    } catch {
+      // sessionStorage có thể đầy / bị block — không phải lỗi nghiêm trọng,
+      // chỉ làm mất khả năng F5-thấy-lại context.
+    }
     push('success', 'Hoàn thành đánh giá!')
-    navigate('/client/counselors', {
-      state: {
-        phqResult,
-        intakeText: data.intakeText,
-        goals: data.goals,
-        suitability: data.suitability,
-      },
-    })
+    navigate('/client/counselors', { state: intakePayload })
   }
 
   return (
