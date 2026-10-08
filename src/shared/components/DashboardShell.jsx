@@ -61,6 +61,7 @@ const ROLE_NAV_ITEMS = {
   supervisor: [
     { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
+    { to: '/supervisor/clients', label: 'Phân công counselor', icon: Users },
     { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
     { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
   ],
