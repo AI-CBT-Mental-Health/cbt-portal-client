@@ -19,8 +19,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { apiFetch } from '@/core/http/httpClient'
 import { toAppError } from '@/core/errors/AppError'
+import { apiFetch } from '@/core/http/httpClient'
 
 /**
  * @typedef {'pending'|'accepted'|'declined'|'cancelled'} ConnectionStatus
@@ -29,18 +29,17 @@ import { toAppError } from '@/core/errors/AppError'
  * @property {string} id — ví dụ `cr-1739000000-a1b2c3`
  * @property {string} clientId
  * @property {string} counselorId
+ * @property {string|null} counselorName — tên TVV populate từ `users.fullName`
  * @property {ConnectionStatus} status
  * @property {string|null} message — lời nhắn kèm yêu cầu
  * @property {string|null} proposedAt — ISO datetime client muốn gặp
  * @property {string|null} declineReason
  * @property {string} createdAt
- * @property {string} updatedAt
- * @property {string|null} decidedAt
- * @property {string|null} decidedBy
- * @property {string|null} scheduledSessionId — Phase 4 sẽ set sau khi LLM
- *   tạo buổi hẹn proposed.
- * @property {object} [client] — populated khi counselor xem
- * @property {object} [counselor] — populated khi client xem
+ * @property {string|null} respondedAt
+ *
+ * BE `GET /connection-requests/me` populate `counselorName` (string) từ
+ * `users.fullName` qua LEFT JOIN. inbox route populate `clientName/clientEmail`
+ * theo hướng ngược lại.
  */
 
 const RESOURCE = 'connection-requests'

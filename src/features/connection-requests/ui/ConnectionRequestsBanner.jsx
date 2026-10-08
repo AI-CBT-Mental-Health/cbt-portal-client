@@ -13,7 +13,6 @@
  * @file features/connection-requests/ui/ConnectionRequestsBanner.jsx
  */
 
-import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   CheckCircle2,
@@ -22,7 +21,8 @@ import {
   Send,
   XCircle,
 } from 'lucide-react'
-import { useMemo, useRef } from 'react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
 import {
@@ -38,38 +38,36 @@ const PENDING_LIMIT = 3
  */
 export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
   const { data, isLoading, isError } = useMyConnectionRequests()
-  const requests = data?.requests ?? []
+  const requests = useMemo(() => data?.requests ?? [], [data])
 
   const pending = useMemo(() => filterPending(requests), [requests])
   const pendingCount = pending.length
 
-  // Tính cutoff 1 lần khi banner mount; cập nhật lại mỗi khi danh sách đổi
-  // (useRef đảm bảo impure function không chạy trong render, chỉ chạy khi
-  // effect hoặc event handler cần). Ở đây dùng ref để "memoize" cutoff cho
-  // đến khi requests thay đổi.
-  const cutoffRef = useRef(0)
-  if (cutoffRef.current === 0) {
-    cutoffRef.current = Date.now()
-  }
-  const cutoff = cutoffRef.current
+  // `useState` lazy initializer: `Date.now()` chỉ chạy 1 lần khi banner
+  // mount lần đầu → không phạm "impure in render". Khi requests đổi,
+  // banner re-render nhưng cutoff giữ nguyên cho tới khi banner bị unmount
+  // (chuyển trang) và mount lại — vẫn đủ chính xác vì `maxAgeDays = 14`.
+  const [cutoff] = useState(
+    () => Date.now() - maxAgeDays * 24 * 60 * 60 * 1000,
+  )
 
   // Tìm 1 yêu cầu "mới được phản hồi" gần nhất (accepted/declined) trong N ngày.
   // Mục đích: kéo user kiểm tra nếu lỡ bỏ lỡ thông báo.
   const recentDecision = useMemo(() => {
-    const horizon = cutoff - maxAgeDays * 24 * 60 * 60 * 1000
-    return (requests || [])
+    return requests
       .filter((r) => {
         if (!['accepted', 'declined'].includes(r?.status)) return false
-        const at = r?.decidedAt || r?.updatedAt || r?.createdAt
+        // BE trả `respondedAt`; fallback `createdAt` nếu thiếu.
+        const at = r?.respondedAt || r?.createdAt
         if (!at) return false
-        return new Date(at).getTime() >= horizon
+        return new Date(at).getTime() >= cutoff
       })
       .sort((a, b) => {
-        const ta = new Date(a.decidedAt || a.updatedAt || a.createdAt).getTime()
-        const tb = new Date(b.decidedAt || b.updatedAt || b.createdAt).getTime()
+        const ta = new Date(a.respondedAt || a.createdAt).getTime()
+        const tb = new Date(b.respondedAt || b.createdAt).getTime()
         return tb - ta
       })[0]
-  }, [requests, cutoff, maxAgeDays])
+  }, [requests, cutoff])
 
   if (isLoading) {
     return (
@@ -123,8 +121,9 @@ export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
   // Trường hợp 3: mới có counselor phản hồi gần đây
   if (recentDecision) {
     const isAccepted = recentDecision.status === 'accepted'
+    // BE trả `counselorName` (string) — fallback nếu thiếu.
     const counselorName =
-      recentDecision.counselor?.fullName || 'Tham vấn viên của bạn'
+      recentDecision.counselorName || 'Tham vấn viên của bạn'
 
     return (
       <Banner

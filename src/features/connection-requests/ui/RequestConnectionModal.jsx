@@ -17,8 +17,8 @@
  * @file features/connection-requests/ui/RequestConnectionModal.jsx
  */
 
-import { useMemo, useState } from 'react'
 import { Calendar, CheckCircle2, Loader2, MessageSquare, Send } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
 import { Badge, Button, Input, Label, Textarea, Drawer } from '@/components/ui'
 import {

@@ -22,8 +22,8 @@ import {
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
-import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
+import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**

@@ -12,7 +12,6 @@
  * @file pages/ClientMyRequestsPage.jsx
  */
 
-import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   Calendar,
@@ -27,6 +26,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 
 import {
   Badge,
@@ -72,7 +72,7 @@ export function ClientMyRequestsPage() {
   const { data, isLoading, isError, refetch } = useMyConnectionRequests()
   const cancelMutation = useCancelConnectionRequest()
 
-  const requests = data?.requests ?? []
+  const requests = useMemo(() => data?.requests ?? [], [data])
 
   // Sắp xếp: pending trước (mới nhất trước), rồi accepted, rồi declined/cancelled.
   const sorted = useMemo(() => {
@@ -93,7 +93,7 @@ export function ClientMyRequestsPage() {
       await cancelMutation.mutateAsync({ id })
     } catch (err) {
       // Modal/toast sẽ hiển thị message; không cần làm gì thêm ở đây.
-      // eslint-disable-next-line no-alert
+       
       window.alert(err?.message || 'Không thể huỷ yêu cầu, vui lòng thử lại.')
     }
   }
@@ -262,35 +262,24 @@ function SummaryCard({ label, value, hint, icon: Icon, tone = 'muted' }) {
 function RequestRow({ request, onCancel, isCancelling }) {
   const meta = STATUS_META[request?.status] || STATUS_META.pending
   const StatusIcon = meta.Icon
-  const counselor = request?.counselor || {}
+  // BE populate `counselorName` (string) — không trả object counselor.
+  const displayName = request?.counselorName || `Tham vấn viên #${request.counselorId}`
   const canCancel = request?.status === 'pending'
 
   return (
     <li className="rounded-lg border border-[var(--color-border)] bg-white p-4 transition-shadow hover:shadow-sm">
       <div className="flex flex-wrap items-start gap-4">
-        {/* Avatar counselor */}
+        {/* Avatar counselor (initials, BE chưa trả avatar URL) */}
         <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-brand-700">
-          {counselor.avatar ? (
-            <img
-              src={counselor.avatar}
-              alt={counselor.fullName || request.counselorId}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="text-sm font-semibold">
-              {(counselor.fullName || request.counselorId || '?')
-                .charAt(0)
-                .toUpperCase()}
-            </span>
-          )}
+          <span className="text-sm font-semibold">
+            {displayName.charAt(0).toUpperCase()}
+          </span>
         </div>
 
         {/* Nội dung chính */}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="truncate font-semibold">
-              {counselor.fullName || `Tham vấn viên #${request.counselorId}`}
-            </span>
+            <span className="truncate font-semibold">{displayName}</span>
             <Badge variant={meta.variant}>
               <StatusIcon className="h-3 w-3" /> {meta.label}
             </Badge>
@@ -307,9 +296,9 @@ function RequestRow({ request, onCancel, isCancelling }) {
                 Đề xuất: {formatDateTime(request.proposedAt)}
               </span>
             )}
-            {request.decidedAt && (
+            {request.respondedAt && (
               <span>
-                • Cập nhật: {formatDateTime(request.decidedAt)}
+                • Cập nhật: {formatDateTime(request.respondedAt)}
               </span>
             )}
           </div>
@@ -332,8 +321,8 @@ function RequestRow({ request, onCancel, isCancelling }) {
 
         {/* Actions */}
         <div className="flex shrink-0 flex-col items-end gap-2">
-          {counselor.id && (
-            <Link to={`/counselors/${counselor.id}`}>
+          {request.counselorId && (
+            <Link to={`/counselors/${request.counselorId}`}>
               <Button variant="outline" size="sm">
                 Xem hồ sơ
               </Button>

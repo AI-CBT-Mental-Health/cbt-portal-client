@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Award,
@@ -14,11 +12,13 @@ import {
   Users,
   Video,
 } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 
 import { Badge, Button, Card, CardContent, DecorativeBlob } from '@/components/ui'
 import { formatDateTime, formatVND } from '@/core/format'
-import { useCounselor } from '@/features/counselors/data/useCounselors'
 import { RequestConnectionModal } from '@/features/connection-requests/ui/RequestConnectionModal'
+import { useCounselor } from '@/features/counselors/data/useCounselors'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
