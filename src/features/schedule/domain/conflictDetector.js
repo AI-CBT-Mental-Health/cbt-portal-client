@@ -13,10 +13,17 @@
 export function detectConflicts(sessions) {
   const conflicts = []
 
-  for (let i = 0; i < sessions.length; i++) {
-    for (let j = i + 1; j < sessions.length; j++) {
-      const a = sessions[i]
-      const b = sessions[j]
+  // BUG UI: session chưa gán title/clientName (`null`/rỗng) làm banner hiển thị
+  // `Buổi "" trùng với ""` rất khó đọc và gây nhiễu. Lọc ra trước khi detect.
+  // Conflict thật giữa 2 buổi có title vẫn được phát hiện bình thường.
+  const named = sessions.filter(
+    (s) => (s.title ?? '').trim() !== '' || (s.clientName ?? '').trim() !== '',
+  )
+
+  for (let i = 0; i < named.length; i++) {
+    for (let j = i + 1; j < named.length; j++) {
+      const a = named[i]
+      const b = named[j]
 
       // Same counselor check
       if (a.counselorId !== b.counselorId) continue

@@ -391,47 +391,18 @@
     },
     {
       "id": "ses-028",
-      "title": "Buổi 2 — BA Planning (Buổi 2 tuần)",
-      "clientId": "client-001",
-      "clientName": "Nguyễn Văn A",
-      "counselorId": "counselor-1",
-      "courseId": "depression-cbt",
-      "sessionNumber": 2,
-      "scheduledAt": "2026-10-12T16:00:00+07:00",
-      "duration": 50,
-      "type": "video",
-      "status": "scheduled",
-      "notes": "Conflict test - trùng với ses-003 sau khi reschedule"
-    },
-    {
-      "id": "ses-029",
-      "title": "Buổi họp nhóm nghiên cứu",
-      "clientId": null,
-      "clientName": "Nhóm nghiên cứu CBT",
-      "counselorId": "counselor-1",
-      "courseId": null,
-      "sessionNumber": 0,
-      "scheduledAt": "2026-10-23T10:00:00+07:00",
-      "duration": 90,
-      "type": "in_person",
-      "status": "scheduled",
-      "location": "Hội trường A",
-      "notes": "Họp nhóm nghiên cứu hàng tháng"
-    },
-    {
-      "id": "ses-030",
-      "title": "Buổi 5 — Distortions & Challenging",
+      "title": "Buổi 5b — Distortions (bù lịch)",
       "clientId": "client-001",
       "clientName": "Nguyễn Văn A",
       "counselorId": "counselor-1",
       "courseId": "depression-cbt",
       "sessionNumber": 5,
-      "scheduledAt": "2026-10-26T11:00:00+07:00",
+      "scheduledAt": "2026-10-26T09:15:00+07:00",
       "duration": 50,
       "type": "video",
       "status": "scheduled",
-      "videoUrl": "https://meet.example.com/abc"
-    }
+      "notes": "Conflict test - trùng với ses-005 (Buổi 5) để demo conflict detection"
+    },
   ],
   "recurringRules": [
     {
