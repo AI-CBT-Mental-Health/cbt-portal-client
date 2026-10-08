@@ -82,11 +82,11 @@ const AI_PATH = `${apiBaseUrl}/ai`
 export async function detectCrisisLlm(text, context = {}) {
   if (!text || !text.trim()) return null
   try {
-    const { data } = await httpClient.post(`${AI_PATH}/crisis/detect`, {
+    const body = await httpClient.post(`${AI_PATH}/crisis/detect`, {
       text,
       phq9Score: context.phq9Score,
     })
-    return data?.result ?? null
+    return body?.result ?? null
   } catch {
     // 5xx/timeout/429 → caller fallback sang keyword detector local.
     return null
@@ -103,11 +103,13 @@ export async function detectCrisisLlm(text, context = {}) {
 export async function analyzeChatLlm(text, history = []) {
   if (!text || !text.trim()) return null
   try {
-    const { data } = await httpClient.post(`${AI_PATH}/chat/analyze`, {
+    // httpClient response interceptor đã unwrap `resp.data` 1 lần (xem core/http/httpClient.js)
+    // nên giá trị trả về đã là body JSON. Endpoint AI trả `{ result: T | null }`.
+    const body = await httpClient.post(`${AI_PATH}/chat/analyze`, {
       text,
       conversationHistory: history,
     })
-    return data?.result ?? null
+    return body?.result ?? null
   } catch {
     return null
   }
@@ -123,12 +125,12 @@ export async function analyzeChatLlm(text, history = []) {
 export async function coachThoughtRecord(automaticThoughts, opts = {}) {
   if (!automaticThoughts || !automaticThoughts.trim()) return null
   try {
-    const { data } = await httpClient.post(`${AI_PATH}/thought-records/coach`, {
+    const body = await httpClient.post(`${AI_PATH}/thought-records/coach`, {
       automaticThoughts,
       emotions: opts.emotions ?? [],
       situation: opts.situation ?? '',
     })
-    return data?.result ?? null
+    return body?.result ?? null
   } catch {
     return null
   }
@@ -144,13 +146,13 @@ export async function coachThoughtRecord(automaticThoughts, opts = {}) {
 export async function suggestMatchingLlm(intakeText, opts = {}) {
   if (!intakeText || !intakeText.trim()) return null
   try {
-    const { data } = await httpClient.post(`${AI_PATH}/matching/suggest`, {
+    const body = await httpClient.post(`${AI_PATH}/matching/suggest`, {
       intakeText,
       phq9Score: opts.phq9Score,
       ageGroup: opts.ageGroup,
       crisisFlag: opts.crisisFlag,
     })
-    return data?.result ?? null
+    return body?.result ?? null
   } catch {
     return null
   }
@@ -166,12 +168,12 @@ export async function suggestMatchingLlm(intakeText, opts = {}) {
 export async function draftSoapNoteLlm(transcript, opts = {}) {
   if (!transcript || !transcript.trim()) return null
   try {
-    const { data } = await httpClient.post(`${AI_PATH}/soap-note/draft`, {
+    const body = await httpClient.post(`${AI_PATH}/soap-note/draft`, {
       transcript,
       agenda: opts.agenda ?? [],
       clientHistory: opts.clientHistory ?? '',
     })
-    return data?.result ?? null
+    return body?.result ?? null
   } catch {
     return null
   }
@@ -187,13 +189,13 @@ export async function draftSoapNoteLlm(transcript, opts = {}) {
 export async function generateQuizLlm(topic, opts = {}) {
   if (!topic || !topic.trim()) return null
   try {
-    const { data } = await httpClient.post(`${AI_PATH}/quiz/generate`, {
+    const body = await httpClient.post(`${AI_PATH}/quiz/generate`, {
       topic,
       questionTypes: opts.questionTypes ?? ['mcq'],
       count: opts.count ?? 5,
       difficulty: opts.difficulty ?? 'medium',
     })
-    return data?.result ?? null
+    return body?.result ?? null
   } catch {
     return null
   }
@@ -206,8 +208,8 @@ export async function generateQuizLlm(topic, opts = {}) {
  */
 export async function getAiStatus() {
   try {
-    const { data } = await httpClient.get(`${AI_PATH}/status`)
-    return data ?? null
+    const body = await httpClient.get(`${AI_PATH}/status`)
+    return body ?? null
   } catch {
     return null
   }
