@@ -20,6 +20,7 @@ import { Award, ChevronRight, Filter, UserCheck, UserMinus, UserPlus } from 'luc
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
+import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { SEVERITY_RANK, clientSeverity } from '@/shared/constants/severity'
 import { cn } from '@/lib/utils'
@@ -44,6 +45,8 @@ export function SupervisorClientsPage() {
   const [actionMode, setActionMode] = useState(null)
   const { data: clientsData, isLoading } = useMyClients()
   const { data: unassignedData, isLoading: isLoadingUnassigned } = useUnassignedClients()
+  // §6.3 — danh sách counselor thật để populate dropdown trong modal reassign.
+  const { data: counselorsData } = useCounselors()
 
   const clients = useMemo(() => {
     const list = (clientsData?.clients || []).map((c) => ({ ...c }))
@@ -169,12 +172,17 @@ export function SupervisorClientsPage() {
         onClose={closeAction}
         client={actionTarget}
         mode={actionMode}
-        // availableCounselors: trong demo chỉ có 1 therapist seed; production
-        // sẽ fetch từ /counselors. Phase 6 polish.
-        availableCounselors={[]}
+        // §6.3 — populate dropdown từ GET /counselors (production data).
+        availableCounselors={counselorsData?.counselors ?? []}
         currentCounselor={
           actionTarget?.assignedCounselorId
-            ? { id: actionTarget.assignedCounselorId, fullName: actionTarget.assignedCounselorId }
+            ? {
+                id: actionTarget.assignedCounselorId,
+                fullName:
+                  counselorsData?.counselors?.find(
+                    (c) => c.id === actionTarget.assignedCounselorId,
+                  )?.fullName ?? actionTarget.assignedCounselorId,
+              }
             : null
         }
       />
