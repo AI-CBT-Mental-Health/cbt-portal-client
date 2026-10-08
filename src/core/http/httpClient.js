@@ -46,22 +46,35 @@ let csrfToken = null
 /** @type {Promise<string>|null} */
 let csrfRequest = null
 
+/**
+ * Thời điểm (ms) cache CSRF được lấy lần cuối. BE rotate access token mỗi
+ * 15 phút (xem cookieAuth.ts) → CSRF token cũ cũng vô hiệu vì nó được ký
+ * với session identifier. Refresh CSRF mỗi 14 phút để chắc chắn không bao
+ * giờ dùng token hết hạn (xem lỗi 403 ở `/clients/:id/phq9/score`).
+ *
+ * @type {number}
+ */
+let csrfFetchedAt = 0
+const CSRF_TTL_MS = 14 * 60 * 1000
+
 /** Refresh đang chạy — các request 401 cùng lúc sẽ chờ chung một lần gọi. */
 let refreshRequest = null
 
 /**
- * Lấy CSRF token, có cache.
+ * Lấy CSRF token, có cache. Cache tự hết hạn sau 14 phút (an toàn hơn 15 phút
+ * rotate access token của BE) và khi bị `clearCsrfToken` xoá thủ công.
  *
  * @returns {Promise<string>}
  */
 async function fetchCsrfToken() {
-  if (csrfToken) return csrfToken
+  if (csrfToken && Date.now() - csrfFetchedAt < CSRF_TTL_MS) return csrfToken
   if (csrfRequest) return csrfRequest
 
   csrfRequest = axios
     .get(`${apiBaseUrl}${CSRF_ENDPOINT}`, { withCredentials: true, timeout: 15000 })
     .then((resp) => {
       csrfToken = resp.data?.csrfToken ?? null
+      csrfFetchedAt = Date.now()
       return csrfToken
     })
     .finally(() => {
@@ -71,9 +84,10 @@ async function fetchCsrfToken() {
   return csrfRequest
 }
 
-/** Xoá cache token (sau refresh, hoặc khi đăng xuất). */
+/** Xoá cache token (sau refresh, sau 403 CSRF, hoặc khi đăng xuất). */
 function clearCsrfToken() {
   csrfToken = null
+  csrfFetchedAt = 0
   csrfRequest = null
 }
 
@@ -98,6 +112,7 @@ httpClient.interceptors.request.use(async (config) => {
 
 /** Đánh dấu request đã thử refresh để không lặp vô hạn khi 401. */
 const RETRIED_FLAG = '__cbtRetried'
+const CSRF_RETRIED_FLAG = '__cbtCsrfRetried'
 
 httpClient.interceptors.response.use(
   (resp) => resp.data,
@@ -114,6 +129,20 @@ httpClient.interceptors.response.use(
         return await httpClient.request(config)
       } catch {
         handleSessionExpired()
+      }
+    }
+
+    // 403 vì CSRF token cũ (access token đã rotate nhưng FE cache CSRF cũ) →
+    // xoá cache, lấy token mới, retry 1 lần. Tránh bắt user đăng nhập lại chỉ
+    // vì lý do kỹ thuật của session rotation.
+    if (error?.response?.status === 403 && config && !config[CSRF_RETRIED_FLAG]) {
+      const body = error.response?.data
+      const isCsrf = body?.error?.code === 'FORBIDDEN' &&
+        /csrf/i.test(body?.error?.message ?? '')
+      if (isCsrf) {
+        config[CSRF_RETRIED_FLAG] = true
+        clearCsrfToken()
+        return await httpClient.request(config)
       }
     }
 

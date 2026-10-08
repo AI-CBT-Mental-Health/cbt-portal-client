@@ -220,7 +220,7 @@ function CounselorCard({ counselor, isComparing, onToggleCompare }) {
       </button>
 
       <CardContent className="space-y-3 p-5">
-        <div className="flex items-start gap-3 pt-2">
+        <div className="flex items-start gap-3 pt-10">
           <div className="cbt-avatar-ring h-14 w-14 shrink-0">
             {c.avatar ? (
               <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />

@@ -388,21 +388,7 @@
       "status": "scheduled",
       "videoUrl": "https://meet.example.com/xyz",
       "notes": "Cùng chồng tham gia 30 phút cuối buổi"
-    },
-    {
-      "id": "ses-028",
-      "title": "Buổi 5b — Distortions (bù lịch)",
-      "clientId": "client-001",
-      "clientName": "Nguyễn Văn A",
-      "counselorId": "counselor-1",
-      "courseId": "depression-cbt",
-      "sessionNumber": 5,
-      "scheduledAt": "2026-10-26T09:15:00+07:00",
-      "duration": 50,
-      "type": "video",
-      "status": "scheduled",
-      "notes": "Conflict test - trùng với ses-005 (Buổi 5) để demo conflict detection"
-    },
+    }
   ],
   "recurringRules": [
     {
