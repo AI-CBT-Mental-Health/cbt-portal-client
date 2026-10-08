@@ -1,14 +1,14 @@
 /**
- * @file AccountDeletionPage — Right-to-delete UI (Điều 11 ND 13/2023).
+ * @file AccountDeletionPage — Quyền xóa tài khoản (Điều 11 NĐ 13/2023).
  *
- * Flow 3 step:
- * 1. Nhap ly do + confirm checkbox → POST /request-deletion → confirmToken hien thi (dev).
- * 2. User click confirmToken (hoac paste vao input) → POST /confirm-deletion → status=confirmed, 7-day countdown.
- * 3. Status hien thi: 'pending' | 'confirmed' (with date) | 'completed' | 'cancelled'.
- *    Neu 'confirmed': co nut "Huy yeu cau" (cancel trong 7 ngay).
+ * Flow 3 bước:
+ * 1. Nhập lý do + tích xác nhận → POST /request-deletion → confirmToken hiển thị (dev).
+ * 2. User click confirmToken (hoặc paste vào input) → POST /confirm-deletion → status=confirmed, 7-day countdown.
+ * 3. Status hiển thị: 'pending' | 'confirmed' (with date) | 'completed' | 'cancelled'.
+ *    Nếu 'confirmed': có nút "Hủy yêu cầu" (cancel trong 7 ngày).
  *
- * Production: confirmToken se duoc gui qua email va confirm qua link.
- * Dev: confirmToken hien ngay de test nhanh.
+ * Production: confirmToken sẽ được gửi qua email và confirm qua link.
+ * Dev: confirmToken hiện ngay để test nhanh.
  */
 import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/stores/authStore'
@@ -20,10 +20,10 @@ import {
 } from '@/features/account-deletion/data/accountApi'
 
 const REASONS = [
-  { value: 'no_longer_needed', label: 'Khong con can tu van' },
-  { value: 'switching_service', label: 'Doi sang dich vu khac' },
-  { value: 'privacy_concern', label: 'Lo ngai ve quyen rieng tu' },
-  { value: 'other', label: 'Ly do khac' },
+  { value: 'no_longer_needed', label: 'Không còn cần tư vấn' },
+  { value: 'switching_service', label: 'Đổi sang dịch vụ khác' },
+  { value: 'privacy_concern', label: 'Lo ngại về quyền riêng tư' },
+  { value: 'other', label: 'Lý do khác' },
 ]
 
 export function AccountDeletionPage() {
@@ -49,7 +49,7 @@ export function AccountDeletionPage() {
       const s = await getDeletionStatus()
       setStatus(s)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Loi tai trang thai')
+      setError(err instanceof Error ? err.message : 'Lỗi tải trạng thái')
     } finally {
       setLoading(false)
     }
@@ -57,7 +57,7 @@ export function AccountDeletionPage() {
 
   async function handleRequest() {
     if (!confirmChecked) {
-      setError('Vui long tich xac nhan')
+      setError('Vui lòng tích xác nhận')
       return
     }
     setSubmitting(true)
@@ -67,7 +67,7 @@ export function AccountDeletionPage() {
       setPendingToken(result.confirmToken)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Loi gui yeu cau')
+      setError(err instanceof Error ? err.message : 'Lỗi gửi yêu cầu')
     } finally {
       setSubmitting(false)
     }
@@ -82,7 +82,7 @@ export function AccountDeletionPage() {
       setPendingToken(null)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Loi confirm')
+      setError(err instanceof Error ? err.message : 'Lỗi xác nhận')
     } finally {
       setSubmitting(false)
     }
@@ -96,20 +96,20 @@ export function AccountDeletionPage() {
       setPendingToken(null)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Loi huy')
+      setError(err instanceof Error ? err.message : 'Lỗi hủy')
     } finally {
       setSubmitting(false)
     }
   }
 
-  if (!user) return <div className="p-8 text-sm text-gray-500">Vui long dang nhap.</div>
-  if (loading) return <div className="p-8 text-sm text-gray-500">Dang tai...</div>
+  if (!user) return <div className="p-8 text-sm text-gray-500">Vui lòng đăng nhập.</div>
+  if (loading) return <div className="p-8 text-sm text-gray-500">Đang tải...</div>
 
   return (
     <div className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold text-gray-900">Xoa tai khoan</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Xóa tài khoản</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Theo Điều 11 Nghị định 13/2023/NĐ-CP, ban co quyen yeu cau xoa tai khoan va du lieu ca nhan.
+        Theo Điều 11 Nghị định 13/2023/NĐ-CP, bạn có quyền yêu cầu xóa tài khoản và dữ liệu cá nhân.
       </p>
 
       {error && (
@@ -130,14 +130,14 @@ export function AccountDeletionPage() {
                 : 'border-blue-200 bg-blue-50'
         }`}>
           <h2 className="font-medium text-gray-900">
-            {status.status === 'pending' && 'Yeu cau dang cho xac nhan'}
-            {status.status === 'confirmed' && 'Yeu cau da xac nhan — cho 7 ngay cooling-off'}
-            {status.status === 'completed' && 'Tai khoan da duoc xoa'}
-            {status.status === 'cancelled' && 'Yeu cau da huy'}
+            {status.status === 'pending' && 'Yêu cầu đang chờ xác nhận'}
+            {status.status === 'confirmed' && 'Yêu cầu đã xác nhận — chờ 7 ngày cooling-off'}
+            {status.status === 'completed' && 'Tài khoản đã được xóa'}
+            {status.status === 'cancelled' && 'Yêu cầu đã hủy'}
           </h2>
           {status.scheduledDeletionAt && (
             <p className="mt-1 text-sm text-gray-700">
-              Thoi diem xoa: <strong>{new Date(status.scheduledDeletionAt).toLocaleString('vi-VN')}</strong>
+              Thời điểm xóa: <strong>{new Date(status.scheduledDeletionAt).toLocaleString('vi-VN')}</strong>
             </p>
           )}
           {status.status === 'confirmed' && (
@@ -147,24 +147,24 @@ export function AccountDeletionPage() {
               disabled={submitting}
               className="mt-3 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
-              Huy yeu cau xoa
+              Hủy yêu cầu xóa
             </button>
           )}
         </div>
       )}
 
-      {/* Step 1: form yeu cau */}
+      {/* Bước 1: form yêu cầu */}
       {(!status || status.status === 'none' || status.status === 'cancelled') && !pendingToken && (
         <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-          <h2 className="text-lg font-medium text-gray-900">Yeu cau xoa tai khoan</h2>
+          <h2 className="text-lg font-medium text-gray-900">Yêu cầu xóa tài khoản</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Ban se co 7 ngay de huy. Sau 7 ngay, thong tin ca nhan (ten, email, so dien thoai) se duoc an danh hoa.
-            Audit log va du lieu y te van duoc luu theo quy dinh (7-10 nam).
+            Bạn sẽ có 7 ngày để hủy. Sau 7 ngày, thông tin cá nhân (tên, email, số điện thoại) sẽ được ẩn danh hóa.
+            Audit log và dữ liệu y tế vẫn được lưu theo quy định (7-10 năm).
           </p>
 
           <div className="mt-4 space-y-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Ly do</label>
+              <label className="block text-sm font-medium text-gray-700">Lý do</label>
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -180,7 +180,7 @@ export function AccountDeletionPage() {
 
             {reason === 'other' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700">Ly do cu the</label>
+                <label className="block text-sm font-medium text-gray-700">Lý do cụ thể</label>
                 <textarea
                   value={customReason}
                   onChange={(e) => setCustomReason(e.target.value)}
@@ -199,7 +199,7 @@ export function AccountDeletionPage() {
                 className="mt-1"
               />
               <span className="text-sm text-gray-700">
-                Toi hieu rang du lieu y te (audit log, lich su session) van se duoc luu theo quy dinh, va tai khoan se bi khoa sau 7 ngay neu khong huy.
+                Tôi hiểu rằng dữ liệu y tế (audit log, lịch sử session) vẫn sẽ được lưu theo quy định, và tài khoản sẽ bị khóa sau 7 ngày nếu không hủy.
               </span>
             </label>
 
@@ -209,18 +209,18 @@ export function AccountDeletionPage() {
               disabled={!confirmChecked || submitting}
               className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
             >
-              {submitting ? 'Dang gui...' : 'Gui yeu cau xoa'}
+              {submitting ? 'Đang gửi...' : 'Gửi yêu cầu xóa'}
             </button>
           </div>
         </section>
       )}
 
-      {/* Step 2: confirm token */}
+      {/* Bước 2: xác nhận token */}
       {pendingToken && (
         <section className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <h2 className="text-lg font-medium text-gray-900">Xac nhan yeu cau</h2>
+          <h2 className="text-lg font-medium text-gray-900">Xác nhận yêu cầu</h2>
           <p className="mt-1 text-sm text-gray-700">
-            Trong production, chung toi se gui link xac nhan qua email. Trong dev, su dung token ben duoi:
+            Trong production, chúng tôi sẽ gửi link xác nhận qua email. Trong dev, sử dụng token bên dưới:
           </p>
           <code className="mt-2 block break-all rounded bg-white p-2 font-mono text-xs text-gray-900">
             {pendingToken}
@@ -231,7 +231,7 @@ export function AccountDeletionPage() {
             disabled={submitting}
             className="mt-3 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700"
           >
-            {submitting ? 'Dang xac nhan...' : 'Xac nhan xoa tai khoan'}
+            {submitting ? 'Đang xác nhận...' : 'Xác nhận xóa tài khoản'}
           </button>
         </section>
       )}

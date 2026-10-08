@@ -29,9 +29,9 @@ import { useAuthStore } from '@/stores/authStore'
 
 const CHANNEL_INFO = [
   { key: 'inAppEnabled', label: 'In-app (WebSocket)', desc: 'Toast + bell icon trong app.' },
-  { key: 'emailEnabled', label: 'Email', desc: 'Gui qua Gmail SMTP (toi Gmail cua ban).' },
-  { key: 'smsEnabled', label: 'SMS', desc: 'Chua ho tro o MVP — luu tru so dien thoai.' },
-  { key: 'webPushEnabled', label: 'Web Push', desc: 'Thong bao trinh duyet khi khong mo app.' },
+  { key: 'emailEnabled', label: 'Email', desc: 'Gửi qua Gmail SMTP (tới Gmail của bạn).' },
+  { key: 'smsEnabled', label: 'SMS', desc: 'Chưa hỗ trợ ở MVP — lưu trữ số điện thoại.' },
+  { key: 'webPushEnabled', label: 'Web Push', desc: 'Thông báo trình duyệt khi không mở app.' },
 ]
 
 export function NotificationSettingsPage() {
@@ -65,7 +65,7 @@ export function NotificationSettingsPage() {
         setLogs([])
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Tai that bai')
+      setError(err instanceof Error ? err.message : 'Tải thất bại')
     } finally {
       setLoading(false)
     }
@@ -96,7 +96,7 @@ export function NotificationSettingsPage() {
       const updated = await updatePreferences(patch)
       setPrefs(updated)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Luu that bai')
+      setError(err instanceof Error ? err.message : 'Lưu thất bại')
     } finally {
       setSaving(false)
     }
@@ -104,7 +104,7 @@ export function NotificationSettingsPage() {
 
   async function handlePushToggle() {
     if (!pushSupported) {
-      setError('Trinh duyet khong ho tro Web Push')
+      setError('Trình duyệt không hỗ trợ Web Push')
       return
     }
     setError(null)
@@ -116,32 +116,32 @@ export function NotificationSettingsPage() {
       } else {
         const sub = await enableBrowserPush()
         if (!sub) {
-          setError('Ban tu choi cap quyen notification, hoac trinh duyet tu choi.')
+          setError('Bạn từ chối cấp quyền notification, hoặc trình duyệt từ chối.')
           return
         }
         setHasPushSub(true)
         await save({ webPushEnabled: true })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Loi push toggle')
+      setError(err instanceof Error ? err.message : 'Lỗi push toggle')
     }
   }
 
   if (!user) {
-    return <div className="p-8 text-sm text-gray-500">Vui long dang nhap.</div>
+    return <div className="p-8 text-sm text-gray-500">Vui lòng đăng nhập.</div>
   }
   if (loading) {
-    return <div className="p-8 text-sm text-gray-500">Dang tai cai dat...</div>
+    return <div className="p-8 text-sm text-gray-500">Đang tải cài đặt...</div>
   }
   if (!prefs) {
-    return <div className="p-8 text-sm text-red-600">{error ?? 'Loi tai prefs'}</div>
+    return <div className="p-8 text-sm text-red-600">{error ?? 'Lỗi tải prefs'}</div>
   }
 
   return (
     <div className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-semibold text-gray-900">Cai dat notification</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Cài đặt notification</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Chon kenh ban muon nhan thong bao. Quiet hours ap dung cho moi kenh tru crisis alert.
+        Chọn kênh bạn muốn nhận thông báo. Quiet hours áp dụng cho mọi kênh trừ crisis alert.
       </p>
 
       {error && (
@@ -151,7 +151,7 @@ export function NotificationSettingsPage() {
       )}
 
       <section className="mt-6 space-y-3">
-        <h2 className="text-lg font-medium text-gray-900">Kenh thong bao</h2>
+        <h2 className="text-lg font-medium text-gray-900">Kênh thông báo</h2>
         {CHANNEL_INFO.map((ch) => {
           const enabled = !!prefs[ch.key]
           return (
@@ -164,12 +164,12 @@ export function NotificationSettingsPage() {
                 <div className="mt-0.5 text-sm text-gray-500">{ch.desc}</div>
                 {ch.key === 'webPushEnabled' && !pushSupported && (
                   <div className="mt-1 text-xs text-amber-600">
-                    Trinh duyet khong ho tro Web Push.
+                    Trình duyệt không hỗ trợ Web Push.
                   </div>
                 )}
                 {ch.key === 'webPushEnabled' && pushSupported && !hasPushSub && enabled && (
                   <div className="mt-1 text-xs text-amber-600">
-                    Chua co subscription trinh duyet. Bam Enable push de yeu cau quyen.
+                    Chưa có subscription trình duyệt. Bấm Enable push để yêu cầu quyền.
                   </div>
                 )}
               </div>
@@ -212,10 +212,10 @@ export function NotificationSettingsPage() {
       <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
         <h2 className="text-lg font-medium text-gray-900">Quiet hours</h2>
         <p className="mt-0.5 text-sm text-gray-500">
-          Trong khoang thoi gian nay, notification khong khan cap se khong gui. Crisis alert luon gui.
+          Trong khoảng thời gian này, notification không khẩn cấp sẽ không gửi. Crisis alert luôn gửi.
         </p>
         <div className="mt-3 flex items-center gap-3">
-          <label htmlFor="quiet-hours-start" className="text-sm text-gray-700">Tu</label>
+          <label htmlFor="quiet-hours-start" className="text-sm text-gray-700">Từ</label>
           <input
             id="quiet-hours-start"
             type="time"
@@ -224,7 +224,7 @@ export function NotificationSettingsPage() {
             disabled={saving}
             className="rounded border border-gray-300 px-2 py-1 text-sm"
           />
-          <label htmlFor="quiet-hours-end" className="text-sm text-gray-700">Den</label>
+          <label htmlFor="quiet-hours-end" className="text-sm text-gray-700">Đến</label>
           <input
             id="quiet-hours-end"
             type="time"
@@ -237,7 +237,7 @@ export function NotificationSettingsPage() {
       </section>
 
       <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-gray-900">Ngon ngu</h2>
+        <h2 className="text-lg font-medium text-gray-900">Ngôn ngữ</h2>
         <div className="mt-2 flex gap-2">
           {['vi', 'en'].map((loc) => (
             <button
@@ -251,16 +251,16 @@ export function NotificationSettingsPage() {
                   : 'border-gray-300 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              {loc === 'vi' ? 'Tieng Viet' : 'English'}
+              {loc === 'vi' ? 'Tiếng Việt' : 'English'}
             </button>
           ))}
         </div>
       </section>
 
       <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-gray-900">Lich su gan day</h2>
+        <h2 className="text-lg font-medium text-gray-900">Lịch sử gần đây</h2>
         {logs.length === 0 ? (
-          <p className="mt-2 text-sm text-gray-500">Chua co notification nao.</p>
+          <p className="mt-2 text-sm text-gray-500">Chưa có notification nào.</p>
         ) : (
           <ul className="mt-2 divide-y divide-gray-100">
             {logs.slice(0, 20).map((l) => (

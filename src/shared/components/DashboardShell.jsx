@@ -28,19 +28,36 @@ import {
 } from 'lucide-react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
 
-import { Button } from '@/components/ui'
 import { useLogout } from '@/features/auth/data/useAuth'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
 import { cn } from '@/lib/utils'
+import { MegaMenu } from '@/shared/components/MegaMenu'
+import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
 import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
 import { useAuthStore } from '@/stores/authStore'
 
-const ROLE_NAV_ITEMS = {
-  client: [
-    { to: '/client/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+/* =====================================================================
+   NAV DATA — Tách Core (workflow chính) vs Secondary (cấu hình tài khoản).
+   Tiêu chí: items trong luồng nghiệp vụ hàng tuần → CORE (giữ trong
+   shell/items phụ → SECONDARY (avatar dropdown, không làm nhiễu nav chính).
+   ===================================================================== */
+
+// Client top-nav: 1 standalone (Dashboard) + 3 mega-group (Đánh giá, Tư vấn,
+// Học tập) gom 9 items liên quan. Items phụ (Ôn tập AI, Thông báo, Xóa tài
+// khoản) vẫn ở avatar dropdown.
+const CLIENT_TOP_LEVEL_NAV = [
+  { to: '/client/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+]
+
+/** Group "Đánh giá" — PHQ-9 intake, screening định kỳ, mood log. */
+const ASSESSMENT_GROUP = {
+  id: 'assessment',
+  label: 'Đánh giá',
+  icon: ClipboardList,
+  children: [
     {
       to: '/client/intake',
-      label: 'Đánh giá ban đầu (5 bước)',
+      label: 'Đánh giá ban đầu',
       shortLabel: 'Đánh giá ban đầu',
       icon: ClipboardList,
       description: 'Làm 1 lần khi bắt đầu — 5 bước gồm PHQ-9, mục tiêu, đánh giá phù hợp.',
@@ -54,57 +71,109 @@ const ROLE_NAV_ITEMS = {
       description: 'Đo lại PHQ-9 / GAD-7 mỗi 2 tuần để theo dõi tiến triển.',
       statusSource: 'screening',
     },
+    { to: '/client/mood', label: 'Mood log', icon: PenLine },
+  ],
+}
+
+/** Group "Tư vấn" — tìm TVV, gửi yêu cầu kết nối, chat E2E. */
+const COUNSELING_GROUP = {
+  id: 'counseling',
+  label: 'Tư vấn',
+  icon: Users,
+  children: [
     { to: '/client/counselors', label: 'Tham vấn viên', icon: Users },
     { to: '/client/my-requests', label: 'Yêu cầu kết nối', icon: UserPlus },
     { to: '/client/chat', label: 'Chat', icon: MessageCircle },
-    { to: '/client/mood', label: 'Mood log', icon: PenLine },
+  ],
+}
+
+/** Group "Học tập" — bài tập CBT, quiz, bài viết. */
+const LEARNING_GROUP = {
+  id: 'learning',
+  label: 'Học tập',
+  icon: BookOpen,
+  children: [
     { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
     { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
-    { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
-    { to: '/client/notifications', label: 'Thông báo & Email', icon: Bell },
-    { to: '/client/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
   ],
-  therapist: [
-    { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/therapist/inbox', label: 'Hộp thư', icon: Inbox },
-    { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
-    { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-    { to: '/therapist/session-room', label: 'Phòng phiên', icon: MessageCircle },
-    { to: '/therapist/crypto-setup', label: 'Khóa bảo mật (E2E)', icon: KeyRound },
-    { to: '/therapist/notifications', label: 'Thông báo & Email', icon: Bell },
-    { to: '/therapist/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
-    { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap },
-    { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
-    { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
-    { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
-    { to: '/therapist/profile', label: 'Hồ sơ', icon: UserIcon },
-  ],
-  supervisor: [
-    { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
-    { to: '/supervisor/clients', label: 'Phân công counselor', icon: Users },
-    { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
-    { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
-  ],
-  admin: [
-    { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/admin/users', label: 'Người dùng', icon: Users },
-    { to: '/admin/counselors', label: 'Duyệt TVV', icon: CheckCircle },
-    { to: '/admin/courses', label: 'Khóa học', icon: GraduationCap },
-    { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
-    { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
-    { to: '/admin/library', label: 'Thư viện', icon: Library },
-    { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
-    { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
-    { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
-  ],
+}
+
+const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELING_GROUP, LEARNING_GROUP]
+
+const CLIENT_SECONDARY_NAV = [
+  { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
+  { to: '/client/notifications', label: 'Thông báo & Email', icon: Bell },
+  { to: '/client/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
+]
+
+// Therapist: 8 core (sidebar), 5 secondary (avatar dropdown)
+const THERAPIST_CORE_NAV = [
+  { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/therapist/inbox', label: 'Hộp thư', icon: Inbox },
+  { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
+  { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
+  { to: '/therapist/session-room', label: 'Phòng phiên', icon: MessageCircle },
+  { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap },
+  { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
+  { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
+]
+
+const THERAPIST_SECONDARY_NAV = [
+  { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
+  { to: '/therapist/profile', label: 'Hồ sơ', icon: UserIcon },
+  { to: '/therapist/crypto-setup', label: 'Khóa bảo mật (E2E)', icon: KeyRound },
+  { to: '/therapist/notifications', label: 'Thông báo & Email', icon: Bell },
+  { to: '/therapist/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
+]
+
+// Supervisor / Admin: tất cả items là workflow chính, không có secondary.
+const SUPERVISOR_CORE_NAV = [
+  { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
+  { to: '/supervisor/clients', label: 'Phân công counselor', icon: Users },
+  { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
+  { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
+]
+
+const ADMIN_CORE_NAV = [
+  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/users', label: 'Người dùng', icon: Users },
+  { to: '/admin/counselors', label: 'Duyệt TVV', icon: CheckCircle },
+  { to: '/admin/courses', label: 'Khóa học', icon: GraduationCap },
+  { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
+  { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
+  { to: '/admin/library', label: 'Thư viện', icon: Library },
+  { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
+  { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
+  { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
+]
+
+// Lookup theo role — trả về shape phù hợp với từng shell.
+// - Client: { topLevel, groups, secondary } — top-nav chia thành Dashboard
+//   đứng riêng + 3 mega-group hover xổ sub-items; secondary vào avatar.
+// - Staff:  { core, secondary } — sidebar liệt kê phẳng core items;
+//   secondary vào avatar dropdown.
+const ROLE_NAV = {
+  client: {
+    topLevel: CLIENT_TOP_LEVEL_NAV,
+    groups: CLIENT_NAV_GROUPS,
+    secondary: CLIENT_SECONDARY_NAV,
+  },
+  therapist: { core: THERAPIST_CORE_NAV, secondary: THERAPIST_SECONDARY_NAV },
+  supervisor: { core: SUPERVISOR_CORE_NAV, secondary: [] },
+  admin: { core: ADMIN_CORE_NAV, secondary: [] },
 }
 
 /**
  * @file DashboardShell — role-based layout.
  * - Client: 569 sub-header pattern (top bar với greeting, no sidebar)
  * - Staff (therapist/supervisor/admin): 607 glass sidebar với 3D tilt on hover
+ *
+ * Navigation được tách 2 lớp để tránh "nhồi" items vào shell:
+ * - CORE: items trong luồng nghiệp vụ chính — hiển thị trong shell.
+ * - SECONDARY: items cấu hình tài khoản / bảo mật / profile — vào
+ *   <UserAvatarDropdown /> ở góc phải header (cả desktop lẫn mobile drawer).
  */
 export function DashboardShell({ role }) {
   const navigate = useNavigate()
@@ -112,7 +181,7 @@ export function DashboardShell({ role }) {
   // Đọc từ store để component re-render khi user đổi (đăng nhập/đăng xuất),
   // thay vì đọc localStorage một lần rồi giữ giá trị cũ.
   const user = useAuthStore((s) => s.user)
-  const items = ROLE_NAV_ITEMS[role] || []
+  const nav = ROLE_NAV[role] || { core: [], secondary: [] }
   const isStaff = role === 'therapist' || role === 'supervisor' || role === 'admin'
 
   const handleLogout = () => {
@@ -123,9 +192,26 @@ export function DashboardShell({ role }) {
   }
 
   if (!isStaff) {
-    return <ClientDashboardShell role={role} items={items} user={user} onLogout={handleLogout} />
+    return (
+      <ClientDashboardShell
+        role={role}
+        topLevelItems={nav.topLevel || []}
+        navGroups={nav.groups || []}
+        secondaryItems={nav.secondary}
+        user={user}
+        onLogout={handleLogout}
+      />
+    )
   }
-  return <StaffDashboardShell role={role} items={items} user={user} onLogout={handleLogout} />
+  return (
+    <StaffDashboardShell
+      role={role}
+      coreItems={nav.core}
+      secondaryItems={nav.secondary}
+      user={user}
+      onLogout={handleLogout}
+    />
+  )
 }
 
 /* =====================================================================
@@ -251,7 +337,14 @@ function ClientNavLink({ item, variant }) {
   )
 }
 
-function ClientDashboardShell({ role, items, user, onLogout }) {
+function ClientDashboardShell({
+  role,
+  topLevelItems,
+  navGroups,
+  secondaryItems,
+  user,
+  onLogout,
+}) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
       {/* Sub-header (569 pattern: greeting + user actions) */}
@@ -266,23 +359,15 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
               {ROLE_LABELS[role]}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-[var(--color-muted)]">
-            <button
-              type="button"
-              className="transition-colors hover:text-brand-600"
-              aria-label="Thông báo"
-            >
-              <Bell className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="flex items-center gap-1 transition-colors hover:text-brand-600"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>Đăng xuất</span>
-            </button>
-          </div>
+          {/* Avatar dropdown thay cho Bell + Logout rời rạc trước đây.
+              Items phụ (Ôn tập AI, Thông báo, Xóa tài khoản) dồn vào đây. */}
+          <UserAvatarDropdown
+            user={user}
+            role={role}
+            items={secondaryItems}
+            onLogout={onLogout}
+            variant="header"
+          />
         </div>
       </div>
 
@@ -298,15 +383,22 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
               height="36"
             />
           </NavLink>
-          {/* 9 mục client vượt bề ngang `max-w-7xl` ở màn ~1280px, nên cho phép
-              cuộn ngang thay vì cắt bớt mục (cắt mục = mất tính năng). `xl` trở lên
-              vẫn hiện đủ vì container rộng hơn; dưới đó người dùng cuộn. */}
-          <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex">
-            {items.map((item) => (
+          {/* Sau khi gom vào 3 mega-group, top-nav chỉ còn ~4 items: Dashboard
+              + 3 MegaMenu. Không còn horizontal scroll — render phẳng. */}
+          <nav className="hidden min-w-0 flex-1 items-center gap-1 md:flex">
+            {topLevelItems.map((item) => (
               <ClientNavLink key={item.to} item={item} variant="horizontal" />
             ))}
+            {navGroups.map((group) => (
+              <MegaMenu key={group.id} group={group} parentPath="/client" />
+            ))}
           </nav>
-          <ClientMobileMenu items={items} onLogout={onLogout} />
+          <ClientMobileMenu
+            topLevelItems={topLevelItems}
+            navGroups={navGroups}
+            secondaryItems={secondaryItems}
+            onLogout={onLogout}
+          />
         </div>
       </div>
 
@@ -319,26 +411,87 @@ function ClientDashboardShell({ role, items, user, onLogout }) {
   )
 }
 
-function ClientMobileMenu({ items, onLogout }) {
+function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }) {
   return (
     <details className="ml-auto md:hidden [&_summary::-webkit-details-marker]:hidden">
       <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
         <Menu className="h-5 w-5" />
       </summary>
-      <div className="absolute left-0 right-0 top-16 z-50 animate-slide-down-fade border-b border-[var(--color-border)] bg-white p-4 shadow-2xl">
-        <nav className="flex flex-col gap-1">
-          {items.map((item) => (
-            <ClientNavLink key={item.to} item={item} variant="mobile" />
-          ))}
-          <div className="my-2 h-px bg-[var(--color-border)]" />
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-2)]"
-          >
-            <LogOut className="h-4 w-4" /> Đăng xuất
-          </button>
-        </nav>
+      <div className="absolute left-0 right-0 top-16 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto animate-slide-down-fade border-b border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        {/* Section "Chính" — top-level items trước (vd Dashboard) */}
+        {topLevelItems.length > 0 && (
+          <>
+            <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+              Chính
+            </div>
+            <nav className="flex flex-col gap-1">
+              {topLevelItems.map((item) => (
+                <ClientNavLink key={item.to} item={item} variant="mobile" />
+              ))}
+            </nav>
+            <div className="my-2 h-px bg-[var(--color-border)]" />
+          </>
+        )}
+
+        {/* Mega-groups — flatten thành nested heading + children trong drawer */}
+        {navGroups.map((group) => {
+          const GroupIcon = group.icon
+          return (
+            <div key={group.id} className="mb-3 last:mb-0">
+              <div className="mb-1 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+                {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
+                {group.label}
+              </div>
+              <nav className="flex flex-col gap-1">
+                {group.children.map((item) => (
+                  <ClientNavLink key={item.to} item={item} variant="mobile" />
+                ))}
+              </nav>
+            </div>
+          )
+        })}
+
+        {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
+        {secondaryItems.length > 0 && (
+          <>
+            <div className="my-2 h-px bg-[var(--color-border)]" />
+            <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+              Tài khoản
+            </div>
+            <nav className="flex flex-col gap-1">
+              {secondaryItems.map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
+                        isActive
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                      )
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </NavLink>
+                )
+              })}
+            </nav>
+          </>
+        )}
+
+        {/* Logout */}
+        <div className="my-2 h-px bg-[var(--color-border)]" />
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+        >
+          <LogOut className="h-4 w-4" /> Đăng xuất
+        </button>
       </div>
     </details>
   )
@@ -347,7 +500,7 @@ function ClientMobileMenu({ items, onLogout }) {
 /* =====================================================================
    STAFF SHELL — 607 Glass Admin pattern (sidebar glassmorphism)
    ===================================================================== */
-function StaffDashboardShell({ role, items, user, onLogout }) {
+function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }) {
   return (
     <div className="flex min-h-screen bg-[var(--color-bg)]">
       {/* Sidebar glassmorphism (607 pattern) */}
@@ -367,7 +520,7 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
           </NavLink>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {items.map((item) => {
+          {coreItems.map((item) => {
             const Icon = item.icon
             return (
               <NavLink
@@ -388,21 +541,16 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
             )
           })}
         </nav>
+        {/* User card cuối sidebar → giờ dùng UserAvatarDropdown 'sidebar' variant.
+            Click avatar để mở dropdown chứa secondary items + logout. */}
         <div className="border-t border-[var(--color-border)] p-3">
-          <div className="flex items-center gap-3 rounded-lg p-2 hover:bg-[var(--color-surface-2)]">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-eduwell text-sm font-bold text-white">
-              {user?.fullName?.charAt(0)?.toUpperCase() ?? 'U'}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold text-[var(--color-text)]">
-                {user?.fullName ?? 'Người dùng'}
-              </div>
-              <div className="truncate text-xs text-[var(--color-muted)]">{user?.email}</div>
-            </div>
-            <Button variant="ghost" size="icon" onClick={onLogout} aria-label="Đăng xuất">
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
+          <UserAvatarDropdown
+            user={user}
+            role={role}
+            items={secondaryItems}
+            onLogout={onLogout}
+            variant="sidebar"
+          />
         </div>
       </aside>
 
@@ -410,23 +558,41 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
         {/* Topbar */}
         <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-white/95 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
-            <StaffMobileMenu items={items} onLogout={onLogout} role={role} />
+            <StaffMobileMenu
+              coreItems={coreItems}
+              secondaryItems={secondaryItems}
+              onLogout={onLogout}
+              role={role}
+            />
             <h2 className="text-base font-semibold text-[var(--color-text)] md:hidden">
               {ROLE_LABELS[role]}
             </h2>
           </div>
           <div className="ml-auto flex items-center gap-3">
+            {/* Desktop: hiển thị tên + avatar dropdown ở header. Trên mobile
+                avatar chính đã nằm trong sidebar (biến mất khi md:flex ẩn),
+                nên cần thêm 1 avatar nữa để user luôn truy cập được menu. */}
             <span className="hidden text-sm text-[var(--color-muted)] md:inline">
               {user?.fullName}
             </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onLogout}
-              className="hidden md:inline-flex"
-            >
-              <LogOut className="h-4 w-4" /> Đăng xuất
-            </Button>
+            <div className="md:hidden">
+              <UserAvatarDropdown
+                user={user}
+                role={role}
+                items={secondaryItems}
+                onLogout={onLogout}
+                variant="header"
+              />
+            </div>
+            <div className="hidden md:block">
+              <UserAvatarDropdown
+                user={user}
+                role={role}
+                items={secondaryItems}
+                onLogout={onLogout}
+                variant="header"
+              />
+            </div>
           </div>
         </header>
         <main className="flex-1">
@@ -439,7 +605,7 @@ function StaffDashboardShell({ role, items, user, onLogout }) {
   )
 }
 
-function StaffMobileMenu({ items, onLogout, role }) {
+function StaffMobileMenu({ coreItems, secondaryItems, onLogout, role }) {
   return (
     <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
       <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
@@ -461,8 +627,13 @@ function StaffMobileMenu({ items, onLogout, role }) {
           </div>
           <X className="h-5 w-5 text-[var(--color-muted)]" />
         </div>
+
+        {/* Section "Chính" */}
+        <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+          Chính
+        </div>
         <nav className="flex flex-col gap-1">
-          {items.map((item) => {
+          {coreItems.map((item) => {
             const Icon = item.icon
             return (
               <NavLink
@@ -483,6 +654,48 @@ function StaffMobileMenu({ items, onLogout, role }) {
             )
           })}
         </nav>
+
+        {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
+        {secondaryItems.length > 0 && (
+          <>
+            <div className="my-3 h-px bg-[var(--color-border)]" />
+            <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+              Tài khoản
+            </div>
+            <nav className="flex flex-col gap-1">
+              {secondaryItems.map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
+                        isActive
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                      )
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </NavLink>
+                )
+              })}
+            </nav>
+          </>
+        )}
+
+        {/* Logout */}
+        <div className="my-3 h-px bg-[var(--color-border)]" />
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+        >
+          <LogOut className="h-4 w-4" /> Đăng xuất
+        </button>
       </div>
     </details>
   )

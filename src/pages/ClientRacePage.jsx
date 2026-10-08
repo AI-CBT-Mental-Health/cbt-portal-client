@@ -43,7 +43,7 @@ export function ClientRaceListPage() {
 
   const handleStartRace = async () => {
     if (selected.size !== 3) {
-      alert('Vui long chon dung 3 counselors')
+      alert('Vui lòng chọn đúng 3 counselors')
       return
     }
     try {
@@ -52,7 +52,7 @@ export function ClientRaceListPage() {
       })
       navigate(`/client/race/${result.raceGroupId}`)
     } catch (err) {
-      alert(`Loi: ${err.message}`)
+      alert(`Lỗi: ${err.message}`)
     }
   }
 
@@ -65,9 +65,9 @@ export function ClientRaceListPage() {
   if (top3.length === 0) {
     return (
       <div className="p-8 text-center text-sm text-gray-500">
-        Khong co counselor nao de race. Vui long quay lai{' '}
+        Không có counselor nào để race. Vui lòng quay lại{' '}
         <Link to="/client/counselors" className="text-blue-500 underline">
-          danh sach counselor
+          danh sách counselor
         </Link>
         .
       </div>

@@ -27,10 +27,9 @@ export function useChatThreads() {
   return useQuery({
     queryKey: [RESOURCE, 'threads'],
     queryFn: async () => {
-      const res = await apiFetch('/chat/threads')
-      /** @type {{threads: ChatThread[], totalUnread: number}} */
-      const data = await res.json()
-      return data
+      // apiFetch (axios) đã unwrap data qua interceptor.
+      const data = await apiFetch('/chat/threads')
+      return /** @type {{threads: ChatThread[], totalUnread: number}} */ (data)
     },
     staleTime: 30_000,
   })
@@ -42,10 +41,9 @@ export function useChatThread(threadId) {
   return useQuery({
     queryKey: [RESOURCE, 'threads', threadId],
     queryFn: async () => {
+      // apiFetch (axios) đã unwrap data = { thread } qua interceptor.
       const res = await apiFetch(`/chat/threads/${threadId}`)
-      /** @type {{thread: ChatThread}} */
-      const data = await res.json()
-      return data.thread
+      return /** @type {{thread: ChatThread}} */ (res).thread
     },
     enabled: !!threadId,
     staleTime: 60_000,
@@ -58,10 +56,8 @@ export function useChatHistory(threadId) {
   return useQuery({
     queryKey: [RESOURCE, 'threads', threadId, 'messages'],
     queryFn: async () => {
-      const res = await apiFetch(`/chat/threads/${threadId}/messages?limit=50`)
-      /** @type {{messages: ChatMessage[], nextCursor: string|null}} */
-      const data = await res.json()
-      return data
+      const data = await apiFetch(`/chat/threads/${threadId}/messages?limit=50`)
+      return /** @type {{messages: ChatMessage[], nextCursor: string|null}} */ (data)
     },
     enabled: !!threadId,
     staleTime: 30_000,
@@ -74,13 +70,11 @@ export function useCreateThread() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ counselorId }) => {
-      const res = await apiFetch('/chat/threads', {
+      const data = await apiFetch('/chat/threads', {
         method: 'POST',
         body: JSON.stringify({ counselorId }),
       })
-      /** @type {{thread: ChatThread}} */
-      const data = await res.json()
-      return data.thread
+      return /** @type {{thread: ChatThread}} */ (data).thread
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [RESOURCE, 'threads'] })
@@ -94,8 +88,7 @@ export function useMarkThreadRead() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ threadId }) => {
-      const res = await apiFetch(`/chat/threads/${threadId}/read`, { method: 'POST' })
-      return res.json()
+      return apiFetch(`/chat/threads/${threadId}/read`, { method: 'POST' })
     },
     onSuccess: (_, { threadId }) => {
       qc.invalidateQueries({ queryKey: [RESOURCE, 'threads', threadId, 'messages'] })
@@ -134,19 +127,35 @@ export function useChatSocket(threadId, currentUserId, authToken) {
   const typingTimeoutRef = useRef(/** @type {NodeJS.Timeout|null} */ (null))
 
   useEffect(() => {
-    if (!threadId || !authToken) return
+    if (!threadId) return
 
-    // Build WS URL (cung host voi API, khac path)
-    const apiBase = import.meta.env.VITE_API_URL || window.location.origin
+    // Vite HMR + React StrictMode co the goi effect 2 lan. Clean up socket
+    // cu (neu co) truoc khi tao socket moi de tranh 'Invalid namespace' do
+    // 2 instance cung bind vao engine.io path.
+    if (socketRef.current) {
+      socketRef.current.removeAllListeners()
+      socketRef.current.disconnect()
+      socketRef.current = null
+    }
+    let cancelled = false
+
+    // Build WS URL: cung origin voi FE de browser tu dong gui cookie same-site
+    // (Qua Vite proxy /chat khi dev, hoac nginx reverse proxy khi prod).
+    const apiBase = window.location.origin
     const socket = io(apiBase, {
       path: '/chat',
       // Gui httpOnly cookie qua WS upgrade (browser tu dong them credential)
       withCredentials: true,
-      transports: ['websocket', 'polling'],
+      // Ưu tiên polling vì Vite proxy websocket upgrade hay fail ở dev.
+      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionAttempts: 5,
       reconnectionDelay: 1000,
     })
+    if (cancelled) {
+      socket.disconnect()
+      return
+    }
     socketRef.current = socket
 
     socket.on('connect', () => {
@@ -200,11 +209,12 @@ export function useChatSocket(threadId, currentUserId, authToken) {
     })
 
     return () => {
+      cancelled = true
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
       socket.disconnect()
       socketRef.current = null
     }
-  }, [threadId, authToken, currentUserId])
+  }, [threadId, currentUserId])
 
   const sendMessage = useCallback(
     (body, clientMessageId) => {
