@@ -19,6 +19,7 @@ import { ArticleDetailPage } from '@/pages/ArticleDetailPage'
 import { ArticlesPage } from '@/pages/ArticlesPage'
 import { ClientArticlesPage } from '@/pages/ClientArticlesPage'
 import { ClientChatPage } from '@/pages/ClientChatPage'
+import { ClientChatThreadPage } from '@/pages/ClientChatThreadPage'
 import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
 import { ClientCrisisSupportPage } from '@/pages/ClientCrisisSupportPage'
 import { ClientCurriculumPage } from '@/pages/ClientCurriculumPage'
@@ -27,6 +28,7 @@ import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientIntakePage } from '@/pages/ClientIntakePage'
 import { ClientMoodPage } from '@/pages/ClientMoodPage'
 import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
+import { ClientRaceDetailPage, ClientRaceListPage } from '@/pages/ClientRacePage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientQuizPage } from '@/pages/ClientQuizPage'
 import { ClientQuizzesPage } from '@/pages/ClientQuizzesPage'
@@ -35,6 +37,8 @@ import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { CounselorDetailPage } from '@/pages/CounselorDetailPage'
 import { CounselorsPage } from '@/pages/CounselorsPage'
+import { CounselorChatInboxPage } from '@/pages/CounselorChatInboxPage'
+import { CounselorChatThreadPage } from '@/pages/CounselorChatThreadPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -106,6 +110,7 @@ export const router = createBrowserRouter([
       { path: 'curriculum', element: <ClientCurriculumPage /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'chat', element: <ClientChatPage /> },
+      { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
       { path: 'screening', element: <ClientScreeningPage /> },
       { path: 'exercises', element: <ClientExercisesPage /> },
@@ -114,6 +119,9 @@ export const router = createBrowserRouter([
       { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
       { path: 'articles', element: <ClientArticlesPage /> },
       { path: 'my-requests', element: <ClientMyRequestsPage /> },
+      // Race (Q1 D+) — Phase 7
+      { path: 'race', element: <ClientRaceListPage /> },
+      { path: 'race/:raceGroupId', element: <ClientRaceDetailPage /> },
     ],
   },
 
@@ -139,6 +147,9 @@ export const router = createBrowserRouter([
       { path: 'profile', element: <TherapistProfilePage /> },
       { path: 'session-room', element: <TherapistSessionRoomPage /> },
       { path: 'session-room/:id', element: <TherapistSessionRoomPage /> },
+      // Chat inbox + thread (Phase 7)
+      { path: 'chat', element: <CounselorChatInboxPage /> },
+      { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },
     ],
   },
 
