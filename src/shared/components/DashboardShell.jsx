@@ -12,6 +12,7 @@ import {
   User as UserIcon,
   UserPlus,
   AlertTriangle,
+  Inbox,
   ListChecks,
   BarChart3,
   CheckCircle,
@@ -47,6 +48,7 @@ const ROLE_NAV_ITEMS = {
   ],
   therapist: [
     { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/therapist/inbox', label: 'Hộp thư', icon: Inbox },
     { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
     { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
     { to: '/therapist/session-room', label: 'Phòng phiên', icon: MessageCircle },
@@ -58,6 +60,7 @@ const ROLE_NAV_ITEMS = {
   ],
   supervisor: [
     { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
     { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
     { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
   ],

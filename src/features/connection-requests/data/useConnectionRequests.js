@@ -40,12 +40,25 @@ import { apiFetch } from '@/core/http/httpClient'
  * BE `GET /connection-requests/me` populate `counselorName` (string) từ
  * `users.fullName` qua LEFT JOIN. inbox route populate `clientName/clientEmail`
  * theo hướng ngược lại.
+ *
+ * @typedef {Object} CounselorInboxItem
+ * @property {string} id
+ * @property {string} clientId
+ * @property {string|null} clientName
+ * @property {string|null} clientEmail
+ * @property {ConnectionStatus} status
+ * @property {string|null} message
+ * @property {string|null} proposedAt
+ * @property {string|null} declineReason
+ * @property {string} createdAt
+ * @property {string|null} respondedAt
  */
 
 const RESOURCE = 'connection-requests'
 
 /** Query key cố định để mọi hook trong app cùng trỏ vào 1 cache entry. */
 const LIST_KEY = [RESOURCE, 'me']
+const INBOX_KEY = [RESOURCE, 'inbox']
 
 /**
  * @returns {import('@tanstack/react-query').UseQueryResult<{
@@ -117,6 +130,125 @@ export function useCancelConnectionRequest() {
       qc.invalidateQueries({ queryKey: ['dashboard', 'client'] })
     },
   })
+}
+
+/**
+ * Counselor/supervisor/admin inbox — `GET /connection-requests/inbox`.
+ *
+ * BE tự giới hạn:
+ *  - `therapist` chỉ thấy request gửi tới mình.
+ *  - `supervisor` / `admin` thấy tất cả.
+ *
+ * @returns {import('@tanstack/react-query').UseQueryResult<{
+ *   requests: CounselorInboxItem[]
+ * }>}
+ */
+export function useCounselorInbox() {
+  return useQuery({
+    queryKey: INBOX_KEY,
+    queryFn: async () => {
+      const data = await apiFetch(`${RESOURCE}/inbox`)
+      return { requests: data?.requests ?? [] }
+    },
+    staleTime: 15 * 1000,
+  })
+}
+
+/**
+ * Counselor accept 1 request — `POST /:id/accept`.
+ *
+ * Sau khi accept thành công:
+ *  - Request status → accepted.
+ *  - Client's `assigned_counselor_id` được set.
+ *  - Tất cả peer pending của cùng client bị cancel.
+ *  - Client nhận Alert `connection_accepted`.
+ *  - Dashboard client sẽ hiện banner "Đã được kết nối".
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: ConnectionRequest, peerCancelled: string[] },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string }
+ * >}
+ */
+export function useAcceptConnectionRequest() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/accept`, {
+        method: 'POST',
+      })
+      return {
+        request: data?.request,
+        peerCancelled: data?.peerCancelled ?? [],
+      }
+    },
+    onSuccess: () => {
+      // Refresh inbox (giảm pending), client list (nếu supervisor xem tất cả),
+      // dashboard counselor (số pending badge), dashboard client (banner).
+      qc.invalidateQueries({ queryKey: INBOX_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+      // List của client side cũng thay đổi vì peer bị cancel.
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+    },
+  })
+}
+
+/**
+ * Counselor decline 1 request — `POST /:id/decline`.
+ *
+ * BE bắt buộc `declineReason` (1-500 ký tự). Sau khi decline:
+ *  - Request status → declined.
+ *  - Client nhận Alert `connection_declined` với reason.
+ *  - Lần tới client load `/client/counselors`, counselor này sẽ bị loại
+ *    (Phase 6 sẽ implement exclude-declined).
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: ConnectionRequest },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string, declineReason: string }
+ * >}
+ */
+export function useDeclineConnectionRequest() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, declineReason }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/decline`, {
+        method: 'POST',
+        body: { declineReason },
+      })
+      return { request: data?.request }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: INBOX_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+    },
+  })
+}
+
+/**
+ * Helper parse lỗi từ BE cho counselor accept/decline. Thường là 403/404/409
+ * (request không thuộc counselor, hoặc không ở trạng thái pending nữa).
+ *
+ * @param {unknown} err
+ * @param {'accept'|'decline'} [action='accept']
+ * @returns {string}
+ */
+export function explainRespondError(err, action = 'accept') {
+  const appErr = toAppError(err)
+  const verb = action === 'accept' ? 'chấp nhận' : 'từ chối'
+  switch (appErr?.code) {
+    case 'FORBIDDEN':
+      return `Bạn không có quyền ${verb} yêu cầu này.`
+    case 'NOT_FOUND':
+      return 'Yêu cầu này không còn tồn tại.'
+    case 'CONFLICT':
+      return 'Yêu cầu này đã được phản hồi trước đó.'
+    case 'TOO_MANY_REQUESTS':
+      return 'Bạn đang thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.'
+    default:
+      return appErr?.message || `Không thể ${verb} yêu cầu, vui lòng thử lại.`
+  }
 }
 
 /**
