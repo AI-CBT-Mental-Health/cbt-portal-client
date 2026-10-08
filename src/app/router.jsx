@@ -26,6 +26,7 @@ import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientIntakePage } from '@/pages/ClientIntakePage'
 import { ClientMoodPage } from '@/pages/ClientMoodPage'
+import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientQuizPage } from '@/pages/ClientQuizPage'
 import { ClientQuizzesPage } from '@/pages/ClientQuizzesPage'
@@ -110,6 +111,7 @@ export const router = createBrowserRouter([
       { path: 'quizzes', element: <ClientQuizzesPage /> },
       { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
       { path: 'articles', element: <ClientArticlesPage /> },
+      { path: 'my-requests', element: <ClientMyRequestsPage /> },
     ],
   },
 

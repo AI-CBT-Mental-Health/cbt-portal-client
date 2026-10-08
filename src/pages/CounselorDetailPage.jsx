@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -9,6 +10,7 @@ import {
   Shield,
   Sparkles,
   Star,
+  UserPlus,
   Users,
   Video,
 } from 'lucide-react'
@@ -16,14 +18,24 @@ import {
 import { Badge, Button, Card, CardContent, DecorativeBlob } from '@/components/ui'
 import { formatDateTime, formatVND } from '@/core/format'
 import { useCounselor } from '@/features/counselors/data/useCounselors'
+import { RequestConnectionModal } from '@/features/connection-requests/ui/RequestConnectionModal'
+import { getCurrentUser } from '@/stores/authStore'
 
 /**
  * @file CounselorDetailPage — Chi tiết tham vấn viên với 5 sections.
  * Sections: Giới thiệu | Chuyên môn | Bằng cấp | Phương pháp | Lịch khả dụng
+ *
+ * Phase 2: thay placeholder "Đặt lịch ngay" bằng nút "Yêu cầu kết nối" mở
+ * `RequestConnectionModal`. CTA ẩn với counselor chưa đăng nhập, hiển thị
+ * link tới trang đăng nhập thay vì modal.
  */
 export function CounselorDetailPage() {
   const { id } = useParams()
   const { data: counselor, isLoading, error } = useCounselor(id)
+  const [requestOpen, setRequestOpen] = useState(false)
+
+  const user = getCurrentUser()
+  const canRequest = user?.role === 'client'
 
   if (isLoading) {
     return (
@@ -269,11 +281,22 @@ export function CounselorDetailPage() {
                     <strong>Phản hồi:</strong> {counselor.responseTime}
                   </div>
                 )}
-                <Link to="/register" className="block">
-                  <Button variant="brand" className="w-full" size="lg">
-                    <Users className="h-4 w-4" /> Đặt lịch ngay
+                {canRequest ? (
+                  <Button
+                    variant="brand"
+                    className="w-full"
+                    size="lg"
+                    onClick={() => setRequestOpen(true)}
+                  >
+                    <UserPlus className="h-4 w-4" /> Yêu cầu kết nối
                   </Button>
-                </Link>
+                ) : (
+                  <Link to={`/login?next=${encodeURIComponent(`/counselors/${id}`)}`} className="block">
+                    <Button variant="brand" className="w-full" size="lg">
+                      <Users className="h-4 w-4" /> Đăng nhập để gửi yêu cầu
+                    </Button>
+                  </Link>
+                )}
                 <Link to="/counselors" className="block">
                   <Button variant="outline" className="w-full">
                     <ArrowLeft className="h-4 w-4" /> Quay lại
@@ -284,6 +307,12 @@ export function CounselorDetailPage() {
           </div>
         </div>
       </section>
+
+      <RequestConnectionModal
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+        counselor={counselor}
+      />
     </>
   )
 }

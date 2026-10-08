@@ -20,6 +20,7 @@ import {
   SectionHeading,
 } from '@/components/ui'
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
+import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
@@ -99,6 +100,9 @@ export function ClientDashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Connection requests banner (Phase 2) */}
+      <ConnectionRequestsBanner />
 
       {/* Stats row */}
       <div className="cbt-stagger grid gap-4 md:grid-cols-3">
