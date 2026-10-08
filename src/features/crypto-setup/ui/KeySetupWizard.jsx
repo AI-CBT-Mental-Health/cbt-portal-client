@@ -31,8 +31,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Label } from '@/components/ui/input'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/feedback'
 import { SectionHeading } from '@/components/ui/section-heading'
 
 const MIN_PASSPHRASE_LENGTH = 8
