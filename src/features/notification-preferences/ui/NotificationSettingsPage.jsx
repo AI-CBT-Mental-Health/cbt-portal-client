@@ -12,8 +12,8 @@
  * Luu y: Toggle "Web Push" yeu cau browser permission. Neu user tu choi
  * hoac browser khong ho tro → hien warning, giu checkbox off.
  */
-import { useEffect, useState } from 'react'
-import { useAuthStore } from '@/stores/authStore'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
 import {
   getPreferences,
   updatePreferences,
@@ -25,11 +25,12 @@ import {
   getCurrentSubscription,
   registerServiceWorker,
 } from '@/features/notification-preferences/data/webPushService'
+import { useAuthStore } from '@/stores/authStore'
 
 const CHANNEL_INFO = [
   { key: 'inAppEnabled', label: 'In-app (WebSocket)', desc: 'Toast + bell icon trong app.' },
   { key: 'emailEnabled', label: 'Email', desc: 'Gui qua Gmail SMTP (toi Gmail cua ban).' },
-  { key: 'smsEnabled', label: 'SMS', desc: 'Chua ho tro o MVP — luu tru so dien thoai cho Phase 9.3.' },
+  { key: 'smsEnabled', label: 'SMS', desc: 'Chua ho tro o MVP — luu tru so dien thoai.' },
   { key: 'webPushEnabled', label: 'Web Push', desc: 'Thong bao trinh duyet khi khong mo app.' },
 ]
 
@@ -39,37 +40,54 @@ export function NotificationSettingsPage() {
   const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [pushSupported, setPushSupported] = useState(false)
+  // Detect push support synchronously in render (browser features don't change).
+  const pushSupported =
+    typeof navigator !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window
   const [hasPushSub, setHasPushSub] = useState(false)
   const [error, setError] = useState(null)
+  const hasLoadedRef = useRef(false)
 
-  useEffect(() => {
-    if (!user) return
-    void load()
-    if ('serviceWorker' in navigator && 'PushManager' in window) {
-      setPushSupported(true)
-      void registerServiceWorker().then(() => {
-        return getCurrentSubscription()
-      }).then((sub) => {
-        setHasPushSub(!!sub)
-      }).catch(() => {})
-    }
-  }, [user])
-
-  async function load() {
+  // Stable ref to load (declared below) so useEffect deps stay minimal.
+  const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
       const p = await getPreferences()
       setPrefs(p)
-      const l = await getNotificationLogs()
-      setLogs(l.logs ?? [])
+      try {
+        const l = await getNotificationLogs()
+        setLogs(Array.isArray(l?.logs) ? l.logs : [])
+      } catch (logErr) {
+        // Log fetch fail khong can blocking UI — set rong, hien thi "Chua co"
+        console.warn('getNotificationLogs failed:', logErr)
+        setLogs([])
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Tai that bai')
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    if (!user) return
+    if (!hasLoadedRef.current) {
+      hasLoadedRef.current = true
+      void load()
+    }
+    if (pushSupported) {
+      void registerServiceWorker()
+        .then(() => getCurrentSubscription())
+        .then((sub) => {
+          setHasPushSub(!!sub)
+        })
+        .catch(() => {
+          /* ignore — push not configured */
+        })
+    }
+  }, [user, pushSupported, load])
 
   async function save(patch) {
     setSaving(true)
@@ -197,16 +215,18 @@ export function NotificationSettingsPage() {
           Trong khoang thoi gian nay, notification khong khan cap se khong gui. Crisis alert luon gui.
         </p>
         <div className="mt-3 flex items-center gap-3">
-          <label className="text-sm text-gray-700">Tu</label>
+          <label htmlFor="quiet-hours-start" className="text-sm text-gray-700">Tu</label>
           <input
+            id="quiet-hours-start"
             type="time"
             value={prefs.quietHoursStart ?? ''}
             onChange={(e) => save({ quietHoursStart: e.target.value || null })}
             disabled={saving}
             className="rounded border border-gray-300 px-2 py-1 text-sm"
           />
-          <label className="text-sm text-gray-700">Den</label>
+          <label htmlFor="quiet-hours-end" className="text-sm text-gray-700">Den</label>
           <input
+            id="quiet-hours-end"
             type="time"
             value={prefs.quietHoursEnd ?? ''}
             onChange={(e) => save({ quietHoursEnd: e.target.value || null })}

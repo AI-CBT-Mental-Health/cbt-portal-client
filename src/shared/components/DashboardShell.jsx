@@ -20,8 +20,10 @@ import {
   Bell,
   Brain,
   FileQuestion,
+  KeyRound,
   LogOut,
   Menu,
+  Trash2,
   X,
 } from 'lucide-react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
@@ -60,6 +62,8 @@ const ROLE_NAV_ITEMS = {
     { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
     { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
+    { to: '/client/notifications', label: 'Thông báo & Email', icon: Bell },
+    { to: '/client/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
   ],
   therapist: [
     { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -67,6 +71,9 @@ const ROLE_NAV_ITEMS = {
     { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
     { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
     { to: '/therapist/session-room', label: 'Phòng phiên', icon: MessageCircle },
+    { to: '/therapist/crypto-setup', label: 'Khóa bảo mật (E2E)', icon: KeyRound },
+    { to: '/therapist/notifications', label: 'Thông báo & Email', icon: Bell },
+    { to: '/therapist/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
     { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap },
     { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
     { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },

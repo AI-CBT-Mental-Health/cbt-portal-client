@@ -1,5 +1,8 @@
 /**
  * @file notificationApi — FE client cho /api/v1/notifications/*.
+ *
+ * Lưu ý: httpClient interceptor đã unwrap `resp.data`, nên return value từ
+ * `httpClient.get/post/patch(...)` CHÍNH LÀ data object. Không cần `.data`.
  */
 import { httpClient } from '@/core/http/httpClient'
 
@@ -20,8 +23,9 @@ import { httpClient } from '@/core/http/httpClient'
 
 /** GET /notifications/preferences */
 export async function getPreferences() {
-  const r = await httpClient.get('/notifications/preferences')
-  return /** @type {NotificationPrefs} */ (r.data)
+  // httpClient interceptor đã unwrap: return value là data object.
+  const data = await httpClient.get('/notifications/preferences')
+  return /** @type {NotificationPrefs} */ (data)
 }
 
 /**
@@ -29,8 +33,8 @@ export async function getPreferences() {
  * @param {Partial<NotificationPrefs>} patch
  */
 export async function updatePreferences(patch) {
-  const r = await httpClient.patch('/notifications/preferences', patch)
-  return /** @type {NotificationPrefs} */ (r.data)
+  const data = await httpClient.patch('/notifications/preferences', patch)
+  return /** @type {NotificationPrefs} */ (data)
 }
 
 /**
@@ -38,18 +42,15 @@ export async function updatePreferences(patch) {
  * @param {PushSubscription} subscription
  */
 export async function subscribePush(subscription) {
-  const r = await httpClient.post('/notifications/push-subscribe', { subscription })
-  return r.data
+  return httpClient.post('/notifications/push-subscribe', { subscription })
 }
 
 /** POST /notifications/push-unsubscribe */
 export async function unsubscribePush() {
-  const r = await httpClient.post('/notifications/push-unsubscribe', {})
-  return r.data
+  return httpClient.post('/notifications/push-unsubscribe', {})
 }
 
 /** GET /notifications/logs */
 export async function getNotificationLogs() {
-  const r = await httpClient.get('/notifications/logs')
-  return r.data
+  return httpClient.get('/notifications/logs')
 }
