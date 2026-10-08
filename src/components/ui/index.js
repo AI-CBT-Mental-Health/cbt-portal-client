@@ -13,7 +13,18 @@ export {
   CardContent,
   CardFooter,
 } from './card'
-export { Input, Textarea, Label, Select } from './input'
+export { Input, Textarea, Label, NativeSelect, Select as SelectLegacy } from './input'
+export {
+  Select,
+  SelectGroup,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectLabel,
+} from './select'
+export { MultiSelect } from './multi-select'
 export { FileUpload, UPLOAD_ACCEPT } from './file-upload'
 export { UploadList } from './upload-list'
 export { Drawer } from './drawer'

@@ -43,14 +43,27 @@ import {
   WordBankEditor,
 } from './QuestionEditor'
 
-import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { useToastStore } from '@/app/providers/toastStore'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Input,
+  MultiSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@/components/ui'
+import { useAiQuizGen } from '@/features/ai/data/useAi'
 import { copyQuestionFromBank } from '@/features/questionBank/domain/questionBank'
 import { BankPicker } from '@/features/questionBank/ui/BankPicker'
 import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
 import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
 import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
-import { useAiQuizGen } from '@/features/ai/data/useAi'
-import { useToastStore } from '@/app/providers/toastStore'
 import { cn } from '@/lib/utils'
 
 
@@ -247,16 +260,19 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             </div>
             <div className="space-y-1.5">
               <label htmlFor={feedbackId} className="text-xs font-semibold text-[var(--color-muted)]">Hiển thị đáp án</label>
-              <select
-                id={feedbackId}
+              <Select
                 value={quiz.showFeedback}
-                onChange={(e) => updateQuiz({ showFeedback: e.target.value })}
-                className="cbt-input-pill h-10 w-full text-sm"
+                onValueChange={(v) => updateQuiz({ showFeedback: v })}
               >
-                <option value="immediate">Ngay sau mỗi câu</option>
-                <option value="after-submit">Sau khi nộp bài</option>
-                <option value="never">Không hiển thị</option>
-              </select>
+                <SelectTrigger id={feedbackId}>
+                  <SelectValue placeholder="Chọn thời điểm" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="immediate">Ngay sau mỗi câu</SelectItem>
+                  <SelectItem value="after-submit">Sau khi nộp bài</SelectItem>
+                  <SelectItem value="never">Không hiển thị</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex items-end justify-end">
               <Badge variant="brand" className="text-xs">
@@ -402,30 +418,26 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor={aiTypesId} className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu (multi)</label>
-                <div className="flex flex-wrap gap-1">
-                  {aiTypes.map((t) => (
-                    <Badge key={t} variant="brand" className="text-[10px]">
-                      {TYPE_LABELS[t]?.label || t}
-                    </Badge>
-                  ))}
-                  <select
-                    id={aiTypesId}
-                    multiple
-                    value={aiTypes}
-                    onChange={(e) => {
-                      const opts = Array.from(e.target.selectedOptions, (o) => o.value)
-                      setAiTypes(opts)
-                    }}
-                    className="h-9 w-full rounded border px-1 text-xs"
-                  >
-                    {QUIZ_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {TYPE_LABELS[t]?.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <label
+                  htmlFor={aiTypesId}
+                  className="text-xs font-semibold text-[var(--color-muted)]"
+                >
+                  Dạng câu hỏi (chọn nhiều)
+                </label>
+                <MultiSelect
+                  id={aiTypesId}
+                  options={QUIZ_TYPES.map((t) => ({
+                    value: t,
+                    label: TYPE_LABELS[t]?.label || t,
+                    icon: TYPE_LABELS[t]?.icon,
+                  }))}
+                  value={aiTypes}
+                  onChange={setAiTypes}
+                  placeholder="Chọn 1 hoặc nhiều dạng câu..."
+                />
+                <p className="text-[10px] text-[var(--color-muted)]">
+                  Đã chọn: {aiTypes.length} dạng
+                </p>
               </div>
             </div>
             <Button

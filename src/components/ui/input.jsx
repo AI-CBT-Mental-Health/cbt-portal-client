@@ -60,9 +60,14 @@ export const Label = forwardRef(function Label({ className, ...props }, ref) {
 })
 
 /**
- * Select primitive (native).
+ * NativeSelect (raw HTML <select>) — giữ lại vì 6 caller đang dùng pattern
+ * `<Select><option/></Select>` cho filter dropdown đơn giản. Khi nào migrate
+ * sang Radix Select thì đổi tên import, không cần sửa nơi dùng.
+ *
+ * Nếu cần multi-select hoặc search, dùng `Select` (Radix shadcn) hoặc
+ * `MultiSelect` trong cùng thư mục.
  */
-export const Select = forwardRef(function Select({ className, children, ...props }, ref) {
+export const NativeSelect = forwardRef(function NativeSelect({ className, children, ...props }, ref) {
   return (
     <select
       ref={ref}
@@ -78,3 +83,6 @@ export const Select = forwardRef(function Select({ className, children, ...props
     </select>
   )
 })
+
+/** Alias giữ tên cũ để 6 caller hiện tại không phải sửa. Sẽ deprecate dần. */
+export const Select = NativeSelect
