@@ -4,6 +4,7 @@
  * Gộp:
  *  - useChatHistory (REST initial load)
  *  - useChatSocket (WebSocket live)
+ *  - useE2EChat (Phase 8: encrypt/decrypt layer)
  *  - merge history + live, dedupe by id, sort by createdAt
  *  - auto-scroll to bottom khi co message moi
  *  - input textarea + Enter to send, Shift+Enter newline
@@ -19,6 +20,8 @@ import {
   useChatSocket,
   useMarkThreadRead,
 } from '../data/useChatSocket.js'
+import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
+import { useChatThread } from '../data/useChatSocket.js'
 import {
   validateMessageBody,
   MAX_MESSAGE_BODY_LENGTH,
@@ -30,9 +33,11 @@ export function ChatThread({ threadId, currentUserId, authToken }) {
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
 
+  const { data: thread } = useChatThread(threadId)
   const { data: history, isLoading: historyLoading } = useChatHistory(threadId)
-  const { connected, liveMessages, sendMessage, markRead, emitTyping, otherTyping } =
+  const { connected, liveMessages, sendMessage, sendEncryptedMessage, markRead, emitTyping, otherTyping, socket } =
     useChatSocket(threadId, currentUserId, authToken)
+  const { strategy, send: sendE2E } = useE2EChat(thread, currentUserId, socket, connected)
   const markReadMut = useMarkThreadRead()
 
   // Merge history + live, dedupe by id, sort by createdAt ASC
@@ -44,6 +49,19 @@ export function ChatThread({ threadId, currentUserId, authToken }) {
       (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     )
   }, [history, liveMessages])
+
+  // Decrypt tất cả messages có ciphertext. Memoize theo messages + strategy
+  // để tránh decrypt lại mỗi render.
+  const decryptedBodies = useMemo(() => {
+    const out = new Map()
+    for (const m of allMessages) {
+      if (m.ciphertext && m.nonce) {
+        const plain = decryptIncomingMessage(m, strategy, currentUserId)
+        if (plain != null) out.set(m.id, plain)
+      }
+    }
+    return out
+  }, [allMessages, strategy, currentUserId])
 
   // Auto-scroll to bottom + mark read khi vao thread
   useEffect(() => {
@@ -64,12 +82,18 @@ export function ChatThread({ threadId, currentUserId, authToken }) {
       return
     }
     const clientMessageId = crypto.randomUUID()
-    const sent = sendMessage(input.trim(), clientMessageId)
+    // Ưu tiên E2E path nếu strategy = encrypted.
+    let sent
+    if (strategy.kind === 'encrypted') {
+      sent = sendE2E(input.trim(), clientMessageId)
+    } else {
+      sent = sendMessage(input.trim(), clientMessageId)
+    }
     if (sent) {
       setInput('')
       emitTyping('stop')
     }
-  }, [input, sendMessage, emitTyping])
+  }, [input, sendMessage, sendE2E, emitTyping, strategy])
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -90,8 +114,10 @@ export function ChatThread({ threadId, currentUserId, authToken }) {
   const connectionStatus = !connected
     ? '● Mất kết nối — đang thử lại'
     : otherTyping
-    ? 'Đang nhập...'
-    : '● Đã kết nối'
+      ? 'Đang nhập...'
+      : '● Đã kết nối'
+
+  const encryptionBadge = strategy.kind === 'encrypted' ? '🔒 Mã hoá E2E' : null
 
   return (
     <div className="flex h-full flex-col">
@@ -105,24 +131,36 @@ export function ChatThread({ threadId, currentUserId, authToken }) {
           <div className="text-center text-sm text-gray-500">Đang tải...</div>
         )}
         {allMessages.map((m) => (
-          <ChatMessage key={m.id} message={m} isOwn={m.senderId === currentUserId} />
+          <ChatMessage
+            key={m.id}
+            message={m}
+            isOwn={m.senderId === currentUserId}
+            decryptedBody={decryptedBodies.get(m.id)}
+          />
         ))}
       </div>
 
       {/* Input area */}
       <div className="border-t bg-white p-3">
         <div className="mb-1 flex items-center justify-between text-xs text-gray-500">
-          <span
-            className={
-              !connected
-                ? 'text-red-500'
-                : otherTyping
-                ? 'text-blue-500'
-                : 'text-green-500'
-            }
-            data-testid="chat-connection-status"
-          >
-            {connectionStatus}
+          <span className="flex items-center gap-2">
+            <span
+              className={
+                !connected
+                  ? 'text-red-500'
+                  : otherTyping
+                    ? 'text-blue-500'
+                    : 'text-green-500'
+              }
+              data-testid="chat-connection-status"
+            >
+              {connectionStatus}
+            </span>
+            {encryptionBadge && (
+              <span className="text-emerald-600" data-testid="chat-encryption-badge">
+                {encryptionBadge}
+              </span>
+            )}
           </span>
           {input.length > MESSAGE_LENGTH_WARN_THRESHOLD && (
             <span className="text-orange-500" data-testid="chat-length-warn">

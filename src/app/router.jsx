@@ -51,8 +51,9 @@ import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
 import { TherapistCourseDetailPage } from '@/pages/TherapistCourseDetailPage'
 import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
-import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
+import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
+import { KeyRecoveryFlow } from '@/features/crypto-setup/ui/KeyRecoveryFlow'
 import { TherapistInboxPage } from '@/pages/TherapistInboxPage'
 import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
 import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
@@ -153,6 +154,7 @@ export const router = createBrowserRouter([
       { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },
       // E2E key setup wizard (Phase 8)
       { path: 'crypto-setup', element: <CryptoSetupPage /> },
+      { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
     ],
   },
 

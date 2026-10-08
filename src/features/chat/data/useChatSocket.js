@@ -109,12 +109,14 @@ export function useMarkThreadRead() {
 /**
  * @typedef {Object} UseChatSocketReturn
  * @property {boolean} connected
+ * @property {boolean} reconnecting
  * @property {ChatMessage[]} liveMessages
  * @property {(body: string, clientMessageId: string) => boolean} sendMessage
+ * @property {(envelope: {ciphertext: string, nonce: string, senderPubkeyId: string, signature: string}, clientMessageId: string) => boolean} sendEncryptedMessage
  * @property {() => void} markRead
  * @property {(state: 'start'|'stop') => void} emitTyping
  * @property {boolean} otherTyping
- * @property {boolean} reconnecting
+ * @property {Socket|null} socket — exposed cho useE2EChat layer (Phase 8.4)
  */
 
 /**
@@ -213,6 +215,21 @@ export function useChatSocket(threadId, currentUserId, authToken) {
     [threadId, connected],
   )
 
+  /**
+   * Phase 8.4: gửi 1 message E2E encrypted.
+   * @param {{ciphertext: string, nonce: string, senderPubkeyId: string, signature: string}} envelope
+   * @param {string} clientMessageId
+   * @returns {boolean}
+   */
+  const sendEncryptedMessage = useCallback(
+    (envelope, clientMessageId) => {
+      if (!socketRef.current || !connected) return false
+      socketRef.current.emit('message:send', { threadId, envelope, clientMessageId })
+      return true
+    },
+    [threadId, connected],
+  )
+
   const markRead = useCallback(() => {
     if (!socketRef.current || !connected) return
     socketRef.current.emit('message:read', { threadId })
@@ -226,5 +243,15 @@ export function useChatSocket(threadId, currentUserId, authToken) {
     [threadId, connected],
   )
 
-  return { connected, liveMessages, sendMessage, markRead, emitTyping, otherTyping, reconnecting }
+  return {
+    connected,
+    liveMessages,
+    sendMessage,
+    sendEncryptedMessage,
+    markRead,
+    emitTyping,
+    otherTyping,
+    reconnecting,
+    socket: socketRef.current,
+  }
 }
