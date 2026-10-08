@@ -54,6 +54,8 @@ import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
 import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
 import { KeyRecoveryFlow } from '@/features/crypto-setup/ui/KeyRecoveryFlow'
+import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
+import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
 import { TherapistInboxPage } from '@/pages/TherapistInboxPage'
 import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
 import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
@@ -121,6 +123,10 @@ export const router = createBrowserRouter([
       { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
       { path: 'articles', element: <ClientArticlesPage /> },
       { path: 'my-requests', element: <ClientMyRequestsPage /> },
+      // Notification settings (Phase 9)
+      { path: 'notifications', element: <NotificationSettingsPage /> },
+      // Right-to-delete (Phase 10)
+      { path: 'delete-account', element: <AccountDeletionPage /> },
       // Race (Q1 D+) — Phase 7
       { path: 'race', element: <ClientRaceListPage /> },
       { path: 'race/:raceGroupId', element: <ClientRaceDetailPage /> },
@@ -155,6 +161,10 @@ export const router = createBrowserRouter([
       // E2E key setup wizard (Phase 8)
       { path: 'crypto-setup', element: <CryptoSetupPage /> },
       { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
+      // Notification settings (Phase 9)
+      { path: 'notifications', element: <NotificationSettingsPage /> },
+      // Right-to-delete (Phase 10)
+      { path: 'delete-account', element: <AccountDeletionPage /> },
     ],
   },
 
