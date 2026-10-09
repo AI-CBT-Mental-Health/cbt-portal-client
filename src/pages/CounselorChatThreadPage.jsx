@@ -1,7 +1,11 @@
 /**
- * CounselorChatThreadPage — 1 thread chat cho counselor.
+ * @file CounselorChatThreadPage — 1 thread chat cho counselor.
  *
- * Route: /therapist/chat/:threadId (render trong <Outlet /> cua CounselorChatInboxPage)
+ * Route: /therapist/chat/:threadId (render trong <Outlet /> của CounselorChatInboxPage)
+ *
+ * Phase 10: ChatThread tự load system events qua `useSystemEvents(threadId)` →
+ * cả counselor & client đều thấy anchor link "đã giao khoá học/quiz" trong
+ * thread. Không cần truyền `localSystemMessages` nữa.
  */
 import { useParams } from 'react-router-dom'
 
@@ -28,9 +32,16 @@ export function CounselorChatThreadPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <ChatThreadHeader thread={thread} currentUserRole={user?.role} />
+      <ChatThreadHeader
+        thread={thread}
+        currentUserRole={user?.role}
+      />
       <div className="flex-1 overflow-hidden">
-        <ChatThread threadId={threadId} currentUserId={user?.id} authToken={null} />
+        <ChatThread
+          threadId={threadId}
+          currentUserId={user?.id}
+          authToken={null}
+        />
       </div>
     </div>
   )

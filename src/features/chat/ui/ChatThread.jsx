@@ -22,33 +22,49 @@ import {
 } from '../data/useChatSocket.js'
 import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
 import { useChatThread } from '../data/useChatSocket.js'
+import { useSystemEvents } from '../data/useSystemEvents.js'
 import {
   validateMessageBody,
   MAX_MESSAGE_BODY_LENGTH,
   MESSAGE_LENGTH_WARN_THRESHOLD,
 } from '../domain/messageValidator.js'
 
-export function ChatThread({ threadId, currentUserId, authToken }) {
+export function ChatThread({ threadId, currentUserId, authToken, localSystemMessages = [] }) {
   const [input, setInput] = useState('')
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
 
   const { data: thread } = useChatThread(threadId)
   const { data: history, isLoading: historyLoading } = useChatHistory(threadId)
+  const { data: systemEvents } = useSystemEvents(threadId)
   const { connected, liveMessages, sendMessage, sendEncryptedMessage, markRead, emitTyping, otherTyping, socket } =
     useChatSocket(threadId, currentUserId, authToken)
   const { strategy, send: sendE2E } = useE2EChat(thread, currentUserId, socket, connected)
   const markReadMut = useMarkThreadRead()
 
-  // Merge history + live, dedupe by id, sort by createdAt ASC
+  // Merge history + live + local + persisted system messages, dedupe by id.
   const allMessages = useMemo(() => {
     const map = new Map()
     for (const m of history?.messages || []) map.set(m.id, m)
     for (const m of liveMessages) map.set(m.id, m)
+    for (const m of localSystemMessages) map.set(m.id, m)
+    // Persisted system events từ BE — counselor & client cùng thấy.
+    for (const ev of systemEvents || []) {
+      map.set(ev.id, {
+        id: ev.id,
+        senderId: 'system',
+        senderRole: 'system',
+        kind: 'system',
+        subKind: ev.kind,
+        body: ev.kind === 'quiz' ? `Đã giao quiz: ${ev.title}` : `Đã giao khoá học: ${ev.title}`,
+        linkTarget: ev.linkTarget,
+        createdAt: ev.createdAt,
+      })
+    }
     return Array.from(map.values()).sort(
       (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     )
-  }, [history, liveMessages])
+  }, [history, liveMessages, localSystemMessages, systemEvents])
 
   // Decrypt tất cả messages có ciphertext. Memoize theo messages + strategy
   // để tránh decrypt lại mỗi render.

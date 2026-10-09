@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
+  ArrowRight,
   Bot,
+  MessageCircle,
   Phone,
   Send,
   ShieldAlert,
@@ -24,6 +26,8 @@ import { detectCrisis, formatHotlineMessage } from '@/features/chat/domain/crisi
 import { useDetectCrisis } from '@/features/clinical/data/useClinical'
 import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
 import { useAiChatAnalyze, useAiCrisisDetect } from '@/features/ai/data/useAi'
+import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
+import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
 
 /**
  * @file ClientChatPage — chat với AI analyzer + realtime crisis detection.
@@ -46,6 +50,21 @@ export function ClientChatPage() {
   const detectCrisisMutation = useDetectCrisis()
   const aiCrisisMutation = useAiCrisisDetect()
   const aiChatMutation = useAiChatAnalyze()
+  // Phase 10: TVV inbox
+  const navigate = useNavigate()
+  const { data: dashboardData } = useClientDashboard()
+  const { data: chatData } = useChatThreads()
+  const createThread = useCreateThread()
+  const myThread = (chatData?.threads || [])[0] || null
+  const openCounselorChat = () => {
+    if (myThread) return navigate(`/client/chat/${myThread.id}`)
+    if (dashboardData?.counselor?.id) {
+      createThread.mutate(
+        { counselorId: dashboardData.counselor.id },
+        { onSuccess: (t) => navigate(`/client/chat/${t.id}`) },
+      )
+    }
+  }
 
   const send = () => {
     if (!input.trim()) return
@@ -146,6 +165,36 @@ export function ClientChatPage() {
 
   return (
     <div className="space-y-6">
+      {/* Phase 10: TVV inbox shortcut — luôn hiển thị khi có counselor */}
+      {dashboardData?.counselor && (
+        <Card>
+          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
+                <MessageCircle className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold">Chat với tham vấn viên</h3>
+                <p className="text-xs text-[var(--color-muted)]">
+                  Tin nhắn mã hoá đầu cuối với {dashboardData.counselor.fullName}.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="brand"
+              onClick={openCounselorChat}
+              disabled={createThread.isPending}
+              className="gap-1.5"
+              data-testid="open-tvv-chat-button"
+            >
+              {myThread ? 'Mở cuộc trò chuyện' : 'Bắt đầu chat'}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="cbt-section-heading" data-divider="true">
         <h6>Trợ lý AI</h6>
         <h4>Chat với <em>AI CBT</em></h4>

@@ -84,7 +84,7 @@ const COUNSELING_GROUP = {
   children: [
     { to: '/client/counselors', label: 'Tham vấn viên', icon: Users },
     { to: '/client/my-requests', label: 'Yêu cầu kết nối', icon: UserPlus },
-    { to: '/client/chat', label: 'Chat', icon: MessageCircle },
+    { to: '/client/chat', label: 'Tin nhắn với TVV', icon: MessageCircle },
   ],
 }
 
@@ -111,10 +111,9 @@ const CLIENT_SECONDARY_NAV = [
 // Therapist: 8 core (sidebar), 5 secondary (avatar dropdown)
 const THERAPIST_CORE_NAV = [
   { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/therapist/inbox', label: 'Hộp thư', icon: Inbox },
+  { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-  { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap, scope: 'active-thread' },
   { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
   { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
 ]

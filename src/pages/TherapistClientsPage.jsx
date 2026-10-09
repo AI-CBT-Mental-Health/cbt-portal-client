@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Award, Briefcase, ChevronRight, Filter, UserPlus } from 'lucide-react'
+import { Award, Briefcase, ChevronRight, Filter, MessageCircle, UserPlus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
 import { ClientDossierDrawer } from '@/features/clients/ui/ClientDossierDrawer'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { useClaimClient, useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
+import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useMyClients, useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
@@ -49,6 +51,7 @@ export function TherapistClientsPage() {
   const [selectedId, setSelectedId] = useState(null)
   const [filter, setFilter] = useState('all')
   const [claimTarget, setClaimTarget] = useState(null)
+  const navigate = useNavigate()
   const { data: clientsData, isLoading } = useMyClients()
   const { data: unassignedData, isLoading: isLoadingUnassigned } = useUnassignedClients()
   const claimMutation = useClaimClient()
@@ -58,6 +61,8 @@ export function TherapistClientsPage() {
   // mà store chưa được nạp (chỉ trang Lịch mới gọi setSeed) nên hồ sơ luôn
   // báo 0 buổi học.
   const { sessions } = useScheduleSessions()
+  // Map clientId → threadId để hiển thị nút "Mở chat" ngay trong danh sách.
+  const { data: chatData } = useChatThreads()
 
   const user = getCurrentUser()
   const canClaim = user?.role === 'therapist' || user?.role === 'supervisor' || user?.role === 'admin'
@@ -70,6 +75,13 @@ export function TherapistClientsPage() {
         (SEVERITY_RANK[clientSeverity(a)] ?? 9) - (SEVERITY_RANK[clientSeverity(b)] ?? 9),
     )
   }, [clientsData])
+
+  // Map clientId → threadId (chat 1-1 giữa counselor & client).
+  const threadByClientId = useMemo(() => {
+    const map = new Map()
+    for (const t of chatData?.threads || []) map.set(t.clientId, t)
+    return map
+  }, [chatData])
 
   const unassigned = useMemo(
     () => (unassignedData?.clients || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
@@ -171,12 +183,29 @@ export function TherapistClientsPage() {
                 // viền đỏ, màu điểm, badge và bộ lọc để không lệch nhau.
                 const sev = clientSeverity(c)
                 const needsAttention = needsSafetyWatch(c)
+                const thread = threadByClientId.get(c.id)
+                const handleOpenChat = (e) => {
+                  e.stopPropagation()
+                  if (thread) {
+                    navigate(`/therapist/chat/${thread.id}`)
+                  } else {
+                    setSelectedId(c.id)
+                  }
+                }
+                const handleKeyDown = (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setSelectedId(c.id)
+                  }
+                }
                 return (
-                  <button
+                  <div
                     key={c.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setSelectedId(c.id)}
-                    className="block w-full rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                    onKeyDown={handleKeyDown}
+                    className="block w-full cursor-pointer rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                   >
                     <Card
                       interactive
@@ -211,6 +240,33 @@ export function TherapistClientsPage() {
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                           <Badge variant={severityVariant(sev)}>{severityLabel(sev)}</Badge>
+                          {/* CTA chính: Mở chat với bệnh nhân (1 bác sĩ — nhiều
+                              bệnh nhân, mỗi bệnh nhân 1 thread). */}
+                          {thread ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="brand"
+                              onClick={handleOpenChat}
+                              data-testid="open-chat-button"
+                              className="gap-1.5"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              Mở chat
+                            </Button>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={handleOpenChat}
+                              data-testid="open-chat-button"
+                              className="gap-1.5"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              Tạo chat
+                            </Button>
+                          )}
                           {/* Affordance rõ ràng: đây là hành động điều hướng, không
                               phải chỉ "hover đổi màu". */}
                           <ChevronRight
@@ -220,7 +276,7 @@ export function TherapistClientsPage() {
                         </div>
                       </CardContent>
                     </Card>
-                  </button>
+                  </div>
                 )
               })}
             </div>

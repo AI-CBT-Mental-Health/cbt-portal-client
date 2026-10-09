@@ -6,13 +6,16 @@ import {
   FileQuestion,
   Heart,
   MessageCircle,
+  MessageSquare,
   PenLine,
   Sparkles,
+  UserCheck,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   Counter,
@@ -22,6 +25,7 @@ import {
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
+import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { getCurrentUser } from '@/stores/authStore'
@@ -36,8 +40,11 @@ import { getCurrentUser } from '@/stores/authStore'
  */
 export function ClientDashboardPage() {
   const user = getCurrentUser()
+  const navigate = useNavigate()
   const { data, isLoading, isError } = useClientDashboard()
   const { sessions } = useScheduleSessions()
+  const { data: chatData } = useChatThreads()
+  const createThread = useCreateThread()
 
   // Điểm PHQ-9 mới nhất. BE trả `phq9History` tối đa 10 bản ghi, mới nhất trước.
   const latestPhq9 = data?.phq9History?.[0]
@@ -53,6 +60,23 @@ export function ClientDashboardPage() {
   // Mức nguy hiểm: 15+ điểm PHQ-9 cần can thiệp an toàn tích cực. Cờ `crisis`
   // (câu 9) ưu tiên hơn vì là dấu hiệu trực tiếp hơn tổng điểm.
   const isCrisis = latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
+
+  // Thread của client với assigned counselor (nếu có).
+  const myThread = (chatData?.threads || [])[0] || null
+  const handleOpenChat = () => {
+    if (myThread) {
+      navigate(`/client/chat/${myThread.id}`)
+    } else if (data?.counselor?.id) {
+      createThread.mutate(
+        { counselorId: data.counselor.id },
+        {
+          onSuccess: (thread) => navigate(`/client/chat/${thread.id}`),
+        },
+      )
+    } else {
+      navigate('/client/chat')
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -103,6 +127,44 @@ export function ClientDashboardPage() {
 
       {/* Connection requests banner (Phase 2) */}
       <ConnectionRequestsBanner />
+
+      {/* Counselor card (Phase 10) — entry point chính vào chat với TVV */}
+      {data?.counselor && (
+        <Card>
+          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-eduwell text-base font-bold text-white shadow-glow-brand">
+                <UserCheck className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="truncate font-bold">
+                    {data.counselor.title} {data.counselor.fullName}
+                  </h3>
+                  <Badge variant="success">Đã kết nối</Badge>
+                </div>
+                <p className="text-xs text-[var(--color-muted)]">
+                  {data.counselor.specialty ||
+                    'Tham vấn viên đang đồng hành cùng bạn trong quá trình trị liệu.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="brand"
+                onClick={handleOpenChat}
+                disabled={createThread.isPending}
+                className="gap-1.5"
+                data-testid="open-counselor-chat-button"
+              >
+                <MessageSquare className="h-4 w-4" />
+                {myThread ? 'Mở chat' : createThread.isPending ? 'Đang mở...' : 'Bắt đầu chat'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stats row */}
       <div className="cbt-stagger grid gap-4 md:grid-cols-3">

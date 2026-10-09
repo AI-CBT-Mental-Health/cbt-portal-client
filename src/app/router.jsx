@@ -49,8 +49,6 @@ import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
 import { SupervisorClientsPage } from '@/pages/SupervisorClientsPage'
 import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
-import { TherapistCourseDetailPage } from '@/pages/TherapistCourseDetailPage'
-import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
 import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
 import { KeyRecoveryFlow } from '@/features/crypto-setup/ui/KeyRecoveryFlow'
@@ -146,8 +144,6 @@ export const router = createBrowserRouter([
       { path: 'inbox', element: <TherapistInboxPage /> },
       { path: 'clients', element: <TherapistClientsPage /> },
       { path: 'schedule', element: <TherapistSchedulePage /> },
-      { path: 'courses', element: <TherapistCoursesPage /> },
-      { path: 'courses/:id', element: <TherapistCourseDetailPage /> },
       { path: 'assignments', element: <TherapistAssignmentsPage /> },
       { path: 'quiz-bank', element: <TherapistQuestionBankPage /> },
       { path: 'notes', element: <TherapistNotesPage /> },
@@ -155,6 +151,11 @@ export const router = createBrowserRouter([
       // Chat inbox + thread (Phase 7)
       { path: 'chat', element: <CounselorChatInboxPage /> },
       { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },
+      // Đã bỏ route /therapist/courses (Phase 10) — việc giao khoá học/bài
+      // tập/quiz giờ thực hiện trong session chat qua dialog. Redirect mọi
+      // URL cũ `/therapist/courses*` về inbox chat để không vỡ link cũ.
+      { path: 'courses', element: <Navigate to="/therapist/chat" replace /> },
+      { path: 'courses/:id', element: <Navigate to="/therapist/chat" replace /> },
       // E2E key setup wizard (Phase 8)
       { path: 'crypto-setup', element: <CryptoSetupPage /> },
       { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
