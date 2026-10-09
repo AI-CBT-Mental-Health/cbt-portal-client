@@ -255,12 +255,19 @@ export function ClientChatPage() {
       )}
 
       <Card>
-        <CardContent className="space-y-3 p-6">
-          {messages.map((m) => (
-            <div
-              key={m.id}
-              className={`flex gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up`}
-            >
+        <CardContent className="p-0">
+          {/* Phase 10 (Bug 3): message list phải là scroll view cố định
+              chiều cao, KHÔNG để trang phình theo số lượng message. Inner
+              container max-h-[60vh] overflow-y-auto, input bar dính đáy. */}
+          <div
+            className="max-h-[60vh] min-h-[280px] space-y-3 overflow-y-auto p-6"
+            data-testid="ai-chat-message-list"
+          >
+            {messages.map((m) => (
+              <div
+                key={m.id}
+                className={`flex gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up`}
+              >
               {m.sender === 'ai' && (
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
                   <Bot className="h-4 w-4" />
@@ -298,6 +305,7 @@ export function ClientChatPage() {
               )}
             </div>
           ))}
+          </div>
         </CardContent>
       </Card>
 

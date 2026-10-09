@@ -6,6 +6,10 @@
  * Phase 7: chat real-time voi counselor (parallel route voi /client/chat AI).
  * - Hien thi ChatThread voi tin nhan + input
  * - Header: ten counselor + alias (chinh minh khong thay alias)
+ *
+ * Phase 10 (Bug 3): khung chat phai la scroll view co dinh chieu cao, khong
+ * de trang web phinh theo do dai message. Dung `h-[calc(100vh-4rem)]` o
+ * root + `flex-1 min-h-0 overflow-hidden` o message area wrapper.
  */
 import { useParams } from 'react-router-dom'
 
@@ -24,16 +28,27 @@ export function ClientChatThreadPage() {
   useActiveThread(threadId, { clientId: user?.id, clientAlias: thread?.clientAlias })
 
   if (isLoading) {
-    return <div className="p-8 text-center text-sm text-gray-500">Đang tải...</div>
+    return (
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center p-8 text-sm text-gray-500">
+        Đang tải...
+      </div>
+    )
   }
   if (!thread) {
-    return <div className="p-8 text-center text-sm text-red-500">Thread không tồn tại</div>
+    return (
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center p-8 text-sm text-red-500">
+        Thread không tồn tại
+      </div>
+    )
   }
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col">
+    <div
+      className="flex h-[calc(100vh-4rem)] flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]"
+      data-testid="client-chat-thread"
+    >
       <ChatThreadHeader thread={thread} currentUserRole={user?.role} />
-      <div className="flex-1 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-hidden">
         <ChatThread threadId={threadId} currentUserId={user?.id} authToken={null} />
       </div>
     </div>

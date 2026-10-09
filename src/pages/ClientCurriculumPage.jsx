@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import {
   Award,
   BookOpen,
@@ -43,7 +44,35 @@ export function ClientCurriculumPage() {
   const user = useAuthStore((s) => s.user)
   const clientId = user?.id
   const { data: enrollmentsData, isLoading: loadingEnrollments } = useClientEnrollments(clientId)
-  const enrollments = enrollmentsData?.enrollments || []
+  const rawEnrollments = enrollmentsData?.enrollments || []
+
+  // Dedupe: BE có thể trả về nhiều enrollment trùng `clientId+curriculumId`
+  // (do counselor bấm giao 2 lần trước khi fix idempotent). Ưu tiên row
+  // mới nhất với status active/completed. Lưu 1 enrollment duy nhất mỗi
+  // curriculum để tránh duplicate card trên UI.
+  const enrollments = useMemo(() => {
+    const byCurriculum = new Map()
+    for (const e of rawEnrollments) {
+      const key = e.curriculumId
+      const prev = byCurriculum.get(key)
+      if (!prev) {
+        byCurriculum.set(key, e)
+        continue
+      }
+      // Ưu tiên enrollment active hơn completed, completed hơn archived.
+      const priority = (s) =>
+        s === 'active' ? 2 : s === 'completed' ? 1 : 0
+      const next = priority(e.status) >= priority(prev.status) ? e : prev
+      // Cùng status → lấy row mới hơn.
+      byCurriculum.set(
+        key,
+        new Date(e.createdAt || 0) > new Date(prev.createdAt || 0) ? e : next,
+      )
+    }
+    return Array.from(byCurriculum.values()).sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+    )
+  }, [rawEnrollments])
 
   if (loadingEnrollments) {
     return (

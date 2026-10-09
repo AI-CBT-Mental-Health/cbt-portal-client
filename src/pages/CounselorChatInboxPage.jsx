@@ -3,34 +3,22 @@
  *
  * Route: /therapist/chat
  *  - Cột trái: <ChatInboxList> — danh sách thread với unread count
- *  - Cột phải: <Outlet> — render <CounselorChatThreadPage /> khi có :threadId
+ *  - Cột phải: <Outlet> khi có :threadId, hoặc empty state "chọn 1 thread"
+ *
+ * Lưu ý UX (Phase 10): KHÔNG auto-redirect sang thread đầu tiên. Counselor
+ * phải luôn thấy được TOÀN BỘ danh sách thread của mình — 1 bác sĩ có thể
+ * phụ trách nhiều bệnh nhân cùng lúc, cần chuyển thread bằng 1 click.
  *
  * Trên mobile (<md): ẩn cột trái khi đã chọn 1 thread, ẩn cột phải khi
  * chưa chọn — dùng Outlet để React Router xử lý navigation mượt mà.
  */
-import { useEffect } from 'react'
-import { Outlet, useNavigate, useParams } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
+import { Outlet, useParams } from 'react-router-dom'
 
 import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
-import { useChatThreads } from '@/features/chat/data/useChatSocket.js'
 
 export function CounselorChatInboxPage() {
   const { threadId } = useParams()
-  const navigate = useNavigate()
-  const { data } = useChatThreads()
-
-  // UX: nếu counselor mở /therapist/chat mà chỉ có 1 thread duy nhất →
-  // tự động chọn thread đó (tránh cảnh "mở lên mà trống trơn"). Nếu nhiều
-  // thread hơn → để counselor chọn thủ công (đúng yêu cầu "1 bác sĩ nhiều
-  // bệnh nhân").
-  useEffect(() => {
-    if (threadId) return
-    const threads = data?.threads || []
-    if (threads.length === 1) {
-      navigate(`/therapist/chat/${threads[0].id}`, { replace: true })
-    }
-  }, [threadId, data, navigate])
-
   return (
     <div
       className="flex h-[calc(100vh-4rem)] overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]"
@@ -60,7 +48,21 @@ export function CounselorChatInboxPage() {
           threadId ? 'flex flex-col' : 'hidden md:flex md:flex-col',
         ].join(' ')}
       >
-        <Outlet />
+        {threadId ? (
+          <Outlet />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center p-8 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
+              <MessageCircle className="h-7 w-7" />
+            </div>
+            <h2 className="text-base font-bold">Chọn một cuộc trò chuyện</h2>
+            <p className="mt-1 max-w-sm text-sm text-[var(--color-muted)]">
+              Bấm vào 1 bệnh nhân ở danh sách bên trái để mở khung chat. Tin
+              nhắn được mã hoá đầu cuối (E2E) — chỉ bạn và bệnh nhân mới đọc
+              được.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   )
