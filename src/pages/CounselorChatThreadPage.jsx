@@ -5,16 +5,19 @@
  */
 import { useParams } from 'react-router-dom'
 
-import { useAuthStore } from '@/stores/authStore'
+import { useActiveThread } from '@/features/chat/data/useActiveThread'
+import { useChatThread } from '@/features/chat/data/useChatSocket'
 import { ChatThread } from '@/features/chat/ui/ChatThread'
 import { ChatThreadHeader } from '@/features/chat/ui/ChatThreadHeader'
-import { useChatThread } from '@/features/chat/data/useChatSocket'
+import { useAuthStore } from '@/stores/authStore'
 
 export function CounselorChatThreadPage() {
   const { threadId } = useParams()
   const user = useAuthStore((s) => s.user)
 
   const { data: thread, isLoading } = useChatThread(threadId)
+  // Bind thread với store — sidebar dùng để ẩn/hiện các tab theo ngữ cảnh.
+  useActiveThread(threadId, { clientId: thread?.clientId, clientAlias: thread?.clientAlias })
 
   if (isLoading) {
     return <div className="p-8 text-center text-sm text-gray-500">Đang tải...</div>

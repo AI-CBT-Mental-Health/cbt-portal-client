@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
 import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
+import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { useAuthStore } from '@/stores/authStore'
 
 /* =====================================================================
@@ -113,8 +114,7 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/inbox', label: 'Hộp thư', icon: Inbox },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-  { to: '/therapist/session-room', label: 'Phòng phiên', icon: MessageCircle },
-  { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap },
+  { to: '/therapist/courses', label: 'Khóa học', icon: GraduationCap, scope: 'active-thread' },
   { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
   { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
 ]
@@ -184,6 +184,17 @@ export function DashboardShell({ role }) {
   const nav = ROLE_NAV[role] || { core: [], secondary: [] }
   const isStaff = role === 'therapist' || role === 'supervisor' || role === 'admin'
 
+  // Lọc nav items theo `scope`:
+  //  - 'active-thread' chỉ hiển thị khi counselor đang chat với 1 thread (vd
+  //    "Khóa học" — không có client = không có ngữ cảnh để giao khoá học).
+  //  - thiếu `scope` → luôn hiện.
+  const activeThread = useActiveThreadStore((s) => s.activeThread)
+  const hasActiveThread = !!activeThread
+  const filteredCore = (nav.core || []).filter((item) => {
+    if (item.scope === 'active-thread' && !hasActiveThread) return false
+    return true
+  })
+
   const handleLogout = () => {
     // `mutate` chạy bất đồng bộ nhưng `onSettled` đã xoá store, nên chuyển
     // trang ngay là an toàn (điều hướng không phụ thuộc kết quả mạng).
@@ -206,7 +217,7 @@ export function DashboardShell({ role }) {
   return (
     <StaffDashboardShell
       role={role}
-      coreItems={nav.core}
+      coreItems={filteredCore}
       secondaryItems={nav.secondary}
       user={user}
       onLogout={handleLogout}

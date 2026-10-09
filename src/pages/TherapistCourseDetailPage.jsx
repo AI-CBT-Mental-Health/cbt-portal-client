@@ -1,29 +1,23 @@
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Clock,
   Copy,
   Edit,
   Eye,
-  FileQuestion,
   Layers,
   ListChecks,
   Target,
-  Users,
 } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import { useToastStore } from '@/app/providers/toastStore'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
+import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
 import { cloneUploads } from '@/core/storage/cloneUploads'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
 import { useCloneCurriculum, useMyCurricula, useUpdateCurriculum } from '@/features/curricula/data/useMyCurricula'
-import { useQuizzes } from '@/features/quiz/data/useQuizzes'
-import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
-import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
-import { useToastStore } from '@/app/providers/toastStore'
 
 const SEVERITY_LABEL = {
   none: 'Không',
@@ -53,15 +47,10 @@ export function TherapistCourseDetailPage() {
   const { data: libraryCurriculum, isLoading } = useCurriculum(id)
   const { data: mineData } = useMyCurricula()
   const { mutate: clone, isPending: isCloning } = useCloneCurriculum()
-  const { mutate: updateCourse, isPending: isSaving } = useUpdateCurriculum()
+  const { mutate: updateCourse } = useUpdateCurriculum()
   const [view, setView] = useState('overview')
-  const [quizDialogOpen, setQuizDialogOpen] = useState(false)
-  const [quizDialogSession, setQuizDialogSession] = useState(null)
   const [editorOpen, setEditorOpen] = useState(false)
-  const { data: quizData } = useQuizzes()
-  const { handleQuizSubmit } = useQuizAssignment()
-  const assignments = quizData?.assignments || []
-  const myAssignments = assignments.filter((a) => a.courseId === id)
+
   const push = useToastStore((s) => s.push)
 
   // Bản của tôi được ưu tiên: cùng id xuất hiện ở cả thư viện lẫn "khóa của
@@ -194,22 +183,11 @@ export function TherapistCourseDetailPage() {
             <div className="flex flex-wrap gap-2">
               {isMyCourse ? (
                 <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setQuizDialogSession(null)
-                      setQuizDialogOpen(true)
-                    }}
-                  >
-                    <FileQuestion className="h-4 w-4" /> Tạo bài tập
-                  </Button>
                   <Button variant="outline" size="sm" onClick={() => setEditorOpen(true)}>
                     <Edit className="h-4 w-4" /> Chỉnh sửa
                   </Button>
-                  <Button variant="brand" size="sm" onClick={() => setQuizDialogOpen(true)}>
-                    <Users className="h-4 w-4" /> Quản lý học viên
-                  </Button>
+                  {/* Bài tập không soạn/giao ở đây — giao trong phiên chat với client.
+                      Xem CounselorChatThreadPage nút "Giao khoá học & bài tập". */}
                 </>
               ) : (
                 <Button
@@ -268,30 +246,13 @@ export function TherapistCourseDetailPage() {
         })}
       </div>
 
-      {view === 'overview' && <OverviewTab curriculum={curriculum} assignments={myAssignments} />}
+      {view === 'overview' && <OverviewTab curriculum={curriculum} />}
       {view === 'sessions' && (
         <SessionsTab
           sessions={sessions}
-          onAssignQuiz={(session) => {
-            setQuizDialogSession(session)
-            setQuizDialogOpen(true)
-          }}
-          assignments={myAssignments}
         />
       )}
       {view === 'audience' && <AudienceTab curriculum={curriculum} />}
-
-      {/* Quiz assignment dialog */}
-      <QuizAssignmentDialog
-        open={quizDialogOpen}
-        onClose={() => setQuizDialogOpen(false)}
-        courseContext={{
-          title: curriculum.title,
-          courseId: curriculum.id,
-          sessions: quizDialogSession ? [quizDialogSession] : sessions,
-        }}
-        onSubmit={handleQuizSubmit}
-      />
 
       {/* BUG P0 đã sửa: nút "Chỉnh sửa" trước đây không có onClick. */}
       <CourseEditorModal
@@ -366,12 +327,12 @@ function OverviewTab({ curriculum }) {
   )
 }
 
-function SessionsTab({ sessions, onAssignQuiz, assignments }) {
+function SessionsTab({ sessions }) {
   if (!sessions.length) {
     return (
       <Card>
         <CardContent className="p-8 text-center text-[var(--color-muted)]">
-          Chưa có sessions nào.
+          Chưa có buổi học nào.
         </CardContent>
       </Card>
     )
@@ -380,7 +341,6 @@ function SessionsTab({ sessions, onAssignQuiz, assignments }) {
   return (
     <div className="cbt-stagger space-y-3">
       {sessions.map((s) => {
-        const sessionAssignments = (assignments || []).filter((a) => a.sessionId === s.number)
         return (
           <Card key={s.number} className="border-l-4 border-brand-300">
             <CardContent className="space-y-3 p-5">
@@ -396,28 +356,16 @@ function SessionsTab({ sessions, onAssignQuiz, assignments }) {
                         <Clock className="h-3 w-3" /> {s.durationMin} phút
                       </span>
                       <span>{s.agenda?.length || 0} agenda items</span>
-                      {sessionAssignments.length > 0 && (
-                        <Badge variant="success" className="text-[10px]">
-                          {sessionAssignments.length} bài tập đã giao
-                        </Badge>
-                      )}
                     </div>
                   </div>
                 </div>
-                {onAssignQuiz && (
-                  <Button
-                    variant="brand"
-                    size="sm"
-                    onClick={() => onAssignQuiz(s)}
-                  >
-                    <FileQuestion className="h-4 w-4" /> Giao bài tập
-                  </Button>
-                )}
+                {/* Bài tập không giao ở đây — giao trong phiên chat với client
+                    (xem CounselorChatThreadPage). */}
               </div>
 
               {s.objectives?.length > 0 && (
                 <div>
-                  <div className="text-xs font-semibold text-[var(--color-muted)]">Objectives</div>
+                  <div className="text-xs font-semibold text-[var(--color-muted)]">Mục tiêu</div>
                   <ul className="mt-1 space-y-1 text-sm">
                     {s.objectives.map((o, i) => (
                       <li key={i} className="flex gap-2">
@@ -440,47 +388,6 @@ function SessionsTab({ sessions, onAssignQuiz, assignments }) {
                       >
                         {a.item} <span className="font-bold">({a.minutes}m)</span>
                       </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Bài tập KHÔNG nằm trong giáo trình — chỉ liệt kê những bài bác sĩ
-                  đã giao riêng cho bệnh nhân ở buổi này. Xem
-                  `src/features/treatment/domain/homeworkPolicy.js`. */}
-
-              {/* Session assignments list */}
-              {sessionAssignments.length > 0 && (
-                <div className="border-t pt-2">
-                  <div className="text-xs font-semibold text-[var(--color-muted)]">
-                    Bài tập đã giao ({sessionAssignments.length})
-                  </div>
-                  <div className="mt-1 space-y-1">
-                    {sessionAssignments.map((a) => (
-                      <div
-                        key={a.id}
-                        className="flex items-center justify-between rounded-md bg-brand-50/50 p-2 text-xs"
-                      >
-                        <span className="font-semibold">{a.quizTitle}</span>
-                        <Badge
-                          variant={
-                            a.status === 'completed'
-                              ? 'success'
-                              : a.status === 'overdue'
-                                ? 'danger'
-                                : 'info'
-                          }
-                          className="text-[10px]"
-                        >
-                          {a.status === 'completed'
-                            ? `Hoàn thành ${a.score}%`
-                            : a.status === 'overdue'
-                              ? 'Quá hạn'
-                              : a.status === 'in_progress'
-                                ? 'Đang làm'
-                                : 'Đã giao'}
-                        </Badge>
-                      </div>
                     ))}
                   </div>
                 </div>

@@ -1,28 +1,24 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
   Clock,
   Copy,
-  FileQuestion,
   Layers,
   Loader2,
   Plus,
-  Search,
   Sparkles,
-  Target,
   Trash2,
   Users,
 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
-import { Badge, Button, Card, CardContent, DecorativeBlob, Input, SectionHeading, Textarea, UploadList } from '@/components/ui'
+import { useToastStore } from '@/app/providers/toastStore'
 import { SessionEditor } from '@/components/curriculum/session-editor'
 import { SessionTemplateModal } from '@/components/curriculum/session-template-modal'
+import { Badge, Button, Card, CardContent, Input, SectionHeading, Textarea, UploadList } from '@/components/ui'
 import { cloneUploads } from '@/core/storage/cloneUploads'
-import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
-import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useCurriculumTemplates } from '@/features/curricula/data/useCurriculumTemplates'
 import {
@@ -31,7 +27,6 @@ import {
   useDeleteCurriculum,
   useMyCurricula,
 } from '@/features/curricula/data/useMyCurricula'
-import { useToastStore } from '@/app/providers/toastStore'
 
 /**
  * @file TherapistCoursesPage — 3 tabs: Library | My Courses | Builder.
@@ -93,9 +88,7 @@ export function TherapistCoursesPage() {
 
       {tab === 'library' && <LibraryTab library={library} />}
       {tab === 'mine' && <MyCoursesTab myCourses={myCourses} />}
-      {tab === 'builder' && (
-        <BuilderTab library={library} templates={templates} />
-      )}
+      {tab === 'builder' && <BuilderTab templates={templates} />}
     </div>
   )
 }
@@ -104,7 +97,7 @@ function LibraryTab({ library }) {
   const push = useToastStore((s) => s.push)
   const [cloningId, setCloningId] = useState(null)
   const navigate = useNavigate()
-  const { mutate: clone, isPending } = useCloneCurriculum()
+  const { mutate: clone } = useCloneCurriculum()
 
   /**
    * Clone curriculum mẫu kèm tài liệu, rồi chuyển sang bản của mình.
@@ -306,7 +299,7 @@ function MyCoursesTab({ myCourses }) {
   )
 }
 
-function BuilderTab({ library, templates = [] }) {
+function BuilderTab({ templates = [] }) {
   const [step, setStep] = useState(1)
   const [draft, setDraft] = useState({
     title: '',
@@ -323,11 +316,9 @@ function BuilderTab({ library, templates = [] }) {
   const [templateModalOpen, setTemplateModalOpen] = useState(false)
   const [templateSessionNumber, setTemplateSessionNumber] = useState(null)
   const [expandedSession, setExpandedSession] = useState(null)
-  const [quizDialogOpen, setQuizDialogOpen] = useState(false)
 
   const { mutate: createCourse, isPending: isPublishing } = useCreateCurriculum()
   const push = useToastStore((s) => s.push)
-  const { handleQuizSubmit } = useQuizAssignment()
 
   const updateDraft = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
@@ -689,18 +680,13 @@ function BuilderTab({ library, templates = [] }) {
               <Button variant="outline" onClick={() => setStep(2)}>
                 ← Quay lại
               </Button>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => setQuizDialogOpen(true)}>
-                  <FileQuestion className="mr-1.5 h-4 w-4" />
-                  Tạo bài tập
-                </Button>
-                {/* BUG P0: nút này trước đây không có onClick nên bấm không ăn. */}
-                <Button
-                  variant="brand"
-                  size="lg"
-                  onClick={handlePublish}
-                  disabled={isPublishing}
-                >
+              {/* BUG P0: nút này trước đây không có onClick nên bấm không ăn. */}
+              <Button
+                variant="brand"
+                size="lg"
+                onClick={handlePublish}
+                disabled={isPublishing}
+              >
                   {isPublishing ? (
                     <>
                       <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Đang lưu…
@@ -710,8 +696,7 @@ function BuilderTab({ library, templates = [] }) {
                       <CheckCircle2 className="h-4 w-4" /> Publish curriculum
                     </>
                   )}
-                </Button>
-              </div>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -730,18 +715,6 @@ function BuilderTab({ library, templates = [] }) {
             updateSession(templateSessionNumber, payload)
           }
         }}
-      />
-
-      {/* Quiz dialog */}
-      <QuizAssignmentDialog
-        open={quizDialogOpen}
-        onClose={() => setQuizDialogOpen(false)}
-        courseContext={{
-          title: draft.title,
-          courseId: draft.id || 'draft',
-          sessions: draft.sessions,
-        }}
-        onSubmit={handleQuizSubmit}
       />
     </>
   )

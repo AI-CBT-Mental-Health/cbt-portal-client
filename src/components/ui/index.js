@@ -31,6 +31,9 @@ export { Drawer } from './drawer'
 export { Badge } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'
 export { Progress } from './progress'
+export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from './dialog'
+export { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs'
+export { notify } from './notify'
 
 // Design Soul Revival — Phase 2.5
 export { SectionHeading } from './section-heading'

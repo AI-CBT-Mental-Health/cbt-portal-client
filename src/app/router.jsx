@@ -61,7 +61,6 @@ import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
 import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
 import { TherapistQuestionBankPage } from '@/pages/TherapistQuestionBankPage'
 import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
-import { TherapistSessionRoomPage } from '@/pages/TherapistSessionRoomPage'
 import { AuthLayout } from '@/shared/components/AuthLayout'
 import { DashboardShell } from '@/shared/components/DashboardShell'
 import { PublicLayout } from '@/shared/components/PublicLayout'
@@ -153,8 +152,6 @@ export const router = createBrowserRouter([
       { path: 'quiz-bank', element: <TherapistQuestionBankPage /> },
       { path: 'notes', element: <TherapistNotesPage /> },
       { path: 'profile', element: <TherapistProfilePage /> },
-      { path: 'session-room', element: <TherapistSessionRoomPage /> },
-      { path: 'session-room/:id', element: <TherapistSessionRoomPage /> },
       // Chat inbox + thread (Phase 7)
       { path: 'chat', element: <CounselorChatInboxPage /> },
       { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },

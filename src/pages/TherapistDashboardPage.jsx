@@ -141,7 +141,7 @@ export function TherapistDashboardPage() {
             {pendingAlerts.length === 0 ? (
               <p className="mt-4 text-sm text-[var(--color-muted)]">Không có cảnh báo nào.</p>
             ) : (
-              <div className="mt-4 space-y-2">
+              <div className="mt-4 max-h-64 overflow-y-auto space-y-2 pr-1">
                 {pendingAlerts.map((a) => (
                   <div key={a.id} className="rounded-lg border border-[var(--color-border)] p-3">
                     <div className="flex items-center justify-between gap-2">
