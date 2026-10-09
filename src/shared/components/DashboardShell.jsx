@@ -412,11 +412,11 @@ function ClientDashboardShell({
         </div>
       </div>
 
-      <main className="flex-1">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <Outlet />
-        </div>
-      </main>
+        <main className="min-h-0 h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="mx-auto h-full min-h-0 max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <Outlet />
+          </div>
+        </main>
     </div>
   )
 }
@@ -605,8 +605,8 @@ function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }
             </div>
           </div>
         </header>
-        <main className="flex-1">
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <main className="min-h-0 h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="mx-auto h-full min-h-0 max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>

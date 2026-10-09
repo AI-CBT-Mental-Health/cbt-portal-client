@@ -239,6 +239,18 @@ a {
   }
 }
 
+/* Chat typing indicator — 3 dots chạy lên xuống tạo cảm giác "đang nhập". */
+@keyframes chatDot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
 /* ---------------------------------------------------------------------
    4. UTILITY CLASSES — Component-class pattern
    These map directly to the design DNA of legacy templates:
