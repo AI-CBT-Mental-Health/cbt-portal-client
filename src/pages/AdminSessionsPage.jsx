@@ -19,6 +19,10 @@ import {
   Input,
   SectionHeading,
   Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 
@@ -104,28 +108,30 @@ export function AdminSessionsPage() {
             </div>
           </div>
           <div className="min-w-[160px]">
-            <Select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              aria-label="Trạng thái"
-            >
-              <option value="all">Tất cả trạng thái</option>
-              <option value="completed">Hoàn thành</option>
-              <option value="in_progress">Đang diễn ra</option>
-              <option value="scheduled">Đã lên lịch</option>
-              <option value="cancelled">Đã hủy</option>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger aria-label="Trạng thái">
+                <SelectValue placeholder="Tất cả trạng thái" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả trạng thái</SelectItem>
+                <SelectItem value="completed">Hoàn thành</SelectItem>
+                <SelectItem value="in_progress">Đang diễn ra</SelectItem>
+                <SelectItem value="scheduled">Đã lên lịch</SelectItem>
+                <SelectItem value="cancelled">Đã hủy</SelectItem>
+              </SelectContent>
             </Select>
           </div>
           <div className="min-w-[200px]">
-            <Select
-              value={filterCurriculum}
-              onChange={(e) => setFilterCurriculum(e.target.value)}
-              aria-label="Curriculum"
-            >
-              <option value="all">Tất cả curriculum</option>
-              <option value="CBT Trầm cảm">CBT Trầm cảm</option>
-              <option value="CBT Lo âu">CBT Lo âu</option>
-              <option value="CBT Panic/PTSD">CBT Panic/PTSD</option>
+            <Select value={filterCurriculum} onValueChange={setFilterCurriculum}>
+              <SelectTrigger aria-label="Curriculum">
+                <SelectValue placeholder="Tất cả curriculum" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả curriculum</SelectItem>
+                <SelectItem value="CBT Trầm cảm">CBT Trầm cảm</SelectItem>
+                <SelectItem value="CBT Lo âu">CBT Lo âu</SelectItem>
+                <SelectItem value="CBT Panic/PTSD">CBT Panic/PTSD</SelectItem>
+              </SelectContent>
             </Select>
           </div>
         </CardContent>

@@ -17,6 +17,10 @@ import {
   Input,
   SectionHeading,
   Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
@@ -63,27 +67,29 @@ export function AdminCounselorsPage() {
             </div>
           </div>
           <div className="min-w-[160px]">
-            <Select
-              value={filterCrisis}
-              onChange={(e) => setFilterCrisis(e.target.value)}
-              aria-label="Crisis competent"
-            >
-              <option value="all">Tất cả</option>
-              <option value="yes">Crisis competent ✓</option>
-              <option value="no">Không crisis competent</option>
+            <Select value={filterCrisis} onValueChange={setFilterCrisis}>
+              <SelectTrigger aria-label="Crisis competent">
+                <SelectValue placeholder="Tất cả" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả</SelectItem>
+                <SelectItem value="yes">Crisis competent ✓</SelectItem>
+                <SelectItem value="no">Không crisis competent</SelectItem>
+              </SelectContent>
             </Select>
           </div>
           <div className="min-w-[160px]">
-            <Select
-              value={filterMaxSev}
-              onChange={(e) => setFilterMaxSev(e.target.value)}
-              aria-label="Max severity"
-            >
-              <option value="all">Tất cả severity</option>
-              <option value="mild">Mild</option>
-              <option value="moderate">Moderate</option>
-              <option value="moderately-severe">Mod-Severe</option>
-              <option value="severe">Severe</option>
+            <Select value={filterMaxSev} onValueChange={setFilterMaxSev}>
+              <SelectTrigger aria-label="Max severity">
+                <SelectValue placeholder="Tất cả severity" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả severity</SelectItem>
+                <SelectItem value="mild">Mild</SelectItem>
+                <SelectItem value="moderate">Moderate</SelectItem>
+                <SelectItem value="moderately-severe">Mod-Severe</SelectItem>
+                <SelectItem value="severe">Severe</SelectItem>
+              </SelectContent>
             </Select>
           </div>
           <Badge variant="info" className="px-3 py-2">
