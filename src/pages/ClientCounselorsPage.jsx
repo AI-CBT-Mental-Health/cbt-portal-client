@@ -19,6 +19,7 @@ import {
   CardContent,
 } from '@/components/ui'
 import { avatarColor, avatarInitials, formatVND } from '@/core/format'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { useAiMatching } from '@/features/ai/data/useAi'
 
@@ -223,7 +224,11 @@ function CounselorCard({ counselor, isComparing, onToggleCompare }) {
         <div className="flex items-start gap-3 pt-10">
           <div className="cbt-avatar-ring h-14 w-14 shrink-0">
             {c.avatar ? (
-              <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
+              <img
+                src={toCdnUrl(c.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
+                alt={c.fullName}
+                className="h-full w-full object-cover"
+              />
             ) : (
               <div
                 className="flex h-full w-full items-center justify-center text-sm font-bold text-white"

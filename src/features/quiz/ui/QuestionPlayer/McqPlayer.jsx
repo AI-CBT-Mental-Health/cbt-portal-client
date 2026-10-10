@@ -2,6 +2,7 @@
  * @file McqPlayer — multiple choice player.
  */
 
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
@@ -47,7 +48,11 @@ export function McqPlayer({ question, index, userAnswer, onAnswer, showFeedback,
                 {String.fromCharCode(65 + i)}
               </span>
               {opt.image && (
-                <img src={opt.image} alt="" className="h-10 w-10 rounded object-cover" />
+                <img
+                  src={toCdnUrl(opt.image, { w: 80, h: 80, crop: 'fill' })}
+                  alt=""
+                  className="h-10 w-10 rounded object-cover"
+                />
               )}
               <span className="flex-1">{opt.text}</span>
             </button>

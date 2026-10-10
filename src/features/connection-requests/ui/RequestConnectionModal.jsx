@@ -21,6 +21,7 @@ import { Calendar, CheckCircle2, Loader2, MessageSquare, Send } from 'lucide-rea
 import { useMemo, useState } from 'react'
 
 import { Badge, Button, Input, Label, Textarea, Drawer } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import {
   explainCreateError,
   useCreateConnectionRequest,
@@ -136,7 +137,7 @@ function RequestConnectionForm({ counselor, onClose }) {
       {/* Counselor summary */}
       <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
         <img
-          src={counselor.avatar}
+          src={toCdnUrl(counselor.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
           alt={counselor.fullName}
           className="h-12 w-12 rounded-full object-cover"
         />

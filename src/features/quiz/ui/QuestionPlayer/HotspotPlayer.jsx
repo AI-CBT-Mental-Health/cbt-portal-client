@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
@@ -35,7 +36,7 @@ export function HotspotPlayer({ question, index, userAnswer, onAnswer, showFeedb
         onMouseLeave={() => setHover(null)}
       >
         <img
-          src={question.image}
+          src={toCdnUrl(question.image, { w: 800, c: 'limit' })}
           alt="hotspot"
           className="max-h-96 max-w-full object-contain"
           onError={(e) => {

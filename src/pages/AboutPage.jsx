@@ -8,6 +8,7 @@ import {
   DecorativeBlob,
   SectionHeading,
 } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 const VALUES = [
@@ -156,7 +157,11 @@ export function AboutPage() {
               {counselors.map((c) => (
                 <Card key={c.id} interactive className="overflow-hidden">
                   <div className="cbt-avatar-ring mx-auto mt-5 h-32 w-32">
-                    <img src={c.avatar} alt={c.fullName} className="h-full w-full object-cover" />
+                    <img
+                      src={toCdnUrl(c.avatar, { w: 200, h: 200, crop: 'fill', gravity: 'face' })}
+                      alt={c.fullName}
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                   <CardContent className="p-5 text-center">
                     <h3 className="cbt-gradient-text font-bold">{c.fullName}</h3>

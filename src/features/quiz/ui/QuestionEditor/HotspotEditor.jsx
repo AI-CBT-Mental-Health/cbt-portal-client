@@ -5,6 +5,7 @@
 import { Plus, X } from 'lucide-react'
 
 import { Button, Input } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
 import { QuestionShell } from './QuestionShell'
@@ -34,7 +35,7 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
           <span className="text-xs font-semibold text-[var(--color-muted)]">Preview + Hotspots</span>
           <div className="relative inline-block max-w-full rounded border bg-brand-50/30">
             <img
-              src={question.image}
+              src={toCdnUrl(question.image, { w: 800, c: 'limit' })}
               alt="hotspot preview"
               className="max-h-64 max-w-full object-contain"
               onError={(e) => {

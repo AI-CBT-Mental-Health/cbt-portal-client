@@ -7,6 +7,7 @@ import {
   CardContent,
   SectionHeading,
 } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
@@ -33,7 +34,7 @@ export function ClientArticlesPage() {
               <Card interactive className="h-full overflow-hidden">
                 <div className="relative h-32 w-full overflow-hidden bg-brand-50">
                   <img
-                    src={a.image}
+                    src={toCdnUrl(a.image, { w: 400, h: 300, crop: 'fill' })}
                     alt={a.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />

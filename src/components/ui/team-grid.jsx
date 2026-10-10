@@ -3,6 +3,7 @@ import { ArrowRight, Award, Briefcase, Star } from 'lucide-react'
 
 import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
 import { formatVND } from '@/core/format'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
@@ -45,12 +46,12 @@ export function TeamGrid() {
                 {/* 4:5 portrait — faces are not cropped at the top. */}
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
                   <img
-                    src={c.avatar}
+                    src={toCdnUrl(c.avatar, { w: 400, h: 500, crop: 'fill', gravity: 'face' })}
                     alt={`${c.fullName} — ${c.title}`}
                     loading="lazy"
                     decoding="async"
-                    width="800"
-                    height="1000"
+                    width="400"
+                    height="500"
                     className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                   {/* Bottom scrim so the specialty badges stay legible. */}

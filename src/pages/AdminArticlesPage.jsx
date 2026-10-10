@@ -1,6 +1,7 @@
 import { Edit, Trash2 } from 'lucide-react'
 
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
@@ -25,7 +26,7 @@ export function AdminArticlesPage() {
                 className="group flex items-center gap-4 rounded-lg border border-[var(--color-border)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-sm"
               >
                 <img
-                  src={a.image}
+                  src={toCdnUrl(a.image, { w: 100, h: 100, crop: 'fill' })}
                   alt=""
                   className="h-14 w-14 shrink-0 rounded-md object-cover"
                 />

@@ -9,6 +9,7 @@ import {
   DecorativeBlob,
   SectionHeading,
 } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
@@ -83,7 +84,7 @@ export function ArticlesPage() {
                   >
                     <div className="relative h-48 w-full overflow-hidden bg-brand-50">
                       <img
-                        src={a.image}
+                        src={toCdnUrl(a.image, { w: 600, h: 400, crop: 'fill' })}
                         alt={a.title}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />

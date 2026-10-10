@@ -4,6 +4,7 @@ import { ArrowRight, Award, CheckCircle2, Clock, DollarSign, Users } from 'lucid
 
 import { Badge, Card, CardContent, DecorativeBlob, SectionHeading } from '@/components/ui'
 import { formatVND } from '@/core/format'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCourses } from '@/features/home/data/useHomeData'
 
 /**
@@ -87,7 +88,7 @@ export function CoursesTabs() {
               <div className="grid md:grid-cols-5">
                 <div className="relative md:col-span-2">
                   <img
-                    src={active.image}
+                    src={toCdnUrl(active.image, { w: 600, h: 500, crop: 'fill' })}
                     alt={active.title}
                     loading="lazy"
                     className="h-64 w-full object-cover md:h-full"

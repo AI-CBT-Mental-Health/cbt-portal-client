@@ -30,6 +30,7 @@ const envSchema = z.object({
   VITE_FIREBASE_API_KEY: z.string().optional(),
   VITE_FIREBASE_AUTH_DOMAIN: z.string().optional(),
   VITE_FIREBASE_PROJECT_ID: z.string().optional(),
+  VITE_CLOUDINARY_CLOUD_NAME: z.string().min(1).default('placeholder-cloud'),
 })
 
 /** @type {z.infer<typeof envSchema>} */
@@ -38,6 +39,12 @@ export const env = envSchema.parse(import.meta.env)
 /** Quick flags */
 export const isDev = env.MODE === 'development'
 export const isProd = env.MODE === 'production'
+
+/**
+ * Cloudinary cloud name (public). Dùng để build delivery URL ở FE khi cần
+ * hiển thị asset public (không phải từ upload API).
+ */
+export const cloudinaryCloudName = env.VITE_CLOUDINARY_CLOUD_NAME
 
 /**
  * Base URL dùng cho mọi request.

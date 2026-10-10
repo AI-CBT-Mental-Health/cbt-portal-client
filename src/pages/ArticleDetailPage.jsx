@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, User as UserIcon, BookOpen } from 'lucide-react'
 
 import { Badge, Card, CardContent, DecorativeBlob } from '@/components/ui'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useArticle } from '@/features/articles/data/useArticles'
 
 /**
@@ -34,7 +35,11 @@ export function ArticleDetailPage() {
       {/* Hero với gradient overlay */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
-          <img src={article.image} alt="" className="h-full w-full object-cover" />
+          <img
+            src={toCdnUrl(article.image, { w: 1200, h: 600, crop: 'fill' })}
+            alt=""
+            className="h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/50 to-black/80" />
         </div>
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-white sm:px-6 lg:px-8">

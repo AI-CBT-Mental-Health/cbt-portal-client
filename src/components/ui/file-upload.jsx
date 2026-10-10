@@ -2,12 +2,13 @@
  * @file FileUpload — dropzone + danh sách tài liệu đính kèm.
  *
  * Dùng chung cho: tài liệu buổi học (session), thư viện mẫu, chứng chỉ hồ sơ.
- * File nhị phân nằm ở IndexedDB (`uploadDb`), metadata ở localStorage
- * (`uploadMeta`) — xem 2 file đó để hiểu vì sao tách vậy.
  *
- * Giới hạn đã biết: dung lượng theo origin của trình duyệt. Video dài sẽ
- * nhanh đầy, nên component có `maxSizeMb` mặc định 50MB và báo lỗi rõ ràng
- * thay vì để IndexedDB ném QuotaExceededError.
+ * BACKEND: Upload qua BE `/uploads/image` hoặc `/uploads/file` (xem `core/uploads/uploadApi`).
+ * BE sẽ stream lên Cloudinary, trả về `{ url, publicId, ... }`. Component chỉ
+ * lưu metadata + URL trong React state (không dùng IndexedDB nữa).
+ *
+ * Mỗi item upload thành công sẽ được cache trong component state cho đến khi
+ * component unmount. Khi parent cần URL để lưu vào DB, đọc từ `onChange(items)`.
  */
 
 import {
@@ -22,16 +23,9 @@ import {
   Upload,
   X,
 } from 'lucide-react'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
-import { deleteFile, makeUploadId, putFile } from '@/core/storage/uploadDb'
-import { downloadUpload } from '@/core/storage/downloadUpload'
-import {
-  addUploadMeta,
-  formatFileSize,
-  listUploads,
-  removeUploadMeta,
-} from '@/core/storage/uploadMeta'
+import { useFileUpload } from '@/core/uploads/useFileUpload'
 import { cn } from '@/lib/utils'
 
 /** Định dạng được phép: ảnh, video, PDF, Word, Excel. */
@@ -50,43 +44,52 @@ function iconForMime(mime = '') {
   return FileIcon
 }
 
+/** Format dung lượng tệp (vd 1.4 MB). */
+function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes)) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
 /**
  * @param {object} props
- * @param {string} [props.scope] - nhóm gắn file, vd 'session' | 'profile'
- * @param {string} [props.scopeId] - id của session/curriculum chứa file
- * @param {number} [props.maxSizeMb]
- * @param {boolean} [props.multiple]
- * @param {string} [props.label]
- * @param {string} [props.hint] - mô tả phụ
+ * @param {string} [props.scope] - nhóm upload (vd 'avatars' | 'handouts' | 'content')
+ * @param {string} [props.scopeId] - id của entity chứa file (user-id, course-id, ...)
+ * @param {number} [props.maxSizeMb=50]
+ * @param {boolean} [props.multiple=true]
+ * @param {string} [props.label='Tài liệu đính kèm']
+ * @param {string} [props.hint]
+ * @param {'image'|'file'} [props.kind='file'] - chọn endpoint upload
+ * @param {Array<{id: string, name: string, url: string, publicId?: string, mime: string, size: number}>} [props.value]
+ * @param {(items: Array) => void} [props.onChange]
  */
 export function FileUpload({
-  scope,
+  scope = 'misc',
   scopeId,
   maxSizeMb = 50,
   multiple = true,
   label = 'Tài liệu đính kèm',
   hint = 'Ảnh, video, PDF, Word hoặc Excel. Tối đa 50MB mỗi tệp.',
+  kind = 'file',
+  value = [],
+  onChange,
   className,
 }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [dragging, setDragging] = useState(false)
-  const [version, setVersion] = useState(0)
   const inputRef = useRef(null)
+  const [dragging, setDragging] = useState(false)
+  const [error, setError] = useState('')
+  const { upload, uploading, progress, error: uploadError, result: lastResult, reset } = useFileUpload()
 
-  /**
-   * Danh sách tài liệu đọc thẳng từ metadata mỗi lần render thay vì setState
-   * trong effect — tránh cascading render, và vẫn đúng khi scope đổi.
-   * `version` chỉ dùng để ép tính lại sau khi có thao tác ghi/­xoá.
-   */
-  const items = useMemo(
-    () => listUploads(scope, scopeId),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- version là tín hiệu thay đổi
-    [scope, scopeId, version],
+  // items: danh sách file đã upload thành công (controlled từ parent qua value)
+  const items = value
+
+  const emitChange = useCallback(
+    (next) => {
+      if (typeof onChange === 'function') onChange(next)
+    },
+    [onChange],
   )
-
-  /** Bắt React tính lại `items` sau khi metadata thay đổi. */
-  const refresh = useCallback(() => setVersion((v) => v + 1), [])
 
   /** Xử lý 1 danh sách file đã chọn. */
   const handleFiles = useCallback(
@@ -94,49 +97,52 @@ export function FileUpload({
       const files = Array.from(fileList || [])
       if (files.length === 0) return
       setError('')
-      setBusy(true)
+
       const tooBig = files.find((f) => f.size > maxSizeMb * 1024 * 1024)
       if (tooBig) {
-        setBusy(false)
         setError(`"${tooBig.name}" vượt quá ${maxSizeMb}MB.`)
         return
       }
-      try {
-        for (const file of files) {
-          const id = makeUploadId(file)
-          const info = await putFile(id, file)
-          addUploadMeta({
-            ...info,
-            scope,
-            scopeId,
-            createdAt: new Date().toISOString(),
+
+      // Upload tuần tự để tránh spam BE; có thể parallel nếu cần tốc độ.
+      const nextItems = [...items]
+      for (const file of files) {
+        try {
+          const result = await upload(file, { scope, publicId: scopeId, kind })
+          nextItems.push({
+            id: result.publicId,
+            name: file.name,
+            url: result.secureUrl ?? result.url,
+            publicId: result.publicId,
+            mime: file.type,
+            size: file.size,
           })
+          emitChange([...nextItems])
+        } catch (err) {
+          setError(err?.message || 'Không tải lên được tệp.')
+          break
         }
-        refresh()
-      } catch (err) {
-        setError(err?.message || 'Không tải lên được tệp.')
-      } finally {
-        setBusy(false)
-        // Reset input để chọn lại cùng một tệp vẫn kích hoạt onChange.
-        if (inputRef.current) inputRef.current.value = ''
       }
+      // Reset input để chọn lại cùng tệp vẫn trigger onChange
+      if (inputRef.current) inputRef.current.value = ''
     },
-    [maxSizeMb, refresh, scope, scopeId],
+    [emitChange, items, kind, maxSizeMb, scope, scopeId, upload],
   )
 
-  /** Tải file về máy người dùng. */
-  const handleDownload = async (item) => {
-    const ok = await downloadUpload(item.id, item.name)
-    if (!ok) {
-      setError('Không tìm thấy nội dung tệp trong bộ nhớ trình duyệt.')
-    }
-  }
+  const handleDelete = useCallback(
+    (item) => {
+      // Note: BE delete không bắt buộc — chỉ remove khỏi danh sách hiện tại.
+      // Nếu muốn xoá thật trên Cloudinary, gọi deleteUpload(item.publicId) ở đây.
+      const next = items.filter((it) => it.id !== item.id)
+      emitChange(next)
+    },
+    [emitChange, items],
+  )
 
-  const handleDelete = async (item) => {
-    await deleteFile(item.id)
-    removeUploadMeta(item.id)
-    refresh()
-  }
+  const handleDownload = useCallback((item) => {
+    // Mở URL trong tab mới (Cloudinary serve trực tiếp).
+    window.open(item.url, '_blank', 'noopener,noreferrer')
+  }, [])
 
   return (
     <div className={cn('space-y-2', className)}>
@@ -169,18 +175,23 @@ export function FileUpload({
           dragging
             ? 'border-brand-500 bg-brand-50'
             : 'border-[var(--color-border)] hover:border-brand-300 hover:bg-brand-50/40',
-          busy && 'pointer-events-none opacity-60',
+          uploading && 'pointer-events-none opacity-60',
         )}
       >
-        {busy ? (
-          <Loader2 className="h-5 w-5 animate-spin text-brand-500" />
+        {uploading ? (
+          <>
+            <Loader2 className="h-5 w-5 animate-spin text-brand-500" />
+            <span className="text-xs font-semibold">Đang tải lên… {progress}%</span>
+          </>
         ) : (
-          <Upload className="h-5 w-5 text-brand-500" />
+          <>
+            <Upload className="h-5 w-5 text-brand-500" />
+            <span className="text-xs font-semibold">
+              Bấm để chọn tệp hoặc kéo thả vào đây
+            </span>
+            <span className="text-[11px] text-[var(--color-muted)]">{hint}</span>
+          </>
         )}
-        <span className="text-xs font-semibold">
-          {busy ? 'Đang tải lên…' : 'Bấm để chọn tệp hoặc kéo thả vào đây'}
-        </span>
-        <span className="text-[11px] text-[var(--color-muted)]">{hint}</span>
       </div>
 
       <input
@@ -194,10 +205,10 @@ export function FileUpload({
         tabIndex={-1}
       />
 
-      {error && (
+      {(error || uploadError) && (
         <p className="flex items-start gap-1 rounded bg-red-50 px-2 py-1.5 text-xs text-red-700">
           <X className="mt-0.5 h-3 w-3 shrink-0" />
-          {error}
+          {error || uploadError?.message}
         </p>
       )}
 
