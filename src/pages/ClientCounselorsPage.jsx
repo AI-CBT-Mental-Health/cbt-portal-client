@@ -18,8 +18,7 @@ import {
   Card,
   CardContent,
 } from '@/components/ui'
-import { avatarColor, avatarInitials, formatVND } from '@/core/format'
-import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { formatVND } from '@/core/format'
 import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { useAiMatching } from '@/features/ai/data/useAi'
 
@@ -221,28 +220,9 @@ function CounselorCard({ counselor, isComparing, onToggleCompare }) {
       </button>
 
       <CardContent className="space-y-3 p-5">
-        <div className="flex items-start gap-3 pt-10">
-          <div className="cbt-avatar-ring h-14 w-14 shrink-0">
-            {c.avatar ? (
-              <img
-                src={toCdnUrl(c.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
-                alt={c.fullName}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div
-                className="flex h-full w-full items-center justify-center text-sm font-bold text-white"
-                style={{ backgroundColor: avatarColor(c.fullName) }}
-              >
-                {avatarInitials(c.fullName)}
-              </div>
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate font-bold">{c.fullName}</h3>
-            <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
-          </div>
-        </div>
+        <div className="pt-10">
+          <h3 className="truncate font-bold">{c.fullName}</h3>
+          <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
 
         {/* Match reasons */}
         {counselor.reasons && counselor.reasons.length > 0 && (

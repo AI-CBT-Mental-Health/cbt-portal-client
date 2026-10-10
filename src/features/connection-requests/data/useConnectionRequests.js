@@ -23,7 +23,7 @@ import { toAppError } from '@/core/errors/AppError'
 import { apiFetch } from '@/core/http/httpClient'
 
 /**
- * @typedef {'pending'|'accepted'|'declined'|'cancelled'} ConnectionStatus
+ * @typedef {'pending'|'accepted'|'declined'|'cancelled'|'terminated'} ConnectionStatus
  *
  * @typedef {Object} ConnectionRequest
  * @property {string} id — ví dụ `cr-1739000000-a1b2c3`
@@ -36,6 +36,8 @@ import { apiFetch } from '@/core/http/httpClient'
  * @property {string|null} declineReason
  * @property {string} createdAt
  * @property {string|null} respondedAt
+ * @property {string|null} terminateReason — set khi status='terminated'
+ * @property {'client'|'therapist'|null} terminatedBy — ai chủ động ngắt kết nối
  *
  * BE `GET /connection-requests/me` populate `counselorName` (string) từ
  * `users.fullName` qua LEFT JOIN. inbox route populate `clientName/clientEmail`
@@ -222,6 +224,49 @@ export function useDeclineConnectionRequest() {
       qc.invalidateQueries({ queryKey: INBOX_KEY })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       qc.invalidateQueries({ queryKey: LIST_KEY })
+    },
+  })
+}
+
+/**
+ * Terminate 1 connection đã accepted — `POST /:id/terminate`.
+ *
+ * Use case:
+ *  - Client muon doi counselor (sau khi da accept, trong qua trinh dieu tri
+ *    khong con phu hop).
+ *  - Therapist muon chuyen case (benh nhan can level cao hon, vv).
+ *
+ * Sau khi terminate thanh cong:
+ *  - Request status → 'terminated'.
+ *  - Client's `assigned_counselor_id` → NULL.
+ *  - Peer pending CUA CLIENT khong bi cancel (client co the gui request moi
+ *    toi TVV khac ngay lap tuc, khong can doi).
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: ConnectionRequest, assignedCounselorCleared: boolean },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string, reason?: string|null }
+ * >}
+ */
+export function useTerminateConnectionRequest() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, reason }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/terminate`, {
+        method: 'POST',
+        body: { reason: reason ?? null },
+      })
+      return {
+        request: data?.request,
+        assignedCounselorCleared: Boolean(data?.assignedCounselorCleared),
+      }
+    },
+    onSuccess: () => {
+      // Refresh list (status thay doi), dashboard (banner assigned counselor
+      // bien mat), dashboard client (phq9/profile co the doi).
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+      qc.invalidateQueries({ queryKey: INBOX_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }

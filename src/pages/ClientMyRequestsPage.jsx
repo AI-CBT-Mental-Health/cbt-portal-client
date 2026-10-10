@@ -40,6 +40,7 @@ import {
   filterPending,
   useCancelConnectionRequest,
   useMyConnectionRequests,
+  useTerminateConnectionRequest,
 } from '@/features/connection-requests/data/useConnectionRequests'
 
 /** Mapping trạng thái → màu badge + icon + label. */
@@ -64,6 +65,11 @@ const STATUS_META = {
     variant: 'info',
     Icon: X,
   },
+  terminated: {
+    label: 'Đã ngắt kết nối',
+    variant: 'muted',
+    Icon: X,
+  },
 }
 
 const PENDING_LIMIT = 3
@@ -71,12 +77,14 @@ const PENDING_LIMIT = 3
 export function ClientMyRequestsPage() {
   const { data, isLoading, isError, refetch } = useMyConnectionRequests()
   const cancelMutation = useCancelConnectionRequest()
+  const terminateMutation = useTerminateConnectionRequest()
 
   const requests = useMemo(() => data?.requests ?? [], [data])
 
-  // Sắp xếp: pending trước (mới nhất trước), rồi accepted, rồi declined/cancelled.
+  // Sắp xếp: pending trước (mới nhất trước), rồi accepted, rồi declined/
+  // cancelled/terminated.
   const sorted = useMemo(() => {
-    const order = { pending: 0, accepted: 1, declined: 2, cancelled: 3 }
+    const order = { pending: 0, accepted: 1, declined: 2, cancelled: 3, terminated: 4 }
     return [...requests].sort((a, b) => {
       const oa = order[a?.status] ?? 99
       const ob = order[b?.status] ?? 99
@@ -93,8 +101,26 @@ export function ClientMyRequestsPage() {
       await cancelMutation.mutateAsync({ id })
     } catch (err) {
       // Modal/toast sẽ hiển thị message; không cần làm gì thêm ở đây.
-       
+
       window.alert(err?.message || 'Không thể huỷ yêu cầu, vui lòng thử lại.')
+    }
+  }
+
+  const handleTerminate = async (id, displayName) => {
+    const reason = window.prompt(
+      `Bạn đang ngắt kết nối với ${displayName}.\n` +
+        'Bạn có thể chia sẻ lý do (không bắt buộc) — giúp hệ thống hỗ trợ tốt hơn:',
+    )
+    // window.prompt tra ve null neu user bam Cancel -> khong terminate.
+    if (reason === null) return
+    const ok = window.confirm(
+      'Sau khi ngắt kết nối, bạn có thể gửi yêu cầu mới tới tham vấn viên khác. Tiếp tục?',
+    )
+    if (!ok) return
+    try {
+      await terminateMutation.mutateAsync({ id, reason: reason || null })
+    } catch (err) {
+      window.alert(err?.message || 'Không thể ngắt kết nối, vui lòng thử lại.')
     }
   }
 
@@ -126,7 +152,7 @@ export function ClientMyRequestsPage() {
         />
         <SummaryCard
           label="Bị từ chối / Đã huỷ"
-          value={sorted.filter((r) => ['declined', 'cancelled'].includes(r?.status)).length}
+          value={sorted.filter((r) => ['declined', 'cancelled', 'terminated'].includes(r?.status)).length}
           icon={XCircle}
           tone="muted"
         />
@@ -208,9 +234,14 @@ export function ClientMyRequestsPage() {
                   key={r.id}
                   request={r}
                   onCancel={handleCancel}
+                  onTerminate={handleTerminate}
                   isCancelling={
                     cancelMutation.isPending &&
                     cancelMutation.variables?.id === r.id
+                  }
+                  isTerminating={
+                    terminateMutation.isPending &&
+                    terminateMutation.variables?.id === r.id
                   }
                 />
               ))}
@@ -259,12 +290,13 @@ function SummaryCard({ label, value, hint, icon: Icon, tone = 'muted' }) {
 /**
  * 1 dòng trong danh sách yêu cầu.
  */
-function RequestRow({ request, onCancel, isCancelling }) {
+function RequestRow({ request, onCancel, onTerminate, isCancelling, isTerminating }) {
   const meta = STATUS_META[request?.status] || STATUS_META.pending
   const StatusIcon = meta.Icon
   // BE populate `counselorName` (string) — không trả object counselor.
   const displayName = request?.counselorName || `Tham vấn viên #${request.counselorId}`
   const canCancel = request?.status === 'pending'
+  const canTerminate = request?.status === 'accepted'
 
   return (
     <li className="rounded-lg border border-[var(--color-border)] bg-white p-4 transition-shadow hover:shadow-sm">
@@ -317,6 +349,12 @@ function RequestRow({ request, onCancel, isCancelling }) {
               <strong>Lý do từ chối:</strong> {request.declineReason}
             </div>
           )}
+
+          {request.terminateReason && request.status === 'terminated' && (
+            <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 p-2 text-xs text-slate-700">
+              <strong>Lý do ngắt kết nối:</strong> {request.terminateReason}
+            </div>
+          )}
         </div>
 
         {/* Actions */}
@@ -343,6 +381,25 @@ function RequestRow({ request, onCancel, isCancelling }) {
               ) : (
                 <>
                   <X className="h-3 w-3" /> Huỷ yêu cầu
+                </>
+              )}
+            </Button>
+          )}
+          {canTerminate && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onTerminate(request.id, displayName)}
+              disabled={isTerminating}
+              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+            >
+              {isTerminating ? (
+                <>
+                  <Loader2 className="h-3 w-3 animate-spin" /> Đang ngắt...
+                </>
+              ) : (
+                <>
+                  <X className="h-3 w-3" /> Huỷ kết nối
                 </>
               )}
             </Button>

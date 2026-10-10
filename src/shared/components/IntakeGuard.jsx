@@ -1,0 +1,46 @@
+/**
+ * @file IntakeGuard — bao ve route client can hoan thanh intake truoc.
+ *
+ * Flow: moi client moi dang ky PHAI lam PHQ-9 intake truoc khi xem
+ * `/client/counselors` (matching can PHQ-9 score lam input). Neu chua
+ * intake -> redirect `/client/intake`.
+ *
+ * Proxy: dung `profile.phq9Score != null` (tra ve tu `GET /dashboard/client`)
+ * lam dau hieu da lam intake. Day la proxy gan nhat vi BE chua co
+ * `intakeCompletedAt` field. Neu sau them field moi chi can sua hook.
+ *
+ * - Loading: hien LoadingScreen.
+ * - User chua login hoac sai role: bo qua (RoleGuard ngoai cung da handle).
+ * - User chua intake: Navigate /client/intake, ghi `state.from` de redirect lai.
+ */
+import { Navigate, useLocation } from 'react-router-dom'
+
+import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
+
+import { LoadingScreen } from './LoadingScreen'
+
+export function IntakeGuard({ children }) {
+  const location = useLocation()
+  const { data, isLoading, isError } = useClientDashboard()
+
+  if (isLoading) return <LoadingScreen />
+
+  // Loi BE / dashboard chua ready -> cho vao trang (fail-open), RoleGuard
+  // ngoai cung van check role.
+  if (isError) return children
+
+  const phq9Score = data?.profile?.phq9Score
+  const hasIntake = phq9Score != null && phq9Score !== undefined
+
+  if (!hasIntake) {
+    return (
+      <Navigate
+        to="/client/intake"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
+    )
+  }
+
+  return children
+}

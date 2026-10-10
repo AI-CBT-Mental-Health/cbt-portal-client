@@ -61,6 +61,7 @@ import { TherapistQuestionBankPage } from '@/pages/TherapistQuestionBankPage'
 import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
 import { AuthLayout } from '@/shared/components/AuthLayout'
 import { DashboardShell } from '@/shared/components/DashboardShell'
+import { IntakeGuard } from '@/shared/components/IntakeGuard'
 import { PublicLayout } from '@/shared/components/PublicLayout'
 import { RoleGuard } from '@/shared/components/RoleGuard'
 import {
@@ -107,7 +108,7 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <ClientDashboardPage /> },
       { path: 'intake', element: <ClientIntakePage /> },
       { path: 'crisis-support', element: <ClientCrisisSupportPage /> },
-      { path: 'counselors', element: <ClientCounselorsPage /> },
+      { path: 'counselors', element: <IntakeGuard><ClientCounselorsPage /></IntakeGuard> },
       { path: 'curriculum', element: <ClientCurriculumPage /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'chat', element: <ClientChatPage /> },

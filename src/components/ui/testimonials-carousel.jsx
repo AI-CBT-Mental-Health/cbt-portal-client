@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react'
 
 import { Card, CardContent, DecorativeBlob, SectionHeading } from '@/components/ui'
-import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { avatarColor, avatarInitials } from '@/core/format'
 import { useTestimonials } from '@/features/home/data/useHomeData'
 
 /**
@@ -56,13 +56,12 @@ export function TestimonialsCarousel() {
 
                 {/* Author */}
                 <div className="flex items-center gap-3 border-t border-[var(--color-border)] pt-3">
-                  <div className="cbt-avatar-ring h-10 w-10 flex-shrink-0">
-                    <img
-                      src={toCdnUrl(t.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
-                      alt={t.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
+                  <div
+                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                    style={{ backgroundColor: avatarColor(t.name) }}
+                    aria-hidden="true"
+                  >
+                    {avatarInitials(t.name)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold">{t.name}</div>

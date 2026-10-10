@@ -16,8 +16,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { Badge, Button, Card, CardContent, DecorativeBlob } from '@/components/ui'
-import { avatarColor, avatarInitials, formatDateTime, formatVND } from '@/core/format'
-import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { formatDateTime, formatVND } from '@/core/format'
 import { RequestConnectionModal } from '@/features/connection-requests/ui/RequestConnectionModal'
 import { useCounselor } from '@/features/counselors/data/useCounselors'
 import { getCurrentUser } from '@/stores/authStore'
@@ -72,24 +71,7 @@ export function CounselorDetailPage() {
       <section className="cbt-hero">
         <DecorativeBlob color="primary" size="lg" position="top-right" opacity={0.18} />
         <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.15} />
-        <div className="relative mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8 md:flex-row md:text-left">
-          <div className="cbt-avatar-ring h-40 w-40 shrink-0">
-            {counselor.avatar ? (
-              <img
-                src={toCdnUrl(counselor.avatar, { w: 300, h: 300, crop: 'fill', gravity: 'face' })}
-                alt={counselor.fullName}
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              <div
-                className="flex h-full w-full items-center justify-center rounded-full text-4xl font-bold text-white"
-                style={{ backgroundColor: avatarColor(counselor.fullName) }}
-                aria-label={counselor.fullName}
-              >
-                {avatarInitials(counselor.fullName)}
-              </div>
-            )}
-          </div>
+        <div className="flex max-w-5xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:px-8 md:flex-row md:text-left">
           <div className="flex-1">
             <h1 className="text-3xl font-extrabold sm:text-4xl">
               {counselor.fullName}
