@@ -8,12 +8,12 @@
   <rect width="64" height="64" rx="14" fill="url(#g)" />
   <text
     x="50%"
-    y="56%"
+    y="52%"
     text-anchor="middle"
     dominant-baseline="middle"
     font-family="system-ui, sans-serif"
-    font-size="34"
+    font-size="32"
     font-weight="700"
     fill="#ffffff"
-  >🧠</text>
+  >M</text>
 </svg>

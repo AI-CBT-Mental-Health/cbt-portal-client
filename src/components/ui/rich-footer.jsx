@@ -77,7 +77,9 @@ export function RichFooter() {
               <img
                 src="/images/header-logo.png"
                 alt="MIND"
-                className="h-10 w-auto"
+                className="h-32 w-auto py-2"
+                width="146"
+                height="36"
               />
             </Link>
 
