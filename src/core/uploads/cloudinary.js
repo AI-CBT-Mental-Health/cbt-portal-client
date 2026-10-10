@@ -38,14 +38,29 @@ export function toCdnUrl(value, options = {}) {
   if (typeof value !== 'string') return null
 
   // 1. URL Cloudinary (https://res.cloudinary.com/<cloud>/image/upload/...)
-  //    — parse publicId ra rồi build lại URL với transformation options.
-  //    Quan trọng: ảnh gốc trên Cloudinary thường nhỏ (vd thumb 120×120),
-  //    nếu giữ URL gốc sẽ bị stretch/mờ khi hiển thị ở kích thước lớn.
+  //    — strip transformation/version segment nếu có, rồi build lại URL với
+  //    transformation options hiện tại. Quan trọng: ảnh gốc trên Cloudinary
+  //    thường nhỏ (vd thumb 120×120), nếu giữ URL gốc sẽ bị stretch/mờ khi
+  //    hiển thị ở kích thước lớn.
+  //
+  //    Format segment sau `/upload/`:
+  //      - segments transformation: w_400,h_500,c_fill / f_auto,q_auto / ...
+  //      - optional version: v<digits>
+  //      - publicId path: <folder>/<file> (có thể có hoặc không có extension)
+  //    Tất cả transformation segments nằm TRƯỚC version hoặc publicId.
   const cdnMatch = value.match(
-    /^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/(?:upload|delivery)\/(?:v\d+\/)?(.+?)(?:\.[a-z]+)?$/i,
+    /^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/(?:upload|delivery)\/(.+?)(?:\.[a-z]+)?$/i,
   )
   if (cdnMatch) {
-    const publicId = cdnMatch[1]
+    const parts = cdnMatch[1].split('/')
+    // Tìm vị trí bắt đầu publicId: segment đầu tiên KHÔNG chứa ',' (transformation)
+    // và KHÔNG match `^v\d+$` (version).
+    const publicIdStart = parts.findIndex(
+      (p) => !p.includes(',') && !/^v\d+$/.test(p),
+    )
+    const publicId =
+      publicIdStart === -1 ? parts.join('/') : parts.slice(publicIdStart).join('/')
+
     const transforms = ['f_auto', 'q_auto']
     if (options.w) transforms.push(`w_${options.w}`)
     if (options.h) transforms.push(`h_${options.h}`)
