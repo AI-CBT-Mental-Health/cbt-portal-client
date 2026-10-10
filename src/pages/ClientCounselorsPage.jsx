@@ -220,9 +220,11 @@ function CounselorCard({ counselor, isComparing, onToggleCompare }) {
       </button>
 
       <CardContent className="space-y-3 p-5">
-        <div className="pt-10">
-          <h3 className="truncate font-bold">{c.fullName}</h3>
-          <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
+        <div className="pt-10 space-y-3">
+          <div>
+            <h3 className="truncate font-bold">{c.fullName}</h3>
+            <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
+          </div>
 
         {/* Match reasons */}
         {counselor.reasons && counselor.reasons.length > 0 && (
@@ -285,6 +287,7 @@ function CounselorCard({ counselor, isComparing, onToggleCompare }) {
           >
             Xem chi tiết <ArrowRight className="h-3.5 w-3.5" />
           </Link>
+        </div>
         </div>
       </CardContent>
     </Card>

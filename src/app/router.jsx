@@ -9,11 +9,18 @@ import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
 import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
 import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
 import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
+import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
+import { AdminCrisisResourcesPage } from '@/pages/AdminCrisisResourcesPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
+import { AdminFaqPage } from '@/pages/AdminFaqPage'
+import { AdminHowItWorksPage } from '@/pages/AdminHowItWorksPage'
 import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
+import { AdminPartnersPage } from '@/pages/AdminPartnersPage'
 import { AdminQuestionBankPage } from '@/pages/AdminQuestionBankPage'
 import { AdminReportsPage } from '@/pages/AdminReportsPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
+import { AdminStatsPage } from '@/pages/AdminStatsPage'
+import { AdminTestimonialsPage } from '@/pages/AdminTestimonialsPage'
 import { AdminUsersPage } from '@/pages/AdminUsersPage'
 import { ArticleDetailPage } from '@/pages/ArticleDetailPage'
 import { ArticlesPage } from '@/pages/ArticlesPage'
@@ -201,6 +208,13 @@ export const router = createBrowserRouter([
       { path: 'courses', element: <AdminCoursesPage /> },
       { path: 'question-bank', element: <AdminQuestionBankPage /> },
       { path: 'articles', element: <AdminArticlesPage /> },
+      { path: 'faq', element: <AdminFaqPage /> },
+      { path: 'how-it-works', element: <AdminHowItWorksPage /> },
+      { path: 'partners', element: <AdminPartnersPage /> },
+      { path: 'testimonials', element: <AdminTestimonialsPage /> },
+      { path: 'courses-marketing', element: <AdminCoursesMarketingPage /> },
+      { path: 'crisis-resources', element: <AdminCrisisResourcesPage /> },
+      { path: 'stats', element: <AdminStatsPage /> },
       { path: 'library', element: <AdminLibraryPage /> },
       { path: 'alerts', element: <AdminAlertsPage /> },
       { path: 'sessions', element: <AdminSessionsPage /> },

@@ -3,6 +3,8 @@ import { ArrowLeft, Clock, User as UserIcon, BookOpen } from 'lucide-react'
 
 import { Badge, Card, CardContent, DecorativeBlob } from '@/components/ui'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { SmartImage } from '@/core/uploads/SmartImage'
+import { initials } from '@/core/format/initials'
 import { useArticle } from '@/features/articles/data/useArticles'
 
 /**
@@ -35,9 +37,13 @@ export function ArticleDetailPage() {
       {/* Hero với gradient overlay */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
-          <img
-            src={toCdnUrl(article.image, { w: 1200, h: 600, crop: 'fill' })}
+          <SmartImage
+            src={article.image}
             alt=""
+            fallbackInitials={initials(article.title)}
+            w={1200}
+            h={600}
+            crop="fill"
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/50 to-black/80" />

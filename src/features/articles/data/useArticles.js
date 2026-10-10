@@ -10,6 +10,9 @@ import { apiFetch } from '@/core/http/httpClient'
  */
 
 const RESOURCE = 'articles'
+// Route GHI của admin nằm ở /content-admin/<resource> (xem contentAdmin.routes.ts).
+// Public read vẫn ở /articles. Hai route dùng chung Zod schema, FE chỉ cần đổi path.
+const ADMIN_RESOURCE = 'content-admin/articles'
 
 /**
  * Bài đã xuất bản, mới nhất lên đầu.
@@ -64,7 +67,7 @@ export function useCreateArticle() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (/** @type {object} */ body) =>
-      apiFetch(RESOURCE, { method: 'POST', body }),
+      apiFetch(ADMIN_RESOURCE, { method: 'POST', body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }
@@ -74,7 +77,7 @@ export function useUpdateArticle() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (/** @type {{id: string}} */ { id, ...body }) =>
-      apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+      apiFetch(`${ADMIN_RESOURCE}/${encodeURIComponent(id)}`, { method: 'PUT', body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }
@@ -84,7 +87,7 @@ export function useDeleteArticle() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (/** @type {{id: string}} */ { id }) =>
-      apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      apiFetch(`${ADMIN_RESOURCE}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }

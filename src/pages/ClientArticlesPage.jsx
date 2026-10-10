@@ -8,6 +8,8 @@ import {
   SectionHeading,
 } from '@/components/ui'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { SmartImage } from '@/core/uploads/SmartImage'
+import { initials } from '@/core/format/initials'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
@@ -33,9 +35,13 @@ export function ClientArticlesPage() {
             <Link key={a.id} to={`/articles/${a.id}`} className="group block">
               <Card interactive className="h-full overflow-hidden">
                 <div className="relative h-32 w-full overflow-hidden bg-brand-50">
-                  <img
-                    src={toCdnUrl(a.image, { w: 400, h: 300, crop: 'fill' })}
+                  <SmartImage
+                    src={a.image}
                     alt={a.title}
+                    fallbackInitials={initials(a.title)}
+                    w={400}
+                    h={300}
+                    crop="fill"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>

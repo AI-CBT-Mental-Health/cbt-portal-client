@@ -10,6 +10,8 @@ import {
   SectionHeading,
 } from '@/components/ui'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { SmartImage } from '@/core/uploads/SmartImage'
+import { initials } from '@/core/format/initials'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
@@ -83,9 +85,13 @@ export function ArticlesPage() {
                     className="h-full overflow-hidden border-[var(--color-border)] hover:border-brand-300"
                   >
                     <div className="relative h-48 w-full overflow-hidden bg-brand-50">
-                      <img
-                        src={toCdnUrl(a.image, { w: 600, h: 400, crop: 'fill' })}
+                      <SmartImage
+                        src={a.image}
                         alt={a.title}
+                        fallbackInitials={initials(a.title)}
+                        w={600}
+                        h={400}
+                        crop="fill"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <Badge variant="brand" className="absolute left-3 top-3 bg-white/90 text-brand-700 shadow-sm">
