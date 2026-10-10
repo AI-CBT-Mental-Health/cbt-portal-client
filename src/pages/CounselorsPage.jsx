@@ -8,7 +8,7 @@ import {
   CardContent,
   DecorativeBlob,
 } from '@/components/ui'
-import { formatVND } from '@/core/format'
+import { avatarColor, avatarInitials, formatVND } from '@/core/format'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
@@ -84,11 +84,21 @@ export function CounselorsPage() {
                   className="overflow-hidden border-[var(--color-border)] hover:border-brand-300"
                 >
                   <div className="cbt-avatar-ring mx-auto mt-5 h-28 w-28">
-                    <img
-                      src={toCdnUrl(c.avatar, { w: 200, h: 200, crop: 'fill', gravity: 'face' })}
-                      alt={c.fullName}
-                      className="h-full w-full object-cover"
-                    />
+                    {c.avatar ? (
+                      <img
+                        src={toCdnUrl(c.avatar, { w: 200, h: 200, crop: 'fill', gravity: 'face' })}
+                        alt={c.fullName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="flex h-full w-full items-center justify-center text-2xl font-bold text-white"
+                        style={{ backgroundColor: avatarColor(c.fullName) }}
+                        aria-label={c.fullName}
+                      >
+                        {avatarInitials(c.fullName)}
+                      </div>
+                    )}
                   </div>
                   <CardContent className="space-y-3 p-5 text-center">
                     <h3 className="cbt-gradient-text text-lg font-bold">{c.fullName}</h3>

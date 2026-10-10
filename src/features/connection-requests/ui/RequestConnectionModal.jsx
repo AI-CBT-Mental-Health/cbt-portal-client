@@ -21,6 +21,7 @@ import { Calendar, CheckCircle2, Loader2, MessageSquare, Send } from 'lucide-rea
 import { useMemo, useState } from 'react'
 
 import { Badge, Button, Input, Label, Textarea, Drawer } from '@/components/ui'
+import { avatarColor, avatarInitials } from '@/core/format'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import {
   explainCreateError,
@@ -136,11 +137,21 @@ function RequestConnectionForm({ counselor, onClose }) {
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Counselor summary */}
       <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
-        <img
-          src={toCdnUrl(counselor.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
-          alt={counselor.fullName}
-          className="h-12 w-12 rounded-full object-cover"
-        />
+        {counselor.avatar ? (
+          <img
+            src={toCdnUrl(counselor.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
+            alt={counselor.fullName}
+            className="h-12 w-12 rounded-full object-cover"
+          />
+        ) : (
+          <div
+            className="flex h-12 w-12 items-center justify-center rounded-full text-sm font-bold text-white"
+            style={{ backgroundColor: avatarColor(counselor.fullName) }}
+            aria-label={counselor.fullName}
+          >
+            {avatarInitials(counselor.fullName)}
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">
             {counselor.fullName}

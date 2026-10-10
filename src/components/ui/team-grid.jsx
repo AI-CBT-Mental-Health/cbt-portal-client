@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Briefcase, Star } from 'lucide-react'
 
 import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
-import { formatVND } from '@/core/format'
+import { avatarColor, avatarInitials, formatVND } from '@/core/format'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
@@ -43,17 +43,29 @@ export function TeamGrid() {
                 interactive
                 className="group flex h-full flex-col overflow-hidden border-slate-200 bg-white shadow-sm hover:border-teal-300 hover:shadow-xl"
               >
-                {/* 4:5 portrait — faces are not cropped at the top. */}
+                {/* 4:5 portrait — faces are not cropped at the top. Khi avatar
+                    da bi mask (non-staff), the hien block initials de tranh
+                    cho client/anonymous load asset that qua CDN. */}
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={toCdnUrl(c.avatar, { w: 400, h: 500, crop: 'fill', gravity: 'face' })}
-                    alt={`${c.fullName} — ${c.title}`}
-                    loading="lazy"
-                    decoding="async"
-                    width="400"
-                    height="500"
-                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
+                  {c.avatar ? (
+                    <img
+                      src={toCdnUrl(c.avatar, { w: 400, h: 500, crop: 'fill', gravity: 'face' })}
+                      alt={`${c.fullName} — ${c.title}`}
+                      loading="lazy"
+                      decoding="async"
+                      width="400"
+                      height="500"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full w-full items-center justify-center text-5xl font-extrabold text-white"
+                      style={{ backgroundColor: avatarColor(c.fullName) }}
+                      aria-label={c.fullName}
+                    >
+                      {avatarInitials(c.fullName)}
+                    </div>
+                  )}
                   {/* Bottom scrim so the specialty badges stay legible. */}
                   <div
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/70 to-transparent"

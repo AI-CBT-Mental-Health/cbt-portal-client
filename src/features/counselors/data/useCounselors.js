@@ -58,8 +58,16 @@ export function useUpdateCounselor() {
 /** Hồ sơ của chính tham vấn viên đang đăng nhập. */
 export function useMyCounselorProfile() {
   const user = getCurrentUser()
+  // `GET /counselors/:id` tra thang object counselor (khong co envelope),
+  // nhung danh sach `GET /counselors` co `{ counselors: [...] }` — can
+  // chuan hoa 2 dang de caller khong phai biet hook nao tra gi.
   const { data, isLoading, isError } = useCounselor(user?.role === 'therapist' ? user.id : null)
-  return { counselor: data?.counselor ?? null, isLoading, isError }
+  // `data` co the la object counselor (GET :id) hoac wrapper {counselor}
+  // (mutation) — defensive flatten.
+  const counselor = data && typeof data === 'object' && 'counselor' in data && data.counselor
+    ? data.counselor
+    : data
+  return { counselor, isLoading, isError }
 }
 
 /**
