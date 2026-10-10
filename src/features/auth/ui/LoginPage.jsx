@@ -60,7 +60,7 @@ export function LoginPage() {
           <LogIn className="h-6 w-6" />
         </div>
         <CardTitle className="text-2xl">Đăng nhập</CardTitle>
-        <CardDescription>Chào mừng bạn quay lại với CBT Portal</CardDescription>
+        <CardDescription>Chào mừng bạn quay lại với MIND</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit((data) => login.mutate(data))} className="space-y-4" noValidate>

@@ -22,7 +22,7 @@ export function CrisisBanner() {
             </h3>
             <p className="mt-1 text-sm text-red-800">
               Nếu bạn hoặc ai đó có ý nghĩ tự làm hại bản thân, hãy gọi NGAY các đường dây
-              khẩn cấp bên dưới. CBT Portal không thay thế dịch vụ cấp cứu y tế.
+              khẩn cấp bên dưới. MIND không thay thế dịch vụ cấp cứu y tế.
             </p>
           </div>
 

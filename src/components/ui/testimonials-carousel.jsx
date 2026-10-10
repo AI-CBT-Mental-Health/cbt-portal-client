@@ -21,7 +21,7 @@ export function TestimonialsCarousel() {
         <SectionHeading
           eyebrow="Cảm nhận thực tế"
           title={'Thân chủ <em>nói gì</em> về chúng tôi'}
-          description="Hơn 2,500 phiên trị liệu đã được thực hiện. Đây là một vài chia sẻ từ những thân chủ đã đồng hành cùng CBT Portal."
+          description="Hơn 2,500 phiên trị liệu đã được thực hiện. Đây là một vài chia sẻ từ những thân chủ đã đồng hành cùng MIND."
           align="center"
           withDivider
         />

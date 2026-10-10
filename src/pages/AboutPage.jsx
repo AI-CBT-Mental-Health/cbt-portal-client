@@ -56,7 +56,7 @@ export function AboutPage() {
           </Badge>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
             Giới thiệu{' '}
-            <span className="text-eduwell">CBT Portal</span>
+            <span className="text-eduwell">MIND</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-muted)]">
             Trị liệu tâm lý cho mọi người Việt — phi lợi nhuận, dựa trên bằng chứng khoa học
@@ -83,7 +83,7 @@ export function AboutPage() {
                 <em className="text-eduwell not-italic">cho mọi người Việt</em>
               </h2>
               <p className="leading-relaxed text-[var(--color-muted)]">
-                CBT Portal ra đời với sứ mệnh phi lợi nhuận nhằm mang trị liệu nhận thức - hành vi (CBT) — phương pháp trị
+                MIND ra đời với sứ mệnh phi lợi nhuận nhằm mang trị liệu nhận thức - hành vi (CBT) — phương pháp trị
                 liệu tâm lý được chứng minh hiệu quả nhất thế giới — đến với mọi người Việt Nam, đặc biệt là những ai đang
                 gặp khó khăn trong tiếp cận dịch vụ tâm lý chuyên nghiệp.
               </p>
@@ -116,7 +116,7 @@ export function AboutPage() {
           <SectionHeading
             eyebrow="Giá trị cốt lõi"
             title={'Nguyên tắc <em>định hướng</em> của chúng tôi'}
-            description="Bốn giá trị làm nền tảng cho mọi hoạt động của CBT Portal."
+            description="Bốn giá trị làm nền tảng cho mọi hoạt động của MIND."
             align="center"
             withDivider
           />

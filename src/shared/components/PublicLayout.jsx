@@ -96,7 +96,7 @@ function PublicFooter() {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
                 <Heart className="h-4 w-4" fill="currentColor" />
               </span>
-              <span className="cbt-logo text-xl text-white">CBT Portal</span>
+              <span className="cbt-logo text-xl text-white">MIND</span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
               Nền tảng trị liệu nhận thức hành vi (CBT) trực tuyến, hỗ trợ sức
@@ -163,7 +163,7 @@ function PublicFooter() {
         </div>
 
         <div className="cbt-footer-bottom">
-          © 2026 CBT Portal · Hỗ trợ sức khỏe tinh thần cho người Việt ·
+          © 2026 MIND · Hỗ trợ sức khỏe tinh thần cho người Việt ·
           Không phải dịch vụ y tế chuyên nghiệp thay thế bác sĩ.
         </div>
       </div>

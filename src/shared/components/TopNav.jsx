@@ -41,7 +41,7 @@ export function TopNav({ variant = 'eduwell' }) {
         <Link to="/" className="flex items-center gap-2">
           <img
             src="/images/header-logo.png"
-            alt="CBT Portal"
+            alt="MIND"
             className="h-32 py-2 w-auto"
             width="146"
             height="36"

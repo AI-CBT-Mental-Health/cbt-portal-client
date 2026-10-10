@@ -21,7 +21,7 @@ export function VideoPlayer() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Video giới thiệu"
-          title={'CBT Portal <em>hoạt động</em> như thế nào?'}
+          title={'MIND <em>hoạt động</em> như thế nào?'}
           description="Xem video 3 phút để hiểu rõ hành trình trị liệu từ đánh giá ban đầu đến kết quả cuối cùng."
           align="center"
           withDivider
@@ -32,12 +32,12 @@ export function VideoPlayer() {
             type="button"
             onClick={() => setIsOpen(true)}
             className="group relative block w-full max-w-4xl overflow-hidden rounded-2xl shadow-2xl"
-            aria-label="Phát video giới thiệu CBT Portal"
+            aria-label="Phát video giới thiệu MIND"
           >
             <div className="relative aspect-video">
               <img
                 src="/assets/573-eduwell/images/video-thumb.jpg"
-                alt="Video giới thiệu CBT Portal"
+                alt="Video giới thiệu MIND"
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
@@ -68,7 +68,7 @@ export function VideoPlayer() {
                   Video · 3:24 phút
                 </div>
                 <h3 className="mt-2 text-xl font-bold sm:text-2xl">
-                  Hành trình chữa lành cùng CBT Portal
+                  Hành trình chữa lành cùng MIND
                 </h3>
                 <p className="mt-1 text-sm text-white/80">
                   Câu chuyện từ thân chủ và tham vấn viên

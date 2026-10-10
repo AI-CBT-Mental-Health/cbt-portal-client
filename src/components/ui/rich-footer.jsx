@@ -73,12 +73,13 @@ export function RichFooter() {
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Brand column */}
           <div className="lg:col-span-4">
-            <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
-                <Heart className="h-4 w-4" fill="currentColor" />
-              </span>
-              <span className="cbt-logo text-xl text-white">CBT Portal</span>
-            </div>
+            <Link to="/" className="flex items-center gap-2">
+              <img
+                src="/images/header-logo.png"
+                alt="MIND"
+                className="h-10 w-auto"
+              />
+            </Link>
 
             <p className="mt-4 text-sm leading-relaxed text-white/70">
               Nền tảng kết nối thân chủ với tham vấn viên chuyên môn cao. Sứ mệnh: chăm sóc
@@ -96,7 +97,7 @@ export function RichFooter() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 flex-shrink-0" />
-                hello@cbtportal.vn
+                hello@mind.vn
               </li>
             </ul>
 
@@ -157,7 +158,7 @@ export function RichFooter() {
 
         <div className="cbt-footer-bottom">
           <p>
-            © 2026 CBT Portal. All rights reserved. · Phát triển với <Heart className="inline h-3 w-3 text-rose-400" fill="currentColor" /> bởi đội ngũ CBT Portal.
+          © 2026 MIND · Phát triển với <Heart className="inline h-3 w-3 text-rose-400" fill="currentColor" /> bởi đội ngũ MIND.
           </p>
         </div>
       </div>

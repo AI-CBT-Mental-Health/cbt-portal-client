@@ -387,7 +387,7 @@ function ClientDashboardShell({
           <NavLink to={ROLE_HOME_PATH[role]} className="flex shrink-0 items-center gap-2">
             <img
               src="/images/header-logo.png"
-              alt="CBT Portal"
+              alt="MIND"
               className="h-32 w-auto py-2"
               width="146"
               height="36"
@@ -519,7 +519,7 @@ function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }
           <NavLink to={ROLE_HOME_PATH[role]} className="flex flex-col items-center gap-3">
             <img
               src="/images/header-logo.png"
-              alt="CBT Portal"
+              alt="MIND"
               className="h-32 w-auto" // hạ từ h-32 xuống h-12 để vừa sidebar w-64
               // width="146"
               // height="36"
@@ -626,7 +626,7 @@ function StaffMobileMenu({ coreItems, secondaryItems, onLogout, role }) {
           <div className="flex flex-col gap-1">
             <img
               src="/images/header-logo.png"
-              alt="CBT Portal"
+              alt="MIND"
               className="h-8 w-auto"
               width="146"
               height="36"

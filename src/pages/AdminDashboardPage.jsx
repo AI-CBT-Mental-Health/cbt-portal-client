@@ -60,7 +60,7 @@ export function AdminDashboardPage() {
         <div className="relative">
           <p className="text-sm uppercase tracking-wide text-white/80">Quản trị</p>
           <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Admin Dashboard</h1>
-          <p className="mt-1 text-white/90">Tổng quan vận hành hệ thống CBT Portal</p>
+          <p className="mt-1 text-white/90">Tổng quan vận hành hệ thống MIND</p>
         </div>
       </div>
 

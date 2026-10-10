@@ -49,7 +49,7 @@ export function AuthLayout() {
                 <em>chữa lành</em> cùng chuyên gia
               </h4>
               <p>
-                CBT Portal kết nối bạn với đội ngũ tham vấn viên được chứng nhận,
+                MIND kết nối bạn với đội ngũ tham vấn viên được chứng nhận,
                 cung cấp chương trình trị liệu nhận thức hành vi (CBT) cá nhân
                 hóa, hoàn toàn bảo mật.
               </p>

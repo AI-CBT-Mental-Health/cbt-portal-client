@@ -53,7 +53,7 @@ export function toIcs(sessions, options = {}) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//CBT Portal//Schedule//VI',
+    'PRODID:-//MIND//Schedule//VI',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcs(calName)}`,

@@ -60,7 +60,7 @@ export function RegisterPage() {
           <UserPlus className="h-6 w-6" />
         </div>
         <CardTitle className="text-2xl">Đăng ký tài khoản</CardTitle>
-        <CardDescription>Tham gia CBT Portal để bắt đầu hành trình chăm sóc sức khỏe tinh thần</CardDescription>
+        <CardDescription>Tham gia MIND để bắt đầu hành trình chăm sóc sức khỏe tinh thần</CardDescription>
       </CardHeader>
       <CardContent>
         <form

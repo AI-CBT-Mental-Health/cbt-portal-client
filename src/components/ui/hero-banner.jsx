@@ -30,7 +30,7 @@ export function HeroBanner() {
               cho mọi người Việt
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 drop-shadow">
-              CBT Portal kết nối bạn với đội ngũ tham vấn viên chuyên môn cao, cung cấp các công
+              MIND kết nối bạn với đội ngũ tham vấn viên chuyên môn cao, cung cấp các công
               cụ tự trợ giúp dựa trên liệu pháp nhận thức - hành vi (CBT) được chứng minh hiệu
               quả nhất thế giới bởi hàng nghìn nghiên cứu lâm sàng.
             </p>

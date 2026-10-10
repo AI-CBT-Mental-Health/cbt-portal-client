@@ -1,5 +1,5 @@
 /**
- * @file Roles trong hệ thống CBT Portal.
+ * @file Roles trong hệ thống MIND.
  * - ROLE_CLIENT: thân chủ (bệnh nhân) tham gia tư vấn
  * - ROLE_THERAPIST: tham vấn viên theo dõi & điều trị cho thân chủ
  * - ROLE_SUPERVISOR: giám sát viên theo dõi threads tham vấn viên
