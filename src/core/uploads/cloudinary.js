@@ -37,17 +37,40 @@ export function toCdnUrl(value, options = {}) {
   if (value == null || value === '') return null
   if (typeof value !== 'string') return null
 
-  // 1. URL đầy đủ (http/https) — giữ nguyên
+  // 1. URL Cloudinary (https://res.cloudinary.com/<cloud>/image/upload/...)
+  //    — parse publicId ra rồi build lại URL với transformation options.
+  //    Quan trọng: ảnh gốc trên Cloudinary thường nhỏ (vd thumb 120×120),
+  //    nếu giữ URL gốc sẽ bị stretch/mờ khi hiển thị ở kích thước lớn.
+  const cdnMatch = value.match(
+    /^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/(?:upload|delivery)\/(?:v\d+\/)?(.+?)(?:\.[a-z]+)?$/i,
+  )
+  if (cdnMatch) {
+    const publicId = cdnMatch[1]
+    const transforms = ['f_auto', 'q_auto']
+    if (options.w) transforms.push(`w_${options.w}`)
+    if (options.h) transforms.push(`h_${options.h}`)
+    if (options.crop) transforms.push(`c_${options.crop}`)
+    if (options.gravity) transforms.push(`g_${options.gravity}`)
+    if (options.quality && options.quality !== 'auto') {
+      transforms[transforms.indexOf('q_auto')] = `q_${options.quality}`
+    }
+    if (options.format && options.format !== 'auto') {
+      transforms[transforms.indexOf('f_auto')] = `f_${options.format}`
+    }
+    return buildCloudinaryUrl(publicId, transforms)
+  }
+
+  // 2. URL external khác (không phải Cloudinary) — giữ nguyên
   if (/^https?:\/\//i.test(value)) {
     return value
   }
 
-  // 2. Legacy path `/assets/...` — Vite serve public/ ở dev + build
+  // 3. Legacy path `/assets/...` — Vite serve public/ ở dev + build
   if (value.startsWith('/')) {
     return value
   }
 
-  // 3. PublicId thuần (vd `avatars/abc-...`) — build Cloudinary URL
+  // 4. PublicId thuần (vd `avatars/abc-...`) — build Cloudinary URL
   const transforms = ['f_auto', 'q_auto']
   if (options.w) transforms.push(`w_${options.w}`)
   if (options.h) transforms.push(`h_${options.h}`)

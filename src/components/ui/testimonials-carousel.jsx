@@ -51,7 +51,7 @@ export function TestimonialsCarousel() {
 
                 {/* Text */}
                 <p className="text-sm italic leading-relaxed text-[var(--color-text)]">
-                  "{t.text}"
+                  "{t.content}"
                 </p>
 
                 {/* Author */}
