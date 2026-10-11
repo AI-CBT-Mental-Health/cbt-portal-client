@@ -119,8 +119,10 @@ export function useContentAdmin(tableKey) {
   const useReorder = () => {
     const qc = useQueryClient()
     return useMutation({
+      // Path co `_` phan biet voi /:id (BE dung `_reorder` de tranh Express
+      // match nhầm vào handler update).
       mutationFn: (ids) =>
-        apiFetch(`${adminResource}/reorder`, {
+        apiFetch(`${adminResource}/_reorder`, {
           method: 'PUT',
           body: { ids },
         }),
