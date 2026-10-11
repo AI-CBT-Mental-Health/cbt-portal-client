@@ -30,7 +30,9 @@ import {
   Menu,
   Trash2,
   X,
+  ChevronDown,
 } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
 
 import { useLogout } from '@/features/auth/data/useAuth'
@@ -131,6 +133,63 @@ const THERAPIST_SECONDARY_NAV = [
   { to: '/therapist/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
 ]
 
+// Admin: gom 17 items vào 5 group theo workflow vận hành (tránh sidebar
+// phẳng quá dài, khó scan). Items thuộc cùng 1 domain nằm cùng group.
+const ADMIN_NAV_GROUPS = [
+  {
+    id: 'overview',
+    label: 'Tổng quan',
+    icon: LayoutDashboard,
+    children: [
+      { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/admin/stats', label: 'Số liệu nền tảng', icon: BarChart3 },
+      { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
+    ],
+  },
+  {
+    id: 'people',
+    label: 'Con người',
+    icon: Users,
+    children: [
+      { to: '/admin/users', label: 'Người dùng', icon: Users },
+      { to: '/admin/counselors', label: 'Duyệt TVV', icon: CheckCircle },
+      { to: '/admin/crisis-resources', label: 'Hotline khẩn cấp', icon: Phone },
+    ],
+  },
+  {
+    id: 'content',
+    label: 'Nội dung',
+    icon: Newspaper,
+    children: [
+      { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
+      { to: '/admin/faq', label: 'FAQ', icon: HelpCircle },
+      { to: '/admin/how-it-works', label: 'Quy trình', icon: ListOrdered },
+      { to: '/admin/library', label: 'Thư viện', icon: Library },
+    ],
+  },
+  {
+    id: 'partner',
+    label: 'Đối tác & Marketing',
+    icon: Handshake,
+    children: [
+      { to: '/admin/courses', label: 'Khóa học (template)', icon: GraduationCap },
+      { to: '/admin/courses-marketing', label: 'Khoá học (landing)', icon: BookOpen },
+      { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
+      { to: '/admin/partners', label: 'Đối tác', icon: Handshake },
+      { to: '/admin/testimonials', label: 'Cảm nhận', icon: Quote },
+    ],
+  },
+  {
+    id: 'ops',
+    label: 'Vận hành',
+    icon: ListChecks,
+    children: [
+      { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
+      { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
+    ],
+  },
+]
+
 // Supervisor / Admin: tất cả items là workflow chính, không có secondary.
 const SUPERVISOR_CORE_NAV = [
   { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -138,26 +197,6 @@ const SUPERVISOR_CORE_NAV = [
   { to: '/supervisor/clients', label: 'Phân công counselor', icon: Users },
   { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
   { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
-]
-
-const ADMIN_CORE_NAV = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/users', label: 'Người dùng', icon: Users },
-  { to: '/admin/counselors', label: 'Duyệt TVV', icon: CheckCircle },
-  { to: '/admin/courses', label: 'Khóa học (template)', icon: GraduationCap },
-  { to: '/admin/courses-marketing', label: 'Khoá học (landing)', icon: BookOpen },
-  { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
-  { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
-  { to: '/admin/faq', label: 'FAQ', icon: HelpCircle },
-  { to: '/admin/how-it-works', label: 'Quy trình', icon: ListOrdered },
-  { to: '/admin/partners', label: 'Đối tác', icon: Handshake },
-  { to: '/admin/testimonials', label: 'Cảm nhận', icon: Quote },
-  { to: '/admin/crisis-resources', label: 'Hotline khẩn cấp', icon: Phone },
-  { to: '/admin/stats', label: 'Số liệu nền tảng', icon: BarChart3 },
-  { to: '/admin/library', label: 'Thư viện', icon: Library },
-  { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
-  { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
-  { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
 ]
 
 // Lookup theo role — trả về shape phù hợp với từng shell.
@@ -173,7 +212,7 @@ const ROLE_NAV = {
   },
   therapist: { core: THERAPIST_CORE_NAV, secondary: THERAPIST_SECONDARY_NAV },
   supervisor: { core: SUPERVISOR_CORE_NAV, secondary: [] },
-  admin: { core: ADMIN_CORE_NAV, secondary: [] },
+  admin: { groups: ADMIN_NAV_GROUPS, secondary: [] },
 }
 
 /**
@@ -229,6 +268,7 @@ export function DashboardShell({ role }) {
     <StaffDashboardShell
       role={role}
       coreItems={filteredCore}
+      navGroups={nav.groups}
       secondaryItems={nav.secondary}
       user={user}
       onLogout={handleLogout}
@@ -522,7 +562,86 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
 /* =====================================================================
    STAFF SHELL — 607 Glass Admin pattern (sidebar glassmorphism)
    ===================================================================== */
-function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }) {
+/**
+ * NavLink trong staff shell. Dùng `useMatch` để detect active state kể cả
+ * khi trùng sub-path. Tách ra để dùng chung cho sidebar và mobile drawer.
+ */
+function StaffNavLink({ item, depth = 0 }) {
+  const Icon = item.icon
+  const isActive = useMatch({ path: item.to, end: true }) != null
+  return (
+    <NavLink
+      to={item.to}
+      className={({ isActive: navActive }) =>
+        cn(
+          'group flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200',
+          depth > 0 ? 'py-2 pl-9 pr-3 text-[13px]' : 'px-3 py-2.5',
+          navActive || isActive
+            ? 'bg-eduwell text-white shadow-glow-brand'
+            : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)] hover:translate-x-0.5',
+        )
+      }
+    >
+      <Icon className={cn('shrink-0', depth > 0 ? 'h-3.5 w-3.5' : 'h-4 w-4')} />
+      <span>{item.label}</span>
+    </NavLink>
+  )
+}
+
+/**
+ * NavGroup có thể collapse. Mặc định đóng — tự động mở group chứa route
+ * hiện tại (UX: user luôn thấy context của trang đang xem). State lưu trong
+ * `Set` để user có thể mở nhiều group cùng lúc nếu muốn.
+ *
+ * @param {{id: string, label: string, icon: any, children: Array}} props.group
+ */
+function CollapsibleNavGroup({ group }) {
+  const GroupIcon = group.icon
+  const childrenPaths = group.children.map((c) => c.to)
+  const hasActiveChild = childrenPaths.some(
+    (to) => window.location.pathname === to || window.location.pathname.startsWith(to + '/'),
+  )
+  const [openGroups, setOpenGroups] = useState(() => new Set(hasActiveChild ? [group.id] : []))
+  const isOpen = openGroups.has(group.id)
+  const toggle = () => {
+    setOpenGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(group.id)) next.delete(group.id)
+      else next.add(group.id)
+      return next
+    })
+  }
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]"
+      >
+        {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
+        <span className="flex-1">{group.label}</span>
+        <ChevronDown
+          className={cn(
+            'h-3.5 w-3.5 transition-transform duration-200',
+            isOpen ? 'rotate-0' : '-rotate-90',
+          )}
+        />
+      </button>
+      {isOpen && (
+        <div className="mt-0.5 space-y-0.5">
+          {group.children.map((item) => (
+            <StaffNavLink key={item.to} item={item} depth={1} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user, onLogout }) {
+  // Admin render dạng groups; therapist/supervisor render flat core.
+  const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
     <div className="flex min-h-screen bg-[var(--color-bg)]">
       {/* Sidebar glassmorphism (607 pattern) */}
@@ -541,27 +660,20 @@ function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }
             </div>
           </NavLink>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {coreItems.map((item) => {
-            const Icon = item.icon
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
-                    isActive
-                      ? 'bg-eduwell text-white shadow-glow-brand'
-                      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)] hover:translate-x-0.5',
-                  )
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </NavLink>
-            )
-          })}
+        <nav className="flex-1 overflow-y-auto p-3">
+          {isGrouped ? (
+            <div className="space-y-1">
+              {navGroups.map((group) => (
+                <CollapsibleNavGroup key={group.id} group={group} />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {coreItems.map((item) => (
+                <StaffNavLink key={item.to} item={item} depth={0} />
+              ))}
+            </div>
+          )}
         </nav>
         {/* User card cuối sidebar → giờ dùng UserAvatarDropdown 'sidebar' variant.
             Click avatar để mở dropdown chứa secondary items + logout. */}
@@ -582,6 +694,7 @@ function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }
           <div className="flex items-center gap-3">
             <StaffMobileMenu
               coreItems={coreItems}
+              navGroups={navGroups}
               secondaryItems={secondaryItems}
               onLogout={onLogout}
               role={role}
@@ -627,7 +740,8 @@ function StaffDashboardShell({ role, coreItems, secondaryItems, user, onLogout }
   )
 }
 
-function StaffMobileMenu({ coreItems, secondaryItems, onLogout, role }) {
+function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role }) {
+  const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
     <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
       <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
@@ -650,32 +764,27 @@ function StaffMobileMenu({ coreItems, secondaryItems, onLogout, role }) {
           <X className="h-5 w-5 text-[var(--color-muted)]" />
         </div>
 
-        {/* Section "Chính" */}
-        <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-          Chính
-        </div>
-        <nav className="flex flex-col gap-1">
-          {coreItems.map((item) => {
-            const Icon = item.icon
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
-                    isActive
-                      ? 'bg-eduwell text-white'
-                      : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
-                  )
-                }
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </NavLink>
-            )
-          })}
-        </nav>
+        {/* Section "Chính" — admin render groups, therapist/supervisor render flat. */}
+        {isGrouped
+          ? navGroups.map((group) => {
+              const GroupIcon = group.icon
+              return (
+                <div key={group.id} className="mb-3 last:mb-0">
+                  <div className="mb-1 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+                    {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
+                    {group.label}
+                  </div>
+                  <nav className="flex flex-col gap-1">
+                    {group.children.map((item) => (
+                      <StaffNavLink key={item.to} item={item} depth={0} />
+                    ))}
+                  </nav>
+                </div>
+              )
+            })
+          : coreItems.map((item) => (
+              <StaffNavLink key={item.to} item={item} depth={0} />
+            ))}
 
         {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
         {secondaryItems.length > 0 && (
