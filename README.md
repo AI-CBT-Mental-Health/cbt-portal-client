@@ -170,13 +170,68 @@ features/matching/
 ## Scripts
 
 ```bash
-npm run dev           # Vite dev server (port 5173)
-npm run build         # Production build
-npm run preview       # Preview build
-npm run lint          # ESLint
-npm run lint:fix      # ESLint với --fix
-npm run format        # Prettier write toàn bộ src/
-npm run format:check  # Prettier check (dùng trong CI)
+# ─── Dev & build ─────────────────────────────────────────────
+npm run dev              # Vite dev server (port 5173)
+npm run build            # Production build → dist/
+npm run preview          # Preview build tĩnh
+
+# ─── Lint & format ────────────────────────────────────────────
+npm run lint             # ESLint
+npm run lint:fix         # ESLint --fix
+npm run format           # Prettier write toàn bộ src/
+npm run format:check     # Prettier check (CI)
+
+# ─── Test ─────────────────────────────────────────────────────
+npm test                 # Vitest 1 lần (CI mode)
+npm run test:watch       # Vitest watch mode
+npm run test:coverage    # Vitest + coverage report (text + html + lcov)
+
+# ─── E2E (Playwright) ─────────────────────────────────────────
+npm run e2e:install      # Tải Chromium (chạy 1 lần — cần cho test E2E)
+npm run e2e              # Chạy Playwright test
+npm run e2e:headed       # Có cửa sổ trình duyệt để debug
+```
+
+> **Lưu ý**: Script `images:fetch` / `images:optimize` / `images:setup` từng có trong package.json đã bị **xoá** vì tool trong `tools/` không còn được dùng (mock JSON chuyển sang `public/_legacy/data/`). Nếu cần fetch ảnh từ Cloudinary cho homepage, dùng trực tiếp Cloudinary CLI hoặc Node script do team viết.
+
+## Cấu hình
+
+FE dùng **2 file env** (Vite đọc cả hai):
+
+| File | Commit vào repo? | Mục đích |
+| --- | --- | --- |
+| `.env.development` | ✅ Có | Defaults dùng chung cho mọi người dev. Không chứa secret. |
+| `.env.development.local` | ❌ `.gitignore` | Override cá nhân — đặt ở đây khi muốn trỏ API khác. |
+
+Template mặc định (`cp .env.example .env.development` nếu cần tạo lại):
+
+```bash
+# Backend API — phải khớp `API_PREFIX` của BE (api-cbt-portal-client).
+# BE mount toàn bộ route dưới `/api/v1`, KHÔNG phải `/api`.
+VITE_API_URL=http://localhost:8000/api/v1
+VITE_API_BASE_URL=http://localhost:8000/api/v1   # alias cũ — giữ để tương thích script/tooling
+VITE_APP_NAME=CBT Portal
+
+# Cloudinary (phải khớp CLOUDINARY_CLOUD_NAME trong api-cbt-portal-client/.env)
+VITE_CLOUDINARY_CLOUD_NAME=dywxcpl2v
+
+# Mock Mode (default: true). Set 'false' khi BE sẵn sàng.
+VITE_USE_MOCK=false
+```
+
+### Vite proxy
+
+`vite.config.js` đã setup proxy 2 đường:
+
+- `/api/*` → `http://localhost:8000` (REST).
+- `/chat` → `http://localhost:8000` (WebSocket — `ws: true`).
+
+Mục tiêu: E2E test chạy 1 origin duy nhất (FE ở 5173), tránh phải đụng CORS.
+
+Nếu BE chạy ở host khác, override bằng biến `VITE_API_PROXY_TARGET`:
+
+```bash
+VITE_API_PROXY_TARGET=http://192.168.1.50:8000 npm run dev
 ```
 
 ## Semantic Versioning
@@ -191,17 +246,112 @@ Giai đoạn hiện tại (`0.x.y`): có thể bump MINOR cho breaking change nh
 
 Mọi thay đổi đáng chú ý phải vào [CHANGELOG.md](./docs/CHANGELOG.md) (Keep a Changelog 1.1.0).
 
-## Cấu hình
+## Setup môi trường dev (FE ↔ BE tích hợp)
 
-Copy `.env.example` thành `.env` và điền base URL cho backend:
+> **Bắt buộc dùng WSL Ubuntu**. Mọi shell command bên dưới đều giả định đang chạy trong WSL.
+
+### Yêu cầu
+
+| Tool | Phiên bản | Kiểm tra |
+| --- | --- | --- |
+| Node.js | 24.x (xem `.nvmrc` ở repo root) | `node --version` |
+| npm | 11.x (đi kèm Node 24) | `npm --version` |
+| Backend `api-cbt-portal-client` | đang chạy ở `localhost:8000` | `curl http://localhost:8000/api/v1/health` |
+
+### Bước 1 — Cài dependency
 
 ```bash
-cp .env.example .env
+cd /mnt/d/Sources/ai-cbt-mental-health/cbt-portal-client
+npm ci                                  # CI/ll — khớp 100% với package-lock.json
 ```
 
-## Path alias
+### Bước 2 — Chuẩn bị file env (nếu chưa có)
 
-Toàn app dùng alias `@` → `src/`:
+```bash
+# File .env.development đã được commit sẵn với defaults hợp lệ.
+# Chỉ cần tạo .env.development.local nếu muốn override:
+cat > .env.development.local <<EOF
+VITE_API_URL=http://localhost:8000/api/v1
+VITE_USE_MOCK=false
+EOF
+```
+
+### Bước 3 — Đảm bảo Backend đang chạy
+
+FE chỉ render dữ liệu thật khi `VITE_USE_MOCK=false`. Lúc này phải có BE ở `localhost:8000`. Xem hướng dẫn chi tiết tại [`../api-cbt-portal-client/README.md`](../api-cbt-portal-client/README.md).
+
+```bash
+# Kiểm tra BE đang chạy
+curl http://localhost:8000/api/v1/health
+# → { "status": "ok", "timestamp": "..." }
+```
+
+### Bước 4 — Chạy dev server
+
+```bash
+npm run dev
+# Vite lắng nghe tại http://localhost:5173
+```
+
+Mở trình duyệt → `http://localhost:5173`. Đăng nhập bằng tài khoản seed của BE:
+
+| Email | Mật khẩu |
+| --- | --- |
+| `demo.client@cbt.vn` | `123456` |
+| `demo.therapist@cbt.vn` | `123456` |
+| `demo.supervisor@cbt.vn` | `123456` |
+| `demo.admin@cbt.vn` | `123456` |
+
+### Bước 5 — Bật/tắt mock mode
+
+```bash
+# Bật mock (dùng dữ liệu JSON trong public/_legacy/data/) — không cần BE
+echo "VITE_USE_MOCK=true" >> .env.development.local
+
+# Tắt mock (gọi API thật)
+echo "VITE_USE_MOCK=false" >> .env.development.local
+```
+
+Sau khi sửa env → **restart `npm run dev`** (Vite không tự reload env).
+
+## Cấu hình infrastructure phụ trợ
+
+### Cloudinary (media storage)
+
+Toàn bộ upload ảnh (avatar, article, course) dùng Cloudinary. Cấu hình:
+
+1. Tạo account Cloudinary: <https://cloudinary.com>.
+2. Vào Dashboard → copy `Cloud Name`, `API Key`, `API Secret`.
+3. Đặt `VITE_CLOUDINARY_CLOUD_NAME` trong FE `.env.development` (chỉ cần cloud name cho URL builder).
+4. Các thông tin `API Key` / `API Secret` đặt ở **BE** `.env` (`CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET`) — **KHÔNG commit**, KHÔNG đặt ở FE vì sẽ lộ secret.
+5. Upload thử:
+
+   ```bash
+   curl -X POST http://localhost:8000/api/v1/uploads \
+     -H "Cookie: <session cookie>" \
+     -F "file=@./some-image.jpg" \
+     -F "folder=mind-portal/test"
+   ```
+
+### Mock JSON data (seed cho matching/EPIC 1)
+
+Toàn bộ mock data ở **`public/_legacy/data/`** — đã archive từ `public/data/` sau khi hoàn tất FE↔BE integration. Cấu trúc gồm 20 file JSON (counselors, clients, schedule, articles, courses, ...).
+
+> BE seed (`npm run seed` trong `api-cbt-portal-client`) **đọc trực tiếp từ `../cbt-portal-client/public/_legacy/data/`**. Đảm bảo khi chạy BE, đường dẫn này vẫn tồn tại (xem `src/database/seeds/run-seeds.ts`).
+
+Khi muốn chạy FE với mock data thuần (không cần BE), đặt `VITE_USE_MOCK=true` — FE tự fallback về `useMock*Repository` trong các feature (xem `src/features/<feature>/data/`).
+
+### Vite + WSL performance
+
+Nếu thấy dev server chậm, nguyên nhân phổ biến:
+
+1. **WSL mount qua `/mnt/d/`** — tốc độ I/O chậm hơn filesystem gốc của WSL. Khuyến nghị: clone project vào `~/projects/` trong WSL và symlink, hoặc copy `node_modules` ra WSL home.
+2. **Antivirus Windows** quét file `.js` qua WSL — tạm tắt cho thư mục project.
+3. **`@tailwindcss/vite` PostCSS cache** — xoá `node_modules/.vite/` rồi restart.
+
+### Vite alias
+
+Toàn app dùng alias `@` → `src/` (xem `jsconfig.json` + `vite.config.js`):
 
 ```javascript
 import { Button } from '@/components/ui/button'
