@@ -1,8 +1,7 @@
 import { Edit, Loader2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -14,17 +13,20 @@ import {
   DialogTitle,
   Input,
   Label,
+  SortableList,
   Textarea,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
+import { cn } from '@/lib/utils'
 
 export function AdminFaqPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('faq')
+  const { useList, useCreate, useUpdate, useRemove, useReorder } = useContentAdmin('faq')
   const { data: faqs = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
+  const reorderMut = useReorder()
   const [editing, setEditing] = useState(null)
 
   const handleDelete = async (f) => {
@@ -37,13 +39,30 @@ export function AdminFaqPage() {
     }
   }
 
+  const handleReorder = async (next) => {
+    // Lấy mảng id thuần để gửi lên BE. coerce sang string để tránh lỗi nếu
+    // server trả về id là number.
+    const ids = next.map((f) => String(f.id))
+    // mutation sẽ throw nếu API lỗi → SortableList tự rollback + gọi onError.
+    const result = await reorderMut.mutateAsync(ids)
+    notify.success('Đã cập nhật thứ tự FAQ.')
+    return result
+  }
+
+  const handleReorderError = (err) => {
+    // Lỗi từ mutation hoặc do caller chủ động throw. notify ngay để user
+    // biết rollback xảy ra vì lý do gì (404 endpoint, 500 DB, network, …).
+    console.error('[AdminFaqPage] reorder failed:', err)
+    notify.error(err?.message || 'Không lưu được thứ tự.')
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div className="cbt-section-heading flex-1" data-divider="true">
           <h6>CMS</h6>
           <h4>Quản lý <em>FAQ</em></h4>
-          <p>Câu hỏi thường gặp hiển thị trên landing page.</p>
+          <p>Câu hỏi thường gặp hiển thị trên landing page. Kéo thả để sắp xếp lại thứ tự.</p>
         </div>
         <Button onClick={() => setEditing('new')}>
           <Plus className="h-4 w-4" /> Thêm câu hỏi
@@ -59,36 +78,42 @@ export function AdminFaqPage() {
           ) : faqs.length === 0 ? (
             <p className="text-center text-sm text-[var(--color-muted)]">Chưa có FAQ nào.</p>
           ) : (
-            <ul className="cbt-stagger space-y-2">
-              {faqs.map((f) => (
+            <SortableList
+              items={faqs}
+              keyOf={(f) => f.id}
+              onReorder={handleReorder}
+              onError={handleReorderError}
+              renderItem={(f, { handle, isDragging }) => (
                 <li
-                  key={f.id}
-                  className="group rounded-lg border border-[var(--color-border)] p-4 transition-all hover:border-brand-300 hover:shadow-sm"
+                  className={cn(
+                    'group flex items-start gap-3 rounded-lg border border-[var(--color-border)] p-4 transition-all duration-200',
+                    'hover:border-brand-300 hover:shadow-sm',
+                    isDragging && 'border-brand-400 shadow-lg',
+                  )}
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold">{f.question}</h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-[var(--color-muted)]">
-                        {f.answer}
-                      </p>
-                    </div>
-                    <Badge variant="brand">{f.position ?? 0}</Badge>
-                    <Button variant="ghost" size="icon" onClick={() => setEditing(f)}>
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(f)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                  {handle}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold">{f.question}</h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-[var(--color-muted)]">
+                      {f.answer}
+                    </p>
                   </div>
+                  <Button variant="ghost" size="icon" onClick={() => setEditing(f)}>
+                    <Edit className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={() => handleDelete(f)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </li>
-              ))}
-            </ul>
+              )}
+            />
           )}
         </CardContent>
       </Card>
 
       {editing && (
         <FaqModal
+          key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
           createMut={createMut}
@@ -104,17 +129,7 @@ function FaqModal({ initial, onClose, createMut, updateMut }) {
   const [form, setForm] = useState({
     question: initial?.question || '',
     answer: initial?.answer || '',
-    position: initial?.position ?? 0,
   })
-  useEffect(() => {
-    if (initial) {
-      setForm({
-        question: initial.question || '',
-        answer: initial.answer || '',
-        position: initial.position ?? 0,
-      })
-    }
-  }, [initial?.id])
 
   const update = (p) => setForm((f) => ({ ...f, ...p }))
   const busy = createMut.isPending || updateMut.isPending
@@ -122,8 +137,8 @@ function FaqModal({ initial, onClose, createMut, updateMut }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      if (isNew) await createMut.mutateAsync({ ...form, position: Number(form.position) || 0 })
-      else await updateMut.mutateAsync({ id: initial.id, ...form, position: Number(form.position) || 0 })
+      if (isNew) await createMut.mutateAsync(form)
+      else await updateMut.mutateAsync({ id: initial.id, ...form })
       notify.success(isNew ? 'Đã thêm FAQ.' : 'Đã cập nhật FAQ.')
       onClose()
     } catch (err) {
@@ -146,10 +161,6 @@ function FaqModal({ initial, onClose, createMut, updateMut }) {
           <div className="space-y-1.5">
             <Label htmlFor="a">Câu trả lời *</Label>
             <Textarea id="a" rows={4} value={form.answer} onChange={(e) => update({ answer: e.target.value })} required maxLength={4000} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="pos">Thứ tự</Label>
-            <Input id="pos" type="number" min={0} value={form.position} onChange={(e) => update({ position: e.target.value })} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>

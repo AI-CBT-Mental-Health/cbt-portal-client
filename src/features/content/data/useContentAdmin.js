@@ -106,5 +106,30 @@ export function useContentAdmin(tableKey) {
     })
   }
 
-  return { useList, useCreate, useUpdate, useRemove }
+  /**
+   * useReorder — sap xep lai toan bo bang mot lan goi.
+   *
+   * Goi den `PUT /content-admin/<path>/reorder` voi payload `{ ids: string[] }`.
+   * Hien chi co `faq` va `how-it-works` dang ki endpoint nay phia BE (xem
+   * contentAdmin.routes.ts -> REORDER_TABLES). Neu hook bi goi nham cho bang
+   * khac, BE se tra 404 va mutation fail co kiem soat.
+   *
+   * Caller nen wrap trong SortableList.onReorder de co optimistic UI + rollback.
+   */
+  const useReorder = () => {
+    const qc = useQueryClient()
+    return useMutation({
+      mutationFn: (ids) =>
+        apiFetch(`${adminResource}/reorder`, {
+          method: 'PUT',
+          body: { ids },
+        }),
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: [publicResource] })
+        qc.invalidateQueries({ queryKey: [publicResource, 'all'] })
+      },
+    })
+  }
+
+  return { useList, useCreate, useUpdate, useRemove, useReorder }
 }

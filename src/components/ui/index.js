@@ -42,6 +42,9 @@ export { Counter } from './counter'
 export { GradientText } from './gradient-text'
 export { SmartImage } from './smart-image'
 
+// Drag-to-reorder list (FE Phase N) — wrapper quanh @dnd-kit/sortable.
+export { SortableList, DragHandle } from './sortable-list'
+
 // HomePage Premium Sections (Design Soul Revival — Phase 3)
 export { HeroBanner } from './hero-banner'
 export { TrustBadges } from './trust-badges'

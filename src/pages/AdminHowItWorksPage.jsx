@@ -1,5 +1,5 @@
 import { Edit, Loader2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Badge,
@@ -14,17 +14,20 @@ import {
   DialogTitle,
   Input,
   Label,
+  SortableList,
   Textarea,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
+import { cn } from '@/lib/utils'
 
 export function AdminHowItWorksPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('how-it-works')
+  const { useList, useCreate, useUpdate, useRemove, useReorder } = useContentAdmin('how-it-works')
   const { data: steps = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
+  const reorderMut = useReorder()
   const [editing, setEditing] = useState(null)
 
   const handleDelete = async (s) => {
@@ -37,8 +40,17 @@ export function AdminHowItWorksPage() {
     }
   }
 
-  // Sort theo position asc
-  const sorted = [...steps].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+  const handleReorder = async (next) => {
+    const ids = next.map((s) => String(s.id))
+    const result = await reorderMut.mutateAsync(ids)
+    notify.success('Đã cập nhật thứ tự bước.')
+    return result
+  }
+
+  const handleReorderError = (err) => {
+    console.error('[AdminHowItWorksPage] reorder failed:', err)
+    notify.error(err?.message || 'Không lưu được thứ tự.')
+  }
 
   return (
     <div className="space-y-6">
@@ -46,7 +58,7 @@ export function AdminHowItWorksPage() {
         <div className="cbt-section-heading flex-1" data-divider="true">
           <h6>CMS</h6>
           <h4>Quản lý <em>Quy trình</em></h4>
-          <p>Các bước trong "Cách thức hoạt động" trên landing.</p>
+          <p>Các bước trong "Cách thức hoạt động" trên landing. Kéo thả để sắp xếp lại.</p>
         </div>
         <Button onClick={() => setEditing('new')}>
           <Plus className="h-4 w-4" /> Thêm bước
@@ -59,16 +71,24 @@ export function AdminHowItWorksPage() {
             <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
               <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
             </p>
-          ) : sorted.length === 0 ? (
+          ) : steps.length === 0 ? (
             <p className="text-center text-sm text-[var(--color-muted)]">Chưa có bước nào.</p>
           ) : (
-            <ol className="cbt-stagger space-y-2">
-              {sorted.map((s) => (
+            <SortableList
+              items={steps}
+              keyOf={(s) => s.id}
+              onReorder={handleReorder}
+              onError={handleReorderError}
+              renderItem={(s, { handle, isDragging }, index) => (
                 <li
-                  key={s.id}
-                  className="group flex items-center gap-4 rounded-lg border border-[var(--color-border)] p-3 transition-all hover:border-brand-300 hover:shadow-sm"
+                  className={cn(
+                    'group flex items-center gap-4 rounded-lg border border-[var(--color-border)] p-3 transition-all duration-200',
+                    'hover:border-brand-300 hover:shadow-sm',
+                    isDragging && 'border-brand-400 shadow-lg',
+                  )}
                 >
-                  <Badge variant="brand" className="shrink-0">#{s.position}</Badge>
+                  {handle}
+                  <Badge variant="brand" className="shrink-0">#{index + 1}</Badge>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate font-semibold">{s.title}</h3>
                     {s.description && (
@@ -85,14 +105,15 @@ export function AdminHowItWorksPage() {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </li>
-              ))}
-            </ol>
+              )}
+            />
           )}
         </CardContent>
       </Card>
 
       {editing && (
         <StepModal
+          key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
           createMut={createMut}
@@ -109,18 +130,7 @@ function StepModal({ initial, onClose, createMut, updateMut }) {
     title: initial?.title || '',
     description: initial?.description || '',
     icon: initial?.icon || '',
-    position: initial?.position ?? 0,
   })
-  useEffect(() => {
-    if (initial) {
-      setForm({
-        title: initial.title || '',
-        description: initial.description || '',
-        icon: initial.icon || '',
-        position: initial.position ?? 0,
-      })
-    }
-  }, [initial?.id])
   const update = (p) => setForm((f) => ({ ...f, ...p }))
   const busy = createMut.isPending || updateMut.isPending
 
@@ -128,7 +138,6 @@ function StepModal({ initial, onClose, createMut, updateMut }) {
     e.preventDefault()
     const body = {
       ...form,
-      position: Number(form.position) || 0,
       description: form.description?.trim() || null,
       icon: form.icon?.trim() || null,
     }
@@ -147,7 +156,7 @@ function StepModal({ initial, onClose, createMut, updateMut }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{isNew ? 'Thêm bước' : 'Sửa bước'}</DialogTitle>
-          <DialogDescription>Mỗi bước hiển thị theo thứ tự tăng dần.</DialogDescription>
+          <DialogDescription>Mỗi bước hiển thị theo thứ tự tăng dần. Sắp xếp lại bằng cách kéo thả trên danh sách.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
@@ -158,15 +167,9 @@ function StepModal({ initial, onClose, createMut, updateMut }) {
             <Label htmlFor="d">Mô tả</Label>
             <Textarea id="d" rows={3} value={form.description} onChange={(e) => update({ description: e.target.value })} maxLength={4000} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="i">Icon (lucide-react name)</Label>
-              <Input id="i" value={form.icon} onChange={(e) => update({ icon: e.target.value })} placeholder="Heart, Users, ..." maxLength={100} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="p">Thứ tự</Label>
-              <Input id="p" type="number" min={0} value={form.position} onChange={(e) => update({ position: e.target.value })} />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="i">Icon (lucide-react name)</Label>
+            <Input id="i" value={form.icon} onChange={(e) => update({ icon: e.target.value })} placeholder="Heart, Users, ..." maxLength={100} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
