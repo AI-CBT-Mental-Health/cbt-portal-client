@@ -1,32 +1,15 @@
 import { useMemo, useState } from 'react'
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  FileText,
-  ListChecks,
-  Search,
-  Sparkles,
-} from 'lucide-react'
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  DecorativeBlob,
-  Input,
-  SectionHeading,
-  Select,
-} from '@/components/ui'
+import { Badge } from '@/components/ui'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 
 /**
- * @file ClientExercisesPage — 3 views: Mine | Library | Submitted.
- * Library liệt kê 17+ handouts từ PDF, filter theo category.
- * Mine là homework assigned từ therapist.
- * Submitted là homework đã nộp + điểm.
+ * @file ClientExercisesPage — editorial library với tabs as filters.
+ *
+ * Design: 3 sections (Mine / Library / Submitted) như 3 chương của 1 cuốn sổ
+ * tay. Tabs dùng underline thay cho card. Library là 1 grid editorial
+ * 2-cột (không phải 3-cột dashboard). Submitted hiển thị như 1 bảng điểm
+ * có feedback serif.
  */
 export function ClientExercisesPage() {
   const [view, setView] = useState('mine')
@@ -55,64 +38,103 @@ export function ClientExercisesPage() {
     [allHandouts],
   )
 
+  const TABS = [
+    { id: 'mine', label: 'Của tôi', count: 3 },
+    { id: 'library', label: 'Thư viện', count: allHandouts.length },
+    { id: 'submitted', label: 'Đã nộp', count: 5 },
+  ]
+
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Thực hành</h6>
-        <h4>Bài tập <em>CBT</em></h4>
-        <p>Worksheets, audio hướng dẫn và templates để bạn luyện tập hàng ngày.</p>
-      </div>
+    <div className="relative">
+      <style>{`
+        @keyframes ed-rise {
+          from { opacity: 0; transform: translateY(8px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ed-fade {
+          from { opacity: 0; } to { opacity: 1; }
+        }
+        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .ed-fade { animation: ed-fade 0.6s ease-out both; }
+      `}</style>
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-[var(--color-border)]">
-        {[
-          { id: 'mine', label: 'Của tôi', icon: ListChecks, count: 3 },
-          { id: 'library', label: 'Thư viện', icon: BookOpen, count: allHandouts.length },
-          { id: 'submitted', label: 'Đã nộp', icon: CheckCircle2, count: 5 },
-        ].map((t) => {
-          const Icon = t.icon
-          const active = view === t.id
-          return (
-            <button
-              key={t.id}
-              onClick={() => setView(t.id)}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition ${
-                active
-                  ? 'border-brand-500 text-brand-700'
-                  : 'border-transparent text-[var(--color-muted)] hover:text-brand-900'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {t.label}
-              <Badge variant="info" className="ml-1">
-                {t.count}
-              </Badge>
-            </button>
-          )
-        })}
-      </div>
+      <div className="mx-auto max-w-5xl">
+        {/* ─── Editorial header ─── */}
+        <section className="ed-rise pb-8">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <span className="h-px w-6 bg-slate-400" />
+            <span>Thực hành · {allHandouts.length} worksheet</span>
+          </div>
 
-      {view === 'mine' && <MyHandouts />}
-      {view === 'library' && (
-        <Library
-          filtered={filtered}
-          search={search}
-          setSearch={setSearch}
-          category={category}
-          setCategory={setCategory}
-          categories={categories}
-        />
-      )}
-      {view === 'submitted' && <Submitted />}
+          <h1
+            className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            Bài tập
+            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              {' '}
+              CBT
+            </em>.
+          </h1>
+
+          <p
+            className="ed-fade mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-600"
+            style={{ animationDelay: '180ms' }}
+          >
+            Worksheets, audio hướng dẫn và templates để bạn luyện tập hàng ngày.
+          </p>
+        </section>
+
+        {/* ─── Tabs (editorial underline) ─── */}
+        <nav className="ed-fade mb-8 flex gap-6 border-b border-slate-200" style={{ animationDelay: '220ms' }}>
+          {TABS.map((t) => {
+            const active = view === t.id
+            return (
+              <button
+                key={t.id}
+                onClick={() => setView(t.id)}
+                className={`relative -mb-px flex items-center gap-2 border-b-2 px-1 py-3 text-[14px] font-medium transition ${
+                  active
+                    ? 'border-slate-900 text-slate-900'
+                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                {t.label}
+                <span
+                  className={`tabular-nums text-[11px] ${
+                    active ? 'text-slate-900' : 'text-slate-400'
+                  }`}
+                >
+                  {t.count}
+                </span>
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* ─── Content theo view ─── */}
+        {view === 'mine' && <MyHandouts />}
+        {view === 'library' && (
+          <Library
+            filtered={filtered}
+            search={search}
+            setSearch={setSearch}
+            category={category}
+            setCategory={setCategory}
+            categories={categories}
+          />
+        )}
+        {view === 'submitted' && <Submitted />}
+      </div>
     </div>
   )
 }
 
+/* ──────────── Mine ──────────── */
 function MyHandouts() {
   const MINE = [
     {
       id: 'tr-7col-week1',
-      handoutId: 'thought-record-7col',
       title: 'Thought Record 7-cột (Buổi 4)',
       due: '2026-10-14',
       status: 'in_progress',
@@ -120,7 +142,6 @@ function MyHandouts() {
     },
     {
       id: 'mood-week2',
-      handoutId: 'mood-monitoring-chart',
       title: 'Mood Monitoring Chart tuần 2',
       due: '2026-10-14',
       status: 'in_progress',
@@ -128,7 +149,6 @@ function MyHandouts() {
     },
     {
       id: 'abc-week1',
-      handoutId: 'abc-functional',
       title: 'ABC Functional Analysis',
       due: '2026-10-21',
       status: 'new',
@@ -137,91 +157,147 @@ function MyHandouts() {
   ]
 
   return (
-    <div className="cbt-stagger space-y-3">
-      {MINE.map((hw) => (
-        <Card key={hw.id} interactive>
-          <CardContent className="flex flex-wrap items-center gap-4 p-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-              <FileText className="h-6 w-6" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="truncate font-bold">{hw.title}</h3>
-              <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-                <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
-                  Hạn: {hw.due}
-                </span>
-                <span>Buổi {hw.sessionNumber}</span>
+    <ol className="ed-fade border-t border-slate-200" style={{ animationDelay: '260ms' }}>
+      {MINE.map((hw, i) => {
+        const isInProgress = hw.status === 'in_progress'
+        return (
+          <li
+            key={hw.id}
+            className="ed-rise border-b border-slate-200"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <div className="grid gap-4 py-6 sm:grid-cols-12 sm:items-center sm:gap-6">
+              {/* Status bar */}
+              <div className="flex items-center gap-3 sm:col-span-2">
+                <div
+                  className="hidden h-12 w-1 sm:block"
+                  style={{ backgroundColor: isInProgress ? '#0891b2' : '#059669' }}
+                  aria-hidden="true"
+                />
+                <div>
+                  <div
+                    className="text-[10px] font-medium uppercase tracking-[0.2em]"
+                    style={{ color: isInProgress ? '#0891b2' : '#059669' }}
+                  >
+                    {isInProgress ? 'Đang làm' : 'Mới'}
+                  </div>
+                  <div className="text-[11px] text-slate-400">Buổi {hw.sessionNumber}</div>
+                </div>
+              </div>
+
+              {/* Title + due */}
+              <div className="sm:col-span-7">
+                <h3
+                  className="text-[20px] font-medium leading-tight text-slate-900"
+                  style={{ fontFamily: 'var(--font-serif)' }}
+                >
+                  {hw.title}
+                </h3>
+                <p className="mt-1 text-[13px] text-slate-500">
+                  Hạn: <span className="text-slate-700">{hw.due}</span>
+                </p>
+              </div>
+
+              {/* CTA */}
+              <div className="sm:col-span-3 sm:text-right">
+                <a
+                  href="#"
+                  className="group inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                >
+                  Mở bài tập
+                  <svg
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                  >
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </a>
               </div>
             </div>
-            <div>
-              {hw.status === 'in_progress' && <Badge variant="info">Đang làm</Badge>}
-              {hw.status === 'new' && <Badge variant="brand">Mới</Badge>}
-            </div>
-            <Button variant="brand" size="sm">
-              Mở bài tập <ArrowRight className="ml-1 h-3 w-3" />
-            </Button>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
+/* ──────────── Library ──────────── */
 function Library({ filtered, search, setSearch, category, setCategory, categories }) {
   return (
-    <>
-      <Card>
-        <CardContent className="flex flex-wrap gap-2 p-3">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-            <Input
-              placeholder="Tìm handout..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c === 'all' ? 'Tất cả danh mục' : c}
-              </option>
-            ))}
-          </Select>
-        </CardContent>
-      </Card>
-
-      <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((h) => (
-          <Card key={h.id} interactive className="overflow-hidden">
-            <CardContent className="space-y-2 p-4">
-              <Badge variant="info">{h.category}</Badge>
-              <h3 className="text-base font-bold leading-tight">{h.title}</h3>
-              <p className="line-clamp-2 text-sm text-[var(--color-muted)]">
-                {h.description}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
-                <Clock className="h-3 w-3" />
-                {h.duration}
-              </div>
-              <Button variant="outline" size="sm" className="w-full">
-                <Sparkles className="h-3 w-3" /> Mở worksheet
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
+    <section>
+      {/* Search + filter bar (editorial underline) */}
+      <div
+        className="ed-fade mb-6 flex flex-wrap items-baseline gap-4 border-b border-slate-200 pb-4"
+        style={{ animationDelay: '260ms' }}
+      >
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Tìm worksheet…"
+          className="min-w-[240px] flex-1 border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[15px] text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
+        />
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[14px] text-slate-700 focus:border-slate-900 focus:outline-none focus:ring-0"
+        >
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c === 'all' ? 'Tất cả danh mục' : c}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {filtered.length === 0 && (
-        <p className="text-center text-[var(--color-muted)]">
-          Không tìm thấy handout phù hợp.
+      {filtered.length === 0 ? (
+        <p className="py-12 text-center text-[14px] text-slate-500">
+          Không tìm thấy worksheet phù hợp.
         </p>
+      ) : (
+        <ol className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+          {filtered.map((h, i) => (
+            <li
+              key={h.id}
+              className="ed-rise border-b border-slate-100 pb-6"
+              style={{ animationDelay: `${i * 50}ms` }}
+            >
+              <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
+                {h.category}
+              </div>
+              <h3
+                className="mt-2 text-[20px] font-medium leading-tight text-slate-900"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                {h.title}
+              </h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
+                {h.description}
+              </p>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-[12px] text-slate-400">{h.duration}</span>
+                <button
+                  type="button"
+                  className="group inline-flex items-center gap-1 text-[13px] font-medium text-slate-900 transition hover:gap-2 hover:text-brand-700"
+                >
+                  Mở worksheet
+                  <svg
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                  >
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
-    </>
+    </section>
   )
 }
 
+/* ──────────── Submitted ──────────── */
 function Submitted() {
   const SUBMITTED = [
     {
@@ -229,7 +305,8 @@ function Submitted() {
       title: 'Thought Record 3-cột (Buổi 3)',
       submittedAt: '2026-10-01',
       score: 85,
-      feedback: 'Hoàn thành tốt, đã nhận diện được Hot Thought. Cố gắng dùng Socratic questions sâu hơn.',
+      feedback:
+        'Hoàn thành tốt, đã nhận diện được Hot Thought. Cố gắng dùng Socratic questions sâu hơn.',
     },
     {
       id: 2,
@@ -262,29 +339,53 @@ function Submitted() {
   ]
 
   return (
-    <div className="cbt-stagger space-y-3">
-      {SUBMITTED.map((s) => (
-        <Card key={s.id}>
-          <CardContent className="flex flex-wrap items-center gap-4 p-4">
-            <CheckCircle2 className="h-8 w-8 shrink-0 text-emerald-500" />
-            <div className="flex-1 min-w-0">
-              <h3 className="font-bold">{s.title}</h3>
-              <p className="mt-1 text-sm text-[var(--color-muted)]">
-                Nộp ngày {s.submittedAt}
-              </p>
-              {s.feedback && (
-                <p className="mt-2 rounded-lg bg-emerald-50 p-2 text-xs italic text-emerald-800">
-                  💬 {s.feedback}
+    <ol className="ed-fade border-t border-slate-200" style={{ animationDelay: '260ms' }}>
+      {SUBMITTED.map((s, i) => {
+        const scoreTone = s.score >= 90 ? '#059669' : s.score >= 80 ? '#0891b2' : '#d97706'
+        return (
+          <li
+            key={s.id}
+            className="ed-rise border-b border-slate-200"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <div className="grid gap-6 py-6 sm:grid-cols-12 sm:items-start sm:gap-8">
+              {/* Score */}
+              <div className="sm:col-span-2">
+                <div
+                  className="text-[36px] font-medium leading-none tabular-nums"
+                  style={{ fontFamily: 'var(--font-serif)', color: scoreTone }}
+                >
+                  {s.score}
+                </div>
+                <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                  / 100
+                </div>
+              </div>
+
+              {/* Title + feedback */}
+              <div className="sm:col-span-10">
+                <h3
+                  className="text-[20px] font-medium leading-tight text-slate-900"
+                  style={{ fontFamily: 'var(--font-serif)' }}
+                >
+                  {s.title}
+                </h3>
+                <p className="mt-1 text-[12px] text-slate-500">
+                  Nộp ngày {s.submittedAt}
                 </p>
-              )}
+                {s.feedback && (
+                  <blockquote
+                    className="mt-4 border-l-2 border-slate-200 pl-4 text-[15px] leading-relaxed text-slate-700"
+                    style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}
+                  >
+                    "{s.feedback}"
+                  </blockquote>
+                )}
+              </div>
             </div>
-            <div className="text-right">
-              <div className="text-2xl font-bold text-emerald-600">{s.score}/100</div>
-              <Badge variant="success">Đã chấm</Badge>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
