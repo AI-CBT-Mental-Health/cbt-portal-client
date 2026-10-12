@@ -98,7 +98,14 @@ export function ClientIntakePage() {
 
   const next = async () => {
     if (step === 2) {
-      await advanceFromPhq9()
+      const scored = await advanceFromPhq9()
+      // Bước 2 (PHQ-9): PHẢI đợi server lưu điểm rồi mới chuyển step.
+      // Crisis branch đã tự navigate() sang /client/crisis-support → không cần
+      // setStep nữa (component có thể bị unmount). Trường hợp lỗi thì GIỮ
+      // nguyên step để user sửa/thử lại, không cho next "lén" qua step 3.
+      if (scored?.ok) {
+        setStep(3)
+      }
       return
     }
     setStep((s) => Math.min(s + 1, totalSteps))

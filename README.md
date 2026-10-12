@@ -261,7 +261,7 @@ Mọi thay đổi đáng chú ý phải vào [CHANGELOG.md](./docs/CHANGELOG.md)
 ### Bước 1 — Cài dependency
 
 ```bash
-cd /mnt/d/Sources/ai-cbt-mental-health/cbt-portal-client
+cd ../cbt-portal-client
 npm ci                                  # CI/ll — khớp 100% với package-lock.json
 ```
 
