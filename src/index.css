@@ -134,8 +134,7 @@ body {
   font-family: "Geist Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -1185,5 +1184,88 @@ a {
     display: none;
     width: 0;
     height: 0;
+  }
+
+  /* === Global editorial scrollbar (auto-apply cho mọi element) ===
+     Mặc định: tone-on-tone hairline, vuông (không pill), overlay — đồng bộ
+     với editorial style. Không cần thêm class vào từng component.
+
+     Cú pháp dùng `*` (mọi element) + selector con cho ::-webkit-scrollbar*
+     của chính nó. Mỗi scrollable element tự có scrollbar riêng nhưng
+     share cùng tông.
+
+     Override:
+       - `.ed-scroll` (nếu explicit) — không cần vì đã match global
+       - `.ed-scroll-sm` — 6px cho vùng nhỏ
+       - `.ed-scroll-dark` — tông tối cho dark surface
+       - `.scrollbar-hide` — ẩn hoàn toàn (đã có từ trước) */
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225 / 0.55) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(203 213 225 / 0.55);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 0;
+    transition: background-color 0.18s ease;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(148 163 184 / 0.85);
+  }
+  /* Corner (góc giao giữa scrollbar dọc + ngang) — trong suốt */
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+
+     Triết lý:
+       - Track: trong suốt, không vẽ (giữ bố cục gọn như editorial).
+       - Thumb: slate-300/55 hairline (8px), bo vuông 0 (không pill —
+         đồng bộ với outline inputs, ruler lines).
+       - Hover: đậm hơn 1 tone (slate-400/85) để feedback nhẹ.
+       - Native (Firefox): cùng tông qua `scrollbar-color`.
+       - Không chiếm reserved space — overlay mặc định. */
+  /* === Editorial scrollbar — class variants (override) ===
+     GLOBAL: rules `*::-webkit-scrollbar` ở khối trên đã auto-apply cho
+     mọi element trong app. Các class dưới là OVERRIDE cho variant cụ thể:
+
+       - `.ed-scroll`       — marker explicit (no-op), giữ cho semantic.
+       - `.ed-scroll-sm`    — 6px cho vùng nhỏ (inline list, chip rail).
+       - `.ed-scroll-dark`  — tông tối cho dark surface (drawer overlay).
+
+     Triết lý thiết kế (áp dụng cho cả global + variants):
+       - Track: trong suốt, không vẽ (giữ bố cục gọn như editorial).
+       - Thumb: slate-300/55 hairline (8px), bo vuông 0 (không pill —
+         đồng bộ với outline inputs, ruler lines).
+       - Hover: đậm hơn 1 tone (slate-400/85) để feedback nhẹ.
+       - Native (Firefox): cùng tông qua `scrollbar-color`.
+       - Không chiếm reserved space — overlay mặc định. */
+  .ed-scroll {
+    /* Marker; global rule đã cover. Để ở đây cho semantic. */
+  }
+  /* Biến thể mảnh hơn (6px) cho vùng nhỏ */
+  .ed-scroll-sm::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  /* Biến thể tối (dùng trong dark surface, vd drawer overlay) */
+  .ed-scroll-dark {
+    scrollbar-color: rgb(71 85 105 / 0.7) transparent;
+  }
+  .ed-scroll-dark::-webkit-scrollbar-thumb {
+    background-color: rgb(71 85 105 / 0.7);
+  }
+  .ed-scroll-dark::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(100 116 139 / 0.9);
   }
 }

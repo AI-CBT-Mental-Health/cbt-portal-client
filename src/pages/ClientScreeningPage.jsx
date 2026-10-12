@@ -205,42 +205,46 @@ export function ClientScreeningPage() {
               >
                 Đường đi của <em className="italic text-brand-700">bạn</em>.
               </h2>
-              {phqHistory.length >= 2 && (
-                <div className="mt-8">
-                  <div className="mb-3 flex items-baseline justify-between">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
-                      Trầm cảm
-                    </span>
-                    <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
-                      PHQ-9 / 27
-                    </span>
+
+              {/* Scrollable history viewport — giữ page tổng gọn khi nhiều lần sàng lọc */}
+              <div className="ed-scroll mt-8 max-h-[min(420px,calc(100vh-20rem))] overflow-y-auto pr-2">
+                {phqHistory.length >= 2 && (
+                  <div>
+                    <div className="mb-3 flex items-baseline justify-between">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                        Trầm cảm
+                      </span>
+                      <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
+                        PHQ-9 / 27
+                      </span>
+                    </div>
+                    <TrendBars
+                      rows={[...phqHistory].reverse()}
+                      max={27}
+                      severityFromScore={phq9SeverityFromScore}
+                      formatDate={(d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                    />
                   </div>
-                  <TrendBars
-                    rows={[...phqHistory].reverse()}
-                    max={27}
-                    severityFromScore={phq9SeverityFromScore}
-                    formatDate={(d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' })}
-                  />
-                </div>
-              )}
-              {gadHistory.length >= 2 && (
-                <div className="mt-10">
-                  <div className="mb-3 flex items-baseline justify-between">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
-                      Lo âu
-                    </span>
-                    <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
-                      GAD-7 / 21
-                    </span>
+                )}
+                {gadHistory.length >= 2 && (
+                  <div className="mt-10">
+                    <div className="mb-3 flex items-baseline justify-between">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                        Lo âu
+                      </span>
+                      <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
+                        GAD-7 / 21
+                      </span>
+                    </div>
+                    <TrendBars
+                      rows={[...gadHistory].reverse()}
+                      max={21}
+                      severityFromScore={gad7SeverityFromScore}
+                      formatDate={(d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                    />
                   </div>
-                  <TrendBars
-                    rows={[...gadHistory].reverse()}
-                    max={21}
-                    severityFromScore={gad7SeverityFromScore}
-                    formatDate={(d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' })}
-                  />
-                </div>
-              )}
+                )}
+              </div>
             </section>
           )}
 
@@ -467,7 +471,7 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
   return (
     <div className="mt-8">
       {/* Tab switcher — typography, không pill */}
-      <div className="flex items-baseline gap-6 border-b border-slate-200 pb-2">
+      <div className="sticky top-0 z-10 -mx-1 flex items-baseline gap-6 border-b border-slate-200 bg-white/90 px-1 pb-2 backdrop-blur-sm">
         {[
           { id: 'gad7', label: 'GAD-7', desc: 'Lo âu' },
           { id: 'phq9', label: 'PHQ-9', desc: 'Trầm cảm' },
@@ -505,64 +509,66 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
         </div>
       </div>
 
-      {/* Questions — dùng chung style với Intake step 2 */}
-      <ol className="mt-2">
-        {questions.map((q, idx) => {
-          const answered = answers[q.id] !== undefined
-          return (
-            <li
-              key={`${active}-${q.id}`}
-              className="ed-rise border-b border-slate-200 py-6 last:border-b-0"
-              style={{ animationDelay: `${idx * 30}ms` }}
-            >
-              <div className="flex items-baseline gap-4">
-                <span
-                  className={`text-base font-medium tabular-nums transition ${
-                    answered ? 'text-slate-900' : 'text-slate-300'
-                  }`}
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <p className="flex-1 text-[16px] leading-relaxed text-slate-900">{q.text}</p>
-                {answered && (
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                    ✓
+      {/* Questions — scrollable viewport, fixed height để không kéo dài toàn trang */}
+      <div className="ed-scroll mt-2 max-h-[min(560px,calc(100vh-24rem))] overflow-y-auto pr-2">
+        <ol className="mt-2">
+          {questions.map((q, idx) => {
+            const answered = answers[q.id] !== undefined
+            return (
+              <li
+                key={`${active}-${q.id}`}
+                className="ed-rise border-b border-slate-200 py-6 last:border-b-0"
+                style={{ animationDelay: `${idx * 30}ms` }}
+              >
+                <div className="flex items-baseline gap-4">
+                  <span
+                    className={`text-base font-medium tabular-nums transition ${
+                      answered ? 'text-slate-900' : 'text-slate-300'
+                    }`}
+                    style={{ fontFamily: 'var(--font-serif)' }}
+                  >
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
-                )}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 pl-10 text-[14px]">
-                <span className="mr-3 text-xs uppercase tracking-[0.16em] text-slate-400">Tần suất</span>
-                {options.map((opt, i) => {
-                  const selected = answers[q.id] === opt.value
-                  return (
-                    <span key={opt.value} className="inline-flex items-center">
-                      <button
-                        type="button"
-                        onClick={() => setAnswer(q.id, opt.value)}
-                        className={`relative px-1 py-0.5 transition ${
-                          selected ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
-                        }`}
-                      >
-                        {selected && (
-                          <span
-                            className="absolute -bottom-0.5 left-0 right-0 h-px bg-slate-900"
-                            aria-hidden="true"
-                          />
-                        )}
-                        {opt.label}
-                      </button>
-                      {i < options.length - 1 && (
-                        <span className="px-2 text-slate-300" aria-hidden="true">·</span>
-                      )}
+                  <p className="flex-1 text-[16px] leading-relaxed text-slate-900">{q.text}</p>
+                  {answered && (
+                    <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                      ✓
                     </span>
-                  )
-                })}
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+                  )}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 pl-10 text-[14px]">
+                  <span className="mr-3 text-xs uppercase tracking-[0.16em] text-slate-400">Tần suất</span>
+                  {options.map((opt, i) => {
+                    const selected = answers[q.id] === opt.value
+                    return (
+                      <span key={opt.value} className="inline-flex items-center">
+                        <button
+                          type="button"
+                          onClick={() => setAnswer(q.id, opt.value)}
+                          className={`relative px-1 py-0.5 transition ${
+                            selected ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+                          }`}
+                        >
+                          {selected && (
+                            <span
+                              className="absolute -bottom-0.5 left-0 right-0 h-px bg-slate-900"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {opt.label}
+                        </button>
+                        {i < options.length - 1 && (
+                          <span className="px-2 text-slate-300" aria-hidden="true">·</span>
+                        )}
+                      </span>
+                    )
+                  })}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
 
       {/* Note + submit — typography-driven */}
       <div className="ed-fade mt-8 border-t border-slate-200 pt-6 text-[12px] leading-relaxed text-slate-500">
