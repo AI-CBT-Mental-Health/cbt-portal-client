@@ -328,7 +328,7 @@ function RequestRow({ request, index, onCancel, onTerminate, isCancelling, isTer
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2 sm:col-span-3 sm:justify-end">
           {request.counselorId && (
-            <Link to={`/counselors/${request.counselorId}`}>
+            <Link to={`/client/counselors/${request.counselorId}`}>
               <Button variant="outline" size="sm">
                 Hồ sơ
               </Button>

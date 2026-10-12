@@ -341,7 +341,7 @@ function CounselorRow({ counselor, index, isComparing, onToggleCompare }) {
             <span className="ml-1 text-[11px] text-slate-400">/ buổi</span>
           </div>
           <Link
-            to={`/counselors/${c.id}`}
+            to={`/client/counselors/${c.id}`}
             className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-slate-900 transition hover:gap-2 hover:text-brand-700"
           >
             Xem hồ sơ
@@ -451,7 +451,7 @@ function CompareModal({ counselors, onClose }) {
               </dl>
 
               <Link
-                to={`/counselors/${c.id}`}
+                to={`/client/counselors/${c.id}`}
                 className="mt-6 inline-flex w-full items-center justify-center border border-slate-900 px-4 py-2 text-[13px] font-medium text-slate-900 transition hover:bg-slate-900 hover:text-white"
               >
                 Xem hồ sơ

@@ -116,6 +116,7 @@ export const router = createBrowserRouter([
       { path: 'intake', element: <ClientIntakePage /> },
       { path: 'crisis-support', element: <ClientCrisisSupportPage /> },
       { path: 'counselors', element: <IntakeGuard><ClientCounselorsPage /></IntakeGuard> },
+      { path: 'counselors/:id', element: <CounselorDetailPage context="client" /> },
       { path: 'curriculum', element: <ClientCurriculumPage /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'chat', element: <ClientChatPage /> },
@@ -127,6 +128,7 @@ export const router = createBrowserRouter([
       { path: 'quizzes', element: <ClientQuizzesPage /> },
       { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
       { path: 'articles', element: <ClientArticlesPage /> },
+      { path: 'articles/:id', element: <ArticleDetailPage /> },
       { path: 'my-requests', element: <ClientMyRequestsPage /> },
       // Notification settings (Phase 9)
       { path: 'notifications', element: <NotificationSettingsPage /> },

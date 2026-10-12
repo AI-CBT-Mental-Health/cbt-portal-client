@@ -75,7 +75,7 @@ export function ClientArticlesPage() {
             {/* ─── Hero article (full-width) ─── */}
             {hero && (
               <Link
-                to={`/articles/${hero.id}`}
+                to={`/client/articles/${hero.id}`}
                 className="ed-zoom group block border-b border-slate-200 pb-10"
                 style={{ animationDelay: '240ms' }}
               >
@@ -138,7 +138,7 @@ export function ClientArticlesPage() {
                     className="ed-rise border-b border-slate-100 pb-8"
                     style={{ animationDelay: `${300 + i * 60}ms` }}
                   >
-                    <Link to={`/articles/${a.id}`} className="group block">
+                    <Link to={`/client/articles/${a.id}`} className="group block">
                       <div className="relative mb-4 h-40 w-full overflow-hidden bg-slate-100">
                         <SmartImage
                           src={a.image}
