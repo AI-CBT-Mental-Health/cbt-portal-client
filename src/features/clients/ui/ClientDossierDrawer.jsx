@@ -11,11 +11,13 @@
  */
 
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import {
   Activity,
   AlertTriangle,
   BookOpen,
   Calendar,
+  CalendarPlus,
   FileQuestion,
   FileText,
   Mail,
@@ -26,6 +28,9 @@ import {
 
 import { Badge, Card, CardContent, Drawer } from '@/components/ui'
 import { buildClientDossier } from '@/features/clients/domain/clientDossier'
+import { useCreateSession } from '@/features/schedule/data/useSchedule'
+import { useToastStore } from '@/app/providers/toastStore'
+import { SessionDetailModal } from '@/features/schedule/ui/SessionDetailModal'
 import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core/format'
 
 /**
@@ -39,7 +44,40 @@ import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core
  */
 export function ClientDossierDrawer({ client, open, onClose, sessions, assignments, curricula }) {
   const d = buildClientDossier({ client, sessions, assignments, curricula })
+  const [createOpen, setCreateOpen] = useState(false)
+  const { mutateAsync: createSession } = useCreateSession()
+  const push = useToastStore((s) => s.push)
   if (!client || !d) return null
+
+  // Pre-fill buổi học mới với client hiện tại: mặc định thứ Hai tuần sau 09:00
+  // (tránh tạo buổi trong quá khứ / trùng giờ hiện tại). Counselor chỉ cần
+  // sửa title + chọn curriculum nếu muốn.
+  const buildDraft = () => {
+    const start = new Date()
+    start.setDate(start.getDate() + ((1 + 7 - start.getDay()) % 7 || 7))
+    start.setHours(9, 0, 0, 0)
+    return {
+      id: null,
+      title: `Buổi học với ${client.fullName}`,
+      description: '',
+      scheduledAt: start.toISOString(),
+      duration: 50,
+      type: 'video',
+      status: 'scheduled',
+      clientId: client.id,
+      clientName: client.fullName,
+      notes: '',
+    }
+  }
+
+  const handleCreateSave = (patch) =>
+    createSession({ ...patch, id: undefined }, {
+      onSuccess: () => {
+        push('success', `Đã tạo buổi học cho ${client.fullName}.`)
+        setCreateOpen(false)
+      },
+      onError: (err) => push('danger', err?.message || 'Không tạo được buổi học.'),
+    })
 
   const riskTone = {
     danger: 'border-red-300 bg-red-50 text-red-900',
@@ -57,10 +95,18 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       description={`Mã ẩn danh: ${client.anonCode || '—'} · ${client.occupation || 'Chưa cập nhật'}`}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600"
+            data-testid="create-session-button"
+          >
+            <CalendarPlus className="h-4 w-4" /> Tạo buổi học
+          </button>
           <Link
             to="/therapist/assignments"
             onClick={onClose}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-white px-4 text-sm font-medium transition hover:bg-[var(--color-surface-2)]"
           >
             <FileQuestion className="h-4 w-4" /> Giao bài tập
           </Link>
@@ -221,7 +267,29 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
           </div>
         )}
       </div>
+      <CreateSessionDialog
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onSave={handleCreateSave}
+        draft={buildDraft()}
+      />
     </Drawer>
+  )
+}
+
+/** Modal tạo buổi học pre-filled cho client trong drawer. */
+function CreateSessionDialog({ open, onClose, onSave, draft }) {
+  if (!open) return null
+  return (
+    <SessionDetailModal
+      open={open}
+      onClose={onClose}
+      session={draft}
+      allSessions={[]}
+      onSave={onSave}
+      onDelete={null}
+      isCreating
+    />
   )
 }
 

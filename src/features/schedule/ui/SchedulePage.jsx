@@ -5,22 +5,25 @@
  * - View switcher (Month/Week/Day/List)
  * - Date navigator (prev/next/today)
  * - Conflict detection banner
- * - Click-to-edit SessionDetailModal
+ * - Click-to-edit SessionDetailModal (sửa/xoá các buổi đã tạo)
  * - Drag-to-move (WeekView, DayView) via @dnd-kit
  * - ICS export
- * - Optimistic session updates
+ *
+ * Phase 11 (10/2026): tạo buổi mới đã được chuyển sang
+ * `/therapist/clients` → `ClientDossierDrawer` để luôn gắn với 1 client cụ
+ * thể. Trang này giờ chỉ quản lý (xem/sửa/kéo thả/xoá) các buổi đã có; không
+ * có nút "Tạo buổi mới" để tránh tạo buổi "ma" không gắn với bệnh nhân nào.
  */
 
 import { useMemo, useState } from 'react'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
-import { Calendar, Download, Plus, Sparkles } from 'lucide-react'
+import { Calendar, Download, Sparkles } from 'lucide-react'
 
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
 import { addDays, addMonths, addWeeks, formatMonthRange, formatWeekRange, formatVietnamese } from '@/features/schedule/domain/calendarUtils'
-import { detectConflicts, getOverlapMinutes } from '@/features/schedule/domain/conflictDetector'
+import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
 import {
-  useCreateSession,
   useDeleteSession,
   useRecurringRules,
   useScheduleSessions,
@@ -45,13 +48,11 @@ export function SchedulePage() {
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
-  const [isCreating, setIsCreating] = useState(false)
 
   // Sessions sống trong React Query cache nên tồn tại qua các lần chuyển trang
   // (bug P0: trước đây chỉ nằm trong useState nên tạo xong rời trang là mất).
   // Mọi mutation đều `invalidateQueries(['schedule','sessions'])` nên danh sách
-  // tự đồng bộ sau khi tạo / sửa / xoá.
-  const { mutate: createSession } = useCreateSession()
+  // tự đồng bộ sau khi sửa / xoá.
   const { mutate: updateSession } = useUpdateSession()
   const { mutate: deleteSession } = useDeleteSession()
   const push = useToastStore((s) => s.push)
@@ -98,62 +99,23 @@ export function SchedulePage() {
 
   const handleToday = () => setDate(new Date())
 
-  // Session click → open modal
+  // Session click → open modal (chế độ đọc, bấm "Chỉnh sửa" mới vào form).
   const handleSessionClick = (session) => {
-    setIsCreating(false)
     setSelectedSession(session)
     setModalOpen(true)
   }
 
   /**
-   * BUG P0: nút "Tạo buổi mới" trước đây không có onClick nên bấm không
-   * phản hồi. Nay mở modal với 1 draft trắng, mặc định nhảy tới ngày đang xem.
-   * Thêm toast vì modal mở lên ngay dưới thanh công cụ, người dùng dễ tưởng
-   * nút chết nếu không có phản hồi rõ ràng.
-   *
-   * `id: null` — buổi mới chưa có id (BE tự sinh). Id giả `ses-new-...` từng
-   * khiến `exists` luôn false; nay quyết định tạo/sửa dựa trên `isCreating`
-   * nên không còn phụ thuộc id giả.
-   */
-  const handleCreate = () => {
-    // Đặt giờ 09:00 đúng ngày đang xem trên lịch.
-    const start = new Date(date)
-    start.setHours(9, 0, 0, 0)
-    setIsCreating(true)
-    setSelectedSession({
-      id: null,
-      title: '',
-      description: '',
-      scheduledAt: start.toISOString(),
-      duration: 50,
-      type: 'video',
-      status: 'scheduled',
-      clientName: '',
-      notes: '',
-    })
-    setModalOpen(true)
-    push('info', 'Điền thông tin buổi học rồi bấm lưu.')
-  }
-
-  /**
-   * Lưu buổi hẹn — `SessionDetailModal` trả về patch; tạo mới hay sửa đều đi
-   * qua mutation thật rồi invalidate query nên lịch tự đồng bộ.
-   *
-   * Trả Promise để modal chỉ chuyển về chế độ đọc khi ghi thành công — trước
-   * đây UI báo "thành công" ngay cả khi request sau đó thất bại.
+   * Lưu buổi hẹn (chỉnh sửa — tạo mới đã chuyển sang ClientDossierDrawer).
+   * Trả Promise để modal chỉ chuyển về chế độ đọc khi ghi thành công.
    */
   const handleSave = (patch) =>
     new Promise((resolve, reject) => {
       const title = patch.title || 'buổi học'
       const onSuccess = (result) => {
-        push('success', isCreating ? `Đã tạo: ${title}` : `Đã cập nhật: ${title}`)
-        if (isCreating) {
-          setIsCreating(false)
-          setModalOpen(false)
-        } else {
-          const saved = Array.isArray(result) ? result[0] : result
-          setSelectedSession((prev) => ({ ...prev, ...(saved || patch) }))
-        }
+        push('success', `Đã cập nhật: ${title}`)
+        const saved = Array.isArray(result) ? result[0] : result
+        setSelectedSession((prev) => ({ ...prev, ...(saved || patch) }))
         resolve(result)
       }
       const onError = (err) => {
@@ -161,11 +123,7 @@ export function SchedulePage() {
         reject(err)
       }
 
-      if (isCreating || !patch.id) {
-        createSession({ ...patch, id: undefined }, { onSuccess, onError })
-      } else {
-        updateSession(patch, { onSuccess, onError })
-      }
+      updateSession(patch, { onSuccess, onError })
     })
 
   const handleDelete = (id) =>
@@ -255,9 +213,6 @@ export function SchedulePage() {
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={handleExportIcs}>
                 <Download className="mr-1.5 h-4 w-4" /> Export ICS
-              </Button>
-              <Button variant="brand" onClick={handleCreate}>
-                <Plus className="mr-1.5 h-4 w-4" /> Tạo buổi mới
               </Button>
             </div>
           </div>
@@ -356,7 +311,7 @@ export function SchedulePage() {
         allSessions={allSessions}
         onSave={handleSave}
         onDelete={handleDelete}
-        isCreating={isCreating}
+        isCreating={false}
       />
     </div>
   )

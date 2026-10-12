@@ -19,7 +19,12 @@ import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
  */
 export function ClientChatPage() {
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'ai', text: 'Chào bạn! Mình ở đây để lắng nghe. Bạn muốn chia sẻ điều gì hôm nay?' },
+    {
+      id: 'greeting',
+      sender: 'ai',
+      text: 'Chào bạn! Mình ở đây để lắng nghe. Bạn muốn chia sẻ điều gì hôm nay?',
+      pending: false,
+    },
   ])
   const [input, setInput] = useState('')
   const { data: crisisData } = useCrisisResources()
@@ -53,13 +58,29 @@ export function ClientChatPage() {
   const send = () => {
     if (!input.trim()) return
     const text = input.trim()
-    const crisis = detectCrisis(text, { hotlines: crisisData?.hotlines, location: '' })
-    const analysis = analyzeChatMessage(text)
+    // Tính sentiment/distortions/frameworks LOCAL để hiển thị ngay (chỉ là
+    // gợi ý CBT, không phải AI reply thật). Reply thật phải đợi BE LLM.
+    const localAnalysis = analyzeChatMessage(text)
+    const localCrisis = detectCrisis(text, {
+      hotlines: crisisData?.hotlines,
+      location: '',
+    })
     const userMsg = { id: Date.now(), sender: 'user', text }
-    const aiMsg = { id: Date.now() + 1, sender: 'ai', text: analysis.aiReply, analysis, crisis }
+    // KHÔNG set text ngay - hiển thị "Đang phân tích…" cho tới khi LLM response.
+    // Trước đây gán `text: localAnalysis.aiReply` (hardcoded mock) tạo cảm giác
+    // spam vì mỗi tin nhắn đều hiển thị ngay text giống hệt nhau.
+    const aiMsg = {
+      id: Date.now() + 1,
+      sender: 'ai',
+      text: '',
+      pending: true,
+      analysis: localAnalysis,
+      crisis: localCrisis,
+    }
     setMessages((m) => [...m, userMsg, aiMsg])
     setInput('')
 
+    // Keyword crisis detector (đồng bộ, hiển thị ngay)
     detectCrisisMutation.mutate(
       { text },
       {
@@ -74,6 +95,7 @@ export function ClientChatPage() {
       },
     )
 
+    // AI semantic crisis (chạy nền)
     aiCrisisMutation.mutate(
       { text },
       {
@@ -103,6 +125,10 @@ export function ClientChatPage() {
       },
     )
 
+    // LLM empathic reply (BE /ai/chat/analyze) - thay thế pending text
+    // Khi response về, set `pending: false` và cập nhật text + analysis.
+    // Khi fail/timeout, dùng fallback text từ local sentiment analyzer
+    // (KHÔNG dùng mock text spam - chỉ 1 fallback duy nhất khi BE không trả lời).
     aiChatMutation.mutate(
       {
         text,
@@ -112,13 +138,26 @@ export function ClientChatPage() {
       },
       {
         onSuccess: (aiResult) => {
-          if (!aiResult?.empathicReply) return
+          if (!aiResult?.empathicReply) {
+            // LLM không trả lời (null result) - giữ text pending = '' và đánh
+            // dấu failed để Message component hiển thị "AI chưa phản hồi".
+            setMessages((m) =>
+              m.map((msg) =>
+                msg.id === aiMsg.id
+                  ? { ...msg, pending: false, failed: true }
+                  : msg,
+              ),
+            )
+            return
+          }
           setMessages((m) =>
             m.map((msg) =>
               msg.id === aiMsg.id
                 ? {
                     ...msg,
                     text: aiResult.empathicReply,
+                    pending: false,
+                    failed: false,
                     analysis: {
                       ...msg.analysis,
                       distortions: Array.from(
@@ -130,6 +169,15 @@ export function ClientChatPage() {
                           : msg.analysis?.suggestedFrameworks ?? [],
                     },
                   }
+                : msg,
+            ),
+          )
+        },
+        onError: () => {
+          setMessages((m) =>
+            m.map((msg) =>
+              msg.id === aiMsg.id
+                ? { ...msg, pending: false, failed: true }
                 : msg,
             ),
           )
@@ -162,27 +210,22 @@ export function ClientChatPage() {
         .ed-msg   { animation: ed-msg-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
       `}</style>
 
-      <div className="mx-auto flex max-w-4xl flex-col" style={{ minHeight: 'calc(100vh - 12rem)' }}>
+      <div className="mx-auto flex h-full max-w-4xl flex-col overflow-hidden">
         {/* ─── Editorial header ─── */}
-        <section className="ed-rise pb-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+        <section className="ed-rise shrink-0 pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3">
             <div>
-              <div className="mb-2 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+              <div className="mb-1 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
                 <span className="h-px w-6 bg-slate-400" />
                 <span>Trợ lý AI · CBT</span>
               </div>
               <h1
-                className="text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+                className="bg-gradient-to-r from-brand-700 via-brand-700 to-emerald-700 bg-clip-text pb-1 text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-transparent"
                 style={{ fontFamily: 'var(--font-serif)' }}
               >
-                Trò chuyện với
-                <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
-                  {' '}
-                  AI
-                </em>
-                .
+                Trò chuyện với AI.
               </h1>
-              <p className="mt-3 text-[14px] text-slate-500">
+              <p className="mt-1 text-[13px] text-slate-500">
                 Chia sẻ cảm xúc, nhận gợi ý CBT framework phù hợp.
               </p>
             </div>
@@ -256,7 +299,7 @@ export function ClientChatPage() {
         {/* ─── Message list ─── */}
         <section
           ref={scrollRef}
-          className="ed-fade flex-1 space-y-5 overflow-y-auto py-6"
+          className="ed-fade min-h-0 flex-1 space-y-5 overflow-y-auto py-6"
           data-testid="ai-chat-message-list"
           style={{ animationDelay: '120ms' }}
         >
@@ -267,7 +310,7 @@ export function ClientChatPage() {
 
         {/* ─── Input bar (editorial underline) ─── */}
         <section
-          className="ed-fade border-t border-slate-300 pt-5"
+          className="ed-fade shrink-0 border-t border-slate-300 pt-5"
           style={{ animationDelay: '180ms' }}
         >
           {isHighCrisis ? (
@@ -314,9 +357,13 @@ export function ClientChatPage() {
 
 /* ──────────── Message bubble ──────────── */
 function Message({ message }) {
-  const { sender, text, analysis } = message
+  const { sender, text, analysis, pending, failed } = message
   const isUser = sender === 'user'
 
+  // Trạng thái AI message:
+  //  - pending=true: đang đợi LLM response → hiển thị dots animation
+  //  - failed=true: LLM không trả lời → hiển thị thông báo + nút retry
+  //  - pending=false & failed=undefined: text bình thường
   return (
     <div className={`ed-msg flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
       {/* Avatar */}
@@ -330,19 +377,50 @@ function Message({ message }) {
 
       {/* Bubble */}
       <div className={`max-w-[80%] ${isUser ? 'text-right' : 'text-left'}`}>
-        <div
-          className={`inline-block px-4 py-2.5 text-[15px] leading-relaxed ${
-            isUser
-              ? 'border border-slate-900 bg-white text-slate-900'
-              : 'border-l-2 border-brand-600/60 bg-white text-slate-900'
-          }`}
-          style={{ fontFamily: 'var(--font-serif)' }}
-        >
-          {text}
-        </div>
+        {pending ? (
+          // Đang đợi LLM - dots animation + label
+          <div
+            className="inline-flex items-center gap-2 border-l-2 border-brand-600/60 bg-white px-4 py-2.5 text-[15px] leading-relaxed"
+            style={{ fontFamily: 'var(--font-serif)' }}
+            data-testid="ai-pending"
+          >
+            <span className="flex items-center gap-1">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: '0ms' }} />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: '150ms' }} />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: '300ms' }} />
+            </span>
+            <span className="text-slate-500">Đang phân tích…</span>
+          </div>
+        ) : failed ? (
+          // LLM fail/timeout - thông báo rõ ràng
+          <div
+            className="inline-block border-l-2 border-amber-500 bg-amber-50/40 px-4 py-2.5 text-[15px] leading-relaxed text-amber-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
+            data-testid="ai-failed"
+          >
+            <span className="text-[12px] uppercase tracking-[0.14em] text-amber-700">
+              Chưa nhận phản hồi
+            </span>
+            <p className="mt-1">
+              AI trợ lý hiện không khả dụng. Bạn có thể thử lại bằng cách gửi
+              tin nhắn mới hoặc liên hệ tham vấn viên để được hỗ trợ trực tiếp.
+            </p>
+          </div>
+        ) : (
+          <div
+            className={`inline-block px-4 py-2.5 text-[15px] leading-relaxed ${
+              isUser
+                ? 'border border-slate-900 bg-white text-slate-900'
+                : 'border-l-2 border-brand-600/60 bg-white text-slate-900'
+            }`}
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {text}
+          </div>
+        )}
 
         {/* Analysis metadata */}
-        {analysis && !isUser && (
+        {analysis && !isUser && !pending && !failed && (
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[11px] text-slate-500">
             {analysis.sentiment && (
               <span>
