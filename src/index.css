@@ -99,6 +99,15 @@
   --ease-soft: cubic-bezier(0.075, 0.82, 0.165, 1);
   --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* === Typography ===
+     - Newsreader: serif editorial (Google Fonts, hỗ trợ đầy đủ tiếng Việt
+       precomposed glyphs — không cần combining diacritic như Georgia).
+     - Inter: sans-serif UI (modern, full Vietnamese).
+     Tailwind v4 nhận `--font-serif` / `--font-sans` làm utility
+     `font-serif` / `font-sans` tự động. */
+  --font-serif: "Newsreader", "Source Serif 4", "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Light + dark: 607 Glass Admin pattern */

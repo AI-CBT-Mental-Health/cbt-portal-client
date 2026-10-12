@@ -1,43 +1,23 @@
-import {
-  ArrowRight,
-  Award,
-  Briefcase,
-  CheckCircle2,
-  GitCompare,
-  Shield,
-  Sparkles,
-  Star,
-  X,
-} from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-} from '@/components/ui'
+import { Button } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { useAiMatching } from '@/features/ai/data/useAi'
 
 /**
- * @file ClientCounselorsPage — ranked counselors với match breakdown + compare modal.
+ * @file ClientCounselorsPage — ranked counselors với match breakdown + compare.
  *
  * Xếp hạng do BE tính (`GET /counselors/match/ranked`, thuật toán 7 trọng số
- * nằm ở `modules/matching/domain/matcher.ts`). Trước đây FE chấm lại bằng
- * `rankCounselors` với dữ liệu bịa thêm (`courseCount: 3`, `available: true`) —
- * cùng một người có thể ra hạng khác nhau giữa trang này và trang `/counselors`,
- * nên người bệnh không biết con số nào mới đúng.
+ * nằm ở `modules/matching/domain/matcher.ts`).
+ *
+ * Design: editorial list layout — mỗi counselor là 1 row với match score ở
+ * phải (như số trang trong tạp chí), compare là modal với typography chứ
+ * không phải table.
  */
 export function ClientCounselorsPage() {
   const location = useLocation()
-  // Fallback đọc từ sessionStorage: `location.state` chỉ tồn tại trong 1 lần
-  // navigate qua Link có `state` — mất khi user F5 hoặc click sidebar link.
-  // Lưu ở `finish()` của ClientIntakePage giúp user thấy lại context sau
-  // refresh, đồng thời cho phép test E2E inject context mà không cần đi qua
-  // từng bước intake wizard.
   const persistedContext = (() => {
     try {
       const raw = sessionStorage.getItem('cbt-intake-context')
@@ -48,9 +28,6 @@ export function ClientCounselorsPage() {
   })()
   const intakeContext = location.state || persistedContext || {}
 
-  // Không có kết quả PHQ-9 thì để BE tự suy ra chuyên môn/đối tượng từ intake
-  // text — bịa `score: 7` để có sẵn "mặc định trung bình" là ra lệnh chỉ định
-  // giả cho người chưa được đánh giá.
   const phqScore = intakeContext.phqResult?.score
   const crisis = intakeContext.phqResult?.crisis ?? false
 
@@ -66,15 +43,11 @@ export function ClientCounselorsPage() {
   })
   const ranked = data?.counselors || []
 
-  // AI matching (kimi-k3): đề xuất specialty/population + rationale từ intake.
-  // Gọi 1 lần khi có intakeText, fallback sang regex matcher nếu LLM fail.
   const intakeText = intakeContext.intakeText
   const aiMatching = useAiMatching()
   const aiRationale = aiMatching.data?.matchRationale
   const aiSpecialties = aiMatching.data?.suggestedSpecialties ?? []
-  const crisisCompetenceRequired = aiMatching.data?.crisisCompetenceRequired
 
-  // Gọi AI matching 1 lần khi mount nếu có intakeText.
   useEffect(() => {
     if (intakeText && intakeText.trim().length > 0 && !aiMatching.data && !aiMatching.isPending) {
       aiMatching.mutate({
@@ -87,7 +60,6 @@ export function ClientCounselorsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intakeText])
 
-  // Compare modal state
   const [compareIds, setCompareIds] = useState([])
   const [showCompare, setShowCompare] = useState(false)
 
@@ -100,92 +72,159 @@ export function ClientCounselorsPage() {
   const compareList = ranked.filter((c) => compareIds.includes(c.id))
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Matching</h6>
-        <h4>Tham vấn viên <em>phù hợp</em></h4>
-        <p>
-          Được xếp hạng theo chuyên môn, đối tượng phù hợp và điểm match tổng thể.
-          {phqScore != null && (
-            <>
-              {' '}
-              PHQ-9: <strong>{phqScore}/27</strong>
-              {crisis && ' • Crisis flag'}
-            </>
+    <div className="relative">
+      <style>{`
+        @keyframes ed-rise {
+          from { opacity: 0; transform: translateY(8px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ed-fade {
+          from { opacity: 0; } to { opacity: 1; }
+        }
+        @keyframes ed-overlay-in {
+          from { opacity: 0; }
+          to   { opacity: 1; }
+        }
+        @keyframes ed-scale-in {
+          from { opacity: 0; transform: scale(0.96) translateY(8px); }
+          to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .ed-fade { animation: ed-fade 0.6s ease-out both; }
+        .ed-overlay-in { animation: ed-overlay-in 0.2s ease-out both; }
+        .ed-scale-in   { animation: ed-scale-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .ed-divider {
+          background: linear-gradient(to bottom, transparent 0, rgba(15,23,42,0.08) 12%, rgba(15,23,42,0.08) 88%, transparent 100%);
+        }
+      `}</style>
+
+      <div className="mx-auto max-w-5xl">
+        {/* ─── Editorial header ─── */}
+        <section className="ed-rise pb-8">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <span className="h-px w-6 bg-slate-400" />
+            <span>Matching · {ranked.length} tham vấn viên</span>
+          </div>
+
+          <h1
+            className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            Người phù hợp với
+            <br />
+            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              hồ sơ
+            </em>{' '}
+            của bạn.
+          </h1>
+
+          <p
+            className="ed-fade mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-600"
+            style={{ animationDelay: '180ms' }}
+          >
+            Được xếp hạng theo chuyên môn, đối tượng phù hợp và điểm match tổng thể.
+            {phqScore != null && (
+              <>
+                {' '}
+                <span className="text-slate-900">
+                  PHQ-9: <strong>{phqScore}/27</strong>
+                </span>
+                {crisis && (
+                  <>
+                    {' · '}
+                    <span className="font-medium text-rose-700">crisis flag</span>
+                  </>
+                )}
+              </>
+            )}
+          </p>
+        </section>
+
+        {/* ─── AI rationale (editorial blockquote) ─── */}
+        {(aiRationale || aiMatching.isPending) && (
+          <section
+            className="ed-fade mb-10 border-l-2 border-brand-600/60 pl-5"
+            style={{ animationDelay: '220ms' }}
+          >
+            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+              AI phân tích
+            </div>
+            <p
+              className="mt-2 text-[20px] font-medium leading-snug text-slate-800"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {aiMatching.isPending
+                ? 'Đang phân tích intake của bạn…'
+                : `"${aiRationale}"`}
+            </p>
+            {aiSpecialties.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">Chuyên môn gợi ý</span>
+                {aiSpecialties.map((s) => (
+                  <span
+                    key={s}
+                    className="text-[13px] font-medium text-slate-700"
+                  >
+                    {s}
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ─── Counselor list (editorial rows) ─── */}
+        <section>
+          {isLoading ? (
+            <p className="py-10 text-center text-[14px] text-slate-500">Đang tải…</p>
+          ) : ranked.length === 0 ? (
+            <p className="py-10 text-center text-[14px] text-slate-500">
+              Chưa có tham vấn viên nào phù hợp với nhu cầu hiện tại.
+            </p>
+          ) : (
+            <ol className="border-t border-slate-200">
+              {ranked.map((c, i) => (
+                <CounselorRow
+                  key={c.id}
+                  counselor={c}
+                  index={i}
+                  isComparing={compareIds.includes(c.id)}
+                  onToggleCompare={() => toggleCompare(c.id)}
+                />
+              ))}
+            </ol>
           )}
-        </p>
+        </section>
+
+        {/* ─── Compare bar (sticky) ─── */}
+        {compareIds.length > 0 && (
+          <div className="ed-fade fixed bottom-6 left-1/2 z-30 -translate-x-1/2 border border-slate-900 bg-white shadow-2xl">
+            <div className="flex items-center gap-4 px-5 py-3">
+              <span className="text-[13px] font-medium text-slate-700">
+                Đã chọn {compareIds.length}/3
+              </span>
+              <span className="text-slate-300" aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => setCompareIds([])}
+                className="text-[13px] text-slate-500 transition hover:text-slate-900"
+              >
+                Xoá hết
+              </button>
+              <Button
+                size="sm"
+                variant="brand"
+                onClick={() => setShowCompare(true)}
+                disabled={compareIds.length < 2}
+              >
+                So sánh
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* AI matching rationale */}
-      {(aiRationale || aiMatching.isPending) && (
-        <Card variant="gradient-border">
-          <CardContent className="p-4">
-            <div className="flex items-start gap-2">
-              <Sparkles className="h-5 w-5 shrink-0 text-brand-600" />
-              <div className="flex-1">
-                <div className="text-sm font-bold text-brand-700">
-                  {aiMatching.isPending ? 'AI đang phân tích intake...' : 'AI gợi ý'}
-                </div>
-                {aiRationale && (
-                  <p className="mt-1 text-sm text-[var(--color-text)]">{aiRationale}</p>
-                )}
-                {aiSpecialties.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {aiSpecialties.map((s) => (
-                      <Badge key={s} variant="brand" className="text-xs">
-                        {s}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Compare bar */}
-      {compareIds.length > 0 && (
-        <Card variant="gradient-border" className="sticky top-20 z-10">
-          <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
-            <div className="flex items-center gap-2">
-              <GitCompare className="h-5 w-5 text-brand-600" />
-              <span className="text-sm font-medium">
-                Đã chọn {compareIds.length}/3 để so sánh
-              </span>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => setCompareIds([])}>
-                Xóa hết
-              </Button>
-              <Button variant="brand" size="sm" onClick={() => setShowCompare(true)}>
-                So sánh ngay
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isLoading ? (
-        <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
-      ) : ranked.length === 0 ? (
-        <p className="text-center text-[var(--color-muted)]">
-          Chưa có tham vấn viên nào phù hợp với nhu cầu hiện tại.
-        </p>
-      ) : (
-        <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {ranked.map((c) => (
-            <CounselorCard
-              key={c.id}
-              counselor={c}
-              isComparing={compareIds.includes(c.id)}
-              onToggleCompare={() => toggleCompare(c.id)}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Compare modal */}
+      {/* ─── Compare modal ─── */}
       {showCompare && compareList.length > 1 && (
         <CompareModal counselors={compareList} onClose={() => setShowCompare(false)} />
       )}
@@ -193,186 +232,247 @@ export function ClientCounselorsPage() {
   )
 }
 
-function CounselorCard({ counselor, isComparing, onToggleCompare }) {
+/* ──────────── Counselor row — editorial list entry ──────────── */
+function CounselorRow({ counselor, index, isComparing, onToggleCompare }) {
   const c = counselor
+  const matchTone =
+    c.matchScore >= 80 ? '#059669' : c.matchScore >= 60 ? '#0891b2' : '#d97706'
 
   return (
-    <Card interactive className="relative overflow-hidden">
-      {/* Match badge */}
-      <div className="absolute right-3 top-3">
-        <Badge
-          variant={c.matchScore >= 80 ? 'success' : c.matchScore >= 60 ? 'info' : 'warning'}
-          className="text-base font-bold"
-        >
-          ⭐ {c.matchScore}%
-        </Badge>
-      </div>
-
-      {/* Compare checkbox */}
-      <button
-        onClick={onToggleCompare}
-        className={`absolute left-3 top-3 flex h-6 w-6 items-center justify-center rounded border-2 transition ${
-          isComparing ? 'border-brand-500 bg-brand-500 text-white' : 'border-[var(--color-border)] bg-white'
-        }`}
-        aria-label="Chọn để so sánh"
-      >
-        {isComparing && <CheckCircle2 className="h-4 w-4" />}
-      </button>
-
-      <CardContent className="space-y-3 p-5">
-        <div className="pt-10 space-y-3">
-          <div>
-            <h3 className="truncate font-bold">{c.fullName}</h3>
-            <p className="truncate text-sm text-[var(--color-muted)]">{c.title}</p>
-          </div>
-
-        {/* Match reasons */}
-        {counselor.reasons && counselor.reasons.length > 0 && (
-          <div className="rounded-lg bg-brand-50 p-2.5 text-xs">
-            <strong className="text-brand-700">Lý do match:</strong>
-            <ul className="mt-1 space-y-0.5 text-[var(--color-text)]">
-              {counselor.reasons.slice(0, 3).map((r, i) => (
-                <li key={i} className="flex items-start gap-1">
-                  <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />
-                  <span>{r}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-1">
-          {c.specialty.slice(0, 3).map((s) => (
-            <Badge key={s} variant="brand">
-              {s}
-            </Badge>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
-          <span className="flex items-center gap-1">
-            <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {c.rating}
-          </span>
-          <span className="flex items-center gap-1">
-            <Briefcase className="h-3 w-3" /> {c.totalSessions} phiên
-          </span>
-          <span className="flex items-center gap-1">
-            <Award className="h-3 w-3" /> {c.experience} năm
-          </span>
-        </div>
-
-        {/* Clinical indicators */}
-        <div className="flex flex-wrap gap-1">
-          {c.crisisCompetent && (
-            <Badge variant="warning" className="text-xs">
-              <Shield className="mr-1 inline h-3 w-3" />
-              Crisis
-            </Badge>
-          )}
-          {c.maxSeverity && (
-            <Badge variant="info" className="text-xs">
-              Max: {c.maxSeverity}
-            </Badge>
-          )}
-        </div>
-
-        <div className="flex items-baseline justify-between border-t pt-3">
-          <div>
-            <div className="cbt-stat-card-value text-xl">{formatVND(c.pricePerSession)}</div>
-            <div className="text-xs text-[var(--color-muted)]">/ buổi</div>
-          </div>
-          <Link
-            to={`/counselors/${c.id}`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition-all duration-200 hover:gap-2 hover:text-brand-700"
-          >
-            Xem chi tiết <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-function CompareModal({ counselors, onClose }) {
-  const fields = [
-    { key: 'fullName', label: 'Họ tên' },
-    { key: 'specialty', label: 'Chuyên môn', format: (v) => v?.join(', ') },
-    { key: 'rating', label: 'Rating' },
-    { key: 'experience', label: 'Kinh nghiệm', format: (v) => `${v}+ năm` },
-    { key: 'pricePerSession', label: 'Phí / buổi', format: (v) => formatVND(v) },
-    { key: 'location', label: 'Vị trí' },
-    { key: 'languages', label: 'Ngôn ngữ' },
-    { key: 'populationSuitability', label: 'Đối tượng', format: (v) => v?.length },
-    { key: 'treatmentModalities', label: 'Phương pháp', format: (v) => v?.join(', ') },
-    { key: 'crisisCompetent', label: 'Crisis competent', format: (v) => (v ? '✓' : '✗') },
-    { key: 'maxSeverity', label: 'Max severity' },
-    { key: 'matchScore', label: 'Match score', suffix: '%' },
-  ]
-
-  return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong khối bên dưới.
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      // Chỉ đóng khi bấm TRÚNG lớp phủ, dùng `e.target === e.currentTarget` thay
-      // vì stopPropagation trên lớp con — không cần handler ở lớp bên trong nên
-      // không phát sinh lỗi a11y "static element interactions".
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.()
-      }}
+    <li
+      className="ed-rise group relative border-b border-slate-200"
+      style={{ animationDelay: `${index * 60}ms` }}
     >
-      {
-        /* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- khối nội dung chỉ dùng handler để bắt phím Escape; các điều khiển tương tác thật nằm ở nút bên trong. */
-        <div
-          className="max-h-[90vh] w-full max-w-5xl overflow-auto rounded-[var(--radius-card)] bg-white shadow-2xl"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onClose?.()
-          }}
-        >
-        <div className="sticky top-0 flex items-center justify-between border-b bg-white p-4">
-          <h2 className="text-xl font-bold">So sánh {counselors.length} tham vấn viên</h2>
-          <button onClick={onClose} className="rounded-full p-2 hover:bg-brand-50">
-            <X className="h-5 w-5" />
+      <div className="grid gap-6 py-6 sm:grid-cols-12 sm:items-center sm:gap-8">
+        {/* Compare checkbox */}
+        <div className="sm:col-span-1">
+          <button
+            type="button"
+            onClick={onToggleCompare}
+            aria-label="Chọn để so sánh"
+            aria-pressed={isComparing}
+            className={`relative flex h-5 w-5 items-center justify-center border-2 transition ${
+              isComparing
+                ? 'border-slate-900 bg-slate-900'
+                : 'border-slate-300 bg-white hover:border-slate-500'
+            }`}
+          >
+            {isComparing && (
+              <svg viewBox="0 0 12 12" className="h-3 w-3 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 6.5L4.5 9 10 3.5" />
+              </svg>
+            )}
           </button>
         </div>
 
-        <div className="overflow-x-auto p-4">
-          <table className="w-full text-sm">
-            <thead>
-              <tr>
-                <th className="border-b p-3 text-left text-xs text-[var(--color-muted)]">Tiêu chí</th>
-                {counselors.map((c) => (
-                  <th key={c.id} className="border-b p-3 text-center">
-                    <div className="font-bold">{c.fullName}</div>
-                    <div className="text-xs text-[var(--color-muted)]">{c.title}</div>
-                    <Badge variant="info" className="mt-1">
-                      {c.matchScore}%
-                    </Badge>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((f) => (
-                <tr key={f.key}>
-                  <td className="border-b p-3 font-medium">{f.label}</td>
-                  {counselors.map((c) => {
-                    const val = c[f.key]
-                    const display = f.format ? f.format(val) : val
-                    return (
-                      <td key={c.id} className="border-b p-3 text-center">
-                        {display}
-                        {f.suffix && f.suffix}
-                      </td>
-                    )
-                  })}
-                </tr>
+        {/* Initials avatar */}
+        <div className="sm:col-span-1">
+          <div
+            className="flex h-12 w-12 items-center justify-center rounded-full text-[14px] font-semibold transition group-hover:scale-105"
+            style={{ backgroundColor: '#f1f5f9', color: '#475569' }}
+          >
+            {c.fullName
+              ?.split(' ')
+              .slice(-2)
+              .map((s) => s.charAt(0))
+              .join('')
+              .toUpperCase() || 'TV'}
+          </div>
+        </div>
+
+        {/* Tên + meta + reasons */}
+        <div className="sm:col-span-7">
+          <h3
+            className="text-[20px] font-medium leading-tight text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {c.fullName}
+          </h3>
+          <p className="mt-0.5 text-[13px] text-slate-500">{c.title}</p>
+
+          {/* Match reasons */}
+          {counselor.reasons && counselor.reasons.length > 0 && (
+            <ul className="mt-3 space-y-1">
+              {counselor.reasons.slice(0, 2).map((r, i) => (
+                <li
+                  key={i}
+                  className="flex items-baseline gap-2 text-[13px] text-slate-600"
+                >
+                  <span
+                    className="inline-block h-1 w-1 shrink-0 translate-y-[-2px] rounded-full"
+                    style={{ backgroundColor: matchTone }}
+                  />
+                  {r}
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          )}
+
+          {/* Specialty + indicators */}
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
+            {c.specialty?.slice(0, 2).map((s, i) => (
+              <span key={s}>
+                {i > 0 && <span className="mr-3 text-slate-300">·</span>}
+                <span className="text-slate-700">{s}</span>
+              </span>
+            ))}
+            {c.crisisCompetent && (
+              <span className="ml-2 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-rose-700">
+                Crisis
+              </span>
+            )}
+          </div>
         </div>
+
+        {/* Match score + price + CTA */}
+        <div className="sm:col-span-3 sm:text-right">
+          <div
+            className="text-[40px] font-medium leading-none tabular-nums"
+            style={{ fontFamily: 'var(--font-serif)', color: matchTone }}
+          >
+            {c.matchScore}
+            <span className="ml-0.5 text-base text-slate-400">%</span>
+          </div>
+          <div className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+            Match
+          </div>
+          <div className="mt-3 text-[15px] font-medium text-slate-700 tabular-nums">
+            {formatVND(c.pricePerSession)}
+            <span className="ml-1 text-[11px] text-slate-400">/ buổi</span>
+          </div>
+          <Link
+            to={`/counselors/${c.id}`}
+            className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-slate-900 transition hover:gap-2 hover:text-brand-700"
+          >
+            Xem hồ sơ
+            <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </Link>
         </div>
-      }
+      </div>
+    </li>
+  )
+}
+
+/* ──────────── Compare modal — editorial layout, không table ──────────── */
+function CompareModal({ counselors, onClose }) {
+  // Đóng khi click overlay hoặc nhấn Escape
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose?.()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div
+      className="ed-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose?.()}
+    >
+      <div className="ed-scale-in max-h-[90vh] w-full max-w-4xl overflow-y-auto bg-white shadow-2xl">
+        {/* Header */}
+        <div className="flex items-baseline justify-between border-b border-slate-200 px-6 py-5">
+          <div>
+            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+              So sánh
+            </div>
+            <h2
+              className="mt-1 text-[24px] font-medium tracking-[-0.01em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {counselors.length} tham vấn viên
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center text-slate-500 transition hover:text-slate-900"
+            aria-label="Đóng"
+          >
+            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M3 3l10 10M13 3L3 13" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Body — grid 2-3 cột, mỗi counselor là 1 column typography */}
+        <div className={`grid gap-0 divide-x divide-slate-200 ${counselors.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          {counselors.map((c) => (
+            <div key={c.id} className="px-6 py-6">
+              {/* Initials */}
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-[16px] font-semibold text-slate-600">
+                {c.fullName
+                  ?.split(' ')
+                  .slice(-2)
+                  .map((s) => s.charAt(0))
+                  .join('')
+                  .toUpperCase() || 'TV'}
+              </div>
+
+              <h3
+                className="mt-4 text-[18px] font-medium text-slate-900"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                {c.fullName}
+              </h3>
+              <p className="mt-0.5 text-[12px] text-slate-500">{c.title}</p>
+
+              {/* Match score */}
+              <div className="mt-5 border-t border-slate-200 pt-4">
+                <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  Match
+                </div>
+                <div
+                  className="mt-1 text-[36px] font-medium leading-none tabular-nums"
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    color: c.matchScore >= 80 ? '#059669' : c.matchScore >= 60 ? '#0891b2' : '#d97706',
+                  }}
+                >
+                  {c.matchScore}
+                  <span className="ml-0.5 text-base text-slate-400">%</span>
+                </div>
+              </div>
+
+              {/* Fields list */}
+              <dl className="mt-5 space-y-3 border-t border-slate-200 pt-4">
+                <CompareField label="Chuyên môn" value={c.specialty?.join(', ')} />
+                <CompareField label="Kinh nghiệm" value={`${c.experience}+ năm`} />
+                <CompareField label="Rating" value={c.rating} />
+                <CompareField label="Phí / buổi" value={formatVND(c.pricePerSession)} />
+                <CompareField label="Vị trí" value={c.location} />
+                <CompareField label="Ngôn ngữ" value={c.languages?.join(', ')} />
+                <CompareField label="Phương pháp" value={c.treatmentModalities?.join(', ')} />
+                <CompareField
+                  label="Crisis competent"
+                  value={c.crisisCompetent ? 'Có' : 'Không'}
+                />
+                <CompareField label="Max severity" value={c.maxSeverity} />
+              </dl>
+
+              <Link
+                to={`/counselors/${c.id}`}
+                className="mt-6 inline-flex w-full items-center justify-center border border-slate-900 px-4 py-2 text-[13px] font-medium text-slate-900 transition hover:bg-slate-900 hover:text-white"
+              >
+                Xem hồ sơ
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CompareField({ label, value }) {
+  return (
+    <div>
+      <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-[14px] text-slate-900">
+        {value || <span className="text-slate-300">—</span>}
+      </dd>
     </div>
   )
 }

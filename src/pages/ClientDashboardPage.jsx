@@ -1,26 +1,11 @@
-import {
-  Activity,
-  ArrowRight,
-  Brain,
-  ClipboardList,
-  FileQuestion,
-  Heart,
-  MessageCircle,
-  MessageSquare,
-  PenLine,
-  Sparkles,
-  UserCheck,
-} from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import {
   Badge,
   Button,
   Card,
   CardContent,
-  Counter,
-  DecorativeBlob,
-  SectionHeading,
 } from '@/components/ui'
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
@@ -31,12 +16,14 @@ import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
- * @file ClientDashboardPage — với design soul: stat cards gradient + quick actions grid.
+ * @file ClientDashboardPage — entry point của client.
  *
- * Toàn bộ số liệu đến từ `GET /dashboard/client` + `GET /schedule/sessions`.
- * Trước đây số PHQ-9 (12), phiên sắp tới và bài tập đều **ghi cứng** trong
- * component — mọi bệnh nhân thấy đúng một bệnh nhân giả, và bệnh nhân thật vẫn
- * không thấy điểm của mình. Đây là lý do cần đọc API chứ không phải mock.
+ * Single-column editorial flow: mỗi section là 1 block typography với divider
+ * thay vì Card wrapper. Mục tiêu: landing page cảm thấy như "cuốn sổ tay cá nhân"
+ * chứ không phải dashboard AI-generated.
+ *
+ * Dữ liệu từ: `GET /dashboard/client`, `GET /schedule/sessions`,
+ * `GET /chat/threads`.
  */
 export function ClientDashboardPage() {
   const user = getCurrentUser()
@@ -46,22 +33,22 @@ export function ClientDashboardPage() {
   const { data: chatData } = useChatThreads()
   const createThread = useCreateThread()
 
-  // Điểm PHQ-9 mới nhất. BE trả `phq9History` tối đa 10 bản ghi, mới nhất trước.
+  // PHQ-9 mới nhất. BE trả `phq9History` mới nhất trước.
   const latestPhq9 = data?.phq9History?.[0]
   const phq9Score = latestPhq9?.score ?? null
   const phq9Severity = phq9Score != null ? phq9SeverityFromScore(phq9Score) : null
 
-  // Buổi hẹn sắp tới: BE đã lọc theo `clientId = req.user.id` cho role client.
+  // Phiên sắp tới — lọc tương lai, sort ASC, giới hạn 3.
   const upcomingSessions = (sessions || [])
     .filter((s) => new Date(s.scheduledAt) >= new Date() && s.status !== 'cancelled')
     .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
     .slice(0, 3)
 
-  // Mức nguy hiểm: 15+ điểm PHQ-9 cần can thiệp an toàn tích cực. Cờ `crisis`
-  // (câu 9) ưu tiên hơn vì là dấu hiệu trực tiếp hơn tổng điểm.
-  const isCrisis = latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
+  // Crisis: câu 9 ưu tiên hơn tổng điểm.
+  const isCrisis =
+    latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
 
-  // Thread của client với assigned counselor (nếu có).
+  // Thread chat.
   const myThread = (chatData?.threads || [])[0] || null
   const handleOpenChat = () => {
     if (myThread) {
@@ -69,9 +56,7 @@ export function ClientDashboardPage() {
     } else if (data?.counselor?.id) {
       createThread.mutate(
         { counselorId: data.counselor.id },
-        {
-          onSuccess: (thread) => navigate(`/client/chat/${thread.id}`),
-        },
+        { onSuccess: (thread) => navigate(`/client/chat/${thread.id}`) },
       )
     } else {
       navigate('/client/chat')
@@ -79,289 +64,369 @@ export function ClientDashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Welcome */}
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-eduwell p-6 text-white shadow-glow-brand sm:p-8">
-        <DecorativeBlob color="primary" size="md" position="top-right" opacity={0.25} />
-        <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.2} />
-        <div className="relative flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Badge variant="brand" className="mb-2 bg-white/20 text-white">
-              <Sparkles className="h-3 w-3" /> Hôm nay
-            </Badge>
-            <h1 className="text-2xl font-extrabold sm:text-3xl">
-              Xin chào, {user?.fullName ?? 'bạn'} 👋
-            </h1>
-            <p className="mt-1 text-white/90">
-              Tiếp tục hành trình chăm sóc sức khỏe tinh thần của bạn
-            </p>
-          </div>
-          <Link to="/client/mood" className="cbt-btn-pill bg-white text-brand-700 hover:bg-white">
-            <Heart className="h-4 w-4" fill="currentColor" /> Ghi mood hôm nay
-          </Link>
-        </div>
-      </div>
+    <div className="relative">
+      {/* Shared animations */}
+      <style>{`
+        @keyframes ed-rise {
+          from { opacity: 0; transform: translateY(8px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ed-fade {
+          from { opacity: 0; } to { opacity: 1; }
+        }
+        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .ed-fade { animation: ed-fade 0.6s ease-out both; }
+        .ed-divider {
+          background: linear-gradient(to bottom,
+            transparent 0,
+            rgba(15,23,42,0.08) 12%,
+            rgba(15,23,42,0.08) 88%,
+            transparent 100%);
+        }
+        @keyframes ed-pulse {
+          0%, 100% { opacity: 0.7; }
+          50%       { opacity: 1; }
+        }
+        .ed-pulse { animation: ed-pulse 2s ease-in-out infinite; }
+      `}</style>
 
-      {/* Crisis banner nếu PHQ-9 cao */}
-      {isCrisis && (
-        <div className="cbt-crisis-banner">
-          <div className="cbt-crisis-banner-icon">
-            <Heart className="h-4 w-4" fill="currentColor" />
+      <div className="mx-auto max-w-4xl">
+        {/* ─── Welcome ─── */}
+        <section className="ed-rise pb-8">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <span className="h-px w-6 bg-slate-400" />
+            <span>Xin chào</span>
           </div>
-          <div>
-            <div className="font-bold text-red-900">Chúng tôi quan tâm đến bạn</div>
-            <div className="text-sm text-red-800">
-              Điểm PHQ-9 của bạn đang ở mức đáng lo ngại. Hãy gọi ngay{' '}
-              <a href="tel:111" className="font-bold underline">
-                111
-              </a>{' '}
-              (khủng hoảng tâm lý, miễn phí, 24/7) hoặc{' '}
-              <a href="tel:115" className="font-bold underline">
-                115
-              </a>{' '}
-              (cấp cứu y tế).
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Connection requests banner (Phase 2) */}
-      <ConnectionRequestsBanner />
-
-      {/* Counselor card (Phase 10) — entry point chính vào chat với TVV */}
-      {data?.counselor && (
-        <Card>
-          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-eduwell text-base font-bold text-white shadow-glow-brand">
-                <UserCheck className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="truncate font-bold">
-                    {data.counselor.title} {data.counselor.fullName}
-                  </h3>
-                  <Badge variant="success">Đã kết nối</Badge>
-                </div>
-                <p className="text-xs text-[var(--color-muted)]">
-                  {data.counselor.specialty ||
-                    'Tham vấn viên đang đồng hành cùng bạn trong quá trình trị liệu.'}
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                type="button"
-                variant="brand"
-                onClick={handleOpenChat}
-                disabled={createThread.isPending}
-                className="gap-1.5"
-                data-testid="open-counselor-chat-button"
-              >
-                <MessageSquare className="h-4 w-4" />
-                {myThread ? 'Mở chat' : createThread.isPending ? 'Đang mở...' : 'Bắt đầu chat'}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Stats row */}
-      <div className="cbt-stagger grid gap-4 md:grid-cols-3">
-        <div className="cbt-stat-card">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="cbt-stat-card-label">PHQ-9 gần nhất</div>
-              {isLoading ? (
-                <div className="mt-1 h-9 w-24 animate-pulse rounded bg-brand-50" />
-              ) : phq9Score == null ? (
-                <>
-                  <div className="cbt-stat-card-value mt-1">—</div>
-                  <Badge variant="info" className="mt-2">Chưa đánh giá</Badge>
-                </>
-              ) : (
-                <>
-                  <div
-                    className="mt-1 text-3xl font-black"
-                    style={{ color: severityColor(phq9Severity.level) }}
-                  >
-                    {phq9Score}
-                    <span className="text-base font-medium text-[var(--color-muted)]">/27</span>
-                  </div>
-                  <Badge variant="info" className="mt-2">{severityLabel(phq9Severity.level)}</Badge>
-                </>
-              )}
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-              <ClipboardList className="h-5 w-5" />
-            </div>
-          </div>
-          <Link
-            to="/client/screening"
-            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
+          <h1
+            className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
           >
-            Xem tiến triển &amp; làm lại <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+            Chào {user?.fullName?.split(' ').pop() ?? 'bạn'},
+            <br />
+            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              hành trình
+            </em>{' '}
+            hôm nay.
+          </h1>
 
-        <div className="cbt-stat-card">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="cbt-stat-card-label">Phiên sắp tới</div>
-              <div className="cbt-stat-card-value mt-1">
-                <Counter target={upcomingSessions.length} duration={1200} />
-              </div>
-              {data?.counselor && (
-                <p className="mt-2 text-sm text-[var(--color-muted)]">
-                  với {data.counselor.title} {data.counselor.fullName}
-                </p>
-              )}
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-              <MessageCircle className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="mt-3 text-xs text-[var(--color-muted)]">
-            {upcomingSessions[0]
-              ? formatDateTime(upcomingSessions[0].scheduledAt)
-              : 'Chưa có lịch'}
-          </p>
-        </div>
-
-        <div className="cbt-stat-card">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="cbt-stat-card-label">Chương trình đang học</div>
-              <div className="cbt-stat-card-value mt-1">
-                <Counter target={data?.counts?.activeEnrollments ?? 0} duration={1200} />
-              </div>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-              <PenLine className="h-5 w-5" />
-            </div>
-          </div>
-          <Link
-            to="/client/curriculum"
-            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
-          >
-            Xem chương trình <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Safety plan + mood summary từ BE */}
-      {(data?.safetyPlan || data?.counts?.moodLogs > 0) && !isError && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {data?.safetyPlan && (
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold">Safety Plan</h3>
-                  <Badge variant={data.safetyPlan.completionPercent >= 100 ? 'success' : 'warning'}>
-                    {data.safetyPlan.completionPercent}% hoàn thành
-                  </Badge>
-                </div>
-                <p className="mt-2 text-sm text-[var(--color-muted)]">
-                  Cập nhật lần cuối {formatDateTime(data.safetyPlan.updatedAt)}
-                </p>
-                {data.safetyPlan.completionPercent < 100 && (
-                  <Link
-                    to="/client/crisis-support"
-                    className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
-                  >
-                    Hoàn thiện kế hoạch an toàn <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                )}
-              </CardContent>
-            </Card>
-          )}
-          {data?.counts?.moodLogs > 0 && (
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold">Mood log</h3>
-                  <Badge variant="brand">{data.counts.moodLogs} lần ghi</Badge>
-                </div>
-                <p className="mt-2 text-sm text-[var(--color-muted)]">
-                  Ghi cảm xúc hằng ngày giúp tham vấn viên theo dõi diễn biến của bạn.
-                </p>
-                <Link
-                  to="/client/mood"
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
-                >
-                  Mở mood log <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
-
-      {/* Quick actions */}
-      <Card>
-        <CardContent className="p-6">
-          <SectionHeading eyebrow="Nhanh" title="Hành động nhanh" />
-          <div className="cbt-stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <QuickAction to="/client/intake" icon={ClipboardList} label="Đánh giá PHQ-9" />
-            <QuickAction to="/client/screening" icon={Activity} label="Tiến triển &amp; GAD-7" />
-            <QuickAction to="/client/chat" icon={MessageCircle} label="Chat với AI" />
-            <QuickAction to="/client/mood" icon={PenLine} label="Ghi mood" />
-            <QuickAction to="/client/articles" icon={Brain} label="Đọc bài viết" />
-            <QuickAction to="/client/quizzes" icon={FileQuestion} label="Quiz của tôi" />
-            <QuickAction to="/client/curriculum" icon={ClipboardList} label="Chương trình" />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Buổi hẹn sắp tới */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold">Buổi hẹn sắp tới</h2>
-            <Link to="/client/sessions" className="text-sm font-semibold text-brand-600 hover:underline">
-              Xem tất cả
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <Link
+              to="/client/mood"
+              className="group inline-flex items-center gap-2 border-b-2 border-slate-900 pb-0.5 text-[15px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+            >
+              Ghi mood hôm nay
+              <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </Link>
+            <span className="text-slate-300" aria-hidden="true">·</span>
+            <Link
+              to="/client/screening"
+              className="text-[15px] text-slate-500 transition hover:text-slate-900"
+            >
+              Xem điểm sàng lọc
+            </Link>
+            <span className="text-slate-300" aria-hidden="true">·</span>
+            <Link
+              to="/client/chat"
+              className="text-[15px] text-slate-500 transition hover:text-slate-900"
+            >
+              Bắt đầu trò chuyện
             </Link>
           </div>
-          {upcomingSessions.length === 0 ? (
-            <p className="text-sm text-[var(--color-muted)]">Chưa có buổi hẹn nào sắp tới.</p>
-          ) : (
-            <div className="space-y-3">
-              {upcomingSessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-center justify-between rounded-lg border border-[var(--color-border)] p-3 transition-colors hover:bg-[var(--color-surface-2)]"
-                >
+        </section>
+
+        {/* ─── Crisis banner ─── */}
+        {isCrisis && (
+          <section className="ed-fade mt-6 border-l-4 border-rose-500 bg-rose-50/70 px-5 py-4" style={{ animationDelay: '100ms' }}>
+            <p className="text-[13px] font-medium text-rose-800">
+              Điểm PHQ-9 của bạn ở mức cần được hỗ trợ thêm.{' '}
+              Nếu bạn đang gặp khó khăn, hãy gọi{' '}
+              <a href="tel:111" className="font-bold underline underline-offset-2">111</a>{' '}
+              (khủng hoảng tâm lý, 24/7) hoặc{' '}
+              <a href="tel:115" className="font-bold underline underline-offset-2">115</a>{' '}
+              (cấp cứu).
+            </p>
+          </section>
+        )}
+
+        {/* ─── Connection requests ─── */}
+        <section className="ed-fade mt-8" style={{ animationDelay: '150ms' }}>
+          <ConnectionRequestsBanner />
+        </section>
+
+        {/* ─── Counselor + PHQ-9 ─── */}
+        <section className="ed-fade mt-10 border-y border-slate-200 py-8" style={{ animationDelay: '200ms' }}>
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+            {/* Counselor */}
+            {data?.counselor ? (
+              <div className="flex-1">
+                <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  Tham vấn viên
+                </div>
+                <div className="mt-3 flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </div>
                   <div>
-                    <div className="font-semibold">{s.title}</div>
-                    <div className="text-xs text-[var(--color-muted)]">
-                      {formatDateTime(s.scheduledAt)}
-                      {s.clientName ? ` · ${s.clientName}` : ''}
+                    <div className="text-[17px] font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
+                      {data.counselor.title} {data.counselor.fullName}
+                    </div>
+                    <div className="mt-0.5 text-[13px] text-slate-500">
+                      {data.counselor.specialty || 'Đang đồng hành cùng bạn'}
                     </div>
                   </div>
-                  <Badge variant="info">{s.duration} phút</Badge>
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <Button
+                    variant="brand"
+                    onClick={handleOpenChat}
+                    disabled={createThread.isPending}
+                  >
+                    {myThread ? 'Mở chat' : createThread.isPending ? 'Đang mở…' : 'Bắt đầu chat'}
+                  </Button>
+                  <span className="flex items-center gap-1.5 text-[12px] text-slate-500">
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 ed-pulse" />
+                    Đã kết nối
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1">
+                <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  Tham vấn viên
+                </div>
+                <p className="mt-3 text-[15px] leading-relaxed text-slate-500">
+                  Bạn chưa được kết nối với tham vấn viên. Hệ thống sẽ tự động ghép khi có vị trí phù hợp.
+                </p>
+              </div>
+            )}
 
-/**
- * @param {{ to: string, icon: React.ComponentType<{className?: string}>, label: string }} props
- */
-function QuickAction({ to, icon: Icon, label }) {
-  return (
-    <Link
-      to={to}
-      className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-gradient-to-br from-brand-50 to-white p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-md"
-    >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand transition-transform duration-200 group-hover:scale-110">
-        <Icon className="h-6 w-6" />
+            {/* PHQ-9 stat */}
+            <div className="shrink-0 sm:text-right">
+              <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                PHQ-9 gần nhất
+              </div>
+              {isLoading ? (
+                <div className="mt-2 h-10 w-16 animate-pulse rounded bg-slate-100" />
+              ) : phq9Score == null ? (
+                <div className="mt-2 text-[28px] font-medium text-slate-300 tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>
+                  —
+                </div>
+              ) : (
+                <div className="mt-2 text-right">
+                  <div
+                    className="text-[42px] font-medium leading-none text-slate-900 tabular-nums"
+                    style={{ fontFamily: 'var(--font-serif)', color: severityColor(phq9Severity?.level) }}
+                  >
+                    {phq9Score}
+                    <span className="ml-1 text-base text-slate-400">/ 27</span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-end gap-2">
+                    <span
+                      className="inline-block h-2 w-2 rounded-full"
+                      style={{ backgroundColor: severityColor(phq9Severity?.level) }}
+                    />
+                    <span className="text-[13px] font-medium text-slate-700">
+                      {severityLabel(phq9Severity?.level)}
+                    </span>
+                  </div>
+                </div>
+              )}
+              <Link
+                to="/client/screening"
+                className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-brand-600 transition hover:text-brand-800"
+              >
+                Xem chi tiết →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Quick nav ─── */}
+        <section className="ed-fade mt-10" style={{ animationDelay: '300ms' }}>
+          <div className="mb-5 flex items-baseline justify-between border-b border-slate-200 pb-2">
+            <h2
+              className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Điều bạn có thể làm
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { to: '/client/screening', label: 'Làm lại sàng lọc', sub: 'GAD-7 · PHQ-9', accent: '#0d9488' },
+              { to: '/client/mood', label: 'Ghi mood hôm nay', sub: 'Nhật ký cảm xúc', accent: '#0891b2' },
+              { to: '/client/chat', label: 'Trò chuyện với AI', sub: 'Tự động, 24/7', accent: '#7c3aed' },
+              { to: '/client/articles', label: 'Đọc bài viết', sub: 'Giáo dục tâm lý', accent: '#db2777' },
+              { to: '/client/quizzes', label: 'Quiz của tôi', sub: 'Kiểm tra hiểu biết', accent: '#d97706' },
+              { to: '/client/curriculum', label: 'Chương trình CBT', sub: 'Bài tập hàng tuần', accent: '#059669' },
+            ].map((item, i) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="ed-rise group flex items-center gap-4 border-b border-slate-200 pb-4 transition hover:border-brand-400"
+                style={{ animationDelay: `${300 + i * 50}ms` }}
+              >
+                {/* Accent dot */}
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full transition-transform group-hover:scale-150"
+                  style={{ backgroundColor: item.accent }}
+                  aria-hidden="true"
+                />
+                <div>
+                  <div className="text-[15px] font-medium text-slate-900 transition group-hover:text-brand-700">
+                    {item.label}
+                  </div>
+                  <div className="text-[12px] text-slate-400">{item.sub}</div>
+                </div>
+                <svg
+                  className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
+                  viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                >
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* ─── Safety plan + Mood ─── */}
+        {(data?.safetyPlan || (data?.counts?.moodLogs ?? 0) > 0) && (
+          <section className="ed-fade mt-10 border-y border-slate-200 py-8" style={{ animationDelay: '400ms' }}>
+            <div className="mb-5 flex items-baseline justify-between">
+              <h2
+                className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                Theo dõi
+              </h2>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              {data?.safetyPlan && (
+                <div className="ed-rise" style={{ animationDelay: '420ms' }}>
+                  <div className="flex items-center justify-between">
+                    <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                      Safety Plan
+                    </div>
+                    <span
+                      className={`text-[12px] font-medium ${
+                        data.safetyPlan.completionPercent >= 100
+                          ? 'text-emerald-600'
+                          : 'text-amber-600'
+                      }`}
+                    >
+                      {data.safetyPlan.completionPercent}%
+                    </span>
+                  </div>
+                  {/* Progress bar */}
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-brand-600 transition-all duration-700"
+                      style={{ width: `${data.safetyPlan.completionPercent}%` }}
+                    />
+                  </div>
+                  <p className="mt-3 text-[13px] text-slate-500">
+                    {data.safetyPlan.completionPercent >= 100
+                      ? 'Đã hoàn thành.'
+                      : `Cập nhật lần cuối ${formatDateTime(data.safetyPlan.updatedAt)}`}
+                  </p>
+                  {data.safetyPlan.completionPercent < 100 && (
+                    <Link
+                      to="/client/crisis-support"
+                      className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 hover:text-brand-800"
+                    >
+                      Hoàn thiện kế hoạch →
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              {(data?.counts?.moodLogs ?? 0) > 0 && (
+                <div className="ed-rise" style={{ animationDelay: '440ms' }}>
+                  <div className="flex items-center justify-between">
+                    <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                      Mood log
+                    </div>
+                    <span className="text-[12px] font-medium text-brand-600">
+                      {data.counts.moodLogs} ngày
+                    </span>
+                  </div>
+                  <p className="mt-3 text-[13px] leading-relaxed text-slate-500">
+                    Bạn đã ghi {data.counts.moodLogs} ngày. Ghi thường xuyên giúp tham vấn viên hiểu bạn hơn.
+                  </p>
+                  <Link
+                    to="/client/mood"
+                    className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 hover:text-brand-800"
+                  >
+                    Mở nhật ký →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* ─── Upcoming sessions ─── */}
+        <section className="ed-fade mt-10" style={{ animationDelay: '480ms' }}>
+          <div className="mb-5 flex items-baseline justify-between border-b border-slate-200 pb-2">
+            <h2
+              className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Phiên sắp tới
+            </h2>
+            {upcomingSessions.length > 0 && (
+              <Link
+                to="/client/sessions"
+                className="text-[12px] font-medium text-slate-500 transition hover:text-slate-900"
+              >
+                Xem tất cả →
+              </Link>
+            )}
+          </div>
+
+          {upcomingSessions.length === 0 ? (
+            <p className="py-6 text-[15px] text-slate-400">
+              Chưa có buổi hẹn nào sắp tới.
+            </p>
+          ) : (
+            <ol className="divide-y divide-slate-200">
+              {upcomingSessions.map((s, i) => (
+                <li
+                  key={s.id}
+                  className="ed-rise flex items-center justify-between py-5"
+                  style={{ animationDelay: `${500 + i * 60}ms` }}
+                >
+                  <div>
+                    <div
+                      className="text-[16px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {s.title}
+                    </div>
+                    <div className="mt-1 text-[13px] text-slate-500">
+                      {formatDateTime(s.scheduledAt)}
+                      {s.duration ? ` · ${s.duration} phút` : ''}
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                      {s.duration} phút
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       </div>
-      <span className="text-sm font-semibold">{label}</span>
-    </Link>
+    </div>
   )
 }

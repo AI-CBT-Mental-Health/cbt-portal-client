@@ -1,26 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  AlertTriangle,
-  ArrowRight,
-  Bot,
-  MessageCircle,
-  Phone,
-  Send,
-  ShieldAlert,
-  Sparkles,
-  User as UserIcon,
-} from 'lucide-react'
 
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  SectionHeading,
-  Textarea,
-} from '@/components/ui'
+import { Button } from '@/components/ui'
 import { analyzeChatMessage } from '@/features/chat/domain/analyzer'
 import { detectCrisis, formatHotlineMessage } from '@/features/chat/domain/crisisDetector'
 import { useDetectCrisis } from '@/features/clinical/data/useClinical'
@@ -31,15 +12,10 @@ import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
 
 /**
  * @file ClientChatPage — chat với AI analyzer + realtime crisis detection.
- * Khi detect high severity → hiển thị hotline + link tới /client/crisis-support.
  *
- * Luồng an toàn 2 lớp:
- *  1. `detectCrisis` chạy ngay trong trình duyệt để hiện cảnh báo tức thời —
- *     chờ round-trip thì bệnh nhân đã đọc xong tin nhắn của mình.
- *  2. `useDetectCrisis` gửi **cùng nội dung** lên `POST /crisis/detect` để
- *     server ghi audit trail khi severity >= medium. Không có bước 2 thì các
- *     ca khủng hoảng chỉ tồn tại trong RAM của tab và mất khi bệnh nhân đóng
- *     trình duyệt — không ai biết để can thiệp.
+ * Design: editorial chat — header serif, messages trên layout fixed-height
+ * scroll area, input dưới cùng dạng editorial (chỉ border-underline).
+ * Hotline banner: editorial blockquote với số ấn tượng.
  */
 export function ClientChatPage() {
   const [messages, setMessages] = useState([
@@ -50,7 +26,7 @@ export function ClientChatPage() {
   const detectCrisisMutation = useDetectCrisis()
   const aiCrisisMutation = useAiCrisisDetect()
   const aiChatMutation = useAiChatAnalyze()
-  // Phase 10: TVV inbox
+
   const navigate = useNavigate()
   const { data: dashboardData } = useClientDashboard()
   const { data: chatData } = useChatThreads()
@@ -66,6 +42,14 @@ export function ClientChatPage() {
     }
   }
 
+  const scrollRef = useRef(null)
+  // Auto-scroll xuống message mới nhất
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [messages])
+
   const send = () => {
     if (!input.trim()) return
     const text = input.trim()
@@ -76,9 +60,6 @@ export function ClientChatPage() {
     setMessages((m) => [...m, userMsg, aiMsg])
     setInput('')
 
-    // Không chặn giao diện chờ server. Khi trả về, nếu server nghiêm trọng hơn
-    // bản local (từ điển khóa tiếng Việt) thì thay thế kết quả để banner
-    // phản ánh đúng điều đã ghi nhận.
     detectCrisisMutation.mutate(
       { text },
       {
@@ -93,15 +74,11 @@ export function ClientChatPage() {
       },
     )
 
-    // Lớp AI thật (kimi-k3 qua Vilao): nếu LLM phát hiện crisis nghiêm trọng
-    // hơn keyword detector (ví dụ: diễn đạt gián tiếp) → escalate banner.
-    // Nếu fail/timeout → im lặng, không hiện false negative.
     aiCrisisMutation.mutate(
       { text },
       {
         onSuccess: (aiResult) => {
           if (!aiResult) return
-          // Severity cao hơn keyword → override. Thấp hơn → không đổi.
           const aiSevRank = { none: 0, low: 1, medium: 2, high: 3 }
           const current = aiMsg.crisis?.severity ?? 'none'
           if ((aiSevRank[aiResult.severity] ?? 0) > (aiSevRank[current] ?? 0)) {
@@ -126,9 +103,13 @@ export function ClientChatPage() {
       },
     )
 
-    // LLM chat analyzer: cải thiện empathic reply + distortions nếu có.
     aiChatMutation.mutate(
-      { text, history: messages.slice(-5).map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text })) },
+      {
+        text,
+        history: messages
+          .slice(-5)
+          .map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text })),
+      },
       {
         onSuccess: (aiResult) => {
           if (!aiResult?.empathicReply) return
@@ -140,7 +121,6 @@ export function ClientChatPage() {
                     text: aiResult.empathicReply,
                     analysis: {
                       ...msg.analysis,
-                      // Merge distortions từ LLM (nếu có) — union với keyword.
                       distortions: Array.from(
                         new Set([...(msg.analysis?.distortions ?? []), ...(aiResult.distortions ?? [])]),
                       ),
@@ -164,185 +144,227 @@ export function ClientChatPage() {
   const isMediumCrisis = crisis?.severity === 'medium'
 
   return (
-    <div className="space-y-6">
-      {/* Phase 10: TVV inbox shortcut — luôn hiển thị khi có counselor */}
-      {dashboardData?.counselor && (
-        <Card>
-          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
-                <MessageCircle className="h-5 w-5" />
+    <div className="relative">
+      <style>{`
+        @keyframes ed-rise {
+          from { opacity: 0; transform: translateY(8px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ed-fade {
+          from { opacity: 0; } to { opacity: 1; }
+        }
+        @keyframes ed-msg-in {
+          from { opacity: 0; transform: translateY(6px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .ed-rise  { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .ed-fade  { animation: ed-fade 0.6s ease-out both; }
+        .ed-msg   { animation: ed-msg-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      `}</style>
+
+      <div className="mx-auto flex max-w-4xl flex-col" style={{ minHeight: 'calc(100vh - 12rem)' }}>
+        {/* ─── Editorial header ─── */}
+        <section className="ed-rise pb-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+            <div>
+              <div className="mb-2 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+                <span className="h-px w-6 bg-slate-400" />
+                <span>Trợ lý AI · CBT</span>
               </div>
-              <div>
-                <h3 className="text-base font-bold">Chat với tham vấn viên</h3>
-                <p className="text-xs text-[var(--color-muted)]">
-                  Tin nhắn mã hoá đầu cuối với {dashboardData.counselor.fullName}.
-                </p>
-              </div>
+              <h1
+                className="text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                Trò chuyện với
+                <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+                  {' '}
+                  AI
+                </em>
+                .
+              </h1>
+              <p className="mt-3 text-[14px] text-slate-500">
+                Chia sẻ cảm xúc, nhận gợi ý CBT framework phù hợp.
+              </p>
             </div>
-            <Button
-              type="button"
-              variant="brand"
-              onClick={openCounselorChat}
-              disabled={createThread.isPending}
-              className="gap-1.5"
-              data-testid="open-tvv-chat-button"
+
+            {/* Counselor shortcut */}
+            {dashboardData?.counselor && (
+              <div className="flex items-center gap-3">
+                <span className="text-right text-[12px] text-slate-500">
+                  Cần nói chuyện với người thật?
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={openCounselorChat}
+                  disabled={createThread.isPending}
+                  data-testid="open-tvv-chat-button"
+                >
+                  {myThread ? 'Mở chat' : 'Bắt đầu chat'}
+                </Button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ─── Crisis banner: high (hard block) ─── */}
+        {isHighCrisis && (
+          <section
+            className="ed-fade mb-6 border-l-4 border-rose-600 bg-rose-50/70 p-5"
+          >
+            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-rose-700">
+              Hotline
+            </div>
+            <p
+              className="mt-2 text-[20px] font-medium leading-snug text-rose-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
             >
-              {myThread ? 'Mở cuộc trò chuyện' : 'Bắt đầu chat'}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Trợ lý AI</h6>
-        <h4>Chat với <em>AI CBT</em></h4>
-        <p>Chia sẻ cảm xúc, nhận gợi ý CBT framework phù hợp.</p>
-      </div>
-
-      {/* High crisis hard-block banner */}
-      {isHighCrisis && (
-        <Alert variant="crisis">
-          <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="h-6 w-6 shrink-0 animate-pulse" />
-              <div className="flex-1">
-                <strong className="text-base">Phát hiện dấu hiệu khủng hoảng nghiêm trọng.</strong>
-                <p className="mt-1 text-sm">
-                  Bạn đang gặp khó khăn nghiêm trọng. Vui lòng liên hệ hỗ trợ ngay lập tức.
-                </p>
-              </div>
-            </div>
-            <div className="rounded-lg border border-red-300 bg-white p-3 text-sm">
-              <strong className="text-red-900">📞 Đường dây khẩn cấp:</strong>
-              <pre className="mt-1 whitespace-pre-wrap font-mono text-xs text-red-800">
-                {formatHotlineMessage(crisis?.hotlines || crisisData?.hotlines || [])}
-              </pre>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link to="/client/crisis-support" className="flex-1">
-                <Button variant="destructive" size="lg" className="w-full">
-                  <Phone className="h-4 w-4" /> Tạo Safety Plan ngay
+              Mình nhận thấy bạn đang gặp khó khăn nghiêm trọng. Vui lòng liên hệ
+              đường dây khẩn cấp.
+            </p>
+            <pre className="mt-3 whitespace-pre-wrap border-l-2 border-rose-300 bg-white/60 px-4 py-3 font-mono text-[12px] leading-relaxed text-rose-800">
+              {formatHotlineMessage(crisis?.hotlines || crisisData?.hotlines || [])}
+            </pre>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link to="/client/crisis-support">
+                <Button variant="destructive" size="sm">
+                  Tạo Safety Plan
                 </Button>
               </Link>
             </div>
-          </div>
-        </Alert>
-      )}
+          </section>
+        )}
 
-      {/* Medium crisis gentle warning */}
-      {isMediumCrisis && (
-        <Alert variant="warning">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0" />
-            <div className="flex-1">
-              <strong>Mình nhận thấy bạn đang trong giai đoạn khó khăn.</strong>
-              <p className="mt-1 text-sm">
-                Nếu bạn cảm thấy không an toàn, vui lòng liên hệ hotline tâm lý:{' '}
-                <a href="tel:1900" className="font-bold text-amber-900">
-                  1900 1533
-                </a>
-              </p>
-            </div>
-            <Link to="/client/crisis-support">
-              <Button variant="outline" size="sm">
-                Safety Plan
-              </Button>
-            </Link>
-          </div>
-        </Alert>
-      )}
-
-      <Card>
-        <CardContent className="p-0">
-          {/* Phase 10 (Bug 3): message list phải là scroll view cố định
-              chiều cao, KHÔNG để trang phình theo số lượng message. Inner
-              container max-h-[60vh] overflow-y-auto, input bar dính đáy. */}
-          <div
-            className="max-h-[60vh] min-h-[280px] space-y-3 overflow-y-auto p-6"
-            data-testid="ai-chat-message-list"
+        {/* ─── Crisis banner: medium (gentle) ─── */}
+        {isMediumCrisis && !isHighCrisis && (
+          <section
+            className="ed-fade mb-6 border-l-4 border-amber-500 bg-amber-50/70 p-4"
           >
-            {messages.map((m) => (
-              <div
-                key={m.id}
-                className={`flex gap-2 ${m.sender === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up`}
-              >
-              {m.sender === 'ai' && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
-                  <Bot className="h-4 w-4" />
-                </div>
-              )}
-              <div
-                className={`max-w-[80%] rounded-2xl p-3 text-sm shadow-sm ${
-                  m.sender === 'user'
-                    ? 'rounded-tr-sm bg-eduwell text-white'
-                    : 'rounded-tl-sm bg-[var(--color-surface-2)] text-[var(--color-text)]'
-                }`}
-              >
-                <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                {m.analysis && (
-                  <div className="mt-3 space-y-1.5 border-t border-black/10 pt-2 text-xs">
-                    <div className="flex flex-wrap gap-1">
-                      <Badge variant="info">{m.analysis.sentiment}</Badge>
-                      {m.analysis.dominant && <Badge variant="brand">{m.analysis.dominant}</Badge>}
-                    </div>
-                    {m.analysis.distortions.length > 0 && (
-                      <div className="text-[var(--color-muted)]">📌 {m.analysis.distortions.join(', ')}</div>
-                    )}
-                    {m.analysis.suggestedFrameworks.length > 0 && (
-                      <div className="text-[var(--color-muted)]">
-                        💡 {m.analysis.suggestedFrameworks.join(', ')}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-              {m.sender === 'user' && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-                  <UserIcon className="h-4 w-4" />
-                </div>
-              )}
-            </div>
-          ))}
-          </div>
-        </CardContent>
-      </Card>
+            <p className="text-[14px] leading-relaxed text-amber-900">
+              <strong>Mình nhận thấy bạn đang trong giai đoạn khó khăn.</strong>{' '}
+              Nếu không an toàn, hãy gọi{' '}
+              <a href="tel:1900" className="font-bold underline underline-offset-2">1900 1533</a>{' '}
+              (tâm lý).{' '}
+              <Link to="/client/crisis-support" className="ml-1 font-semibold underline underline-offset-2">
+                Safety Plan
+              </Link>
+            </p>
+          </section>
+        )}
 
-      <Card>
-        <CardContent className="p-3">
-          <div className="flex gap-2">
-            <Textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={
-                isHighCrisis
-                  ? 'Vui lòng gọi 115 hoặc liên hệ hotline để được hỗ trợ ngay'
-                  : 'Nhập tin nhắn... (Enter để gửi, Shift+Enter xuống dòng)'
-              }
-              rows={2}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !isHighCrisis) {
-                  e.preventDefault()
-                  send()
-                }
-              }}
-            />
-            <Button
-              variant="brand"
-              onClick={send}
-              className="h-auto"
-              disabled={isHighCrisis}
-              title={isHighCrisis ? 'Tạm khóa — vui lòng liên hệ hotline' : 'Gửi'}
-            >
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
-          <p className="mt-2 text-[10px] text-[var(--color-muted)]">
-            <Sparkles className="inline h-3 w-3" /> AI tự động phát hiện dấu hiệu khủng hoảng và hiển thị hỗ trợ phù hợp.
+        {/* ─── Message list ─── */}
+        <section
+          ref={scrollRef}
+          className="ed-fade flex-1 space-y-5 overflow-y-auto py-6"
+          data-testid="ai-chat-message-list"
+          style={{ animationDelay: '120ms' }}
+        >
+          {messages.map((m) => (
+            <Message key={m.id} message={m} />
+          ))}
+        </section>
+
+        {/* ─── Input bar (editorial underline) ─── */}
+        <section
+          className="ed-fade border-t border-slate-300 pt-5"
+          style={{ animationDelay: '180ms' }}
+        >
+          {isHighCrisis ? (
+            <p className="py-2 text-center text-[13px] text-rose-700">
+              Vui lòng gọi 115 hoặc liên hệ hotline để được hỗ trợ ngay.
+            </p>
+          ) : (
+            <div className="flex items-end gap-3">
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Nhập tin nhắn… (Enter để gửi, Shift+Enter xuống dòng)"
+                rows={1}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    send()
+                  }
+                }}
+                className="flex-1 resize-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-2 text-[16px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              />
+              <button
+                type="button"
+                onClick={send}
+                disabled={!input.trim()}
+                className="group flex h-10 w-10 shrink-0 items-center justify-center border border-slate-900 text-slate-900 transition hover:bg-slate-900 hover:text-white disabled:border-slate-200 disabled:text-slate-200"
+                aria-label="Gửi"
+              >
+                <svg viewBox="0 0 16 16" className="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <p className="mt-3 text-[10px] uppercase tracking-[0.16em] text-slate-400">
+            AI tự động phát hiện dấu hiệu khủng hoảng và hiển thị hỗ trợ phù hợp.
           </p>
-        </CardContent>
-      </Card>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+/* ──────────── Message bubble ──────────── */
+function Message({ message }) {
+  const { sender, text, analysis } = message
+  const isUser = sender === 'user'
+
+  return (
+    <div className={`ed-msg flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+      {/* Avatar */}
+      <div
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+          isUser ? 'bg-slate-900 text-white' : 'bg-brand-100 text-brand-700'
+        }`}
+      >
+        {isUser ? 'B' : 'AI'}
+      </div>
+
+      {/* Bubble */}
+      <div className={`max-w-[80%] ${isUser ? 'text-right' : 'text-left'}`}>
+        <div
+          className={`inline-block px-4 py-2.5 text-[15px] leading-relaxed ${
+            isUser
+              ? 'border border-slate-900 bg-white text-slate-900'
+              : 'border-l-2 border-brand-600/60 bg-white text-slate-900'
+          }`}
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          {text}
+        </div>
+
+        {/* Analysis metadata */}
+        {analysis && !isUser && (
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            {analysis.sentiment && (
+              <span>
+                <span className="uppercase tracking-[0.14em] text-slate-400">Cảm xúc</span>{' '}
+                <span className="text-slate-700">{analysis.sentiment}</span>
+              </span>
+            )}
+            {analysis.distortions?.length > 0 && (
+              <span>
+                <span className="uppercase tracking-[0.14em] text-slate-400">Lệch lạc</span>{' '}
+                <span className="text-slate-700">{analysis.distortions.join(', ')}</span>
+              </span>
+            )}
+            {analysis.suggestedFrameworks?.length > 0 && (
+              <span>
+                <span className="uppercase tracking-[0.14em] text-slate-400">Gợi ý</span>{' '}
+                <span className="text-slate-700">{analysis.suggestedFrameworks.join(', ')}</span>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

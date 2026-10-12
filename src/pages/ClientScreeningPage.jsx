@@ -68,7 +68,7 @@ export function ClientScreeningPage() {
 
             <h1
               className="ed-rise text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif', animationDelay: '80ms' }}
+              style={{ fontFamily: 'var(--font-serif)', animationDelay: '80ms' }}
             >
               Số đo
               <br />
@@ -96,7 +96,7 @@ export function ClientScreeningPage() {
             >
               <p
                 className="text-[20px] font-medium leading-snug text-slate-800"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Số liệu không thay thế cảm nhận của bạn — nhưng nó giúp bạn
                 nhìn lại đoạn đường mình đã đi.
@@ -133,7 +133,7 @@ export function ClientScreeningPage() {
                   </div>
                   <p
                     className="mt-2 text-[20px] font-medium leading-snug text-slate-700"
-                    style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     Chưa có lần đánh giá nào.
                   </p>
@@ -162,7 +162,7 @@ export function ClientScreeningPage() {
             </div>
             <h2
               className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Hai con số
               <em className="italic text-brand-700"> quan trọng nhất</em>.
@@ -201,7 +201,7 @@ export function ClientScreeningPage() {
               </div>
               <h2
                 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Đường đi của <em className="italic text-brand-700">bạn</em>.
               </h2>
@@ -251,7 +251,7 @@ export function ClientScreeningPage() {
             </div>
             <h2
               className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Làm lại lần nữa,
               <br />
@@ -296,7 +296,7 @@ function SeverityEditorial({ eyebrow, label, score, max, severity }) {
       <div className="mt-2 flex items-baseline gap-3">
         <span
           className="text-5xl font-medium leading-none text-slate-900 tabular-nums"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {score}
         </span>
@@ -329,7 +329,7 @@ function ScoreBlock({ label, fullName, score, max, assessedAt, severity, crisis 
         </div>
         <h3
           className="mt-1 text-[19px] font-medium text-slate-900"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {fullName}
         </h3>
@@ -346,14 +346,14 @@ function ScoreBlock({ label, fullName, score, max, assessedAt, severity, crisis 
       </div>
       <h3
         className="mt-1 text-[19px] font-medium text-slate-900"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-serif)' }}
       >
         {fullName}
       </h3>
       <div className="mt-3 flex items-baseline gap-3">
         <span
           className="text-5xl font-medium leading-none text-slate-900 tabular-nums"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {score}
         </span>
@@ -405,7 +405,7 @@ function TrendBars({ rows, max, severityFromScore, formatDate }) {
                 </span>
                 <span
                   className="text-[15px] font-medium tabular-nums text-slate-900"
-                  style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {row.score}
                   <span className="ml-1 text-xs text-slate-400">/ {max}</span>
@@ -520,7 +520,7 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
                   className={`text-base font-medium tabular-nums transition ${
                     answered ? 'text-slate-900' : 'text-slate-300'
                   }`}
-                  style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </span>

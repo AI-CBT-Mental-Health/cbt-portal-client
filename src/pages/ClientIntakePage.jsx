@@ -184,7 +184,7 @@ export function ClientIntakePage() {
 
             {/* Câu mở lớn — serif, dùng font hệ thống serif */}
             <h1 className="ed-rise text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif', animationDelay: '80ms' }}>
+                style={{ fontFamily: 'var(--font-serif)', animationDelay: '80ms' }}>
               Một khởi đầu
               <br />
               <em className="not-italic">
@@ -214,7 +214,7 @@ export function ClientIntakePage() {
             >
               <p
                 className="text-[20px] font-medium leading-snug text-slate-800"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {PULL_QUOTES[step - 1]}
               </p>
@@ -227,7 +227,7 @@ export function ClientIntakePage() {
             <div className="ed-fade mt-12 flex items-end gap-4" style={{ animationDelay: '420ms' }}>
               <div
                 className="text-[88px] font-medium leading-none text-slate-900"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {String(step).padStart(2, '0')}
               </div>
@@ -369,7 +369,7 @@ function Step1Consent({ data, updateData, canProceed, onBegin }) {
       {/* Section title lớn — serif, kiểu chapter */}
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Trước khi ta bắt đầu,
         <br />
@@ -382,12 +382,12 @@ function Step1Consent({ data, updateData, canProceed, onBegin }) {
           <li key={t.n} className="ed-rise flex gap-6" style={{ animationDelay: `${100 + i * 100}ms` }}>
             <span
               className="w-12 shrink-0 text-3xl font-medium leading-none text-slate-300"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {t.n}
             </span>
             <div className="flex-1 border-t border-slate-200 pt-2">
-              <h3 className="text-lg font-medium text-slate-900" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+              <h3 className="text-lg font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
                 {t.title}
               </h3>
               <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{t.desc}</p>
@@ -524,7 +524,7 @@ function BreathAnchor({ ready, onClick }) {
       <div className="text-center">
         <div
           className="text-base font-medium text-slate-900"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {phaseLabel}
         </div>
@@ -554,7 +554,7 @@ function Step2Phq9({ data, updateData }) {
       {/* Section title — serif */}
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Trong <em className="italic text-brand-700">hai tuần</em> qua,
         <br />
@@ -570,7 +570,7 @@ function Step2Phq9({ data, updateData }) {
       <div className="ed-fade mt-8 flex items-baseline gap-3 border-b border-slate-200 pb-4" style={{ animationDelay: '220ms' }}>
         <span
           className="text-4xl font-medium leading-none text-slate-900"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {String(answeredCount).padStart(2, '0')}
         </span>
@@ -599,7 +599,7 @@ function Step2Phq9({ data, updateData }) {
                   className={`text-base font-medium tabular-nums transition ${
                     answered ? 'text-slate-900' : 'text-slate-300'
                   }`}
-                  style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </span>
@@ -674,7 +674,7 @@ function Step3IntakeText({ data, updateData }) {
 
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Bạn đang mang
         <br />
@@ -698,7 +698,7 @@ function Step3IntakeText({ data, updateData }) {
           placeholder="Mình cảm thấy..."
           rows={6}
           className="w-full resize-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-3 text-[19px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         />
         <div className="mt-2 flex items-baseline justify-between text-[12px]">
           <span className="text-slate-400">
@@ -759,7 +759,7 @@ function LifestyleGroup({ n, label, helper, options, value, onChange }) {
           </div>
           <h3
             className="mt-1 text-xl font-medium text-slate-900"
-            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {label}
           </h3>
@@ -835,7 +835,7 @@ function Step4Goals({ data, updateData }) {
 
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Nếu mọi thứ
         <br />
@@ -852,7 +852,7 @@ function Step4Goals({ data, updateData }) {
         <div className="relative">
           <span
             className="absolute left-0 top-0 select-none text-5xl leading-none text-slate-200"
-            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+            style={{ fontFamily: 'var(--font-serif)' }}
             aria-hidden="true"
           >
             “
@@ -866,7 +866,7 @@ function Step4Goals({ data, updateData }) {
             placeholder="Mình muốn…"
             rows={3}
             className="w-full resize-none border-0 border-b-2 border-slate-200 bg-transparent px-8 pb-2 pt-1 text-[19px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+            style={{ fontFamily: 'var(--font-serif)' }}
           />
         </div>
         <p className="mt-2 text-[12px] text-slate-500">
@@ -962,7 +962,7 @@ function Step5Suitability({ data, updateData }) {
 
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Ba câu cuối —
         <br />
@@ -1002,7 +1002,7 @@ function Step5Suitability({ data, updateData }) {
       <div className="ed-fade mt-16 border-t border-slate-300 pt-6" style={{ animationDelay: '500ms' }}>
         <p
           className="text-[20px] font-medium leading-snug text-slate-900"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Khi bạn sẵn sàng, hệ thống sẽ gợi ý{' '}
           <em className="italic text-brand-700">ba đến năm tham vấn viên</em>{' '}
@@ -1030,7 +1030,7 @@ function EditorialQuestion({ n, question, options, value, onChange }) {
           </div>
           <h3
             className="mt-1 text-xl font-medium leading-snug text-slate-900"
-            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {question}
           </h3>
