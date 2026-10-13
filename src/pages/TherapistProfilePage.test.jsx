@@ -92,7 +92,8 @@ describe('TherapistProfilePage — editorial style', () => {
 
   it('tab dùng EditorialTabBar underline (5 tabs)', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    // Underline là span absolute bg-slate-900, không phải border-b-2 trên button
+    expect(html).toMatch(/<span[^>]*bg-slate-900/)
     expect(html).toContain('Tổng quan')
     expect(html).toContain('Bằng cấp')
     expect(html).toContain('Phương pháp')

@@ -70,7 +70,7 @@ const SERVICES = [
 
 export function ServicesGrid() {
   return (
-    <section className="relative overflow-hidden bg-slate-50/70 py-20" aria-label="Dịch vụ">
+    <section className="relative overflow-hidden bg-slate-50/40 py-20 lg:py-24" aria-label="Dịch vụ">
       {/* One calm wash instead of a three-layer gradient mesh + 2 blobs. */}
       <div
         className="pointer-events-none absolute inset-0 -z-10"

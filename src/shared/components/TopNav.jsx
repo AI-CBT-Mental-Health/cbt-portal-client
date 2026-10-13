@@ -2,18 +2,12 @@ import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
-import { cn } from '@/lib/utils'
 import { PUBLIC_NAV_ITEMS } from './top-nav.constants'
 
-/**
- * @file TopNav — header với scroll-color swap (573 EduWell pattern) +
- * gradient logo + animated mobile menu.
- *
- * - `variant="eduwell"`: white header, gradient CTA (public pages)
- * - `variant="glass"`: dark glass header (staff dashboards)
- */
+import { cn } from '@/lib/utils'
 
-export function TopNav({ variant = 'eduwell' }) {
+
+export function TopNav({ variant = 'editorial' }) {
   const isGlass = variant === 'glass'
   const [isScrolled, setIsScrolled] = useState(false)
 
@@ -32,9 +26,7 @@ export function TopNav({ variant = 'eduwell' }) {
           ? isScrolled
             ? 'border-b border-white/10 bg-[rgba(15,23,42,0.85)] text-white backdrop-blur-xl shadow-lg'
             : 'border-b border-transparent bg-transparent text-white'
-          : isScrolled
-            ? 'border-b border-[var(--color-border)] bg-white/95 text-[var(--color-text)] shadow-md backdrop-blur-md'
-            : 'border-b border-transparent bg-white/70 text-[var(--color-text)] backdrop-blur-sm',
+          : 'border-b border-slate-200 bg-white/95 text-slate-900 backdrop-blur-md',
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
@@ -56,14 +48,14 @@ export function TopNav({ variant = 'eduwell' }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'relative rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200',
+                  'relative px-3 py-2 text-[14px] font-medium transition-colors duration-200',
                   isActive
                     ? isGlass
                       ? 'text-white'
-                      : 'text-brand-700'
+                      : 'text-slate-900'
                     : isGlass
                       ? 'text-white/80 hover:text-white'
-                      : 'text-[var(--color-muted)] hover:text-[var(--color-text)]',
+                      : 'text-slate-500 hover:text-slate-900',
                 )
               }
             >
@@ -71,7 +63,7 @@ export function TopNav({ variant = 'eduwell' }) {
                 <>
                   {item.label}
                   {isActive && !isGlass && (
-                    <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-eduwell" />
+                    <span className="absolute -bottom-[17px] left-1/2 h-px w-6 -translate-x-1/2 bg-slate-900" />
                   )}
                   {isActive && isGlass && (
                     <span className="absolute -bottom-0.5 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-emerald-400" />
@@ -83,23 +75,37 @@ export function TopNav({ variant = 'eduwell' }) {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
-          <Link
-            to="/login"
-            className={cn(
-              'rounded-full px-4 py-2 text-sm font-medium transition-colors',
-              isGlass
-                ? 'text-white/90 hover:bg-white/10'
-                : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
-            )}
-          >
-            Đăng nhập
-          </Link>
-          <Link
-            to="/register"
-            className="cbt-btn-pill text-sm"
-          >
-            Đăng ký
-          </Link>
+          {isGlass ? (
+            <>
+              <Link
+                to="/login"
+                className="rounded-full px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Đăng nhập
+              </Link>
+              <Link
+                to="/register"
+                className="cbt-btn-pill text-sm"
+              >
+                Đăng ký
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="text-[14px] font-medium text-slate-700 transition-colors hover:text-slate-900"
+              >
+                Đăng nhập
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+              >
+                Bắt đầu →
+              </Link>
+            </>
+          )}
         </div>
 
         <MobileMenu variant={variant} isScrolled={isScrolled} />
@@ -118,14 +124,14 @@ function MobileMenu({ variant, isScrolled }) {
           isGlass
             ? 'text-white hover:bg-white/10'
             : isScrolled
-              ? 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]'
-              : 'text-[var(--color-text)] hover:bg-white/40',
+              ? 'text-slate-900 hover:bg-slate-100'
+              : 'text-slate-900 hover:bg-white/40',
         )}
       >
         <Menu className="h-5 w-5" />
         <X className="hidden h-5 w-5" />
       </summary>
-      <div className="absolute left-0 right-0 top-16 z-50 animate-slide-down-fade border-b border-[var(--color-border)] bg-white/95 p-4 shadow-2xl backdrop-blur-md">
+      <div className="absolute left-0 right-0 top-16 z-50 border-b border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur-md">
         <nav className="flex flex-col gap-1">
           {PUBLIC_NAV_ITEMS.map((item) => (
             <NavLink
@@ -134,26 +140,30 @@ function MobileMenu({ variant, isScrolled }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                  'border-b border-slate-200 px-3 py-2.5 text-[15px] font-medium transition-colors',
                   isActive
-                    ? 'bg-brand-50 text-brand-700'
-                    : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                    ? 'text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900',
                 )
               }
             >
               {item.label}
             </NavLink>
           ))}
-          <div className="my-2 h-px bg-[var(--color-border)]" />
-          <Link
-            to="/login"
-            className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-[var(--color-surface-2)]"
-          >
-            Đăng nhập
-          </Link>
-          <Link to="/register" className="cbt-btn-pill mt-1 w-full text-sm">
-            Đăng ký
-          </Link>
+          <div className="mt-2 flex items-center gap-3 px-3">
+            <Link
+              to="/login"
+              className="text-[14px] font-medium text-slate-700 hover:text-slate-900"
+            >
+              Đăng nhập
+            </Link>
+            <Link
+              to="/register"
+              className="inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900"
+            >
+              Bắt đầu →
+            </Link>
+          </div>
         </nav>
       </div>
     </details>

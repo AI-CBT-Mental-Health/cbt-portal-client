@@ -1,22 +1,19 @@
+import { Award, Briefcase, Star, Shield } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Briefcase, Shield, Star } from 'lucide-react'
 
 import {
-  Badge,
-  Card,
-  CardContent,
-  DecorativeBlob,
-} from '@/components/ui'
-import { formatVND } from '@/core/format'
+  EditorialKeyframes,
+  EditorialRow,
+  EditorialRowList,
+  EditorialTabBar,
+} from '@/components/ui/editorial'
+import { avatarColor, avatarInitials, formatVND } from '@/core/format'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
-/**
- * @file CounselorsPage — Danh sách tham vấn viên với filter specialty.
- */
 export function CounselorsPage() {
   const { data, isLoading } = useCounselors()
-  const counselors = data?.counselors || []
+  const counselors = useMemo(() => data?.counselors || [], [data])
 
   const categories = useMemo(() => {
     const set = new Set()
@@ -32,110 +29,144 @@ export function CounselorsPage() {
           c.specialty.some((s) => s.toLowerCase().includes(filter.toLowerCase())),
         )
 
+  const tabs = categories.map((c) => ({
+    id: c,
+    label: c === 'all' ? 'Tất cả' : c,
+  }))
+
   return (
     <>
-      {/* Hero */}
-      <section className="cbt-hero">
-        <DecorativeBlob color="primary" size="lg" position="top-right" opacity={0.18} />
-        <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.15} />
-        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <Badge variant="brand" className="mb-3">
-            Tham vấn viên
-          </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Đội ngũ <span className="text-eduwell">tham vấn viên</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-muted)]">
-            Được đào tạo chuyên sâu về CBT, có chứng chỉ hành nghề và nhiều năm kinh nghiệm.
-            Tất cả đều qua đánh giá population suitability và clinical expertise.
-          </p>
+      <EditorialKeyframes />
+
+      {/* Hero — title ngắn, prose lead, counter bên phải */}
+      <section className="border-b border-slate-200">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="ed-rise lg:col-span-8">
+            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+              Tham vấn viên
+            </div>
+            <h1
+              className="mt-4 text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[80px]"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Người bạn có thể{' '}
+              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+                tin.
+              </em>
+            </h1>
+            <p
+              className="mt-6 max-w-2xl text-[20px] leading-[1.5] text-slate-700"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Tất cả đều có chứng chỉ hành nghề, đào tạo chuyên sâu CBT, và đã
+              qua đánh giá population suitability. Bạn chọn người mình thấy dễ
+              nói chuyện nhất.
+            </p>
+          </div>
+          <div className="ed-fade flex flex-col items-end justify-end text-right lg:col-span-4" style={{ animationDelay: '120ms' }}>
+            <div
+              className="text-[80px] font-medium leading-none tracking-[-0.025em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {counselors.length || '—'}
+            </div>
+            <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+              Tham vấn viên đang hoạt động
+            </div>
+            <Link
+              to="/register"
+              className="mt-6 inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+            >
+              Đăng ký để kết nối →
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Filter */}
-          <div className="mb-10 flex flex-wrap items-center gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setFilter(c)}
-                className={`cbt-filter-pill ${filter === c ? 'active' : ''}`}
-              >
-                {c === 'all' ? 'Tất cả' : c}
-              </button>
-            ))}
-          </div>
+      {/* Filter + List */}
+      <section className="py-12">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <EditorialTabBar
+            tabs={tabs}
+            active={filter}
+            onChange={setFilter}
+            counter={{ count: filtered.length, suffix: `/ ${counselors.length}` }}
+          />
 
-          {isLoading ? (
-            <p className="text-center text-[var(--color-muted)]">Đang tải...</p>
-          ) : filtered.length === 0 ? (
-            <p className="text-center text-[var(--color-muted)]">
-              Không tìm thấy tham vấn viên phù hợp với bộ lọc này.
-            </p>
-          ) : (
-            <div className="cbt-stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((c) => (
-                <Card
-                  key={c.id}
-                  interactive
-                  className="overflow-hidden border-[var(--color-border)] hover:border-brand-300"
-                >
-                <CardContent className="space-y-3 p-5 text-center">
-                    <h3 className="cbt-gradient-text text-lg font-bold">{c.fullName}</h3>
-                    <p className="text-sm text-[var(--color-muted)]">{c.title}</p>
-                    <div className="flex items-center justify-center gap-3 text-xs text-[var(--color-muted)]">
-                      <span className="flex items-center gap-1">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        {c.rating}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Briefcase className="h-3 w-3" />
-                        {c.experience} năm
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Award className="h-3 w-3" />
-                        {c.totalSessions} phiên
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-1">
-                      {c.specialty.slice(0, 3).map((s) => (
-                        <Badge key={s} variant="brand">
-                          {s}
-                        </Badge>
-                      ))}
-                    </div>
-
-                    {/* New clinical badges */}
-                    <div className="flex flex-wrap justify-center gap-1">
-                      {c.crisisCompetent && (
-                        <Badge variant="warning" className="text-xs">
-                          <Shield className="mr-1 inline h-3 w-3" />
-                          Khủng hoảng
-                        </Badge>
-                      )}
-                      {c.maxSeverity && (
-                        <Badge variant="info" className="text-xs">
-                          Max: {c.maxSeverity}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <div className="pt-2">
-                      <div className="cbt-stat-card-value text-2xl">
-                        {formatVND(c.pricePerSession)}
+          <div className="mt-10">
+            {isLoading ? (
+              <div className="py-10 text-center text-[14px] text-slate-400">Đang tải…</div>
+            ) : filtered.length === 0 ? (
+              <div className="py-10 text-center text-[14px] text-slate-400">
+                Không ai trong chuyên môn này — thử chọn "Tất cả" hoặc quay lại sau.
+              </div>
+            ) : (
+              <EditorialRowList stagger={80} increment={40} className="border-t border-slate-200">
+                {filtered.map((c) => (
+                  <EditorialRow key={c.id} size="lg" interactive>
+                    <Link to={`/counselors/${c.id}`} className="grid grid-cols-12 items-center gap-4">
+                      <div className="col-span-2 sm:col-span-1">
+                        <div
+                          className="flex h-12 w-12 items-center justify-center text-[14px] font-medium"
+                          style={{
+                            backgroundColor: avatarColor(c.fullName),
+                            color: '#fff',
+                          }}
+                        >
+                          {avatarInitials(c.fullName)}
+                        </div>
                       </div>
-                      <div className="text-xs text-[var(--color-muted)]">/ buổi</div>
-                    </div>
-                    <Link to={`/counselors/${c.id}`} className="cbt-btn-pill mt-2 w-full text-sm">
-                      Xem chi tiết
+                      <div className="col-span-10 sm:col-span-5">
+                        <div
+                          className="text-[20px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {c.fullName}
+                        </div>
+                        <div className="mt-0.5 text-[13px] text-slate-500">{c.title}</div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-slate-600">
+                          <span className="inline-flex items-center gap-1">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {c.rating}
+                          </span>
+                          <span aria-hidden="true" className="h-px w-2 bg-slate-300" />
+                          <span className="inline-flex items-center gap-1">
+                            <Briefcase className="h-3 w-3" />
+                            {c.experience} năm
+                          </span>
+                          <span aria-hidden="true" className="h-px w-2 bg-slate-300" />
+                          <span className="inline-flex items-center gap-1">
+                            <Award className="h-3 w-3" />
+                            {c.totalSessions} phiên
+                          </span>
+                          {c.crisisCompetent && (
+                            <span className="ml-1 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-rose-700">
+                              <Shield className="h-2.5 w-2.5" />
+                              Crisis
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="col-span-6 sm:col-span-3">
+                        <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
+                          Phí / buổi
+                        </div>
+                        <div
+                          className="mt-0.5 text-[22px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {formatVND(c.pricePerSession)}
+                        </div>
+                      </div>
+                      <div className="col-span-6 flex items-center justify-end text-[14px] font-medium text-slate-700 sm:col-span-3">
+                        Xem hồ sơ <span className="ml-2 transition group-hover:translate-x-1">→</span>
+                      </div>
                     </Link>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+                  </EditorialRow>
+                ))}
+              </EditorialRowList>
+            )}
+          </div>
         </div>
       </section>
     </>
