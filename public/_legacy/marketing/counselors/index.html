@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danh sách tham vấn viên - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content="Danh sách tham vấn viên tâm lý chuyên nghiệp trên CBT Portal — kết nối ẩn danh, an toàn." />
+
+  <!-- Fonts (giống home.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Poppins:wght@400;600;700&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+  <!-- Bootstrap 5 (giống home.html) -->
+  <link rel="stylesheet" href="/assets/573-eduwell/vendor/bootstrap/css/bootstrap.min.css" />
+
+  <!-- 573 EduWell core CSS (ĐỒNG BỘ với Home) -->
+  <link rel="stylesheet" href="/assets/573-eduwell/css/templatemo-eduwell-style.css" />
+  <link rel="stylesheet" href="/assets/573-eduwell/css/owl.css" />
+  <link rel="stylesheet" href="/assets/573-eduwell/css/lightbox.css" />
+  <link rel="stylesheet" href="/assets/573-eduwell/css/flex-slider.css" />
+
+  <!-- Custom overrides -->
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <style>
+    /* Filter bar — dùng token brand */
+    .cbt-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 30px;
+      justify-content: center;
+    }
+    .cbt-filter-pill {
+      padding: 8px 18px;
+      border: 1px solid #e0e0e0;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #555;
+      transition: all 0.2s;
+      background: white;
+    }
+    .cbt-filter-pill.active,
+    .cbt-filter-pill:hover {
+      background: var(--gradient-brand);
+      color: white;
+      border-color: transparent;
+    }
+    /* Counselor card — dùng tone 573 */
+    .counselor-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 30px;
+      display: flex;
+      flex-direction: column;
+    }
+    .counselor-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(220,140,219,0.2);
+    }
+    .counselor-card .avatar {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #f5f5f5;
+    }
+    .counselor-card .body {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .counselor-card h4 {
+      margin: 0 0 4px;
+      color: #2d2d2d;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .counselor-card .title {
+      color: #b953a8;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .counselor-card .rating {
+      color: #f59e0b;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .counselor-card .specialty-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .counselor-card .tag {
+      background: rgba(220,140,219,0.1);
+      color: #b953a8;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+    .counselor-card .price {
+      font-weight: 700;
+      color: #2d2d2d;
+      margin-top: auto;
+      margin-bottom: 12px;
+    }
+    .counselor-card .btn-detail {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      background: var(--gradient-brand);
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    .counselor-card .btn-detail:hover { transform: translateY(-1px); color: white; }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <!-- ***** Preloader Start ***** -->
+  <div id="preloader">
+    <div class="jumper"><div></div><div></div><div></div></div>
+  </div>
+
+  <!-- ***** Header Area Start (giống home.html 100%) ***** -->
+  <header class="header-area header-sticky">
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <nav class="main-nav">
+            <a href="/home.html" class="logo">
+              <span class="cbt-logo">🧠 CBT Portal</span>
+            </a>
+            <ul class="nav">
+              <li class="scroll-to-section"><a href="/home.html">Trang chủ</a></li>
+              <li class="scroll-to-section"><a href="/home.html#services">Dịch vụ</a></li>
+              <li class="scroll-to-section"><a href="/home.html#courses">Chương trình</a></li>
+              <li class="scroll-to-section"><a href="/counselors/index.html" class="active">Tham vấn viên</a></li>
+              <li class="scroll-to-section"><a href="/home.html#testimonials">Cảm nhận</a></li>
+              <li class="scroll-to-section"><a href="/articles.html">Bài viết</a></li>
+              <li class="scroll-to-section"><a href="/contact.html">Liên hệ</a></li>
+              <li class="scroll-to-section">
+                <a href="/login.html" class="btn-cbt-primary">Đăng nhập</a>
+              </li>
+              <li class="scroll-to-section">
+                <a href="/register.html" class="btn-cbt-secondary">Đăng ký</a>
+              </li>
+            </ul>
+            <a class="menu-trigger"><span>Menu</span></a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- ***** Header Area End ***** -->
+
+  <!-- ***** Page Heading (section style 573, không dùng .heading-page của 569) ***** -->
+  <section class="section" id="top" style="padding: 160px 0 80px; background: linear-gradient(135deg, rgba(220,140,219,0.08) 0%, rgba(246,191,159,0.08) 100%);">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6 offset-lg-3 text-center">
+          <div class="section-heading">
+            <h6>ĐỘI NGŨ CHUYÊN GIA</h6>
+            <h4>Tham vấn viên <em>của chúng tôi</em></h4>
+            <p>Kết nối bạn với tham vấn viên tâm lý chuyên nghiệp, ẩn danh và an toàn. Hơn 500 chuyên gia đang đồng hành cùng bạn trên hành trình chăm sóc sức khỏe tinh thần.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ***** Filter + Grid (section style 573) ***** -->
+  <section class="section" id="meetings" style="padding: 60px 0 120px;">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="cbt-filter-bar" id="filterBar">
+            <div class="cbt-filter-pill active" data-filter="all">Tất cả</div>
+            <div class="cbt-filter-pill" data-filter="Trầm cảm">Trầm cảm</div>
+            <div class="cbt-filter-pill" data-filter="Lo âu">Lo âu</div>
+            <div class="cbt-filter-pill" data-filter="Mất ngủ">Mất ngủ</div>
+            <div class="cbt-filter-pill" data-filter="Trầm cảm tuổi teen">Tuổi teen</div>
+            <div class="cbt-filter-pill" data-filter="Trầm cảm sau sinh">Sau sinh</div>
+            <div class="cbt-filter-pill" data-filter="Burnout">Burnout</div>
+            <div class="cbt-filter-pill" data-filter="Mindfulness">Mindfulness</div>
+          </div>
+
+          <div class="row" id="counselorGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ***** Footer (giống home.html) ***** -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4">
+          <h4>🧠 CBT Portal</h4>
+          <p>Nền tảng trị liệu nhận thức - hành vi cho người Việt. Kết nối ẩn danh với tham vấn viên chuyên nghiệp, chương trình cá nhân hóa, AI hỗ trợ 24/7.</p>
+          <ul class="social-icons">
+            <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+            <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+            <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+            <li><a href="#"><i class="fab fa-youtube"></i></a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h4>Liên kết nhanh</h4>
+          <ul class="footer-links">
+            <li><a href="/home.html">Trang chủ</a></li>
+            <li><a href="/about.html">Giới thiệu</a></li>
+            <li><a href="/counselors/index.html">Tham vấn viên</a></li>
+            <li><a href="/articles.html">Bài viết CBT</a></li>
+            <li><a href="/contact.html">Liên hệ</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h4>Liên hệ</h4>
+          <p>
+            <strong>Email:</strong> hello@cbtportal.vn<br>
+            <strong>Hotline:</strong> 1900 6868 (24/7)<br>
+            <strong>Địa chỉ:</strong> Tầng 8, Tòa nhà X, Hà Nội
+          </p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-12">
+          <p class="copyright">
+            Copyright © 2026 CBT Portal Co., Ltd. — All Rights Reserved.
+            <br>Designed with <i class="fa fa-heart" style="color:#dc8cdb"></i> for Mental Health Việt Nam.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts (giống home.html) -->
+  <script src="/assets/573-eduwell/vendor/jquery/jquery.min.js"></script>
+  <script src="/assets/573-eduwell/vendor/bootstrap/js/bootstrap.min.js"></script>
+  <script src="/assets/573-eduwell/js/owl-carousel.js"></script>
+  <script src="/assets/573-eduwell/js/lightbox.js"></script>
+  <script src="/assets/573-eduwell/js/tabs.js"></script>
+  <script src="/assets/573-eduwell/js/isotope.min.js"></script>
+  <script src="/js/cbt-template-shim.js"></script>
+  <script src="/assets/573-eduwell/js/custom.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script src="/js/counselors-list.js"></script>
+</body>
+</html>

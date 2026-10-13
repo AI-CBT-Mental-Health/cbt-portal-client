@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - CBT Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="/assets/569-edumeeting/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/assets/569-edumeeting/css/templatemo-edu-meeting.css" />
+    <link rel="stylesheet" href="/assets/569-edumeeting/css/owl.css" />
+    <link rel="stylesheet" href="/css/cbt-overrides.css" />
+    <link rel="stylesheet" href="/css/client.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+
+<body>
+    <div class="sub-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 col-sm-8">
+                    <div class="left-content">
+                        <p id="userGreeting">Xin chào, <span id="userName">bạn</span> 👋</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-4">
+                    <div class="right-icons">
+                        <ul>
+                            <li><a href="#"><i class="fa fa-bell"></i></a></li>
+                            <li><a href="/client/dashboard.html"><i class="fa fa-user"></i> Tài khoản</a></li>
+                            <li><a href="#" id="logoutBtn"><i class="fa fa-sign-out-alt"></i> Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <header class="header-area header-sticky">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <nav class="main-nav">
+                        <a href="/client/dashboard.html" class="logo"><span class="cbt-logo">🧠 CBT Portal</span></a>
+                        <ul class="nav">
+                            <li class="active"><a href="/client/dashboard.html">Dashboard</a></li>
+                            <li><a href="/client/intake.html">Đánh giá PHQ-9</a></li>
+                            <li><a href="/counselors/index.html">Tham vấn viên</a></li>
+                            <li><a href="/client/chat.html">Chat</a></li>
+                            <li><a href="/client/mood.html">Mood log</a></li>
+                            <li><a href="/client/exercises.html">Bài tập</a></li>
+                            <li><a href="/articles.html">Bài viết</a></li>
+                        </ul>
+                        <a class="menu-trigger"><span>Menu</span></a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+    <section class="heading-page header-text" id="top"
+        style="background-image: url('/assets/569-edumeeting/images/heading-bg.jpg')">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h6>Trang chủ</h6>
+                    <h2>Dashboard <em>của bạn</em></h2>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="meetings-page" id="dashboard">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <!-- Crisis banner nếu có -->
+                    <div id="crisisBanner" class="cbt-crisis-banner" style="display:none">
+                        <strong><i class="fas fa-exclamation-triangle"></i> Chúng tôi nhận thấy
+                            bạn có thể đang gặp khó khăn.</strong>
+                        <p>Nếu bạn đang trong khủng hoảng, hãy gọi
+                            ngay <strong>111</strong> hoặc <strong>115</strong>. Bạn không cô đơn.</p>
+                    </div>
+                    <!-- Stats: 3 cards cùng 1 row để Bootstrap grid hoạt động -->
+                    <div class="row" style="margin-bottom:24px">
+                        <div class="col-lg-4 col-md-4 col-12" style="margin-bottom:16px">
+                            <div class="cbt-stat-card">
+                                <div class="value" id="statScore">--</div>
+                                <div class="label">Điểm PHQ-9 hiện tại</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4 col-12" style="margin-bottom:16px">
+                            <div class="cbt-stat-card">
+                                <div class="value" id="statSessions">0</div>
+                                <div class="label">Phiên trị liệu</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4 col-12" style="margin-bottom:16px">
+                            <div class="cbt-stat-card">
+                                <div class="value" id="statHomework">0</div>
+                                <div class="label">Bài tập chờ nộp</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <!-- Active counselor -->
+                    <div class="col-lg-6">
+                        <div class="cbt-card">
+                            <h3><i class="fas fa-user-md" style="color:#b953a8"></i> Tham vấn viên của bạn</h3>
+                            <div id="activeCounselor"></div>
+                        </div>
+                    </div>
+                    <!-- Upcoming sessions -->
+                    <div class="col-lg-6">
+                        <div class="cbt-card">
+                            <h3><i class="fas fa-calendar-alt" style="color:#b953a8"></i> Buổi sắp tới</h3>
+                            <div id="upcomingSessions"></div>
+                        </div>
+                    </div>
+                    <!-- Pending homework -->
+                    <div class="col-lg-12">
+                        <div class="cbt-card">
+                            <h3><i class="fas fa-tasks" style="color:#b953a8"></i> Bài tập chờ làm</h3>
+                            <div id="pendingHomework"></div>
+                        </div>
+                    </div>
+
+                    <!-- Recent articles -->
+                    <div class="col-lg-12">
+                        <div class="cbt-card">
+                            <h3><i class="fas fa-book-open" style="color:#b953a8"></i> Bài viết mới nhất</h3>
+                            <div id="recentArticles" class="row"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </section>
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <p class="copyright">Copyright © 2026 CBT Portal</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="/js/roleGuard.js"></script>
+    <script src="/js/ui/format.js"></script>
+    <script src="/js/ai/phq9Scoring.js"></script>
+    <script src="/js/ai/crisisDetector.js"></script>
+    <script src="/js/mockApi.js"></script>
+<script src="/assets/569-edumeeting/vendor/jquery/jquery.min.js"></script>
+  <script src="/assets/569-edumeeting/vendor/bootstrap/js/bootstrap.min.js"></script>
+  <!-- Skip 569 custom.js: gọi $(".grid").isotope() ngay khi load, nhưng
+       client/dashboard.html không có .grid + không cần isotope. -->
+  <!-- <script src="/assets/569-edumeeting/js/custom.js"></script> -->
+    <script>
+        const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+        if (_u) document.getElementById('userName').textContent = _u.fullName
+        document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+        async function init() {
+            const [clientsData, counselorsData, sessionsData, exercisesData, articlesData] = await Promise.all([
+                window.CBTai.api.get('clients'),
+                window.CBTai.api.get('counselors'),
+                window.CBTai.api.get('sessions'),
+                window.CBTai.api.get('exercises'),
+                window.CBTai.api.get('articles'),
+            ])
+            // Lấy client hiện tại (mock: lấy c-001)
+            const client = (clientsData.clients || []).find((c) => c.email === (_u && _u.email)) || (clientsData.clients || [])[0]
+            if (!client) return
+            // Stats
+            document.getElementById('statScore').textContent = client.phq9Score
+            document.getElementById('statSessions').textContent = client.totalSessions
+            const counselor = (counselorsData.counselors || []).find((c) => c.id === client.assignedCounselorId)
+            const counselorHtml = counselor ? `
+        <div class="cbt-counselor-card">
+          <img src="${counselor.avatar}" class="cbt-counselor-avatar" alt="${counselor.fullName}">
+          <div class="cbt-counselor-info">
+            <h4 style="margin:0 0 4px">${counselor.fullName}</h4>
+            <p style="margin:0;color:#888;font-size:14px">${counselor.title}</p>
+            <p style="margin:4px 0 0;font-size:13px;color:#666">${counselor.specialty.join(' · ')}</p>
+          </div>
+        </div>
+        <div class="cbt-btn-group">
+          <a href="/client/chat.html?counselorId=${counselor.id}" class="cbt-btn-primary"><i class="fas fa-comments"></i> Chat</a>
+          <a href="/client/session-room.html?sessionId=sess-001" class="cbt-btn-outline"><i class="fas fa-video"></i> Phòng họp</a>
+        </div>
+      ` : '<div class="cbt-empty">Bạn chưa được kết nối với tham vấn viên nào. <a href="/client/intake.html">Bắt đầu đánh giá</a></div>'
+            document.getElementById('activeCounselor').innerHTML = counselorHtml
+
+            // Upcoming sessions
+            const mySessions = (sessionsData.sessions || []).filter((s) => s.clientId === client.id && s.status === 'scheduled')
+            const sessionsHtml = mySessions.length === 0
+                ? '<div class="cbt-empty">Chưa có buổi sắp tới</div>'
+                : '<table class="cbt-table cbt-table-mobile"><thead><tr><th>Buổi</th><th>Thời gian</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
+                mySessions.map((s) => `
+            <tr>
+              <td data-label="Buổi"><strong>${s.title}</strong></td>
+              <td data-label="Thời gian">${window.CBTui.formatDateTime(s.scheduledAt)}</td>
+              <td data-label="Trạng thái"><span class="cbt-tag info">Sắp tới</span></td>
+              <td data-label=""><a href="/client/session-room.html?sessionId=${s.id}" class="cbt-btn-outline" style="padding:4px 12px;font-size:12px">Vào phòng</a></td>
+            </tr>
+          `).join('') + '</tbody></table>'
+            document.getElementById('upcomingSessions').innerHTML = sessionsHtml
+
+            // Pending homework
+            const pending = (exercisesData.exercises || []).filter((e) => e.clientId === client.id && e.status !== 'submitted')
+            document.getElementById('statHomework').textContent = pending.length
+            const hwHtml = pending.length === 0
+                ? '<div class="cbt-empty">Không có bài tập chờ làm 🎉</div>'
+                : pending.map((e) => `
+          <div class="cbt-homework-row">
+            <div class="cbt-homework-info">
+              <h5 style="margin:0 0 4px;font-size:16px">${e.title}</h5>
+              <p style="margin:0;color:#666;font-size:13px">${e.description}</p>
+              <p style="margin:4px 0 0;color:#888;font-size:12px">Hạn: ${window.CBTui.formatDate(e.dueDate)}</p>
+            </div>
+            <a href="/client/exercises.html?id=${e.id}" class="cbt-btn-primary" style="padding:6px 16px;font-size:13px;white-space:nowrap">Làm bài</a>
+          </div>
+        `).join('')
+            document.getElementById('pendingHomework').innerHTML = hwHtml
+
+            // Recent articles
+            const recent = (articlesData.articles || []).filter((a) => a.published).slice(0, 3)
+            document.getElementById('recentArticles').innerHTML = recent.map((a) => `
+        <div class="col-lg-4 col-md-6 col-12" style="margin-bottom:16px">
+          <a href="/articles.html?id=${a.id}" style="text-decoration:none;color:inherit">
+            <div class="cbt-article-card">
+              <img src="${a.image}" class="cbt-article-image" alt="${a.title}">
+              <div class="cbt-article-body">
+                <span class="cbt-tag">${a.category}</span>
+                <h5>${a.title}</h5>
+                <p>${a.excerpt.slice(0, 90)}...</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      `).join('')
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
+        else init()
+    </script>
+</body>
+
+</html>

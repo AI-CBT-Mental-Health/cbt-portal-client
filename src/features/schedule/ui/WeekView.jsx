@@ -1,0 +1,179 @@
+/**
+ * @file WeekView — 7 cột × time grid (6AM-22PM).
+ * - Drag-to-move: kéo card → cập nhật scheduledAt
+ * - Drag-to-resize: kéo edge dưới → cập nhật duration
+ * - Click-to-edit: click card → mở SessionDetailModal
+ */
+
+import { useMemo } from 'react'
+import { useDraggable, useDroppable } from '@dnd-kit/core'
+
+import { cn } from '@/lib/utils'
+import { isSameDay, getHour, getMinute, weekDays } from '@/features/schedule/domain/calendarUtils'
+import { SessionEvent } from './SessionEvent'
+
+const HOUR_HEIGHT = 60 // px per hour
+const START_HOUR = 6 // 6 AM
+const END_HOUR = 22 // 10 PM
+const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i)
+const DAYS_VN = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
+export function WeekView({ date, sessions, conflicts, onSessionClick }) {
+  const days = useMemo(() => weekDays(date), [date])
+
+  const sessionsByDay = useMemo(() => {
+    const map = new Map()
+    for (const s of sessions) {
+      const key = new Date(s.scheduledAt).toDateString()
+      if (!map.has(key)) map.set(key, [])
+      map.get(key).push(s)
+    }
+    return map
+  }, [sessions])
+
+  const conflictingIds = useMemo(() => {
+    const set = new Set()
+    for (const c of conflicts || []) {
+      set.add(c.sessionA.id)
+      set.add(c.sessionB.id)
+    }
+    return set
+  }, [conflicts])
+
+  return (
+    <div>
+      {/* Day headers — `sticky` vì vùng này nằm trong `ScrollRegion`: không có nó
+          thì cuộn xuống giữa tuần sẽ không biết cột nào là thứ tư. */}
+      <div className="sticky top-0 z-20 grid grid-cols-[64px_repeat(7,1fr)] border-b border-slate-200 bg-white">
+        <div className="border-r border-slate-200 p-2" />
+        {days.map((day) => {
+          const isToday = isSameDay(day, new Date())
+          return (
+            <div
+              key={day.toISOString()}
+              className={cn('border-r border-slate-200 p-2 text-center text-xs last:border-r-0')}
+            >
+              <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                {DAYS_VN[day.getDay() === 0 ? 6 : day.getDay() - 1]}
+              </div>
+              <div
+                className={cn(
+                  'mt-0.5 text-[18px] font-medium tabular-nums',
+                  isToday ? 'text-brand-700' : 'text-slate-700',
+                  isToday && 'underline decoration-2 decoration-brand-500 underline-offset-4',
+                )}
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                {day.getDate()}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Time grid */}
+      <div className="grid grid-cols-[64px_repeat(7,1fr)]">
+        {/* Hour labels column */}
+        <div>
+          {HOURS.map((h) => (
+            <div
+              key={h}
+              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[10px] text-[var(--color-muted)]"
+              style={{ height: `${HOUR_HEIGHT}px` }}
+            >
+              {String(h).padStart(2, '0')}:00
+            </div>
+          ))}
+        </div>
+
+        {/* Day columns */}
+        {days.map((day) => {
+          const daySessions = sessionsByDay.get(day.toDateString()) || []
+          return (
+            <DayColumn
+              key={day.toISOString()}
+              day={day}
+              sessions={daySessions}
+              conflictingIds={conflictingIds}
+              onSessionClick={onSessionClick}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function DayColumn({ day, sessions, conflictingIds, onSessionClick }) {
+  return (
+    <div className="relative border-r last:border-r-0">
+      {HOURS.map((h) => (
+        <TimeSlot key={h} day={day} hour={h} />
+      ))}
+      {/* Render positioned events */}
+      {sessions.map((s) => {
+        const start = new Date(s.scheduledAt)
+        const startHour = getHour(start) + getMinute(start) / 60
+        const duration = s.duration || 60
+        const top = (startHour - START_HOUR) * HOUR_HEIGHT
+        const height = (duration / 60) * HOUR_HEIGHT
+        if (top < 0 || top > (END_HOUR - START_HOUR) * HOUR_HEIGHT) return null
+        return (
+          <DraggableSession
+            key={s.id}
+            session={s}
+            isConflicting={conflictingIds.has(s.id)}
+            onClick={() => onSessionClick?.(s)}
+            style={{ top: `${top}px`, height: `${Math.max(height, 24)}px` }}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
+function TimeSlot({ day, hour }) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `slot-${day.toDateString()}-${hour}`,
+    data: { day, hour },
+  })
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={cn(
+        'border-b border-slate-200/60 transition',
+        isOver && 'bg-brand-50/70',
+      )}
+      style={{ height: `${HOUR_HEIGHT}px` }}
+    />
+  )
+}
+
+function DraggableSession({ session, isConflicting, onClick, style }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: session.id,
+    data: { session },
+  })
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      style={style}
+      className={cn('absolute inset-x-0.5 z-10', isDragging && 'opacity-50')}
+    >
+      <SessionEvent
+        session={session}
+        variant="compact"
+        isConflicting={isConflicting}
+        isDragging={isDragging}
+        onClick={(e) => {
+          e.stopPropagation()
+          onClick()
+        }}
+      />
+    </div>
+  )
+}

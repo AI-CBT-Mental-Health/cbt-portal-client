@@ -1,34 +1,99 @@
 /**
- * @file Data router: mọi route khai báo tập trung ở đây. Mount trong
- * `src/app/App.jsx` qua `<RouterProvider router={router} />`.
- *
- * Layout chia 2 nhánh:
- * - `<AuthLayout>`: /login, /register — KHÔNG header user, không redirect về /login.
- * - `<AppShell>`:   mọi route khác (có header, auth check, RoleGuard bên trong).
- *
- * - Public:   /, /login, /register
- * - User:     /user, /session/new, /session/:sessionId
- * - Therapist: /therapist
- *
- * Khi thêm route mới, chọn đúng nhánh layout theo bảng trong README.md
- * (mục "Layout routing — TẠI SAO CÓ 2 LAYOUT").
+ * @file Router — toàn bộ routes trỏ tới React components.
+ * Đã port xong Phase 1-5, không còn HtmlRedirect.
  */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
-import { LoginPage, RegisterPage } from '@/features/auth'
-import { MatchingIntakePage, TherapistRecommendationsPage } from '@/features/matching'
-import { IntakePage, SessionRoomPage } from '@/features/session'
-import HomePage from '@/pages/HomePage'
-import NotFoundPage from '@/pages/NotFoundPage'
-import TherapistDashboardPage from '@/pages/therapist/TherapistDashboardPage'
-import UserDashboardPage from '@/pages/user/UserDashboardPage'
-import { AppShell } from '@/shared/components/AppShell'
+import { AboutPage } from '@/pages/AboutPage'
+import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
+import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
+import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
+import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
+import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
+import { AdminCrisisResourcesPage } from '@/pages/AdminCrisisResourcesPage'
+import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
+import { AdminFaqPage } from '@/pages/AdminFaqPage'
+import { AdminHowItWorksPage } from '@/pages/AdminHowItWorksPage'
+import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
+import { AdminPartnersPage } from '@/pages/AdminPartnersPage'
+import { AdminQuestionBankPage } from '@/pages/AdminQuestionBankPage'
+import { AdminReportsPage } from '@/pages/AdminReportsPage'
+import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
+import { AdminStatsPage } from '@/pages/AdminStatsPage'
+import { AdminTestimonialsPage } from '@/pages/AdminTestimonialsPage'
+import { AdminUsersPage } from '@/pages/AdminUsersPage'
+import { ArticleDetailPage } from '@/pages/ArticleDetailPage'
+import { ArticlesPage } from '@/pages/ArticlesPage'
+import { ClientArticlesPage } from '@/pages/ClientArticlesPage'
+import { ClientChatPage } from '@/pages/ClientChatPage'
+import { ClientChatThreadPage } from '@/pages/ClientChatThreadPage'
+import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
+import { ClientCrisisSupportPage } from '@/pages/ClientCrisisSupportPage'
+import { ClientCurriculumPage } from '@/pages/ClientCurriculumPage'
+import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
+import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
+import { ClientIntakePage } from '@/pages/ClientIntakePage'
+import { ClientMoodPage } from '@/pages/ClientMoodPage'
+import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
+import { ClientRaceDetailPage, ClientRaceListPage } from '@/pages/ClientRacePage'
+import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
+import { ClientQuizPage } from '@/pages/ClientQuizPage'
+import { ClientQuizzesPage } from '@/pages/ClientQuizzesPage'
+import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
+import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
+import { ContactPage } from '@/pages/ContactPage'
+import { CounselorDetailPage } from '@/pages/CounselorDetailPage'
+import { CounselorsPage } from '@/pages/CounselorsPage'
+import { CounselorChatInboxPage } from '@/pages/CounselorChatInboxPage'
+import { CounselorChatThreadPage } from '@/pages/CounselorChatThreadPage'
+import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RegisterPage } from '@/pages/RegisterPage'
+import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
+import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
+import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
+import { SupervisorClientsPage } from '@/pages/SupervisorClientsPage'
+import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
+import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
+import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
+import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
+import { KeyRecoveryFlow } from '@/features/crypto-setup/ui/KeyRecoveryFlow'
+import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
+import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
+import { TherapistInboxPage } from '@/pages/TherapistInboxPage'
+import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
+import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
+import { TherapistQuestionBankPage } from '@/pages/TherapistQuestionBankPage'
+import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
 import { AuthLayout } from '@/shared/components/AuthLayout'
+import { DashboardShell } from '@/shared/components/DashboardShell'
+import { IntakeGuard } from '@/shared/components/IntakeGuard'
+import { PublicLayout } from '@/shared/components/PublicLayout'
 import { RoleGuard } from '@/shared/components/RoleGuard'
-import { ROLE_THERAPIST, ROLE_USER } from '@/shared/constants/roles'
+import {
+  ROLE_ADMIN,
+  ROLE_CLIENT,
+  ROLE_SUPERVISOR,
+  ROLE_THERAPIST,
+} from '@/shared/constants/roles'
 
 export const router = createBrowserRouter([
-  // Nhánh public/auth: KHÔNG bọc AppShell để tránh redirect về /login.
+  // ====== Public marketing routes ======
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/about', element: <AboutPage /> },
+      { path: '/contact', element: <ContactPage /> },
+      { path: '/counselors', element: <CounselorsPage /> },
+      { path: '/counselors/:id', element: <CounselorDetailPage /> },
+      { path: '/articles', element: <ArticlesPage /> },
+      { path: '/articles/:id', element: <ArticleDetailPage /> },
+    ],
+  },
+
+  // ====== Auth pages ======
   {
     element: <AuthLayout />,
     children: [
@@ -37,65 +102,129 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // Nhánh app: bọc AppShell (header + auth check).
+  // ====== Client dashboard ======
   {
-    path: '/',
-    element: <AppShell />,
+    path: '/client',
+    element: (
+      <RoleGuard role={ROLE_CLIENT}>
+        <DashboardShell role={ROLE_CLIENT} />
+      </RoleGuard>
+    ),
     children: [
-      { index: true, element: <HomePage /> },
-
-      {
-        path: 'user',
-        element: (
-          <RoleGuard role={ROLE_USER}>
-            <UserDashboardPage />
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'session/new',
-        element: (
-          <RoleGuard role={ROLE_USER}>
-            <IntakePage />
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'session/:sessionId',
-        element: (
-          <RoleGuard role={ROLE_USER}>
-            <SessionRoomPage />
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'match/intake',
-        element: (
-          <RoleGuard role={ROLE_USER}>
-            <MatchingIntakePage />
-          </RoleGuard>
-        ),
-      },
-      {
-        path: 'match/recommendations',
-        element: (
-          <RoleGuard role={ROLE_USER}>
-            <TherapistRecommendationsPage />
-          </RoleGuard>
-        ),
-      },
-
-      {
-        path: 'therapist',
-        element: (
-          <RoleGuard role={ROLE_THERAPIST}>
-            <TherapistDashboardPage />
-          </RoleGuard>
-        ),
-      },
-
-      { path: '404', element: <NotFoundPage /> },
-      { path: '*', element: <Navigate to="/404" replace /> },
+      { index: true, element: <Navigate to="/client/dashboard" replace /> },
+      { path: 'dashboard', element: <ClientDashboardPage /> },
+      { path: 'intake', element: <ClientIntakePage /> },
+      { path: 'crisis-support', element: <ClientCrisisSupportPage /> },
+      { path: 'counselors', element: <IntakeGuard><ClientCounselorsPage /></IntakeGuard> },
+      { path: 'counselors/:id', element: <CounselorDetailPage context="client" /> },
+      { path: 'curriculum', element: <ClientCurriculumPage /> },
+      { path: 'sessions', element: <ClientSessionsPage /> },
+      { path: 'chat', element: <ClientChatPage /> },
+      { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
+      { path: 'mood', element: <ClientMoodPage /> },
+      { path: 'screening', element: <ClientScreeningPage /> },
+      { path: 'exercises', element: <ClientExercisesPage /> },
+      { path: 'quiz', element: <ClientQuizPage /> },
+      { path: 'quizzes', element: <ClientQuizzesPage /> },
+      { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
+      { path: 'articles', element: <ClientArticlesPage /> },
+      { path: 'articles/:id', element: <ArticleDetailPage /> },
+      { path: 'my-requests', element: <ClientMyRequestsPage /> },
+      // Notification settings (Phase 9)
+      { path: 'notifications', element: <NotificationSettingsPage /> },
+      // Right-to-delete (Phase 10)
+      { path: 'delete-account', element: <AccountDeletionPage /> },
+      // Race (Q1 D+) — Phase 7
+      { path: 'race', element: <ClientRaceListPage /> },
+      { path: 'race/:raceGroupId', element: <ClientRaceDetailPage /> },
     ],
   },
+
+  // ====== Therapist dashboard ======
+  {
+    path: '/therapist',
+    element: (
+      <RoleGuard role={ROLE_THERAPIST}>
+        <DashboardShell role={ROLE_THERAPIST} />
+      </RoleGuard>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/therapist/dashboard" replace /> },
+      { path: 'dashboard', element: <TherapistDashboardPage /> },
+      { path: 'inbox', element: <TherapistInboxPage /> },
+      { path: 'clients', element: <TherapistClientsPage /> },
+      { path: 'schedule', element: <TherapistSchedulePage /> },
+      { path: 'assignments', element: <TherapistAssignmentsPage /> },
+      { path: 'quiz-bank', element: <TherapistQuestionBankPage /> },
+      { path: 'notes', element: <TherapistNotesPage /> },
+      { path: 'profile', element: <TherapistProfilePage /> },
+      // Chat inbox + thread (Phase 7)
+      { path: 'chat', element: <CounselorChatInboxPage /> },
+      { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },
+      // Đã bỏ route /therapist/courses (Phase 10) — việc giao khoá học/bài
+      // tập/quiz giờ thực hiện trong session chat qua dialog. Redirect mọi
+      // URL cũ `/therapist/courses*` về inbox chat để không vỡ link cũ.
+      { path: 'courses', element: <Navigate to="/therapist/chat" replace /> },
+      { path: 'courses/:id', element: <Navigate to="/therapist/chat" replace /> },
+      // E2E key setup wizard (Phase 8)
+      { path: 'crypto-setup', element: <CryptoSetupPage /> },
+      { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
+      // Notification settings (Phase 9)
+      { path: 'notifications', element: <NotificationSettingsPage /> },
+      // Right-to-delete (Phase 10)
+      { path: 'delete-account', element: <AccountDeletionPage /> },
+    ],
+  },
+
+  // ====== Supervisor dashboard ======
+  {
+    path: '/supervisor',
+    element: (
+      <RoleGuard role={ROLE_SUPERVISOR}>
+        <DashboardShell role={ROLE_SUPERVISOR} />
+      </RoleGuard>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/supervisor/dashboard" replace /> },
+      { path: 'dashboard', element: <SupervisorDashboardPage /> },
+      { path: 'inbox', element: <TherapistInboxPage /> },
+      { path: 'threads', element: <SupervisorThreadsPage /> },
+      { path: 'reports', element: <SupervisorReportsPage /> },
+      { path: 'clients', element: <SupervisorClientsPage /> },
+    ],
+  },
+
+  // ====== Admin dashboard ======
+  {
+    path: '/admin',
+    element: (
+      <RoleGuard role={ROLE_ADMIN}>
+        <DashboardShell role={ROLE_ADMIN} />
+      </RoleGuard>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      { path: 'dashboard', element: <AdminDashboardPage /> },
+      { path: 'users', element: <AdminUsersPage /> },
+      { path: 'counselors', element: <AdminCounselorsPage /> },
+      { path: 'courses', element: <AdminCoursesPage /> },
+      { path: 'question-bank', element: <AdminQuestionBankPage /> },
+      { path: 'articles', element: <AdminArticlesPage /> },
+      { path: 'faq', element: <AdminFaqPage /> },
+      { path: 'how-it-works', element: <AdminHowItWorksPage /> },
+      { path: 'partners', element: <AdminPartnersPage /> },
+      { path: 'testimonials', element: <AdminTestimonialsPage /> },
+      { path: 'courses-marketing', element: <AdminCoursesMarketingPage /> },
+      { path: 'crisis-resources', element: <AdminCrisisResourcesPage /> },
+      { path: 'stats', element: <AdminStatsPage /> },
+      { path: 'library', element: <AdminLibraryPage /> },
+      { path: 'alerts', element: <AdminAlertsPage /> },
+      { path: 'sessions', element: <AdminSessionsPage /> },
+      { path: 'reports', element: <AdminReportsPage /> },
+    ],
+  },
+
+  // ====== 404 ======
+  { path: '/404', element: <NotFoundPage /> },
+  { path: '*', element: <Navigate to="/404" replace /> },
 ])

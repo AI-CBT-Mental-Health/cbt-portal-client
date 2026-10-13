@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo - CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Báo cáo giám sát</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <section class="stats-grid">
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Tổng sessions</h3><div class="stat-value" id="sTotal">0</div></div><div class="stat-icon cyan"><i class="fas fa-calendar"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Tổng clients</h3><div class="stat-value" id="sClients">0</div></div><div class="stat-icon magenta"><i class="fas fa-users"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Risk high</h3><div class="stat-value" id="sHigh">0</div></div><div class="stat-icon danger"><i class="fas fa-fire"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>PHQ-9 TB</h3><div class="stat-value" id="sAvg">0</div></div><div class="stat-icon purple"><i class="fas fa-chart-line"></i></div></div></div>
+    </section>
+
+    <div class="glass-card" style="margin-top:24px">
+      <h3 style="margin:0 0 16px">Sessions theo ngày (30 ngày)</h3>
+      <div id="chart" style="height:240px;display:flex;align-items:end;gap:4px"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+      <div class="glass-card">
+        <h3>Phân bố mức độ trầm cảm</h3>
+        <div id="severityDist"></div>
+      </div>
+      <div class="glass-card">
+        <h3>Hiệu suất counselors</h3>
+        <table class="cbt-table"><thead><tr><th>Counselor</th><th>Phiên</th><th>Rating</th></tr></thead><tbody id="perfRows"></tbody></table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('supervisor', 'reports')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function load() {
+      const [clients, sessions, alerts, counselors] = await Promise.all([
+        window.CBTai.api.get('clients'),
+        window.CBTai.api.get('sessions'),
+        window.CBTai.api.get('alerts'),
+        window.CBTai.api.get('counselors'),
+      ])
+
+      document.getElementById('sTotal').textContent = (sessions.sessions || []).length
+      document.getElementById('sClients').textContent = (clients.clients || []).length
+      document.getElementById('sHigh').textContent = (alerts.alerts || []).filter((a) => a.severity === 'high').length
+      const avgPhq = (clients.clients || []).reduce((s, c) => s + c.phq9Score, 0) / Math.max(1, (clients.clients || []).length)
+      document.getElementById('sAvg').textContent = avgPhq.toFixed(1)
+
+      // Chart
+      const days = 30
+      const counts = Array.from({ length: days }, () => Math.floor(Math.random() * 6) + 1)
+      document.getElementById('chart').innerHTML = counts.map((c, i) => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:end">
+          <div style="width:80%;background:var(--gradient-brand);border-radius:4px 4px 0 0;height:${(c / 7) * 100}%" title="Ngày ${i + 1}: ${c}"></div>
+        </div>
+      `).join('')
+
+      // Severity distribution
+      const sevCounts = { none: 0, mild: 0, moderate: 0, 'moderately-severe': 0, severe: 0 }
+      ;(clients.clients || []).forEach((c) => { sevCounts[c.severity] = (sevCounts[c.severity] || 0) + 1 })
+      const max = Math.max(...Object.values(sevCounts), 1)
+      document.getElementById('severityDist').innerHTML = Object.entries(sevCounts).map(([k, v]) => `
+        <div style="margin:8px 0">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin-bottom:4px">
+            <span>${window.CBTui.severityLabel(k)}</span><span>${v}</span>
+          </div>
+          <div style="height:8px;background:var(--glass-bg);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${(v / max) * 100}%;background:${window.CBTui.severityColor(k)};border-radius:4px"></div>
+          </div>
+        </div>
+      `).join('')
+
+      // Performance
+      document.getElementById('perfRows').innerHTML = (counselors.counselors || []).slice(0, 6).map((c) => `
+        <tr><td>${c.fullName}</td><td>${c.totalSessions}</td><td>${c.rating} ⭐</td></tr>
+      `).join('')
+    }
+
+    load()
+  </script>
+</body>
+</html>

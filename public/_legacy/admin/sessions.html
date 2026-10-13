@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiên - Admin CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Quản lý phiên</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <div class="glass-card">
+      <table class="cbt-table">
+        <thead><tr><th>Phiên</th><th>Client</th><th>Counselor</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('admin', 'sessions')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function load() {
+      const [sessions, clients, counselors] = await Promise.all([
+        window.CBTai.api.get('sessions'),
+        window.CBTai.api.get('clients'),
+        window.CBTai.api.get('counselors'),
+      ])
+      const all = sessions.sessions || []
+      document.getElementById('rows').innerHTML = all.map((s) => {
+        const c = (clients.clients || []).find((x) => x.id === s.clientId)
+        const t = (counselors.counselors || []).find((x) => x.id === s.counselorId)
+        return `
+          <tr>
+            <td><strong>${s.title}</strong></td>
+            <td>${c ? c.fullName : '—'}</td>
+            <td>${t ? t.fullName : '—'}</td>
+            <td>${window.CBTui.formatDateTime(s.scheduledAt)}</td>
+            <td><span class="cbt-tag ${s.status === 'completed' ? 'success' : s.status === 'in-progress' ? 'info' : 'warning'}">${s.status}</span></td>
+          </tr>
+        `
+      }).join('')
+    }
+    load()
+  </script>
+</body>
+</html>

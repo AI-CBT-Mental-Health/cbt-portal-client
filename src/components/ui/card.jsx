@@ -1,120 +1,81 @@
-import { cn } from "cn"
-import * as React from "react"
+import { forwardRef } from 'react'
+import { cva } from 'class-variance-authority'
 
-function Card({
-  className,
-  size = "default",
-  ...props
-}) {
+import { cn } from '@/lib/utils'
+
+/**
+ * Card primitive — shadcn-style với design system variants.
+ * - `default`: white surface + border + shadow
+ * - `glass`: backdrop-blur + translucent (607 pattern)
+ * - `gradient-border`: top border brand gradient (573 testimonial)
+ * - `stat`: stat card layout
+ * - `interactive`: prop bật hover lift
+ */
+const cardVariants = cva(
+  'rounded-[var(--radius-card)] text-[var(--color-text)] transition-all duration-300 ease-out',
+  {
+    variants: {
+      variant: {
+        default:
+          'border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]',
+        glass:
+          'border border-white/20 bg-white/70 backdrop-blur-xl shadow-[var(--shadow-glass)] dark:bg-white/5 dark:border-white/10',
+        'gradient-border':
+          'border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]',
+        stat:
+          'border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-6',
+      },
+      interactive: {
+        true: 'cursor-pointer hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)] hover:border-brand-soft',
+        false: '',
+      },
+    },
+    defaultVariants: { variant: 'default', interactive: false },
+  },
+)
+
+export const Card = forwardRef(function Card(
+  { className, variant, interactive = false, ...props },
+  ref,
+) {
   return (
     <div
-      data-slot="card"
-      data-size={size}
+      ref={ref}
+      className={cn(cardVariants({ variant, interactive }), className)}
+      {...props}
+    />
+  )
+})
+
+export function CardHeader({ className, ...props }) {
+  return <div className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />
+}
+
+export function CardTitle({ className, ...props }) {
+  return (
+    /* eslint-disable-next-line jsx-a11y/heading-has-content -- primitive dùng chung: nội dung heading đến từ props.children của phía gọi nên rule không thấy text tĩnh. */
+    <h3
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-        className
+        'text-lg font-semibold leading-none tracking-tight',
+        className,
       )}
       {...props}
     />
   )
 }
 
-function CardHeader({
-  className,
-  ...props
-}) {
+export function CardDescription({ className, ...props }) {
   return (
-    <div
-      data-slot="card-header"
-      className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
-        className
-      )}
-      {...props}
-    />
+    <p className={cn('text-sm text-[var(--color-muted)]', className)} {...props} />
   )
 }
 
-function CardTitle({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn(
-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
-        className
-      )}
-      {...props}
-    />
-  )
+export function CardContent({ className, ...props }) {
+  return <div className={cn('p-6 pt-0', className)} {...props} />
 }
 
-function CardDescription({
-  className,
-  ...props
-}) {
+export function CardFooter({ className, ...props }) {
   return (
-    <div
-      data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
+    <div className={cn('flex items-center p-6 pt-0', className)} {...props} />
   )
-}
-
-function CardAction({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardContent({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-(--card-spacing)", className)}
-      {...props}
-    />
-  )
-}
-
-function CardFooter({
-  className,
-  ...props
-}) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn(
-        "flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
 }

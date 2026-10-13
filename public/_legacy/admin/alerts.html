@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cảnh báo - Admin CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Cảnh báo & Crisis</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">
+      <div class="glass-card" style="text-align:center;border-left:4px solid #ef4444">
+        <div style="font-size:2rem;font-weight:700;color:#ef4444" id="cntHigh">0</div>
+        <div style="color:var(--text-muted)">HIGH RISK</div>
+      </div>
+      <div class="glass-card" style="text-align:center;border-left:4px solid #f59e0b">
+        <div style="font-size:2rem;font-weight:700;color:#f59e0b" id="cntMed">0</div>
+        <div style="color:var(--text-muted)">MEDIUM</div>
+      </div>
+      <div class="glass-card" style="text-align:center;border-left:4px solid #6b7280">
+        <div style="font-size:2rem;font-weight:700;color:#6b7280" id="cntLow">0</div>
+        <div style="color:var(--text-muted)">PENDING</div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <table class="cbt-table">
+        <thead><tr><th>Severity</th><th>Type</th><th>Tiêu đề</th><th>Counselor</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('admin', 'alerts')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function load() {
+      const [alertsData, counselors] = await Promise.all([
+        window.CBTai.api.get('alerts'),
+        window.CBTai.api.get('counselors'),
+      ])
+      const a = alertsData.alerts || []
+      document.getElementById('cntHigh').textContent = a.filter((x) => x.severity === 'high').length
+      document.getElementById('cntMed').textContent = a.filter((x) => x.severity === 'medium').length
+      document.getElementById('cntLow').textContent = a.filter((x) => x.status === 'pending').length
+
+      document.getElementById('rows').innerHTML = a.map((al) => {
+        const c = (counselors.counselors || []).find((x) => x.id === al.counselorId)
+        return `
+          <tr>
+            <td><span class="cbt-tag ${al.severity === 'high' ? 'danger' : al.severity === 'medium' ? 'warning' : 'info'}">${al.severity}</span></td>
+            <td><code style="font-size:12px;color:var(--text-muted)">${al.type}</code></td>
+            <td><strong>${al.title}</strong><div style="font-size:11px;color:var(--text-muted)">${al.description.slice(0, 60)}...</div></td>
+            <td>${c ? c.fullName : '—'}</td>
+            <td style="font-size:12px">${window.CBTui.formatDateTime(al.createdAt)}</td>
+            <td><span class="cbt-tag ${al.status === 'resolved' ? 'success' : al.status === 'in-review' ? 'info' : 'warning'}">${al.status}</span></td>
+          </tr>
+        `
+      }).join('')
+    }
+    load()
+  </script>
+</body>
+</html>

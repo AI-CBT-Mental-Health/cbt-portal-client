@@ -1,0 +1,101 @@
+{
+  "service-therapy": {
+    "src": "/images/home/service-therapy.webp",
+    "width": 800,
+    "height": 533,
+    "alt": "Tham vấn viên đang trò chuyện 1-1 với thân chủ trong phòng trị liệu",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "AEENLCARXY",
+    "bytes": 29946
+  },
+  "service-ai-chat": {
+    "src": "/images/home/service-ai-chat.webp",
+    "width": 800,
+    "height": 533,
+    "alt": "Người dùng trò chuyện với trợ lý ảo tâm lý trên điện thoại",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "DNROL0GINM",
+    "bytes": 35198
+  },
+  "service-assessment": {
+    "src": "/images/home/service-assessment.webp",
+    "width": 800,
+    "height": 533,
+    "alt": "Người dùng làm bài đánh giá sức khỏe tinh thần tại nhà",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "YRE7TNGEOW",
+    "bytes": 10596
+  },
+  "service-exercises": {
+    "src": "/images/home/service-exercises.webp",
+    "width": 800,
+    "height": 533,
+    "alt": "Bài tập nhật ký suy nghĩ CBT trong sổ tay",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "TNXFPX1WIM",
+    "bytes": 13942
+  },
+  "step-1-register": {
+    "src": "/images/home/step-1-register.webp",
+    "width": 640,
+    "height": 400,
+    "alt": "Người dùng đăng ký tài khoản trên điện thoại",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "9RANMJTK90",
+    "bytes": 6110
+  },
+  "step-2-assess": {
+    "src": "/images/home/step-2-assess.webp",
+    "width": 640,
+    "height": 427,
+    "alt": "Người dùng làm bài đánh giá sức khỏe tinh thần",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "4HPYA3C8HE",
+    "bytes": 14190
+  },
+  "step-3-match": {
+    "src": "/images/home/step-3-match.webp",
+    "width": 640,
+    "height": 427,
+    "alt": "Tham vấn viên đồng hành cùng thân chủ",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "AEENLCARXY",
+    "bytes": 21798
+  },
+  "step-4-heal": {
+    "src": "/images/home/step-4-heal.webp",
+    "width": 640,
+    "height": 427,
+    "alt": "Người dùng tĩnh tâm thực hành thiền",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "EQXCKIBKT6",
+    "bytes": 8946
+  },
+  "hero-counselor": {
+    "src": "/images/home/hero-counselor.webp",
+    "width": 960,
+    "height": 540,
+    "alt": "Đội ngũ tham vấn viên đồng hành cùng bạn",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "YCET0OQVGZ",
+    "bytes": 65458
+  },
+  "atmosphere-calm": {
+    "src": "/images/home/atmosphere-calm.webp",
+    "width": 960,
+    "height": 640,
+    "alt": "Không gian tĩnh tâm cho buổi trị liệu",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "JZYVOLWEUO",
+    "bytes": 177868
+  },
+  "atmosphere-plants": {
+    "src": "/images/home/atmosphere-plants.webp",
+    "width": 960,
+    "height": 640,
+    "alt": "Ánh sáng tự nhiên trong không gian trị liệu",
+    "license": "CC0 (StockSnap)",
+    "sourceId": "O1ISP9UOQE",
+    "bytes": 112226
+  }
+}

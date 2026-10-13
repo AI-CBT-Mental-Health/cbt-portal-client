@@ -1,22 +1,20 @@
+/**
+ * @file Bảo vệ route theo role.
+ * - Chưa đăng nhập -> /login
+ * - Sai role -> /login (kèm redirect về home role của user nếu muốn)
+ * - Hợp lệ -> render children
+ */
 import { Navigate } from 'react-router-dom'
 
 import { LoadingScreen } from './LoadingScreen'
 
-import { useAuthStore, useIsHydrating } from '@/stores/useAuthStore'
+import { getCurrentUser } from '@/data/mockAuth'
 
-/**
- * Bảo vệ route theo role.
- * - Chưa đăng nhập -> /login
- * - Sai role -> / (sau này có thể /403)
- * - Hợp lệ -> render children
- */
 export function RoleGuard({ role, children }) {
-  const { user, isAuthenticated } = useAuthStore()
-  const isHydrating = useIsHydrating()
+  const user = getCurrentUser()
 
-  if (isHydrating) return <LoadingScreen />
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (user?.role !== role) return <Navigate to="/" replace />
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== role) return <Navigate to="/login" replace />
 
-  return children
+  return children || <LoadingScreen />
 }

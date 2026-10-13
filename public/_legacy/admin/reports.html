@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo tổng - Admin CBT Portal</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/607-glassadmin/templatemo-glass-admin-style.css" />
+  <link rel="stylesheet" href="/css/cbt-overrides.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+  <div id="sidebarMount"></div>
+  <main class="main-content">
+    <nav class="navbar">
+      <h1 class="page-title">Báo cáo tổng quan hệ thống</h1>
+      <div class="navbar-right">
+        <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <section class="stats-grid">
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Doanh thu tháng</h3><div class="stat-value">84.5tr</div></div><div class="stat-icon cyan"><i class="fas fa-dollar-sign"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Tổng sessions</h3><div class="stat-value" id="sTotal">0</div></div><div class="stat-icon magenta"><i class="fas fa-calendar"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Tăng trưởng</h3><div class="stat-value">+18%</div></div><div class="stat-icon success"><i class="fas fa-arrow-up"></i></div></div></div>
+      <div class="glass-card stat-card"><div class="stat-card-inner"><div class="stat-info"><h3>Crisis rate</h3><div class="stat-value">3.2%</div></div><div class="stat-icon warning"><i class="fas fa-exclamation-triangle"></i></div></div></div>
+    </section>
+
+    <div class="glass-card" style="margin-top:24px">
+      <h3>Doanh thu 12 tháng</h3>
+      <div id="revChart" style="height:240px;display:flex;align-items:end;gap:6px"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+      <div class="glass-card">
+        <h3>Top counselors</h3>
+        <table class="cbt-table"><thead><tr><th>Tên</th><th>Phiên</th><th>Rating</th></tr></thead><tbody id="topRows"></tbody></table>
+      </div>
+      <div class="glass-card">
+        <h3>Top bài viết</h3>
+        <table class="cbt-table"><thead><tr><th>Tiêu đề</th><th>Category</th><th>Phút đọc</th></tr></thead><tbody id="artRows"></tbody></table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/roleGuard.js"></script>
+  <script src="/js/ui/format.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/mockApi.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem('cbt-mock-user') || 'null')
+    document.getElementById('sidebarMount').outerHTML = window.renderSidebar('admin', 'reports')
+    if (_u) {
+      document.getElementById('userName').textContent = _u.fullName
+      document.getElementById('userAvatar').textContent = window.CBTui.avatar(_u.fullName)
+    }
+    document.getElementById('logoutBtn').addEventListener('click', (e) => { e.preventDefault(); window.CBTauth.logout() })
+
+    async function load() {
+      const [sessions, counselors, articles] = await Promise.all([
+        window.CBTai.api.get('sessions'),
+        window.CBTai.api.get('counselors'),
+        window.CBTai.api.get('articles'),
+      ])
+      document.getElementById('sTotal').textContent = (sessions.sessions || []).length
+
+      const months = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12']
+      const rev = [4.2, 5.8, 7.1, 8.4, 9.2, 11.5, 12.8, 14.2, 16.8, 18.4, 21.2, 23.6]
+      const max = Math.max(...rev)
+      document.getElementById('revChart').innerHTML = months.map((m, i) => `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:end;gap:4px">
+          <div style="font-size:10px;color:var(--text-muted)">${rev[i]}tr</div>
+          <div style="width:80%;background:var(--gradient-brand);border-radius:4px 4px 0 0;height:${(rev[i] / max) * 100}%"></div>
+          <div style="font-size:11px;color:var(--text-muted)">${m}</div>
+        </div>
+      `).join('')
+
+      const top = [...(counselors.counselors || [])].sort((a, b) => b.totalSessions - a.totalSessions).slice(0, 5)
+      document.getElementById('topRows').innerHTML = top.map((c) => `
+        <tr><td>${c.fullName}</td><td>${c.totalSessions}</td><td>${c.rating} ⭐</td></tr>
+      `).join('')
+
+      const topArt = [...(articles.articles || [])].slice(0, 5)
+      document.getElementById('artRows').innerHTML = topArt.map((a) => `
+        <tr><td>${a.title}</td><td><span class="cbt-tag info">${a.category}</span></td><td>${a.readTime}'</td></tr>
+      `).join('')
+    }
+    load()
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { apiFetch } from '@/core/http/httpClient'
+import { getCurrentUser } from '@/data/mockAuth'
+
+/**
+ * @file Counselors data hooks — đọc `GET /counselors` và `GET /counselors/:id`.
+ *
+ * BE đã map entity `CounselorProfile` sang shape công khai (`fullName`,
+ * `avatar`, `experience`, `nextAvailable`) nên hook chỉ cần bọc envelope.
+ */
+
+const RESOURCE = 'counselors'
+
+/** @returns {import('@tanstack/react-query').UseQueryResult<{counselors: object[]}>} */
+export function useCounselors() {
+  return useQuery({
+    queryKey: [RESOURCE],
+    queryFn: () => apiFetch(RESOURCE),
+    staleTime: 60 * 1000,
+  })
+}
+
+/**
+ * Chi tiết 1 tham vấn viên.
+ *
+ * @param {string} id - user id của tham vấn viên (BE nhận cả `cp-*`)
+ */
+export function useCounselor(id) {
+  return useQuery({
+    queryKey: [RESOURCE, id],
+    queryFn: () => apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`),
+    enabled: !!id,
+    staleTime: 60 * 1000,
+  })
+}
+
+/**
+ * Sửa hồ sơ tham vấn viên.
+ *
+ * BE nhận `userId` lẫn `cp-*` ở path param, nên truyền id của user đang đăng
+ * nhập (`t-001`) là an toàn — không cần tra cứu `counselorProfileId`.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useUpdateCounselor() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    // BE trả `{ counselor }` để khớp envelope của các route khác.
+    mutationFn: (/** @type {{id: string, patch: object}} */ { id, patch }) =>
+      apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+    },
+  })
+}
+
+/** Hồ sơ của chính tham vấn viên đang đăng nhập. */
+export function useMyCounselorProfile() {
+  const user = getCurrentUser()
+  // `GET /counselors/:id` tra thang object counselor (khong co envelope),
+  // nhung danh sach `GET /counselors` co `{ counselors: [...] }` — can
+  // chuan hoa 2 dang de caller khong phai biet hook nao tra gi.
+  const { data, isLoading, isError } = useCounselor(user?.role === 'therapist' ? user.id : null)
+  // `data` co the la object counselor (GET :id) hoac wrapper {counselor}
+  // (mutation) — defensive flatten.
+  const counselor = data && typeof data === 'object' && 'counselor' in data && data.counselor
+    ? data.counselor
+    : data
+  return { counselor, isLoading, isError }
+}
+
+/**
+ * Xếp hạng tham vấn viên theo nhu cầu bệnh nhân.
+ *
+ * Thuật toán chấm điểm nằm ở BE (`modules/matching/domain/matcher.ts`) — FE
+ * chỉ gửi nhu cầu lên và nhận về danh sách đã xếp hạng kèm `matchScore` +
+ * `reasons`. `recommend=1` bật lý do bằng tiếng Việt có dấu.
+ *
+ * @param {{
+ *   phq9Score?: number, crisis?: boolean, populations?: string[],
+ *   specialtyNeeded?: string[], preferredFormat?: string,
+ *   intakeText?: string, ageGroup?: string, limit?: number,
+ * }} needs
+ */
+export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
+  const {
+    phq9Score,
+    crisis,
+    populations,
+    specialtyNeeded,
+    preferredFormat,
+    intakeText,
+    ageGroup,
+    limit,
+  } = needs
+
+  return useQuery({
+    queryKey: [RESOURCE, 'ranked', needs],
+    queryFn: () =>
+      apiFetch(`${RESOURCE}/match/ranked`, {
+        params: {
+          phq9Score,
+          crisis,
+          populations: populations?.length ? populations.join(',') : undefined,
+          specialtyNeeded: specialtyNeeded?.length ? specialtyNeeded.join(',') : undefined,
+          preferredFormat,
+          intakeText,
+          ageGroup,
+          limit,
+        },
+      }),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  })
+}
