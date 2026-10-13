@@ -415,7 +415,20 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
         </EditorialSection>
       )}
 
-      {/* AI tab */}
+      {/* AI tab — Phase 7b editorial redesign
+       *
+       * Vấn đề của version cũ (turn trước): 3 ô input cao bằng nhau xếp dọc
+       * — nhìn giống form admin, không có narrative "đây là nơi bạn viết
+       * prompt cho AI". Layout mới:
+       *
+       *   ┌─ Hero prompt (serif 18px textarea, lớn) ──────────────┐
+       *   │ "Dán objectives + agenda của buổi học..."            │
+       *   └────────────────────────────────────────────────────────┘
+       *   Hoặc thử:  [Buổi 1 — CBT intro]  [Buổi 4 — Thinking] …
+       *
+       *   Số câu: [5]   Dạng: [MCQ, Multi]                [Generate →]
+       *                                              ^-- Button brand đầy đủ
+       */}
       {mode === 'ai' && (
         <EditorialSection
           title="AI tạo"
@@ -423,70 +436,98 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           animationDelay={0}
           className="border-b-0"
         >
-          <div className="space-y-3">
-            <div className="space-y-1.5">
+          <div className="space-y-6">
+            {/* Hero — prompt textarea lớn, serif, làm điểm nhấn */}
+            <div className="space-y-2">
               <label
                 htmlFor={aiPromptId}
                 className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
               >
-                Prompt / Ngữ cảnh (text từ buổi học)
+                Prompt · Ngữ cảnh buổi học
               </label>
               <Textarea
                 id={aiPromptId}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 placeholder="Dán objectives + agenda của buổi học, hoặc ghi chú tình trạng bệnh nhân muốn kiểm tra..."
-                rows={3}
+                rows={5}
+                className="resize-y text-[18px] leading-relaxed"
+                style={{ fontFamily: 'var(--font-serif)' }}
               />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor={aiCountId}
-                  className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
-                >
-                  Số câu
-                </label>
-                <Input
-                  id={aiCountId}
-                  type="number"
-                  value={aiCount}
-                  onChange={(e) => setAiCount(Number(e.target.value))}
-                  min="1"
-                  max="20"
-                  className="h-9 text-sm"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label
-                  htmlFor={aiTypesId}
-                  className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
-                >
-                  Dạng câu hỏi (chọn nhiều)
-                </label>
-                <MultiSelect
-                  id={aiTypesId}
-                  options={QUIZ_TYPES.map((t) => ({
-                    value: t,
-                    label: TYPE_LABELS[t]?.label || t,
-                    icon: TYPE_LABELS[t]?.icon,
-                  }))}
-                  value={aiTypes}
-                  onChange={setAiTypes}
-                  placeholder="Chọn 1 hoặc nhiều dạng câu..."
-                />
-                <p className="text-[10px] text-slate-500">Đã chọn: {aiTypes.length} dạng</p>
+              {/* Chips — 4 ví dụ prompt preset, click là fill vào textarea */}
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  Hoặc thử
+                </span>
+                {[
+                  { label: 'Buổi 1 — CBT intro', prompt: 'Buổi 1: Giới thiệu CBT. Mục tiêu: hiểu mối liên hệ suy nghĩ - cảm xúc - hành vi. 5 câu trắc nghiệm cơ bản về cognitive triad.' },
+                  { label: 'Buổi 4 — Thinking styles', prompt: 'Buổi 4: 7 unhelpful thinking styles (Beck). Tạo câu hỏi giúp bệnh nhân nhận diện distortion trong tình huống thực tế của họ.' },
+                  { label: 'Buổi 7 — Behavioral activation', prompt: 'Buổi 7: Behavioral activation. Hoạt động → mood. Tạo câu hỏi về activity scheduling và pleasure/mastery rating.' },
+                  { label: 'Ôn tập cuối khóa', prompt: 'Ôn tập toàn bộ 12 buổi CBT. 10 câu hỏi hỗn hợp (MCQ + multi + T/F) kiểm tra kiến thức cốt lõi.' },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setAiPrompt(preset.prompt)}
+                    className="group inline-flex items-center gap-1 border-b border-transparent pb-0.5 text-[12px] text-slate-500 transition hover:border-brand-600 hover:text-brand-700"
+                  >
+                    <Wand2 className="h-3 w-3" />
+                    <span>{preset.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleAIGenerate}
-              disabled={!aiPrompt.trim() || aiQuizGen.isPending}
-              className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Wand2 className="h-4 w-4" />
-              {aiQuizGen.isPending ? 'AI đang tạo...' : 'Generate với AI'}
-            </button>
+
+            {/* Settings inline — Số câu + Dạng câu hỏi + Generate CTA */}
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-dashed border-[var(--color-border)] pt-4">
+              <div className="flex flex-wrap items-end gap-6">
+                <div className="space-y-1">
+                  <label
+                    htmlFor={aiCountId}
+                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                  >
+                    Số câu
+                  </label>
+                  <Input
+                    id={aiCountId}
+                    type="number"
+                    value={aiCount}
+                    onChange={(e) => setAiCount(Number(e.target.value))}
+                    min="1"
+                    max="20"
+                    className="h-9 w-20 text-sm"
+                  />
+                </div>
+                <div className="min-w-[280px] flex-1 space-y-1">
+                  <label
+                    htmlFor={aiTypesId}
+                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                  >
+                    Dạng câu hỏi · đã chọn {aiTypes.length}
+                  </label>
+                  <MultiSelect
+                    id={aiTypesId}
+                    options={QUIZ_TYPES.map((t) => ({
+                      value: t,
+                      label: TYPE_LABELS[t]?.label || t,
+                      icon: TYPE_LABELS[t]?.icon,
+                    }))}
+                    value={aiTypes}
+                    onChange={setAiTypes}
+                    placeholder="Chọn 1 hoặc nhiều dạng câu..."
+                  />
+                </div>
+              </div>
+              <Button
+                variant="brand"
+                onClick={handleAIGenerate}
+                disabled={!aiPrompt.trim() || aiQuizGen.isPending}
+                className="shrink-0"
+              >
+                <Wand2 className="mr-1.5 h-4 w-4" />
+                {aiQuizGen.isPending ? 'AI đang tạo...' : 'Generate →'}
+              </Button>
+            </div>
           </div>
         </EditorialSection>
       )}
