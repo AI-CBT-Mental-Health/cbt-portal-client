@@ -12,7 +12,10 @@ const SAMPLE = [
     title: 'Buổi 1 — CBT',
     scheduledAt: '2026-10-05T09:00:00+07:00',
     duration: 60,
-    type: 'video',
+    type: 'chat',
+    // Trước đây field videoUrl gắn với type='video'. Hệ thống hiện chỉ hỗ
+    // trợ chat ẩn danh, nhưng field videoUrl vẫn tồn tại trên schema để
+    // tương thích data cũ — exporter vẫn xuất URL nếu có.
     videoUrl: 'https://meet.example.com/abc',
     clientName: 'Nguyễn Văn A',
     location: null,
@@ -23,7 +26,7 @@ const SAMPLE = [
     title: 'Buổi 2 — Thought Record',
     scheduledAt: '2026-10-05T14:00:00+07:00',
     duration: 50,
-    type: 'in_person',
+    type: 'chat',
     location: 'Phòng 305',
     status: 'completed',
   },
@@ -32,7 +35,7 @@ const SAMPLE = [
     title: 'Buổi intake',
     scheduledAt: '2026-10-06T11:00:00+07:00',
     duration: 30,
-    type: 'video',
+    type: 'chat',
     videoUrl: 'https://meet.example.com/def',
     clientName: 'Trần Thị B',
     status: 'scheduled',
@@ -79,12 +82,12 @@ describe('toIcs', () => {
     expect(escaped).toContain('\\\\')
   })
 
-  it('includes LOCATION for in_person', () => {
+  it('includes LOCATION when present', () => {
     const ics = toIcs([SAMPLE[1]])
     expect(ics).toContain('LOCATION:Phòng 305')
   })
 
-  it('includes URL for video', () => {
+  it('includes URL when videoUrl is set', () => {
     const ics = toIcs([SAMPLE[0]])
     expect(ics).toContain('URL:https://meet.example.com/abc')
   })

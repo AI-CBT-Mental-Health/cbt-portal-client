@@ -34,12 +34,12 @@ const SESSION_KPIS = [
 ]
 
 const SESSIONS = [
-  { id: 's-1', time: '2026-10-04T09:00:00', client: 'Nguyễn Văn A', counselor: 'TS. Trần Thanh Hà', type: 'video', curriculum: 'CBT Trầm cảm', sessionNumber: 3, status: 'completed' },
-  { id: 's-2', time: '2026-10-04T10:30:00', client: 'Trần Thị B', counselor: 'ThS. Phạm Quốc Đạt', type: 'video', curriculum: 'CBT Lo âu', sessionNumber: 5, status: 'completed' },
-  { id: 's-3', time: '2026-10-04T14:00:00', client: 'Lê Văn C', counselor: 'TS. Lê Thị Mai Anh', type: 'video', curriculum: 'CBT Trầm cảm', sessionNumber: 2, status: 'in_progress' },
-  { id: 's-4', time: '2026-10-04T15:30:00', client: 'Phạm K.D', counselor: 'TS. Hoàng Văn Nam', type: 'video', curriculum: 'CBT Panic/PTSD', sessionNumber: 7, status: 'scheduled' },
-  { id: 's-5', time: '2026-10-04T16:00:00', client: 'Hoàng Thị E', counselor: 'ThS. Nguyễn Minh Khoa', type: 'video', curriculum: 'CBT Lo âu', sessionNumber: 4, status: 'scheduled' },
-  { id: 's-6', time: '2026-10-03T09:00:00', client: 'Võ Văn F', counselor: 'TS. Trần Thanh Hà', type: 'video', curriculum: 'CBT Trầm cảm', sessionNumber: 1, status: 'cancelled' },
+  { id: 's-1', time: '2026-10-04T09:00:00', client: 'Nguyễn Văn A', counselor: 'TS. Trần Thanh Hà', type: 'chat', curriculum: 'CBT Trầm cảm', sessionNumber: 3, status: 'completed' },
+  { id: 's-2', time: '2026-10-04T10:30:00', client: 'Trần Thị B', counselor: 'ThS. Phạm Quốc Đạt', type: 'chat', curriculum: 'CBT Lo âu', sessionNumber: 5, status: 'completed' },
+  { id: 's-3', time: '2026-10-04T14:00:00', client: 'Lê Văn C', counselor: 'TS. Lê Thị Mai Anh', type: 'chat', curriculum: 'CBT Trầm cảm', sessionNumber: 2, status: 'in_progress' },
+  { id: 's-4', time: '2026-10-04T15:30:00', client: 'Phạm K.D', counselor: 'TS. Hoàng Văn Nam', type: 'chat', curriculum: 'CBT Panic/PTSD', sessionNumber: 7, status: 'scheduled' },
+  { id: 's-5', time: '2026-10-04T16:00:00', client: 'Hoàng Thị E', counselor: 'ThS. Nguyễn Minh Khoa', type: 'chat', curriculum: 'CBT Lo âu', sessionNumber: 4, status: 'scheduled' },
+  { id: 's-6', time: '2026-10-03T09:00:00', client: 'Võ Văn F', counselor: 'TS. Trần Thanh Hà', type: 'chat', curriculum: 'CBT Trầm cảm', sessionNumber: 1, status: 'cancelled' },
 ]
 
 const statusMeta = {

@@ -2,7 +2,11 @@
  * @file SessionDetailModal — click vào session card → mở modal xem/sửa.
  *
  * Read mode: hiển thị info + buttons (Edit/Delete/Join)
- * Edit mode: form sửa (title, client, type, datetime, duration, location, notes, videoUrl, recurring)
+ * Edit mode: form sửa (title, client, datetime, duration, location, notes, recurring)
+ *
+ * Hệ thống hiện chỉ hỗ trợ 1 loại buổi duy nhất: `chat` (Chat ẩn danh).
+ * Field "Loại" bị ẩn khỏi UI nhưng vẫn có trong draft/payload để tương thích
+ * schema BE. Trước đây còn hỗ trợ video call / tại phòng — đã gỡ ở Phase 7b.
  */
 
 import {
@@ -10,14 +14,12 @@ import {
   Calendar,
   Clock,
   Edit,
-  ExternalLink,
   FileQuestion,
   MapPin,
   Paperclip,
   Save,
   Trash2,
   Users,
-  Video,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -34,7 +36,6 @@ import {
   detectSeverity,
 } from '@/features/schedule/domain/conflictDetector'
 import { formatConflictReason } from '@/features/schedule/domain/conflictMessages'
-import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 
 /**
  * Tra curriculum theo `courseId` của buổi hẹn.
@@ -196,16 +197,19 @@ export function SessionDetailModal({
       onClick={onClose}
     >
       <Card
-        className="max-h-[90vh] w-full max-w-2xl overflow-hidden"
+        className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-card)]"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === 'Escape') onClose?.()
         }}
       >
-        <div className="flex items-center justify-between border-b bg-white p-4">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface-2)] px-5 py-4">
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-brand-500" />
-            <h3 className="text-lg font-bold">
+            <h3
+              className="text-[18px] font-medium text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
               {mode === 'read'
                 ? 'Chi tiết buổi học'
                 : isCreating
@@ -225,7 +229,12 @@ export function SessionDetailModal({
           {mode === 'read' ? (
             <>
               <div>
-                <h2 className="text-xl font-bold">{session.title}</h2>
+                <h2
+                  className="text-[20px] font-medium text-slate-900"
+                  style={{ fontFamily: 'var(--font-serif)' }}
+                >
+                  {session.title}
+                </h2>
                 {session.description && (
                   <p className="mt-1 text-sm text-[var(--color-muted)]">{session.description}</p>
                 )}
@@ -241,26 +250,15 @@ export function SessionDetailModal({
                     {session.clientName}
                   </InfoRow>
                 )}
-                {session.type === 'video' && session.videoUrl && (
-                  <InfoRow icon={<Video className="h-4 w-4" />} label="Video">
-                    <a
-                      href={session.videoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-brand-700 underline"
-                    >
-                      {session.videoUrl}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </InfoRow>
-                )}
                 {session.location && (
                   <InfoRow icon={<MapPin className="h-4 w-4" />} label="Địa điểm">
                     {session.location}
                   </InfoRow>
                 )}
-                <InfoRow icon={<Calendar className="h-4 w-4" />} label="Loại buổi">
-                  {SESSION_TYPES.find((t) => t.value === session.type)?.label || session.type}
+                {/* Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất: Chat ẩn danh
+                    (xem `sessionTypes.js`). Field cố định, không cho chọn. */}
+                <InfoRow icon={<Calendar className="h-4 w-4" />} label="Hình thức">
+                  Chat ẩn danh
                 </InfoRow>
               </div>
 
@@ -363,38 +361,19 @@ export function SessionDetailModal({
                 </div>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label htmlFor="sd-duration" className="text-xs font-semibold">
-                    Thời lượng (phút)
-                  </label>
-                  <Input
-                    id="sd-duration"
-                    type="number"
-                    value={draft.duration}
-                    onChange={(e) => update({ duration: Number(e.target.value) })}
-                    min="15"
-                    max="240"
-                    step="5"
-                  />
-                </div>
               <div className="space-y-1.5">
-                <label htmlFor="sd-type" className="text-xs font-semibold">
-                  Loại
+                <label htmlFor="sd-duration" className="text-xs font-semibold">
+                  Thời lượng (phút)
                 </label>
-                <select
-                  id="sd-type"
-                  value={draft.type}
-                    onChange={(e) => update({ type: e.target.value })}
-                    className="cbt-input-pill h-10 w-full text-sm"
-                  >
-                    {SESSION_TYPES.map(({ value, label }) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <Input
+                  id="sd-duration"
+                  type="number"
+                  value={draft.duration}
+                  onChange={(e) => update({ duration: Number(e.target.value) })}
+                  min="15"
+                  max="240"
+                  step="5"
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -406,23 +385,16 @@ export function SessionDetailModal({
                 />
               </div>
 
-              {draft.type === 'video' && (
-                <div className="space-y-1.5">
-                  <label htmlFor="sd-video-url" className="text-xs font-semibold">
-                    Video URL
-                  </label>
-                  <Input
-                    id="sd-video-url"
-                    value={draft.videoUrl || ''}
-                    onChange={(e) => update({ videoUrl: e.target.value })}
-                  />
-                </div>
-              )}
+              {/* Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất (Chat ẩn danh) nên
+                  không cho chọn — buổi học luôn mặc định là chat, draft.type cố
+                  định = 'chat' ở ClientDossierDrawer.buildDraft(). Field "Loại"
+                  bị ẩn khỏi UI nhưng vẫn nằm trong payload gửi lên BE để tương
+                  thích schema. */}
 
-              {/* Địa điểm không bắt buộc, và hiện với MỌI loại buổi (kể cả chat
-                  ẩn danh) vì người dùng có thể muốn ghi "gặp online qua Zalo"
-                  hay địa chỉ gửi tài liệu. Trước đây field này chỉ hiện khi
-                  type === 'in_person'. */}
+              {/* Địa điểm không bắt buộc: dùng để ghi "gặp online qua Zalo" hay
+                  địa chỉ gửi tài liệu. Trước đây field này chỉ hiện với một
+                  số loại buổi; nay luôn hiện vì counselor có thể muốn note
+                  cuộc gặp mặt ngoài giờ. */}
               <div className="space-y-1.5">
                 <label htmlFor="sd-location" className="text-xs font-semibold">
                   Địa điểm (không bắt buộc)
@@ -525,7 +497,7 @@ export function SessionDetailModal({
           )}
         </CardContent>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-brand-50/30 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface-2)] px-5 py-4">
           {mode === 'read' ? (
             <>
               {/* BUG P0: buổi đang soạn chưa lưu thì không có nút Xoá. */}
@@ -607,11 +579,13 @@ export function SessionDetailModal({
 
 function InfoRow({ icon, label, children }) {
   return (
-    <div className="flex items-start gap-2 rounded bg-brand-50/30 p-2 text-xs">
-      <span className="text-brand-500">{icon}</span>
+    <div className="flex items-start gap-2 border-b border-dashed border-[var(--color-border)] py-1.5 text-sm">
+      <span className="mt-0.5 shrink-0 text-brand-500">{icon}</span>
       <div className="flex-1 min-w-0">
-        <div className="font-semibold text-[var(--color-muted)]">{label}</div>
-        <div className="mt-0.5 break-words">{children}</div>
+        <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
+          {label}
+        </div>
+        <div className="mt-0.5 break-words text-[var(--color-text)]">{children}</div>
       </div>
     </div>
   )

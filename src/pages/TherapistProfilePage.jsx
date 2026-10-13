@@ -416,7 +416,9 @@ function AvailabilityTab({ counselor, userId }) {
         clientId: null,
         scheduledAt: at.toISOString(),
         durationMin: 50,
-        type: 'video',
+        // Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất: Chat ẩn danh.
+        // Slot "Giờ mở" vẫn dùng type 'chat' để đồng bộ với sessionTypes.js.
+        type: 'chat',
         status: 'available',
         title: 'Giờ mở',
       },

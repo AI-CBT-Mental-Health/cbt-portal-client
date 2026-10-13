@@ -74,7 +74,10 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       description: '',
       scheduledAt: start.toISOString(),
       duration: 50,
-      type: 'video',
+      // Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất: Chat ẩn danh
+      // (xem `sessionTypes.js`). Field "Loại" bị ẩn khỏi UI nhưng vẫn gửi
+      // trong payload để tương thích schema BE.
+      type: 'chat',
       status: 'scheduled',
       clientId: client.id,
       clientName: client.fullName,
@@ -327,9 +330,11 @@ function Info({ icon, label, children }) {
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 text-center">
+    <div className="rounded-lg border border-[var(--color-border)] bg-white p-3 text-center">
       <div className="text-2xl font-bold text-brand-700">{value}</div>
-      <div className="text-[11px] text-[var(--color-muted)]">{label}</div>
+      <div className="text-[11px] uppercase tracking-[0.14em] text-[var(--color-muted)]">
+        {label}
+      </div>
     </div>
   )
 }
@@ -337,7 +342,10 @@ function Stat({ label, value }) {
 function Section({ title, icon, children }) {
   return (
     <section>
-      <h4 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-[var(--color-text)]">
+      <h4
+        className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[var(--color-text)]"
+        style={{ fontFamily: 'var(--font-serif)' }}
+      >
         <span className="text-brand-500">{icon}</span>
         {title}
       </h4>
