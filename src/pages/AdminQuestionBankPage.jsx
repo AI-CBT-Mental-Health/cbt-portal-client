@@ -7,6 +7,9 @@ import { QuestionBankPage } from '@/features/questionBank/ui/QuestionBankPage'
  * Admin là chủ sở hữu kho chung: đây là nơi DUY NHẤT thêm / sửa / xoá / xuất
  * bản câu hỏi mà mọi tham vấn viên đều dùng được. Tham vấn viên chỉ đọc và
  * sao chép về kho riêng (`/therapist/quiz-bank`).
+ *
+ * Lưu ý: Component này chỉ wrap QuestionBankPage với userRole="admin".
+ * Phần UI redesign thật sự nằm trong `features/questionBank/ui/QuestionBankPage`.
  */
 export function AdminQuestionBankPage() {
   // Gán vào biến trước rồi mới truyền vào JSX: không dùng được optional

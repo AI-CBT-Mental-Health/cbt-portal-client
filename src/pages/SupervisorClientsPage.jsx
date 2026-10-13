@@ -1,30 +1,21 @@
-/**
- * SupervisorClientsPage — quản lý phân công counselor cho mọi client.
- *
- * Phase 5A scope (ADR-001 §4.3):
- *  - Xem tất cả client (không bị giới hạn như therapist).
- *  - Tabs: "Tất cả" | "Bệnh nhân chờ" (unassigned).
- *  - Hành động trên mỗi client: "Chuyển counselor" (reassign) hoặc
- *    "Gỡ counselor" (unassign).
- *  - Mọi hành động ghi audit log + cancel peer pending cùng client.
- *
- * Lưu ý: Therapist KHÔNG vào được trang này — RoleGuard ở router chỉ cho
- * supervisor/admin. Therapist claim/reassign dùng TherapistClientsPage.
- *
- * @file pages/SupervisorClientsPage.jsx
- */
-
+import { Award, UserCheck, UserMinus, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Award, ChevronRight, Filter, UserCheck, UserMinus, UserPlus } from 'lucide-react'
 
-import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
-import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
+import {
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialTabBar,
+} from '@/components/ui'
+import { severityColor, severityLabel } from '@/core/format'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
+import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
-import { SEVERITY_RANK, clientSeverity } from '@/shared/constants/severity'
 import { cn } from '@/lib/utils'
-import { severityColor, severityLabel } from '@/core/format'
+import { SEVERITY_RANK, clientSeverity } from '@/shared/constants/severity'
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -38,6 +29,27 @@ const TABS = [
   { id: 'unassigned', label: 'Bệnh nhân chờ' },
 ]
 
+/**
+ * @file SupervisorClientsPage — editorial redesign (Phase 5B).
+ *
+ * Phase 5A scope (ADR-001 §4.3):
+ *  - Xem tất cả client (không bị giới hạn như therapist).
+ *  - Tabs: "Tất cả" | "Bệnh nhân chờ" (unassigned).
+ *  - Hành động trên mỗi client: "Chuyển counselor" (reassign) hoặc
+ *    "Gỡ counselor" (unassign).
+ *  - Mọi hành động ghi audit log + cancel peer pending cùng client.
+ *
+ * Thay đổi:
+ *  - cbt-section-heading → EditorialHero.
+ *  - Tab rounded-t-md border-b-2 → EditorialTabBar underline.
+ *  - Filter rounded-full bg-eduwell pill → underline inline-link.
+ *  - Card interactive row → EditorialRowList divide-y + EditorialRow.
+ *  - Badge severity → tab-aligned severity dot + caption.
+ *  - Bỏ cbt-avatar-ring bg-eduwell → severity color ring (như Therapist).
+ *
+ * Lưu ý: Therapist KHÔNG vào được trang này — RoleGuard ở router chỉ cho
+ * supervisor/admin. Therapist claim/reassign dùng TherapistClientsPage.
+ */
 export function SupervisorClientsPage() {
   const [tab, setTab] = useState('mine')
   const [filter, setFilter] = useState('all')
@@ -81,76 +93,68 @@ export function SupervisorClientsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Quản lý</h6>
-        <h4>Phân công <em>counselor</em></h4>
-        <p>
-          Xem tất cả bệnh nhân, chuyển counselor hoặc gỡ counselor. Mọi hành
-          động đều ghi audit log và huỷ các yêu cầu kết nối đang chờ.
-        </p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Một."
+        title="Phân công"
+        em="counselor"
+        description="Xem tất cả bệnh nhân, chuyển counselor hoặc gỡ counselor. Mọi hành động đều ghi audit log và huỷ các yêu cầu kết nối đang chờ."
+      />
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--color-border)]">
-        {TABS.map((t) => {
-          const count = t.id === 'mine' ? clients.length : unassigned.length
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              aria-pressed={tab === t.id}
-              className={cn(
-                'rounded-t-md border-b-2 px-4 py-2 text-sm font-medium transition',
-                tab === t.id
-                  ? 'border-brand-500 text-brand-700'
-                  : 'border-transparent text-[var(--color-muted)] hover:text-brand-600',
-              )}
-            >
-              {t.label}
-              {count > 0 && <span className="ml-1.5 text-xs opacity-80">({count})</span>}
-            </button>
-          )
-        })}
-      </div>
+      {/* Tabs */}
+      <EditorialTabBar
+        tabs={TABS.map((t) => ({
+          id: t.id,
+          label: `${t.label} (${t.id === 'mine' ? clients.length : unassigned.length})`,
+        }))}
+        active={tab}
+        onChange={setTab}
+      />
 
-      {tab === 'mine' ? (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            <Filter className="h-4 w-4 text-[var(--color-muted)]" aria-hidden="true" />
-            {FILTERS.map((f) => (
+      {tab === 'mine' && (
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
+            Lọc
+          </span>
+          {FILTERS.map((f) => {
+            const selected = filter === f.id
+            return (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                aria-pressed={filter === f.id}
+                aria-pressed={selected}
                 className={cn(
-                  'rounded-full border px-3 py-1 text-xs font-medium transition',
-                  filter === f.id
-                    ? 'border-brand-500 bg-eduwell text-white'
-                    : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:text-brand-700',
+                  'relative -mb-px border-b-2 pb-1 transition',
+                  selected
+                    ? 'border-slate-900 text-slate-900'
+                    : 'border-transparent text-slate-400 hover:text-slate-700',
                 )}
               >
                 {f.label}
-                {f.id === 'all' && <span className="ml-1 opacity-80">({clients.length})</span>}
+                {f.id === 'all' && (
+                  <span className="ml-1.5 text-[11px] uppercase tracking-[0.14em] opacity-80">
+                    ({clients.length})
+                  </span>
+                )}
               </button>
-            ))}
-          </div>
+            )
+          })}
+        </div>
+      )}
 
-          {isLoading ? (
-            <div className="space-y-3">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="cbt-skeleton h-20 rounded-2xl" />
-              ))}
-            </div>
-          ) : visible.length === 0 ? (
-            <Card>
-              <CardContent className="p-10 text-center">
-                <h3 className="text-base font-bold">Không có bệnh nhân khớp bộ lọc</h3>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="cbt-stagger space-y-3">
+      {/* Body */}
+      {tab === 'mine' ? (
+        isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách bệnh nhân." />
+        ) : visible.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Trống."
+            message="Không có bệnh nhân nào khớp bộ lọc."
+          />
+        ) : (
+          <EditorialSection title="Danh sách" animationDelay={120} className="border-b-0">
+            <EditorialRowList stagger={140} increment={50}>
               {visible.map((c) => (
                 <ClientRow
                   key={c.id}
@@ -159,12 +163,16 @@ export function SupervisorClientsPage() {
                   onUnassign={openUnassign}
                 />
               ))}
-            </div>
-          )}
-        </>
+            </EditorialRowList>
+          </EditorialSection>
+        )
       ) : (
         /* Tab Bệnh nhân chờ */
-        <UnassignedList clients={unassigned} isLoading={isLoadingUnassigned} onReassign={openReassign} />
+        <UnassignedList
+          clients={unassigned}
+          isLoading={isLoadingUnassigned}
+          onReassign={openReassign}
+        />
       )}
 
       <AssignCounselorModal
@@ -193,16 +201,25 @@ export function SupervisorClientsPage() {
 function ClientRow({ client, onReassign, onUnassign }) {
   const sev = clientSeverity(client)
   return (
-    <Card>
-      <CardContent className="flex items-center gap-4 p-4">
-        <div className="cbt-avatar-ring h-12 w-12 shrink-0">
-          <div className="flex h-full w-full items-center justify-center rounded-full bg-eduwell text-base font-bold text-white">
-            {client.fullName?.charAt(0)}
-          </div>
+    <EditorialRow>
+      <div className="flex items-center gap-4">
+        {/* Avatar theo severity color (đồng bộ TherapistClientsPage) */}
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
+          style={{ backgroundColor: severityColor(sev) }}
+        >
+          {client.fullName?.charAt(0)}
         </div>
+
+        {/* Name + meta */}
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-bold">{client.fullName}</h3>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
+          <div
+            className="truncate text-[16px] font-medium text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {client.fullName}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
             {client.assignedCounselorId ? (
               <span>
                 Counselor: <strong>{client.assignedCounselorId}</strong>
@@ -210,81 +227,77 @@ function ClientRow({ client, onReassign, onUnassign }) {
             ) : (
               <span className="text-amber-600">Chưa có counselor</span>
             )}
-            <span className="flex items-center gap-1">
-              <Award className="h-3 w-3" /> PHQ-9:{' '}
-              <span className="font-bold" style={{ color: severityColor(sev) }}>
+            <span className="inline-flex items-center gap-1">
+              <Award className="h-3 w-3" />
+              PHQ-9
+              <span className="font-medium tabular-nums" style={{ color: severityColor(sev) }}>
                 {client.phq9Score ?? '—'}/27
               </span>
             </span>
           </div>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center">
-          <Badge variant={severityVariant(sev)}>{severityLabel(sev)}</Badge>
+
+        {/* Severity label */}
+        <div className="hidden text-right text-[11px] uppercase tracking-[0.16em] text-slate-500 sm:block">
+          {severityLabel(sev)}
+        </div>
+
+        {/* CTA inline-links */}
+        <div className="flex shrink-0 items-center gap-4">
           {client.assignedCounselorId ? (
             <>
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => onReassign(client)}
-                className="gap-1.5"
+                className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
               >
-                <UserCheck className="h-4 w-4" /> Chuyển
-              </Button>
-              <Button
+                <UserCheck className="h-3.5 w-3.5" />
+                Chuyển
+              </button>
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => onUnassign(client)}
-                className="gap-1.5"
+                className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
               >
-                <UserMinus className="h-4 w-4" /> Gỡ
-              </Button>
+                <UserMinus className="h-3.5 w-3.5" />
+                Gỡ
+              </button>
             </>
           ) : (
-            <Button
+            <button
               type="button"
-              variant="brand"
               onClick={() => onReassign(client)}
-              className="gap-1.5"
+              className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
             >
-              <UserPlus className="h-4 w-4" /> Gán
-            </Button>
+              <UserPlus className="h-3.5 w-3.5" />
+              Gán
+            </button>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </EditorialRow>
   )
 }
 
 function UnassignedList({ clients, isLoading, onReassign }) {
   if (isLoading) {
-    return (
-      <div className="space-y-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="cbt-skeleton h-20 rounded-2xl" />
-        ))}
-      </div>
-    )
+    return <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
   }
   if (clients.length === 0) {
     return (
-      <Card>
-        <CardContent className="p-10 text-center">
-          <h3 className="text-base font-bold">Không có bệnh nhân chờ</h3>
-        </CardContent>
-      </Card>
+      <EditorialEmpty
+        eyebrow="Trống."
+        message="Không có bệnh nhân chờ — mọi bệnh nhân đều đã được gán counselor."
+      />
     )
   }
   return (
-    <div className="cbt-stagger space-y-3">
-      {clients.map((c) => (
-        <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
-      ))}
-    </div>
+    <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
+      <EditorialRowList stagger={140} increment={50}>
+        {clients.map((c) => (
+          <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
+        ))}
+      </EditorialRowList>
+    </EditorialSection>
   )
-}
-
-function severityVariant(sev) {
-  if (sev === 'none' || sev === 'mild') return 'success'
-  if (sev === 'moderate') return 'warning'
-  return 'high'
 }

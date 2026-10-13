@@ -1,36 +1,31 @@
-import { useState } from 'react'
 import {
   Activity,
-  Calendar,
-  Filter,
   MessageSquare,
   Search,
   TrendingDown,
   TrendingUp,
   Video,
 } from 'lucide-react'
+import { useState } from 'react'
 
 import {
   Badge,
-  Button,
-  Card,
-  CardContent,
-  Counter,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialStat,
   Input,
-  SectionHeading,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  NativeSelect,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 
 const SESSION_KPIS = [
-  { label: 'Tổng phiên tháng', value: 2580, icon: MessageSquare, color: 'text-brand-600' },
-  { label: 'Phiên hoàn thành', value: 2374, icon: Activity, color: 'text-emerald-600' },
-  { label: 'Tỷ lệ hoàn thành', value: 92, suffix: '%', icon: TrendingUp, color: 'text-amber-600' },
-  { label: 'PHQ-9 cải thiện', value: 42, suffix: '%', icon: TrendingDown, color: 'text-emerald-600' },
+  { value: 2580, caption: 'Tổng phiên tháng', Icon: MessageSquare, severity: null },
+  { value: 2374, caption: 'Phiên hoàn thành', Icon: Activity, severity: null },
+  { value: 92, caption: 'Tỷ lệ hoàn thành', suffix: '%', Icon: TrendingUp, severity: null },
+  { value: 42, caption: 'PHQ-9 cải thiện', suffix: '%', Icon: TrendingDown, severity: null },
 ]
 
 const SESSIONS = [
@@ -50,7 +45,14 @@ const statusMeta = {
 }
 
 /**
- * @file AdminSessionsPage — clinical-grade sessions overview với filters.
+ * @file AdminSessionsPage — editorial redesign (Phase 5B).
+ *
+ * Thay đổi:
+ *  - cbt-section-heading → EditorialHero.
+ *  - 4 ô cbt-stat-card + Counter → 4 EditorialStat.
+ *  - Filters Card → editorial filter row (hairline Input + NativeSelect).
+ *  - Table với bg-brand-50/50 → EditorialRowList divide-y.
+ *  - Thời gian 2-line → 1-line tabular-nums.
  */
 export function AdminSessionsPage() {
   const [search, setSearch] = useState('')
@@ -65,129 +67,151 @@ export function AdminSessionsPage() {
   })
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Vận hành</h6>
-        <h4>Quản lý <em>phiên</em></h4>
-        <p>Tổng quan tất cả phiên trị liệu với filter lâm sàng.</p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Một."
+        title="Phiên trị"
+        em="liệu"
+        description="Tổng quan tất cả phiên trị liệu với filter lâm sàng theo trạng thái và curriculum."
+      />
 
-      <div className="cbt-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {SESSION_KPIS.map((k) => {
-          const Icon = k.icon
-          return (
-            <div key={k.label} className="cbt-stat-card">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="cbt-stat-card-label">{k.label}</div>
-                  <div className="cbt-stat-card-value mt-1">
-                    <Counter target={k.value} duration={2000} suffix={k.suffix || ''} />
-                  </div>
-                </div>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 ${k.color}`}>
-                  <Icon className="h-5 w-5" />
+      {/* KPIs */}
+      <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" animationDelay={120}>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {SESSION_KPIS.map((k) => {
+            const Icon = k.Icon
+            return (
+              <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+                <div className="mt-3">
+                  <EditorialStat
+                    value={k.value}
+                    caption={k.caption}
+                    suffix={k.suffix}
+                    severity={k.severity}
+                  />
                 </div>
               </div>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      </EditorialSection>
 
       {/* Filters */}
-      <Card>
-        <CardContent className="flex flex-wrap items-end gap-2 p-3">
-          <div className="flex-1 min-w-[200px]">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-              <Input
-                placeholder="Tìm KH hoặc TVV..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+      <EditorialSection eyebrow="Ba." title="Bộ lọc" animationDelay={220}>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="relative min-w-[200px] flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Input
+              placeholder="Tìm KH hoặc TVV..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-9 pl-10 text-[13px]"
+            />
           </div>
           <div className="min-w-[160px]">
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger aria-label="Trạng thái">
-                <SelectValue placeholder="Tất cả trạng thái" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả trạng thái</SelectItem>
-                <SelectItem value="completed">Hoàn thành</SelectItem>
-                <SelectItem value="in_progress">Đang diễn ra</SelectItem>
-                <SelectItem value="scheduled">Đã lên lịch</SelectItem>
-                <SelectItem value="cancelled">Đã hủy</SelectItem>
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              aria-label="Trạng thái"
+              className="h-9 text-[13px]"
+            >
+              <option value="all">Tất cả trạng thái</option>
+              <option value="completed">Hoàn thành</option>
+              <option value="in_progress">Đang diễn ra</option>
+              <option value="scheduled">Đã lên lịch</option>
+              <option value="cancelled">Đã hủy</option>
+            </NativeSelect>
           </div>
           <div className="min-w-[200px]">
-            <Select value={filterCurriculum} onValueChange={setFilterCurriculum}>
-              <SelectTrigger aria-label="Curriculum">
-                <SelectValue placeholder="Tất cả curriculum" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả curriculum</SelectItem>
-                <SelectItem value="CBT Trầm cảm">CBT Trầm cảm</SelectItem>
-                <SelectItem value="CBT Lo âu">CBT Lo âu</SelectItem>
-                <SelectItem value="CBT Panic/PTSD">CBT Panic/PTSD</SelectItem>
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              value={filterCurriculum}
+              onChange={(e) => setFilterCurriculum(e.target.value)}
+              aria-label="Curriculum"
+              className="h-9 text-[13px]"
+            >
+              <option value="all">Tất cả curriculum</option>
+              <option value="CBT Trầm cảm">CBT Trầm cảm</option>
+              <option value="CBT Lo âu">CBT Lo âu</option>
+              <option value="CBT Panic/PTSD">CBT Panic/PTSD</option>
+            </NativeSelect>
           </div>
-        </CardContent>
-      </Card>
+          <Badge variant="info" className="shrink-0 px-3 py-1.5 text-[12px]">
+            {filtered.length} kết quả
+          </Badge>
+        </div>
+      </EditorialSection>
 
-      {/* Sessions table */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-brand-50/50">
-                  <th className="p-3 text-left font-semibold">Thời gian</th>
-                  <th className="p-3 text-left font-semibold">Thân chủ</th>
-                  <th className="p-3 text-left font-semibold">TVV</th>
-                  <th className="p-3 text-left font-semibold">Curriculum</th>
-                  <th className="p-3 text-center font-semibold">Buổi</th>
-                  <th className="p-3 text-center font-semibold">Hình thức</th>
-                  <th className="p-3 text-center font-semibold">Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((s) => {
-                  const meta = statusMeta[s.status]
-                  return (
-                    <tr key={s.id} className="border-b transition hover:bg-brand-50/30">
-                      <td className="p-3">
-                        <div className="text-xs">
-                          <div className="font-semibold">{formatDateTime(s.time)}</div>
-                        </div>
-                      </td>
-                      <td className="p-3 font-medium">{s.client}</td>
-                      <td className="p-3 text-xs text-[var(--color-muted)]">{s.counselor}</td>
-                      <td className="p-3">
-                        <Badge variant="info">{s.curriculum}</Badge>
-                      </td>
-                      <td className="p-3 text-center">
-                        <Badge variant="brand">{s.sessionNumber}</Badge>
-                      </td>
-                      <td className="p-3 text-center">
-                        <Badge variant="brand">
-                          <Video className="mr-1 inline h-3 w-3" />
-                          {s.type}
-                        </Badge>
-                      </td>
-                      <td className="p-3 text-center">
-                        <Badge variant={meta.variant}>{meta.label}</Badge>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Sessions list */}
+      <EditorialSection
+        eyebrow="Bốn."
+        title="Danh sách phiên"
+        meta={`${filtered.length} / ${SESSIONS.length}`}
+        animationDelay={320}
+      >
+        {filtered.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Trống."
+            message="Không có phiên nào khớp bộ lọc."
+          />
+        ) : (
+          <EditorialRowList stagger={340} increment={50}>
+            {filtered.map((s) => {
+              const meta = statusMeta[s.status]
+              return (
+                <EditorialRow key={s.id}>
+                  <div className="flex items-center gap-4">
+                    {/* Time */}
+                    <div className="hidden w-32 shrink-0 text-[12px] tabular-nums text-slate-500 sm:block">
+                      {formatDateTime(s.time)}
+                    </div>
+
+                    {/* Client + counselor */}
+                    <div className="min-w-0 w-40 shrink-0">
+                      <div
+                        className="truncate text-[14px] font-medium text-slate-900"
+                        style={{ fontFamily: 'var(--font-serif)' }}
+                      >
+                        {s.client}
+                      </div>
+                      <div className="truncate text-[11px] text-slate-500">{s.counselor}</div>
+                    </div>
+
+                    {/* Curriculum */}
+                    <div className="hidden md:block">
+                      <Badge variant="info" className="text-[10px]">
+                        {s.curriculum}
+                      </Badge>
+                    </div>
+
+                    {/* Session number */}
+                    <div className="hidden w-12 text-center sm:block">
+                      <Badge variant="brand" className="text-[10px]">
+                        #{s.sessionNumber}
+                      </Badge>
+                    </div>
+
+                    {/* Type */}
+                    <div className="hidden w-20 text-center sm:block">
+                      <Badge variant="brand" className="text-[10px]">
+                        <Video className="mr-1 inline h-3 w-3" />
+                        {s.type}
+                      </Badge>
+                    </div>
+
+                    {/* Status */}
+                    <div className="ml-auto shrink-0">
+                      <Badge variant={meta.variant} className="text-[10px]">
+                        {meta.label}
+                      </Badge>
+                    </div>
+                  </div>
+                </EditorialRow>
+              )
+            })}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
     </div>
   )
 }

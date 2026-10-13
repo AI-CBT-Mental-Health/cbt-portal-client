@@ -1,27 +1,35 @@
 import { Edit, Loader2, Plus, Star, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
   Input,
   Label,
   Textarea,
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
-import { SmartImage } from '@/core/uploads/SmartImage'
-import { initials } from '@/core/format/initials'
 import { notify } from '@/components/ui/notify'
+import { initials } from '@/core/format/initials'
+import { SmartImage } from '@/core/uploads/SmartImage'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
+/**
+ * @file AdminTestimonialsPage — editorial redesign (Phase 5B).
+ *
+ * CRUD lời chứng thực hiển thị trên landing.
+ */
 export function AdminTestimonialsPage() {
   const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('testimonials')
   const { data: items = [], isLoading } = useList()
@@ -41,33 +49,42 @@ export function AdminTestimonialsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="cbt-section-heading flex-1" data-divider="true">
-          <h6>CMS</h6>
-          <h4>Quản lý <em>cảm nhận</em></h4>
-          <p>Lời chứng thực hiển thị trên landing.</p>
-        </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus className="h-4 w-4" /> Thêm cảm nhận
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS"
+          title="Quản lý"
+          em="cảm nhận"
+          description="Lời chứng thực hiển thị trên landing."
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm cảm nhận
+        </button>
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          {isLoading ? (
-            <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-            </p>
-          ) : items.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Chưa có cảm nhận nào.</p>
-          ) : (
-            <ul className="cbt-stagger space-y-2">
-              {items.map((t) => (
-                <li
-                  key={t.id}
-                  className="group flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all hover:border-brand-300 hover:shadow-sm"
-                >
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách cảm nhận"
+        meta={`${items.length} cảm nhận`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy cảm nhận." />
+        ) : items.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có cảm nhận nào. Bấm 'Thêm cảm nhận' để bắt đầu."
+          />
+        ) : (
+          <EditorialRowList stagger={140} increment={50}>
+            {items.map((t) => (
+              <EditorialRow key={t.id}>
+                <div className="flex items-center gap-4">
                   <SmartImage
                     src={t.avatar}
                     alt=""
@@ -75,13 +92,22 @@ export function AdminTestimonialsPage() {
                     w={80}
                     h={80}
                     crop="fill"
-                    className="h-12 w-12 shrink-0 rounded-full object-cover"
+                    className="h-10 w-10 shrink-0 rounded-full object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold">{t.name}</h3>
-                    {t.role && <p className="text-xs text-[var(--color-muted)]">{t.role}</p>}
+                    <div
+                      className="truncate text-[15px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {t.name}
+                    </div>
+                    {t.role && (
+                      <div className="text-[11px] text-slate-500">{t.role}</div>
+                    )}
                     {t.content && (
-                      <p className="mt-1 line-clamp-1 text-sm text-[var(--color-muted)]">"{t.content}"</p>
+                      <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
+                        "{t.content}"
+                      </p>
                     )}
                   </div>
                   <Badge variant="warning" className="shrink-0">
@@ -89,21 +115,36 @@ export function AdminTestimonialsPage() {
                       <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
                     ))}
                   </Badge>
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(t)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(t)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="flex shrink-0 items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(t)}
+                      aria-label="Sửa"
+                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(t)}
+                      aria-label="Xoá"
+                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </button>
+                  </div>
+                </div>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
 
       {editing && (
         <TestimonialModal
+          key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
           createMut={createMut}
@@ -124,18 +165,6 @@ function TestimonialModal({ initial, onClose, createMut, updateMut }) {
     avatar: initial?.avatar || '',
     imagePublicId: initial?.imagePublicId || '',
   })
-  useEffect(() => {
-    if (initial) {
-      setForm({
-        name: initial.name || '',
-        role: initial.role || '',
-        content: initial.content || '',
-        rating: initial.rating ?? 5,
-        avatar: initial.avatar || '',
-        imagePublicId: initial.imagePublicId || '',
-      })
-    }
-  }, [initial?.id])
   const update = (p) => setForm((f) => ({ ...f, ...p }))
   const busy = createMut.isPending || updateMut.isPending
 

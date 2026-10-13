@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   Eye,
-  Filter,
   Save,
   Search,
   ShieldAlert,
@@ -17,17 +16,23 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
-  CardContent,
+  EditorialCallout,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialStat,
+  EditorialTabBar,
   Input,
-  SectionHeading,
   Textarea,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import { useAlerts, useTriageAlert } from '@/features/alerts/data/useAlerts'
+import { cn } from '@/lib/utils'
 
 /**
- * @file SupervisorThreadsPage — bảng triage cảnh báo khủng hoảng.
+ * @file SupervisorThreadsPage — editorial redesign (Phase 5B).
  *
  * Nguồn: `GET /alerts` — cùng một bảng `alerts` mà `POST /crisis/detect` ghi vào
  * khi phát hiện ngôn ngữ khủng hoảng trong chat, cùng các alert tham vấn viên tạo
@@ -55,14 +60,14 @@ const STATUS_LABEL = {
 }
 
 export function SupervisorThreadsPage() {
-  const [filter, setFilter] = useState('pending')
+  const [tab, setTab] = useState('pending')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
   const [draft, setDraft] = useState('')
   const push = useToastStore((s) => s.push)
   const triage = useTriageAlert()
 
-  const { data, isLoading } = useAlerts({ status: filter === 'all' ? undefined : filter })
+  const { data, isLoading } = useAlerts({ status: tab === 'all' ? undefined : tab })
   const alerts = data?.alerts || []
 
   const filtered = alerts.filter((a) => {
@@ -74,6 +79,7 @@ export function SupervisorThreadsPage() {
 
   const crisisCount = alerts.filter((a) => a.severity === 'high').length
   const mediumCount = alerts.filter((a) => a.severity === 'medium').length
+  const lowCount = alerts.length - crisisCount - mediumCount
 
   const closeAlert = (status) => {
     if (!selected) return
@@ -99,171 +105,183 @@ export function SupervisorThreadsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Giám sát</h6>
-        <h4>Triage <em>cảnh báo</em></h4>
-        <p>
-          Cảnh báo khủng hoảng từ phát hiện ngôn ngữ trong chat và do tham vấn viên
-          tạo khi gặp bệnh nhân.
-        </p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Một."
+        title="Triage"
+        em="cảnh báo"
+        description="Cảnh báo khủng hoảng từ phát hiện ngôn ngữ trong chat và do tham vấn viên tạo khi gặp bệnh nhân."
+      />
 
-      {/* Stats */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[var(--color-muted)]">CRISIS</span>
-              <ShieldAlert className="h-4 w-4 text-red-500" />
-            </div>
-            <div className="text-2xl font-bold text-red-600">{crisisCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[var(--color-muted)]">Cảnh báo</span>
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
-            </div>
-            <div className="text-2xl font-bold text-amber-600">{mediumCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[var(--color-muted)]">Theo dõi</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            </div>
-            <div className="text-2xl font-bold text-emerald-600">
-              {alerts.length - crisisCount - mediumCount}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-2 p-3">
-          <Filter className="h-4 w-4 text-[var(--color-muted)]" />
+      {/* Stats — editorial 3-up */}
+      <EditorialSection eyebrow="Hai." title="Phân bố theo mức độ" animationDelay={120}>
+        <div className="grid gap-8 sm:grid-cols-3">
           {[
-            { id: 'pending', label: 'Chờ xử lý' },
-            { id: 'acknowledged', label: 'Đã tiếp nhận' },
-            { id: 'resolved', label: 'Đã xử lý' },
-            { id: 'all', label: 'Tất cả' },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              aria-pressed={filter === f.id}
-              className={`cbt-filter-pill ${filter === f.id ? 'active' : ''}`}
-            >
-              {f.label}
-            </button>
-          ))}
-          <div className="relative min-w-[200px] flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+            {
+              value: crisisCount,
+              caption: 'CRISIS',
+              severity: crisisCount > 0 ? 'severe' : null,
+              Icon: ShieldAlert,
+            },
+            {
+              value: mediumCount,
+              caption: 'Cảnh báo',
+              severity: mediumCount > 0 ? 'moderate' : null,
+              Icon: AlertTriangle,
+            },
+            {
+              value: lowCount,
+              caption: 'Theo dõi',
+              Icon: CheckCircle2,
+              severity: null,
+            },
+          ].map((s) => {
+            const Icon = s.Icon
+            return (
+              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+                <div className="mt-3">
+                  <EditorialStat
+                    value={s.value}
+                    caption={s.caption}
+                    severity={s.severity}
+                  />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </EditorialSection>
+
+      {/* Tab + search */}
+      <EditorialSection eyebrow="Ba." title="Danh sách cảnh báo" animationDelay={220}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <EditorialTabBar
+            tabs={[
+              { id: 'pending', label: 'Chờ xử lý' },
+              { id: 'acknowledged', label: 'Đã tiếp nhận' },
+              { id: 'resolved', label: 'Đã xử lý' },
+              { id: 'all', label: 'Tất cả' },
+            ]}
+            active={tab}
+            onChange={setTab}
+          />
+          <div className="relative min-w-[200px] flex-1 max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
-              placeholder="Tìm theo nội dung cảnh báo..."
+              placeholder="Tìm theo nội dung..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="h-9 pl-10 text-[13px]"
             />
           </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Danh sách */}
-        <div className="space-y-2 lg:col-span-1">
-          {isLoading ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Đang tải...</p>
-          ) : filtered.length === 0 ? (
-            <Card>
-              <CardContent className="p-6 text-center text-sm text-[var(--color-muted)]">
-                Không có cảnh báo nào ở trạng thái này.
-              </CardContent>
-            </Card>
-          ) : (
-            filtered.map((a) => {
-              const meta = severityMeta[a.severity] ?? severityMeta.low
-              const Icon = meta.icon
-              return (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(a.id)
-                    setDraft(a.resolutionNotes ?? '')
-                  }}
-                  className={`w-full rounded-lg border p-3 text-left transition ${
-                    selected?.id === a.id
-                      ? 'border-brand-500 bg-brand-50'
-                      : a.severity === 'high'
-                        ? 'border-red-300 bg-red-50'
-                        : a.severity === 'medium'
-                          ? 'border-amber-300 bg-amber-50'
-                          : 'border-[var(--color-border)] hover:border-brand-300'
-                  }`}
-                >
-                  <div className="flex items-start gap-2">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1">
-                        <span className="truncate text-sm font-bold">{a.title || 'Cảnh báo'}</span>
-                        {a.status === 'pending' && (
-                          <span className="h-2 w-2 rounded-full bg-red-500" aria-label="Chờ xử lý" />
-                        )}
-                      </div>
-                      {a.clientId && (
-                        <div className="truncate text-xs text-[var(--color-muted)]">
-                          Bệnh nhân: {a.clientId}
-                        </div>
-                      )}
-                      {a.description && (
-                        <p className="mt-1 line-clamp-2 text-xs">{a.description}</p>
-                      )}
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <Badge variant={meta.color} className="text-[10px]">
-                          <Icon className="mr-1 inline h-3 w-3" />
-                          {meta.label}
-                        </Badge>
-                        <span className="text-[10px] text-[var(--color-muted)]">
-                          <Clock className="inline h-3 w-3" /> {formatDateTime(a.triggeredAt ?? a.createdAt)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              )
-            })
-          )}
         </div>
 
-        {/* Chi tiết */}
-        <div className="lg:col-span-2">
-          {selected ? (
-            <AlertDetail
-              alert={selected}
-              draft={draft}
-              setDraft={setDraft}
-              onAcknowledge={() => closeAlert('acknowledged')}
-              onResolve={() => closeAlert('resolved')}
-              onDismiss={() => closeAlert('dismissed')}
-              busy={triage.isPending}
+        <div className="mt-6">
+          {isLoading ? (
+            <EditorialEmpty eyebrow="Tải..." message="Đang lấy cảnh báo." />
+          ) : filtered.length === 0 ? (
+            <EditorialEmpty
+              eyebrow="Yên."
+              message="Không có cảnh báo nào ở trạng thái này."
             />
           ) : (
-            <Card>
-              <CardContent className="p-12 text-center text-[var(--color-muted)]">
-                Chọn cảnh báo để xem chi tiết
-              </CardContent>
-            </Card>
+            <div className="grid gap-4 lg:grid-cols-5">
+              <div className="lg:col-span-2">
+                <EditorialRowList stagger={240} increment={50}>
+                  {filtered.map((a) => {
+                    const meta = severityMeta[a.severity] ?? severityMeta.low
+                    const Icon = meta.icon
+                    const isSelected = selected?.id === a.id
+                    return (
+                      <EditorialRow
+                        key={a.id}
+                        interactive
+                        onClick={() => {
+                          setSelectedId(a.id)
+                          setDraft(a.resolutionNotes ?? '')
+                        }}
+                        className={cn(
+                          'cursor-pointer',
+                          isSelected
+                            ? 'border-brand-400 bg-brand-50/40 hover:border-brand-500'
+                            : a.severity === 'high'
+                              ? 'hover:border-rose-300'
+                              : a.severity === 'medium'
+                                ? 'hover:border-amber-300'
+                                : '',
+                        )}
+                      >
+                        <div className="flex items-start gap-3">
+                          <Icon
+                            className={cn(
+                              'mt-0.5 h-4 w-4 shrink-0',
+                              a.severity === 'high'
+                                ? 'text-rose-600'
+                                : a.severity === 'medium'
+                                  ? 'text-amber-600'
+                                  : 'text-sky-600',
+                            )}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className="truncate text-[14px] font-medium text-slate-900"
+                                style={{ fontFamily: 'var(--font-serif)' }}
+                              >
+                                {a.title || 'Cảnh báo'}
+                              </span>
+                              {a.status === 'pending' && (
+                                <span
+                                  className="h-2 w-2 shrink-0 rounded-full bg-rose-500"
+                                  aria-label="Chờ xử lý"
+                                />
+                              )}
+                            </div>
+                            {a.clientId && (
+                              <div className="truncate text-[11px] text-slate-400">
+                                {a.clientId}
+                              </div>
+                            )}
+                            {a.description && (
+                              <p className="mt-1 line-clamp-2 text-[12px] text-slate-600">
+                                {a.description}
+                              </p>
+                            )}
+                            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+                              <Clock className="h-3 w-3" />
+                              <span>{formatDateTime(a.triggeredAt ?? a.createdAt)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </EditorialRow>
+                    )
+                  })}
+                </EditorialRowList>
+              </div>
+
+              <div className="lg:col-span-3">
+                {selected ? (
+                  <AlertDetail
+                    alert={selected}
+                    draft={draft}
+                    setDraft={setDraft}
+                    onAcknowledge={() => closeAlert('acknowledged')}
+                    onResolve={() => closeAlert('resolved')}
+                    onDismiss={() => closeAlert('dismissed')}
+                    busy={triage.isPending}
+                  />
+                ) : (
+                  <EditorialEmpty
+                    eyebrow="Mới."
+                    message="Chọn cảnh báo để xem chi tiết và xử lý."
+                  />
+                )}
+              </div>
+            </div>
           )}
         </div>
-      </div>
+      </EditorialSection>
     </div>
   )
 }
@@ -282,80 +300,103 @@ function AlertDetail({
   const closed = alert.status === 'resolved' || alert.status === 'dismissed'
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-              <Icon className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-bold">{alert.title || 'Cảnh báo'}</h3>
-              <p className="text-xs text-[var(--color-muted)]">
-                {formatDateTime(alert.triggeredAt ?? alert.createdAt)} ·{' '}
-                {STATUS_LABEL[alert.status] ?? alert.status}
-              </p>
-            </div>
-          </div>
-          <Badge variant={meta.color}>
-            <Icon className="mr-1 inline h-3 w-3" /> {meta.label}
-          </Badge>
-        </div>
-
-        {alert.severity === 'high' && (
-          <Alert variant="crisis">
-            <strong>CRISIS DETECTED.</strong> Cần review ngay lập tức và liên hệ bệnh nhân.
-          </Alert>
-        )}
-
-        {alert.description ? (
-          <div className="rounded-lg bg-brand-50 p-4 text-sm">
-            <Bot className="mr-1 inline h-3.5 w-3.5" />
-            {alert.description}
-          </div>
-        ) : null}
-
-        {alert.clientId && (
-          <p className="text-xs text-[var(--color-muted)]">
-            Bệnh nhân liên quan: <span className="font-mono">{alert.clientId}</span>
-          </p>
-        )}
-
-        {/* Ghi chú + triage */}
-        <div className="space-y-2 border-t pt-4">
-          <SectionHeading eyebrow="Triage" title="Ghi chú xử lý" />
-          {alert.resolutionNotes && !draft && (
-            <div className="rounded-lg bg-emerald-50 p-3 text-sm">
-              <strong>Note đã lưu:</strong> {alert.resolutionNotes}
-            </div>
+    <div className="ed-rise space-y-6" style={{ animationDelay: '300ms' }}>
+      <div className="flex items-start gap-4">
+        <div
+          className={cn(
+            'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+            alert.severity === 'high'
+              ? 'bg-rose-100 text-rose-700'
+              : alert.severity === 'medium'
+                ? 'bg-amber-100 text-amber-700'
+                : 'bg-sky-100 text-sky-700',
           )}
-          <Textarea
-            rows={3}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ghi chú xử lý cảnh báo này... (bắt buộc khi đóng)"
-            disabled={closed}
+        >
+          <Icon className="h-5 w-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div
+            className="text-[22px] font-medium text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {alert.title || 'Cảnh báo'}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
+            <Badge variant={meta.color}>
+              {meta.label}
+            </Badge>
+            <span>{formatDateTime(alert.triggeredAt ?? alert.createdAt)}</span>
+            <span>·</span>
+            <span>{STATUS_LABEL[alert.status] ?? alert.status}</span>
+          </div>
+        </div>
+      </div>
+
+      {alert.severity === 'high' && (
+        <Alert variant="crisis">
+          <strong>CRISIS DETECTED.</strong> Cần review ngay lập tức và liên hệ bệnh nhân.
+        </Alert>
+      )}
+
+      {alert.description && (
+        <div className="border-l border-brand-200 bg-brand-50/50 px-4 py-3 text-[14px] leading-relaxed text-slate-700">
+          <Bot className="mr-1.5 inline h-3.5 w-3.5 text-slate-400" />
+          {alert.description}
+        </div>
+      )}
+
+      {alert.clientId && (
+        <p className="text-[12px] text-slate-500">
+          Bệnh nhân liên quan:{' '}
+          <span
+            className="font-mono text-slate-700"
+            style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+          >
+            {alert.clientId}
+          </span>
+        </p>
+      )}
+
+      <div className="border-t border-slate-200 pt-4">
+        <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+          Triage
+        </div>
+        <div className="mb-1 text-[14px] font-medium text-slate-900">
+          Ghi chú xử lý
+        </div>
+        {alert.resolutionNotes && !draft && (
+          <EditorialCallout
+            tone="emerald"
+            label="Note đã lưu"
+            message={alert.resolutionNotes}
           />
-          {!closed ? (
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={onAcknowledge} disabled={busy}>
-                Tiếp nhận
-              </Button>
-              <Button variant="outline" onClick={onDismiss} disabled={busy}>
-                Bỏ qua
-              </Button>
-              <Button variant="brand" onClick={onResolve} disabled={busy}>
-                <Save className="h-4 w-4" /> Đánh dấu đã xử lý
-              </Button>
-            </div>
-          ) : (
-            <div className="flex items-center justify-end gap-1 text-sm text-emerald-600">
-              <TrendingDown className="h-4 w-4" />
-              Đã đóng — có ghi nhận trong audit trail
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        )}
+        <Textarea
+          rows={3}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Ghi chú xử lý cảnh báo này... (bắt buộc khi đóng)"
+          disabled={closed}
+        />
+        {!closed ? (
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={onAcknowledge} disabled={busy}>
+              Tiếp nhận
+            </Button>
+            <Button variant="outline" onClick={onDismiss} disabled={busy}>
+              Bỏ qua
+            </Button>
+            <Button variant="brand" onClick={onResolve} disabled={busy}>
+              <Save className="h-4 w-4" /> Đánh dấu đã xử lý
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-3 flex items-center justify-end gap-1 text-[13px] text-emerald-700">
+            <TrendingDown className="h-4 w-4" />
+            Đã đóng — có ghi nhận trong audit trail
+          </div>
+        )}
+      </div>
+    </div>
   )
 }

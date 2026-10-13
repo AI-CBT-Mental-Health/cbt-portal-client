@@ -1,24 +1,28 @@
 import { Edit, ExternalLink, Loader2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
   Input,
   Label,
+  NativeSelect,
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
-import { SmartImage } from '@/core/uploads/SmartImage'
-import { initials } from '@/core/format/initials'
 import { notify } from '@/components/ui/notify'
+import { initials } from '@/core/format/initials'
+import { SmartImage } from '@/core/uploads/SmartImage'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 const PARTNER_TYPES = [
@@ -28,6 +32,11 @@ const PARTNER_TYPES = [
   { value: 'association', label: 'Hiệp hội' },
 ]
 
+/**
+ * @file AdminPartnersPage — editorial redesign (Phase 5B).
+ *
+ * Logo và tên đối tác hiển thị trong "TrustBadges".
+ */
 export function AdminPartnersPage() {
   const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('partners')
   const { data: items = [], isLoading } = useList()
@@ -47,33 +56,42 @@ export function AdminPartnersPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="cbt-section-heading flex-1" data-divider="true">
-          <h6>CMS</h6>
-          <h4>Quản lý <em>đối tác</em></h4>
-          <p>Logo và tên đối tác hiển thị trong "TrustBadges".</p>
-        </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus className="h-4 w-4" /> Thêm đối tác
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS"
+          title="Quản lý"
+          em="đối tác"
+          description="Logo và tên đối tác hiển thị trong 'TrustBadges'."
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm đối tác
+        </button>
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          {isLoading ? (
-            <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-            </p>
-          ) : items.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Chưa có đối tác nào.</p>
-          ) : (
-            <div className="cbt-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((p) => (
-                <div
-                  key={p.id}
-                  className="group flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all hover:border-brand-300 hover:shadow-sm"
-                >
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách đối tác"
+        meta={`${items.length} đối tác`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy đối tác." />
+        ) : items.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có đối tác nào. Bấm 'Thêm đối tác' để bắt đầu."
+          />
+        ) : (
+          <EditorialRowList stagger={140} increment={50}>
+            {items.map((p) => (
+              <EditorialRow key={p.id}>
+                <div className="flex items-center gap-4">
                   <SmartImage
                     src={p.logo}
                     alt={p.name}
@@ -81,34 +99,60 @@ export function AdminPartnersPage() {
                     w={80}
                     h={80}
                     crop="fill"
-                    className="h-12 w-12 shrink-0 rounded object-contain bg-white"
+                    className="h-10 w-10 shrink-0 rounded object-contain bg-white"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold">{p.name}</h3>
-                    <Badge variant="outline" className="mt-1 text-[10px]">
+                    <div
+                      className="truncate text-[15px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {p.name}
+                    </div>
+                    <Badge variant="outline" className="mt-0.5 text-[10px]">
                       {PARTNER_TYPES.find((t) => t.value === p.type)?.label || p.type}
                     </Badge>
                   </div>
-                  {p.url && (
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:text-brand-700">
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(p)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(p)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <div className="flex shrink-0 items-center gap-4">
+                    {p.url && (
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Mở website"
+                        className="text-slate-400 transition hover:text-brand-700"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setEditing(p)}
+                      aria-label="Sửa"
+                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(p)}
+                      aria-label="Xoá"
+                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </button>
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
 
       {editing && (
         <PartnerModal
+          key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
           createMut={createMut}
@@ -121,24 +165,13 @@ export function AdminPartnersPage() {
 
 function PartnerModal({ initial, onClose, createMut, updateMut }) {
   const isNew = !initial
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     name: initial?.name || '',
     logo: initial?.logo || '',
     imagePublicId: initial?.imagePublicId || '',
     url: initial?.url || '',
     type: initial?.type || 'association',
-  })
-  useEffect(() => {
-    if (initial) {
-      setForm({
-        name: initial.name || '',
-        logo: initial.logo || '',
-        imagePublicId: initial.imagePublicId || '',
-        url: initial.url || '',
-        type: initial.type || 'association',
-      })
-    }
-  }, [initial?.id])
+  }))
   const update = (p) => setForm((f) => ({ ...f, ...p }))
   const busy = createMut.isPending || updateMut.isPending
 
@@ -190,16 +223,11 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="t">Loại</Label>
-            <select
-              id="t"
-              value={form.type}
-              onChange={(e) => update({ type: e.target.value })}
-              className="flex h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm"
-            >
+            <NativeSelect id="t" value={form.type} onChange={(e) => update({ type: e.target.value })}>
               {PARTNER_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="u">Website</Label>

@@ -4,14 +4,16 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialSection,
   Input,
   Label,
   SortableList,
@@ -21,6 +23,11 @@ import { notify } from '@/components/ui/notify'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 import { cn } from '@/lib/utils'
 
+/**
+ * @file AdminHowItWorksPage — editorial redesign (Phase 5B).
+ *
+ * CRUD các bước "Cách thức hoạt động" trên landing. Kéo thả để sắp xếp lại.
+ */
 export function AdminHowItWorksPage() {
   const { useList, useCreate, useUpdate, useRemove, useReorder } = useContentAdmin('how-it-works')
   const { data: steps = [], isLoading } = useList()
@@ -53,63 +60,91 @@ export function AdminHowItWorksPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="cbt-section-heading flex-1" data-divider="true">
-          <h6>CMS</h6>
-          <h4>Quản lý <em>Quy trình</em></h4>
-          <p>Các bước trong "Cách thức hoạt động" trên landing. Kéo thả để sắp xếp lại.</p>
-        </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus className="h-4 w-4" /> Thêm bước
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS"
+          title="Quản lý"
+          em="Quy trình"
+          description='Các bước trong "Cách thức hoạt động" trên landing. Kéo thả để sắp xếp lại.'
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm bước
+        </button>
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          {isLoading ? (
-            <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-            </p>
-          ) : steps.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Chưa có bước nào.</p>
-          ) : (
-            <SortableList
-              items={steps}
-              keyOf={(s) => s.id}
-              onReorder={handleReorder}
-              onError={handleReorderError}
-              renderItem={(s, { handle, isDragging }, index) => (
-                <li
-                  className={cn(
-                    'group flex items-center gap-4 rounded-lg border border-[var(--color-border)] p-3 transition-all duration-200',
-                    'hover:border-brand-300 hover:shadow-sm',
-                    isDragging && 'border-brand-400 shadow-lg',
-                  )}
-                >
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách bước"
+        meta={`${steps.length} bước`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy các bước." />
+        ) : steps.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có bước nào. Bấm 'Thêm bước' để bắt đầu."
+          />
+        ) : (
+          <SortableList
+            items={steps}
+            keyOf={(s) => s.id}
+            onReorder={handleReorder}
+            onError={handleReorderError}
+            renderItem={(s, { handle, isDragging }, index) => (
+              <EditorialRow
+                className={cn(
+                  'group',
+                  isDragging && 'border-brand-400 bg-brand-50/40',
+                )}
+              >
+                <div className="flex items-center gap-4">
                   {handle}
                   <Badge variant="brand" className="shrink-0">#{index + 1}</Badge>
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold">{s.title}</h3>
+                    <div
+                      className="truncate text-[15px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {s.title}
+                    </div>
                     {s.description && (
-                      <p className="mt-0.5 line-clamp-2 text-xs text-[var(--color-muted)]">
+                      <p className="mt-0.5 line-clamp-2 text-[12px] text-slate-500">
                         {s.description}
                       </p>
                     )}
                   </div>
-                  {s.icon && <Badge variant="outline">{s.icon}</Badge>}
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(s)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(s)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              )}
-            />
-          )}
-        </CardContent>
-      </Card>
+                  {s.icon && <Badge variant="outline" className="text-[10px]">{s.icon}</Badge>}
+                  <button
+                    type="button"
+                    onClick={() => setEditing(s)}
+                    aria-label="Sửa"
+                    className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                    Sửa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(s)}
+                    aria-label="Xoá"
+                    className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Xoá
+                  </button>
+                </div>
+              </EditorialRow>
+            )}
+          />
+        )}
+      </EditorialSection>
 
       {editing && (
         <StepModal

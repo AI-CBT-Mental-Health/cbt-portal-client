@@ -1,28 +1,33 @@
 import { Edit, Loader2, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
   Input,
   Label,
   Textarea,
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
-import { SmartImage } from '@/core/uploads/SmartImage'
-import { initials } from '@/core/format/initials'
 import { notify } from '@/components/ui/notify'
+import { initials } from '@/core/format/initials'
+import { SmartImage } from '@/core/uploads/SmartImage'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 /**
+ * @file AdminCoursesMarketingPage — editorial redesign (Phase 5B).
+ *
  * Trang admin cho bang `courses` (khoa hoc ban tren landing page).
  *
  * Note: BE con 1 bang `curricula` (treatment outline template, scope=template)
@@ -48,33 +53,42 @@ export function AdminCoursesMarketingPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="cbt-section-heading flex-1" data-divider="true">
-          <h6>CMS Landing</h6>
-          <h4>Quản lý <em>khoá học</em></h4>
-          <p>Các khoá học hiển thị trên landing page.</p>
-        </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus className="h-4 w-4" /> Thêm khoá học
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS Landing"
+          title="Quản lý"
+          em="khoá học"
+          description="Các khoá học hiển thị trên landing page."
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm khoá học
+        </button>
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          {isLoading ? (
-            <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-            </p>
-          ) : items.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Chưa có khoá học nào.</p>
-          ) : (
-            <ul className="cbt-stagger space-y-2">
-              {items.map((c) => (
-                <li
-                  key={c.id}
-                  className="group flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all hover:border-brand-300 hover:shadow-sm"
-                >
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách khoá học"
+        meta={`${items.length} khoá học`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy khoá học." />
+        ) : items.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có khoá học nào. Bấm 'Thêm khoá học' để bắt đầu."
+          />
+        ) : (
+          <EditorialRowList stagger={140} increment={50}>
+            {items.map((c) => (
+              <EditorialRow key={c.id}>
+                <div className="flex items-center gap-4">
                   <SmartImage
                     src={c.image}
                     alt={c.title}
@@ -82,11 +96,16 @@ export function AdminCoursesMarketingPage() {
                     w={120}
                     h={80}
                     crop="fill"
-                    className="h-14 w-20 shrink-0 rounded object-cover"
+                    className="h-12 w-16 shrink-0 rounded object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold">{c.title}</h3>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-[var(--color-muted)]">
+                    <div
+                      className="truncate text-[15px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {c.title}
+                    </div>
+                    <p className="mt-0.5 line-clamp-1 text-[12px] text-slate-500">
                       {c.subtitle || c.description || '—'}
                     </p>
                     <div className="mt-1 flex gap-1">
@@ -95,27 +114,44 @@ export function AdminCoursesMarketingPage() {
                       {c.featured && <Badge variant="warning" className="text-[10px]">Nổi bật</Badge>}
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-sm font-semibold text-brand-700">
+                  <div className="hidden text-right sm:block">
+                    <div className="text-[14px] font-medium tabular-nums text-brand-700">
                       {c.price ? `${c.price.toLocaleString('vi-VN')}đ` : 'Miễn phí'}
                     </div>
-                    {c.duration && <div className="text-[10px] text-[var(--color-muted)]">{c.duration}</div>}
+                    {c.duration && (
+                      <div className="text-[10px] text-slate-400">{c.duration}</div>
+                    )}
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(c)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(c)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="flex shrink-0 items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(c)}
+                      aria-label="Sửa"
+                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(c)}
+                      aria-label="Xoá"
+                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </button>
+                  </div>
+                </div>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
 
       {editing && (
         <CourseModal
+          key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
           createMut={createMut}
@@ -146,28 +182,6 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
     featured: initial?.featured ?? false,
     counselorId: initial?.counselorId || '',
   }))
-  useEffect(() => {
-    if (initial) {
-      setForm({
-        title: initial.title || '',
-        subtitle: initial.subtitle || '',
-        description: initial.description || '',
-        image: initial.image || '',
-        imagePublicId: initial.imagePublicId || '',
-        price: initial.price ?? 0,
-        priceLabel: initial.priceLabel || '',
-        originalPrice: initial.originalPrice || '',
-        category: initial.category || '',
-        level: initial.level || '',
-        duration: initial.duration || '',
-        sessions: initial.sessions ?? null,
-        outcomes: Array.isArray(initial.outcomes) ? initial.outcomes.join('\n') : '',
-        certificate: initial.certificate ?? false,
-        featured: initial.featured ?? false,
-        counselorId: initial.counselorId || '',
-      })
-    }
-  }, [initial?.id])
   const update = (p) => setForm((f) => ({ ...f, ...p }))
   const busy = createMut.isPending || updateMut.isPending
 
