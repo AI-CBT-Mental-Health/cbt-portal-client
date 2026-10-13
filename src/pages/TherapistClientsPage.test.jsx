@@ -1,0 +1,125 @@
+import { renderToString } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+
+import { TherapistClientsPage } from './TherapistClientsPage'
+
+function renderWithRouter(element) {
+  return renderToString(<MemoryRouter>{element}</MemoryRouter>)
+}
+
+vi.mock('@/features/clients/data/useClaimClient', () => ({
+  useClaimClient: () => ({ mutate: () => {} }),
+  useUnassignedClients: () => ({
+    data: { clients: [{ id: 'u1', fullName: 'Patient U', phq9Score: 12, status: 'active' }] },
+    isLoading: false,
+  }),
+}))
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom')
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
+})
+vi.mock('@/features/curricula/data/useCurricula', () => ({
+  useCurricula: () => ({ data: { curricula: [] } }),
+}))
+vi.mock('@/features/chat/data/useChatSocket', () => ({
+  useChatThreads: () => ({
+    data: {
+      threads: [
+        { id: 'th1', clientId: 'c1' },
+        { id: 'th2', clientId: 'c2' },
+      ],
+    },
+  }),
+}))
+vi.mock('@/features/quiz/data/useQuizzes', () => ({
+  useMyClients: () => ({
+    data: {
+      clients: [
+        { id: 'c1', fullName: 'Trần Văn A', phq9Score: 17, severity: 'moderately_severe', status: 'active', totalSessions: 5, lastSessionAt: '2026-10-09' },
+        { id: 'c2', fullName: 'Nguyễn Thị B', phq9Score: 7, severity: 'mild', status: 'active', totalSessions: 3, lastSessionAt: '2026-10-08' },
+        { id: 'c3', fullName: 'Lê Văn C', phq9Score: 0, severity: 'none', status: 'inactive', totalSessions: 0, lastSessionAt: null },
+      ],
+    },
+    isLoading: false,
+  }),
+  useQuizzes: () => ({ data: { assignments: [] } }),
+}))
+vi.mock('@/features/schedule/data/useSchedule', () => ({
+  useScheduleSessions: () => ({ sessions: [] }),
+  useCreateSession: () => ({ mutate: () => {} }),
+  useUpdateSession: () => ({ mutate: () => {} }),
+  useDeleteSession: () => ({ mutate: () => {} }),
+}))
+vi.mock('@/stores/authStore', () => ({
+  getCurrentUser: () => ({ fullName: 'Therapist', role: 'therapist' }),
+}))
+
+describe('TherapistClientsPage — editorial style', () => {
+  it('render EditorialHero với eyebrow + serif title có em', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toMatch(/<em[^>]*bg-clip-text/)
+    expect(html).toContain('var(--font-serif)')
+  })
+
+  it('tab dùng EditorialTabBar underline (border-b-2 + slate-900 active)', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toContain('Của tôi')
+    expect(html).toContain('Bệnh nhân chờ')
+  })
+
+  it('filter pills là underline editorial chứ không pill tròn bg-eduwell', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    // Filter pills editorial dùng border-b-2 underline — không dùng bg-eduwell
+    // (hero gradient) cho filter active.
+    expect(html).not.toContain('bg-eduwell')
+    // Phải có ít nhất 1 filter button với border-b-2 + slate-900 active
+    expect(html).toMatch(/border-b-2 border-slate-900/)
+  })
+
+  it('client row dùng EditorialRowList divide-y (không Card)', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toContain('divide-y')
+    expect(html).toContain('divide-slate-200')
+    // Không Card
+    expect(html).not.toContain('rounded-2xl')
+  })
+
+  it('client name + meta hiển thị đầy đủ', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toContain('Trần Văn A')
+    expect(html).toContain('Nguyễn Thị B')
+    expect(html).toContain('Lê Văn C')
+  })
+
+  it('PHQ-9 score dùng serif + severity color', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toContain('17')
+    // severity color cho moderately_severe = orange
+    expect(html).toMatch(/color:#f97316/)
+  })
+
+  it('CTA "Mở chat" / "Tạo chat" là inline-link underline, không Button pill', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    // Editorial CTA: border-b-2 underline + svg arrow
+    expect(html).toMatch(/border-b-2/)
+    // Không Button rounded-xl
+    expect(html).not.toContain('rounded-xl')
+  })
+
+  it('không dùng gradient hero bg-eduwell', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).not.toContain('bg-eduwell')
+  })
+
+  it('has aria-pressed cho tab', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toContain('aria-pressed')
+  })
+})

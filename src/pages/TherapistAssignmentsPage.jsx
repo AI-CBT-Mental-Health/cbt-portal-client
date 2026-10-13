@@ -10,6 +10,15 @@
  * 2 tab:
  *   - "Bài tập đã giao": danh sách + bộ lọc + số liệu tổng quan
  *   - "Soạn mới": QuizBuilder (thủ công / Excel / AI sinh tự động)
+ *
+ * EDITORIAL REDESIGN (Phase 3a):
+ *  - Hero cũ (cbt-section-heading) → EditorialHero serif 44px.
+ *  - 4 StatCard box → EditorialStat 4-up với serif 42px.
+ *  - Tab cũ → EditorialTabBar underline.
+ *  - Filter "rounded-full bg-eduwell" pill → EditorialTabBar-style underline.
+ *  - Assignment row "rounded-lg border bg-surface-2" → EditorialRowList divide-y.
+ *  - StatCard, EmptyState component bị bỏ.
+ *  - ComposeTab giữ nguyên `QuizBuilder` (out of scope).
  */
 
 import { useMemo, useState } from 'react'
@@ -27,7 +36,18 @@ import {
   Users,
 } from 'lucide-react'
 
-import { Badge, Button, Card, CardContent, Input } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialStat,
+  EditorialTabBar,
+  Input,
+} from '@/components/ui'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
@@ -49,6 +69,25 @@ const STATUS_TABS = [
   { id: 'overdue', label: 'Quá hạn' },
   { id: 'completed', label: 'Đã nộp' },
 ]
+
+const PAGE_TABS = [
+  { id: 'assigned', label: 'Bài tập đã giao' },
+  { id: 'compose', label: 'Soạn mới' },
+]
+
+const STATUS_TONE = {
+  assigned: 'slate',
+  in_progress: 'amber',
+  overdue: 'rose',
+  completed: 'emerald',
+}
+
+const STATUS_DOT = {
+  slate: '#64748b',
+  amber: '#f59e0b',
+  rose: '#ef4444',
+  emerald: '#10b981',
+}
 
 export function TherapistAssignmentsPage() {
   const [tab, setTab] = useState('assigned')
@@ -73,142 +112,66 @@ export function TherapistAssignmentsPage() {
   )
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Bài tập</h6>
-        <h4>Quản lý <em>bài tập</em></h4>
-        <p>
-          Soạn quiz bằng tay, import từ Excel, hoặc để AI tự sinh — rồi giao
-          thẳng cho bệnh nhân và theo dõi kết quả tại đây.
-        </p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Bài tập."
+        title="Quản lý"
+        em="bài tập"
+        description="Soạn quiz bằng tay, import từ Excel, hoặc để AI tự sinh — rồi giao thẳng cho bệnh nhân và theo dõi kết quả tại đây."
+        cta={{ label: 'Giao bài mới', href: '/therapist/assignments' }}
+      />
 
-      {/* Thẻ thống kê */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={<Send className="h-4 w-4" />} label="Đã giao" value={stats.total} />
-        <StatCard
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          label="Đã nộp"
-          value={`${stats.completed}/${stats.total}`}
-          tone="emerald"
+      {/* Stats — 4 EditorialStat */}
+      <section
+        className="ed-rise grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
+        style={{ animationDelay: '120ms' }}
+      >
+        <EditorialStat
+          value={isLoading ? null : stats.total}
+          caption="Đã giao"
         />
-        <StatCard
-          icon={<TriangleAlert className="h-4 w-4" />}
-          label="Quá hạn"
-          value={stats.overdue}
-          tone={stats.overdue > 0 ? 'red' : 'default'}
+        <EditorialStat
+          value={isLoading ? null : `${stats.completed}/${stats.total}`}
+          caption="Đã nộp"
+          severity={stats.completed === stats.total && stats.total > 0 ? 'mild' : null}
         />
-        <StatCard
-          icon={<Sparkles className="h-4 w-4" />}
-          label="Điểm TB"
-          value={stats.avgScore != null ? `${stats.avgScore}%` : '—'}
+        <EditorialStat
+          value={isLoading ? null : stats.overdue}
+          caption="Quá hạn"
+          severity={stats.overdue > 0 ? (stats.overdue > 3 ? 'severe' : 'moderate') : null}
         />
-      </div>
+        <EditorialStat
+          value={isLoading ? null : stats.avgScore != null ? `${stats.avgScore}%` : '—'}
+          caption="Điểm TB"
+        />
+      </section>
 
-      {/* Tabs chính */}
-      <div className="flex gap-2 border-b border-[var(--color-border)]">
-        {[
-          { id: 'assigned', label: 'Bài tập đã giao', icon: Send, count: all.length },
-          { id: 'compose', label: 'Soạn mới', icon: Plus },
-        ].map((t) => {
-          const Icon = t.icon
-          const active = tab === t.id
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={cn(
-                'flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition',
-                active
-                  ? 'border-brand-500 text-brand-700'
-                  : 'border-transparent text-[var(--color-muted)] hover:text-brand-900',
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {t.label}
-              {t.count != null && (
-                <Badge variant="info" className="ml-1">
-                  {t.count}
-                </Badge>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      <EditorialTabBar
+        tabs={PAGE_TABS.map((t) => ({
+          id: t.id,
+          label: t.id === 'assigned' ? `${t.label} (${all.length})` : t.label,
+        }))}
+        active={tab}
+        onChange={setTab}
+      />
 
       {tab === 'compose' ? (
         <ComposeTab onOpenWizard={() => setDialogOpen(true)} />
       ) : (
-        <Card>
-          <CardContent className="space-y-4 p-5">
-            {/* Bộ lọc */}
-            <div className="flex flex-wrap items-center gap-2">
-              {STATUS_TABS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setStatus(s.id)}
-                  aria-pressed={status === s.id}
-                  className={cn(
-                    'rounded-full border px-3 py-1 text-xs font-medium transition',
-                    status === s.id
-                      ? 'border-brand-500 bg-eduwell text-white'
-                      : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:text-brand-700',
-                  )}
-                >
-                  {s.label}
-                  <span className="ml-1 opacity-80">({counts[s.id] ?? 0})</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <div className="relative min-w-[200px] flex-1">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]"
-                  aria-hidden="true"
-                />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Tìm theo tên bài hoặc tên bệnh nhân…"
-                  className="pl-9"
-                  aria-label="Tìm bài tập"
-                />
-              </div>
-              <select
-                value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-                className="cbt-input-pill h-10 w-full max-w-[220px] text-sm"
-                aria-label="Lọc theo khóa học"
-              >
-                <option value="">— Mọi khóa học —</option>
-                {curricula.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.shortTitle || c.title}
-                  </option>
-                ))}
-              </select>
-              <Button variant="brand" onClick={() => setDialogOpen(true)}>
-                <Plus className="mr-1.5 h-4 w-4" /> Giao bài mới
-              </Button>
-            </div>
-
-            {/* Danh sách */}
-            {isLoading ? (
-              <div className="cbt-skeleton h-40 rounded-2xl" />
-            ) : visible.length === 0 ? (
-              <EmptyState onCreate={() => setDialogOpen(true)} hasAny={all.length > 0} />
-            ) : (
-              <div className="space-y-2">
-                {visible.map((a) => (
-                  <AssignmentRow key={a.id} assignment={a} />
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <AssignmentsBody
+          visible={visible}
+          all={all}
+          isLoading={isLoading}
+          counts={counts}
+          curricula={curricula}
+          status={status}
+          setStatus={setStatus}
+          search={search}
+          setSearch={setSearch}
+          courseId={courseId}
+          setCourseId={setCourseId}
+          onOpenDialog={() => setDialogOpen(true)}
+        />
       )}
 
       <QuizAssignmentDialog
@@ -221,109 +184,219 @@ export function TherapistAssignmentsPage() {
   )
 }
 
+/* === Body cho tab "Bài tập đã giao" ====================================== */
+
+function AssignmentsBody({
+  visible,
+  all,
+  isLoading,
+  counts,
+  curricula,
+  status,
+  setStatus,
+  search,
+  setSearch,
+  courseId,
+  setCourseId,
+  onOpenDialog,
+}) {
+  return (
+    <div className="space-y-6">
+      {/* Filter + search row */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
+            Trạng thái
+          </span>
+          {STATUS_TABS.map((s) => {
+            const selected = status === s.id
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setStatus(s.id)}
+                aria-pressed={selected}
+                className={cn(
+                  'relative -mb-px border-b-2 pb-1 transition',
+                  selected
+                    ? 'border-slate-900 text-slate-900'
+                    : 'border-transparent text-slate-400 hover:text-slate-700',
+                )}
+              >
+                {s.label}
+                <span className="ml-1.5 text-[11px] uppercase tracking-[0.14em] opacity-80">
+                  ({counts[s.id] ?? 0})
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[200px] flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm theo tên bài hoặc tên bệnh nhân…"
+              className="pl-9"
+              aria-label="Tìm bài tập"
+            />
+          </div>
+          <select
+            value={courseId}
+            onChange={(e) => setCourseId(e.target.value)}
+            className="h-10 w-full max-w-[220px] border-b border-slate-300 bg-transparent text-sm focus:border-brand-600 focus:outline-none"
+            aria-label="Lọc theo khóa học"
+          >
+            <option value="">— Mọi khóa học —</option>
+            {curricula.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.shortTitle || c.title}
+              </option>
+            ))}
+          </select>
+          <Button variant="brand" onClick={onOpenDialog} className="gap-1.5">
+            <Plus className="h-4 w-4" /> Giao bài mới
+          </Button>
+        </div>
+      </div>
+
+      {/* List */}
+      {isLoading ? (
+        <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách bài tập." />
+      ) : visible.length === 0 ? (
+        <EmptyState onCreate={onOpenDialog} hasAny={all.length > 0} />
+      ) : (
+        <EditorialSection
+          title="Danh sách bài tập"
+          animationDelay={200}
+          className="border-b-0"
+        >
+          <EditorialRowList stagger={240} increment={50}>
+            {visible.map((a) => (
+              <AssignmentRow key={a.id} assignment={a} />
+            ))}
+          </EditorialRowList>
+        </EditorialSection>
+      )}
+    </div>
+  )
+}
+
+/* === Compose tab (QuizBuilder) — giữ nguyên theo risk flag ============== */
+
 function ComposeTab({ onOpenWizard }) {
   return (
     <div className="space-y-4">
-      <Card className="border-l-4 border-l-brand-500 bg-gradient-to-r from-brand-50 to-white">
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-eduwell text-white shadow-glow-brand">
-              <Bot className="h-5 w-5" />
-            </div>
-            <div>
-              <h4 className="font-bold">Muốn giao nhiều người cùng lúc?</h4>
-              <p className="text-xs text-[var(--color-muted)]">
-                Wizard 3 bước: dựng bài → tick bệnh nhân → xác nhận. Có hạn nộp và
-                buổi học tương ứng.
-              </p>
-            </div>
-          </div>
-          <Button variant="brand" onClick={onOpenWizard}>
-            <FileQuestion className="mr-1.5 h-4 w-4" /> Mở wizard giao bài
-          </Button>
-        </CardContent>
-      </Card>
+      <aside className="border-l border-brand-300 bg-brand-50/40 px-4 py-3 text-[14px] leading-relaxed text-slate-700">
+        <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+          <Bot className="h-3 w-3" /> Giao nhiều người
+        </div>
+        <p>
+          Wizard 3 bước: dựng bài → tick bệnh nhân → xác nhận. Có hạn nộp và
+          buổi học tương ứng.{' '}
+          <button
+            type="button"
+            onClick={onOpenWizard}
+            className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          >
+            <FileQuestion className="h-3.5 w-3.5" /> Mở wizard giao bài
+          </button>
+        </p>
+      </aside>
 
-      <QuizBuilder
-        initialQuiz={{ title: '' }}
-        onSave={onOpenWizard}
-        onAssign={onOpenWizard}
-      />
+      <QuizBuilder initialQuiz={{ title: '' }} onSave={onOpenWizard} onAssign={onOpenWizard} />
     </div>
   )
 }
+
+/* === Row 1 assignment =================================================== */
 
 function AssignmentRow({ assignment }) {
   const meta = statusMeta(assignment)
+  const tone = STATUS_TONE[assignment.status] || 'slate'
+  const dot = STATUS_DOT[tone] || STATUS_DOT.slate
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 transition hover:border-brand-300">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate font-semibold">
-            {assignment.quizTitle || assignment.title || 'Bài tập'}
-          </span>
-          <Badge variant={meta.variant} className="text-[10px]">
-            {meta.label}
-          </Badge>
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-          <span className="flex items-center gap-1">
-            <Users className="h-3 w-3" /> {assignment.clientName || 'Bệnh nhân'}
-          </span>
-          {assignment.dueDate && (
-            <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" /> hạn {formatDate(assignment.dueDate)}
-            </span>
-          )}
-          {assignment.courseId && (
-            <span className="flex items-center gap-1">
-              <GraduationCap className="h-3 w-3" /> {assignment.courseId}
-              {assignment.sessionNumber ? ` · buổi ${assignment.sessionNumber}` : ''}
-            </span>
-          )}
-          {assignment.score != null && (
-            <span className="font-bold text-brand-700">{assignment.score}%</span>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
+    <EditorialRow interactive>
+      <div className="flex flex-wrap items-center gap-4">
+        {/* Status dot */}
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 shrink-0 rounded-full"
+          style={{ backgroundColor: dot }}
+        />
 
-function StatCard({ icon, label, value, tone = 'default' }) {
-  const tones = {
-    default: 'text-brand-500',
-    emerald: 'text-emerald-500',
-    red: 'text-red-500',
-  }
-  return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-white p-4">
-      <div className={cn('flex items-center gap-1.5 text-xs', tones[tone])}>
-        {icon}
-        {label}
+        {/* Title + meta */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span
+              className="truncate text-[16px] font-medium text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {assignment.quizTitle || assignment.title || 'Bài tập'}
+            </span>
+            <span
+              className="text-[11px] uppercase tracking-[0.14em]"
+              style={{ color: dot }}
+            >
+              {meta.label}
+            </span>
+          </div>
+
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+            <span className="inline-flex items-center gap-1">
+              <Users className="h-3 w-3" />
+              {assignment.clientName || 'Bệnh nhân'}
+            </span>
+            {assignment.dueDate && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" /> hạn {formatDate(assignment.dueDate)}
+              </span>
+            )}
+            {assignment.courseId && (
+              <span className="inline-flex items-center gap-1">
+                <GraduationCap className="h-3 w-3" /> {assignment.courseId}
+                {assignment.sessionNumber ? ` · buổi ${assignment.sessionNumber}` : ''}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Score */}
+        {assignment.score != null && (
+          <span
+            className="text-[22px] font-medium leading-none tabular-nums"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {assignment.score}
+            <span className="ml-0.5 text-sm text-slate-400">%</span>
+          </span>
+        )}
       </div>
-      <div className="mt-1 text-2xl font-bold text-[var(--color-text)]">{value}</div>
-    </div>
+    </EditorialRow>
   )
 }
 
 function EmptyState({ onCreate, hasAny }) {
   return (
-    <div className="rounded-lg border border-dashed border-[var(--color-border)] p-10 text-center">
-      <FileQuestion className="mx-auto h-10 w-10 text-[var(--color-muted)]" />
-      <h3 className="mt-2 text-base font-bold">
-        {hasAny ? 'Không có bài nào khớp bộ lọc' : 'Chưa giao bài tập nào'}
-      </h3>
-      <p className="mt-1 text-sm text-[var(--color-muted)]">
-        {hasAny
-          ? 'Thử đổi trạng thái hoặc xoá ô tìm kiếm.'
-          : 'Tạo quiz thủ công, import từ Excel, hoặc để AI sinh hộ bạn.'}
-      </p>
-      {!hasAny && (
-        <Button variant="brand" className="mt-4" onClick={onCreate}>
-          <Plus className="mr-1.5 h-4 w-4" /> Giao bài tập đầu tiên
-        </Button>
-      )}
-    </div>
+    <EditorialEmpty
+      eyebrow={hasAny ? 'Trống.' : 'Mới.'}
+      message={
+        hasAny
+          ? 'Không có bài nào khớp bộ lọc. Thử đổi trạng thái hoặc xoá ô tìm kiếm.'
+          : 'Tạo quiz thủ công, import từ Excel, hoặc để AI sinh hộ bạn.'
+      }
+      cta={
+        !hasAny ? (
+          <Button variant="brand" onClick={onCreate} className="gap-1.5">
+            <Plus className="h-4 w-4" /> Giao bài tập đầu tiên
+          </Button>
+        ) : null
+      }
+    />
   )
 }

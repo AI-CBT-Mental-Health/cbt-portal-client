@@ -37,6 +37,7 @@ import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
 
 import { useLogout } from '@/features/auth/data/useAuth'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
+import { EditorialKeyframes } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
@@ -245,6 +246,11 @@ export function DashboardShell({ role }) {
     return true
   })
 
+  // Inject editorial keyframes (ed-rise, ed-fade, ed-pulse) một lần global
+  // cho mọi role. Khai báo nằm trong shell thay vì từng page để không trùng lặp.
+  // Component tự dedupe qua React reconciliation khi re-render.
+  const keyframes = <EditorialKeyframes />
+
   const handleLogout = () => {
     // `mutate` chạy bất đồng bộ nhưng `onSettled` đã xoá store, nên chuyển
     // trang ngay là an toàn (điều hướng không phụ thuộc kết quả mạng).
@@ -254,6 +260,8 @@ export function DashboardShell({ role }) {
 
   if (!isStaff) {
     return (
+      <>
+        {keyframes}
       <ClientDashboardShell
         role={role}
         topLevelItems={nav.topLevel || []}
@@ -262,9 +270,12 @@ export function DashboardShell({ role }) {
         user={user}
         onLogout={handleLogout}
       />
+      </>
     )
   }
   return (
+    <>
+      {keyframes}
     <StaffDashboardShell
       role={role}
       coreItems={filteredCore}
@@ -273,6 +284,7 @@ export function DashboardShell({ role }) {
       user={user}
       onLogout={handleLogout}
     />
+    </>
   )
 }
 

@@ -1,5 +1,6 @@
 /**
- * @file SchedulePage — Premium Calendar UI với Month/Week/Day/List views.
+ * @file SchedulePage — Premium Calendar UI với Month/Week/Day/List views
+ * (editorial chrome; calendar grid giữ nguyên).
  *
  * Features:
  * - View switcher (Month/Week/Day/List)
@@ -11,16 +12,37 @@
  *
  * Phase 11 (10/2026): tạo buổi mới đã được chuyển sang
  * `/therapist/clients` → `ClientDossierDrawer` để luôn gắn với 1 client cụ
- * thể. Trang này giờ chỉ quản lý (xem/sửa/kéo thả/xoá) các buổi đã có; không
- * có nút "Tạo buổi mới" để tránh tạo buổi "ma" không gắn với bệnh nhân nào.
+ * thể. Trang này giờ chỉ quản lý (xem/sửa/kéo thả/xoá) các buổi đã có.
+ *
+ * EDITORIAL CHROME (follow-up Phase 4):
+ *  - Hero cũ (cbt-section-heading) → EditorialHero serif 44px.
+ *  - <Card> bao toolbar → EditorialSection ruler-line.
+ *  - Stats badge inline (`<Badge variant="info">` ... </Badge>) → EditorialStat 4-up.
+ *  - DateNavigator / MonthView / WeekView / DayView / ListView GIỮ NGUYÊN.
+ *    Lý do: calendar grid là functional UI — cần cells + columns để render
+ *    event block theo tọa độ thời gian. Pattern editorial (hairline + serif)
+ *    không phù hợp grid layout. Xem `docs/followups/audit-result-schedule-questionbank.md`.
+ *  - SessionDetailModal, ConflictWarning giữ nguyên (modal pattern).
  */
 
 import { useMemo, useState } from 'react'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
-import { Calendar, Download, Sparkles } from 'lucide-react'
+import { Download, Sparkles } from 'lucide-react'
 
-import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
-import { addDays, addMonths, addWeeks, formatMonthRange, formatWeekRange, formatVietnamese } from '@/features/schedule/domain/calendarUtils'
+import {
+  Button,
+  EditorialHero,
+  EditorialSection,
+  EditorialStat,
+} from '@/components/ui'
+import {
+  addDays,
+  addMonths,
+  addWeeks,
+  formatMonthRange,
+  formatWeekRange,
+  formatVietnamese,
+} from '@/features/schedule/domain/calendarUtils'
 import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
 import {
@@ -159,8 +181,6 @@ export function SchedulePage() {
     newDate.setFullYear(overData.day.getFullYear(), overData.day.getMonth(), overData.day.getDate())
     newDate.setHours(overData.hour, newDate.getMinutes(), 0, 0)
 
-    // Kéo thả là thao tác tức thời — không toast từng lần kéo sẽ gây nhiễu.
-    // Chỉ báo lỗi, còn thành công thì lịch tự dịch ngay sau invalidate.
     updateSession(
       { id: sessionId, scheduledAt: newDate.toISOString() },
       { onError: (err) => push('danger', err?.message || 'Không dời được buổi học.') },
@@ -179,72 +199,88 @@ export function SchedulePage() {
     return `${visibleSessions.length} buổi trong khoảng thời gian`
   }
 
+  // Stats cho chrome
+  const totalCount = allSessions.length
+  const completedCount = allSessions.filter((s) => s.status === 'completed').length
+  const scheduledCount = allSessions.filter((s) => s.status === 'scheduled').length
+  const recurringCount = rulesData?.recurringRules?.length ?? 0
+
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="space-y-3 p-6">
-          <div className="cbt-skeleton h-8 w-48" />
-          <div className="cbt-skeleton h-96" />
-        </CardContent>
-      </Card>
+      <div className="mx-auto max-w-4xl space-y-10">
+        <EditorialHero
+          eyebrow="Lịch học."
+          title="Premium"
+          em="Calendar"
+          description="Đang tải lịch…"
+        />
+        <EditorialSection title="Đang tải" className="border-b-0" animationDelay={120}>
+          <div className="h-96 animate-pulse rounded bg-slate-50" />
+        </EditorialSection>
+      </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Lịch học</h6>
-        <h4>Premium <em>Calendar</em></h4>
-        <p>Quản lý buổi học với Month/Week/Day view, kéo thả reschedule, click-to-edit và ICS export.</p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Lịch học."
+        title="Premium"
+        em="Calendar"
+        description="Quản lý buổi học với Month/Week/Day view, kéo thả reschedule, click-to-edit và ICS export."
+        cta={{ label: 'Hôm nay', href: '/therapist/dashboard' }}
+      />
 
-      {/* Toolbar */}
-      <Card>
-        <CardContent className="space-y-3 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <DateNavigator
-              label={getLabel()}
-              view={view}
-              onPrev={handlePrev}
-              onNext={handleNext}
-              onToday={handleToday}
-              onViewChange={setView}
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={handleExportIcs}>
-                <Download className="mr-1.5 h-4 w-4" /> Export ICS
-              </Button>
-            </div>
+      {/* Stats — 4 EditorialStat */}
+      <section
+        className="ed-rise grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
+        style={{ animationDelay: '120ms' }}
+      >
+        <EditorialStat value={totalCount} caption="Buổi tổng" />
+        <EditorialStat value={completedCount} caption="Hoàn thành" severity="mild" />
+        <EditorialStat value={scheduledCount} caption="Sắp tới" severity="moderate" />
+        <EditorialStat
+          value={recurringCount}
+          caption="Recurring rules"
+        />
+      </section>
+
+      {/* Toolbar — DateNavigator + Export */}
+      <EditorialSection
+        eyebrow="Điều hướng."
+        title={getLabel()}
+        meta={
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
+              {visibleConflicts.length > 0
+                ? `⚠ ${visibleConflicts.length} xung đột`
+                : 'Không có xung đột'}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportIcs}
+              className="gap-1.5"
+            >
+              <Download className="h-3.5 w-3.5" /> Export ICS
+            </Button>
           </div>
+        }
+        animationDelay={200}
+      >
+        <div className="pt-2">
+          <DateNavigator
+            label={getLabel()}
+            view={view}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            onToday={handleToday}
+            onViewChange={setView}
+          />
+        </div>
+      </EditorialSection>
 
-          {/* Stats row */}
-          <div className="flex flex-wrap gap-2 text-xs">
-            <Badge variant="info">
-              <Calendar className="mr-1 h-3 w-3" />
-              {allSessions.length} buổi tổng
-            </Badge>
-            <Badge variant="success">
-              {allSessions.filter((s) => s.status === 'completed').length} hoàn thành
-            </Badge>
-            <Badge variant="warning">
-              {allSessions.filter((s) => s.status === 'scheduled').length} sắp tới
-            </Badge>
-            {rulesData?.recurringRules?.length > 0 && (
-              <Badge variant="brand">
-                <Sparkles className="mr-1 h-3 w-3" />
-                {rulesData.recurringRules.length} recurring rules
-              </Badge>
-            )}
-            {visibleConflicts.length > 0 && (
-              <Badge variant="danger">
-                ⚠ {visibleConflicts.length} xung đột
-              </Badge>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Conflict warning */}
+      {/* Conflict warning — modal pattern giữ nguyên */}
       {visibleConflicts.length > 0 && (
         <ConflictWarning
           conflicts={visibleConflicts}
@@ -252,11 +288,8 @@ export function SchedulePage() {
         />
       )}
 
-      {/* Views
-          BUG P0 đã sửa: lịch tuần/ngày cao ~1000-1400px nên trước đây kéo
-          cả trang xuống sâu, mất toolbar và phải cuộn lên mỗi lần muốn bấm
-          "Tạo buổi mới". Nay bọc trong `ScrollRegion` — chỉ vùng lịch cuộn,
-          toolbar và thống kê luôn nằm trong tầm mắt. */}
+      {/* Calendar views — GIỮ NGUYÊN (functional grid UI)
+          Xem docs/followups/audit-result-schedule-questionbank.md */}
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -303,7 +336,7 @@ export function SchedulePage() {
         )}
       </DndContext>
 
-      {/* Modal */}
+      {/* Modal — giữ nguyên (out of editorial scope) */}
       <SessionDetailModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

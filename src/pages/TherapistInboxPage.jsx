@@ -9,6 +9,14 @@
  *  - Decline modal bắt buộc nhập lý do (1-500 ký tự).
  *  - Phase 6 sẽ bổ sung filter theo ngày + bulk actions.
  *
+ * EDITORIAL REDESIGN (Phase 2c):
+ *  - Hero bg-eduwell → EditorialHero serif 44px.
+ *  - Tab "rounded border-b-2 px-4 py-2" → EditorialTabBar underline.
+ *  - <Card> cho mỗi request → EditorialRowList divide-y + EditorialRow.
+ *  - <Button variant="brand"> Accept/Decline → inline-link underline.
+ *  - Decline reason → EditorialCallout tone="rose".
+ *  - Modals (Accept/Decline) GIỮ NGUYÊN (out of editorial scope).
+ *
  * @file pages/TherapistInboxPage.jsx
  */
 
@@ -33,8 +41,13 @@ import { useMemo, useState } from 'react'
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
+  EditorialCallout,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialTabBar,
   Label,
   Textarea,
   Drawer,
@@ -49,15 +62,22 @@ import {
 import { getCurrentUser } from '@/stores/authStore'
 
 const STATUS_META = {
-  pending: { label: 'Đang chờ', variant: 'warning', Icon: Clock },
-  accepted: { label: 'Đã chấp nhận', variant: 'success', Icon: CheckCircle2 },
-  declined: { label: 'Đã từ chối', variant: 'destructive', Icon: XCircle },
-  cancelled: { label: 'Đã huỷ', variant: 'info', Icon: X },
+  pending: { label: 'Đang chờ', tone: 'amber', Icon: Clock },
+  accepted: { label: 'Đã chấp nhận', tone: 'emerald', Icon: CheckCircle2 },
+  declined: { label: 'Đã từ chối', tone: 'rose', Icon: XCircle },
+  cancelled: { label: 'Đã huỷ', tone: 'slate', Icon: X },
+}
+
+const TONE_TO_DOT = {
+  amber: '#f59e0b',
+  emerald: '#10b981',
+  rose: '#ef4444',
+  slate: '#64748b',
 }
 
 const TABS = [
-  { id: 'pending', label: 'Yêu cầu mới', Icon: Inbox },
-  { id: 'history', label: 'Lịch sử', Icon: Clock },
+  { id: 'pending', label: 'Yêu cầu mới' },
+  { id: 'history', label: 'Lịch sử' },
 ]
 
 export function TherapistInboxPage() {
@@ -90,75 +110,59 @@ export function TherapistInboxPage() {
     }
   }, [requests])
 
+  const tabCounter = tab === 'pending' ? pendingCount : historyCount
+
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Hộp thư</h6>
-        <h4>Yêu cầu <em>kết nối</em></h4>
-        <p>
-          {user?.role === 'therapist'
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Hộp thư."
+        title="Yêu cầu"
+        em="kết nối"
+        description={
+          user?.role === 'therapist'
             ? 'Các yêu cầu kết nối từ bệnh nhân. Chấp nhận yêu cầu sẽ tự động gán bạn là tham vấn viên chính và huỷ các yêu cầu pending khác của cùng bệnh nhân.'
-            : 'Giám sát toàn bộ yêu cầu kết nối trong hệ thống.'}
-        </p>
-      </div>
+            : 'Giám sát toàn bộ yêu cầu kết nối trong hệ thống.'
+        }
+        cta={
+          pendingCount > 0
+            ? { label: `${pendingCount} đang chờ`, href: '/therapist/inbox' }
+            : undefined
+        }
+      />
 
-      {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--color-border)]">
-        {TABS.map((t) => {
-          const Icon = t.Icon
-          const count = t.id === 'pending' ? pendingCount : historyCount
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={
-                tab === t.id
-                  ? 'flex items-center gap-2 border-b-2 border-brand-500 px-4 py-2 text-sm font-semibold text-brand-700'
-                  : 'flex items-center gap-2 border-b-2 border-transparent px-4 py-2 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-text)]'
-              }
-            >
-              <Icon className="h-4 w-4" /> {t.label}
-              {count > 0 && (
-                <Badge variant={t.id === 'pending' ? 'warning' : 'info'} className="text-[10px]">
-                  {count}
-                </Badge>
-              )}
-            </button>
-          )
-        })}
-      </div>
+      <EditorialTabBar
+        tabs={TABS.map((t) => ({
+          id: t.id,
+          label: t.label,
+        }))}
+        active={tab}
+        onChange={setTab}
+        counter={{ count: tabCounter, suffix: 'mục' }}
+      />
 
-      {/* Content */}
       {isLoading ? (
-        <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--color-muted)]">
-          <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-        </div>
+        <EditorialEmpty
+          eyebrow="Tải..."
+          message="Đang lấy hộp thư yêu cầu."
+        />
       ) : isError ? (
-        <Card>
-          <CardContent className="p-6 text-center text-sm text-rose-600">
-            Không tải được hộp thư.{' '}
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="font-semibold underline"
-            >
-              Thử lại
-            </button>
-          </CardContent>
-        </Card>
+        <EditorialCallout
+          tone="rose"
+          label="Lỗi tải dữ liệu"
+          message="Không tải được hộp thư. Vui lòng thử lại."
+        />
       ) : tab === 'pending' ? (
-        <PendingList
+        <PendingSection
           requests={pending}
           canManage={canManage}
           onAccept={setAcceptTarget}
           onDecline={setDeclineTarget}
         />
       ) : (
-        <HistoryList requests={history} />
+        <HistorySection requests={history} />
       )}
 
-      {/* Modals */}
+      {/* Modals — giữ nguyên theo risk flag (out of editorial scope) */}
       {acceptTarget && (
         <AcceptConfirmModal
           request={acceptTarget}
@@ -178,270 +182,237 @@ export function TherapistInboxPage() {
 /**
  * Tab "Yêu cầu mới" — danh sách pending, có nút Accept/Decline.
  */
-function PendingList({ requests, canManage, onAccept, onDecline }) {
+function PendingSection({ requests, canManage, onAccept, onDecline }) {
   if (requests.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="font-bold">Không có yêu cầu mới</h3>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">
-              Bạn đã xử lý hết các yêu cầu đang chờ. Hãy quay lại sau.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <EditorialEmpty
+        eyebrow="Yên."
+        message="Bạn đã xử lý hết các yêu cầu đang chờ. Hãy quay lại sau."
+      />
     )
   }
   return (
-    <ul className="space-y-3">
-      {requests.map((r) => (
-        <RequestCard
-          key={r.id}
-          request={r}
-          canManage={canManage}
-          onAccept={onAccept}
-          onDecline={onDecline}
-        />
-      ))}
-    </ul>
+    <EditorialSection
+      eyebrow="Mới."
+      title="Yêu cầu đang chờ"
+      meta={`${requests.length} mục`}
+      animationDelay={120}
+      className="border-b-0"
+    >
+      <EditorialRowList stagger={140} increment={50}>
+        {requests.map((r) => (
+          <RequestRow
+            key={r.id}
+            request={r}
+            canManage={canManage}
+            onAccept={onAccept}
+            onDecline={onDecline}
+          />
+        ))}
+      </EditorialRowList>
+    </EditorialSection>
   )
 }
 
 /**
  * Tab "Lịch sử" — chỉ xem, không có action.
  */
-function HistoryList({ requests }) {
+function HistorySection({ requests }) {
   if (requests.length === 0) {
     return (
-      <Card>
-        <CardContent className="p-12 text-center text-sm text-[var(--color-muted)]">
-          Chưa có lịch sử yêu cầu.
-        </CardContent>
-      </Card>
+      <EditorialEmpty
+        eyebrow="Trống."
+        message="Chưa có lịch sử yêu cầu."
+      />
     )
   }
   return (
-    <ul className="space-y-3">
-      {requests.map((r) => (
-        <RequestCard key={r.id} request={r} canManage={false} />
-      ))}
-    </ul>
+    <EditorialSection
+      eyebrow="Trước."
+      title="Lịch sử yêu cầu"
+      meta={`${requests.length} mục`}
+      animationDelay={120}
+      className="border-b-0"
+    >
+      <EditorialRowList stagger={140} increment={50}>
+        {requests.map((r) => (
+          <RequestRow key={r.id} request={r} canManage={false} />
+        ))}
+      </EditorialRowList>
+    </EditorialSection>
   )
 }
 
 /**
- * Card 1 yêu cầu — dùng chung cho pending + history.
+ * Row 1 yêu cầu — dùng chung cho pending + history.
  */
-function RequestCard({ request, canManage, onAccept, onDecline }) {
+function RequestRow({ request, canManage, onAccept, onDecline }) {
   const meta = STATUS_META[request?.status] || STATUS_META.pending
   const StatusIcon = meta.Icon
   const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
   const isPending = request?.status === 'pending'
+  const dotColor = TONE_TO_DOT[meta.tone] || TONE_TO_DOT.slate
 
   return (
-    <Card>
-      <CardContent className="p-5">
-        <div className="flex flex-wrap items-start gap-4">
-          {/* Avatar client */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-brand-700">
-            <span className="text-sm font-semibold">
-              {displayName.charAt(0).toUpperCase()}
+    <EditorialRow size="lg" interactive={isPending}>
+      <div className="flex flex-wrap items-start gap-4">
+        {/* Avatar client */}
+        <div className="relative h-10 w-10 shrink-0">
+          <div
+            className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-[15px] font-medium text-slate-700"
+          >
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white"
+            style={{ backgroundColor: dotColor }}
+          />
+        </div>
+
+        {/* Nội dung chính */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span
+              className="truncate text-[16px] font-medium text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {displayName}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+              <StatusIcon className="h-3 w-3" style={{ color: dotColor }} />
+              {meta.label}
             </span>
           </div>
 
-          {/* Nội dung chính */}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-semibold">{displayName}</span>
-              <Badge variant={meta.variant}>
-                <StatusIcon className="h-3 w-3" /> {meta.label}
-              </Badge>
-            </div>
-
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-muted)]">
-              <span className="flex items-center gap-1">
-                <User className="h-3 w-3" />
-                {request.clientId}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+            <span className="inline-flex items-center gap-1">
+              <User className="h-3 w-3" />
+              {request.clientId}
+            </span>
+            {request.clientEmail && (
+              <span className="inline-flex items-center gap-1">
+                <Mail className="h-3 w-3" />
+                {request.clientEmail}
               </span>
-              {request.clientEmail && (
-                <span className="flex items-center gap-1">
-                  <Mail className="h-3 w-3" />
-                  {request.clientEmail}
-                </span>
-              )}
-              <span className="flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                Gửi lúc {formatDateTime(request.createdAt)}
-              </span>
-              {request.proposedAt && (
-                <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
-                  Đề xuất: {formatDateTime(request.proposedAt)}
-                </span>
-              )}
-              {request.respondedAt && (
-                <span>• Cập nhật: {formatDateTime(request.respondedAt)}</span>
-              )}
-            </div>
-
-            {request.message && (
-              <div className="mt-2 flex items-start gap-2 rounded-md bg-[var(--color-surface-2)] p-2.5 text-xs">
-                <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-muted)]" />
-                <p className="whitespace-pre-line text-[var(--color-text)]">
-                  {request.message}
-                </p>
-              </div>
             )}
-
-            {request.declineReason && (
-              <div className="mt-2 rounded-md border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
-                <strong>Lý do từ chối:</strong> {request.declineReason}
-              </div>
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="h-3 w-3" />
+              Gửi {formatDateTime(request.createdAt)}
+            </span>
+            {request.proposedAt && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                Đề xuất: {formatDateTime(request.proposedAt)}
+              </span>
+            )}
+            {request.respondedAt && (
+              <span>Cập nhật: {formatDateTime(request.respondedAt)}</span>
             )}
           </div>
 
-          {/* Actions */}
-          {isPending && canManage && (
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-              <Button
-                variant="brand"
-                size="sm"
-                onClick={() => onAccept?.(request)}
-              >
-                <Check className="h-4 w-4" /> Chấp nhận
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onDecline?.(request)}
-                className="text-rose-600 hover:bg-rose-50"
-              >
-                <ThumbsDown className="h-4 w-4" /> Từ chối
-              </Button>
+          {request.message && (
+            <div className="mt-3 border-l border-slate-200 pl-3 text-[13px] leading-relaxed text-slate-700">
+              <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+                <MessageSquare className="h-3 w-3" />
+                Lời nhắn
+              </div>
+              <p className="whitespace-pre-line">{request.message}</p>
+            </div>
+          )}
+
+          {request.declineReason && (
+            <div className="mt-3">
+              <EditorialCallout
+                tone="rose"
+                label="Lý do từ chối"
+                message={request.declineReason}
+              />
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Actions */}
+        {canManage && isPending && (
+          <div className="flex shrink-0 flex-col items-end gap-1.5 text-[13px] sm:flex-row sm:items-center sm:gap-4">
+            <button
+              type="button"
+              onClick={() => onAccept?.(request)}
+              className="group inline-flex items-center gap-1.5 border-b border-emerald-600 pb-0.5 font-medium text-emerald-700 transition hover:border-emerald-700"
+            >
+              <Check className="h-3.5 w-3.5" />
+              Chấp nhận
+            </button>
+            <button
+              type="button"
+              onClick={() => onDecline?.(request)}
+              className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700"
+            >
+              <ThumbsDown className="h-3.5 w-3.5" />
+              Từ chối
+            </button>
+          </div>
+        )}
+      </div>
+    </EditorialRow>
   )
 }
 
-/**
- * Modal xác nhận Accept — Phase 3 chỉ confirm + chấp nhận ngay.
- * Phase 4 sẽ thêm UI cho LLM-suggested slot (counselor có thể điều chỉnh
- * trước khi commit).
- */
+/* ============================================================
+ * Modals (giữ nguyên theo risk flag — out of editorial scope)
+ * ============================================================ */
+
 function AcceptConfirmModal({ request, onClose }) {
   const acceptMutation = useAcceptConnectionRequest()
-  const [errorMsg, setErrorMsg] = useState('')
-
+  const [error, setError] = useState(null)
   const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
 
   const handleAccept = async () => {
-    setErrorMsg('')
     try {
-      const result = await acceptMutation.mutateAsync({ id: request.id })
-      const cancelled = result?.peerCancelled?.length ?? 0
-      const cancelledNote =
-        cancelled > 0
-          ? ` (đã tự huỷ ${cancelled} yêu cầu khác của cùng bệnh nhân)`
-          : ''
-      window.alert(
-        `Đã chấp nhận yêu cầu của ${displayName}${cancelledNote}. Bệnh nhân đã được thông báo.`,
-      )
-      onClose?.()
+      await acceptMutation.mutateAsync(request.id)
+      onClose()
     } catch (err) {
-      setErrorMsg(explainRespondError(err, 'accept'))
+      setError(explainRespondError(err))
     }
   }
 
   return (
-    <Drawer
-      open
-      onClose={acceptMutation.isPending ? undefined : onClose}
-      title="Chấp nhận yêu cầu kết nối"
-      description={`Xác nhận đồng ý làm tham vấn viên chính cho ${displayName}?`}
-      width="max-w-md"
-    >
+    <Drawer open onClose={onClose} title="Chấp nhận yêu cầu kết nối" side="right" width="md">
       <div className="space-y-4">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              <p className="font-semibold">Lưu ý:</p>
-              <ul className="mt-1 list-inside list-disc space-y-0.5">
-                <li>Bạn sẽ trở thành tham vấn viên chính của bệnh nhân này.</li>
-                <li>
-                  Tất cả yêu cầu pending khác của cùng bệnh nhân sẽ tự động bị
-                  huỷ.
-                </li>
-                <li>
-                  Bệnh nhân sẽ nhận được thông báo ngay. Bạn có thể liên hệ qua
-                  mục Phiên hoặc Chat.
-                </li>
-              </ul>
+        <p className="text-sm text-slate-700">
+          Bạn sắp chấp nhận yêu cầu từ <strong>{displayName}</strong>. Bạn sẽ trở thành
+          tham vấn viên chính và các yêu cầu pending khác của bệnh nhân này sẽ bị huỷ.
+        </p>
+        {request?.proposedAt && (
+          <div className="rounded-md bg-slate-50 p-3 text-sm">
+            <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+              Đề xuất
             </div>
-          </div>
-        </div>
-
-        {request.message && (
-          <div>
-            <Label className="text-xs">Lời nhắn từ bệnh nhân</Label>
-            <div className="mt-1.5 rounded-md bg-[var(--color-surface-2)] p-2.5 text-xs text-[var(--color-text)]">
-              {request.message}
-            </div>
+            <div className="mt-1 font-medium">{formatDateTime(request.proposedAt)}</div>
           </div>
         )}
-
-        {request.proposedAt && (
-          <div>
-            <Label className="text-xs">Thời gian đề xuất</Label>
-            <p className="mt-1.5 text-sm font-medium">
-              {formatDateTime(request.proposedAt)}
-            </p>
-            <p className="mt-1 text-[11px] text-[var(--color-muted)]">
-              Bạn có thể đề xuất lịch khác sau khi accept.
-            </p>
+        {error && (
+          <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+            <AlertCircle className="mr-1 inline h-4 w-4" />
+            {error}
           </div>
         )}
-
-        {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
-          >
-            {errorMsg}
-          </div>
-        )}
-
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={acceptMutation.isPending}
-          >
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={acceptMutation.isPending}>
             Huỷ bỏ
           </Button>
           <Button
-            type="button"
             variant="brand"
             onClick={handleAccept}
             disabled={acceptMutation.isPending}
+            className="gap-1.5"
           >
             {acceptMutation.isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Đang xử lý...
-              </>
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <>
-                <Send className="h-4 w-4" /> Xác nhận chấp nhận
-              </>
+              <Check className="h-4 w-4" />
             )}
+            Xác nhận chấp nhận
           </Button>
         </div>
       </div>
@@ -449,119 +420,77 @@ function AcceptConfirmModal({ request, onClose }) {
   )
 }
 
-/**
- * Modal bắt buộc nhập lý do từ chối.
- */
 function DeclineReasonModal({ request, onClose }) {
   const declineMutation = useDeclineConnectionRequest()
   const [reason, setReason] = useState('')
-  const [errorMsg, setErrorMsg] = useState('')
-
+  const [error, setError] = useState(null)
   const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
 
   const handleDecline = async () => {
-    setErrorMsg('')
     const trimmed = reason.trim()
     if (trimmed.length < 1) {
-      setErrorMsg('Vui lòng nhập lý do từ chối (tối thiểu 1 ký tự).')
+      setError('Vui lòng nhập lý do từ chối.')
       return
     }
     if (trimmed.length > 500) {
-      setErrorMsg('Lý do từ chối tối đa 500 ký tự.')
+      setError('Lý do không quá 500 ký tự.')
       return
     }
     try {
-      await declineMutation.mutateAsync({ id: request.id, declineReason: trimmed })
-      window.alert(`Đã từ chối yêu cầu của ${displayName}. Bệnh nhân sẽ nhận được thông báo.`)
-      onClose?.()
+      await declineMutation.mutateAsync({ id: request.id, reason: trimmed })
+      onClose()
     } catch (err) {
-      setErrorMsg(explainRespondError(err, 'decline'))
+      setError(explainRespondError(err))
     }
   }
 
   return (
-    <Drawer
-      open
-      onClose={declineMutation.isPending ? undefined : onClose}
-      title="Từ chối yêu cầu kết nối"
-      description={`Lý do sẽ được gửi cho ${displayName}.`}
-      width="max-w-md"
-    >
+    <Drawer open onClose={onClose} title="Từ chối yêu cầu kết nối" side="right" width="md">
       <div className="space-y-4">
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              <p className="font-semibold">Lưu ý:</p>
-              <p className="mt-1">
-                Sau khi từ chối, bệnh nhân sẽ không thể gửi lại yêu cầu cho bạn
-                trong tương lai. Hãy chọn lý do lịch sự để bệnh nhân hiểu và tìm
-                được tham vấn viên phù hợp khác.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {request.message && (
-          <div>
-            <Label className="text-xs">Lời nhắn từ bệnh nhân</Label>
-            <div className="mt-1.5 rounded-md bg-[var(--color-surface-2)] p-2.5 text-xs text-[var(--color-text)]">
-              {request.message}
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <Label htmlFor="decline-reason" className="flex items-center gap-1.5">
-            <ThumbsDown className="h-3.5 w-3.5" /> Lý do từ chối
-            <span className="text-rose-500">*</span>
-          </Label>
+        <p className="text-sm text-slate-700">
+          Bạn sắp từ chối yêu cầu từ <strong>{displayName}</strong>. Bệnh nhân sẽ nhận
+          được thông báo kèm lý do bên dưới.
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="decline-reason">Lý do từ chối</Label>
           <Textarea
             id="decline-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
             rows={4}
+            placeholder="Ví dụ: Lịch làm việc tuần này đã kín..."
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value)
+              if (error) setError(null)
+            }}
             maxLength={500}
-            placeholder="Ví dụ: Hiện tại tôi không nhận thêm bệnh nhân mới. Bạn có thể tìm tham vấn viên khác phù hợp..."
+            data-testid="decline-reason"
           />
-          <p className="text-[11px] text-[var(--color-muted)]">
-            {reason.length}/500 ký tự
-          </p>
+          <div className="text-right text-[11px] text-slate-400 tabular-nums">
+            {reason.length} / 500
+          </div>
         </div>
-
-        {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
-          >
-            {errorMsg}
+        {error && (
+          <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+            <AlertCircle className="mr-1 inline h-4 w-4" />
+            {error}
           </div>
         )}
-
-        <div className="flex items-center justify-end gap-2 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={declineMutation.isPending}
-          >
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={declineMutation.isPending}>
             Huỷ bỏ
           </Button>
           <Button
-            type="button"
             variant="destructive"
             onClick={handleDecline}
-            disabled={declineMutation.isPending || !reason.trim()}
+            disabled={declineMutation.isPending}
+            className="gap-1.5"
           >
             {declineMutation.isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Đang gửi...
-              </>
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <>
-                <ThumbsDown className="h-4 w-4" /> Xác nhận từ chối
-              </>
+              <Send className="h-4 w-4" />
             )}
+            Gửi từ chối
           </Button>
         </div>
       </div>

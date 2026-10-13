@@ -1,37 +1,34 @@
 /**
- * @file ChatInboxList — list thread cho counselor inbox.
+ * @file ChatInboxList — list thread cho counselor inbox (editorial redesign).
  *
- * Phase 11 redesign (10/2026):
- *  - Mỗi thread card có: avatar gradient với ring, alias, last message
- *    preview, time smart ("vừa xong" / "5 phút" / "2 giờ" / "15/10"), unread
- *    badge, online dot, hover lift effect.
- *  - Active thread có gradient nền brand + left bar.
- *  - Sticky filter bar: "Tất cả / Chưa đọc / Đã giao bài" (visual hint, không
- *    filter state thật — Phase sau).
- *  - Empty state mới: ảo nhưng có CTA scroll.
+ * Editorial pattern:
+ *  - Filter chip "rounded-full bg-brand-50" → EditorialTabBar-style underline.
+ *  - Thread card "rounded-2xl hover-lift" + gradient avatar → EditorialRow
+ *    divide-y với severity dot cho unread, không hover-lift.
+ *  - Avatar: gradient cũ → tone-on-tone với severity color (rose cho unread,
+ *    slate cho normal, brand cho active). Vẫn dùng initials.
+ *  - Empty state glassmorphism → EditorialEmpty.
+ *
+ * Triết lý: thread list là phần được nhìn thường xuyên nhất. Editorial giúp
+ * counselor scan nhanh qua nhiều thread mà không bị "quá tải visual" bởi
+ * gradient, shadow, hover-lift.
+ *
+ * Logic NGHIỆP VỤ giữ nguyên:
+ *  - formatThreadTime (smart time: "vừa xong" / "5 phút" / "2 giờ" / ...).
+ *  - filter 'all' / 'unread' / 'assigned'.
+ *  - Active thread highlight.
+ *  - useChatThreads hook.
  */
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { formatDistanceToNow } from 'date-fns'
-import { vi } from 'date-fns/locale'
-import {
-  CheckCheck,
-  Filter,
-  Inbox,
-  MessageCircle,
-  Send,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
 
-import { Badge } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { useChatThreads } from '../data/useChatSocket.js'
 import { formatAlias } from '../domain/aliasFormat.js'
 
 /**
- * Smart time format: "vừa xong" (< 1m), "5 phút", "2 giờ", "hôm qua",
- * "15/10" (nếu khác năm), "15/10/2025" (nếu khác năm).
+ * Smart time format: "vừa xong" (< 1m), "5 phút", "2 giờ", "hôm nay HH:MM",
+ * "15/10" (cùng năm), "15/10/2025" (khác năm).
  */
 function formatThreadTime(iso) {
   if (!iso) return ''
@@ -48,21 +45,6 @@ function formatThreadTime(iso) {
   const sameYear = d.getFullYear() === now.getFullYear()
   if (sameYear) return `${d.getDate()}/${d.getMonth() + 1}`
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`
-}
-
-/** Gradient nhất quán theo alias để mỗi bệnh nhân có 1 màu riêng. */
-function avatarGradient(alias) {
-  const palettes = [
-    'from-brand-500 to-secondary-500',
-    'from-secondary-500 to-accent-500',
-    'from-accent-500 to-brand-500',
-    'from-brand-600 to-accent-400',
-    'from-secondary-600 to-brand-400',
-    'from-accent-600 to-secondary-400',
-  ]
-  if (!alias) return palettes[0]
-  const sum = [...alias].reduce((s, ch) => s + ch.charCodeAt(0), 0)
-  return palettes[sum % palettes.length]
 }
 
 export function ChatInboxList() {
@@ -82,29 +64,30 @@ export function ChatInboxList() {
 
   if (isLoading) {
     return (
-      <div className="space-y-2 p-3" data-testid="chat-inbox-loading">
+      <div className="space-y-0 divide-y divide-slate-200" data-testid="chat-inbox-loading">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[72px] animate-pulse rounded-2xl bg-gradient-to-r from-slate-100 to-slate-50" />
+          <div key={i} className="h-[64px] animate-pulse bg-slate-50" />
         ))}
       </div>
     )
   }
   if (error) {
     return (
-      <div className="p-4 text-sm text-red-500">Lỗi: {error.message}</div>
+      <div className="border-l border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
+        Lỗi: {error.message}
+      </div>
     )
   }
   if (allCount === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-8 text-center" data-testid="chat-inbox-empty">
-        <div className="relative mb-4 h-16 w-16">
-          <div className="absolute inset-0 rounded-full bg-brand-100 blur-lg" />
-          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-secondary-100 text-brand-600">
-            <Inbox className="h-7 w-7" />
-          </div>
-        </div>
-        <p className="text-sm font-semibold text-[var(--color-text)]">Chưa có thread nào</p>
-        <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-[var(--color-muted)]">
+      <div
+        className="flex h-full flex-col items-center justify-center p-8 text-center"
+        data-testid="chat-inbox-empty"
+      >
+        <p className="text-[15px] font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
+          Chưa có thread nào
+        </p>
+        <p className="mt-2 max-w-[240px] text-[12px] leading-relaxed text-slate-500">
           Thread sẽ tự tạo khi bệnh nhân gửi tin nhắn đầu tiên cho bạn.
         </p>
       </div>
@@ -113,11 +96,11 @@ export function ChatInboxList() {
 
   return (
     <div className="flex h-full flex-col" data-testid="chat-inbox-list">
-      {/* Sticky filter bar */}
+      {/* Sticky filter bar — EditorialTabBar-style underline */}
       <div
         role="tablist"
         aria-label="Lọc hộp thư"
-        className="sticky top-0 z-10 flex items-center gap-1 border-b border-[var(--color-border)] bg-white/80 px-3 py-2 backdrop-blur"
+        className="sticky top-0 z-10 flex items-baseline gap-4 border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur"
       >
         <FilterChip
           active={filter === 'all'}
@@ -130,39 +113,36 @@ export function ChatInboxList() {
           onClick={() => setFilter('unread')}
           label="Chưa đọc"
           count={totalUnread}
-          tone="danger"
         />
         <FilterChip
           active={filter === 'assigned'}
           onClick={() => setFilter('assigned')}
           label="Đã giao"
-          icon={Send}
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2">
+      <div className="flex-1 overflow-y-auto">
         {threads.length === 0 ? (
           <div className="flex h-32 flex-col items-center justify-center text-center">
-            <Sparkles className="h-5 w-5 text-brand-400" />
-            <p className="mt-2 text-xs text-[var(--color-muted)]">
-              Không có thread khớp bộ lọc
-            </p>
+            <p className="text-[12px] text-slate-400">Không có thread khớp bộ lọc</p>
           </div>
         ) : (
-          threads.map((t) => (
-            <ThreadItem
-              key={t.id}
-              thread={t}
-              isActive={activeThreadId === t.id}
-            />
-          ))
+          <ol className="divide-y divide-slate-200">
+            {threads.map((t) => (
+              <ThreadItem
+                key={t.id}
+                thread={t}
+                isActive={activeThreadId === t.id}
+              />
+            ))}
+          </ol>
         )}
       </div>
     </div>
   )
 }
 
-function FilterChip({ active, onClick, label, count, icon: Icon, tone = 'default' }) {
+function FilterChip({ active, onClick, label, count }) {
   return (
     <button
       type="button"
@@ -170,25 +150,18 @@ function FilterChip({ active, onClick, label, count, icon: Icon, tone = 'default
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all',
+        'relative -mb-px border-b-2 pb-1 text-[12px] font-medium transition',
         active
-          ? tone === 'danger'
-            ? 'border-red-300 bg-red-50 text-red-700 shadow-sm'
-            : 'border-brand-300 bg-brand-50 text-brand-700 shadow-sm'
-          : 'border-transparent text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]',
+          ? 'border-slate-900 text-slate-900'
+          : 'border-transparent text-slate-400 hover:text-slate-700',
       )}
     >
-      {Icon ? <Icon className="h-3 w-3" /> : null}
-      <span>{label}</span>
+      {label}
       {typeof count === 'number' && count > 0 && (
         <span
           className={cn(
-            'rounded-full px-1.5 text-[10px] font-bold',
-            active
-              ? tone === 'danger'
-                ? 'bg-red-200 text-red-800'
-                : 'bg-brand-200 text-brand-800'
-              : 'bg-slate-200 text-slate-600',
+            'ml-1.5 text-[10px] uppercase tracking-[0.14em] tabular-nums',
+            active ? 'text-brand-700' : 'text-slate-400',
           )}
         >
           {count}
@@ -202,98 +175,86 @@ function ThreadItem({ thread, isActive }) {
   const alias = formatAlias(thread.clientAlias)
   const initials = (thread.clientAlias || '?').slice(0, 2).toUpperCase()
   const hasUnread = thread.counselorUnreadCount > 0
-  const gradient = avatarGradient(thread.clientAlias)
 
   return (
-    <Link
-      to={`/therapist/chat/${thread.id}`}
-      aria-current={isActive ? 'page' : undefined}
-      data-testid="chat-thread-item"
-      className={cn(
-        'group relative mb-1.5 block overflow-hidden rounded-2xl outline-none transition-all duration-200',
-        'hover:-translate-y-0.5 hover:bg-white hover:shadow-md',
-        'focus-visible:ring-2 focus-visible:ring-brand-500',
-        isActive
-          ? 'bg-gradient-to-r from-brand-50 via-white to-secondary-50/60 shadow-md ring-1 ring-brand-300/50'
-          : 'bg-transparent',
-      )}
-    >
-      {/* Left active bar */}
-      {isActive && (
-        <span className="absolute left-0 top-1/2 h-10 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-brand-500 to-secondary-500" />
-      )}
-
-      <div className="flex items-center gap-3 p-3">
-        {/* Avatar gradient với ring khi active */}
-        <div className="relative shrink-0">
-          {hasUnread && (
-            <span className="absolute -right-0.5 -top-0.5 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-              {thread.counselorUnreadCount}
-            </span>
-          )}
-          <div
-            className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white shadow-md transition-all',
-              gradient,
-              isActive ? 'ring-2 ring-brand-300 ring-offset-2 ring-offset-white' : 'group-hover:shadow-lg',
-            )}
-          >
-            {initials}
-          </div>
-          {/* Online dot */}
-          <span className="absolute -bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h3
+    <li>
+      <Link
+        to={`/therapist/chat/${thread.id}`}
+        aria-current={isActive ? 'page' : undefined}
+        data-testid="chat-thread-item"
+        className={cn(
+          'group block px-4 py-3 transition',
+          isActive ? 'bg-slate-50' : 'hover:bg-slate-50/60',
+        )}
+      >
+        <div className="flex items-center gap-3">
+          {/* Avatar — tone-on-tone, không gradient */}
+          <div className="relative shrink-0">
+            <div
               className={cn(
-                'truncate text-sm font-semibold',
+                'flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-medium text-white',
                 isActive
-                  ? 'text-brand-800'
+                  ? 'bg-slate-900'
                   : hasUnread
-                    ? 'text-[var(--color-text)]'
-                    : 'text-[var(--color-text)]',
+                    ? 'bg-rose-500'
+                    : 'bg-slate-400',
               )}
             >
-              {alias}
-            </h3>
-            {thread.lastMessageAt && (
+              {initials}
+            </div>
+            {hasUnread && (
               <span
-                className={cn(
-                  'shrink-0 text-[10px] tabular-nums',
-                  hasUnread ? 'font-bold text-brand-600' : 'text-[var(--color-muted)]',
-                )}
+                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-[9px] font-bold text-white"
+                aria-label={`${thread.counselorUnreadCount} chưa đọc`}
               >
-                {formatThreadTime(thread.lastMessageAt)}
+                {thread.counselorUnreadCount}
               </span>
             )}
           </div>
 
-          <div className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-[var(--color-muted)]">
-            <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-500" />
-            <span className="truncate">E2E · ẩn danh</span>
-          </div>
-
-          {/* Last message preview — nếu có */}
-          {thread.lastMessagePreview && (
-            <div
-              className={cn(
-                'mt-1 truncate text-[11px]',
-                hasUnread ? 'font-medium text-[var(--color-text)]' : 'text-[var(--color-muted)]',
+          {/* Body */}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span
+                className={cn(
+                  'truncate text-[14px] font-medium',
+                  isActive ? 'text-slate-900' : 'text-slate-700',
+                )}
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                {alias}
+              </span>
+              {thread.lastMessageAt && (
+                <span
+                  className={cn(
+                    'shrink-0 text-[10px] uppercase tracking-[0.14em] tabular-nums',
+                    hasUnread ? 'text-brand-700' : 'text-slate-400',
+                  )}
+                >
+                  {formatThreadTime(thread.lastMessageAt)}
+                </span>
               )}
-            >
-              {thread.lastMessagePreview}
             </div>
-          )}
-        </div>
 
-        {hasUnread ? (
-          <CheckCheck className="h-3.5 w-3.5 shrink-0 text-brand-400" />
-        ) : (
-          <MessageCircle className="h-3.5 w-3.5 shrink-0 text-slate-300" />
-        )}
-      </div>
-    </Link>
+            {thread.lastMessagePreview && (
+              <div
+                className={cn(
+                  'mt-0.5 truncate text-[12px]',
+                  hasUnread ? 'text-slate-700' : 'text-slate-500',
+                )}
+              >
+                {thread.lastMessagePreview}
+              </div>
+            )}
+
+            {thread.hasAssignedResource && (
+              <span className="mt-1 inline-block text-[10px] uppercase tracking-[0.14em] text-brand-700">
+                · Đã giao bài
+              </span>
+            )}
+          </div>
+        </div>
+      </Link>
+    </li>
   )
 }

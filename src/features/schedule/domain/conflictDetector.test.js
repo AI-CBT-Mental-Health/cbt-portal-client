@@ -105,6 +105,33 @@ describe('detectConflictsForSession', () => {
     const newOne = make('new', '2026-10-04T09:30', 60, 'c2')
     expect(detectConflictsForSession(newOne, sessions)).toEqual([])
   })
+
+  // BUG P0 đã gặp trong thực tế: `buildDraft` của `ClientDossierDrawer` quên
+  // gắn `counselorId` cho buổi mới, dẫn đến filter `s.counselorId ===
+  // newSession.counselorId` loại hết existing sessions ra → conflicts luôn
+  // `[]` → chặn lưu không hoạt động → user vẫn tạo buổi trùng được.
+  //
+  // Test này là "canary" để bảo vệ logic: nếu ai đó refactor lại detector
+  // mà quên xử lý counselorId, test sẽ đỏ và buộc phải xử lý.
+  it('treats draft without counselorId as "any counselor" (returns 0 — caller phải set)', () => {
+    // Tài liệu hóa hành vi hiện tại: draft thiếu counselorId → không match
+    // với bất kỳ session nào (vì existing đều có counselorId). Caller PHẢI
+    // gắn counselorId cho draft trước khi gọi detector — test dưới sẽ
+    // chứng minh: gắn đúng → phát hiện trùng.
+    const sessions = [make('a', '2026-10-04T09:00', 60, 'c1')]
+    const newOne = { id: 'new', scheduledAt: '2026-10-04T09:30:00+07:00', duration: 60 } // thiếu counselorId
+    expect(detectConflictsForSession(newOne, sessions)).toEqual([])
+  })
+
+  it('matches khi draft gắn counselorId khớp với existing (regression test cho bug drawer)', () => {
+    // Đây là happy path SAU khi fix `buildDraft`. Nếu test này fail → chắc
+    // chắn caller đã quên gắn counselorId hoặc filter đã bị thay đổi.
+    const sessions = [make('a', '2026-10-04T09:00', 60, 'counselor-1')]
+    const newOne = make('new', '2026-10-04T09:30', 60, 'counselor-1')
+    const conflicts = detectConflictsForSession(newOne, sessions)
+    expect(conflicts).toHaveLength(1)
+    expect(conflicts[0].overlapMin).toBe(30)
+  })
 })
 
 describe('groupConflictsByCounselor', () => {

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 
 import { Badge, Card, CardContent, Drawer } from '@/components/ui'
+import { getCurrentUser } from '@/data/mockAuth'
 import { buildClientDossier } from '@/features/clients/domain/clientDossier'
 import { useCreateSession } from '@/features/schedule/data/useSchedule'
 import { useToastStore } from '@/app/providers/toastStore'
@@ -52,7 +53,18 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   // Pre-fill buổi học mới với client hiện tại: mặc định thứ Hai tuần sau 09:00
   // (tránh tạo buổi trong quá khứ / trùng giờ hiện tại). Counselor chỉ cần
   // sửa title + chọn curriculum nếu muốn.
+  //
+  // BUG P0 đã sửa: PHẢI gắn `counselorId = currentUser.id` ngay từ draft.
+  // Nếu thiếu, `detectConflictsForSession` filter `s.counselorId ===
+  // newSession.counselorId` so sánh `existing.counselorId === undefined`
+  // (existing luôn có counselorId, draft thì null/undefined) → false → bị
+  // loại hết → conflicts luôn `[]` → modal không hiện banner đỏ, nút
+  // "Tạo buổi học" không bị disable, bấm vẫn lưu bình thường dù trùng.
+  //
+  // Đây là lý do vừa sửa modal xong mà vẫn tạo trùng được: modal logic
+  // đúng, nhưng input vào modal sai.
   const buildDraft = () => {
+    const currentUser = getCurrentUser()
     const start = new Date()
     start.setDate(start.getDate() + ((1 + 7 - start.getDay()) % 7 || 7))
     start.setHours(9, 0, 0, 0)
@@ -66,6 +78,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       status: 'scheduled',
       clientId: client.id,
       clientName: client.fullName,
+      counselorId: currentUser?.id ?? null,
       notes: '',
     }
   }
@@ -272,20 +285,27 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
         onClose={() => setCreateOpen(false)}
         onSave={handleCreateSave}
         draft={buildDraft()}
+        allSessions={sessions || []}
       />
     </Drawer>
   )
 }
 
-/** Modal tạo buổi học pre-filled cho client trong drawer. */
-function CreateSessionDialog({ open, onClose, onSave, draft }) {
+/** Modal tạo buổi học pre-filled cho client trong drawer.
+ *
+ * Nhận `allSessions` từ drawer (đã được lọc theo counselor đang đăng nhập qua
+ * `useScheduleSessions` ở `TherapistClientsPage`) để detector so được với
+ * lịch THẬT — trước đây để `[]` nên conflict detector luôn trả `[]` và user
+ * tạo buổi trùng mà không hề hay biết.
+ */
+function CreateSessionDialog({ open, onClose, onSave, draft, allSessions = [] }) {
   if (!open) return null
   return (
     <SessionDetailModal
       open={open}
       onClose={onClose}
       session={draft}
-      allSessions={[]}
+      allSessions={allSessions}
       onSave={onSave}
       onDelete={null}
       isCreating

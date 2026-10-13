@@ -60,3 +60,8 @@ export { FaqAccordion } from './faq-accordion'
 export { NewsletterForm } from './newsletter-form'
 export { CrisisBanner } from './crisis-banner'
 export { RichFooter } from './rich-footer'
+
+// Editorial primitives (Phase 4 — /therapist redesign; tái dùng cho /client)
+//   Bao gồm: Hero + Section + Stat + Empty + Row/RowList + TabBar +
+//   Callout + shared keyframes.
+export * from './editorial'

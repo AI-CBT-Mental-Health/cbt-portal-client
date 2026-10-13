@@ -41,20 +41,29 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
   }, [conflicts])
 
   return (
-    <div className="rounded-lg bg-white">
+    <div>
       {/* Day headers — `sticky` vì vùng này nằm trong `ScrollRegion`: không có nó
           thì cuộn xuống giữa tuần sẽ không biết cột nào là thứ tư. */}
-      <div className="sticky top-0 z-20 grid grid-cols-[64px_repeat(7,1fr)] border-b bg-brand-50/95 backdrop-blur-sm">
-        <div className="border-r p-2" />
+      <div className="sticky top-0 z-20 grid grid-cols-[64px_repeat(7,1fr)] border-b border-slate-200 bg-white">
+        <div className="border-r border-slate-200 p-2" />
         {days.map((day) => {
           const isToday = isSameDay(day, new Date())
           return (
             <div
               key={day.toISOString()}
-              className={cn('border-r p-2 text-center text-xs last:border-r-0', isToday && 'bg-brand-100')}
+              className={cn('border-r border-slate-200 p-2 text-center text-xs last:border-r-0')}
             >
-              <div className="font-bold">{DAYS_VN[day.getDay() === 0 ? 6 : day.getDay() - 1]}</div>
-              <div className={cn('text-lg font-bold', isToday && 'text-brand-700')}>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                {DAYS_VN[day.getDay() === 0 ? 6 : day.getDay() - 1]}
+              </div>
+              <div
+                className={cn(
+                  'mt-0.5 text-[18px] font-medium tabular-nums',
+                  isToday ? 'text-brand-700' : 'text-slate-700',
+                  isToday && 'underline decoration-2 decoration-brand-500 underline-offset-4',
+                )}
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
                 {day.getDate()}
               </div>
             </div>
@@ -133,8 +142,8 @@ function TimeSlot({ day, hour }) {
     <div
       ref={setNodeRef}
       className={cn(
-        'border-b border-[var(--color-border)]/30 transition',
-        isOver && 'bg-brand-100',
+        'border-b border-slate-200/60 transition',
+        isOver && 'bg-brand-50/70',
       )}
       style={{ height: `${HOUR_HEIGHT}px` }}
     />

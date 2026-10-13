@@ -10,11 +10,12 @@
  * Nay chỉ vùng lịch cuộn; toolbar đứng yên. `maxHeight` mặc định bám theo
  * viewport để luôn vừa màn hình, không sinh thanh cuộn trang.
  *
- * VIỀN Ở ĐÂY, KHÔNG Ở VIEW BÊN TRONG:
- * Khung (viền + bo góc + nền) thuộc về chính vùng cuộn. Trước đây viền nằm ở
- * WeekView/MonthView/DayView — nhưng các view đó cao hơn vùng cuộn, nên viền
- * trên/dưới trôi mất khi cuộn và người dùng không thấy khung bao quanh. Cùng
- * lý do, không thêm viền ở cả hai nơi để tránh viền đôi.
+ * VIỀN Ở ĐÂU — EDITORIAL HAIRLINE (KHÔNG BOX NẶNG):
+ * Trước đây ScrollRegion có `rounded-lg border + bg-surface` (1 card đầy đủ
+ * viền + nền). WeekView/MonthView/DayView bên trong lại có `rounded-lg bg-white`
+ * → viền đôi, người dùng cảm giác 2 khung lồng vào nhau. Editorial pattern:
+ * ScrollRegion chỉ giữ ranh giới dọc hairline `border-x border-slate-200/70`
+ * (đủ để biết khi nào content cuộn) + nền trong suốt; view con tự bo nếu cần.
  *
  * ẨN THANH CUỘN MẶC ĐỊNH:
  * Lịch ngày/tuần cao hơn vùng cuộn rất nhiều, nhưng thanh cuộn (thường 15-17px)
@@ -54,7 +55,7 @@ export function ScrollRegion({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        'overflow-auto overscroll-contain rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]',
+        'overflow-auto overscroll-contain border-x border-slate-200/70 bg-transparent',
         hideScrollbar && 'scrollbar-hide',
         maxHeight,
         className,

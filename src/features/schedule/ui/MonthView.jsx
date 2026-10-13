@@ -37,11 +37,11 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
   }, [conflicts])
 
   return (
-    <div className="rounded-lg bg-white">
+    <div>
       {/* Day headers — `sticky` vì vùng này cuộn trong `ScrollRegion`. */}
-      <div className="sticky top-0 z-20 grid grid-cols-7 border-b bg-brand-50/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-20 grid grid-cols-7 border-b border-slate-200 bg-white">
         {DAYS_VN.map((d) => (
-          <div key={d} className="border-r p-2 text-center text-xs font-bold last:border-r-0">
+          <div key={d} className="border-r border-slate-200 p-2 text-center text-[10px] uppercase tracking-[0.14em] text-slate-500 last:border-r-0">
             {d}
           </div>
         ))}
@@ -82,11 +82,12 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
             >
               <div
                 className={cn(
-                  'mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs',
-                  isToday && 'bg-eduwell text-white shadow-glow-brand',
-                  !isToday && inMonth && 'font-bold',
-                  !inMonth && 'text-[var(--color-muted)]',
+                  'mb-1 flex h-6 w-6 items-center justify-center text-[13px] tabular-nums',
+                  isToday && 'text-brand-700 underline decoration-2 decoration-brand-500 underline-offset-2',
+                  !isToday && inMonth && 'text-slate-700',
+                  !inMonth && 'text-slate-300',
                 )}
+                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {day.getDate()}
               </div>

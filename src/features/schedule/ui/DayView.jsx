@@ -33,12 +33,17 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
   }, [conflicts])
 
   return (
-    <div className="rounded-lg bg-white">
+    <div>
       {/* Header dính: vùng này cuộn trong `ScrollRegion`, không có nó thì cuộn
           xuống 10 giờ sẽ mất luôn ngày đang xem. */}
-      <div className="sticky top-0 z-20 border-b bg-brand-50/95 p-3 backdrop-blur-sm">
-        <h3 className="text-base font-bold">{formatVietnamese(date)}</h3>
-        <p className="text-xs text-[var(--color-muted)]">
+      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white p-3">
+        <h3
+          className="text-[18px] font-medium tracking-[-0.015em] text-slate-900"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          {formatVietnamese(date)}
+        </h3>
+        <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-slate-500 tabular-nums">
           {daySessions.length} buổi trong ngày
         </p>
       </div>
@@ -94,8 +99,8 @@ function TimeSlot({ day, hour }) {
     <div
       ref={setNodeRef}
       className={cn(
-        'border-b border-[var(--color-border)]/30 transition',
-        isOver && 'bg-brand-100',
+        'border-b border-slate-200/60 transition',
+        isOver && 'bg-brand-50/70',
       )}
       style={{ height: `${HOUR_HEIGHT}px` }}
     />

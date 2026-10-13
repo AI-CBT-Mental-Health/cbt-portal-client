@@ -33,6 +33,7 @@ import {
   detectConflictsForSession,
   detectSeverity,
 } from '@/features/schedule/domain/conflictDetector'
+import { formatConflictReason } from '@/features/schedule/domain/conflictMessages'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 
 /**
@@ -122,6 +123,24 @@ export function SessionDetailModal({
       setTitleError('Vui lòng nhập tiêu đề buổi học.')
       return
     }
+
+    // Chặn lưu khi trùng lịch — theo yêu cầu nghiệp vụ: "trùng thì không cho
+    // tạo và báo lý do luôn", không phải để BE tạo xong rồi mới báo.
+    //
+    // VÌ SAO CHECK Ở FE (và vẫn phải check ở BE — sẽ làm ở task sau):
+    //   - UX tức thì: bấm Tạo là modal báo ngay, không phải chờ request.
+    //   - Cùng 1 nguồn dữ liệu `allSessions` đã cache từ `useScheduleSessions`
+    //     nên kết quả nhất quán với những gì user nhìn thấy ở banner conflict.
+    //   - BE có thể cache chậm hơn (1-2s) → tránh tạo buổi "ma" tồn tại vài
+    //     giây trước khi BE rollback.
+    if (conflicts.length > 0) {
+      const reason = conflicts.map(formatConflictReason).join(' ')
+      setSaveError(
+        `Không thể ${isCreating ? 'tạo' : 'lưu'} buổi học vì trùng lịch. ${reason}`,
+      )
+      return
+    }
+
     setIsSaving(true)
     setSaveError('')
     try {
@@ -287,8 +306,7 @@ export function SessionDetailModal({
                   <ul className="mt-1 list-disc pl-4">
                     {conflicts.map((c, i) => (
                       <li key={i}>
-                        Trùm với "{c.session.title}" ({Math.round(c.overlapMin)} phút, severity:{' '}
-                        {detectSeverity(c.overlapMin)})
+                        {formatConflictReason(c)} (severity: {detectSeverity(c.overlapMin)})
                       </li>
                     ))}
                   </ul>
@@ -463,6 +481,32 @@ export function SessionDetailModal({
 
               {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
 
+              {/* Banner cảnh báo trùng lịch TRONG edit/create mode — hiển thị
+                  real-time mỗi khi user đổi ngày/giờ/thời lượng. Read mode
+                  (phía trên) đã có 1 banner riêng hiển thị kết quả tổng.
+
+                  Khi có conflict, nút "Tạo buổi học" / "Lưu" cũng bị disable
+                  (xem `disabled={isSaving || conflicts.length > 0}` ở footer
+                  bên dưới) để chặn hành vi gửi request khi biết chắc sẽ fail. */}
+              {conflicts.length > 0 && (
+                <div
+                  className="rounded-md border-2 border-red-300 bg-red-50 p-3 text-xs text-red-900"
+                  data-testid="session-conflict-banner"
+                  role="alert"
+                >
+                  <div className="flex items-center gap-1.5 font-semibold">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    Không thể {isCreating ? 'tạo' : 'lưu'} — trùng với{' '}
+                    {conflicts.length} buổi đã có:
+                  </div>
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
+                    {conflicts.map((c, i) => (
+                      <li key={i}>{formatConflictReason(c)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <label htmlFor="sd-notes" className="text-xs font-semibold">Ghi chú</label>
                 <Textarea
@@ -517,7 +561,12 @@ export function SessionDetailModal({
                 >
                   Hủy
                 </Button>
-                <Button variant="brand" onClick={handleSave} disabled={isSaving}>
+                <Button
+                  variant="brand"
+                  onClick={handleSave}
+                  disabled={isSaving || conflicts.length > 0}
+                  title={conflicts.length > 0 ? 'Buổi học đang trùng lịch với buổi khác' : undefined}
+                >
                   <Save className="mr-1 h-4 w-4" />{' '}
                   {isSaving ? 'Đang lưu…' : isCreating ? 'Tạo buổi học' : 'Lưu'}
                 </Button>

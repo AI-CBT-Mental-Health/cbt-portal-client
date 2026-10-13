@@ -1,22 +1,8 @@
-/**
- * @file ScrollRegion.test.jsx — unit tests cho vùng cuộn của lịch.
- * Mục tiêu: bảo đảm thanh cuộn được ẩn (mặc định) nhưng vùng vẫn cuộn được
- * bằng chuột/bàn phím, và vẫn opt-out được khi cần.
- *
- * Render tĩnh bằng `react-dom/server` — không cần @testing-library vì
- * component không có state/effect, chỉ cần xác nhận chuỗi class + a11y props.
- */
-
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { ScrollRegion } from './ScrollRegion'
 
-/**
- * Rút thuộc tính đầu tiên từ markup tĩnh.
- * @param {import('react').ReactElement} element
- * @returns {Record<string, string>}
- */
 function renderAttrs(element) {
   const html = renderToStaticMarkup(element)
   const [, attrs = ''] = html.match(/^<div([^>]*)>/) ?? []
@@ -25,7 +11,7 @@ function renderAttrs(element) {
   )
 }
 
-describe('ScrollRegion', () => {
+describe('ScrollRegion — editorial style', () => {
   it('ẩn thanh cuộn mặc định', () => {
     const attrs = renderAttrs(<ScrollRegion>Nội dung</ScrollRegion>)
     expect(attrs.class).toContain('scrollbar-hide')
@@ -42,7 +28,6 @@ describe('ScrollRegion', () => {
       <ScrollRegion hideScrollbar={false}>Nội dung</ScrollRegion>,
     )
     expect(attrs.class).not.toContain('scrollbar-hide')
-    // Vẫn phải cuộn được — chỉ là hiện thanh.
     expect(attrs.class).toContain('overflow-auto')
   })
 
@@ -54,8 +39,8 @@ describe('ScrollRegion', () => {
   })
 
   it('cho phép ghi đè aria-label', () => {
-    const attrs = renderAttrs(<ScrollRegion ariaLabel="Khu vực riêng">x</ScrollRegion>)
-    expect(attrs['aria-label']).toBe('Khu vực riêng')
+    const attrs = renderAttrs(<ScrollRegion ariaLabel="Lịch tuần">x</ScrollRegion>)
+    expect(attrs['aria-label']).toBe('Lịch tuần')
   })
 
   it('dùng maxHeight mặc định bám theo viewport', () => {
@@ -63,7 +48,7 @@ describe('ScrollRegion', () => {
     expect(attrs.class).toContain('max-h-[calc(100vh-20rem)]')
   })
 
-  it('nhận maxHeight tùy chỉnh (không còn giá trị mặc định)', () => {
+  it('nhận maxHeight tùy chỉnh', () => {
     const attrs = renderAttrs(
       <ScrollRegion maxHeight="max-h-[calc(100vh-21rem)]">x</ScrollRegion>,
     )
@@ -72,13 +57,33 @@ describe('ScrollRegion', () => {
   })
 
   it('nối thêm className của caller', () => {
-    const attrs = renderAttrs(<ScrollRegion className="bg-white">x</ScrollRegion>)
-    expect(attrs.class).toContain('bg-white')
-    expect(attrs.class).toContain('scrollbar-hide')
+    const attrs = renderAttrs(<ScrollRegion className="bg-transparent">x</ScrollRegion>)
+    expect(attrs.class).toContain('bg-transparent')
   })
 
   it('render children', () => {
     const html = renderToStaticMarkup(<ScrollRegion>Buổi 3</ScrollRegion>)
     expect(html).toContain('Buổi 3')
+  })
+
+  // ── EDITORIAL: bỏ box nặng ──────────────────────────────────────────────
+  it('EDITORIAL: bỏ rounded-lg (không card box)', () => {
+    const attrs = renderAttrs(<ScrollRegion>x</ScrollRegion>)
+    expect(attrs.class).not.toContain('rounded-lg')
+  })
+
+  it('EDITORIAL: bỏ bg-[var(--color-surface)] (trong suốt, để view con tự bo)', () => {
+    const attrs = renderAttrs(<ScrollRegion>x</ScrollRegion>)
+    expect(attrs.class).not.toContain('bg-[var(--color-surface)]')
+  })
+
+  it('EDITORIAL: chỉ giữ hairline dọc (border-x slate-200), không border-y', () => {
+    const attrs = renderAttrs(<ScrollRegion>x</ScrollRegion>)
+    // Hairline dọc — ranh giới visual khi cuộn ngang/dọc
+    expect(attrs.class).toMatch(/border-x\s+border-slate-200/)
+    // Không border đầy đủ 4 cạnh
+    expect(attrs.class).not.toMatch(/border\s+border-\[var\(--color-border\)\]/)
+    // Không border-y
+    expect(attrs.class).not.toMatch(/border-y/)
   })
 })

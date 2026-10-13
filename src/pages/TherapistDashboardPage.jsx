@@ -1,23 +1,36 @@
-import { AlertTriangle, Calendar, Clock, MessageCircle, Users } from 'lucide-react'
+import { AlertTriangle, Clock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { Badge, Card, CardContent, Counter, DecorativeBlob, SectionHeading } from '@/components/ui'
+import {
+  Badge,
+  EditorialCallout,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialStat,
+} from '@/components/ui'
+import { severityColor, severityLabel } from '@/core/format'
 import { useTherapistDashboard } from '@/features/dashboard/data/useDashboard'
 import { formatTime } from '@/features/schedule/domain/calendarUtils'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
- * @file TherapistDashboardPage — staff dashboard với 607 glass style.
+ * @file TherapistDashboardPage — editorial redesign (Phase 2a).
  *
- * Số liệu từ `GET /dashboard/therapist`:
- *  - `counts.clients` / `counts.pendingAlerts` / `counts.upcomingSessions`
- *  - `clients[]` — chỉ gồm bệnh nhân được giao cho chính tham vấn viên này
- *    (BE lọc `assignedCounselorId = req.user.id`, không lộ chéo ca).
+ * Thay đổi:
+ *  - Bỏ hero `bg-eduwell` + DecorativeBlob → EditorialHero serif 44px.
+ *  - Bỏ `cbt-stat-card` grid → EditorialStat 3-up với serif 42px tabular-nums.
+ *  - Bỏ `<Card>` cho 3 section → EditorialSection ruler-line.
+ *  - Bỏ box-row cho upcoming sessions → EditorialRowList divide-y.
+ *  - Bỏ `<table>` cho clients list → EditorialRowList + EditorialRow.
+ *  - Bỏ pill badge "Hoàn thành" rộng → inline dot + caption ngắn.
+ *  - CTA từ Button/link đặc → EditorialHero inline-link stroke-only arrow.
  *
- * Trước đây toàn bộ số và lịch ghi cứng trong component: mọi tham vấn viên thấy
- * đúng "12 khách / 8 phiên / 3 bài chờ chấm" và 4 buổi hẹn giả — số liệu vận
- * hành không đúng với ai, kể cả người đang nhìn.
+ * Data: `useTherapistDashboard()` trả về counts + upcomingSessions +
+ * clients + pendingAlerts (BE filter `assignedCounselorId = req.user.id`).
  */
 export function TherapistDashboardPage() {
   const user = getCurrentUser()
@@ -28,184 +41,264 @@ export function TherapistDashboardPage() {
   const clients = data?.clients || []
   const pendingAlerts = data?.pendingAlerts || []
 
-  const stats = [
-    { label: 'Khách hàng đang theo dõi', value: counts.clients, icon: Users, color: 'text-brand-600' },
-    { label: 'Phiên sắp tới', value: counts.upcomingSessions, icon: Calendar, color: 'text-emerald-600' },
-    { label: 'Cảnh báo chờ xử lý', value: counts.pendingAlerts, icon: MessageCircle, color: 'text-amber-600' },
-  ]
+  const firstName = user?.fullName?.split(' ').pop() ?? 'bạn'
+
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-4xl">
+        <EditorialCallout
+          tone="rose"
+          label="Lỗi tải dữ liệu"
+          message="Không tải được dữ liệu dashboard. Kiểm tra kết nối rồi tải lại trang."
+        />
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-eduwell p-6 text-white shadow-glow-brand sm:p-8">
-        <DecorativeBlob color="primary" size="md" position="top-right" opacity={0.3} />
-        <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.25} />
-        <div className="relative">
-          <p className="text-sm uppercase tracking-wide text-white/80">Dashboard</p>
-          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Chào {user?.fullName ?? 'bạn'}</h1>
-          <p className="mt-1 text-white/90">Tổng quan hoạt động trị liệu của bạn hôm nay</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-12">
+      {/* Hero — Editorial */}
+      <EditorialHero
+        eyebrow="Một."
+        title={`Chào ${firstName}, đây là`}
+        em={isLoading ? '... ' : 'hôm nay'}
+        description="Tổng quan hoạt động trị liệu của bạn."
+        cta={{ label: 'Mở lịch hẹn', href: '/therapist/schedule' }}
+      />
 
-      {/* Stats grid */}
-      <div className="cbt-stagger grid gap-4 md:grid-cols-3">
-        {stats.map((s) => {
-          const Icon = s.icon
-          return (
-            <div key={s.label} className="cbt-stat-card">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="cbt-stat-card-label">{s.label}</div>
-                  <div className="cbt-stat-card-value mt-1">
-                    {isLoading ? <div className="h-9 w-16 animate-pulse rounded bg-brand-50" /> : (
-                      <Counter target={s.value} duration={1500} />
-                    )}
-                  </div>
-                </div>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 ${s.color}`}>
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      {/* Stats — 3 EditorialStat */}
+      <section
+        className="ed-rise grid gap-8 md:grid-cols-3"
+        style={{ animationDelay: '120ms' }}
+      >
+        <EditorialStat
+          value={isLoading ? null : counts.clients}
+          caption="Khách hàng đang theo dõi"
+        />
+        <EditorialStat
+          value={isLoading ? null : counts.upcomingSessions}
+          caption="Phiên sắp tới"
+        />
+        <EditorialStat
+          value={isLoading ? null : counts.pendingAlerts}
+          caption="Cảnh báo chờ xử lý"
+          severity={
+            counts.pendingAlerts > 0
+              ? counts.pendingAlerts > 3
+                ? 'severe'
+                : 'moderate'
+              : null
+          }
+        />
+      </section>
 
-      {isError && (
-        <Card>
-          <CardContent className="p-6">
-            <p className="text-sm text-red-600">
-              Không tải được dữ liệu dashboard. Kiểm tra kết nối rồi tải lại trang.
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardContent className="p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Buổi hẹn sắp tới</h2>
-              <Link to="/therapist/schedule" className="text-sm font-semibold text-brand-600 hover:underline">
-                Mở lịch
-              </Link>
-            </div>
-            {upcoming.length === 0 ? (
-              <p className="text-sm text-[var(--color-muted)]">
-                Chưa có buổi hẹn nào. Tạo lịch ở trang Lịch.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {upcoming.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all duration-200 hover:border-brand-300 hover:shadow-sm"
-                  >
-                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                      <Clock className="h-3.5 w-3.5" />
-                      <span className="text-xs font-bold">{formatTime(item.scheduledAt)}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="truncate font-semibold">
-                        {item.clientName || item.title || 'Buổi hẹn'}
-                      </div>
-                      <div className="truncate text-xs text-[var(--color-muted)]">
-                        {item.title
-                          ? SESSION_TYPES.find((t) => t.value === item.type)?.label || item.type
-                          : '—'}
-                        {item.durationMin ? ` · ${item.durationMin} phút` : ''}
-                      </div>
-                    </div>
-                    {item.status === 'completed' && (
-                      <span className="cbt-badge cbt-badge-success">Hoàn thành</span>
-                    )}
-                    {item.status === 'cancelled' && (
-                      <span className="cbt-badge cbt-badge-danger">Đã huỷ</span>
-                    )}
-                    {!['completed', 'cancelled'].includes(item.status) && (
-                      <span className="cbt-badge cbt-badge-info">Sắp tới</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-6">
-            <SectionHeading
-              eyebrow="Theo dõi"
-              title="Cảnh báo cần xử lý"
-              icon={AlertTriangle}
+      {/* Upcoming sessions + alerts — 2-up */}
+      <div className="grid gap-12 lg:grid-cols-5">
+        <EditorialSection
+          eyebrow="Hai."
+          title="Buổi hẹn sắp tới"
+          meta={`${upcoming.length} buổi`}
+          animationDelay={200}
+          className="lg:col-span-3"
+        >
+          {upcoming.length === 0 ? (
+            <EditorialEmpty
+              eyebrow="Mới."
+              message="Chưa có buổi hẹn nào. Tạo lịch ở trang Lịch."
+              cta={<Link to="/therapist/schedule" className="text-[14px] font-medium text-brand-700 hover:underline">Mở lịch →</Link>}
             />
-            {pendingAlerts.length === 0 ? (
-              <p className="mt-4 text-sm text-[var(--color-muted)]">Không có cảnh báo nào.</p>
-            ) : (
-              <div className="mt-4 max-h-64 overflow-y-auto space-y-2 pr-1">
-                {pendingAlerts.map((a) => (
-                  <div key={a.id} className="rounded-lg border border-[var(--color-border)] p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">{a.title || 'Cảnh báo'}</span>
-                      <Badge variant={a.severity === 'high' ? 'destructive' : 'warning'}>
+          ) : (
+            <EditorialRowList stagger={300} increment={60}>
+              {upcoming.map((item) => {
+                const time = formatTime(item.scheduledAt)
+                const typeLabel =
+                  SESSION_TYPES.find((t) => t.value === item.type)?.label || item.type
+                return (
+                  <EditorialRow key={item.id} size="md">
+                    <div className="flex items-center gap-4">
+                      <div className="flex w-16 shrink-0 flex-col items-start">
+                        <span
+                          className="text-[22px] font-medium leading-tight tabular-nums text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {time}
+                        </span>
+                        <span className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                          {item.durationMin ? `${item.durationMin}p` : '—'}
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0 border-l border-slate-200 pl-4">
+                        <div
+                          className="truncate text-[16px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {item.clientName || item.title || 'Buổi hẹn'}
+                        </div>
+                        <div className="mt-1 truncate text-[12px] text-slate-500">
+                          {typeLabel}
+                        </div>
+                      </div>
+                      {item.status === 'completed' && (
+                        <span className="text-[11px] uppercase tracking-[0.14em] text-emerald-600">
+                          Hoàn thành
+                        </span>
+                      )}
+                      {item.status === 'cancelled' && (
+                        <span className="text-[11px] uppercase tracking-[0.14em] text-rose-600">
+                          Đã huỷ
+                        </span>
+                      )}
+                      {!['completed', 'cancelled'].includes(item.status) && (
+                        <span className="text-[11px] uppercase tracking-[0.14em] text-brand-700">
+                          Sắp tới
+                        </span>
+                      )}
+                    </div>
+                  </EditorialRow>
+                )
+              })}
+            </EditorialRowList>
+          )}
+        </EditorialSection>
+
+        <EditorialSection
+          eyebrow="Ba."
+          title="Cảnh báo cần xử lý"
+          meta={`${pendingAlerts.length} mục`}
+          animationDelay={300}
+          className="lg:col-span-2"
+        >
+          {pendingAlerts.length === 0 ? (
+            <EditorialEmpty
+              eyebrow="Yên."
+              message="Không có cảnh báo nào đang chờ."
+            />
+          ) : (
+            <EditorialRowList stagger={400} increment={50}>
+              {pendingAlerts.map((a) => {
+                const severity =
+                  a.severity === 'high' || a.severity === 'severe'
+                    ? 'rose'
+                    : 'amber'
+                return (
+                  <EditorialRow key={a.id} interactive>
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                        style={{ color: severity === 'rose' ? '#ef4444' : '#f59e0b' }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="text-[15px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {a.title || 'Cảnh báo'}
+                        </div>
+                        {a.description && (
+                          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                            {a.description}
+                          </p>
+                        )}
+                      </div>
+                      <Badge
+                        variant={severity === 'rose' ? 'destructive' : 'warning'}
+                        className="shrink-0"
+                      >
                         {a.severity}
                       </Badge>
                     </div>
-                    {a.description && (
-                      <p className="mt-1 text-xs text-[var(--color-muted)]">{a.description}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  </EditorialRow>
+                )
+              })}
+            </EditorialRowList>
+          )}
+        </EditorialSection>
       </div>
 
-      {/* Danh sách bệnh nhân theo mức độ */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold">Bệnh nhân theo mức độ</h2>
-            <Link to="/therapist/clients" className="text-sm font-semibold text-brand-600 hover:underline">
-              Xem tất cả
-            </Link>
-          </div>
-          {clients.length === 0 ? (
-            <p className="text-sm text-[var(--color-muted)]">Chưa có bệnh nhân nào được giao.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-muted)]">
-                  <tr>
-                    <th className="py-2 pr-4">Mã ẩn danh</th>
-                    <th className="py-2 pr-4">PHQ-9</th>
-                    <th className="py-2 pr-4">Mức độ</th>
-                    <th className="py-2 pr-4">Số buổi</th>
-                    <th className="py-2">Buổi gần nhất</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {clients.map((c) => (
-                    <tr key={c.id} className="border-b border-[var(--color-border)] last:border-0">
-                      <td className="py-2 pr-4 font-mono text-xs">{c.anonCode || c.id}</td>
-                      <td className="py-2 pr-4 font-semibold">
-                        {c.phq9Score != null ? `${c.phq9Score}/27` : '—'}
-                      </td>
-                      <td className="py-2 pr-4">
-                        {c.severityLabel ? <Badge variant="info">{c.severityLabel}</Badge> : '—'}
-                      </td>
-                      <td className="py-2 pr-4">{c.totalSessions ?? 0}</td>
-                      <td className="py-2 text-xs text-[var(--color-muted)]">
-                        {c.lastSessionAt ? new Date(c.lastSessionAt).toLocaleDateString('vi-VN') : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* Clients by severity */}
+      <EditorialSection
+        eyebrow="Bốn."
+        title="Bệnh nhân theo mức độ"
+        meta={
+          <Link
+            to="/therapist/clients"
+            className="group inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.16em] text-slate-500 hover:text-brand-700"
+          >
+            Xem tất cả
+            <svg className="h-3 w-3 transition group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </Link>
+        }
+        animationDelay={400}
+      >
+        {clients.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Trống."
+            message="Chưa có bệnh nhân nào được giao cho bạn."
+          />
+        ) : (
+          <EditorialRowList stagger={500} increment={50}>
+            {clients.map((c) => {
+              const phq = c.phq9Score
+              const severity =
+                c.severity || (phq != null ? phq9LevelFromScore(phq) : null)
+              return (
+                <EditorialRow key={c.id} interactive>
+                  <div className="flex items-center gap-4">
+                    <span
+                      className="w-32 shrink-0 font-mono text-[12px] text-slate-500"
+                      style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                    >
+                      {c.anonCode || c.id}
+                    </span>
+                    <span
+                      className="text-[28px] font-medium leading-none tabular-nums"
+                      style={{
+                        fontFamily: 'var(--font-serif)',
+                        color: severity ? severityColor(severity) : '#0f172a',
+                      }}
+                    >
+                      {phq != null ? phq : '—'}
+                      <span className="ml-1 text-sm text-slate-400">/27</span>
+                    </span>
+                    <span className="flex-1 text-[14px] text-slate-600">
+                      {severity
+                        ? severityLabel(severity)
+                        : c.severityLabel || '—'}
+                    </span>
+                    <span className="w-20 text-right text-[12px] uppercase tracking-[0.14em] text-slate-400 tabular-nums">
+                      {c.totalSessions ?? 0} buổi
+                    </span>
+                    <span className="w-24 text-right text-[12px] text-slate-500 tabular-nums">
+                      {c.lastSessionAt
+                        ? new Date(c.lastSessionAt).toLocaleDateString('vi-VN', {
+                            day: '2-digit',
+                            month: '2-digit',
+                          })
+                        : '—'}
+                    </span>
+                  </div>
+                </EditorialRow>
+              )
+            })}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
     </div>
   )
+}
+
+/**
+ * Map PHQ-9 score (0-27) sang severity level canonical.
+ * @param {number} score
+ * @returns {'none'|'mild'|'moderate'|'moderately_severe'|'severe'}
+ */
+function phq9LevelFromScore(score) {
+  if (score <= 4) return 'none'
+  if (score <= 9) return 'mild'
+  if (score <= 14) return 'moderate'
+  if (score <= 19) return 'moderately_severe'
+  return 'severe'
 }

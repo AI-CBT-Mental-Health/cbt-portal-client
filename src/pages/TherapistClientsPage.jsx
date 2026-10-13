@@ -1,8 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Award, Briefcase, ChevronRight, Filter, MessageCircle, UserPlus } from 'lucide-react'
+import { Award, Briefcase, MessageCircle, UserPlus } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
-import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import {
+  Badge,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialTabBar,
+} from '@/components/ui'
 import { ClientDossierDrawer } from '@/features/clients/ui/ClientDossierDrawer'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { useClaimClient, useUnassignedClients } from '@/features/clients/data/useClaimClient'
@@ -16,22 +24,22 @@ import { severityColor, severityLabel } from '@/core/format'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
- * @file TherapistClientsPage — danh sách bệnh nhân của tham vấn viên.
+ * @file TherapistClientsPage — editorial redesign (Phase 2b).
  *
- * BUG ĐÃ SỬA:
- * 1. Trang trước dùng mảng `CLIENTS` hardcode 4 người tên giả, không liên quan
- *    tới dữ liệu thật — nay đọc `useMyClients()` (lọc theo `assignedCounselorId`).
- * 2. Mỗi `<Card interactive>` không có `onClick` nên bấm không có phản hồi gì.
- *    Nay mỗi dòng là 1 nút, bấm → `ClientDossierDrawer`.
- * 3. Route `/therapist/clients/:id` trỏ về chính trang này nên cũng rỗng — đã bỏ
- *    route đó; dùng Drawer giữ được ngữ cảnh danh sách.
- * 4. Mức độ đọc thẳng từ `client.severity` trong JSON (gạch ngang) trong khi
- *    bảng xếp hạng dùng gạch dưới → mọi ca nặng rơi về hạng 9, danh sách
- *    không bao giờ được sắp và bộ lọc "Cần lưu ý" luôn rỗng. Nay dùng
- *    `clientSeverity()` / `needsSafetyWatch()` từ `shared/constants/severity.js`.
- * 5. Trang đọc `useScheduleStore.sessions` khi store chưa được nạp seed
- *    (chỉ trang Lịch mới gọi `setSeed`) → hồ sơ báo 0 buổi học. Nay dùng
- *    `useScheduleSessions()` tự nạp seed.
+ * Thay đổi so với version cũ:
+ *  - Hero `bg-eduwell` → EditorialHero serif 44px + em.
+ *  - Tab `rounded-t-md border-b-2` → EditorialTabBar underline.
+ *  - Filter `rounded-full bg-eduwell` pill → underline inline-link.
+ *  - `<Card interactive>` row → EditorialRowList divide-y + EditorialRow.
+ *  - `<Button variant="brand">` cho "Mở chat" → inline-link underline.
+ *  - Border đỏ trái `border-l-4 border-l-red-400` → severity dot inline.
+ *  - Skeleton vẫn giữ nhưng editorial (hairline, không shadow).
+ *
+ * Logic nghiệp vụ GIỮ NGUYÊN:
+ *  - Sắp theo SEVERITY_RANK (nặng nhất lên đầu).
+ *  - needsSafetyWatch cho filter "Cần lưu ý".
+ *  - threadByClientId map cho CTA "Mở chat" / "Tạo chat".
+ *  - 2 tab: "Của tôi" (assigned) + "Bệnh nhân chờ" (unassigned).
  */
 
 const FILTERS = [
@@ -97,87 +105,80 @@ export function TherapistClientsPage() {
   const selected = clients.find((c) => c.id === selectedId) || null
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Theo dõi</h6>
-        <h4>Khách hàng <em>của tôi</em></h4>
-        <p>
-          Bấm vào 1 khách hàng để xem hồ sơ, buổi học, bài tập đã giao và các cảnh
-          báo cần lưu ý.
-        </p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      {/* Hero */}
+      <EditorialHero
+        eyebrow="Một."
+        title="Khách hàng"
+        em="của tôi"
+        description="Bấm vào 1 khách hàng để xem hồ sơ, buổi học, bài tập đã giao và các cảnh báo cần lưu ý."
+        cta={{ label: 'Hôm nay', href: '/therapist/dashboard' }}
+      />
 
-      {/* Tab: Của tôi | Bệnh nhân chờ */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--color-border)]">
-        {TABS.map((t) => {
-          const count = t.id === 'mine' ? clients.length : unassigned.length
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              aria-pressed={tab === t.id}
-              className={cn(
-                'rounded-t-md border-b-2 px-4 py-2 text-sm font-medium transition',
-                tab === t.id
-                  ? 'border-brand-500 text-brand-700'
-                  : 'border-transparent text-[var(--color-muted)] hover:text-brand-600',
-              )}
-            >
-              {t.label}
-              {count > 0 && <span className="ml-1.5 text-xs opacity-80">({count})</span>}
-            </button>
-          )
-        })}
-      </div>
+      {/* Tabs + filter */}
+      <div className="space-y-4">
+        <EditorialTabBar
+          tabs={TABS.map((t) => ({
+            id: t.id,
+            label: `${t.label} (${t.id === 'mine' ? clients.length : unassigned.length})`,
+          }))}
+          active={tab}
+          onChange={setTab}
+        />
 
-      {tab === 'mine' ? (
-        <>
-          {/* Bộ lọc */}
-          <div className="flex flex-wrap items-center gap-2">
-            <Filter className="h-4 w-4 text-[var(--color-muted)]" aria-hidden="true" />
+        {tab === 'mine' && (
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
+              Lọc
+            </span>
             {FILTERS.map((f) => {
+              const selected = filter === f.id
               return (
                 <button
                   key={f.id}
                   type="button"
                   onClick={() => setFilter(f.id)}
-                  aria-pressed={filter === f.id}
+                  aria-pressed={selected}
                   className={cn(
-                    'rounded-full border px-3 py-1 text-xs font-medium transition',
-                    filter === f.id
-                      ? 'border-brand-500 bg-eduwell text-white'
-                      : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:text-brand-700',
+                    'relative -mb-px border-b-2 pb-1 transition',
+                    selected
+                      ? 'border-slate-900 text-slate-900'
+                      : 'border-transparent text-slate-400 hover:text-slate-700',
                   )}
                 >
                   {f.label}
-                  {f.id === 'all' && <span className="ml-1 opacity-80">({clients.length})</span>}
+                  {f.id === 'all' && (
+                    <span className="ml-1.5 text-[11px] uppercase tracking-[0.14em] opacity-80">
+                      ({clients.length})
+                    </span>
+                  )}
                 </button>
               )
             })}
           </div>
+        )}
+      </div>
 
-          {isLoading ? (
-            <div className="space-y-3">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="cbt-skeleton h-24 rounded-2xl" />
-              ))}
-            </div>
-          ) : visible.length === 0 ? (
-            <Card>
-              <CardContent className="p-10 text-center">
-                <h3 className="text-base font-bold">
-                  {clients.length === 0 ? 'Chưa có khách hàng nào' : 'Không có khách hàng khớp bộ lọc'}
-                </h3>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">
-                  {clients.length === 0
-                    ? 'Các bệnh nhân sẽ xuất hiện ở đây khi quản trị viên phân công cho bạn.'
-                    : 'Thử đổi sang bộ lọc khác.'}
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="cbt-stagger space-y-3">
+      {/* Body */}
+      {tab === 'mine' ? (
+        isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách khách hàng." />
+        ) : visible.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Trống."
+            message={
+              clients.length === 0
+                ? 'Các bệnh nhân sẽ xuất hiện ở đây khi quản trị viên phân công cho bạn.'
+                : 'Thử đổi sang bộ lọc khác.'
+            }
+          />
+        ) : (
+          <EditorialSection
+            title="Danh sách"
+            animationDelay={120}
+            className="border-b-0"
+          >
+            <EditorialRowList stagger={140} increment={50}>
               {visible.map((c) => {
                 // Mức độ chuẩn hoá, đối chiếu với điểm PHQ-9 — dùng 1 biến cho
                 // viền đỏ, màu điểm, badge và bộ lọc để không lệch nhau.
@@ -199,89 +200,86 @@ export function TherapistClientsPage() {
                   }
                 }
                 return (
-                  <div
-                    key={c.id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setSelectedId(c.id)}
-                    onKeyDown={handleKeyDown}
-                    className="block w-full cursor-pointer rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-                  >
-                    <Card
-                      interactive
-                      className={cn('group', needsAttention && 'border-l-4 border-l-red-400')}
+                  <EditorialRow key={c.id} interactive>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedId(c.id)}
+                      onKeyDown={handleKeyDown}
+                      className="flex items-center gap-4 focus:outline-none"
                     >
-                      <CardContent className="flex items-center gap-4 p-4">
-                        <div className="cbt-avatar-ring h-12 w-12 shrink-0">
-                          <div className="flex h-full w-full items-center justify-center rounded-full bg-eduwell text-base font-bold text-white">
-                            {c.fullName?.charAt(0)}
-                          </div>
+                      {/* Avatar ring editorial */}
+                      <div className="relative h-10 w-10 shrink-0">
+                        <div
+                          className="flex h-full w-full items-center justify-center rounded-full text-[15px] font-medium text-white"
+                          style={{ backgroundColor: severityColor(sev) }}
+                        >
+                          {c.fullName?.charAt(0)}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="truncate font-bold">{c.fullName}</h3>
-                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-                            <span className="flex items-center gap-1">
-                              <Briefcase className="h-3 w-3" />
-                              {c.totalSessions ?? 0} buổi
-                              {c.lastSessionAt ? ` · ${c.lastSessionAt.slice(0, 10)}` : ''}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Award className="h-3 w-3" /> PHQ-9:{' '}
-                              <span className="font-bold" style={{ color: severityColor(sev) }}>
-                                {c.phq9Score ?? '—'}/27
-                              </span>
-                            </span>
-                            {c.status && c.status !== 'active' && (
-                              <Badge variant="warning" className="text-[10px]">
-                                {c.status}
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <Badge variant={severityVariant(sev)}>{severityLabel(sev)}</Badge>
-                          {/* CTA chính: Mở chat với bệnh nhân (1 bác sĩ — nhiều
-                              bệnh nhân, mỗi bệnh nhân 1 thread). */}
-                          {thread ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="brand"
-                              onClick={handleOpenChat}
-                              data-testid="open-chat-button"
-                              className="gap-1.5"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              Mở chat
-                            </Button>
-                          ) : (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={handleOpenChat}
-                              data-testid="open-chat-button"
-                              className="gap-1.5"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              Tạo chat
-                            </Button>
-                          )}
-                          {/* Affordance rõ ràng: đây là hành động điều hướng, không
-                              phải chỉ "hover đổi màu". */}
-                          <ChevronRight
-                            className="h-5 w-5 text-[var(--color-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
+                        {needsAttention && (
+                          <span
                             aria-hidden="true"
+                            className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-rose-500"
                           />
+                        )}
+                      </div>
+
+                      {/* Name + meta */}
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="truncate text-[16px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {c.fullName}
                         </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+                          <span className="inline-flex items-center gap-1">
+                            <Briefcase className="h-3 w-3" />
+                            {c.totalSessions ?? 0} buổi
+                            {c.lastSessionAt
+                              ? ` · ${c.lastSessionAt.slice(0, 10)}`
+                              : ''}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Award className="h-3 w-3" />
+                            PHQ-9
+                            <span
+                              className="font-medium tabular-nums"
+                              style={{ color: severityColor(sev) }}
+                            >
+                              {c.phq9Score ?? '—'}/27
+                            </span>
+                          </span>
+                          {c.status && c.status !== 'active' && (
+                            <span className="text-[11px] uppercase tracking-[0.14em] text-amber-600">
+                              {c.status}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Severity label */}
+                      <div className="hidden text-right text-[11px] uppercase tracking-[0.16em] text-slate-500 sm:block">
+                        {severityLabel(sev)}
+                      </div>
+
+                      {/* CTA inline-link */}
+                      <button
+                        type="button"
+                        onClick={handleOpenChat}
+                        data-testid="open-chat-button"
+                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        {thread ? 'Mở chat' : 'Tạo chat'}
+                      </button>
+                    </div>
+                  </EditorialRow>
                 )
               })}
-            </div>
-          )}
-        </>
+            </EditorialRowList>
+          </EditorialSection>
+        )
       ) : (
         /* Tab Bệnh nhân chờ (Phase 5A) */
         <UnassignedTab
@@ -318,73 +316,70 @@ export function TherapistClientsPage() {
 function UnassignedTab({ clients, isLoading, canClaim, onClaim }) {
   if (isLoading) {
     return (
-      <div className="space-y-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="cbt-skeleton h-20 rounded-2xl" />
-        ))}
-      </div>
+      <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
     )
   }
   if (clients.length === 0) {
     return (
-      <Card>
-        <CardContent className="p-10 text-center">
-          <h3 className="text-base font-bold">Không có bệnh nhân chờ</h3>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">
-            Khi một bệnh nhân bị gỡ counselor hoặc bệnh nhân mới đăng ký mà chưa
-            được phân công, họ sẽ xuất hiện ở đây.
-          </p>
-        </CardContent>
-      </Card>
+      <EditorialEmpty
+        eyebrow="Trống."
+        message="Khi một bệnh nhân bị gỡ counselor hoặc bệnh nhân mới đăng ký mà chưa được phân công, họ sẽ xuất hiện ở đây."
+      />
     )
   }
   return (
-    <div className="cbt-stagger space-y-3">
-      {clients.map((c) => {
-        const sev = clientSeverity(c)
-        return (
-          <Card key={c.id}>
-            <CardContent className="flex items-center gap-4 p-4">
-              <div className="cbt-avatar-ring h-12 w-12 shrink-0">
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-eduwell text-base font-bold text-white">
+    <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
+      <EditorialRowList stagger={140} increment={50}>
+        {clients.map((c) => {
+          const sev = clientSeverity(c)
+          return (
+            <EditorialRow key={c.id} interactive>
+              <div className="flex items-center gap-4">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
+                  style={{ backgroundColor: severityColor(sev) }}
+                >
                   {c.fullName?.charAt(0)}
                 </div>
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate font-bold">{c.fullName}</h3>
-                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-                  {c.anonCode && <span>Mã ẩn danh: {c.anonCode}</span>}
-                  <span className="flex items-center gap-1">
-                    <Award className="h-3 w-3" /> PHQ-9:{' '}
-                    <span className="font-bold" style={{ color: severityColor(sev) }}>
-                      {c.phq9Score ?? '—'}/27
-                    </span>
-                  </span>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {canClaim && (
-                  <Button
-                    type="button"
-                    variant="brand"
-                    onClick={() => onClaim(c)}
-                    className="gap-1.5"
+                <div className="min-w-0 flex-1">
+                  <div
+                    className="truncate text-[16px] font-medium text-slate-900"
+                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
-                    <UserPlus className="h-4 w-4" />
+                    {c.fullName}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+                    {c.anonCode && <span>Mã: {c.anonCode}</span>}
+                    <span className="inline-flex items-center gap-1">
+                      <Award className="h-3 w-3" />
+                      PHQ-9
+                      <span
+                        className="font-medium tabular-nums"
+                        style={{ color: severityColor(sev) }}
+                      >
+                        {c.phq9Score ?? '—'}/27
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                  {severityLabel(sev)}
+                </div>
+                {canClaim && (
+                  <button
+                    type="button"
+                    onClick={() => onClaim(c)}
+                    className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
                     Nhận
-                  </Button>
+                  </button>
                 )}
               </div>
-            </CardContent>
-          </Card>
-        )
-      })}
-    </div>
+            </EditorialRow>
+          )
+        })}
+      </EditorialRowList>
+    </EditorialSection>
   )
-}
-
-function severityVariant(sev) {
-  if (sev === 'none' || sev === 'mild') return 'success'
-  if (sev === 'moderate') return 'warning'
-  return 'high'
 }
