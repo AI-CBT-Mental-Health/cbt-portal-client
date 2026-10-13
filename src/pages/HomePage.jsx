@@ -21,8 +21,25 @@ export function HomePage() {
       <EditorialKeyframes />
 
       {/* Hero — magazine style: rộng hơn, headline 72px, lead prose bên phải */}
-      <section className="border-b border-slate-200">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section
+        className="relative overflow-hidden border-b border-slate-200"
+        style={{
+          backgroundImage: 'url(/images/hero_banner_bg.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        {/* Scrim trắng + gradient trái→phải để giữ contrast cho chữ bên trái (heading)
+            trong khi vẫn show ảnh rõ về phía phải (lead prose) */}
+        <div
+          className="absolute inset-0"
+          aria-hidden="true"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0.35) 100%)',
+          }}
+        />
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="ed-rise lg:col-span-7">
             <div className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
