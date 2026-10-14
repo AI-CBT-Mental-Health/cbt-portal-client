@@ -19,8 +19,6 @@ import { cn } from '@/lib/utils'
  */
 
 export const Select = SelectPrimitive.Root
-export const SelectGroup = SelectPrimitive.Group
-export const SelectValue = SelectPrimitive.Value
 
 /**
  * Trigger hiển thị giá trị đang chọn. Bắt buộc dùng `asChild` hoặc render
@@ -150,3 +148,7 @@ export const SelectLabel = forwardRef(function SelectLabel(
     />
   )
 })
+
+/** Re-export Primitive Group + Value (cho caller dùng multi-select / controlled). */
+export const SelectGroup = SelectPrimitive.Group
+export const SelectValue = SelectPrimitive.Value
