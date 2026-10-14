@@ -4,7 +4,13 @@
  *
  * Route: /therapist/chat
  *  - Cột trái: <ChatInboxList> — danh sách thread với unread count
- *  - Cột phải: <Outlet> khi có :threadId, hoặc empty state "chọn 1 thread"
+ *  - Cột phải: <CounselorChatThreadPanel> nếu có active thread, hoặc empty
+ *    state "chọn 1 thread" nếu chưa chọn.
+ *
+ * State nguồn: useActiveThreadStore (Zustand) thay vì URL param. Click 1
+ * thread → set store, KHÔNG navigate URL (giống Messenger / Gmail). Route
+ * cũ `/therapist/chat/:threadId` vẫn tồn tại nhưng chỉ dùng để set store
+ * rồi redirect về `/therapist/chat` (back-compat cho refresh / share link).
  *
  * Lưu ý UX: KHÔNG auto-redirect sang thread đầu tiên. Counselor phải luôn
  * thấy được TOÀN BỘ danh sách thread — 1 bác sĩ có thể phụ trách nhiều bệnh
@@ -17,24 +23,28 @@
  *  - Feature chips "rounded-full border" → inline-tag với border-b underline.
  *  - Layout 2-cột (aside + main) GIỮ NGUYÊN (functional split-view).
  *  - ChatInboxList component redesign tại file riêng.
- *  - <Outlet> cho thread detail giữ nguyên (out of scope — crypto/E2E).
+ *  - Phase 14 redesign: <Outlet> chuyển thành <CounselorChatThreadPanel> inline,
+ *    state nguồn là useActiveThreadStore (Zustand). Click thread KHÔNG navigate
+ *    URL (giống Messenger / Gmail). Route cũ /therapist/chat/:threadId vẫn
+ *    tồn tại nhưng chỉ dùng để set store rồi redirect về /therapist/chat.
  */
 import { MessageCircle, Search, ShieldCheck } from 'lucide-react'
-import { Outlet, useParams } from 'react-router-dom'
 
 import {
   EditorialCallout,
   EditorialHero,
   EditorialStat,
 } from '@/components/ui'
+import { useActiveThreadId } from '@/features/chat/data/useActiveThreadId'
 import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
+import { CounselorChatThreadPanel } from '@/features/chat/ui/CounselorChatThreadPanel'
 
 export function CounselorChatInboxPage() {
-  const { threadId } = useParams()
+  const activeThreadId = useActiveThreadId()
 
   return (
     <div
-      className="flex h-[calc(100vh-8rem)] min-h-0 overflow-hidden rounded-lg border border-slate-200 bg-white"
+      className="-mx-4 -my-8 flex h-[calc(100vh-4rem-64px)] min-h-0 w-[calc(100vw-256px)] overflow-hidden border border-slate-200 bg-white sm:-mx-6 lg:-mx-8"
       data-testid="counselor-chat-inbox"
     >
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
@@ -42,7 +52,7 @@ export function CounselorChatInboxPage() {
         className={[
           'flex w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px] lg:w-[380px]',
           // Mobile: nếu đang mở 1 thread → ẩn list để thread chiếm full
-          threadId ? 'hidden md:flex' : 'flex',
+          activeThreadId ? 'hidden md:flex' : 'flex',
         ].join(' ')}
       >
         {/* Sidebar header — editorial hairline */}
@@ -78,11 +88,11 @@ export function CounselorChatInboxPage() {
       <main
         className={[
           'flex-1 overflow-hidden',
-          threadId ? 'flex flex-col' : 'hidden md:flex md:flex-col',
+          activeThreadId ? 'flex flex-col' : 'hidden md:flex md:flex-col',
         ].join(' ')}
       >
-        {threadId ? (
-          <Outlet />
+        {activeThreadId ? (
+          <CounselorChatThreadPanel threadId={activeThreadId} />
         ) : (
           <EmptyInboxState />
         )}

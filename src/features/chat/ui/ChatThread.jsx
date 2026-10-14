@@ -1,41 +1,33 @@
 /**
  * @file ChatThread — full chat UI: message list + input + connection status.
  *
- * Phase 11 redesign (10/2026):
- *  - Container nền gradient subtle (slate-50 → white) thay vì solid
- *  - Day separator pill: "Hôm nay", "Hôm qua", "15/10/2026"
- *  - Group consecutive messages từ cùng sender (avatar chỉ ở first)
- *  - Auto-scroll smooth
- *  - Input area glass với gradient border khi focus, send button gradient brand
- *  - Connection status pill với icon dot
- *  - Typing indicator 3 dots animation
- *
- * Gộp:
- *  - useChatHistory (REST initial load)
- *  - useChatSocket (WebSocket live)
- *  - useE2EChat (Phase 8: encrypt/decrypt layer)
- *  - merge history + live, dedupe by id, sort by createdAt
- *  - auto-scroll to bottom khi có message mới
- *  - input textarea + Enter to send, Shift+Enter newline
- *  - typing indicator
- *  - read receipt
- *  - mark read khi vào thread
+ * Phase 16 redesign (10/2026) — Editorial + teal-sage (match design system
+ * used by CounselorChatInboxPage / TherapistDashboardPage):
+ *  - Message list: nền white với subtle brand-tinted gradient wash
+ *    (gradient-hero-wash, 6% opacity — KHÔNG phải solid gradient), để
+ *    bubble nổi bật nhưng vẫn có warmth.
+ *  - Day separator: EditorialSection ruler-line — số ngày tabular + hairline
+ *    hai bên, label uppercase.
+ *  - Composer: gọn với bg-surface-2 hover:bg-white, brand-tinted focus ring,
+ *    send button dùng `Button variant="brand"` (gradient teal-sage + glow).
+ *  - Connection + encryption status: EditorialCallout tone emerald cho online,
+ *    tone slate cho typing/encryption.
+ *  - Auto-scroll smooth + jump-to-latest pill.
+ *  - Typing indicator: 3 chấm brand color, italic serif label.
  */
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import {
   AlertCircle,
-  CheckCheck,
   ChevronUp,
   Lock,
   Paperclip,
   Send,
   Smile,
-  Sparkles,
-  Wifi,
   WifiOff,
 } from 'lucide-react'
 import { format, isToday, isYesterday } from 'date-fns'
 
+import { Button } from '@/components/ui'
 import { ChatMessage } from './ChatMessage.jsx'
 import {
   useChatHistory,
@@ -53,10 +45,6 @@ import {
 import { cn } from '@/lib/utils'
 import { formatAlias } from '../domain/aliasFormat.js'
 
-/**
- * Group messages theo ngày. Trả về array các group: { day, items: [...] }.
- * Mỗi group còn được nhóm con theo sender để không lặp avatar liên tục.
- */
 function groupMessagesByDay(messages) {
   const groups = []
   let currentDay = null
@@ -77,6 +65,10 @@ function formatDayLabel(d) {
   if (isToday(d)) return 'Hôm nay'
   if (isYesterday(d)) return 'Hôm qua'
   return format(d, 'EEEE, dd/MM/yyyy')
+}
+
+function dayNumber(d) {
+  return format(d, 'dd')
 }
 
 export function ChatThread({ threadId, currentUserId, authToken, localSystemMessages = [] }) {
@@ -128,14 +120,11 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     return out
   }, [allMessages, strategy, currentUserId])
 
-  // Auto-scroll to bottom khi có message mới. Cũng handle user scroll up → show
-  // "Jump to latest" button.
+  // Auto-scroll to bottom khi có message mới.
   useEffect(() => {
     if (!listRef.current) return
     const el = listRef.current
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
-    // Nếu đang ở gần đáy (< 200px) → tự động scroll xuống. Nếu đang scroll
-    // lên xem lịch sử → không ép scroll, hiện nút "Jump to latest".
     if (distanceFromBottom < 200) {
       el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
       setShowJumpButton(false)
@@ -173,7 +162,6 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     if (sent) {
       setInput('')
       emitTyping('stop')
-      // Force scroll to bottom after sending
       requestAnimationFrame(() => {
         if (listRef.current) {
           listRef.current.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
@@ -207,37 +195,67 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   const inputExceedsWarn = input.length > MESSAGE_LENGTH_WARN_THRESHOLD
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-gradient-to-b from-slate-50/60 via-white to-white">
+    <div
+      className="flex h-full min-h-0 flex-col"
+      style={{ background: 'var(--gradient-hero-wash)' }}
+    >
       {/* Message list */}
       <div
         ref={listRef}
         onScroll={handleScroll}
-        className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6"
+        className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-5"
         data-testid="chat-message-list"
       >
         {historyLoading && allMessages.length === 0 ? (
           <div className="flex h-full items-center justify-center">
-            <div className="flex flex-col items-center gap-2 text-sm text-slate-500">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
-              <span>Đang tải hội thoại…</span>
+            <div className="flex flex-col items-center gap-3 text-sm text-slate-500">
+              <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+              <span
+                className="text-[15px] italic text-slate-500"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                Đang mở hội thoại…
+              </span>
             </div>
           </div>
         ) : allMessages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-secondary-100 text-brand-600 shadow-inner">
-              <Sparkles className="h-8 w-8" />
+            {/* Editorial empty — quote glyph + serif heading */}
+            <div
+              className="mb-4 text-[64px] font-medium leading-none text-brand-200"
+              style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}
+              aria-hidden
+            >
+              &ldquo;
             </div>
-            <h3 className="text-base font-bold text-[var(--color-text)]">Bắt đầu cuộc trò chuyện</h3>
-            <p className="mt-1 max-w-xs text-sm text-[var(--color-muted)]">
-              Gửi tin nhắn đầu tiên — toàn bộ nội dung được mã hoá đầu cuối giữa
-              bạn và bệnh nhân.
+            <h3
+              className="text-[28px] font-medium leading-tight tracking-[-0.015em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Bắt đầu{' '}
+              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+                câu chuyện
+              </em>
+              .
+            </h3>
+            <p
+              className="mt-3 max-w-md text-[14px] leading-relaxed text-slate-600"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Gửi tin nhắn đầu tiên — toàn bộ nội dung sẽ được mã hoá đầu cuối
+              giữa bạn và bệnh nhân, không ai khác đọc được.
             </p>
+            <div className="mt-6 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+              <span className="h-px w-8 bg-slate-300" />
+              <span>Nhấn Enter để gửi</span>
+              <span className="h-px w-8 bg-slate-300" />
+            </div>
           </div>
         ) : (
-          <div className="mx-auto max-w-3xl space-y-4">
+          <div className="mx-auto max-w-2xl space-y-8">
             {messageGroups.map((group, gi) => (
-              <div key={gi} className="space-y-3">
-                <DaySeparator label={formatDayLabel(group.day)} />
+              <section key={gi} className="space-y-4">
+                <DaySeparator day={group.day} label={formatDayLabel(group.day)} />
                 {group.items.map((m, idx) => {
                   const prev = group.items[idx - 1]
                   const isOwn = m.senderId === currentUserId
@@ -255,7 +273,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                     </div>
                   )
                 })}
-              </div>
+              </section>
             ))}
 
             {/* Typing indicator */}
@@ -263,62 +281,67 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
           </div>
         )}
 
-        {/* Jump-to-latest floating button */}
+        {/* Jump-to-latest pill — brand teal */}
         {showJumpButton && (
           <button
             type="button"
-            onClick={() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })}
-            className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full border border-brand-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-700 shadow-lg transition-all hover:border-brand-400 hover:shadow-glow-brand"
+            onClick={() =>
+              listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
+            }
+            className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-glow-brand transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-glow-brand-hover"
             data-testid="chat-jump-latest"
           >
-            <ChevronUp className="h-3 w-3 rotate-180" />
+            <ChevronUp className="h-3 w-3" />
             Tin nhắn mới
           </button>
         )}
       </div>
 
-      {/* Input area */}
+      {/* Input area — white with hairline, brand send button */}
       <div
-        className="border-t border-slate-200/80 bg-white/80 px-3 py-3 backdrop-blur sm:px-6"
+        className="border-t border-slate-200 bg-white px-3 py-2.5 sm:px-6 sm:py-3"
         data-testid="chat-input-area"
       >
-        <div className="mx-auto max-w-3xl">
-          {/* Status row */}
-          <div className="mb-2 flex items-center justify-between text-[11px]">
-            <div className="flex items-center gap-2">
+        <div className="mx-auto max-w-2xl">
+          {/* Status row — compact eyebrow + brand badges (single row) */}
+          <div className="mb-1.5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.16em]">
+            <div className="flex items-center gap-2.5 text-slate-500">
               <ConnectionPill connected={connected} />
               {encryptionBadge && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700"
+                  className="hidden items-center gap-1 text-emerald-700 sm:inline-flex"
                   data-testid="chat-encryption-badge"
                 >
-                  <Lock className="h-3 w-3" />
-                  Mã hoá E2E
+                  <Lock className="h-2.5 w-2.5" />
+                  E2E
                 </span>
               )}
             </div>
-            {inputExceedsWarn && (
-              <span
-                className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700"
-                data-testid="chat-length-warn"
-              >
-                <AlertCircle className="h-3 w-3" />
-                {input.length}/{MAX_MESSAGE_BODY_LENGTH}
-              </span>
-            )}
+            <div className="flex items-center gap-2.5">
+              {inputExceedsWarn && (
+                <span
+                  className="inline-flex items-center gap-1 text-amber-700"
+                  data-testid="chat-length-warn"
+                >
+                  <AlertCircle className="h-2.5 w-2.5" />
+                  {input.length}/{MAX_MESSAGE_BODY_LENGTH}
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* Composer */}
+          {/* Composer — compact rounded-xl */}
           <div
             className={cn(
-              'group flex items-end gap-2 rounded-2xl border bg-white p-2 transition-all',
-              'focus-within:border-brand-400 focus-within:shadow-glow-brand',
-              'border-slate-200 shadow-sm',
+              'group flex items-end gap-1.5 rounded-xl border bg-surface-2 p-1.5 transition-all',
+              'hover:bg-white',
+              'focus-within:bg-white focus-within:border-brand-400 focus-within:shadow-glow-brand',
+              'border-slate-200',
             )}
           >
             <button
               type="button"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-600"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-700 sm:flex"
               title="Đính kèm (sắp ra mắt)"
               aria-label="Đính kèm"
             >
@@ -331,58 +354,59 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onBlur={() => emitTyping('stop')}
-              placeholder="Nhập tin nhắn… (Enter để gửi, Shift+Enter xuống dòng)"
+              placeholder="Nhập tin nhắn… (Enter để gửi)"
               disabled={!connected}
               maxLength={MAX_MESSAGE_BODY_LENGTH}
-              className="min-h-[40px] max-h-32 flex-1 resize-none border-0 bg-transparent px-2 py-2 text-sm leading-relaxed text-slate-900 outline-none placeholder:text-slate-400 disabled:bg-slate-50"
+              className="min-h-[36px] max-h-28 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
               rows={1}
               data-testid="chat-input"
             />
 
             <button
               type="button"
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-amber-500 sm:flex"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-amber-500 sm:flex"
               title="Emoji (sắp ra mắt)"
               aria-label="Emoji"
             >
               <Smile className="h-4 w-4" />
             </button>
 
-            <button
+            <Button
               onClick={handleSend}
               disabled={!canSend}
+              variant="brand"
+              size="icon"
               className={cn(
-                'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all',
-                canSend
-                  ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-glow-brand hover:shadow-lg active:scale-95'
-                  : 'cursor-not-allowed bg-slate-200 text-slate-400',
+                'h-8 w-8 shrink-0 rounded-lg',
+                !canSend && 'opacity-50',
               )}
-              data-testid="chat-send-button"
               title="Gửi (Enter)"
+              data-testid="chat-send-button"
             >
-              <Send className="h-4 w-4" />
-            </button>
+              <Send className="h-3.5 w-3.5" />
+            </Button>
           </div>
-
-          {/* Helper hint */}
-          <p className="mt-1.5 text-center text-[10px] text-slate-400">
-            <Lock className="inline h-2.5 w-2.5 align-text-top" />
-            {' '}Tin nhắn của bạn được mã hoá đầu cuối — chỉ bệnh nhân mới đọc được.
-          </p>
         </div>
       </div>
     </div>
   )
 }
 
-function DaySeparator({ label }) {
+function DaySeparator({ day, label }) {
+  const num = dayNumber(day)
   return (
-    <div className="my-2 flex items-center gap-3 px-1">
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-      <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 shadow-sm">
+    <div className="my-2 flex items-center gap-4 px-1" data-testid="chat-day-separator">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400 tabular-nums">
+        Ngày {num}
+      </span>
+      <span className="h-px flex-1 bg-slate-200" />
+      <span
+        className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500"
+        style={{ fontFamily: 'var(--font-serif)' }}
+      >
         {label}
       </span>
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+      <span className="h-px flex-1 bg-slate-200" />
     </div>
   )
 }
@@ -391,25 +415,23 @@ function ConnectionPill({ connected }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-semibold',
-        connected
-          ? 'bg-emerald-50 text-emerald-700'
-          : 'bg-red-50 text-red-600',
+        'inline-flex items-center gap-1.5',
+        connected ? 'text-emerald-700' : 'text-rose-600',
       )}
       data-testid="chat-connection-status"
     >
       {connected ? (
         <>
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </span>
-          Đã kết nối
+          <span>Đã kết nối</span>
         </>
       ) : (
         <>
           <WifiOff className="h-3 w-3" />
-          Mất kết nối — đang thử lại
+          <span>Mất kết nối · đang thử lại</span>
         </>
       )}
     </span>
@@ -418,20 +440,28 @@ function ConnectionPill({ connected }) {
 
 function TypingIndicator({ otherAlias }) {
   return (
-    <div className="flex animate-fade-in-up items-end gap-2 px-1" data-testid="chat-typing-indicator">
-      <div className="flex h-8 w-8 items-end">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-slate-200 to-slate-300 text-[10px] font-bold text-slate-700 shadow-sm ring-2 ring-white">
+    <div
+      className="flex animate-fade-in-up items-end gap-2 px-1"
+      data-testid="chat-typing-indicator"
+    >
+      <div className="flex h-8 w-8 shrink-0 items-end">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[10px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
           {(otherAlias || 'BN').slice(0, 2).toUpperCase()}
         </div>
       </div>
-      <div className="rounded-2xl rounded-bl-md border border-slate-200/60 bg-white px-4 py-3 shadow-sm">
+      <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
         <div className="flex items-center gap-1.5">
           <Dot delay="0s" />
           <Dot delay="0.2s" />
           <Dot delay="0.4s" />
         </div>
+        <span
+          className="text-[11px] italic text-slate-500"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          {otherAlias} đang viết…
+        </span>
       </div>
-      <span className="text-[10px] text-slate-400">{otherAlias} đang nhập…</span>
     </div>
   )
 }
@@ -439,7 +469,7 @@ function TypingIndicator({ otherAlias }) {
 function Dot({ delay }) {
   return (
     <span
-      className="h-1.5 w-1.5 rounded-full bg-slate-400"
+      className="h-1.5 w-1.5 rounded-full bg-brand-500"
       style={{
         animation: 'chat-dot 1.2s infinite',
         animationDelay: delay,

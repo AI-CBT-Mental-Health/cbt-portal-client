@@ -38,13 +38,17 @@ export function ClientChatPage() {
   const createThread = useCreateThread()
   const myThread = (chatData?.threads || [])[0] || null
   const openCounselorChat = () => {
-    if (myThread) return navigate(`/client/chat/${myThread.id}`)
-    if (dashboardData?.counselor?.id) {
+    // Phase 11: mở hộp thư chat (split-view) thay vì navigate thẳng tới
+    // 1 thread. Client có thể có nhiều thread với nhiều bác sĩ.
+    if (!myThread && dashboardData?.counselor?.id) {
+      // Chưa có thread với assigned counselor → tạo trước rồi mở inbox
       createThread.mutate(
         { counselorId: dashboardData.counselor.id },
-        { onSuccess: (t) => navigate(`/client/chat/${t.id}`) },
+        { onSuccess: () => navigate('/client/chat') },
       )
+      return
     }
+    navigate('/client/chat')
   }
 
   const scrollRef = useRef(null)

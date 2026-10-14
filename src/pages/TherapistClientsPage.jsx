@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
 import { Award, Briefcase, MessageCircle, UserPlus } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -11,16 +11,17 @@ import {
   EditorialSection,
   EditorialTabBar,
 } from '@/components/ui'
-import { ClientDossierDrawer } from '@/features/clients/ui/ClientDossierDrawer'
-import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
-import { useClaimClient, useUnassignedClients } from '@/features/clients/data/useClaimClient'
-import { useCurricula } from '@/features/curricula/data/useCurricula'
+import { severityColor, severityLabel } from '@/core/format'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
+import { useClaimClient, useUnassignedClients } from '@/features/clients/data/useClaimClient'
+import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
+import { ClientDossierDrawer } from '@/features/clients/ui/ClientDossierDrawer'
+import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useMyClients, useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
-import { SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
 import { cn } from '@/lib/utils'
-import { severityColor, severityLabel } from '@/core/format'
+import { SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
+import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
@@ -60,6 +61,7 @@ export function TherapistClientsPage() {
   const [filter, setFilter] = useState('all')
   const [claimTarget, setClaimTarget] = useState(null)
   const navigate = useNavigate()
+  const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const { data: clientsData, isLoading } = useMyClients()
   const { data: unassignedData, isLoading: isLoadingUnassigned } = useUnassignedClients()
   const claimMutation = useClaimClient()
@@ -188,7 +190,12 @@ export function TherapistClientsPage() {
                 const handleOpenChat = (e) => {
                   e.stopPropagation()
                   if (thread) {
-                    navigate(`/therapist/chat/${thread.id}`)
+                    setActiveThread({
+                      threadId: thread.id,
+                      clientId: thread.clientId,
+                      clientAlias: thread.clientAlias,
+                    })
+                    navigate('/therapist/chat')
                   } else {
                     setSelectedId(c.id)
                   }

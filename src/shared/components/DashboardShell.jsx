@@ -92,7 +92,7 @@ const COUNSELING_GROUP = {
   children: [
     { to: '/client/counselors', label: 'Tham vấn viên', icon: Users },
     { to: '/client/my-requests', label: 'Yêu cầu kết nối', icon: UserPlus },
-    { to: '/client/chat', label: 'Tin nhắn với TVV', icon: MessageCircle },
+    { to: '/client/chat/ai', label: 'Tin nhắn với TVV', icon: MessageCircle },
   ],
 }
 
@@ -477,7 +477,7 @@ function ClientDashboardShell({
       </div>
 
         <main className="min-h-0 h-[calc(100vh-4rem)] overflow-y-auto">
-          <div className="mx-auto h-full min-h-0 max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="h-full min-h-0 px-4 py-8 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>
@@ -743,7 +743,7 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
           </div>
         </header>
         <main className="min-h-0 h-[calc(100vh-4rem)] overflow-y-auto">
-          <div className="mx-auto h-full min-h-0 max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="h-full min-h-0 px-4 py-8 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>

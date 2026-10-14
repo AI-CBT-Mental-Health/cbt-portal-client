@@ -25,6 +25,7 @@ import { AdminUsersPage } from '@/pages/AdminUsersPage'
 import { ArticleDetailPage } from '@/pages/ArticleDetailPage'
 import { ArticlesPage } from '@/pages/ArticlesPage'
 import { ClientArticlesPage } from '@/pages/ClientArticlesPage'
+import { ClientChatInboxPage } from '@/pages/ClientChatInboxPage'
 import { ClientChatPage } from '@/pages/ClientChatPage'
 import { ClientChatThreadPage } from '@/pages/ClientChatThreadPage'
 import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
@@ -119,7 +120,8 @@ export const router = createBrowserRouter([
       { path: 'counselors/:id', element: <CounselorDetailPage context="client" /> },
       { path: 'curriculum', element: <ClientCurriculumPage /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
-      { path: 'chat', element: <ClientChatPage /> },
+      { path: 'chat', element: <ClientChatInboxPage /> },
+      { path: 'chat/ai', element: <ClientChatPage /> },
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
       { path: 'screening', element: <ClientScreeningPage /> },

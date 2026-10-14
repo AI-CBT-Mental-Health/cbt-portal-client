@@ -1,47 +1,37 @@
 /**
  * @file ChatThreadHeader — header của ChatThread: alias + role + actions.
  *
- * Phase 11 redesign (10/2026):
- *  - Glass header với gradient brand subtle
- *  - Avatar gradient lớn (40px) + online dot + role badge
- *  - Right-side action group: "Giao bài" + "Mở hồ sơ" + "Voice call" (visual)
- *  - Breadcrumb "Hộp thư / VS8J" để user biết họ đang ở đâu
- *  - Decorative blur blob để tạo depth
+ * Phase 16 redesign (10/2026) — Editorial + teal-sage (match design system
+ * used by CounselorChatInboxPage / TherapistDashboardPage):
+ *  - Layout: EditorialHero pattern — eyebrow + serif title (28px) + meta
+ *  - Identity stack: serif alias lớn 28px, eyebrow `Bệnh nhân / Ẩn danh`,
+ *    meta dạng inline dot-list (Đang hoạt động · Ẩn danh · E2E)
+ *  - Avatar: rounded-full teal `bg-eduwell` (gradient brand signature) với
+ *    white initials, online dot emerald — khớp với avatar ở ChatInboxList
+ *  - Actions: dùng `Button variant="brand"` (gradient glow) cho "Giao bài"
+ *    + outline icon button cho hồ sơ — không còn 4 icon-boxes
+ *  - Background: white với hairline border-b slate-200 (giống section header
+ *    của CounselorChatInboxPage), không gradient/blur
+ *  - Border dưới có dải teal subtle 1px (signature brand) để phân biệt với
+ *    section header thuần
  *
  * @param {object} props
  * @param {object} props.thread
  * @param {string} props.currentUserRole
  * @param {function} [props.onAssigned]
- * @param {string} [props.clientFullName] - chỉ client thấy, hiển thị tên TVV thật
+ * @param {string} [props.clientFullName]
  */
-import {
-  BookOpen,
-  ChevronRight,
-  FileText,
-  Inbox,
-  Phone,
-  ShieldCheck,
-  Video,
-} from 'lucide-react'
+import { FileText, Inbox, Phone, Video } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { formatAlias } from '../domain/aliasFormat.js'
-
 import { AssignDialog } from './AssignDialog.jsx'
-
 import { cn } from '@/lib/utils'
-function avatarGradient(alias) {
-  const palettes = [
-    'from-brand-500 to-secondary-500',
-    'from-secondary-500 to-accent-500',
-    'from-accent-500 to-brand-500',
-    'from-brand-600 to-accent-400',
-    'from-secondary-600 to-brand-400',
-    'from-accent-600 to-secondary-400',
-  ]
-  if (!alias) return palettes[0]
-  const sum = [...alias].reduce((s, ch) => s + ch.charCodeAt(0), 0)
-  return palettes[sum % palettes.length]
+import { useActiveThreadStore } from '@/stores/activeThreadStore'
+
+function avatarInitials(alias) {
+  if (!alias) return '··'
+  return alias.replace(/^#/, '').slice(0, 2).toUpperCase()
 }
 
 export function ChatThreadHeader({
@@ -55,152 +45,139 @@ export function ChatThreadHeader({
   const displayName = showAlias
     ? formatAlias(thread.clientAlias)
     : clientFullName || 'Tham vấn viên'
-  const gradient = avatarGradient(thread.clientAlias || displayName)
-  const initials = (showAlias
-    ? thread.clientAlias
-    : clientFullName || 'TVV'
-  )
-    .slice(0, 2)
-    .toUpperCase()
+  const initials = avatarInitials(thread.clientAlias || displayName)
+  const clearActiveThread = useActiveThreadStore((s) => s.clear)
 
   return (
-    <div
-      className="relative overflow-hidden border-b border-[var(--color-border)] bg-gradient-to-r from-white via-brand-50/40 to-secondary-50/40 px-4 py-3 sm:px-6"
+    <header
+      className="relative border-b border-slate-200 bg-white"
       data-testid="chat-thread-header"
     >
-      {/* Decorative blur */}
-      <div className="pointer-events-none absolute -right-16 -top-12 h-40 w-40 rounded-full bg-brand-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute -left-12 -bottom-8 h-32 w-32 rounded-full bg-secondary-200/40 blur-2xl" />
+      {/* Brand signature stripe — 2px teal gradient hairline dưới border */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-[2px] bg-eduwell opacity-80"
+        aria-hidden
+      />
 
-      <div className="relative flex items-center justify-between gap-3">
-        {/* Left: breadcrumb + identity */}
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        {/* LEFT: avatar + identity stack */}
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {/* Back chevron (counselor only) */}
           {showAlias && (
-            <Link
-              to="/therapist/chat"
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-muted)] transition-all hover:border-brand-300 hover:text-brand-600 sm:flex"
+            <button
+              type="button"
+              onClick={() => clearActiveThread()}
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-brand-700 sm:flex"
               aria-label="Quay lại hộp thư"
               title="Quay lại hộp thư"
+              data-testid="chat-header-back"
             >
               <Inbox className="h-4 w-4" />
-            </Link>
+            </button>
           )}
 
-          {/* Avatar */}
+          {/* Avatar — gradient brand, giống ChatInboxList nhưng lớn hơn */}
           <div className="relative shrink-0">
             <div
               className={cn(
-                'flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white shadow-md ring-2 ring-white',
-                gradient,
+                'flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold text-white shadow-glow-brand ring-2 ring-white',
+                'bg-eduwell',
               )}
             >
               {initials}
             </div>
-            <span className="absolute -bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400 shadow" />
+            <span
+              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
+              title="Đang hoạt động"
+            />
           </div>
 
+          {/* Identity stack — Editorial pattern, single-row compact */}
           <div className="min-w-0 flex-1">
-            {/* Breadcrumb */}
-            <div className="hidden items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--color-muted)] sm:flex">
-              <Link
-                to="/therapist/chat"
-                className="transition-colors hover:text-brand-600"
-              >
-                Hộp thư
-              </Link>
-              <ChevronRight className="h-3 w-3" />
-              <span className="text-brand-600">{displayName}</span>
-            </div>
-
-            <h2 className="flex items-center gap-2 truncate text-base font-bold leading-tight text-[var(--color-text)]">
-              <span className="truncate">{displayName}</span>
-              {isCounselor && (
-                <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline-flex">
-                  <ShieldCheck className="h-3 w-3" />
-                  E2E
-                </span>
-              )}
+            <h2
+              className="truncate text-[18px] font-medium leading-[1.1] tracking-[-0.01em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {displayName}
             </h2>
 
-            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[var(--color-muted)]">
-              <span className="flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,0.18)]" />
+            {/* Meta — inline dot-list, single line */}
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 <span>Đang hoạt động</span>
               </span>
-              <span className="opacity-50">·</span>
-              <span className="flex items-center gap-1 truncate">
-                <BookOpen className="h-3 w-3" />
+              <span className="text-slate-300">·</span>
+              <span className="truncate">
                 {showAlias ? 'Bệnh nhân ẩn danh' : 'Hỗ trợ trị liệu'}
               </span>
+              {isCounselor && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <span className="font-medium text-emerald-700">E2E</span>
+                </>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right: action group */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          {isCounselor && (
-            <>
-              <HeaderIconButton
-                icon={Phone}
-                label="Gọi thoại"
-                disabled
-                tone="subtle"
-              />
-              <HeaderIconButton
-                icon={Video}
-                label="Gọi video"
-                disabled
-                tone="subtle"
-              />
-              <HeaderIconButton
-                icon={FileText}
-                label="Hồ sơ bệnh nhân"
-                to={`/therapist/clients/${thread.clientId}`}
-                tone="subtle"
-              />
-              <div className="mx-1 hidden h-7 w-px bg-[var(--color-border)] sm:block" />
-              <AssignDialog
-                threadId={thread.id}
-                clientId={thread.clientId}
-                counselorId={thread.counselorId}
-                onAssigned={onAssigned}
-              />
-            </>
-          )}
-        </div>
+        {/* RIGHT: action group — compact icon buttons + brand CTA */}
+        {isCounselor && (
+          <div className="flex shrink-0 items-center gap-1">
+            <IconAction
+              icon={Phone}
+              label="Gọi thoại (sắp ra mắt)"
+              disabled
+            />
+            <IconAction
+              icon={Video}
+              label="Gọi video (sắp ra mắt)"
+              disabled
+            />
+            <IconAction
+              icon={FileText}
+              label="Mở hồ sơ bệnh nhân"
+              to={`/therapist/clients/${thread.clientId}`}
+            />
+            <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
+            <AssignDialog
+              threadId={thread.id}
+              clientId={thread.clientId}
+              counselorId={thread.counselorId}
+              onAssigned={onAssigned}
+            />
+          </div>
+        )}
       </div>
-    </div>
+    </header>
   )
 }
 
-function HeaderIconButton({ icon: Icon, label, disabled, to, tone = 'subtle' }) {
+function IconAction({ icon: Icon, label, to, disabled }) {
   const className = cn(
-    'flex h-9 w-9 items-center justify-center rounded-xl border transition-all',
-    tone === 'subtle' &&
-      'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 hover:shadow-sm',
-    disabled && 'cursor-not-allowed opacity-50',
+    'flex h-8 w-8 items-center justify-center rounded-full transition-all',
+    disabled
+      ? 'cursor-not-allowed text-slate-300'
+      : 'text-slate-500 hover:bg-slate-100 hover:text-brand-700',
   )
+  const content = <Icon className="h-4 w-4" />
+  if (disabled) {
+    return (
+      <button type="button" className={className} title={label} aria-label={label} disabled>
+        {content}
+      </button>
+    )
+  }
   if (to) {
     return (
-      <Link
-        to={to}
-        className={className}
-        title={label}
-        aria-label={label}
-      >
-        <Icon className="h-4 w-4" />
+      <Link to={to} className={className} title={label} aria-label={label}>
+        {content}
       </Link>
     )
   }
   return (
-    <button
-      type="button"
-      className={className}
-      title={label}
-      aria-label={label}
-      disabled={disabled}
-    >
-      <Icon className="h-4 w-4" />
+    <button type="button" className={className} title={label} aria-label={label}>
+      {content}
     </button>
   )
 }

@@ -48,7 +48,8 @@ export function ClientDashboardPage() {
   const isCrisis =
     latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
 
-  // Thread chat.
+  // Thread chat — Phase 11: AI chat ở /client/chat/ai, inbox ở /client/chat.
+  // handleOpenChat mở THREAD cụ thể với TVV (deep-link vào inbox).
   const myThread = (chatData?.threads || [])[0] || null
   const handleOpenChat = () => {
     if (myThread) {
@@ -59,7 +60,7 @@ export function ClientDashboardPage() {
         { onSuccess: (thread) => navigate(`/client/chat/${thread.id}`) },
       )
     } else {
-      navigate('/client/chat')
+      navigate('/client/chat/ai')
     }
   }
 
@@ -129,7 +130,7 @@ export function ClientDashboardPage() {
             </Link>
             <span className="text-slate-300" aria-hidden="true">·</span>
             <Link
-              to="/client/chat"
+              to="/client/chat/ai"
               className="text-[15px] text-slate-500 transition hover:text-slate-900"
             >
               Bắt đầu trò chuyện
@@ -262,7 +263,7 @@ export function ClientDashboardPage() {
             {[
               { to: '/client/screening', label: 'Làm lại sàng lọc', sub: 'GAD-7 · PHQ-9', accent: '#0d9488' },
               { to: '/client/mood', label: 'Ghi mood hôm nay', sub: 'Nhật ký cảm xúc', accent: '#0891b2' },
-              { to: '/client/chat', label: 'Trò chuyện với AI', sub: 'Tự động, 24/7', accent: '#7c3aed' },
+              { to: '/client/chat/ai', label: 'Trò chuyện với AI', sub: 'Tự động, 24/7', accent: '#7c3aed' },
               { to: '/client/articles', label: 'Đọc bài viết', sub: 'Giáo dục tâm lý', accent: '#db2777' },
               { to: '/client/quizzes', label: 'Quiz của tôi', sub: 'Kiểm tra hiểu biết', accent: '#d97706' },
               { to: '/client/curriculum', label: 'Chương trình CBT', sub: 'Bài tập hàng tuần', accent: '#059669' },
