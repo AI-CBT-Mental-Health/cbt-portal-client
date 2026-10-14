@@ -1,60 +1,46 @@
 /**
- * ClientChatThreadPage — trang chat giua client va counselor.
+ * @file ClientChatThreadPage — wrapper chuyển hướng về split-view inbox.
  *
- * Route: /client/chat/:threadId
+ * Route cũ `/client/chat/:threadId` được giữ để tương thích:
+ * - Refresh trực tiếp URL → set activeThread trong store, navigate về
+ *   `/client/chat` để render trong split-view (sidebar + main).
+ * - Share link cho ai đó → cùng cơ chế.
  *
- * Phase 7: chat real-time voi counselor (parallel route voi /client/chat AI).
- * - Hien thi ChatThread voi tin nhan + input
- * - Header: ten counselor + alias (chinh minh khong thay alias)
- *
- * Phase 10 (Bug 3): khung chat phai la scroll view co dinh chieu cao, khong
- * de trang web phinh theo do dai message. Dung `h-[calc(100vh-8rem)]` o
- * root + `flex-1 min-h-0 overflow-hidden` o message area wrapper. `-8rem`
- * = topbar 4rem + main padding (py-8 = 4rem). Dat page vua khit available
- * height cua main wrapper, khong gay overflow body.
+ * Không render chat thread trực tiếp ở route này nữa — toàn bộ UI chat
+ * client giờ sống trong ClientChatInboxPage (split-view), dùng activeThread
+ * từ Zustand store làm state nguồn (giống Messenger / Gmail).
  */
-import { useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
 
-import { useActiveThread } from '@/features/chat/data/useActiveThread'
 import { useChatThread } from '@/features/chat/data/useChatSocket'
-import { ChatThread } from '@/features/chat/ui/ChatThread'
-import { ChatThreadHeader } from '@/features/chat/ui/ChatThreadHeader'
-import { useAuthStore } from '@/stores/authStore'
-
-const CHAT_HEIGHT = 'h-[calc(100vh-8rem)]'
+import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
 export function ClientChatThreadPage() {
   const { threadId } = useParams()
-  const user = useAuthStore((s) => s.user)
-
   const { data: thread, isLoading } = useChatThread(threadId)
-  // Bind thread — sidebar client cũng dùng để ẩn/hiện tab theo ngữ cảnh.
-  useActiveThread(threadId, { clientId: user?.id, clientAlias: thread?.clientAlias })
+  const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
+
+  useEffect(() => {
+    if (!thread) return
+    setActiveThread({
+      threadId: thread.id,
+      clientId: thread.clientId,
+      clientAlias: thread.clientAlias,
+    })
+  }, [thread, setActiveThread])
 
   if (isLoading) {
     return (
-      <div className={`flex ${CHAT_HEIGHT} items-center justify-center p-8 text-sm text-gray-500`}>
-        Đang tải...
-      </div>
-    )
-  }
-  if (!thread) {
-    return (
-      <div className={`flex ${CHAT_HEIGHT} items-center justify-center p-8 text-sm text-red-500`}>
-        Thread không tồn tại
+      <div className="flex h-[calc(100vh-8rem)] items-center justify-center text-sm text-slate-500">
+        <div className="flex flex-col items-center gap-2">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+          <span>Đang mở cuộc trò chuyện…</span>
+        </div>
       </div>
     )
   }
 
-  return (
-    <div
-      className={`flex ${CHAT_HEIGHT} flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]`}
-      data-testid="client-chat-thread"
-    >
-      <ChatThreadHeader thread={thread} currentUserRole={user?.role} />
-      <div className="min-h-0 flex-1 overflow-hidden">
-        <ChatThread threadId={threadId} currentUserId={user?.id} authToken={null} />
-      </div>
-    </div>
-  )
+  // Sau khi set store xong → redirect về /client/chat để render split-view.
+  return <Navigate to="/client/chat" replace />
 }

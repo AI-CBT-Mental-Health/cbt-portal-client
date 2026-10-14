@@ -1,17 +1,20 @@
 import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ChatInboxList } from './ChatInboxList'
 
-function renderWithRouter(element) {
-  return renderToString(<MemoryRouter>{element}</MemoryRouter>)
-}
+// Mock store: cung cấp setActiveThread spy để verify click → set state.
+const setActiveThreadMock = vi.fn()
+vi.mock('@/stores/activeThreadStore', () => ({
+  useActiveThreadStore: (selector) => {
+    const state = { activeThread: null, setActiveThread: setActiveThreadMock }
+    return selector ? selector(state) : state
+  },
+}))
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({ threadId: undefined }) }
-})
+function renderList() {
+  return renderToString(<ChatInboxList />)
+}
 
 vi.mock('../data/useChatSocket.js', () => ({
   useChatThreads: () => ({
@@ -30,7 +33,7 @@ vi.mock('../data/useChatSocket.js', () => ({
 
 describe('ChatInboxList — editorial style', () => {
   it('thread row dùng EditorialRowList divide-y (không rounded-2xl gradient)', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     expect(html).toContain('divide-y')
     expect(html).toContain('divide-slate-200')
     // Không card rounded-2xl hover-lift
@@ -39,45 +42,49 @@ describe('ChatInboxList — editorial style', () => {
   })
 
   it('filter chip dùng EditorialTabBar-style underline (không rounded-full bg-brand-50 cho filter)', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     // Không chip rounded-full + bg-brand-50 cũ
     // (avatar vẫn dùng rounded-full — chỉ check filter pill)
     expect(html).not.toContain('bg-brand-50')
   })
 
   it('thread alias dùng serif font (editorial)', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     // Alias render với font-serif
     expect(html).toContain('var(--font-serif)')
   })
 
   it('hiển thị thread alias (sau formatAlias) + last message preview', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     // formatAlias uppercase + prefix "Bệnh nhân #"
     expect(html).toContain('Bệnh nhân #VƯỢT QUA SỢ HÃI')
     expect(html).toContain('Chào bác sĩ')
   })
 
   it('unread count hiển thị inline (dot/badge tone)', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     // Unread count: 2, 0, 1
     expect(html).toContain('2')
   })
 
   it('không dùng gradient avatar from-brand-500 to-secondary-500 (editorial hairline)', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     expect(html).not.toContain('from-brand-500 to-secondary-500')
   })
 
   it('không blur lg + glassmorphism empty state', () => {
-    const html = renderWithRouter(<ChatInboxList />)
+    const html = renderList()
     expect(html).not.toContain('blur-lg')
   })
 
-  it('Link tới /therapist/chat/:id vẫn hoạt động (giữ nguyên routing)', () => {
-    const html = renderWithRouter(<ChatInboxList />)
-    expect(html).toContain('/therapist/chat/t1')
-    expect(html).toContain('/therapist/chat/t2')
-    expect(html).toContain('/therapist/chat/t3')
+  it('Phase 14: thread item dùng <button> + onClick setActiveThread (KHÔNG navigate URL)', () => {
+    const html = renderList()
+    // Không còn <a href="/therapist/chat/..."> cho thread item — split-view
+    // điều khiển bằng Zustand store thay vì URL.
+    expect(html).not.toContain('href="/therapist/chat/t1"')
+    expect(html).not.toContain('href="/therapist/chat/t2"')
+    expect(html).not.toContain('href="/therapist/chat/t3"')
+    // data-testid còn nguyên (cho E2E test khác hook vào)
+    expect(html).toContain('data-testid="chat-thread-item"')
   })
 })

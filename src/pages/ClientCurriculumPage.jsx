@@ -262,7 +262,7 @@ function EnrolledCurriculumCard({ enrollment }) {
         )}
 
         <div className="flex justify-end border-t pt-2">
-          <Link to="/client/chat">
+          <Link to="/client/chat/ai">
             <Button variant="outline" size="sm">
               Quay lại chat với TVV
             </Button>
