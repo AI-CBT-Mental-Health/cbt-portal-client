@@ -44,7 +44,7 @@ export function CounselorChatInboxPage() {
 
   return (
     <div
-      className="-mx-4 -my-8 flex h-[calc(100vh-4rem-64px)] min-h-0 w-[calc(100vw-256px)] overflow-hidden border border-slate-200 bg-white sm:-mx-6 lg:-mx-8"
+      className="absolute left-0 right-0 top-[106px] bottom-0 flex overflow-hidden border border-slate-200 border-y-0 bg-white"
       data-testid="counselor-chat-inbox"
     >
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
