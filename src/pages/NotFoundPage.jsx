@@ -1,23 +1,44 @@
 import { Link } from 'react-router-dom'
 
-import { Button, Card, CardContent } from '@/components/ui'
+import { EditorialKeyframes } from '@/components/ui/editorial'
 
-/**
- * @file NotFoundPage — React 404.
- */
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardContent className="space-y-4 p-8 text-center">
-          <div className="text-6xl">🧭</div>
-          <h1 className="text-3xl font-bold">404</h1>
-          <p className="text-[var(--color-muted)]">Trang bạn tìm không tồn tại hoặc đã được di chuyển.</p>
-          <Link to="/">
-            <Button variant="brand">← Về trang chủ</Button>
+    <div className="flex min-h-[70vh] items-center justify-center">
+      <EditorialKeyframes />
+      <div className="ed-rise mx-auto max-w-md text-center">
+        <div className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+          <span aria-hidden="true" className="h-px w-6 bg-slate-400" />
+          Lạc đường
+          <span aria-hidden="true" className="h-px w-6 bg-slate-400" />
+        </div>
+        <div
+          className="mt-6 text-[120px] font-medium leading-[0.85] tracking-[-0.04em] text-slate-900"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          404
+        </div>
+        <p
+          className="mt-4 text-[20px] leading-relaxed text-slate-700"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          Trang này không có — hoặc đã chuyển nhà.
+        </p>
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex h-10 items-center gap-1 bg-slate-900 px-5 text-[14px] font-semibold tracking-tight text-white transition hover:bg-brand-700"
+          >
+            ← Về trang chủ
           </Link>
-        </CardContent>
-      </Card>
+          <Link
+            to="/contact"
+            className="text-[14px] font-medium text-slate-700 transition hover:text-slate-900"
+          >
+            Báo lỗi →
+          </Link>
+        </div>
+      </div>
     </div>
   )
 }

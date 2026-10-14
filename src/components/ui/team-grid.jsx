@@ -18,7 +18,7 @@ export function TeamGrid() {
 
   return (
     <section
-      className="relative overflow-hidden bg-white py-20"
+      className="relative overflow-hidden bg-white py-20 lg:py-24"
       aria-label="Đội ngũ tham vấn viên"
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

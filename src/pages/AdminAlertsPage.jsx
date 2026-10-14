@@ -2,19 +2,25 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  FileQuestion,
-  Filter,
-  Heart,
-  MessageSquare,
   Shield,
   ShieldAlert,
   Siren,
 } from 'lucide-react'
 import { useState } from 'react'
 
-import { Badge, Card, CardContent } from '@/components/ui'
+import {
+  Badge,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialStat,
+  EditorialTabBar,
+} from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import { useAlerts } from '@/features/alerts/data/useAlerts'
+import { cn } from '@/lib/utils'
 
 const STATUS_LABEL = {
   pending: 'Chờ xử lý',
@@ -27,38 +33,25 @@ const STATUS_LABEL = {
 const SEVERITY_UI = {
   high: {
     icon: Siren,
-    border: 'border-l-red-500',
-    chip: 'bg-red-100 text-red-700',
+    ring: 'bg-rose-100 text-rose-700',
     badge: 'destructive',
     label: 'CRISIS',
   },
   medium: {
     icon: AlertTriangle,
-    border: 'border-l-amber-500',
-    chip: 'bg-amber-100 text-amber-700',
+    ring: 'bg-amber-100 text-amber-700',
     badge: 'warning',
     label: 'Cảnh báo',
   },
   low: {
     icon: Shield,
-    border: 'border-l-sky-500',
-    chip: 'bg-sky-100 text-sky-700',
+    ring: 'bg-sky-100 text-sky-700',
     badge: 'info',
     label: 'Theo dõi',
   },
 }
 
 /** Gợi ý hành động theo loại alert — không phải dữ liệu từ server. */
-const TYPE_ICON = {
-  crisis: Siren,
-  chat_risk: MessageSquare,
-  phq9: Heart,
-  supervision: Shield,
-  engagement: Clock,
-  completion: CheckCircle2,
-  quiz: FileQuestion,
-}
-
 const TYPE_ACTION = {
   crisis: 'Liên hệ bệnh nhân ngay, đảm bảo đã nhận hotline 111/115, tạo Safety Plan',
   chat_risk: 'Review nội dung chat và liên hệ bệnh nhân trong 24h',
@@ -68,22 +61,28 @@ const TYPE_ACTION = {
 }
 
 /**
- * @file AdminAlertsPage — theo dõi cảnh báo toàn hệ thống.
+ * @file AdminAlertsPage — editorial redesign (Phase 5B).
  *
  * Nguồn: `GET /alerts` (cùng bảng mà `POST /crisis/detect` và tham vấn viên ghi
  * vào). Trước đây là 6 alert ghi cứng trong component — trong đó có "KH c-203:
  * PHQ-9 Q9 = 2" và "KH c-145 chưa đăng nhập 7 ngày", tức là các bệnh nhân **không
  * tồn tại** được trình bày như sự thật trên màn hình quản trị.
  *
+ * Thay đổi:
+ *  - 4 ô Card stat → 4 EditorialStat grid 4-up.
+ *  - Filter cbt-filter-pill → EditorialTabBar underline.
+ *  - Alert row trong Card border-l-4 → EditorialRow divide-y với severity icon.
+ *  - Gợi ý/xử lý callout → inline italic text (editorial restraint).
+ *
  * Trang này chỉ đọc; thao tác triage ( acknowledge / resolve / dismiss ) nằm ở
  * `/supervisor/threads` vì BE giới hạn `PATCH /alerts/:id` cho supervisor + admin.
  */
 export function AdminAlertsPage() {
-  const [filter, setFilter] = useState('pending')
+  const [tab, setTab] = useState('pending')
   const { data, isLoading } = useAlerts({})
   const alerts = data?.alerts || []
 
-  const filtered = alerts.filter((a) => (filter === 'all' ? true : a.status === filter))
+  const filtered = alerts.filter((a) => (tab === 'all' ? true : a.status === tab))
 
   const activeCount = alerts.filter((a) => a.status === 'pending').length
   const crisisCount = alerts.filter((a) => a.severity === 'high' && a.status === 'pending').length
@@ -92,125 +91,129 @@ export function AdminAlertsPage() {
   ).length
 
   const stats = [
-    { label: 'CRISIS active', value: crisisCount, icon: Siren, color: 'text-red-600' },
-    { label: 'Chờ xử lý', value: activeCount, icon: AlertTriangle, color: 'text-amber-600' },
-    { label: 'Đã đóng', value: closedCount, icon: CheckCircle2, color: 'text-emerald-600' },
-    { label: 'Tổng cảnh báo', value: alerts.length, icon: ShieldAlert, color: 'text-sky-600' },
+    { value: crisisCount, caption: 'CRISIS active', Icon: Siren, severity: crisisCount > 0 ? 'severe' : null },
+    { value: activeCount, caption: 'Chờ xử lý', Icon: AlertTriangle, severity: activeCount > 0 ? 'moderate' : null },
+    { value: closedCount, caption: 'Đã đóng', Icon: CheckCircle2, severity: null },
+    { value: alerts.length, caption: 'Tổng', Icon: ShieldAlert, severity: null },
   ]
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Vận hành</h6>
-        <h4>Cảnh báo <em>hệ thống</em></h4>
-        <p>Theo dõi các sự kiện quan trọng: crisis, phát hiện ngôn ngữ trong chat, PHQ-9 tăng cao.</p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Một."
+        title="Cảnh báo"
+        em="hệ thống"
+        description="Theo dõi các sự kiện quan trọng: crisis, phát hiện ngôn ngữ trong chat, PHQ-9 tăng cao."
+      />
 
-      {/* Stats */}
-      <div className="grid gap-3 sm:grid-cols-4">
-        {stats.map((s) => {
-          const Icon = s.icon
-          return (
-            <Card key={s.label}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-[var(--color-muted)]">{s.label}</span>
-                  <Icon className={`h-4 w-4 ${s.color}`} />
+      {/* Stats — editorial 4-up */}
+      <EditorialSection eyebrow="Hai." title="Phân bố trạng thái" animationDelay={120}>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((s) => {
+            const Icon = s.Icon
+            return (
+              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+                <div className="mt-3">
+                  <EditorialStat
+                    value={isLoading ? null : s.value}
+                    caption={s.caption}
+                    severity={s.severity}
+                  />
                 </div>
-                <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-              </CardContent>
-            </Card>
-          )
-        })}
-      </div>
+              </div>
+            )
+          })}
+        </div>
+      </EditorialSection>
 
-      {/* Filters */}
-      <Card>
-        <CardContent className="flex flex-wrap gap-2 p-3">
-          <Filter className="h-4 w-4 text-[var(--color-muted)]" />
-          {[
+      {/* Tabs + list */}
+      <EditorialSection eyebrow="Ba." title="Danh sách" animationDelay={220}>
+        <EditorialTabBar
+          tabs={[
             { id: 'pending', label: 'Chờ xử lý' },
             { id: 'acknowledged', label: 'Đã tiếp nhận' },
             { id: 'resolved', label: 'Đã xử lý' },
             { id: 'all', label: 'Tất cả' },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              aria-pressed={filter === f.id}
-              className={`cbt-filter-pill ${filter === f.id ? 'active' : ''}`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </CardContent>
-      </Card>
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
 
-      {/* Alerts list */}
-      {isLoading ? (
-        <p className="text-center text-sm text-[var(--color-muted)]">Đang tải...</p>
-      ) : filtered.length === 0 ? (
-        <Card>
-          <CardContent className="p-10 text-center">
-            <p className="text-sm font-bold">Không có cảnh báo nào</p>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">
-              Trạng thái này không có sự kiện nào được ghi nhận.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="cbt-stagger space-y-3">
-          {filtered.map((a) => {
-            const ui = SEVERITY_UI[a.severity] ?? SEVERITY_UI.low
-            const TypeIcon = TYPE_ICON[a.type] ?? ShieldAlert
-            const closed = a.status === 'resolved' || a.status === 'dismissed'
-            const action = TYPE_ACTION[a.type]
+        <div className="mt-6">
+          {isLoading ? (
+            <EditorialEmpty eyebrow="Tải..." message="Đang lấy cảnh báo." />
+          ) : filtered.length === 0 ? (
+            <EditorialEmpty
+              eyebrow="Yên."
+              message="Trạng thái này không có sự kiện nào được ghi nhận."
+            />
+          ) : (
+            <EditorialRowList stagger={240} increment={50}>
+              {filtered.map((a) => {
+                const ui = SEVERITY_UI[a.severity] ?? SEVERITY_UI.low
+                const Icon = ui.icon
+                const closed = a.status === 'resolved' || a.status === 'dismissed'
+                const action = TYPE_ACTION[a.type]
 
-            return (
-              <Card key={a.id} className={`overflow-hidden border-l-4 ${ui.border} ${closed ? 'opacity-60' : ''}`}>
-                <CardContent className="flex items-start gap-4 p-4">
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${ui.chip}`}>
-                    <ui.icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">{a.title}</p>
-                    {a.description && <p className="mt-1 text-xs">{a.description}</p>}
-                    {a.clientId && (
-                      <p className="mt-1 text-xs text-[var(--color-muted)]">
-                        Bệnh nhân: <span className="font-mono">{a.clientId}</span>
-                      </p>
-                    )}
-                    {action && !closed && (
-                      <p className="mt-1 rounded bg-amber-50 px-2 py-1 text-xs italic text-amber-800">
-                        ⚡ Gợi ý: {action}
-                      </p>
-                    )}
-                    {a.resolutionNotes && (
-                      <p className="mt-1 rounded bg-emerald-50 px-2 py-1 text-xs text-emerald-800">
-                        Xử lý: {a.resolutionNotes}
-                      </p>
-                    )}
-                    <div className="mt-1 flex items-center gap-2 text-xs text-[var(--color-muted)]">
-                      <Clock className="h-3 w-3" />
-                      {formatDateTime(a.triggeredAt ?? a.createdAt)}
-                      <span>•</span>
-                      <span>{STATUS_LABEL[a.status] ?? a.status}</span>
+                return (
+                  <EditorialRow key={a.id} className={closed ? 'opacity-60' : ''}>
+                    <div className="flex items-start gap-4">
+                      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', ui.ring)}>
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="text-[15px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {a.title}
+                        </div>
+                        {a.description && (
+                          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                            {a.description}
+                          </p>
+                        )}
+                        {a.clientId && (
+                          <p className="mt-1 text-[11px] text-slate-400">
+                            Bệnh nhân:{' '}
+                            <span
+                              className="font-mono text-slate-600"
+                              style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                            >
+                              {a.clientId}
+                            </span>
+                          </p>
+                        )}
+                        {action && !closed && (
+                          <p className="mt-2 text-[12px] italic text-amber-700">
+                            ⚡ Gợi ý: {action}
+                          </p>
+                        )}
+                        {a.resolutionNotes && (
+                          <p className="mt-2 text-[12px] text-emerald-700">
+                            ✓ Xử lý: {a.resolutionNotes}
+                          </p>
+                        )}
+                        <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
+                          <Clock className="h-3 w-3" />
+                          <span>{formatDateTime(a.triggeredAt ?? a.createdAt)}</span>
+                          <span>·</span>
+                          <span>{STATUS_LABEL[a.status] ?? a.status}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        <Badge variant={ui.badge}>{ui.label}</Badge>
+                        <Badge variant="info">{a.type}</Badge>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <Badge variant={ui.badge}>{ui.label}</Badge>
-                    <Badge variant="info">
-                      <TypeIcon className="mr-1 inline h-3 w-3" />
-                      {a.type}
-                    </Badge>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+                  </EditorialRow>
+                )
+              })}
+            </EditorialRowList>
+          )}
         </div>
-      )}
+      </EditorialSection>
     </div>
   )
 }

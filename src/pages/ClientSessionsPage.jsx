@@ -19,7 +19,7 @@ const UPCOMING = [
     id: 1,
     time: '2026-10-08T15:00:00',
     counselor: 'TS. Trần Thanh Hà',
-    type: 'video',
+    type: 'chat',
     sessionNumber: 4,
     sessionTitle: 'Thought Record 7-cột & Challenging',
   },

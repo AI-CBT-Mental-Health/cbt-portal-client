@@ -1,197 +1,232 @@
+import { Award, Heart, Shield, Star, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Award, Heart, Shield, Sparkles, Star, Users } from 'lucide-react'
 
+import { SmartImage } from '@/components/ui'
 import {
-  Badge,
-  Card,
-  CardContent,
-  DecorativeBlob,
-  SectionHeading,
-} from '@/components/ui'
+  EditorialKeyframes,
+  EditorialRow,
+  EditorialRowList,
+} from '@/components/ui/editorial'
 import { avatarColor, avatarInitials } from '@/core/format'
-import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 const VALUES = [
   {
     icon: Heart,
-    title: 'Lấy con người làm trung tâm',
-    desc: 'Mỗi cá nhân được đối xử với sự tôn trọng, đồng cảm và thấu hiểu sâu sắc.',
+    title: 'Con người trước',
+    desc: 'Bạn là một người, không phải một case. Mọi cuộc trò chuyện bắt đầu bằng việc lắng nghe — không phải đánh giá.',
   },
   {
     icon: Shield,
-    title: 'Bảo mật tuyệt đối',
-    desc: 'Mọi thông tin và cuộc trò chuyện đều được mã hóa end-to-end, tuân thủ Nghị định 13/2023.',
+    title: 'Bảo mật từ đầu',
+    desc: 'Mã hoá end-to-end. Tuân thủ Nghị định 13/2023. Không bên thứ ba nào đọc được nội dung bạn gửi.',
   },
   {
     icon: Award,
-    title: 'Dựa trên bằng chứng',
-    desc: 'Phương pháp CBT đã được chứng minh qua hàng nghìn nghiên cứu lâm sàng trên toàn thế giới.',
+    title: 'Có cơ sở',
+    desc: 'CBT được chứng minh qua hàng nghìn nghiên cứu lâm sàng. Chúng tôi không chữa bằng cảm tính.',
   },
   {
     icon: Users,
-    title: 'Đa dạng & bao trùm',
-    desc: 'Dịch vụ có sẵn cho mọi người Việt, bất kể giới tính, khu vực hay hoàn cảnh kinh tế.',
+    title: 'Mở cửa',
+    desc: 'Bất kể giới tính, khu vực, thu nhập. Nếu bạn cần trợ giúp, MIND không đặt rào cản.',
   },
 ]
 
-/**
- * @file AboutPage — Về chúng tôi với design soul mới.
- * - Hero gradient với 2 DecorativeBlobs
- * - Mission section với about-left-image
- * - Values 4-up với icons gradient
- * - Team grid với hover lift
- */
 export function AboutPage() {
   const { data, isLoading } = useCounselors()
   const counselors = (data?.counselors || []).slice(0, 4)
 
   return (
     <>
-      {/* Hero */}
-      <section className="cbt-hero">
-        <DecorativeBlob color="primary" size="lg" position="top-right" opacity={0.18} />
-        <DecorativeBlob color="secondary" size="md" position="bottom-left" opacity={0.15} />
-        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <Badge variant="brand" className="mb-4">
-            <Sparkles className="h-3 w-3" /> Về chúng tôi
-          </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Giới thiệu{' '}
-            <span className="text-eduwell">MIND</span>
+      <EditorialKeyframes />
+
+      {/* Hero — title lớn, drop-cap prose */}
+      <section className="border-b border-slate-200">
+        <div className="mx-auto max-w-4xl px-4 py-24 sm:px-6 lg:px-8">
+          <div className="ed-rise text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            Về chúng tôi
+          </div>
+          <h1
+            className="mt-4 text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[80px]"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            Câu chuyện
+            <br />
+            của{' '}
+            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              MIND
+            </em>
+            .
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--color-muted)]">
-            Trị liệu tâm lý cho mọi người Việt — phi lợi nhuận, dựa trên bằng chứng khoa học
+          <p
+            className="mt-8 text-[22px] leading-[1.5] text-slate-700"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            Bắt đầu từ một nhóm bạn trẻ ở Hà Nội, sau một mùa hè mà ai cũng
+            biết ai đang cần trợ giúp nhưng không biết gọi cho ai. Sáu năm sau,
+            MIND là nơi hơn 12,000 người Việt tìm đến mỗi tháng.
           </p>
         </div>
       </section>
 
-      {/* Mission */}
-      <section className="py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="grid animate-fade-in-up gap-12 md:grid-cols-2 md:items-center">
-            <div className="relative">
-              <div className="absolute -inset-4 -z-10 rounded-3xl bg-eduwell opacity-10 blur-2xl" />
-              <img
+      {/* Mission — magazine spread: ảnh lớn trái, prose + bullet phải */}
+      <section className="border-b border-slate-200">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="ed-rise lg:col-span-7">
+            <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+              <SmartImage
                 src="/assets/573-eduwell/images/about-left-image.png"
                 alt="Về chúng tôi"
-                className="relative w-full rounded-2xl shadow-2xl"
+                w={800}
+                h={600}
+                crop="fill"
+                className="h-full w-full object-cover"
               />
             </div>
-            <div className="space-y-4">
-              <Badge variant="info">Sứ mệnh</Badge>
-              <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl">
-                Trị liệu tâm lý{' '}
-                <em className="text-eduwell not-italic">cho mọi người Việt</em>
-              </h2>
-              <p className="leading-relaxed text-[var(--color-muted)]">
-                MIND ra đời với sứ mệnh phi lợi nhuận nhằm mang trị liệu nhận thức - hành vi (CBT) — phương pháp trị
-                liệu tâm lý được chứng minh hiệu quả nhất thế giới — đến với mọi người Việt Nam, đặc biệt là những ai đang
-                gặp khó khăn trong tiếp cận dịch vụ tâm lý chuyên nghiệp.
-              </p>
-              <ul className="space-y-2 text-sm text-[var(--color-text)]">
-                <li className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-700">✓</span>
-                  Đội ngũ tham vấn viên có chứng chỉ hành nghề
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-700">✓</span>
-                  Phương pháp CBT dựa trên bằng chứng khoa học
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-700">✓</span>
-                  Hỗ trợ 24/7 qua chatbot AI
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-700">✓</span>
-                  Bảo mật thông tin tuyệt đối
-                </li>
-              </ul>
+            <p className="mt-3 text-[12px] uppercase tracking-[0.18em] text-slate-500">
+              Đội ngũ MIND tại Hà Nội · 2024
+            </p>
+          </div>
+          <div className="ed-fade flex flex-col justify-center lg:col-span-5" style={{ animationDelay: '140ms' }}>
+            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+              Sứ mệnh
             </div>
+            <h2
+              className="mt-2 text-[36px] font-medium leading-[1.1] tracking-[-0.02em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Trị liệu cho mọi người Việt, không phải cho người có điều kiện.
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
+              MIND hoạt động phi lợi nhuận. Phí tham vấn được tính theo thu nhập
+              — sinh viên và người thu nhập thấp được miễn phí hoàn toàn.
+            </p>
+            <ol className="mt-6 space-y-3 text-[14px] text-slate-700">
+              {[
+                'Tham vấn viên có chứng chỉ hành nghề',
+                'Phương pháp CBT dựa trên bằng chứng',
+                'Hỗ trợ 24/7 qua chatbot AI',
+                'Bảo mật thông tin tuyệt đối',
+              ].map((line, i) => (
+                <li key={i} className="flex items-baseline gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="font-medium text-slate-400 tabular-nums"
+                    style={{ fontFamily: 'var(--font-serif)' }}
+                  >
+                    0{i + 1}
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* Values */}
-      <section className="bg-[var(--color-surface-2)] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Giá trị cốt lõi"
-            title={'Nguyên tắc <em>định hướng</em> của chúng tôi'}
-            description="Bốn giá trị làm nền tảng cho mọi hoạt động của MIND."
-            align="center"
-            withDivider
-          />
-          <div className="cbt-stagger mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {/* Values — dark band ngắt nhịp */}
+      <section className="border-b border-slate-200 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="ed-rise mb-12 max-w-2xl">
+            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+              Giá trị
+            </div>
+            <h2
+              className="mt-2 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Bốn nguyên tắc, không phải slogan.
+            </h2>
+          </div>
+          <EditorialRowList stagger={120} increment={80} className="border-t border-slate-200">
             {VALUES.map((v) => {
               const Icon = v.icon
               return (
-                <Card key={v.title} interactive className="text-center">
-                  <CardContent className="space-y-3 p-6">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand">
-                      <Icon className="h-7 w-7" />
+                <EditorialRow key={v.title} size="lg" interactive>
+                  <div className="grid grid-cols-12 items-baseline gap-4">
+                    <Icon className="col-span-2 h-6 w-6 text-slate-700 sm:col-span-1" />
+                    <div
+                      className="col-span-10 text-[24px] font-medium tracking-[-0.01em] text-slate-900 sm:col-span-3"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {v.title}
                     </div>
-                    <h3 className="text-lg font-bold">{v.title}</h3>
-                    <p className="text-sm leading-relaxed text-[var(--color-muted)]">{v.desc}</p>
-                  </CardContent>
-                </Card>
+                    <p className="col-span-12 text-[15px] leading-relaxed text-slate-600 sm:col-span-8">
+                      {v.desc}
+                    </p>
+                  </div>
+                </EditorialRow>
               )
             })}
-          </div>
+          </EditorialRowList>
         </div>
       </section>
 
-      {/* Team */}
+      {/* Team — gallery grid đổi sang 4-col với hover slide */}
       <section className="py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Đội ngũ"
-            title={'Tham vấn viên <em>hàng đầu</em>'}
-            description="Tất cả tham vấn viên đều có chứng chỉ hành nghề và được đào tạo chuyên sâu về CBT."
-            align="center"
-            withDivider
-          />
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="ed-rise mb-10 flex items-end justify-between gap-6">
+            <div>
+              <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+                Đội ngũ
+              </div>
+              <h2
+                className="mt-2 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                Người thật, việc thật.
+              </h2>
+            </div>
+            <Link
+              to="/counselors"
+              className="hidden text-[14px] font-medium text-slate-700 transition hover:text-slate-900 sm:inline"
+            >
+              Xem tất cả →
+            </Link>
+          </div>
           {isLoading ? (
-            <p className="mt-8 text-center text-[var(--color-muted)]">Đang tải...</p>
+            <div className="py-10 text-center text-[14px] text-slate-400">Đang tải…</div>
           ) : (
-            <div className="cbt-stagger mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <EditorialRowList stagger={120} increment={60} className="border-t border-slate-200">
               {counselors.map((c) => (
-                <Card key={c.id} interactive className="overflow-hidden">
-                  <div className="cbt-avatar-ring mx-auto mt-5 h-32 w-32">
-                    {c.avatar ? (
-                      <img
-                        src={toCdnUrl(c.avatar, { w: 200, h: 200, crop: 'fill', gravity: 'face' })}
-                        alt={c.fullName}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
+                <EditorialRow key={c.id} size="lg" interactive>
+                  <Link to={`/counselors/${c.id}`} className="grid grid-cols-12 items-center gap-4">
+                    <div className="col-span-2 sm:col-span-1">
                       <div
-                        className="flex h-full w-full items-center justify-center text-3xl font-bold text-white"
-                        style={{ backgroundColor: avatarColor(c.fullName) }}
-                        aria-label={c.fullName}
+                        className="flex h-12 w-12 items-center justify-center text-[14px] font-medium"
+                        style={{
+                          backgroundColor: avatarColor(c.fullName),
+                          color: '#fff',
+                        }}
                       >
                         {avatarInitials(c.fullName)}
                       </div>
-                    )}
-                  </div>
-                  <CardContent className="p-5 text-center">
-                    <h3 className="cbt-gradient-text font-bold">{c.fullName}</h3>
-                    <p className="text-sm text-[var(--color-muted)]">{c.title}</p>
-                    <div className="mt-3 flex items-center justify-center gap-1 text-sm">
-                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                      <span className="font-semibold">{c.rating}</span>
-                      <span className="text-[var(--color-muted)]">· {c.totalSessions} phiên</span>
                     </div>
-                    <Link
-                      to={`/counselors/${c.id}`}
-                      className="mt-3 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700"
-                    >
-                      Xem chi tiết →
-                    </Link>
-                  </CardContent>
-                </Card>
+                    <div className="col-span-10 sm:col-span-7">
+                      <div
+                        className="text-[18px] font-medium text-slate-900"
+                        style={{ fontFamily: 'var(--font-serif)' }}
+                      >
+                        {c.fullName}
+                      </div>
+                      <div className="text-[13px] text-slate-500">{c.title}</div>
+                      <div className="mt-1 flex items-center gap-3 text-[12px] text-slate-500">
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                          {c.rating}
+                        </span>
+                        <span aria-hidden="true" className="h-px w-2 bg-slate-300" />
+                        <span>{c.totalSessions} phiên đã thực hiện</span>
+                      </div>
+                    </div>
+                    <div className="col-span-12 flex items-center justify-end text-[14px] font-medium text-slate-700 sm:col-span-4">
+                      Hồ sơ <span className="ml-2 transition group-hover:translate-x-1">→</span>
+                    </div>
+                  </Link>
+                </EditorialRow>
               ))}
-            </div>
+            </EditorialRowList>
           )}
         </div>
       </section>

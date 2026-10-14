@@ -1,15 +1,16 @@
+import { ArrowRight, Award, CheckCircle2, Clock, DollarSign, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Award, CheckCircle2, Clock, DollarSign, Users } from 'lucide-react'
 
-import { Badge, Card, CardContent, DecorativeBlob, SectionHeading } from '@/components/ui'
+import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { useCourses } from '@/features/home/data/useHomeData'
 
 /**
  * @file CoursesTabs — Tab navigation + content swap (React state).
- * Pattern từ 573 "Our Courses" nacc + 4 tabs.
+ * Editorial redesign: bỏ gradient bg-eduwell + shadow-glow-brand + cbt-btn-pill.
+ * Tab active: solid bg-slate-900. Card: border thay vì shadow đậm.
  */
 export function CoursesTabs() {
   const { data: courses = [] } = useCourses()
@@ -20,12 +21,9 @@ export function CoursesTabs() {
 
   return (
     <section
-      className="relative overflow-hidden bg-amber-50/70 py-20"
+      className="relative overflow-hidden bg-amber-50/20 py-20 lg:py-24"
       aria-label="Chương trình trị liệu"
     >
-      <DecorativeBlob color="secondary" size="lg" position="top-right" opacity={0.08} />
-      <DecorativeBlob color="primary" size="md" position="bottom-left" opacity={0.08} />
-
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Chương trình trị liệu"
@@ -38,52 +36,53 @@ export function CoursesTabs() {
         {/* Tab sidebar (desktop) / pill bar (mobile) */}
         <div className="mt-12 grid gap-8 lg:grid-cols-12">
           <div
-            className="cbt-stagger flex gap-2 overflow-x-auto lg:col-span-4 lg:flex-col lg:gap-3"
+            className="flex gap-2 overflow-x-auto lg:col-span-4 lg:flex-col lg:gap-2"
             role="tablist"
           >
-            {courses.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={active.id === c.id}
-                onClick={() => setActiveId(c.id)}
-                className={`group flex-shrink-0 rounded-xl border p-4 text-left transition-all duration-300 lg:w-full ${
-                  active.id === c.id
-                    ? 'border-brand-300 bg-eduwell text-white shadow-glow-brand'
-                    : 'border-[var(--color-border)] bg-white text-[var(--color-text)] hover:border-brand-300 hover:bg-brand-50/50'
-                }`}
-              >
-                <div className="flex items-center gap-3">
+            {courses.map((c) => {
+              const selected = active.id === c.id
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveId(c.id)}
+                  className={`group flex flex-shrink-0 items-center gap-3 rounded-md border p-4 text-left transition-colors lg:w-full ${
+                    selected
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-slate-400'
+                  }`}
+                >
                   <div
-                    className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg ${
-                      active.id === c.id
-                        ? 'bg-white/20 text-white'
-                        : 'bg-brand-50 text-brand-700'
+                    className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md ${
+                      selected
+                        ? 'bg-white/15 text-white'
+                        : 'bg-slate-100 text-slate-700'
                     }`}
                   >
-                    <Award className="h-5 w-5" />
+                    <Award className="h-4 w-4" />
                   </div>
-                  <div>
-                    <div className="text-sm font-bold">{c.title}</div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold">{c.title}</div>
                     <div
-                      className={`mt-0.5 text-xs ${
-                        active.id === c.id ? 'text-white/80' : 'text-[var(--color-muted)]'
+                      className={`mt-0.5 truncate text-xs ${
+                        selected ? 'text-white/70' : 'text-slate-500'
                       }`}
                     >
                       {c.subtitle}
                     </div>
                   </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              )
+            })}
           </div>
 
           {/* Tab content */}
           <div className="lg:col-span-8">
             <Card
               key={active.id}
-              className="overflow-hidden border-[var(--color-border)] animate-fade-in-up"
+              className="overflow-hidden border border-slate-200 bg-white animate-fade-in-up shadow-none"
             >
               <div className="grid md:grid-cols-5">
                 <div className="relative md:col-span-2">
@@ -94,13 +93,15 @@ export function CoursesTabs() {
                     className="h-64 w-full object-cover md:h-full"
                   />
                   {/* Price badge */}
-                  <div className="absolute right-4 top-4 rounded-xl bg-white/95 px-3 py-2 shadow-md backdrop-blur">
-                    <div className="text-xs text-[var(--color-muted)]">Giá ưu đãi</div>
-                    <div className="text-lg font-extrabold text-brand-700">
+                  <div className="absolute right-4 top-4 rounded-md border border-slate-200 bg-white px-3 py-2">
+                    <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                      Giá ưu đãi
+                    </div>
+                    <div className="text-lg font-bold text-slate-900">
                       {active.priceLabel}
                     </div>
                     {active.originalPrice && (
-                      <div className="text-[10px] text-[var(--color-muted)] line-through">
+                      <div className="text-[10px] text-slate-400 line-through">
                         {active.originalPrice}
                       </div>
                     )}
@@ -114,9 +115,14 @@ export function CoursesTabs() {
                       <Badge variant="info">{active.level}</Badge>
                     </div>
 
-                    <h3 className="text-2xl font-extrabold">{active.title}</h3>
+                    <h3
+                      className="text-2xl font-semibold leading-tight text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {active.title}
+                    </h3>
 
-                    <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+                    <p className="text-sm leading-relaxed text-slate-600">
                       {active.description}
                     </p>
 
@@ -125,7 +131,7 @@ export function CoursesTabs() {
                       {active.outcomes.map((o) => (
                         <li
                           key={o}
-                          className="flex items-start gap-2 text-sm text-[var(--color-text)]"
+                          className="flex items-start gap-2 text-sm text-slate-700"
                         >
                           <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-600" />
                           {o}
@@ -134,35 +140,39 @@ export function CoursesTabs() {
                     </ul>
 
                     {/* Meta row */}
-                    <div className="grid grid-cols-3 gap-3 border-t border-[var(--color-border)] pt-4 text-center">
+                    <div className="grid grid-cols-3 gap-3 border-t border-slate-200 pt-4 text-center">
                       <div>
-                        <Clock className="mx-auto h-4 w-4 text-brand-600" />
-                        <div className="mt-1 text-xs text-[var(--color-muted)]">
+                        <Clock className="mx-auto h-4 w-4 text-slate-500" />
+                        <div className="mt-1 text-xs text-slate-500">
                           {active.duration}
                         </div>
                       </div>
                       <div>
-                        <Users className="mx-auto h-4 w-4 text-brand-600" />
-                        <div className="mt-1 text-xs text-[var(--color-muted)]">
+                        <Users className="mx-auto h-4 w-4 text-slate-500" />
+                        <div className="mt-1 text-xs text-slate-500">
                           {active.sessions} buổi
                         </div>
                       </div>
                       <div>
-                        <DollarSign className="mx-auto h-4 w-4 text-brand-600" />
-                        <div className="mt-1 text-xs text-[var(--color-muted)]">
+                        <DollarSign className="mx-auto h-4 w-4 text-slate-500" />
+                        <div className="mt-1 text-xs text-slate-500">
                           {formatVND(Math.round(active.price / active.sessions))}/buổi
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <Link to="/register" className="cbt-btn-pill text-sm">
+                      <Link
+                        to="/register"
+                        style={{ color: '#ffffff' }}
+                        className="inline-flex h-11 items-center gap-2 rounded-md bg-slate-900 px-5 text-[14px] font-bold transition hover:bg-brand-700"
+                      >
                         Đăng ký chương trình
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
                       </Link>
                       <Link
                         to="/counselors"
-                        className="cbt-btn-outline-pill text-sm"
+                        className="inline-flex h-11 items-center gap-1 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900"
                       >
                         Tư vấn miễn phí
                       </Link>

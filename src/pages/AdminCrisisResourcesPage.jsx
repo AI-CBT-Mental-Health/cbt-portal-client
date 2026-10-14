@@ -4,16 +4,20 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
   Input,
   Label,
+  NativeSelect,
   Textarea,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
@@ -29,6 +33,11 @@ const TYPE_OPTIONS = [
   { value: 'other', label: 'Khác' },
 ]
 
+/**
+ * @file AdminCrisisResourcesPage — editorial redesign (Phase 5B).
+ *
+ * Quản lý đường dây hỗ trợ hiển thị ở CrisisBanner + trang khủng hoảng.
+ */
 export function AdminCrisisResourcesPage() {
   const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('crisis-resources')
   const { data: items = [], isLoading } = useList()
@@ -48,58 +57,95 @@ export function AdminCrisisResourcesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="cbt-section-heading flex-1" data-divider="true">
-          <h6>CMS</h6>
-          <h4>Quản lý <em>hotline khẩn cấp</em></h4>
-          <p>Đường dây hỗ trợ hiển thị ở CrisisBanner + trang khủng hoảng.</p>
-        </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus className="h-4 w-4" /> Thêm đường dây
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS"
+          title="Hotline"
+          em="khẩn cấp"
+          description="Đường dây hỗ trợ hiển thị ở CrisisBanner + trang khủng hoảng."
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm đường dây
+        </button>
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          {isLoading ? (
-            <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-            </p>
-          ) : items.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Chưa có hotline nào.</p>
-          ) : (
-            <ul className="cbt-stagger space-y-2">
-              {items.map((r) => (
-                <li
-                  key={r.id}
-                  className="group flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all hover:border-brand-300 hover:shadow-sm"
-                >
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách hotline"
+        meta={`${items.length} đường dây`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy hotline." />
+        ) : items.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có hotline nào. Bấm 'Thêm đường dây' để bắt đầu."
+          />
+        ) : (
+          <EditorialRowList stagger={140} increment={50}>
+            {items.map((r) => (
+              <EditorialRow key={r.id}>
+                <div className="flex items-center gap-4">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold">{r.name}</h3>
-                    <p className="mt-0.5 text-sm font-mono text-brand-700">{r.phone}</p>
+                    <div
+                      className="truncate text-[15px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {r.name}
+                    </div>
+                    <div
+                      className="mt-0.5 font-mono text-[13px] text-brand-700"
+                      style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                    >
+                      {r.phone}
+                    </div>
                     {r.description && (
-                      <p className="mt-0.5 line-clamp-1 text-xs text-[var(--color-muted)]">
+                      <p className="mt-0.5 line-clamp-1 text-[12px] text-slate-500">
                         {r.description}
                       </p>
                     )}
                   </div>
-                  <Badge variant="outline">{TYPE_OPTIONS.find(t => t.value === r.type)?.label || r.type}</Badge>
-                  {r.region && <Badge variant="brand" className="text-[10px]">{r.region}</Badge>}
-                  {r.availability && <Badge variant="success" className="text-[10px]">{r.availability}</Badge>}
-                  {!r.published && <Badge variant="warning">Nháp</Badge>}
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(r)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(r)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="hidden flex-wrap items-center gap-1 sm:flex">
+                    <Badge variant="outline" className="text-[10px]">
+                      {TYPE_OPTIONS.find((t) => t.value === r.type)?.label || r.type}
+                    </Badge>
+                    {r.region && <Badge variant="brand" className="text-[10px]">{r.region}</Badge>}
+                    {r.availability && <Badge variant="success" className="text-[10px]">{r.availability}</Badge>}
+                    {!r.published && <Badge variant="warning" className="text-[10px]">Nháp</Badge>}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(r)}
+                      aria-label="Sửa"
+                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(r)}
+                      aria-label="Xoá"
+                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </button>
+                  </div>
+                </div>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
 
       {editing && (
         <CrisisModal
@@ -140,7 +186,7 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
       region: form.region?.trim() || null,
       description: form.description?.trim() || null,
       languages: form.languages
-        ? form.languages.split(',').map(s => s.trim()).filter(Boolean)
+        ? form.languages.split(',').map((s) => s.trim()).filter(Boolean)
         : null,
     }
     try {
@@ -181,16 +227,11 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="tp">Loại</Label>
-            <select
-              id="tp"
-              value={form.type}
-              onChange={(e) => update({ type: e.target.value })}
-              className="flex h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm"
-            >
+            <NativeSelect id="tp" value={form.type} onChange={(e) => update({ type: e.target.value })}>
               {TYPE_OPTIONS.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lng">Ngôn ngữ (phân cách bằng dấu phẩy)</Label>

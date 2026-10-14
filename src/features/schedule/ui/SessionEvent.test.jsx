@@ -13,7 +13,7 @@ const baseSession = {
   scheduledAt: '2026-10-13T09:00:00Z',
   duration: 60,
   status: 'scheduled',
-  type: 'video',
+  type: 'chat',
 }
 
 describe('SessionEvent — editorial style', () => {

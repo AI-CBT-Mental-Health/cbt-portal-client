@@ -1,18 +1,45 @@
 /**
- * @file QuestionShell — shared wrapper cho tất cả QuestionEditor.
+ * @file QuestionShell — shared wrapper cho 14 QuestionEditor.
  *
- * Cung cấp:
- * - Card với header (type label + points input + delete)
- * - Prompt textarea (shared)
- * - Explanation textarea (shared, collapsible)
- * - Media upload (image/audio/video, shared)
- * - Color theme picker (shared)
+ * Phase 7b: editorial redesign để match /therapist/assignments và không còn
+ * trông "AI generated" (Card border-l-4 brand-400 + bg-brand-50/40 header +
+ * icon tròn bg-eduwell + color picker + 3 media input + "Nâng cao" toggle —
+ * quá nhiều thành phần ngang hàng, không có visual hierarchy).
+ *
+ * Layout mới:
+ *
+ *   ┌──────────────────────────────────────────────────────────────┐
+ *   │ TOP BAR (inline editorial)                                   │
+ *   │   [icon] MCQ (1 đáp án) · Câu 1   Điểm: [1]   Xoá           │
+ *   ├──────────────────────────────────────────────────────────────┤
+ *   │ PROMPT — label uppercase, textarea serif 16px                │
+ *   ├──────────────────────────────────────────────────────────────┤
+ *   │ {children} — type-specific fields                             │
+ *   ├──────────────────────────────────────────────────────────────┤
+ *   │ ADVANCED (2-col grid)                                        │
+ *   │   [Giải thích]   [Media: ảnh / audio / video]                │
+ *   │   [Hình ảnh]     [Theme: màu chính / phụ]                    │
+ *   │   [Audio]                                                    
+ *   │   [Video]                                                    
+ *   └──────────────────────────────────────────────────────────────┘
+ *
+ * Khác biệt vs. version cũ:
+ *  - Border-l-4 brand-400 / bg-brand-50/40 / icon tròn bg-eduwell
+ *    shadow-glow-brand → bỏ. Thay bằng border-top 1px slate-200 + top bar
+ *    inline-link editorial (icon + label + meta + điểm + xoá).
+ *  - "Nâng cao" toggle (showAdvanced) → hiện luôn (không collapse). 14
+ *    editor đều cần explanation + media; collapse làm user bỏ sót.
+ *  - 3 media + 2 color picker nằm dọc → 2-col grid (1 bên media 1 bên
+ *    theme + explanation).
+ *  - "Câu hỏi *" / "Giải thích đáp án" / label text-xs font-semibold
+ *    text-[var(--color-muted)] → label uppercase tracking-[0.14em] (match
+ *    pattern Editor / QuestionBankPage).
  */
 
-import { useId, useState } from 'react'
-import { ChevronDown, ChevronUp, Image as ImageIcon, Music, Palette, Sparkles, Trash2, Video } from 'lucide-react'
+import { Image as ImageIcon, Music, Trash2, Video } from 'lucide-react'
+import { useId } from 'react'
 
-import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { Input, Textarea } from '@/components/ui'
 import { TYPE_LABELS } from '@/features/quiz/domain/quizSchema'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +53,6 @@ import { cn } from '@/lib/utils'
  * @param {React.ReactNode} props.children - type-specific fields
  */
 export function QuestionShell({ question, type, onChange, onRemove, index, children }) {
-  const [showAdvanced, setShowAdvanced] = useState(false)
   const uid = useId()
   const pointsId = `${uid}-points`
   const promptId = `${uid}-prompt`
@@ -39,87 +65,105 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
   const label = TYPE_LABELS[type] || { label: type, icon: '?' }
 
   return (
-    <Card className="overflow-hidden border-l-4 border-l-brand-400">
-      {/* Header */}
-      <div className="flex items-center gap-2 border-b bg-brand-50/40 p-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-eduwell text-sm text-white shadow-glow-brand">
-          {label.icon}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold">{label.label}</span>
-            <Badge variant="info" className="text-[10px]">
-              Câu {index + 1}
-            </Badge>
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <label htmlFor={pointsId} className="text-xs text-[var(--color-muted)]">Điểm:</label>
-          <Input
-            id={pointsId}
-            type="number"
-            value={question.points || 1}
-            onChange={(e) => onChange({ points: Number(e.target.value) })}
-            className="h-7 w-14 px-1 text-center text-xs"
-            min="0"
-            max="100"
-          />
-        </div>
-        {onRemove && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onRemove}
-            aria-label="Xóa câu hỏi"
-            className="h-8 w-8 text-red-500 hover:text-red-700"
+    <div
+      data-testid={`question-editor-${type}`}
+      className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]"
+    >
+      {/* Top bar — inline editorial */}
+      <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-[var(--color-border)] px-4 py-3">
+        <div className="flex items-baseline gap-2">
+          <span aria-hidden="true" className="text-[16px]">
+            {label.icon}
+          </span>
+          <span
+            className="text-[15px] font-medium text-slate-900"
+            style={{ fontFamily: 'var(--font-serif)' }}
           >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        )}
-      </div>
+            {label.label}
+          </span>
+          <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
+            · Câu {index + 1}
+          </span>
+        </div>
 
-      <CardContent className="space-y-3 p-4">
-        {/* Prompt */}
+        <div className="ml-auto flex items-center gap-4 text-[12px]">
+          <label
+            htmlFor={pointsId}
+            className="flex items-center gap-2 text-slate-500"
+          >
+            <span className="uppercase tracking-[0.14em]">Điểm</span>
+            <Input
+              id={pointsId}
+              type="number"
+              value={question.points || 1}
+              onChange={(e) => onChange({ points: Number(e.target.value) })}
+              min="0"
+              max="100"
+              className="h-7 w-14 border-0 border-b border-slate-300 bg-transparent px-1 text-center text-sm focus:border-brand-600 focus:outline-none focus:ring-0"
+            />
+          </label>
+          {onRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              aria-label="Xóa câu hỏi"
+              className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 text-[13px] font-medium text-rose-700 transition hover:border-rose-700"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Xoá
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Body */}
+      <div className="space-y-4 p-4">
+        {/* Prompt — full width */}
         <div className="space-y-1.5">
-          <label htmlFor={promptId} className="text-xs font-semibold text-[var(--color-muted)]">Câu hỏi *</label>
+          <label
+            htmlFor={promptId}
+            className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+          >
+            Câu hỏi <span className="text-rose-500">*</span>
+          </label>
           <Textarea
             id={promptId}
             value={question.prompt}
             onChange={(e) => onChange({ prompt: e.target.value })}
             placeholder="Nhập câu hỏi..."
             rows={2}
-            className="text-sm"
+            className="text-[15px] leading-relaxed"
+            style={{ fontFamily: 'var(--font-serif)' }}
           />
         </div>
 
         {/* Type-specific fields */}
         {children}
 
-        {/* Advanced: explanation + media + theme */}
-        <div className="border-t pt-2">
-          <button
-            type="button"
-            onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex w-full items-center justify-between text-xs font-semibold text-[var(--color-muted)] hover:text-brand-700"
-          >
-            <span className="flex items-center gap-1">
-              <Sparkles className="h-3 w-3" />
-              Nâng cao (giải thích, hình ảnh, theme)
-            </span>
-            {showAdvanced ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-          </button>
-          {showAdvanced && (
-            <div className="mt-2 space-y-2">
-              <div className="space-y-1.5">
-                <label htmlFor={explanationId} className="text-xs font-semibold text-[var(--color-muted)]">Giải thích đáp án</label>
-                <Textarea
-                  id={explanationId}
-                  value={question.explanation || ''}
-                  onChange={(e) => onChange({ explanation: e.target.value })}
-                  placeholder="Giải thích chi tiết khi học viên trả lời sai..."
-                  rows={2}
-                  className="text-sm"
-                />
+        {/* Advanced: 2-col grid (col 1 = explanation, col 2 = media + theme) */}
+        <div className="grid gap-6 border-t border-dashed border-[var(--color-border)] pt-4 sm:grid-cols-2">
+          {/* Col 1: Giải thích (câu trả lời cho client) */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor={explanationId}
+              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+            >
+              Giải thích
+            </label>
+            <Textarea
+              id={explanationId}
+              value={question.explanation || ''}
+              onChange={(e) => onChange({ explanation: e.target.value })}
+              placeholder="Hiện cho bệnh nhân sau khi trả lời — giải thích ngắn vì sao đáp án đúng."
+              rows={4}
+              className="text-sm"
+            />
+          </div>
+
+          {/* Col 2: Media + Theme */}
+          <div className="space-y-4">
+            <div>
+              <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                Media đính kèm
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
                 <MediaField
@@ -150,48 +194,45 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
                   }
                 />
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <label htmlFor={themePrimaryId} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
-                    <Palette className="h-3 w-3" /> Màu chính
-                  </label>
-                  <Input
-                    id={themePrimaryId}
-                    type="color"
-                    value={question.theme?.primary || '#dc8cdb'}
-                    onChange={(e) =>
-                      onChange({ theme: { ...(question.theme || {}), primary: e.target.value } })
-                    }
-                    className="h-8 w-full p-1"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor={themeAccentId} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
-                    <Palette className="h-3 w-3" /> Màu phụ
-                  </label>
-                  <Input
-                    id={themeAccentId}
-                    type="color"
-                    value={question.theme?.accent || '#f6bf9f'}
-                    onChange={(e) =>
-                      onChange({ theme: { ...(question.theme || {}), accent: e.target.value } })
-                    }
-                    className="h-8 w-full p-1"
-                  />
-                </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                Tông màu
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <ColorField
+                  id={themePrimaryId}
+                  label="Chính"
+                  value={question.theme?.primary || '#dc8cdb'}
+                  onChange={(v) =>
+                    onChange({ theme: { ...(question.theme || {}), primary: v } })
+                  }
+                />
+                <ColorField
+                  id={themeAccentId}
+                  label="Phụ"
+                  value={question.theme?.accent || '#f6bf9f'}
+                  onChange={(v) =>
+                    onChange({ theme: { ...(question.theme || {}), accent: v } })
+                  }
+                />
               </div>
             </div>
-          )}
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 
 function MediaField({ id, label, icon, value, onChange }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
+      <label
+        htmlFor={id}
+        className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500"
+      >
         {icon} {label}
       </label>
       <Input
@@ -205,9 +246,35 @@ function MediaField({ id, label, icon, value, onChange }) {
   )
 }
 
+function ColorField({ id, label, value, onChange }) {
+  return (
+    <div className="space-y-1">
+      <label
+        htmlFor={id}
+        className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500"
+      >
+        {label}
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-8 w-10 cursor-pointer rounded border border-slate-300 bg-transparent p-0.5"
+        />
+        <span className="font-mono text-[11px] text-slate-500">{value}</span>
+      </div>
+    </div>
+  )
+}
+
 export function OptionList({ options, correctId, onChange, allowMultiple = false }) {
   return (
     <div className="space-y-1.5">
+      <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+        Đáp án {allowMultiple ? '— tick nhiều đáp án đúng' : '— chọn 1 đáp án đúng'}
+      </div>
       {options.map((opt, i) => {
         const isCorrect = allowMultiple
           ? correctId?.includes(opt.id)
@@ -229,12 +296,12 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
                 }
               }}
               className={cn(
-                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition',
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-bold transition',
                 isCorrect
-                  ? 'border-emerald-500 bg-emerald-500 text-white'
-                  : 'border-[var(--color-border)] text-[var(--color-muted)] hover:border-emerald-300',
+                  ? 'border-brand-500 bg-brand-500 text-white'
+                  : 'border-slate-300 text-slate-400 hover:border-brand-400 hover:text-brand-600',
               )}
-              aria-label={isCorrect ? 'Đáp án đúng' : 'Đặt làm đáp án đúng'}
+              aria-label={isCorrect ? 'Bỏ chọn đáp án đúng' : 'Đặt làm đáp án đúng'}
             >
               {String.fromCharCode(65 + i)}
             </button>
@@ -245,27 +312,25 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
                 next[i] = { ...next[i], text: e.target.value }
                 onChange({ options: next })
               }}
-              placeholder={`Đáp án ${String.fromCharCode(65 + i)}...`}
-              className="h-8 flex-1 text-sm"
+              placeholder={`Đáp án ${String.fromCharCode(65 + i)}…`}
+              className="h-9 flex-1 text-sm"
             />
             {options.length > 2 && (
-              <Button
-                variant="ghost"
-                size="icon"
+              <button
+                type="button"
                 onClick={() => onChange({ options: options.filter((_, j) => j !== i) })}
-                className="h-7 w-7 text-[var(--color-muted)] hover:text-red-500"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                 aria-label="Xóa đáp án"
               >
                 ×
-              </Button>
+              </button>
             )}
           </div>
         )
       })}
       {options.length < 8 && (
-        <Button
-          variant="ghost"
-          size="sm"
+        <button
+          type="button"
           onClick={() =>
             onChange({
               options: [
@@ -274,10 +339,10 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
               ],
             })
           }
-          className="h-7 text-xs"
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[12px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
         >
           + Thêm đáp án
-        </Button>
+        </button>
       )}
     </div>
   )

@@ -4,20 +4,28 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
   Input,
   Label,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
+/**
+ * @file AdminStatsPage — editorial redesign (Phase 5B).
+ *
+ * CRUD các con số hiển thị ở "StatsRow" trên landing.
+ */
 export function AdminStatsPage() {
   const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('platform-stats')
   const { data: items = [], isLoading } = useList()
@@ -37,54 +45,85 @@ export function AdminStatsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="cbt-section-heading flex-1" data-divider="true">
-          <h6>CMS</h6>
-          <h4>Quản lý <em>số liệu nền tảng</em></h4>
-          <p>Các con số hiển thị ở "StatsRow" trên landing.</p>
-        </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus className="h-4 w-4" /> Thêm số liệu
-        </Button>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS"
+          title="Số liệu"
+          em="nền tảng"
+          description="Các con số hiển thị ở 'StatsRow' trên landing."
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm số liệu
+        </button>
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          {isLoading ? (
-            <p className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Đang tải...
-            </p>
-          ) : items.length === 0 ? (
-            <p className="text-center text-sm text-[var(--color-muted)]">Chưa có số liệu nào.</p>
-          ) : (
-            <ul className="cbt-stagger space-y-2">
-              {items.map((s) => (
-                <li
-                  key={s.id}
-                  className="group flex items-center gap-3 rounded-lg border border-[var(--color-border)] p-3 transition-all hover:border-brand-300 hover:shadow-sm"
-                >
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách số liệu"
+        meta={`${items.length} mục`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy số liệu." />
+        ) : items.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có số liệu nào. Bấm 'Thêm số liệu' để bắt đầu."
+          />
+        ) : (
+          <EditorialRowList stagger={140} increment={50}>
+            {items.map((s) => (
+              <EditorialRow key={s.id}>
+                <div className="flex items-center gap-4">
                   <Badge variant="brand" className="shrink-0">{s.key}</Badge>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold">{s.label}</h3>
-                    <div className="mt-0.5 text-xs text-[var(--color-muted)]">
-                      Value: <strong className="text-brand-700">{s.value}{s.suffix || ''}</strong>
+                    <div
+                      className="text-[15px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {s.label}
+                    </div>
+                    <div className="mt-0.5 text-[12px] text-slate-500">
+                      Value:{' '}
+                      <strong className="text-brand-700">
+                        {s.value}{s.suffix || ''}
+                      </strong>
                       {s.source && <> · Nguồn: {s.source}</>}
                       {s.icon && <> · Icon: {s.icon}</>}
                     </div>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => setEditing(s)}>
-                    <Edit className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(s)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="flex shrink-0 items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(s)}
+                      aria-label="Sửa"
+                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(s)}
+                      aria-label="Xoá"
+                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </button>
+                  </div>
+                </div>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
 
       {editing && (
         <StatModal

@@ -83,6 +83,3 @@ export const NativeSelect = forwardRef(function NativeSelect({ className, childr
     </select>
   )
 })
-
-/** Alias giữ tên cũ để 6 caller hiện tại không phải sửa. Sẽ deprecate dần. */
-export const Select = NativeSelect

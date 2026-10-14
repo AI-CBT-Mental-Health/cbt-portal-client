@@ -13,7 +13,7 @@ export {
   CardContent,
   CardFooter,
 } from './card'
-export { Input, Textarea, Label, NativeSelect, Select as SelectLegacy } from './input'
+export { Input, Textarea, Label, NativeSelect } from './input'
 export {
   Select,
   SelectGroup,

@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { LogIn, Mail, Lock } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import {
   Alert,
@@ -13,8 +13,8 @@ import {
   Input,
   Label,
 } from '@/components/ui'
-import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 import { getCurrentUser } from '@/data/mockAuth'
+import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
 import { loginSchema } from '../domain/schemas'
 import { useLogin } from '../data/useLogin'
@@ -30,7 +30,10 @@ const DEMO_ACCOUNTS = [
 ]
 
 /**
- * @file LoginPage — với design soul mới: gradient brand, demo accounts grid.
+ * @file LoginPage — editorial style 2026-10.
+ * - Bỏ icon header gradient `bg-eduwell + shadow-glow-brand` (Bug Tailwind v4).
+ * - Bỏ `bg-brand-50/40 border-dashed` box demo → dùng border-b + spacing editorial.
+ * - Heading serif, button slate-900 (đồng nhất Hero + MidCta).
  */
 export function LoginPage() {
   const navigate = useNavigate()
@@ -55,26 +58,35 @@ export function LoginPage() {
 
   return (
     <>
-      <CardHeader className="text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand">
-          <LogIn className="h-6 w-6" />
+      <CardHeader className="space-y-2 p-0">
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-slate-900 text-white">
+          <LogIn className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
         </div>
-        <CardTitle className="text-2xl">Đăng nhập</CardTitle>
+        <CardTitle
+          className="text-[28px] font-medium leading-tight tracking-[-0.01em]"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          Đăng nhập
+        </CardTitle>
         <CardDescription>Chào mừng bạn quay lại với MIND</CardDescription>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit((data) => login.mutate(data))} className="space-y-4" noValidate>
-          <div className="space-y-2">
+      <CardContent className="mt-6 space-y-5 p-0">
+        <form
+          onSubmit={handleSubmit((data) => login.mutate(data))}
+          className="space-y-5"
+          noValidate
+        >
+          <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
                 placeholder="you@cbt.vn"
                 aria-invalid={!!errors.email}
-                className="pl-10"
+                className="h-11 pl-10"
                 {...register('email')}
               />
             </div>
@@ -85,17 +97,17 @@ export function LoginPage() {
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="password">Mật khẩu</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="password"
                 type="password"
                 autoComplete="current-password"
                 placeholder="••••••"
                 aria-invalid={!!errors.password}
-                className="pl-10"
+                className="h-11 pl-10"
                 {...register('password')}
               />
             </div>
@@ -112,35 +124,46 @@ export function LoginPage() {
             </Alert>
           )}
 
-          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={isSubmitting || login.isPending}>
+          <Button
+            type="submit"
+            disabled={isSubmitting || login.isPending}
+            style={{ color: '#ffffff' }}
+            className="h-11 w-full rounded-md bg-slate-900 text-[15px] font-bold transition hover:bg-brand-700"
+          >
             {login.isPending ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </Button>
 
-          <p className="text-center text-sm text-[var(--color-muted)]">
+          <p className="text-center text-sm text-slate-600">
             Chưa có tài khoản?{' '}
-            <Link to="/register" className="font-semibold text-brand-600 hover:underline">
+            <Link
+              to="/register"
+              className="font-semibold text-slate-900 underline-offset-2 hover:underline"
+            >
               Đăng ký ngay
             </Link>
           </p>
         </form>
 
-        {/* Demo accounts */}
-        <div className="mt-6 rounded-lg border border-dashed border-brand-300 bg-brand-50/40 p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-brand-700">
-            Tài khoản demo (mật khẩu: 123456)
+        {/* Demo accounts — editorial list */}
+        <div className="border-t border-slate-200 pt-5">
+          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+            Tài khoản demo
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-1 text-xs text-slate-500">
+            Mật khẩu: <span className="font-mono text-slate-700">123456</span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-px bg-slate-200">
             {DEMO_ACCOUNTS.map((acc) => (
               <button
                 key={acc.email}
                 type="button"
                 onClick={() => setValue('email', acc.email)}
-                className="group rounded-md border border-brand-200 bg-white px-2 py-1.5 text-left text-xs transition-all duration-200 hover:border-brand-400 hover:shadow-sm"
+                className="group bg-white p-3 text-left transition-colors hover:bg-slate-50"
               >
-                <div className="font-semibold text-brand-700 group-hover:text-brand-800">
-                  {acc.role}
+                <div className="text-xs font-semibold text-slate-900">{acc.role}</div>
+                <div className="mt-0.5 truncate font-mono text-[11px] text-slate-500 group-hover:text-slate-700">
+                  {acc.email}
                 </div>
-                <div className="truncate text-[var(--color-muted)]">{acc.email}</div>
               </button>
             ))}
           </div>

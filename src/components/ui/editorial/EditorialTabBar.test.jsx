@@ -30,11 +30,12 @@ describe('EditorialTabBar', () => {
     expect(matches?.length).toBeGreaterThanOrEqual(2)
   })
 
-  it('tab active có class border-b-2 + text-slate-900', () => {
+  it('tab active có underline + text-slate-900', () => {
     const html = renderToString(
       <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />,
     )
-    expect(html).toMatch(/<button[^>]*border-b-2[^>]*>/)
+    // Underline là span absolute bg-slate-900, không phải border-b-2 trên button
+    expect(html).toMatch(/<span[^>]*bg-slate-900[^>]*>/)
     expect(html).toContain('text-slate-900')
   })
 

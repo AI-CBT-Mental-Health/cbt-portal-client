@@ -14,7 +14,7 @@ vi.mock('@/features/dashboard/data/useDashboard', () => ({
     data: {
       counts: { clients: 12, pendingAlerts: 3, upcomingSessions: 5 },
       upcomingSessions: [
-        { id: 's1', clientName: 'An', scheduledAt: '2026-10-13T09:00:00Z', type: 'video', durationMin: 50, status: 'scheduled' },
+        { id: 's1', clientName: 'An', scheduledAt: '2026-10-13T09:00:00Z', type: 'chat', durationMin: 50, status: 'scheduled' },
       ],
       clients: [
         { id: 'c1', anonCode: 'AN-A7F3', phq9Score: 17, severity: 'moderately_severe', totalSessions: 5, lastSessionAt: '2026-10-09' },
@@ -36,7 +36,7 @@ vi.mock('@/features/schedule/domain/calendarUtils', () => ({
   formatTime: () => '09:00',
 }))
 vi.mock('@/features/schedule/domain/sessionTypes', () => ({
-  SESSION_TYPES: [{ value: 'video', label: 'Trực tuyến' }],
+  SESSION_TYPES: [{ value: 'chat', label: 'Chat ẩn danh' }],
 }))
 
 describe('TherapistDashboardPage — editorial style', () => {

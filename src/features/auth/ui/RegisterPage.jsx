@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Briefcase, Lock, Mail, UserPlus, User as UserIcon } from 'lucide-react'
+import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { UserPlus, Mail, Lock, User as UserIcon, Briefcase } from 'lucide-react'
 
 import {
   Alert,
@@ -13,15 +13,21 @@ import {
   Input,
   Label,
   Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
-import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 import { getCurrentUser } from '@/data/mockAuth'
+import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
 import { registerSchema } from '../domain/schemas'
 import { useRegister } from '../data/useRegister'
 
 /**
- * @file RegisterPage — với design soul mới: gradient brand, icon inputs.
+ * @file RegisterPage — editorial style 2026-10.
+ * - Bỏ icon header gradient + shadow-glow-brand (Bug Tailwind v4).
+ * - Heading serif, button slate-900 (đồng nhất Hero + MidCta + Login).
  */
 export function RegisterPage() {
   const navigate = useNavigate()
@@ -34,6 +40,7 @@ export function RegisterPage() {
     register: formRegister,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -55,32 +62,39 @@ export function RegisterPage() {
 
   return (
     <>
-      <CardHeader className="text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-eduwell text-white shadow-glow-brand">
-          <UserPlus className="h-6 w-6" />
+      <CardHeader className="space-y-2 p-0">
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-slate-900 text-white">
+          <UserPlus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
         </div>
-        <CardTitle className="text-2xl">Đăng ký tài khoản</CardTitle>
-        <CardDescription>Tham gia MIND để bắt đầu hành trình chăm sóc sức khỏe tinh thần</CardDescription>
+        <CardTitle
+          className="text-[28px] font-medium leading-tight tracking-[-0.01em]"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          Đăng ký tài khoản
+        </CardTitle>
+        <CardDescription>
+          Tham gia MIND để bắt đầu hành trình chăm sóc sức khỏe tinh thần
+        </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="mt-6 p-0">
         <form
           onSubmit={handleSubmit((data) => {
             const { confirmPassword, ...payload } = data
             register.mutate(payload)
           })}
-          className="space-y-4"
+          className="space-y-5"
           noValidate
         >
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="fullName">Họ và tên</Label>
             <div className="relative">
-              <UserIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="fullName"
                 autoComplete="name"
                 placeholder="Nguyễn Văn A"
                 aria-invalid={!!errors.fullName}
-                className="pl-10"
+                className="h-11 pl-10"
                 {...formRegister('fullName')}
               />
             </div>
@@ -91,17 +105,17 @@ export function RegisterPage() {
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
                 placeholder="you@cbt.vn"
                 aria-invalid={!!errors.email}
-                className="pl-10"
+                className="h-11 pl-10"
                 {...formRegister('email')}
               />
             </div>
@@ -112,11 +126,16 @@ export function RegisterPage() {
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="role">Vai trò</Label>
-            <Select id="role" {...formRegister('role')}>
-              <option value="client">Thân chủ (tìm kiếm hỗ trợ)</option>
-              <option value="therapist">Tham vấn viên (cung cấp dịch vụ)</option>
+            <Select value={role} onValueChange={(v) => setValue('role', v, { shouldValidate: true })}>
+              <SelectTrigger id="role" className="h-11">
+                <SelectValue placeholder="Chọn vai trò của bạn" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="client">Thân chủ (tìm kiếm hỗ trợ)</SelectItem>
+                <SelectItem value="therapist">Tham vấn viên (cung cấp dịch vụ)</SelectItem>
+              </SelectContent>
             </Select>
             {errors.role && (
               <p className="text-sm text-red-600" role="alert">
@@ -126,30 +145,31 @@ export function RegisterPage() {
           </div>
 
           {role === 'therapist' && (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="specialty">Chuyên môn</Label>
               <div className="relative">
-                <Briefcase className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+                <Briefcase className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <Input
                   id="specialty"
                   placeholder="Trầm cảm, Lo âu, CBT..."
-                  className="pl-10"
+                  className="h-11 pl-10"
                   {...formRegister('specialty')}
                 />
               </div>
             </div>
           )}
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="password">Mật khẩu</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="password"
                 type="password"
                 autoComplete="new-password"
+                placeholder="Tối thiểu 6 ký tự"
                 aria-invalid={!!errors.password}
-                className="pl-10"
+                className="h-11 pl-10"
                 {...formRegister('password')}
               />
             </div>
@@ -160,16 +180,17 @@ export function RegisterPage() {
             )}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="confirmPassword"
                 type="password"
                 autoComplete="new-password"
+                placeholder="Nhập lại mật khẩu"
                 aria-invalid={!!errors.confirmPassword}
-                className="pl-10"
+                className="h-11 pl-10"
                 {...formRegister('confirmPassword')}
               />
             </div>
@@ -186,13 +207,21 @@ export function RegisterPage() {
             </Alert>
           )}
 
-          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={isSubmitting || register.isPending}>
+          <Button
+            type="submit"
+            disabled={isSubmitting || register.isPending}
+            style={{ color: '#ffffff' }}
+            className="h-11 w-full rounded-md bg-slate-900 text-[15px] font-bold transition hover:bg-brand-700"
+          >
             {register.isPending ? 'Đang tạo tài khoản...' : 'Đăng ký'}
           </Button>
 
-          <p className="text-center text-sm text-[var(--color-muted)]">
+          <p className="text-center text-sm text-slate-600">
             Đã có tài khoản?{' '}
-            <Link to="/login" className="font-semibold text-brand-600 hover:underline">
+            <Link
+              to="/login"
+              className="font-semibold text-slate-900 underline-offset-2 hover:underline"
+            >
               Đăng nhập
             </Link>
           </p>

@@ -1,32 +1,40 @@
+import { Search, Shield, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
-import {
-  Award,
-  Check,
-  Filter,
-  Search,
-  Shield,
-  ShieldCheck,
-  X,
-} from 'lucide-react'
 
 import {
   Badge,
-  Button,
-  Card,
-  CardContent,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
   Input,
-  SectionHeading,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  NativeSelect,
 } from '@/components/ui'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
+const CRISIS_OPTIONS = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'yes', label: 'Crisis competent ✓' },
+  { value: 'no', label: 'Không crisis competent' },
+]
+
+const MAX_SEV_OPTIONS = [
+  { value: 'all', label: 'Tất cả severity' },
+  { value: 'mild', label: 'Mild' },
+  { value: 'moderate', label: 'Moderate' },
+  { value: 'moderately-severe', label: 'Mod-Severe' },
+  { value: 'severe', label: 'Severe' },
+];
+
 /**
- * @file AdminCounselorsPage — counselor management với clinical filters.
- * Filter: crisis competent, max severity, modalities, populations.
+ * @file AdminCounselorsPage — editorial redesign (Phase 5B).
+ *
+ * Thay đổi:
+ *  - cbt-section-heading → EditorialHero.
+ *  - Filter trong Card → editorial filter row (NativeSelect + Input hairline).
+ *  - Table bg-brand-50/50 + <tr><td> → EditorialRowList divide-y.
+ *  - Avatar bg-eduwell + "Xem chi tiết" Button → severity dot + chevron-link.
  */
 export function AdminCounselorsPage() {
   const { data } = useCounselors()
@@ -45,144 +53,147 @@ export function AdminCounselorsPage() {
   })
 
   return (
-    <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Quản lý</h6>
-        <h4>Tham vấn <em>viên</em></h4>
-        <p>Quản lý tất cả TVV, filter theo tiêu chí lâm sàng.</p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Một."
+        title="Tham vấn"
+        em="viên"
+        description="Quản lý tất cả TVV, filter theo tiêu chí lâm sàng (crisis competent, max severity, modalities)."
+        cta={{ label: 'Mở triage cảnh báo', href: '/supervisor/threads' }}
+      />
 
       {/* Filters */}
-      <Card>
-        <CardContent className="flex flex-wrap items-end gap-2 p-3">
-          <div className="flex-1 min-w-[200px]">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-              <Input
-                placeholder="Tìm theo tên..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10"
-              />
-            </div>
+      <EditorialSection eyebrow="Hai." title="Bộ lọc" animationDelay={120}>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="relative min-w-[200px] flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Input
+              placeholder="Tìm theo tên..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-9 pl-10 text-[13px]"
+            />
           </div>
-          <div className="min-w-[160px]">
-            <Select value={filterCrisis} onValueChange={setFilterCrisis}>
-              <SelectTrigger aria-label="Crisis competent">
-                <SelectValue placeholder="Tất cả" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả</SelectItem>
-                <SelectItem value="yes">Crisis competent ✓</SelectItem>
-                <SelectItem value="no">Không crisis competent</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="min-w-[180px]">
+            <NativeSelect
+              value={filterCrisis}
+              onChange={(e) => setFilterCrisis(e.target.value)}
+              aria-label="Crisis competent"
+              className="h-9 text-[13px]"
+            >
+              {CRISIS_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </NativeSelect>
           </div>
-          <div className="min-w-[160px]">
-            <Select value={filterMaxSev} onValueChange={setFilterMaxSev}>
-              <SelectTrigger aria-label="Max severity">
-                <SelectValue placeholder="Tất cả severity" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tất cả severity</SelectItem>
-                <SelectItem value="mild">Mild</SelectItem>
-                <SelectItem value="moderate">Moderate</SelectItem>
-                <SelectItem value="moderately-severe">Mod-Severe</SelectItem>
-                <SelectItem value="severe">Severe</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="min-w-[180px]">
+            <NativeSelect
+              value={filterMaxSev}
+              onChange={(e) => setFilterMaxSev(e.target.value)}
+              aria-label="Max severity"
+              className="h-9 text-[13px]"
+            >
+              {MAX_SEV_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </NativeSelect>
           </div>
-          <Badge variant="info" className="px-3 py-2">
+          <Badge variant="info" className="shrink-0 px-3 py-1.5 text-[12px]">
             {filtered.length} kết quả
           </Badge>
-        </CardContent>
-      </Card>
+        </div>
+      </EditorialSection>
 
-      {/* Counselors table */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-brand-50/50">
-                  <th className="p-3 text-left font-semibold">Tham vấn viên</th>
-                  <th className="p-3 text-left font-semibold">Chuyên môn</th>
-                  <th className="p-3 text-center font-semibold">Phương pháp</th>
-                  <th className="p-3 text-center font-semibold">Đối tượng</th>
-                  <th className="p-3 text-center font-semibold">Max Sev</th>
-                  <th className="p-3 text-center font-semibold">Crisis</th>
-                  <th className="p-3 text-right font-semibold">Hành động</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((c) => (
-                  <tr key={c.id} className="border-b transition hover:bg-brand-50/30">
-                    <td className="p-3">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-xs font-bold text-white">
-                          {c.fullName.charAt(0)}
-                        </div>
-                        <div>
-                          <div className="font-semibold">{c.fullName}</div>
-                          <div className="text-xs text-[var(--color-muted)]">{c.title}</div>
-                        </div>
+      {/* Counselors list */}
+      <EditorialSection
+        eyebrow="Ba."
+        title="Danh sách tham vấn viên"
+        meta={`${filtered.length} / ${counselors.length}`}
+        animationDelay={220}
+      >
+        {filtered.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Trống."
+            message="Không có TVV nào khớp bộ lọc hiện tại."
+          />
+        ) : (
+          <EditorialRowList stagger={240} increment={50}>
+            {filtered.map((c) => {
+              const sevVariant =
+                c.maxSeverity === 'severe'
+                  ? 'destructive'
+                  : c.maxSeverity === 'moderately-severe'
+                    ? 'warning'
+                    : 'info'
+              return (
+                <EditorialRow key={c.id} interactive>
+                  <div className="flex items-center gap-4">
+                    {/* Avatar ring (editorial) */}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[15px] font-medium text-white">
+                      {c.fullName?.charAt(0)}
+                    </div>
+
+                    {/* Name + title */}
+                    <div className="min-w-0 w-44 shrink-0">
+                      <div
+                        className="truncate text-[15px] font-medium text-slate-900"
+                        style={{ fontFamily: 'var(--font-serif)' }}
+                      >
+                        {c.fullName}
                       </div>
-                    </td>
-                    <td className="p-3">
+                      <div className="text-[11px] text-slate-500">{c.title}</div>
+                    </div>
+
+                    {/* Specialty chips */}
+                    <div className="hidden flex-1 min-w-0 md:block">
                       <div className="flex flex-wrap gap-1">
-                        {c.specialty.slice(0, 2).map((s) => (
-                          <Badge key={s} variant="brand">
+                        {c.specialty?.slice(0, 2).map((s) => (
+                          <Badge key={s} variant="brand" className="text-[10px]">
                             {s}
                           </Badge>
                         ))}
                       </div>
-                    </td>
-                    <td className="p-3 text-center">
-                      <div className="flex flex-wrap justify-center gap-1">
+                      <div className="mt-1 flex flex-wrap gap-1">
                         {c.treatmentModalities?.slice(0, 3).map((m) => (
                           <Badge key={m} variant="info" className="text-[10px]">
                             {m}
                           </Badge>
                         ))}
                       </div>
-                    </td>
-                    <td className="p-3 text-center">
-                      <div className="text-xs">{c.populationSuitability?.length || 0} nhóm</div>
-                    </td>
-                    <td className="p-3 text-center">
-                      <Badge
-                        variant={
-                          c.maxSeverity === 'severe'
-                            ? 'destructive'
-                            : c.maxSeverity === 'moderately-severe'
-                              ? 'warning'
-                              : 'info'
-                        }
-                      >
+                    </div>
+
+                    {/* Populations count */}
+                    <div className="hidden w-20 text-right text-[12px] tabular-nums text-slate-500 lg:block">
+                      {c.populationSuitability?.length || 0} nhóm
+                    </div>
+
+                    {/* Max severity */}
+                    <div className="hidden w-24 text-center sm:block">
+                      <Badge variant={sevVariant} className="text-[10px]">
                         {c.maxSeverity}
                       </Badge>
-                    </td>
-                    <td className="p-3 text-center">
+                    </div>
+
+                    {/* Crisis icon */}
+                    <div className="hidden w-8 text-center sm:block">
                       {c.crisisCompetent ? (
-                        <ShieldCheck className="mx-auto h-5 w-5 text-emerald-500" />
+                        <ShieldCheck className="mx-auto h-5 w-5 text-emerald-600" />
                       ) : (
-                        <Shield className="mx-auto h-5 w-5 text-[var(--color-muted)]" />
+                        <Shield className="mx-auto h-5 w-5 text-slate-300" />
                       )}
-                    </td>
-                    <td className="p-3 text-right">
-                      <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm">
-                          <Award className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+                    </div>
+
+                    {/* Chevron */}
+                    <svg className="h-3.5 w-3.5 shrink-0 text-slate-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </div>
+                </EditorialRow>
+              )
+            })}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
     </div>
   )
 }

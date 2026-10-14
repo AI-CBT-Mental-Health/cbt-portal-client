@@ -1,29 +1,25 @@
 /**
  * @file QuizBuilder.jsx — main UI cho therapist tạo quiz (14 dạng + Excel + AI + Manual).
  *
- * Layout:
+ * Layout (Phase 7b — editorial redesign):
  * ┌─────────────────────────────────────────────────────────┐
- * │ Header: Title, Description, Points total                 │
+ * │ Header: Title (serif), Description, Settings, Meta      │
  * ├─────────────────────────────────────────────────────────┤
- * │ Tabs: [Tạo thủ công] [Upload Excel] [AI tạo]            │
+ * │ EditorialTabBar: [Kho] [Thủ công] [Excel] [AI]           │
  * ├─────────────────────────────────────────────────────────┤
- * │ Question list (drag-to-reorder, edit/delete)             │
+ * │ EditorialSection per active tab (bank/manual/excel/ai)   │
+ * │ Question list (EditorialRowList divide-y)                │
  * ├─────────────────────────────────────────────────────────┤
- * │ Footer: [Lưu nháp] [Giao bài tập]                       │
+ * │ Footer: [Lưu nháp (inline-link)] [Giao bài tập (brand)]  │
  * └─────────────────────────────────────────────────────────┘
+ *
+ * Phase 7b: thay Card+grid 4 cột cũ cho Manual picker bằng EditorialRow
+ * dạng divide-y + inline-link — đồng bộ với QuestionBankPage /
+ * TherapistClientsPage. BankPicker (mode=bank) và QuestionEditor (khi
+ * expand 1 câu) giữ nguyên pattern cũ vì là component chuyên biệt.
  */
 
-import {
-  Bot,
-  CheckCircle2,
-  FileSpreadsheet,
-  Hand,
-  Library,
-  Save,
-  Send,
-  Trash2,
-  Wand2,
-} from 'lucide-react'
+import { FileSpreadsheet, Save, Send, Trash2, Wand2 } from 'lucide-react'
 import { useCallback, useId, useState } from 'react'
 
 import {
@@ -45,10 +41,11 @@ import {
 
 import { useToastStore } from '@/app/providers/toastStore'
 import {
-  Badge,
   Button,
-  Card,
-  CardContent,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  EditorialTabBar,
   Input,
   MultiSelect,
   Select,
@@ -64,7 +61,6 @@ import { BankPicker } from '@/features/questionBank/ui/BankPicker'
 import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
 import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
 import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
-import { cn } from '@/lib/utils'
 
 
 const EDITORS = {
@@ -222,144 +218,174 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <Card>
-        <CardContent className="space-y-3 p-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <label htmlFor={titleId} className="text-xs font-semibold text-[var(--color-muted)]">Tiêu đề quiz *</label>
-              <Input
-                id={titleId}
-                value={quiz.title}
-                onChange={(e) => updateQuiz({ title: e.target.value })}
-                placeholder="VD: Buổi 4 — Unhelpful Thinking Styles"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor={descId} className="text-xs font-semibold text-[var(--color-muted)]">Mô tả</label>
-              <Input
-                id={descId}
-                value={quiz.description}
-                onChange={(e) => updateQuiz({ description: e.target.value })}
-                placeholder="Mục đích và hướng dẫn..."
-              />
-            </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <label htmlFor={passingId} className="text-xs font-semibold text-[var(--color-muted)]">Điểm đạt (%)</label>
-              <Input
-                id={passingId}
-                type="number"
-                value={quiz.passingScore}
-                onChange={(e) => updateQuiz({ passingScore: Number(e.target.value) })}
-                min="0"
-                max="100"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor={feedbackId} className="text-xs font-semibold text-[var(--color-muted)]">Hiển thị đáp án</label>
-              <Select
-                value={quiz.showFeedback}
-                onValueChange={(v) => updateQuiz({ showFeedback: v })}
-              >
-                <SelectTrigger id={feedbackId}>
-                  <SelectValue placeholder="Chọn thời điểm" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="immediate">Ngay sau mỗi câu</SelectItem>
-                  <SelectItem value="after-submit">Sau khi nộp bài</SelectItem>
-                  <SelectItem value="never">Không hiển thị</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-end justify-end">
-              <Badge variant="brand" className="text-xs">
-                {quiz.questions.length} câu · {totalPoints} điểm
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)]">
-        {[
-          { id: 'bank', label: 'Từ ngân hàng câu hỏi', icon: Library },
-          { id: 'manual', label: 'Tạo thủ công', icon: Hand },
-          { id: 'excel', label: 'Upload Excel/CSV', icon: FileSpreadsheet },
-          { id: 'ai', label: 'AI tạo', icon: Bot },
-        ].map((t) => {
-          const Icon = t.icon
-          const active = mode === t.id
-          return (
-            <button
-              key={t.id}
-              onClick={() => setMode(t.id)}
-              className={cn(
-                'flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium transition',
-                active
-                  ? 'border-brand-500 text-brand-700'
-                  : 'border-transparent text-[var(--color-muted)] hover:text-brand-900',
-              )}
+    <div className="space-y-8">
+      {/* Header — editorial. Bỏ Card cũ, dùng EditorialSection pattern
+          giống TherapistClientsPage / QuestionBankPage: heading serif + meta */}
+      <section>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              htmlFor={titleId}
+              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
             >
-              <Icon className="h-4 w-4" />
-              {t.label}
-            </button>
-          )
-        })}
-      </div>
+              Tiêu đề quiz <span className="text-red-500">*</span>
+            </label>
+            <Input
+              id={titleId}
+              value={quiz.title}
+              onChange={(e) => updateQuiz({ title: e.target.value })}
+              placeholder="VD: Buổi 4 — Unhelpful Thinking Styles"
+              className="h-9 border-0 border-b border-slate-300 bg-transparent px-0 text-[16px] focus:border-brand-600 focus:outline-none focus:ring-0"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor={descId}
+              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+            >
+              Mô tả
+            </label>
+            <Input
+              id={descId}
+              value={quiz.description}
+              onChange={(e) => updateQuiz({ description: e.target.value })}
+              placeholder="Mục đích và hướng dẫn..."
+              className="h-9 text-sm"
+            />
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <label
+              htmlFor={passingId}
+              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+            >
+              Điểm đạt (%)
+            </label>
+            <Input
+              id={passingId}
+              type="number"
+              value={quiz.passingScore}
+              onChange={(e) => updateQuiz({ passingScore: Number(e.target.value) })}
+              min="0"
+              max="100"
+              className="h-9 text-sm"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor={feedbackId}
+              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+            >
+              Hiển thị đáp án
+            </label>
+            <Select
+              value={quiz.showFeedback}
+              onValueChange={(v) => updateQuiz({ showFeedback: v })}
+            >
+              <SelectTrigger id={feedbackId} className="h-9 text-sm">
+                <SelectValue placeholder="Chọn thời điểm" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="immediate">Ngay sau mỗi câu</SelectItem>
+                <SelectItem value="after-submit">Sau khi nộp bài</SelectItem>
+                <SelectItem value="never">Không hiển thị</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-end justify-end">
+            <span
+              className="text-[12px] uppercase tracking-[0.14em] text-slate-500"
+              data-testid="quiz-meta"
+            >
+              {quiz.questions.length} câu · {totalPoints} điểm
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Tabs — dùng EditorialTabBar underline (giống QuestionBankPage) */}
+      <EditorialTabBar
+        tabs={[
+          { id: 'bank', label: 'Từ ngân hàng câu hỏi' },
+          { id: 'manual', label: 'Tạo thủ công' },
+          { id: 'excel', label: 'Upload Excel/CSV' },
+          { id: 'ai', label: 'AI tạo' },
+        ]}
+        active={mode}
+        onChange={setMode}
+      />
 
       {/* Bank tab — kéo câu có sẵn từ kho chung (admin) hoặc kho riêng. */}
       {mode === 'bank' && (
-        <Card>
-          <CardContent className="p-4">
-            <BankPicker onPick={addQuestionFromBank} />
-          </CardContent>
-        </Card>
+        <BankPicker onPick={addQuestionFromBank} />
       )}
 
-      {/* Manual tab — Add question picker */}
+      {/* Manual tab — Add question picker (inline-link editorial)
+       *
+       * Layout mới (Phase 7b): danh sách 14 dạng hiển thị dạng inline-link
+       * chia cột 2 (sm:grid-cols-2), mỗi dòng có icon + label + dấu · ngăn
+       * cách với description nhỏ bên dưới. Match pattern EditorialRow.
+       * Trước đây là Card grid 4 cột với border + hover bg-brand-50 — quá
+       * nặng, không đồng bộ với editorial của QuestionBankPage.
+       */}
       {mode === 'manual' && (
-        <Card>
-          <CardContent className="p-4">
-            <p className="mb-2 text-xs font-semibold text-[var(--color-muted)]">
-              + Thêm câu hỏi (chọn 1 trong 14 dạng):
-            </p>
-            <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {QUIZ_TYPES.map((type) => {
-                const meta = TYPE_LABELS[type]
-                return (
+        <EditorialSection
+          title="Thêm câu hỏi"
+          meta="Chọn 1 trong 14 dạng"
+          animationDelay={0}
+          className="border-b-0"
+        >
+          {/* Picker 14 dạng — đặt trong scroll viewport (max-h-96) để page không
+              bị kéo dài khi thêm dạng mới trong tương lai. Thin scrollbar Tailwind
+              chỉ hiện khi hover để giữ tone editorial (không có chrome dày). */}
+          <ul className="max-h-96 divide-y divide-[var(--color-border)] overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:theme(colors.slate.300)_transparent] hover:[&::-webkit-scrollbar]:w-1.5 hover:[&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
+            {QUIZ_TYPES.map((type) => {
+              const meta = TYPE_LABELS[type]
+              return (
+                <li key={type}>
                   <button
-                    key={type}
                     type="button"
                     onClick={() => addQuestion(type)}
-                    className="flex items-center gap-2 rounded-md border border-[var(--color-border)] p-2 text-left text-xs transition hover:border-brand-400 hover:bg-brand-50"
+                    data-testid={`add-question-${type}`}
+                    className="group flex w-full items-baseline gap-3 py-3 text-left transition"
                   >
-                    <span className="text-lg">{meta.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold">{meta.label}</div>
-                      <div className="truncate text-[10px] text-[var(--color-muted)]">
-                        {meta.description}
-                      </div>
-                    </div>
+                    <span aria-hidden="true" className="text-[15px]">
+                      {meta.icon}
+                    </span>
+                    <span
+                      className="border-b border-transparent pb-0.5 text-[15px] font-medium text-slate-900 transition group-hover:border-brand-600 group-hover:text-brand-700"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {meta.label}
+                    </span>
+                    <span className="text-[12px] text-slate-500">· {meta.description}</span>
                   </button>
-                )
-              })}
-            </div>
-          </CardContent>
-        </Card>
+                </li>
+              )
+            })}
+          </ul>
+        </EditorialSection>
       )}
 
       {/* Excel tab */}
       {mode === 'excel' && (
-        <Card>
-          <CardContent className="space-y-3 p-4">
+        <EditorialSection
+          title="Upload Excel/CSV"
+          meta="Import hàng loạt"
+          animationDelay={0}
+          className="border-b-0"
+        >
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={downloadCsvTemplate}>
-                <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5" /> Tải template CSV
-              </Button>
+              <button
+                type="button"
+                onClick={downloadCsvTemplate}
+                className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" /> Tải template CSV
+              </button>
               <label className="cursor-pointer">
                 <input
                   type="file"
@@ -367,16 +393,16 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                   className="hidden"
                   onChange={(e) => e.target.files?.[0] && handleExcelFile(e.target.files[0])}
                 />
-                <span className="inline-flex h-9 items-center rounded-md bg-brand-500 px-3 text-sm font-medium text-white hover:bg-brand-600">
-                  <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5" /> Upload file
+                <span className="group inline-flex items-center gap-1.5 border-b border-brand-600 pb-0.5 text-[13px] font-medium text-brand-700 transition hover:border-brand-700">
+                  <FileSpreadsheet className="h-3.5 w-3.5" /> Upload file
                 </span>
               </label>
-              <span className="text-xs text-[var(--color-muted)]">
+              <span className="text-[12px] text-slate-500">
                 Hỗ trợ .csv và .xlsx (tối đa 14 dạng — hiện tại template hỗ trợ MCQ, multi, T/F, fillblank)
               </span>
             </div>
             {excelErrors.length > 0 && (
-              <div className="rounded-md bg-amber-50 p-2 text-xs">
+              <div className="rounded-md border-2 border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
                 <strong>⚠ Có {excelErrors.length} lỗi:</strong>
                 <ul className="mt-1 list-disc pl-5">
                   {excelErrors.slice(0, 5).map((e, i) => (
@@ -385,154 +411,231 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 </ul>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </EditorialSection>
       )}
 
-      {/* AI tab */}
+      {/* AI tab — Phase 7b editorial redesign
+       *
+       * Vấn đề của version cũ (turn trước): 3 ô input cao bằng nhau xếp dọc
+       * — nhìn giống form admin, không có narrative "đây là nơi bạn viết
+       * prompt cho AI". Layout mới:
+       *
+       *   ┌─ Hero prompt (serif 18px textarea, lớn) ──────────────┐
+       *   │ "Dán objectives + agenda của buổi học..."            │
+       *   └────────────────────────────────────────────────────────┘
+       *   Hoặc thử:  [Buổi 1 — CBT intro]  [Buổi 4 — Thinking] …
+       *
+       *   Số câu: [5]   Dạng: [MCQ, Multi]                [Generate →]
+       *                                              ^-- Button brand đầy đủ
+       */}
       {mode === 'ai' && (
-        <Card>
-          <CardContent className="space-y-3 p-4">
-            <div className="space-y-1.5">
-              <label htmlFor={aiPromptId} className="text-xs font-semibold text-[var(--color-muted)]">
-                Prompt / Ngữ cảnh (text từ buổi học)
+        <EditorialSection
+          title="AI tạo"
+          meta="Sinh câu hỏi từ prompt"
+          animationDelay={0}
+          className="border-b-0"
+        >
+          <div className="space-y-6">
+            {/* Hero — prompt textarea lớn, serif, làm điểm nhấn */}
+            <div className="space-y-2">
+              <label
+                htmlFor={aiPromptId}
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+              >
+                Prompt · Ngữ cảnh buổi học
               </label>
               <Textarea
                 id={aiPromptId}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 placeholder="Dán objectives + agenda của buổi học, hoặc ghi chú tình trạng bệnh nhân muốn kiểm tra..."
-                rows={3}
+                rows={5}
+                className="resize-y text-[18px] leading-relaxed"
+                style={{ fontFamily: 'var(--font-serif)' }}
               />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label htmlFor={aiCountId} className="text-xs font-semibold text-[var(--color-muted)]">Số câu</label>
-                <Input
-                  id={aiCountId}
-                  type="number"
-                  value={aiCount}
-                  onChange={(e) => setAiCount(Number(e.target.value))}
-                  min="1"
-                  max="20"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label
-                  htmlFor={aiTypesId}
-                  className="text-xs font-semibold text-[var(--color-muted)]"
-                >
-                  Dạng câu hỏi (chọn nhiều)
-                </label>
-                <MultiSelect
-                  id={aiTypesId}
-                  options={QUIZ_TYPES.map((t) => ({
-                    value: t,
-                    label: TYPE_LABELS[t]?.label || t,
-                    icon: TYPE_LABELS[t]?.icon,
-                  }))}
-                  value={aiTypes}
-                  onChange={setAiTypes}
-                  placeholder="Chọn 1 hoặc nhiều dạng câu..."
-                />
-                <p className="text-[10px] text-[var(--color-muted)]">
-                  Đã chọn: {aiTypes.length} dạng
-                </p>
+              {/* Chips — 4 ví dụ prompt preset, click là fill vào textarea */}
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  Hoặc thử
+                </span>
+                {[
+                  { label: 'Buổi 1 — CBT intro', prompt: 'Buổi 1: Giới thiệu CBT. Mục tiêu: hiểu mối liên hệ suy nghĩ - cảm xúc - hành vi. 5 câu trắc nghiệm cơ bản về cognitive triad.' },
+                  { label: 'Buổi 4 — Thinking styles', prompt: 'Buổi 4: 7 unhelpful thinking styles (Beck). Tạo câu hỏi giúp bệnh nhân nhận diện distortion trong tình huống thực tế của họ.' },
+                  { label: 'Buổi 7 — Behavioral activation', prompt: 'Buổi 7: Behavioral activation. Hoạt động → mood. Tạo câu hỏi về activity scheduling và pleasure/mastery rating.' },
+                  { label: 'Ôn tập cuối khóa', prompt: 'Ôn tập toàn bộ 12 buổi CBT. 10 câu hỏi hỗn hợp (MCQ + multi + T/F) kiểm tra kiến thức cốt lõi.' },
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setAiPrompt(preset.prompt)}
+                    className="group inline-flex items-center gap-1 border-b border-transparent pb-0.5 text-[12px] text-slate-500 transition hover:border-brand-600 hover:text-brand-700"
+                  >
+                    <Wand2 className="h-3 w-3" />
+                    <span>{preset.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
-            <Button
-              variant="brand"
-              onClick={handleAIGenerate}
-              disabled={!aiPrompt.trim() || aiQuizGen.isPending}
-            >
-              <Wand2 className="mr-1.5 h-4 w-4" />
-              {aiQuizGen.isPending ? 'AI đang tạo...' : 'Generate với AI'}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
 
-      {/* Question list */}
-      {quiz.questions.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="flex items-center gap-2 text-sm font-bold">
-            <CheckCircle2 className="h-4 w-4 text-brand-500" />
-            Danh sách câu hỏi ({quiz.questions.length})
-          </h4>
-          {quiz.questions.map((q, i) => {
-            const Editor = EDITORS[q.type]
-            const isExpanded = expandedIdx === i
-            return (
-              <Card key={q.id} className="overflow-hidden">
-                <div className="flex items-center gap-2 border-b bg-brand-50/40 p-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-eduwell text-xs text-white">
-                    {TYPE_LABELS[q.type]?.icon}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="truncate text-sm font-semibold">{q.prompt || '(câu hỏi trống)'}</p>
-                    <p className="text-[10px] text-[var(--color-muted)]">
-                      {TYPE_LABELS[q.type]?.label} · {q.points} điểm
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => moveQuestion(i, -1)}
-                    disabled={i === 0}
-                    className="h-7 w-7"
+            {/* Settings inline — Số câu + Dạng câu hỏi + Generate CTA */}
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-dashed border-[var(--color-border)] pt-4">
+              <div className="flex flex-wrap items-end gap-6">
+                <div className="space-y-1">
+                  <label
+                    htmlFor={aiCountId}
+                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
                   >
-                    ↑
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => moveQuestion(i, 1)}
-                    disabled={i === quiz.questions.length - 1}
-                    className="h-7 w-7"
-                  >
-                    ↓
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setExpandedIdx(isExpanded ? null : i)}
-                    className="h-7"
-                  >
-                    {isExpanded ? 'Thu gọn' : 'Sửa'}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeQuestion(i)}
-                    className="h-7 w-7 text-red-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-                {isExpanded && Editor && (
-                  <Editor
-                    question={q}
-                    onChange={(patch) => updateQuestion(i, patch)}
-                    onRemove={() => removeQuestion(i)}
-                    index={i}
+                    Số câu
+                  </label>
+                  <Input
+                    id={aiCountId}
+                    type="number"
+                    value={aiCount}
+                    onChange={(e) => setAiCount(Number(e.target.value))}
+                    min="1"
+                    max="20"
+                    className="h-9 w-20 text-sm"
                   />
-                )}
-              </Card>
-            )
-          })}
-        </div>
+                </div>
+                <div className="min-w-[280px] flex-1 space-y-1">
+                  <label
+                    htmlFor={aiTypesId}
+                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                  >
+                    Dạng câu hỏi · đã chọn {aiTypes.length}
+                  </label>
+                  <MultiSelect
+                    id={aiTypesId}
+                    options={QUIZ_TYPES.map((t) => ({
+                      value: t,
+                      label: TYPE_LABELS[t]?.label || t,
+                      icon: TYPE_LABELS[t]?.icon,
+                    }))}
+                    value={aiTypes}
+                    onChange={setAiTypes}
+                    placeholder="Chọn 1 hoặc nhiều dạng câu..."
+                  />
+                </div>
+              </div>
+              <Button
+                variant="brand"
+                onClick={handleAIGenerate}
+                disabled={!aiPrompt.trim() || aiQuizGen.isPending}
+                className="shrink-0"
+              >
+                <Wand2 className="mr-1.5 h-4 w-4" />
+                {aiQuizGen.isPending ? 'AI đang tạo...' : 'Generate →'}
+              </Button>
+            </div>
+          </div>
+        </EditorialSection>
       )}
 
-      {/* Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-        <p className="text-xs text-[var(--color-muted)]">
+      {/* Question list — EditorialRowList với divide-y + EditorialRow
+       *
+       * Trước đây mỗi câu là 1 Card có header bg-brand-50/40 + icon tròn —
+       * nặng, không editorial. Nay flatten thành 1 danh sách divide-y, mỗi
+       * row có icon leading + serif title + meta, action dùng inline-link.
+       */}
+      {quiz.questions.length > 0 && (
+        <EditorialSection
+          title="Danh sách câu hỏi"
+          meta={`${quiz.questions.length} câu`}
+          animationDelay={0}
+          className="border-b-0"
+        >
+          <EditorialRowList stagger={0} increment={0}>
+            {quiz.questions.map((q, i) => {
+              const Editor = EDITORS[q.type]
+              const isExpanded = expandedIdx === i
+              return (
+                <EditorialRow key={q.id} size="lg">
+                  <div className="flex flex-wrap items-baseline gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="text-[18px]"
+                      title={TYPE_LABELS[q.type]?.label}
+                    >
+                      {TYPE_LABELS[q.type]?.icon}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className="truncate text-[16px] font-medium text-slate-900"
+                        style={{ fontFamily: 'var(--font-serif)' }}
+                      >
+                        {q.prompt || '(câu hỏi trống)'}
+                      </p>
+                      <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                        Câu {i + 1} · {TYPE_LABELS[q.type]?.label} · {q.points} điểm
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3 text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() => moveQuestion(i, -1)}
+                        disabled={i === 0}
+                        className="border-b border-transparent pb-0.5 text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
+                        aria-label="Di chuyển lên"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveQuestion(i, 1)}
+                        disabled={i === quiz.questions.length - 1}
+                        className="border-b border-transparent pb-0.5 text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
+                        aria-label="Di chuyển xuống"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIdx(isExpanded ? null : i)}
+                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      >
+                        {isExpanded ? 'Thu gọn' : 'Sửa'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeQuestion(i)}
+                        className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 text-[13px] font-medium text-rose-700 transition hover:border-rose-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Xoá
+                      </button>
+                    </div>
+                  </div>
+                  {isExpanded && Editor && (
+                    <div className="mt-4 border-t border-dashed border-[var(--color-border)] pt-4">
+                      <Editor
+                        question={q}
+                        onChange={(patch) => updateQuestion(i, patch)}
+                        onRemove={() => removeQuestion(i)}
+                        index={i}
+                      />
+                    </div>
+                  )}
+                </EditorialRow>
+              )
+            })}
+          </EditorialRowList>
+        </EditorialSection>
+      )}
+
+      {/* Footer — inline-link + Button brand. Match pattern Editor + QuestionBank. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
+        <p className="text-[12px] uppercase tracking-[0.14em] text-slate-500">
           {quiz.questions.length} câu · {totalPoints} điểm
         </p>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => onSave?.(quiz)} disabled={!quiz.title || !quiz.questions.length}>
-            <Save className="mr-1.5 h-4 w-4" />
-            Lưu nháp
-          </Button>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => onSave?.(quiz)}
+            disabled={!quiz.title || !quiz.questions.length}
+            className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Save className="h-3.5 w-3.5" /> Lưu nháp
+          </button>
           <Button
             variant="brand"
             onClick={() => onAssign?.(quiz)}
