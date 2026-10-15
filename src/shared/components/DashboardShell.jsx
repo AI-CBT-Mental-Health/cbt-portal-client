@@ -420,7 +420,7 @@ function ClientDashboardShell({
   onLogout,
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
+    <div className="flex h-screen flex-col bg-[var(--color-bg)]">
       {/* Sub-header (569 pattern: greeting + user actions) */}
       <div className="hidden border-b border-[var(--color-border)] bg-[var(--color-surface-2)] md:block">
         <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
@@ -476,8 +476,8 @@ function ClientDashboardShell({
         </div>
       </div>
 
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="h-full min-h-0 px-4 sm:px-6 lg:px-8">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>
@@ -655,7 +655,7 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
   // Admin render dạng groups; therapist/supervisor render flat core.
   const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
-    <div className="flex min-h-screen bg-[var(--color-bg)]">
+    <div className="flex h-screen bg-[var(--color-bg)]">
       {/* Sidebar glassmorphism (607 pattern) */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
         <div className="border-b border-[var(--color-border)] p-5">
@@ -742,8 +742,8 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
             </div>
           </div>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="h-full min-h-0 px-4 sm:px-6 lg:px-8">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>

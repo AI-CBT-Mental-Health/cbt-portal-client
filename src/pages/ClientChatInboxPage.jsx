@@ -31,7 +31,7 @@ export function ClientChatInboxPage() {
 
   return (
     <div
-      className="-mx-4 flex h-full min-h-0 overflow-hidden border border-slate-200 border-x-0 bg-white sm:-mx-6 lg:-mx-8"
+      className="-mx-4 flex h-full min-h-0 flex-1 overflow-hidden border border-slate-200 border-x-0 bg-white sm:-mx-6 lg:-mx-8"
       data-testid="client-chat-inbox"
     >
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
@@ -74,7 +74,7 @@ export function ClientChatInboxPage() {
       {/* ── Main: thread hoặc empty state ──────────────────────────────── */}
       <main
         className={[
-          'flex-1 overflow-hidden',
+          'h-full min-h-0 flex-1 overflow-hidden',
           activeThreadId ? 'flex flex-col' : 'hidden md:flex md:flex-col',
         ].join(' ')}
       >

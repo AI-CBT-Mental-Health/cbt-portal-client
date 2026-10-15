@@ -87,7 +87,7 @@ export function CounselorChatInboxPage() {
       {/* ── Main: thread hoặc empty state ──────────────────────────────── */}
       <main
         className={[
-          'flex-1 overflow-hidden',
+          'h-full min-h-0 flex-1 overflow-hidden',
           activeThreadId ? 'flex flex-col' : 'hidden md:flex md:flex-col',
         ].join(' ')}
       >
