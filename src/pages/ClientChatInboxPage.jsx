@@ -31,7 +31,7 @@ export function ClientChatInboxPage() {
 
   return (
     <div
-      className="absolute left-0 right-0 top-[106px] bottom-0 flex overflow-hidden border border-slate-200 border-y-0 bg-white"
+      className="-mx-4 flex h-full min-h-0 overflow-hidden border border-slate-200 border-x-0 bg-white sm:-mx-6 lg:-mx-8"
       data-testid="client-chat-inbox"
     >
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
