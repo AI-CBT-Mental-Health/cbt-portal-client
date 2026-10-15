@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
-  Badge,
   EditorialEmpty,
   EditorialHero,
   EditorialRow,
@@ -23,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { getCurrentUser } from '@/stores/authStore'
+import { useDossierStore } from '@/stores/dossierStore'
 
 /**
  * @file TherapistClientsPage — editorial redesign (Phase 2b).
@@ -76,6 +76,25 @@ export function TherapistClientsPage() {
 
   const user = getCurrentUser()
   const canClaim = user?.role === 'therapist' || user?.role === 'supervisor' || user?.role === 'admin'
+
+  /**
+   * Auto-mở Drawer khi vào trang này với `openClientId` từ dossier store —
+   * counselor bấm icon "Mở hồ sơ bệnh nhân" trên header chat sẽ navigate
+   * sang đây và Drawer mở sẵn với client tương ứng. Sau khi sync xong,
+   * gọi clear() để lần sau vào trang bình thường không tự mở nhầm.
+   *
+   * Dùng pattern "adjusting state when a prop/store value changes" — React
+   * không khuyến khích setState trong useEffect vì gây cascading render.
+   * (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+   */
+  const openClientId = useDossierStore((s) => s.openClientId)
+  const clearDossier = useDossierStore((s) => s.clear)
+  const [prevOpenId, setPrevOpenId] = useState(null)
+  if (openClientId && openClientId !== prevOpenId) {
+    setPrevOpenId(openClientId)
+    setSelectedId(openClientId)
+    clearDossier()
+  }
 
   const clients = useMemo(() => {
     const list = (clientsData?.clients || []).map((c) => ({ ...c }))
