@@ -45,7 +45,9 @@ export class ClientIntakePage extends BasePage {
     return this.page.getByRole('button', { name: /Bắt đầu — khi bạn sẵn sàng/i })
   }
   get continueButton() {
-    return this.page.getByRole('button', { name: /^Tiếp tục$|^Hoàn thành phần này$/i })
+    // Text thật trong DOM: "Tiếp tục →" (có mũi tên) hoặc "Hoàn thành phần này".
+    // Dùng `name: /Tiếp tục|Hoàn thành phần này/i` để match cả 2.
+    return this.page.getByRole('button', { name: /Tiếp tục|Hoàn thành phần này/i })
   }
   get finishButton() {
     return this.page.getByRole('button', { name: /Hoàn thành & gặp tham vấn viên/i })
@@ -53,11 +55,15 @@ export class ClientIntakePage extends BasePage {
 
   async goto() {
     await this.page.goto('/client/intake')
-    await this.expectLoaded(/\/client\/intake/, this.continueButton)
+    // Step 1 (consent) chưa có nút "Tiếp tục" — chỉ có breath anchor.
+    // Đợi signature element của step 1: checkbox consent.
+    await this.expectLoaded(/\/client\/intake/, this.consentCheckbox)
   }
 
   async acceptConsent() {
-    await this.consentCheckbox.check()
+    // Checkbox có class `sr-only` (visually hidden) + span overlay.
+    // Click label chứa checkbox thay vì input để tránh span intercept.
+    await this.page.getByText('Tôi đã đọc và đồng ý với ba điều trên.').click()
   }
 
   async clickBegin() {
@@ -98,9 +104,8 @@ export class ClientIntakePage extends BasePage {
   }
 
   async pickLifestyle({ sleep, exercise, socialSupport }) {
-    // 3 nhóm lifestyle, mỗi nhóm click button có label = value.
-    // sleepOptions: 'good' | 'fair' | 'poor' → label "Tốt" | "Trung bình" | "Kém".
-    // Tuy nhiên, nhiều nhóm có label "Trung bình" → dùng locator chính xác hơn.
+    // Button accessible name = label + desc (vd: "Trung bình 5-7 giờ, hoặc không đều").
+    // Dùng regex không anchor để match cả 2 phần.
     const sleepLabel = { good: 'Tốt', fair: 'Trung bình', poor: 'Kém' }[sleep]
     const exerciseLabel = {
       regular: 'Thường xuyên',
@@ -113,9 +118,24 @@ export class ClientIntakePage extends BasePage {
       weak: 'Yếu, hoặc rất ít',
     }[socialSupport]
 
-    await this.page.getByRole('button', { name: new RegExp(`^${sleepLabel}$`) }).first().click()
-    await this.page.getByRole('button', { name: new RegExp(`^${exerciseLabel}$`) }).first().click()
-    await this.page.getByRole('button', { name: new RegExp(`^${socialLabel}$`) }).first().click()
+    // Đợi step 3 render xong.
+    await this.page.getByText('Giấc ngủ').waitFor({ state: 'visible', timeout: 15_000 })
+
+    // Helper: tìm group theo heading h3, click button trong đó.
+    async function clickInGroup(headingText, buttonLabel) {
+      // Tìm heading h3 có text = headingText, sau đó đi lên DOM ancestor gần nhất
+      // là div cha của nó, tìm button trong div đó.
+      const heading = this.page.locator(`h3:text-is("${headingText}")`).first()
+      await heading.waitFor({ state: 'visible', timeout: 10_000 })
+      // Group container là ancestor div gần nhất chứa cả heading + buttons.
+      // Dùng :has() với heading làm anchor.
+      const group = this.page.locator('div').filter({ has: this.page.locator(`h3:text-is("${headingText}")`) }).first()
+      await group.getByRole('button', { name: new RegExp(buttonLabel) }).first().click()
+    }
+
+    await clickInGroup.call(this, 'Giấc ngủ', sleepLabel)
+    await clickInGroup.call(this, 'Vận động thể chất', exerciseLabel)
+    await clickInGroup.call(this, 'Hỗ trợ xã hội', socialLabel)
   }
 
   // ─── Step 4: broad goal + operational goals ─────────────────────
@@ -140,24 +160,40 @@ export class ClientIntakePage extends BasePage {
 
   // ─── Step 5: suitability ───────────────────────────────────────
 
+  /**
+   * Helper: tìm EditorialQuestion theo heading h3, click button trong đó.
+   * @param {string} questionText  Câu hỏi (heading h3).
+   * @param {string} optionLabel   Label của option (regex match).
+   */
+  async _clickInQuestion(questionText, optionLabel) {
+    const heading = this.page.locator(`h3:text-is("${questionText}")`).first()
+    await heading.waitFor({ state: 'visible', timeout: 10_000 })
+    const group = this.page.locator('div').filter({
+      has: this.page.locator(`h3:text-is("${questionText}")`),
+    }).first()
+    await group.getByRole('button', { name: new RegExp(optionLabel) }).first().click()
+  }
+
   async pickMotivation(level) {
     // 4 options: 'Đang phân vân' | 'Có chút' | 'Khá quyết tâm' | 'Rất cao'.
-    await this.page.getByRole('button', { name: new RegExp(level) }).first().click()
+    await this._clickInQuestion('Bạn có thực sự muốn thay đổi tình trạng hiện tại?', level)
   }
 
   async pickTimeCommitment(option) {
     // 3 options: 'Hằng tuần' | 'Hai tuần một lần' | 'Linh hoạt'.
-    await this.page.getByRole('button', { name: new RegExp(`^${option}$`) }).first().click()
+    await this._clickInQuestion('Bạn có thể dành bao nhiêu thời gian mỗi tuần?', option)
   }
 
   async pickSocialSupport(level) {
     // 4 options: 'Một mình' | 'Vài người' | 'Gia đình, hoặc bạn thân' | 'Vững vàng'.
-    await this.page.getByRole('button', { name: new RegExp(`^${level}$`) }).first().click()
+    await this._clickInQuestion('Gia đình hoặc bạn bè có hỗ trợ bạn lúc này không?', level)
   }
 
   // ─── Navigation ────────────────────────────────────────────────
 
   async next({ flowName = '02-client-intake', step = '' } = {}) {
+    // Scroll button vào view trước (PHQ-9 step rất dài → button ở cuối).
+    await this.continueButton.scrollIntoViewIfNeeded()
     await this.continueButton.click()
     await this.page.waitForTimeout(500)
     if (step) await stepShot(this.page, flowName, `step-${step}-loaded`)
