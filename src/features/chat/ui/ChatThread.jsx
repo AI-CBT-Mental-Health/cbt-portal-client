@@ -23,7 +23,6 @@ import {
   Paperclip,
   Send,
   Smile,
-  WifiOff,
 } from 'lucide-react'
 import { format, isToday, isYesterday } from 'date-fns'
 
@@ -303,10 +302,10 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
         data-testid="chat-input-area"
       >
         <div className="mx-auto max-w-2xl">
-          {/* Status row — compact eyebrow + brand badges (single row) */}
+          {/* Status row — encryption badge only (Phase 11: ẩn ConnectionPill
+              vì nhiễu UX; vẫn log connected state trong console nếu debug). */}
           <div className="mb-1.5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.16em]">
             <div className="flex items-center gap-2.5 text-slate-500">
-              <ConnectionPill connected={connected} />
               {encryptionBadge && (
                 <span
                   className="hidden items-center gap-1 text-emerald-700 sm:inline-flex"
@@ -408,33 +407,6 @@ function DaySeparator({ day, label }) {
       </span>
       <span className="h-px flex-1 bg-slate-200" />
     </div>
-  )
-}
-
-function ConnectionPill({ connected }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5',
-        connected ? 'text-emerald-700' : 'text-rose-600',
-      )}
-      data-testid="chat-connection-status"
-    >
-      {connected ? (
-        <>
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-          </span>
-          <span>Đã kết nối</span>
-        </>
-      ) : (
-        <>
-          <WifiOff className="h-3 w-3" />
-          <span>Mất kết nối · đang thử lại</span>
-        </>
-      )}
-    </span>
   )
 }
 

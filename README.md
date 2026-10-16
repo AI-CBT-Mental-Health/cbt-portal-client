@@ -208,8 +208,8 @@ Template mặc định (`cp .env.example .env.development` nếu cần tạo l�
 ```bash
 # Backend API — phải khớp `API_PREFIX` của BE (api-cbt-portal-client).
 # BE mount toàn bộ route dưới `/api/v1`, KHÔNG phải `/api`.
-VITE_API_URL=http://localhost:8000/api/v1
-VITE_API_BASE_URL=http://localhost:8000/api/v1   # alias cũ — giữ để tương thích script/tooling
+VITE_API_URL=http://localhost:3000/api/v1
+VITE_API_BASE_URL=http://localhost:3000/api/v1   # alias cũ — giữ để tương thích script/tooling
 VITE_APP_NAME=CBT Portal
 
 # Cloudinary (phải khớp CLOUDINARY_CLOUD_NAME trong api-cbt-portal-client/.env)
@@ -223,15 +223,15 @@ VITE_USE_MOCK=false
 
 `vite.config.js` đã setup proxy 2 đường:
 
-- `/api/*` → `http://localhost:8000` (REST).
-- `/chat` → `http://localhost:8000` (WebSocket — `ws: true`).
+- `/api/*` → `http://localhost:3000` (REST).
+- `/chat` → `http://localhost:3000` (WebSocket — `ws: true`).
 
 Mục tiêu: E2E test chạy 1 origin duy nhất (FE ở 5173), tránh phải đụng CORS.
 
 Nếu BE chạy ở host khác, override bằng biến `VITE_API_PROXY_TARGET`:
 
 ```bash
-VITE_API_PROXY_TARGET=http://192.168.1.50:8000 npm run dev
+VITE_API_PROXY_TARGET=http://192.168.1.50:3000 npm run dev
 ```
 
 ## Semantic Versioning
@@ -256,7 +256,7 @@ Mọi thay đổi đáng chú ý phải vào [CHANGELOG.md](./docs/CHANGELOG.md)
 | --- | --- | --- |
 | Node.js | 24.x (xem `.nvmrc` ở repo root) | `node --version` |
 | npm | 11.x (đi kèm Node 24) | `npm --version` |
-| Backend `api-cbt-portal-client` | đang chạy ở `localhost:8000` | `curl http://localhost:8000/api/v1/health` |
+| Backend `api-cbt-portal-client` | đang chạy ở `localhost:3000` | `curl http://localhost:3000/api/v1/health` |
 
 ### Bước 1 — Cài dependency
 
@@ -271,18 +271,18 @@ npm ci                                  # CI/ll — khớp 100% với package-lo
 # File .env.development đã được commit sẵn với defaults hợp lệ.
 # Chỉ cần tạo .env.development.local nếu muốn override:
 cat > .env.development.local <<EOF
-VITE_API_URL=http://localhost:8000/api/v1
+VITE_API_URL=http://localhost:3000/api/v1
 VITE_USE_MOCK=false
 EOF
 ```
 
 ### Bước 3 — Đảm bảo Backend đang chạy
 
-FE chỉ render dữ liệu thật khi `VITE_USE_MOCK=false`. Lúc này phải có BE ở `localhost:8000`. Xem hướng dẫn chi tiết tại [`../api-cbt-portal-client/README.md`](../api-cbt-portal-client/README.md).
+FE chỉ render dữ liệu thật khi `VITE_USE_MOCK=false`. Lúc này phải có BE ở `localhost:3000`. Xem hướng dẫn chi tiết tại [`../api-cbt-portal-client/README.md`](../api-cbt-portal-client/README.md).
 
 ```bash
 # Kiểm tra BE đang chạy
-curl http://localhost:8000/api/v1/health
+curl http://localhost:3000/api/v1/health
 # → { "status": "ok", "timestamp": "..." }
 ```
 
@@ -327,7 +327,7 @@ Toàn bộ upload ảnh (avatar, article, course) dùng Cloudinary. Cấu hình:
 5. Upload thử:
 
    ```bash
-   curl -X POST http://localhost:8000/api/v1/uploads \
+   curl -X POST http://localhost:3000/api/v1/uploads \
      -H "Cookie: <session cookie>" \
      -F "file=@./some-image.jpg" \
      -F "folder=mind-portal/test"

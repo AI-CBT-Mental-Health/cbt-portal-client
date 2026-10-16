@@ -22,12 +22,14 @@
  * @param {string} [props.clientFullName]
  */
 import { FileText, Inbox, Phone, Video } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { formatAlias } from '../domain/aliasFormat.js'
 import { AssignDialog } from './AssignDialog.jsx'
+
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
+import { useDossierStore } from '@/stores/dossierStore'
 
 function avatarInitials(alias) {
   if (!alias) return '··'
@@ -42,11 +44,26 @@ export function ChatThreadHeader({
 }) {
   const showAlias = currentUserRole === 'therapist' || currentUserRole === 'supervisor'
   const isCounselor = currentUserRole === 'therapist'
+  const navigate = useNavigate()
+  const setOpenClient = useDossierStore((s) => s.setOpenClient)
   const displayName = showAlias
     ? formatAlias(thread.clientAlias)
     : clientFullName || 'Tham vấn viên'
   const initials = avatarInitials(thread.clientAlias || displayName)
   const clearActiveThread = useActiveThreadStore((s) => s.clear)
+
+  /**
+   * Mở hồ sơ bệnh nhân: set clientId vào dossier store, navigate về
+   * `/therapist/clients` — page đó đọc store và auto-mở Drawer tương ứng.
+   * Lý do không dùng Link to="/therapist/clients/:id" vì route đó chưa từng
+   * được implement (router chỉ có `/therapist/clients` list); phase trước
+   * dùng Drawer trong TherapistClientsPage là pattern chính.
+   */
+  const handleOpenDossier = () => {
+    if (!thread?.clientId) return
+    setOpenClient(thread.clientId)
+    navigate('/therapist/clients')
+  }
 
   return (
     <header
@@ -137,7 +154,7 @@ export function ChatThreadHeader({
             <IconAction
               icon={FileText}
               label="Mở hồ sơ bệnh nhân"
-              to={`/therapist/clients/${thread.clientId}`}
+              onClick={handleOpenDossier}
             />
             <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
             <AssignDialog
@@ -153,7 +170,7 @@ export function ChatThreadHeader({
   )
 }
 
-function IconAction({ icon: Icon, label, to, disabled }) {
+function IconAction({ icon: Icon, label, to, onClick, disabled }) {
   const className = cn(
     'flex h-8 w-8 items-center justify-center rounded-full transition-all',
     disabled
@@ -164,6 +181,20 @@ function IconAction({ icon: Icon, label, to, disabled }) {
   if (disabled) {
     return (
       <button type="button" className={className} title={label} aria-label={label} disabled>
+        {content}
+      </button>
+    )
+  }
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={className}
+        title={label}
+        aria-label={label}
+        data-testid="open-dossier-button"
+      >
         {content}
       </button>
     )

@@ -358,7 +358,7 @@ const STATUS_TONE_CLASS = {
  *   description?: string, statusSource?: string}} props.item
  * @param {'horizontal'|'mobile'} props.variant
  */
-function ClientNavLink({ item, variant }) {
+function ClientNavLink({ item, variant, onNavigate }) {
   const Icon = item.icon
   const status = useNavStatus(item.statusSource)
   // match cả path chính và path con (vd /client/intake/* cũng active).
@@ -381,6 +381,7 @@ function ClientNavLink({ item, variant }) {
   return (
     <NavLink
       to={item.to}
+      onClick={onNavigate}
       title={tooltip}
       aria-label={tooltip ? `${labelText} — ${tooltip}` : undefined}
       className={cn(baseClass, stateClass)}
@@ -420,7 +421,7 @@ function ClientDashboardShell({
   onLogout,
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
+    <div className="flex h-screen flex-col bg-[var(--color-bg)]">
       {/* Sub-header (569 pattern: greeting + user actions) */}
       <div className="hidden border-b border-[var(--color-border)] bg-[var(--color-surface-2)] md:block">
         <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
@@ -476,11 +477,64 @@ function ClientDashboardShell({
         </div>
       </div>
 
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="h-full min-h-0 px-4 sm:px-6 lg:px-8">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>
+    </div>
+  )
+}
+
+/**
+ * MobileNavGroup — group header + children có thể collapse. Dùng trong mobile
+ * drawer (Client + Staff) để menu không bị "dàn trải" — chỉ hiện children khi
+ * user bấm vào header.
+ *
+ * - Mặc định đóng.
+ * - Auto-open nếu group chứa route đang active (UX: user luôn thấy context).
+ * - Khi user click 1 child link → đóng drawer (UX: navigate mượt, không kẹt menu).
+ */
+function MobileNavGroup({ group, renderItem, onNavigate }) {
+  const GroupIcon = group.icon
+  const childrenPaths = group.children.map((c) => c.to)
+  const hasActiveChild = childrenPaths.some(
+    (to) =>
+      typeof window !== 'undefined' &&
+      (window.location.pathname === to ||
+        window.location.pathname.startsWith(to + '/')),
+  )
+  const [open, setOpen] = useState(Boolean(hasActiveChild))
+  return (
+    <div className="mb-3 last:mb-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className={cn(
+          'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wide transition-colors',
+          open
+            ? 'bg-[var(--color-surface-2)] text-[var(--color-text)]'
+            : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]',
+        )}
+      >
+        {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
+        <span className="flex-1">{group.label}</span>
+        <ChevronDown
+          className={cn(
+            'h-3.5 w-3.5 transition-transform duration-200',
+            open && 'rotate-180',
+          )}
+        />
+      </button>
+      {open && (
+        <nav className="mt-1 flex flex-col gap-1 pl-1">
+          {group.children.map((item) => {
+            const rendered = renderItem(item, onNavigate)
+            return <div key={item.to}>{rendered}</div>
+          })}
+        </nav>
+      )}
     </div>
   )
 }
@@ -492,6 +546,23 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
         <Menu className="h-5 w-5" />
       </summary>
       <div className="absolute left-0 right-0 top-16 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto animate-slide-down-fade border-b border-[var(--color-border)] bg-white p-4 shadow-2xl">
+        {/* Header — gợi ý bấm group để mở rộng */}
+        <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2">
+          <span className="px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+            Menu · bấm group để mở rộng
+          </span>
+          <button
+            type="button"
+            aria-label="Đóng menu"
+            onClick={(e) => {
+              e.preventDefault()
+              e.currentTarget.closest('details')?.removeAttribute('open')
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--color-surface-2)]"
+          >
+            <X className="h-4 w-4 text-[var(--color-muted)]" />
+          </button>
+        </div>
         {/* Section "Chính" — top-level items trước (vd Dashboard) */}
         {topLevelItems.length > 0 && (
           <>
@@ -500,30 +571,33 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
             </div>
             <nav className="flex flex-col gap-1">
               {topLevelItems.map((item) => (
-                <ClientNavLink key={item.to} item={item} variant="mobile" />
+                <ClientNavLink
+                  key={item.to}
+                  item={item}
+                  variant="mobile"
+                  onNavigate={() =>
+                    document.querySelector('details[open] summary')?.click()
+                  }
+                />
               ))}
             </nav>
             <div className="my-2 h-px bg-[var(--color-border)]" />
           </>
         )}
 
-        {/* Mega-groups — flatten thành nested heading + children trong drawer */}
-        {navGroups.map((group) => {
-          const GroupIcon = group.icon
-          return (
-            <div key={group.id} className="mb-3 last:mb-0">
-              <div className="mb-1 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-                {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
-                {group.label}
-              </div>
-              <nav className="flex flex-col gap-1">
-                {group.children.map((item) => (
-                  <ClientNavLink key={item.to} item={item} variant="mobile" />
-                ))}
-              </nav>
-            </div>
-          )
-        })}
+        {/* Mega-groups — collapse: chỉ hiện children khi user bấm header */}
+        {navGroups.map((group) => (
+          <MobileNavGroup
+            key={group.id}
+            group={group}
+            renderItem={(item, onNavigate) => (
+              <ClientNavLink item={item} variant="mobile" onNavigate={onNavigate} />
+            )}
+            onNavigate={() =>
+              document.querySelector('details[open] summary')?.click()
+            }
+          />
+        ))}
 
         {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
         {secondaryItems.length > 0 && (
@@ -539,6 +613,9 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    onClick={() =>
+                      document.querySelector('details[open] summary')?.click()
+                    }
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
@@ -578,12 +655,13 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
  * NavLink trong staff shell. Dùng `useMatch` để detect active state kể cả
  * khi trùng sub-path. Tách ra để dùng chung cho sidebar và mobile drawer.
  */
-function StaffNavLink({ item, depth = 0 }) {
+function StaffNavLink({ item, depth = 0, onNavigate }) {
   const Icon = item.icon
   const isActive = useMatch({ path: item.to, end: true }) != null
   return (
     <NavLink
       to={item.to}
+      onClick={onNavigate}
       className={({ isActive: navActive }) =>
         cn(
           'group flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200',
@@ -655,7 +733,7 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
   // Admin render dạng groups; therapist/supervisor render flat core.
   const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
-    <div className="flex min-h-screen bg-[var(--color-bg)]">
+    <div className="flex h-screen bg-[var(--color-bg)]">
       {/* Sidebar glassmorphism (607 pattern) */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
         <div className="border-b border-[var(--color-border)] p-5">
@@ -742,8 +820,8 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
             </div>
           </div>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="h-full min-h-0 px-4 sm:px-6 lg:px-8">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
             <Outlet />
           </div>
         </main>
@@ -773,29 +851,42 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
               {ROLE_LABELS[role]}
             </div>
           </div>
-          <X className="h-5 w-5 text-[var(--color-muted)]" />
+          <button
+            type="button"
+            aria-label="Đóng menu"
+            onClick={(e) => {
+              e.preventDefault()
+              e.currentTarget.closest('details')?.removeAttribute('open')
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--color-surface-2)]"
+          >
+            <X className="h-5 w-5 text-[var(--color-muted)]" />
+          </button>
         </div>
 
-        {/* Section "Chính" — admin render groups, therapist/supervisor render flat. */}
+        {/* Section "Chính" — admin render groups (collapsible), therapist/supervisor render flat. */}
         {isGrouped
-          ? navGroups.map((group) => {
-              const GroupIcon = group.icon
-              return (
-                <div key={group.id} className="mb-3 last:mb-0">
-                  <div className="mb-1 flex items-center gap-2 px-3 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-                    {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
-                    {group.label}
-                  </div>
-                  <nav className="flex flex-col gap-1">
-                    {group.children.map((item) => (
-                      <StaffNavLink key={item.to} item={item} depth={0} />
-                    ))}
-                  </nav>
-                </div>
-              )
-            })
+          ? navGroups.map((group) => (
+              <MobileNavGroup
+                key={group.id}
+                group={group}
+                renderItem={(item, onNavigate) => (
+                  <StaffNavLink item={item} depth={0} onNavigate={onNavigate} />
+                )}
+                onNavigate={() =>
+                  document.querySelector('details[open] summary')?.click()
+                }
+              />
+            ))
           : coreItems.map((item) => (
-              <StaffNavLink key={item.to} item={item} depth={0} />
+              <StaffNavLink
+                key={item.to}
+                item={item}
+                depth={0}
+                onNavigate={() =>
+                  document.querySelector('details[open] summary')?.click()
+                }
+              />
             ))}
 
         {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
@@ -812,6 +903,9 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    onClick={() =>
+                      document.querySelector('details[open] summary')?.click()
+                    }
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',

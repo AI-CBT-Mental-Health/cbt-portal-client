@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 /**
  * Chuẩn hoá base URL: bỏ dấu `/` ở cuối.
- * `http://localhost:8000/api/v1/` và `http://localhost:8000/api/v1` phải cho
+ * `http://localhost:3000/api/v1/` và `http://localhost:3000/api/v1` phải cho
  * cùng kết quả, nếu không axios sẽ ghép thành `//health` và 404.
  *
  * @param {string} value

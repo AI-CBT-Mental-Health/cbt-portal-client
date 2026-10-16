@@ -44,7 +44,7 @@ export async function loginAs(page, role) {
 
 /** @returns {string} BE API origin */
 function apiOrigin() {
-  return process.env.E2E_API_ORIGIN || 'http://localhost:8000'
+  return process.env.E2E_API_ORIGIN || 'http://localhost:3000'
 }
 
 /**
