@@ -10,23 +10,23 @@ import { loginAs, DEMO_ACCOUNTS } from './_helpers.js'
 test.describe.serial('AI Integration — Auth + Status', () => {
   test('BE AI status endpoint reachable (staff only)', async ({ page, request }) => {
     // 1. Lấy CSRF cookie + token qua API request trực tiếp.
-    const csrfResp = await request.get('http://localhost:8000/api/v1/auth/csrf')
+    const csrfResp = await request.get('http://localhost:3000/api/v1/auth/csrf')
     expect(csrfResp.ok()).toBeTruthy()
     const { csrfToken: csrf } = await csrfResp.json()
 
     // 2. Login therapist (staff).
-    const loginResp = await request.post('http://localhost:8000/api/v1/auth/login', {
+    const loginResp = await request.post('http://localhost:3000/api/v1/auth/login', {
       headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' },
       data: { email: DEMO_ACCOUNTS.therapist.email, password: '123456' },
     })
     expect(loginResp.ok(), `Login failed: ${await loginResp.text()}`).toBeTruthy()
 
     // 3. Refresh CSRF sau khi login (secret xoay) + dùng cookie vừa set.
-    const csrf2Resp = await request.get('http://localhost:8000/api/v1/auth/csrf')
+    const csrf2Resp = await request.get('http://localhost:3000/api/v1/auth/csrf')
     const { csrfToken: csrf2 } = await csrf2Resp.json()
 
     // 4. GET /ai/status — phải trả costMonthVnd + callCount.
-    const status = await request.get('http://localhost:8000/api/v1/ai/status', {
+    const status = await request.get('http://localhost:3000/api/v1/ai/status', {
       headers: { 'X-CSRF-Token': csrf2 },
     })
     expect(status.ok(), `Status failed: ${await status.text()}`).toBeTruthy()
@@ -39,19 +39,19 @@ test.describe.serial('AI Integration — Auth + Status', () => {
 
   test('Client role bị chặn khỏi /ai/status (403/401)', async ({ page, request }) => {
     // Login client.
-    const csrfResp = await request.get('http://localhost:8000/api/v1/auth/csrf')
+    const csrfResp = await request.get('http://localhost:3000/api/v1/auth/csrf')
     const { csrfToken: csrf } = await csrfResp.json()
-    const loginResp = await request.post('http://localhost:8000/api/v1/auth/login', {
+    const loginResp = await request.post('http://localhost:3000/api/v1/auth/login', {
       headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' },
       data: { email: DEMO_ACCOUNTS.client.email, password: '123456' },
     })
     expect(loginResp.ok()).toBeTruthy()
 
     // Refresh CSRF.
-    const csrf2Resp = await request.get('http://localhost:8000/api/v1/auth/csrf')
+    const csrf2Resp = await request.get('http://localhost:3000/api/v1/auth/csrf')
     const { csrfToken: csrf2 } = await csrf2Resp.json()
 
-    const status = await request.get('http://localhost:8000/api/v1/ai/status', {
+    const status = await request.get('http://localhost:3000/api/v1/ai/status', {
       headers: { 'X-CSRF-Token': csrf2 },
     })
     expect([401, 403]).toContain(status.status())
