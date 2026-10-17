@@ -1,24 +1,189 @@
-# CBT Portal Client
+# cbt-portal-client (MIND Portal)
 
-Client React cho hệ thống hỗ trợ tư vấn sức khỏe tâm thần theo liệu pháp Nhận thức - Hành vi (CBT).
+> Client React cho hệ thống **MIND** — nền tảng trị liệu nhận thức hành
+> vi (CBT) hỗ trợ tham vấn viên và thân chủ, điều trị trầm cảm cho
+> người Việt.
 
-## Stack
+SPA React 19 mount 4 layout (Public / Auth / Dashboard cho 4 role /
+IntakeGuard), kết nối BE ở [`../api-cbt-portal-client`](../api-cbt-portal-client/README.md).
 
-- **React 19** + **Vite 8** (JavaScript + JSDoc)
-- **Build**: Vite plugin chính thức `@tailwindcss/vite` (Tailwind v4, CSS-first config — không dùng PostCSS)
-- **Routing**: react-router-dom 7 (data routers)
-- **Server state**: TanStack Query
-- **Client state**: Zustand (persist localStorage)
-- **Forms**: react-hook-form + Zod
-- **HTTP**: axios (instance duy nhất tại `src/core/http`)
-- **UI**: shadcn/ui (Radix base, preset Nova + Geist font — generate qua CLI chính thức, KHÔNG tự viết tay)
-- **Icons**: lucide-react
-- **Date**: dayjs
+## Mục lục
+
+- [Stack & phiên bản](#stack--phiên-bản)
+- [Yêu cầu môi trường](#yêu-cầu-môi-trường)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Tooling — sử dụng CLI chính thức](#tooling--sử-dụng-cli-chính-thức)
+- [Quy ước preset shadcn Nova 2026](#quy-ước-preset-shadcn-nova-2026)
+- [Kiến trúc 4 layout](#kiến-trúc-4-layout)
+- [Pattern feature mẫu](#pattern-feature-mẫu)
+- [Routes theo role](#routes-theo-role)
+- [Scripts tiện ích](#scripts-tiện-ích)
+- [Cấu hình môi trường](#cấu-hình-môi-trường)
+- [Mock JSON & Cloudinary](#mock-json--cloudinary)
+- [E2E test (Playwright)](#e2e-test-playwright)
+- [Phạm vi giai đoạn hiện tại](#phạm-vi-giai-đoạn-hiện-tại)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## Stack & phiên bản
+
+| Hạng mục | Công nghệ | Phiên bản (xem `package.json`) |
+| --- | --- | --- |
+| Runtime | Node.js | 22.x+ (khớp với BE) |
+| Framework | React | `^19.2.8` |
+| Build | Vite + `@vitejs/plugin-react` | `^8.3.0` / `^6.1.1` |
+| Styling | Tailwind CSS (CSS-first) + `@tailwindcss/vite` | `^4.3.3` |
+| Animation | `tw-animate-css` (compat Tailwind v4, thay cho `tailwindcss-animate`) | – |
+| Routing | `react-router-dom` (data routers) | `^7.18.3` |
+| Server state | TanStack Query | `^5.102.8` |
+| Client state | Zustand (persist localStorage) | `^5.0.15` |
+| Forms | `react-hook-form` + `@hookform/resolvers` + Zod | `^7.89.0` / `^5.9.1` / `^4.6.5` |
+| HTTP | `axios` (instance duy nhất tại `src/core/http`) | `^1.20.0` |
+| Date | `date-fns` | `^4.4.0` |
+| UI | shadcn/ui (Radix base, preset Nova + Geist font) — generate qua CLI chính thức | – |
+| Icons | `lucide-react` | `^1.45.0` |
+| Drag-drop | `@dnd-kit/core` / `@dnd-kit/sortable` / `@dnd-kit/utilities` | `^6.3.1` / `^10.0.0` / `^3.2.2` |
+| Realtime | `socket.io-client` | `^4.8.4` |
+| Media | `@cloudinary/react` + `@cloudinary/url-gen` | `^1.14.4` / `^1.22.0` |
+| Sheet | `xlsx` (admin import) | `^0.18.5` |
+| Crypto | `@noble/ciphers` / `@noble/curves` / `@noble/hashes` / `@scure/bip39` | `^2.4.0` |
+| Toasts | `sonner` | `^2.0.8` |
+| Test | Vitest + `@testing-library/jest-dom` | `^5.0.3` / `^7.0.1` |
+| E2E | Playwright | `^1.64.0` |
+
+> **Tailwind v4 — CSS-first**: KHÔNG dùng PostCSS, KHÔNG có `tailwind.config.js`.
+> Mọi config nằm trong `src/index.css` qua `@theme` / `@import "tailwindcss"`.
+> PostCSS vẫn có trong devDependencies vì một số plugin của shadcn cần.
+
+---
+
+## Yêu cầu môi trường
+
+| Tool | Phiên bản | Kiểm tra |
+| --- | --- | --- |
+| **Node.js** | 22.x+ | `node --version` |
+| **npm** | 10.x+ | `npm --version` |
+| **Backend** `api-cbt-portal-client` | đang chạy ở `localhost:3000` | `curl http://localhost:3000/api/v1/health` |
+| **WSL Ubuntu** (chỉ cần khi chạy E2E full-flow) | 22.04+ | `wsl -l -v` |
+| **Playwright Chromium** (chỉ cần khi chạy E2E) | 1.64+ | `npx playwright --version` |
+
+FE dùng **Vite dev server** ở `http://localhost:5173` và proxy `/api` +
+`/chat` (WebSocket) sang BE ở `http://localhost:3000` (xem `vite.config.js`).
+Nhờ proxy này, E2E test chạy 1 origin duy nhất (FE), tránh đụng CORS.
+
+---
+
+## Cấu trúc thư mục
+
+```
+cbt-portal-client/
+├── public/
+│   ├── _legacy/data/                # 20 file JSON mock (đã archive từ public/data/)
+│   └── data/                        # Fallback cho máy chưa archive
+│
+├── src/
+│   ├── app/
+│   │   ├── App.jsx                  # Providers + Router + HandoutServiceBridge
+│   │   ├── router.jsx               # 4 layout nhánh: Public / Auth / Dashboard / IntakeGuard
+│   │   └── providers/
+│   │       ├── QueryProvider.jsx    # TanStack Query client (retry=1, staleTime=30s)
+│   │       └── ToastContainer.jsx
+│   │
+│   ├── core/                        # Cross-cutting concerns
+│   │   ├── http/                    # httpClient (axios) + apiError
+│   │   ├── config/env.js            # Zod-validated env (VITE_API_URL, Cloudinary, ...)
+│   │   └── errors/ErrorBoundary.jsx
+│   │
+│   ├── components/                  # shadcn/ui primitives (CLI-generated)
+│   │   └── ui/                      # button, input, textarea, card, dialog, dropdown-menu, label, badge, sonner, ...
+│   │                               # + *.variants.js (cva) tách riêng theo rule react-refresh
+│   │
+│   ├── lib/                         # utils thuần
+│   │   └── utils.js                 # re-export `cn` từ package `cn`
+│   │
+│   ├── shared/
+│   │   ├── components/
+│   │   │   ├── PublicLayout.jsx     # Marketing routes (header public, không auth)
+│   │   │   ├── AuthLayout.jsx       # /login, /register (không redirect về /login khi chưa auth)
+│   │   │   ├── DashboardShell.jsx   # 4 role × dashboard (header user + RoleGuard)
+│   │   │   ├── IntakeGuard.jsx      # Chặn client chưa intake
+│   │   │   ├── RoleGuard.jsx
+│   │   │   ├── TopNav.jsx, MegaMenu.jsx, UserAvatarDropdown.jsx
+│   │   │   └── LoadingScreen.jsx
+│   │   ├── hooks/                   # useDebouncedValue, ...
+│   │   └── constants/roles.js       # ROLE_ADMIN | ROLE_THERAPIST | ROLE_SUPERVISOR | ROLE_CLIENT
+│   │
+│   ├── stores/                      # Zustand global stores
+│   │   ├── useAuthStore.js          # persist localStorage
+│   │   ├── useUIStore.js
+│   │   ├── dossierStore.js
+│   │   └── activeThreadStore.js
+│   │
+│   ├── features/                    # MỖI FEATURE = domain + data + ui
+│   │   ├── auth/                    # login, register, session
+│   │   ├── session/                 # FEATURE MẪU — đầy đủ pattern
+│   │   ├── matching/                # EPIC 1 — AI therapist matching + onboarding (PHQ-9)
+│   │   ├── chat/                    # Realtime chat (Socket.IO client)
+│   │   ├── crypto-setup/            # E2E key wizard + recovery (Phase 8)
+│   │   ├── account-deletion/        # Right-to-delete (Phase 10)
+│   │   ├── notification-preferences/# Notification settings (Phase 9)
+│   │   ├── ai/                      # AI suggestion panel
+│   │   ├── alerts/
+│   │   ├── articles/
+│   │   ├── clients/  counselors/  crisis/
+│   │   ├── content/  curricula/  gad7/  handouts/  home/
+│   │   ├── phq9/  questionBank/  quiz/  schedule/  treatment/
+│   │   └── clinical/
+│   │
+│   ├── pages/                       # 68 route-level pages (compose features)
+│   │   ├── HomePage.jsx, AboutPage.jsx, ContactPage.jsx, ...
+│   │   ├── client/  (Dashboard, Intake, Mood, Exercises, Quizzes, Articles, Counselors, Chat, Race, ...)
+│   │   ├── therapist/  (Dashboard, Notes, Inbox, Clients, Assignments, Schedule, Profile, Chat, ...)
+│   │   ├── supervisor/  (Dashboard, Reports, Threads, Clients)
+│   │   ├── admin/  (Dashboard, Users, Counselors, Courses, QuestionBank, Articles, FAQ, HowItWorks,
+│   │   │             Partners, Testimonials, CoursesMarketing, CrisisResources, Stats, Library, Alerts, Sessions, Reports)
+│   │   ├── NotFoundPage.jsx
+│   │   ├── LoginPage.jsx, RegisterPage.jsx
+│   │   └── ... (xem src/app/router.jsx để biết đầy đủ)
+│   │
+│   ├── main.jsx
+│   └── index.css                    # @import "tailwindcss"; + @theme tokens
+│
+├── tests/
+│   ├── e2e/                         # Bộ E2E cũ (đặc thù từng scenario)
+│   │   ├── 01-auth-and-status.spec.js
+│   │   ├── 02-client-chat.spec.js
+│   │   ├── 03-client-matching.spec.js
+│   │   ├── 04-submission-ai.spec.js
+│   │   ├── 05-soap-draft.spec.js
+│   │   ├── 06-quiz-ai.spec.js
+│   │   └── zz-debug-chat.spec.js
+│   ├── e2e-full-flow/               # Bộ E2E full-flow chuẩn doanh nghiệp
+│   │   ├── helpers/                 # global-setup, screenshot, api, auth
+│   │   ├── pages/                   # Page Object Models
+│   │   ├── fixtures/                # Custom Playwright fixtures + user factory
+│   │   ├── flows/                   # 00-smoke.spec.js + 01-full-flow.spec.js
+│   │   ├── artifacts/               # screenshots/ + html-report/ + test-results.json (KHÔNG commit)
+│   │   └── README.md                # Hướng dẫn chi tiết
+│   └── (unit tests đặt cạnh source: *.test.jsx)
+│
+├── tools/                           # CLI tool (homepage image fetch/optimize)
+│   ├── fetch-home-images.mjs
+│   └── optimize-home-images.mjs
+│
+├── playwright.config.js             # Config cho bộ e2e cũ
+├── jsconfig.json                    # Path alias cho IDE
+├── vite.config.js                   # Plugin + alias + proxy /api + /chat
+└── .env.development                 # Defaults dùng chung (commit được)
+```
+
+---
 
 ## Tooling — sử dụng CLI chính thức
 
 ```bash
-# Khởi tạo shadcn cho project Vite (chạy 1 lần)
+# Khởi tạo shadcn cho project Vite (chạy 1 lần, đã init sẵn)
 npx shadcn@latest init --template vite --base radix --preset nova --yes --force --silent
 
 # Thêm component mới (chạy khi cần)
@@ -29,99 +194,86 @@ npx shadcn@latest add toast sonner dropdown-menu --yes --silent --overwrite
 
 Sau khi `init`, file `components.json` được sinh ra với alias chuẩn:
 
-- `components` → `@/components` (thư mục `src/components/`)
-- `utils` → `@/lib/utils` (thư mục `src/lib/`)
-- `ui` → `@/components/ui` (thư mục `src/components/ui/`)
+- `components` → `@/components` (`src/components/`)
+- `utils` → `@/lib/utils` (`src/lib/`)
+- `ui` → `@/components/ui/` (`src/components/ui/`)
 
-> **Quy ước team**: KHÔNG tự sửa code trong `src/components/ui/*.jsx` — sửa = phải regenerate bằng CLI hoặc đẩy lên upstream shadcn. Ngoại lệ: các file `*.variants.js` được tách riêng (xem dưới) để fix rule `react-refresh/only-export-components`.
+> **Quy ước team**: KHÔNG tự sửa code trong `src/components/ui/*.jsx` —
+> sửa = phải regenerate bằng CLI hoặc đẩy lên upstream shadcn. Ngoại lệ:
+> file `*.variants.js` tách riêng để fix rule `react-refresh/only-export-components`.
 
-### Quy ước cụ thể của preset Nova (2026)
+---
 
-Preset shadcn Nova 2026 sinh code theo 3 điểm khác so với preset cũ — phải biết để debug:
+## Quy ước preset shadcn Nova 2026
 
-1. **Helper `cn` đến từ package `cn` trên npm** (do chính shadcn-ui publish), KHÔNG phải `clsx + tailwind-merge` tự build. `src/lib/utils.js` chỉ re-export:
+Preset shadcn Nova 2026 sinh code theo 3 điểm khác so với preset cũ —
+phải biết để debug:
+
+1. **Helper `cn` đến từ package `cn` trên npm** (do chính shadcn-ui
+   publish), KHÔNG phải `clsx + tailwind-merge` tự build. `src/lib/utils.js`
+   chỉ re-export:
    ```javascript
    export { cn } from "cn"
    ```
-   → Một số file generate sẽ import trực tiếp `from "cn"` (card, label, dialog, textarea, dropdown-menu, input). Một số khác (button, badge) import qua `@/lib/utils`. Cả hai đều OK, đều đến cùng 1 implementation.
+   → Một số file generate sẽ import trực tiếp `from "cn"` (card, label,
+   dialog, textarea, dropdown-menu, input). Một số khác (button, badge)
+   import qua `@/lib/utils`. Cả hai đều OK, cùng 1 implementation.
 
-2. **Animation plugin là `tw-animate-css`** thay cho `tailwindcss-animate` (compat Tailwind v4). Đã import trong `src/index.css`.
+2. **Animation plugin là `tw-animate-css`** thay cho `tailwindcss-animate`
+   (compat Tailwind v4). Đã import trong `src/index.css`.
 
-3. **`@radix-ui/*` được thay bằng umbrella package `radix-ui`** (vd: `import { Slot } from 'radix-ui'` thay vì `from '@radix-ui/react-slot'`). Tương tự cách Tailwind gộp các utility — không có breaking change gì với shadcn components.
+3. **`@radix-ui/*` import trực tiếp** (KHÔNG dùng umbrella package
+   `radix-ui`) — vd `import { Slot } from '@radix-ui/react-slot'`. Có
+   sẵn các package: `@radix-ui/react-checkbox`, `react-dialog`,
+   `react-popover`, `react-popper`, `react-select`, `react-tabs`.
 
 **Khi nào cần regenerate thủ công:**
-- Upgrade shadcn → chạy lại `npx shadcn@latest add` cho từng component cần update.
+
+- Upgrade shadcn → chạy lại `npx shadcn@latest add` cho từng component
+  cần update.
 - Thêm component mới → `npx shadcn@latest add <name>`.
-- KHÔNG sửa tay các file trong `src/components/ui/**` (trừ `*.variants.js` đã được re-tách thủ công).
+- **KHÔNG sửa tay** các file trong `src/components/ui/**` (trừ
+  `*.variants.js` đã được re-tách thủ công).
 
-## Kiến trúc
+---
 
-```
-src/
-├── app/                    # Provider tree + router
-│   ├── App.jsx
-│   ├── router.jsx          # Khai báo 2 nhánh layout: AuthLayout + AppShell
-│   └── providers/          # QueryProvider, toastStore, ToastContainer
-│
-├── core/                   # Cross-cutting concerns (không thuộc feature nào)
-│   ├── http/               # httpClient (axios) + apiError
-│   ├── config/             # env (zod-validated)
-│   └── errors/             # ErrorBoundary
-│
-├── components/             # shadcn/ui primitives (auto-generated)
-│   └── ui/                 # button, input, textarea, card, dialog, dropdown-menu, label, badge (+ *.variants.js)
-│
-├── lib/                    # utils thuần (cn helper, ...)
-│
-├── shared/                 # UI/dto dùng chung nhiều feature
-│   ├── components/         # AppShell, AuthLayout, RoleGuard, LoadingScreen
-│   ├── hooks/              # useDebouncedValue
-│   └── constants/          # roles
-│
-├── stores/                 # Global Zustand stores
-│   ├── useAuthStore.js     # persist localStorage
-│   └── useUIStore.js
-│
-├── features/               # MỖI FEATURE = domain + data + ui
-│   ├── auth/               # login, register, session
-│   ├── session/            # FEATURE MẪU — đầy đủ pattern
-│   └── matching/           # EPIC 1 — AI therapist matching + onboarding (PHQ-9)
-│
-├── pages/                  # Route-level pages (compose features)
-│   ├── HomePage.jsx
-│   ├── NotFoundPage.jsx
-│   ├── user/
-│   └── therapist/
-│
-├── main.jsx
-└── index.css               # @import "tailwindcss";
-```
+## Kiến trúc 4 layout
 
-### Layout routing — TẠI SAO CÓ 2 LAYOUT
-
-`src/app/router.jsx` chia làm **2 nhánh layout** với vai trò khác nhau:
+`src/app/router.jsx` chia 4 nhánh layout với vai trò khác nhau:
 
 | Layout | File | Route | Mục đích |
 | --- | --- | --- | --- |
-| **AuthLayout** | `src/shared/components/AuthLayout.jsx` | `/login`, `/register` | Trang public: không header user, không redirect về `/login` khi chưa auth. |
-| **AppShell** | `src/shared/components/AppShell.jsx` | Mọi route còn lại (`/`, `/user/*`, `/therapist`, ...) | Có header + auth check (redirect `/login` nếu chưa auth) + `<RoleGuard>`. |
+| **PublicLayout** | `src/shared/components/PublicLayout.jsx` | `/`, `/about`, `/contact`, `/counselors`, `/articles`, ... | Trang marketing public, không auth. |
+| **AuthLayout** | `src/shared/components/AuthLayout.jsx` | `/login`, `/register` | Public, KHÔNG redirect về `/login` khi chưa auth (ngược lại sẽ không vào được `/register`). |
+| **DashboardShell** | `src/shared/components/DashboardShell.jsx` | `/client/*`, `/therapist/*`, `/supervisor/*`, `/admin/*` | Header user + auth check (redirect `/login` nếu chưa auth) + `<RoleGuard>`. Nhận prop `role` để render nav phù hợp. |
+| **IntakeGuard** | `src/shared/components/IntakeGuard.jsx` | Một số route client (vd `/client/counselors`) | Chặn client chưa hoàn tất intake (PHQ-9 + demographics) → redirect về `/client/intake`. |
 
-**Tại sao phải tách?** Trước đây `/register` nằm trong `AppShell`, nên khi chưa auth → AppShell redirect mọi route về `/login`, làm người dùng không vào được trang đăng ký. AuthLayout giải quyết đúng bằng cách không có redirect. Xem lịch sử commit nếu cần.
-
-> Khi thêm route mới, **luôn tự hỏi**: trang này cần header user không? Cần check auth không? → Chọn đúng nhánh.
+> Khi thêm route mới, **tự hỏi**: trang này cần header user không? Cần
+> check auth không? Cần intake chưa? → Chọn đúng nhánh + guard.
 
 ### Quy tắc vàng
 
-1. **Domain layer** (`features/<feature>/domain/`) KHÔNG import React/axios. Chỉ typedef + use-case thuần.
-2. **Data layer** (`features/<feature>/data/repository.js`) là cổng DUY NHẤT gọi `httpClient`. Component không gọi trực tiếp.
-3. **Queries/mutations** (`features/<feature>/data/<feature>Queries.js`) wrap TanStack Query, có query keys + invalidation.
-4. **UI layer** (`features/<feature>/ui/`) chỉ compose components + gọi hooks từ data layer.
-5. **State server** (TanStack Query) **tách bạch** với **state client** (Zustand).
-6. **Không tự viết shadcn UI primitive** — luôn dùng CLI `npx shadcn@latest add`. Tách `*.variants.js` nếu cần dùng `cva` ở nơi khác.
-7. **Alias chuẩn shadcn** (`@/components`, `@/lib/utils`) — KHÔNG đổi thành `@/core/ui` hay tương tự để plugin/AI agent/tooling vẫn hiểu được.
-8. **Chọn đúng layout khi thêm route**: public/auth → `<AuthLayout>`; cần header + auth check → `<AppShell>`. Xem bảng ở trên.
+1. **Domain layer** (`features/<feature>/domain/`) KHÔNG import React/axios.
+   Chỉ typedef + use-case thuần.
+2. **Data layer** (`features/<feature>/data/repository.js`) là cổng DUY
+   NHẤT gọi `httpClient`. Component không gọi trực tiếp.
+3. **Queries/mutations** (`features/<feature>/data/<feature>Queries.js`)
+   wrap TanStack Query, có query keys + invalidation.
+4. **UI layer** (`features/<feature>/ui/`) chỉ compose components + gọi
+   hooks từ data layer.
+5. **State server** (TanStack Query) **tách bạch** với **state client**
+   (Zustand).
+6. **Không tự viết shadcn UI primitive** — luôn dùng CLI
+   `npx shadcn@latest add`. Tách `*.variants.js` nếu cần dùng `cva` ở
+   nơi khác.
+7. **Alias chuẩn shadcn** (`@/components`, `@/lib/utils`) — KHÔNG đổi
+   thành `@/core/ui` hay tương tự để plugin/AI agent/tooling vẫn hiểu.
+8. **Chọn đúng layout + guard** khi thêm route (xem bảng ở trên).
+9. **Dùng `date-fns`** cho mọi format date (KHÔNG dùng `dayjs` / `moment`).
 
-### Pattern feature mẫu (xem `features/session/`)
+---
+
+## Pattern feature mẫu (xem `features/session/`)
 
 ```
 features/session/
@@ -140,7 +292,8 @@ features/session/
 
 ### Feature `matching/` (EPIC 1 — AI Matching + Onboarding)
 
-Onboarding 2 bước (Demographics → PHQ-9) → submit → recommendations page hiển thị therapist cards sort theo match score.
+Onboarding 2 bước (Demographics → PHQ-9) → submit → recommendations page
+hiển thị therapist cards sort theo match score.
 
 ```
 features/matching/
@@ -158,55 +311,114 @@ features/matching/
 └── index.js
 ```
 
-**Mock mode**: `VITE_USE_MOCK=true` (mặc định) → dùng seed 4 therapist + setTimeout giả lập. Khi BE thật → set `false`, không sửa code.
+**Mock mode**: `VITE_USE_MOCK=true` (mặc định) → dùng seed 4 therapist
++ setTimeout giả lập. Khi BE thật → set `false`, không sửa code.
 
-**Thuật toán**: Weighted sum 5 yếu tố — specialty (40%) + experience (25%) + age (15%) + gender (10%) + rating (10%). Chi tiết tại [docs/MATCHING.md](./docs/MATCHING.md).
+**Thuật toán**: Weighted sum 5 yếu tố — specialty (40%) + experience
+(25%) + age (15%) + gender (10%) + rating (10%). Chi tiết tại
+[`docs/MATCHING.md`](./docs/MATCHING.md).
 
-**Routes** (cả hai wrap `<RoleGuard role={ROLE_USER}>`):
+---
 
-- `/match/intake` → `MatchingIntakePage`
-- `/match/recommendations` → `TherapistRecommendationsPage`
+## Routes theo role
 
-## Scripts
+68 routes tổng cộng. Xem đầy đủ tại `src/app/router.jsx`. Tóm tắt:
+
+### Public marketing (PublicLayout)
+
+`/` `/about` `/contact` `/counselors` `/counselors/:id` `/articles`
+`/articles/:id`
+
+### Auth (AuthLayout)
+
+`/login` `/register`
+
+### Client (`/client/*` — RoleGuard + DashboardShell)
+
+`dashboard` `intake` `crisis-support` `counselors` `counselors/:id`
+`curriculum` `sessions` `chat` `chat/ai` `chat/:threadId` `mood`
+`screening` `exercises` `quiz` `quizzes` `quizzes/:assignmentId`
+`articles` `articles/:id` `my-requests` `notifications` `delete-account`
+`race` `race/:raceGroupId`
+
+### Therapist (`/therapist/*`)
+
+`dashboard` `inbox` `clients` `schedule` `assignments` `quiz-bank`
+`notes` `profile` `chat` `chat/:threadId` `crypto-setup`
+`crypto-recovery` `notifications` `delete-account`
+
+> `/therapist/courses*` đã bỏ (Phase 10) — giao khoá học/bài tập/quiz
+> giờ thực hiện trong session chat qua dialog. Redirect URL cũ về
+> `/therapist/chat`.
+
+### Supervisor (`/supervisor/*`)
+
+`dashboard` `inbox` `threads` `reports` `clients`
+
+### Admin (`/admin/*`)
+
+`dashboard` `users` `counselors` `courses` `question-bank` `articles`
+`faq` `how-it-works` `partners` `testimonials` `courses-marketing`
+`crisis-resources` `stats` `library` `alerts` `sessions` `reports`
+
+### Catch-all
+
+`/404` (NotFoundPage) — mọi URL không match → redirect về đây.
+
+---
+
+## Scripts tiện ích
 
 ```bash
 # ─── Dev & build ─────────────────────────────────────────────
-npm run dev              # Vite dev server (port 5173)
+npm run dev              # Vite dev server (port 5173, proxy /api + /chat → :3000)
 npm run build            # Production build → dist/
 npm run preview          # Preview build tĩnh
 
-# ─── Lint & format ────────────────────────────────────────────
+# ─── Lint & format ───────────────────────────────────────────
 npm run lint             # ESLint
 npm run lint:fix         # ESLint --fix
 npm run format           # Prettier write toàn bộ src/
 npm run format:check     # Prettier check (CI)
 
-# ─── Test ─────────────────────────────────────────────────────
+# ─── Test ────────────────────────────────────────────────────
 npm test                 # Vitest 1 lần (CI mode)
-npm run test:watch       # Vitest watch mode
-npm run test:coverage    # Vitest + coverage report (text + html + lcov)
+npm run test:watch       # Vitest watch mode (TDD)
+npm run test:coverage    # Vitest + coverage (text + html + lcov)
 
-# ─── E2E (Playwright) ─────────────────────────────────────────
-npm run e2e:install      # Tải Chromium (chạy 1 lần — cần cho test E2E)
-npm run e2e              # Chạy Playwright test
-npm run e2e:headed       # Có cửa sổ trình duyệt để debug
+# ─── Images (homepage) ───────────────────────────────────────
+npm run images:fetch     # Tải ảnh homepage từ Cloudinary CLI wrapper
+npm run images:optimize  # Optimize ảnh về WebP/AVIF
+npm run images:setup     # Fetch + optimize (1 lần)
+
+# ─── E2E cũ (theo từng scenario) ────────────────────────────
+npm run e2e:install      # Tải Chromium (chạy 1 lần)
+npm run e2e              # Chạy tests/e2e/*.spec.js
+npm run e2e:headed       # Có cửa sổ trình duyệt
+
+# ─── E2E full-flow (chuẩn doanh nghiệp) ─────────────────────
+npm run e2e:full         # Chạy tests/e2e-full-flow/flows/*.spec.js
+npm run e2e:full:headed  # Có cửa sổ trình duyệt
+npm run e2e:full:ui      # UI mode (xem từng bước, retry, trace)
+npm run e2e:full:smoke   # Chỉ chạy 00-smoke.spec.js (< 30s, verify pipeline)
+npm run e2e:full:report  # Mở HTML report (Playwright)
 ```
 
-> **Lưu ý**: Script `images:fetch` / `images:optimize` / `images:setup` từng có trong package.json đã bị **xoá** vì tool trong `tools/` không còn được dùng (mock JSON chuyển sang `public/_legacy/data/`). Nếu cần fetch ảnh từ Cloudinary cho homepage, dùng trực tiếp Cloudinary CLI hoặc Node script do team viết.
+---
 
-## Cấu hình
+## Cấu hình môi trường
 
 FE dùng **2 file env** (Vite đọc cả hai):
 
-| File | Commit vào repo? | Mục đích |
+| File | Commit? | Mục đích |
 | --- | --- | --- |
-| `.env.development` | ✅ Có | Defaults dùng chung cho mọi người dev. Không chứa secret. |
-| `.env.development.local` | ❌ `.gitignore` | Override cá nhân — đặt ở đây khi muốn trỏ API khác. |
+| `.env.development` | ✅ Có | Defaults dùng chung. Không chứa secret. |
+| `.env.development.local` | ❌ `.gitignore` | Override cá nhân (vd trỏ API khác, bật mock). |
 
-Template mặc định (`cp .env.example .env.development` nếu cần tạo lại):
+Template (xem `.env.development` đã commit sẵn):
 
 ```bash
-# Backend API — phải khớp `API_PREFIX` của BE (api-cbt-portal-client).
+# Backend API — phải khớp `API_PREFIX` của BE (mặc định `/api/v1`).
 # BE mount toàn bộ route dưới `/api/v1`, KHÔNG phải `/api`.
 VITE_API_URL=http://localhost:3000/api/v1
 VITE_API_BASE_URL=http://localhost:3000/api/v1   # alias cũ — giữ để tương thích script/tooling
@@ -219,135 +431,24 @@ VITE_CLOUDINARY_CLOUD_NAME=dywxcpl2v
 VITE_USE_MOCK=false
 ```
 
+> **Vite không tự reload env** khi đổi file. Phải restart `npm run dev`.
+
+Validation xem `src/core/config/env.js` (Zod). Khi thiếu biến bắt buộc
+→ fail ngay lúc startup, không để undefined trượt qua.
+
 ### Vite proxy
 
-`vite.config.js` đã setup proxy 2 đường:
+`vite.config.js` setup sẵn 2 proxy:
 
 - `/api/*` → `http://localhost:3000` (REST).
 - `/chat` → `http://localhost:3000` (WebSocket — `ws: true`).
 
-Mục tiêu: E2E test chạy 1 origin duy nhất (FE ở 5173), tránh phải đụng CORS.
-
-Nếu BE chạy ở host khác, override bằng biến `VITE_API_PROXY_TARGET`:
+Mục tiêu: E2E test chạy 1 origin duy nhất (FE ở 5173), tránh đụng CORS.
+Override target bằng `VITE_API_PROXY_TARGET`:
 
 ```bash
 VITE_API_PROXY_TARGET=http://192.168.1.50:3000 npm run dev
 ```
-
-## Semantic Versioning
-
-Dự án theo [Semantic Versioning 2.0.0](https://semver.org/): `MAJOR.MINOR.PATCH`.
-
-- **MAJOR**: breaking change (API thay đổi, route xoá, schema BFF đổi).
-- **MINOR**: thêm feature mới (route mới, query mới, page mới) nhưng tương thích ngược.
-- **PATCH**: bugfix, refactor nội bộ, doc update, dependency bump.
-
-Giai đoạn hiện tại (`0.x.y`): có thể bump MINOR cho breaking change nhỏ. Từ `1.0.0` trở đi tuân thủ nghiêm.
-
-Mọi thay đổi đáng chú ý phải vào [CHANGELOG.md](./docs/CHANGELOG.md) (Keep a Changelog 1.1.0).
-
-## Setup môi trường dev (FE ↔ BE tích hợp)
-
-> **Bắt buộc dùng WSL Ubuntu**. Mọi shell command bên dưới đều giả định đang chạy trong WSL.
-
-### Yêu cầu
-
-| Tool | Phiên bản | Kiểm tra |
-| --- | --- | --- |
-| Node.js | 24.x (xem `.nvmrc` ở repo root) | `node --version` |
-| npm | 11.x (đi kèm Node 24) | `npm --version` |
-| Backend `api-cbt-portal-client` | đang chạy ở `localhost:3000` | `curl http://localhost:3000/api/v1/health` |
-
-### Bước 1 — Cài dependency
-
-```bash
-cd ../cbt-portal-client
-npm ci                                  # CI/ll — khớp 100% với package-lock.json
-```
-
-### Bước 2 — Chuẩn bị file env (nếu chưa có)
-
-```bash
-# File .env.development đã được commit sẵn với defaults hợp lệ.
-# Chỉ cần tạo .env.development.local nếu muốn override:
-cat > .env.development.local <<EOF
-VITE_API_URL=http://localhost:3000/api/v1
-VITE_USE_MOCK=false
-EOF
-```
-
-### Bước 3 — Đảm bảo Backend đang chạy
-
-FE chỉ render dữ liệu thật khi `VITE_USE_MOCK=false`. Lúc này phải có BE ở `localhost:3000`. Xem hướng dẫn chi tiết tại [`../api-cbt-portal-client/README.md`](../api-cbt-portal-client/README.md).
-
-```bash
-# Kiểm tra BE đang chạy
-curl http://localhost:3000/api/v1/health
-# → { "status": "ok", "timestamp": "..." }
-```
-
-### Bước 4 — Chạy dev server
-
-```bash
-npm run dev
-# Vite lắng nghe tại http://localhost:5173
-```
-
-Mở trình duyệt → `http://localhost:5173`. Đăng nhập bằng tài khoản seed của BE:
-
-| Email | Mật khẩu |
-| --- | --- |
-| `demo.client@cbt.vn` | `123456` |
-| `demo.therapist@cbt.vn` | `123456` |
-| `demo.supervisor@cbt.vn` | `123456` |
-| `demo.admin@cbt.vn` | `123456` |
-
-### Bước 5 — Bật/tắt mock mode
-
-```bash
-# Bật mock (dùng dữ liệu JSON trong public/_legacy/data/) — không cần BE
-echo "VITE_USE_MOCK=true" >> .env.development.local
-
-# Tắt mock (gọi API thật)
-echo "VITE_USE_MOCK=false" >> .env.development.local
-```
-
-Sau khi sửa env → **restart `npm run dev`** (Vite không tự reload env).
-
-## Cấu hình infrastructure phụ trợ
-
-### Cloudinary (media storage)
-
-Toàn bộ upload ảnh (avatar, article, course) dùng Cloudinary. Cấu hình:
-
-1. Tạo account Cloudinary: <https://cloudinary.com>.
-2. Vào Dashboard → copy `Cloud Name`, `API Key`, `API Secret`.
-3. Đặt `VITE_CLOUDINARY_CLOUD_NAME` trong FE `.env.development` (chỉ cần cloud name cho URL builder).
-4. Các thông tin `API Key` / `API Secret` đặt ở **BE** `.env` (`CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET`) — **KHÔNG commit**, KHÔNG đặt ở FE vì sẽ lộ secret.
-5. Upload thử:
-
-   ```bash
-   curl -X POST http://localhost:3000/api/v1/uploads \
-     -H "Cookie: <session cookie>" \
-     -F "file=@./some-image.jpg" \
-     -F "folder=mind-portal/test"
-   ```
-
-### Mock JSON data (seed cho matching/EPIC 1)
-
-Toàn bộ mock data ở **`public/_legacy/data/`** — đã archive từ `public/data/` sau khi hoàn tất FE↔BE integration. Cấu trúc gồm 20 file JSON (counselors, clients, schedule, articles, courses, ...).
-
-> BE seed (`npm run seed` trong `api-cbt-portal-client`) **đọc trực tiếp từ `../cbt-portal-client/public/_legacy/data/`**. Đảm bảo khi chạy BE, đường dẫn này vẫn tồn tại (xem `src/database/seeds/run-seeds.ts`).
-
-Khi muốn chạy FE với mock data thuần (không cần BE), đặt `VITE_USE_MOCK=true` — FE tự fallback về `useMock*Repository` trong các feature (xem `src/features/<feature>/data/`).
-
-### Vite + WSL performance
-
-Nếu thấy dev server chậm, nguyên nhân phổ biến:
-
-1. **WSL mount qua `/mnt/d/`** — tốc độ I/O chậm hơn filesystem gốc của WSL. Khuyến nghị: clone project vào `~/projects/` trong WSL và symlink, hoặc copy `node_modules` ra WSL home.
-2. **Antivirus Windows** quét file `.js` qua WSL — tạm tắt cho thư mục project.
-3. **`@tailwindcss/vite` PostCSS cache** — xoá `node_modules/.vite/` rồi restart.
 
 ### Vite alias
 
@@ -360,29 +461,194 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import { sessionRepository } from '@/features/session'
 ```
 
+---
+
+## Mock JSON & Cloudinary
+
+### Cloudinary (media storage)
+
+Toàn bộ upload ảnh (avatar, article, course) dùng Cloudinary. Cấu hình:
+
+1. Tạo account tại <https://cloudinary.com>.
+2. Vào Dashboard → copy `Cloud Name`, `API Key`, `API Secret`.
+3. Đặt `VITE_CLOUDINARY_CLOUD_NAME` trong FE `.env.development` (chỉ cần
+   cloud name cho URL builder).
+4. `API Key` / `API Secret` đặt ở **BE** `.env` (`CLOUDINARY_API_KEY` /
+   `CLOUDINARY_API_SECRET`) — **KHÔNG commit**, KHÔNG đặt ở FE.
+5. Upload thử:
+
+   ```powershell
+   curl -X POST http://localhost:3000/api/v1/uploads `
+     -H "Cookie: <session cookie>" `
+     -F "file=@./some-image.jpg" `
+     -F "folder=mind-portal/test"
+   ```
+
+### Mock JSON data (seed cho matching/EPIC 1)
+
+Toàn bộ mock data ở **`public/_legacy/data/`** — đã archive từ
+`public/data/` sau khi hoàn tất FE↔BE integration. Cấu trúc gồm 20 file
+JSON (counselors, clients, schedule, articles, courses, ...).
+
+> BE seed (`npm run seed` trong `api-cbt-portal-client`) **đọc trực tiếp
+> từ `../cbt-portal-client/public/_legacy/data/`**. Khi chạy BE, đường
+> dẫn này phải tồn tại (xem `src/database/seeds/run-seeds.ts`).
+
+Khi muốn chạy FE với mock data thuần (không cần BE), đặt
+`VITE_USE_MOCK=true` — FE tự fallback về `useMock*Repository` trong các
+feature (xem `src/features/<feature>/data/`).
+
+### Homepage images (tools/)
+
+```bash
+npm run images:fetch     # tải ảnh từ Cloudinary về public/
+npm run images:optimize  # convert sang WebP/AVIF
+```
+
+---
+
+## E2E test (Playwright)
+
+FE có 2 bộ E2E:
+
+### Bộ cũ — `tests/e2e/` (theo từng scenario)
+
+- `01-auth-and-status.spec.js` — login + role check.
+- `02-client-chat.spec.js` — client chat flow.
+- `03-client-matching.spec.js` — matching + intake.
+- `04-submission-ai.spec.js` — submission AI.
+- `05-soap-draft.spec.js` — SOAP draft.
+- `06-quiz-ai.spec.js` — quiz AI.
+- `zz-debug-chat.spec.js` — debug helper.
+
+```bash
+npm run e2e:install   # 1 lần
+npm run e2e
+```
+
+### Bộ full-flow — `tests/e2e-full-flow/` (chuẩn doanh nghiệp)
+
+Tự động reset DB qua `sqlcmd` ở `globalSetup`, dùng Page Object Model,
+chụp screenshot mỗi bước quan trọng (full-page). Xem chi tiết tại
+[`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md).
+
+```bash
+# Smoke (verify pipeline trước)
+npm run e2e:full:smoke
+
+# Full happy path
+npm run e2e:full
+npm run e2e:full:headed   # debug
+npm run e2e:full:ui       # UI mode
+
+# Mở report
+npm run e2e:full:report
+```
+
+Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, FE ở
+`:5173`. Xem `tests/e2e-full-flow/README.md` để biết troubleshooting.
+
+---
+
 ## Phạm vi giai đoạn hiện tại
 
 **Đã hoàn thành**:
 
 - **EPIC 0**: Setup + scaffold (auth, session feature mẫu).
-- **EPIC 1**: AI Matching + Onboarding — xem [docs/MATCHING.md](./docs/MATCHING.md).
+- **EPIC 1**: AI Matching + Onboarding — xem [`docs/MATCHING.md`](./docs/MATCHING.md).
   - Onboarding 2-step (Demographics + PHQ-9).
   - Weighted scoring algorithm (5 factors) chạy trên FE (mock).
   - Recommendations page với risk flag detection (câu 9 PHQ-9).
   - 4 therapist profiles seed, sort theo match score 0-100.
+- **EPIC 2-6** (xem admin/therapist/client pages ở trên): chat realtime,
+  handouts, quizzes, AI suggestions, schedule, treatments, exercises,
+  crisis resources, audit, dashboard metrics.
+- **Phase 8**: E2E chat encryption (crypto-setup wizard + recovery).
+- **Phase 9**: Notification preferences + in-app/email/web-push.
+- **Phase 10**: Account deletion + retention archive.
 
-**Đang là MOCK và cần implement tiếp**:
+**Đang MOCK và cần implement tiếp** (tùy thuộc backend state):
 
 - `analyzeMessageUseCase` (AI/NLP thật).
 - `sessionRepository` endpoints (cần backend thật).
 - `AiSuggestionPanel` đang render mock data.
-- `matchingRepository.submitIntake` / `getRecommendations` — hiện mock trên FE; khi BE thật sẵn sàng chỉ cần set `VITE_USE_MOCK=false`.
+- `matchingRepository.submitIntake` / `getRecommendations` — hiện mock
+  trên FE; khi BE thật sẵn sàng chỉ cần set `VITE_USE_MOCK=false`.
 
-**Roadmap tiếp theo**:
+**Roadmap tiếp theo** (xem TODO comment trong từng file):
 
-- EPIC 2: Anonymous chat, AI Insights, Quick Replies.
-- EPIC 3: Lesson library, Timeline, Drag & drop.
-- EPIC 4: Feedback loop.
-- EPIC 5: Admin dashboard.
+- Tối ưu UX cho crisis-support flow.
+- Polish admin dashboard với metrics thật.
+- I18n (chuẩn bị song ngữ Anh/Việt).
 
-Xem các TODO comment trong từng file để biết điểm cần tiếp tục.
+---
+
+## Troubleshooting
+
+### Vite dev server chậm
+
+Nguyên nhân phổ biến:
+
+1. **WSL mount qua `/mnt/d/`** — tốc độ I/O chậm hơn filesystem gốc
+   của WSL. Nếu dev trên WSL, khuyến nghị clone project vào
+   `~/projects/` trong WSL hoặc copy `node_modules` ra WSL home.
+2. **Antivirus Windows** quét file `.js` qua WSL — tạm tắt cho thư
+   mục project.
+3. **`@tailwindcss/vite` cache** — xoá `node_modules/.vite/` rồi restart.
+
+### E2E fail: "BE không phản hồi tại :3000 sau 30s"
+
+→ BE chưa chạy. Khởi động:
+
+```powershell
+cd D:\Sources\ai-cbt-mental-health\api-cbt-portal-client
+npm run dev
+```
+
+### E2E fail: "MSSQL container không sẵn sàng"
+
+→ Container `cbt-mssql` chưa lên hoặc crash:
+
+```powershell
+docker ps -a | Select-String cbt-mssql
+docker logs cbt-mssql
+docker compose -f D:\Sources\ai-cbt-mental-health\api-cbt-portal-client\docker\docker-compose.infra.yml up -d mssql
+```
+
+### WebSocket không kết nối (chat realtime)
+
+- Kiểm tra `CORS_ORIGINS` ở BE đã chứa `http://localhost:5173`.
+- Kiểm tra Vite proxy `/chat` có `ws: true` (xem `vite.config.js`).
+
+### `zod` reject email có TLD < 3 ký tự (Zod 4)
+
+Dùng email format `name@domain.com` trong factory test. TLD 1-2 ký tự
+(`.io`, `.ai`) có thể pass, `.c`, `.vn` tùy rule. Xem
+`tests/e2e-full-flow/fixtures/user.factory.js` để biết pattern đang dùng.
+
+### Browser không load (loopback isolation)
+
+Nếu Vite/BE chạy trong WSL và chỉ listen WSL loopback, browser trong
+WSL sẽ truy cập được. Nếu browser là Windows Edge/Chrome mà Vite chạy
+trên Windows host → cũng OK. **Vấn đề xảy ra khi trộn**: Vite WSL +
+browser Windows (hoặc ngược lại). Fix bằng cách chạy cả 2 cùng phía.
+
+### Lint warning về `cn` import
+
+Một số file generate trực tiếp `from "cn"`, một số qua `@/lib/utils`.
+Cả hai OK. KHÔNG tự sửa import path trong file shadcn-generated.
+
+---
+
+## Tài liệu liên quan
+
+- [`../api-cbt-portal-client/README.md`](../api-cbt-portal-client/README.md)
+  — Backend API.
+- [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) —
+  E2E full-flow.
+- [`docs/MATCHING.md`](./docs/MATCHING.md) — Thuật toán AI matching.
+- [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Lịch sử thay đổi (Keep a
+  Changelog 1.1.0).
+- [`docs/DEMO_VIDEO_PLAN.md`](./docs/DEMO_VIDEO_PLAN.md) — Kế hoạch quay
+  video demo.
+- `.cursor/rules/ps-tools.mdc` — rule dùng CLI tool.
