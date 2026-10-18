@@ -47,6 +47,11 @@ import {
   EditorialStat,
   EditorialTabBar,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
@@ -246,19 +251,24 @@ function AssignmentsBody({
               aria-label="Tìm bài tập"
             />
           </div>
-          <select
-            value={courseId}
-            onChange={(e) => setCourseId(e.target.value)}
-            className="h-10 w-full max-w-[220px] border-b border-slate-300 bg-transparent text-sm focus:border-brand-600 focus:outline-none"
-            aria-label="Lọc theo khóa học"
-          >
-            <option value="">— Mọi khóa học —</option>
-            {curricula.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.shortTitle || c.title}
-              </option>
-            ))}
-          </select>
+          <div className="max-w-[220px]">
+            <Select value={courseId} onValueChange={setCourseId}>
+              <SelectTrigger
+                aria-label="Lọc theo khóa học"
+                className="h-10 w-full rounded-none border-0 border-b border-slate-300 bg-transparent px-1 text-sm shadow-none focus:border-brand-600 focus:ring-0 data-[placeholder]:text-[var(--color-muted)]"
+              >
+                <SelectValue placeholder="— Mọi khóa học —" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">— Mọi khóa học —</SelectItem>
+                {curricula.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.shortTitle || c.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <Button variant="brand" onClick={onOpenDialog} className="gap-1.5">
             <Plus className="h-4 w-4" /> Giao bài mới
           </Button>
