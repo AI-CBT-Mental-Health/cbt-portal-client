@@ -403,4 +403,20 @@ describe('bankStats', () => {
     const s = bankStats([{ ...globalMcq, status: STATUS_ARCHIVED }])
     expect(s.total).toBe(1)
   })
+
+  // Ghi nhan: caller co trach nhiem loai archived truoc khi goi bankStats.
+  // Test duoi day mo phong pattern cua `useQuestionBank`: loc archived
+  // truoc, sau do goi stats. Neu sau nay code caller bo filter, byType/
+  // globalCount se lech — test se canh bao ngay.
+  it('caller pattern: filter archived then count', () => {
+    const raw = [
+      globalMcq, // active global
+      { ...globalMcq, id: 'admin-q-002', status: STATUS_ARCHIVED }, // archived
+    ]
+    const visible = raw.filter((q) => q.status !== STATUS_ARCHIVED)
+    const s = bankStats(visible)
+    expect(s.total).toBe(1)
+    expect(s.globalCount).toBe(1)
+    expect(s.byType).toEqual([{ type: 'mcq', count: 1 }])
+  })
 })

@@ -111,6 +111,9 @@ function toApiBody(question) {
     createdAt: _createdAt,
     // `quizId` chi co o cau da keo vao bai — ngan hang thi luon NULL.
     quizId: _quizId,
+    // `_isCreate` la co noi bo de useSaveQuestion biet goi POST/PUT, khong
+    // gui BE.
+    _isCreate: _isCreate,
     ...rest
   } = question
   return {
@@ -143,7 +146,12 @@ export function useSaveQuestion() {
         ...toApiBody(question),
         createdBy: question.createdBy || user?.id,
       }
-      if (!question.id) {
+      // `_isCreate` do caller set de phan biet create vs edit: voi create,
+      // client chi goi POST, BO QUA id local (BE tu sinh id moi va tra trong
+      // response). Neu khong co flag, fallback theo `question.id` — giu
+      // backward compat voi cho da goi mutation truc tiep.
+      const isCreate = question._isCreate === true || !question.id
+      if (isCreate) {
         return apiFetch(WRITE_RESOURCE, { method: 'POST', body })
       }
       return apiFetch(`${WRITE_RESOURCE}/${encodeURIComponent(question.id)}`, {

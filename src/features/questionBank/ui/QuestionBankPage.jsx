@@ -30,6 +30,7 @@ import {
 import { SCOPE_GLOBAL, bankStats } from '@/features/questionBank/domain/questionBank'
 import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
 import { QuestionBankEditor } from '@/features/questionBank/ui/QuestionBankEditor'
+import { getCurrentUser } from '@/data/mockAuth'
 import {
   TOPIC_GROUPS,
   filterBankQuestions,
@@ -98,6 +99,9 @@ export function QuestionBankPage({ userRole, counselorId }) {
     if (statusFilter === 'all') return byText
     return byText.filter((q) => q.status === statusFilter)
   }, [source, search, topic, type, statusFilter])
+  // `global` + `personal` tu `useQuestionBankByScope` da filter archived
+  // (xem hook do). Neu them caller nao khac cung tinh stats, nho loc
+  // archived truoc khi goi `bankStats` — no la ham khong tu loc (xem JSDoc).
   const visibleAll = useMemo(() => [...global, ...personal], [global, personal])
   const stats = useMemo(() => bankStats(visibleAll), [visibleAll])
   const existingIds = useMemo(() => all.map((q) => q.id), [all])
@@ -107,7 +111,15 @@ export function QuestionBankPage({ userRole, counselorId }) {
 
   const handleSave = async (question) => {
     try {
-      await saveQuestion.mutateAsync({ ...question, createdBy: question.createdBy || counselorId })
+      // `editing.mode` phan biet create vs edit: trong kho luu, id do server
+      // sinh nen voi create, client KHONG gui id (neu gui se thanh PUT va BE
+      // 404). Day la ly do 19/10/2026: POST bi FE dinh tuong la PUT.
+      const isCreate = editing?.mode === 'create'
+      await saveQuestion.mutateAsync({
+        ...question,
+        createdBy: question.createdBy || counselorId,
+        _isCreate: isCreate,
+      })
       push('success', 'Đã lưu câu hỏi vào kho.')
       setEditing(null)
     } catch (err) {
@@ -300,7 +312,10 @@ export function QuestionBankPage({ userRole, counselorId }) {
             question={editing.question}
             existingIds={existingIds}
             scope={scopeOfTab}
-            createdBy={scopeOfTab === SCOPE_GLOBAL ? 'admin' : counselorId}
+            // Lay tu current user thay vi hard-code 'admin' (truoc do bi
+            // ghi nham 'admin' lam owner khi user demo-admin login).
+            // Uu tien: editing.question.createdBy (khi sua) > current user.
+            createdBy={editing.question?.createdBy || getCurrentUser()?.id || counselorId || 'admin'}
             onSave={handleSave}
             onCancel={() => setEditing(null)}
           />

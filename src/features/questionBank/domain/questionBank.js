@@ -346,6 +346,22 @@ export function canDeleteQuestion(q, user) {
  *   byType: {type: string, count: number}[], byTopic: {topic: string, count: number}[],
  * }}
  */
+/**
+ * Đếm câu hỏi theo scope / type / topic để hiện thị stat + filter dropdown.
+ *
+ * Hàm này cố ý KHÔNG tự filter `status === 'archived'`. Archived là
+ * soft-delete: câu đã xoá mềm không hiện trong list nhưng vẫn còn trong các
+ * bài tập đã giao. Nếu tự filter ở đây, `bankStats` sẽ trả 2 bộ số khác
+ * nhau tùy caller — khó debug. Caller (thường là `useQuestionBank`) phải
+ * loại archived trước khi gọi. Test `bankStats` dòng "counts archived
+ * questions" cố ý assert hành vi này.
+ *
+ * @param {object[]} questions
+ * @returns {{
+ *   total: number, globalCount: number, personalCount: number,
+ *   byType: {type: string, count: number}[], byTopic: {topic: string, count: number}[],
+ * }}
+ */
 export function bankStats(questions) {
   const list = questions || []
   const typeMap = new Map()
