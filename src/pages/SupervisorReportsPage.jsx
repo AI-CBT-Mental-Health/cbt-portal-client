@@ -15,69 +15,100 @@ import {
   EditorialSection,
   EditorialStat,
 } from '@/components/ui'
+import { useSupervisorAnalytics } from '@/features/admin/data/useSupervisorAnalytics'
 
-const WEEKLY = [
-  { day: 'T2', label: 'T2', value: 60 },
-  { day: 'T3', label: 'T3', value: 80 },
-  { day: 'T4', label: 'T4', value: 45 },
-  { day: 'T5', label: 'T5', value: 70 },
-  { day: 'T6', label: 'T6', value: 90 },
-  { day: 'T7', label: 'T7', value: 55 },
-  { day: 'CN', label: 'CN', value: 30 },
+/** Màu sắt theo band PHQ-9 — editorial restraint, tone-on-tone nhạt dần.
+ *  Cùng thứ tự với bucket BE trả về (minimal → severe). */
+const PHQ9_BUCKET_COLORS = [
+  'bg-emerald-500',
+  'bg-lime-500',
+  'bg-amber-500',
+  'bg-orange-500',
+  'bg-red-500',
 ]
 
-const KPIS = [
-  { value: 32, caption: 'Tổng phiên', Icon: Users, severity: null },
-  { value: 48, caption: 'Thời lượng TB', suffix: ' phút', Icon: Clock, severity: null },
-  { value: 92, caption: 'Hoàn thành homework', suffix: '%', Icon: TrendingUp, severity: null },
-  { value: 42, caption: 'PHQ-9 cải thiện TB', suffix: '%', Icon: TrendingDown, severity: null },
-]
-
-const PHQ9_DISTRIBUTION = [
-  { label: 'None (0-4)', count: 8, percent: 18, color: 'bg-emerald-500' },
-  { label: 'Mild (5-9)', count: 14, percent: 32, color: 'bg-lime-500' },
-  { label: 'Moderate (10-14)', count: 12, percent: 27, color: 'bg-amber-500' },
-  { label: 'Mod-Severe (15-19)', count: 7, percent: 16, color: 'bg-orange-500' },
-  { label: 'Severe (20-27)', count: 3, percent: 7, color: 'bg-red-500' },
-]
-
-const CURRICULUM_OUTCOMES = [
-  {
-    id: 'curriculum-depression-001',
-    name: 'Brief CBT — Trầm cảm',
-    enrolled: 18,
-    completed: 12,
-    avgImprovement: 52,
-  },
-  {
-    id: 'curriculum-anxiety-001',
-    name: 'Brief CBT — Lo âu',
-    enrolled: 14,
-    completed: 9,
-    avgImprovement: 47,
-  },
-  {
-    id: 'curriculum-panic-ptsd-001',
-    name: 'Brief CBT — Panic/PTSD',
-    enrolled: 6,
-    completed: 3,
-    avgImprovement: 38,
-  },
+/** Ngày trong tuần — thứ tự Monday → Sunday, label tiếng Việt T2 → CN. */
+const WEEKDAY_ORDER = [
+  { day: 'T2', label: 'T2' },
+  { day: 'T3', label: 'T3' },
+  { day: 'T4', label: 'T4' },
+  { day: 'T5', label: 'T5' },
+  { day: 'T6', label: 'T6' },
+  { day: 'T7', label: 'T7' },
+  { day: 'CN', label: 'CN' },
 ]
 
 /**
  * @file SupervisorReportsPage — editorial redesign (Phase 5B).
  *
+ * Thay đổi Phase 7: thay mock `WEEKLY/KPIS/PHQ9_DISTRIBUTION/CURRICULUM_OUTCOMES`
+ * bằng dữ liệu thật từ `GET /api/v1/admin/reports/analytics` qua hook
+ * `useSupervisorAnalytics()` (BE đã mở rộng payload với các field supervisor).
+ *
+ * Design editorial giữ nguyên 100%:
+ *  - EditorialHero serif 44px
+ *  - 4 EditorialStat grid 4-up
+ *  - EditorialSection ruler-line
+ *  - EditorialRowList + EditorialRow cho weeklySessions/PHQ-9/curriculum
+ *
+ * Empty case: từng section render `<EditorialEmpty>` khi thiếu data.
+ *
  * Thay đổi:
- *  - cbt-section-heading + DecorativeBlob → EditorialHero.
- *  - 4 ô cbt-stat-card + Counter → 4 EditorialStat.
- *  - 3 Card chart → 3 EditorialSection ruler-line.
- *  - Bar chart cột tailwind bg-eduwell → editorial bar trong row list.
- *  - Curriculum outcome border rounded-lg → EditorialRow divide-y.
+ *  - 4 mảng mock đầu file đã bị xoá, toàn bộ đến từ hook.
+ *  - PHQ-9 bucket label chuyển từ format cũ (`None (0-4)`) sang bucket label
+ *    của BE (`0–4 (minimal)`) — không phải editorial copy mà là data shape.
+ *  - Curriculum `avgImprovement` (PHQ-9 cải thiện TB) — field MỚI từ BE.
  */
 export function SupervisorReportsPage() {
-  const max = Math.max(...WEEKLY.map((d) => d.value))
-  const totalClients = PHQ9_DISTRIBUTION.reduce((s, d) => s + d.count, 0)
+  const { data, isLoading } = useSupervisorAnalytics()
+
+  // Tránh crash khi `data` chưa sẵn — mọi truy cập sau đều dùng default an toàn.
+  const kpis = data?.kpis
+  const weeklySessions = data?.weeklySessions ?? []
+  const phq9Distribution = data?.phq9Distribution ?? []
+  const curriculumCompletion = data?.curriculumCompletion ?? []
+
+  /** Weekly bar chart — bảo đảm đủ 7 day kể cả khi BE không trả đủ. */
+  const weeklyFull = WEEKDAY_ORDER.map((w) => {
+    const found = weeklySessions.find((d) => d.day === w.day)
+    return { day: w.day, label: w.label, value: found?.value ?? 0 }
+  })
+  const weeklyMax = Math.max(1, ...weeklyFull.map((d) => d.value))
+  const totalWeekly = weeklyFull.reduce((s, d) => s + d.value, 0)
+
+  const totalPhq9 = phq9Distribution.reduce((s, d) => s + d.count, 0)
+
+  // KPI display — map icon + caption, value = 0 khi data rỗng (KHÔNG dùng mock).
+  const kpiCards = [
+    {
+      value: kpis?.totalSessions30d ?? 0,
+      caption: 'Tổng phiên',
+      suffix: undefined,
+      Icon: Users,
+      severity: null,
+    },
+    {
+      value: kpis?.avgSessionDurationMin ?? 0,
+      caption: 'Thời lượng TB',
+      suffix: ' phút',
+      Icon: Clock,
+      severity: null,
+    },
+    {
+      value: kpis?.homeworkCompletionPct ?? 0,
+      caption: 'Hoàn thành homework',
+      suffix: '%',
+      Icon: TrendingUp,
+      severity: null,
+    },
+    {
+      value: kpis?.phq9ImprovementPct ?? 0,
+      caption: 'PHQ-9 cải thiện TB',
+      suffix: '%',
+      Icon: TrendingDown,
+      severity: null,
+    },
+  ]
 
   return (
     <div className="mx-auto max-w-4xl space-y-12">
@@ -91,14 +122,14 @@ export function SupervisorReportsPage() {
       {/* KPIs */}
       <EditorialSection eyebrow="Một." title="Chỉ số tổng quan" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {KPIS.map((k) => {
+          {kpiCards.map((k) => {
             const Icon = k.Icon
             return (
               <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
-                    value={k.value}
+                    value={isLoading ? null : k.value}
                     caption={k.caption}
                     suffix={k.suffix}
                     severity={k.severity}
@@ -113,73 +144,91 @@ export function SupervisorReportsPage() {
       {/* Sessions tuần */}
       <EditorialSection
         eyebrow="Hai."
-        title="Sessions tuần 1 - 7/10/2026"
-        meta={`Tổng: ${WEEKLY.reduce((s, d) => s + d.value, 0)} phiên`}
+        title="Sessions tuần này"
+        meta={`Tổng: ${totalWeekly} phiên`}
         animationDelay={220}
       >
-        <EditorialRowList stagger={240} increment={50}>
-          {WEEKLY.map((d) => {
-            const pct = Math.round((d.value / max) * 100)
-            return (
-              <EditorialRow key={d.day}>
-                <div className="flex items-center gap-4">
-                  <span
-                    className="w-12 shrink-0 text-[12px] uppercase tracking-[0.14em] text-slate-500"
-                    style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
-                  >
-                    {d.label}
-                  </span>
-                  <span
-                    className="text-[20px] font-medium tabular-nums text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
-                  >
-                    {d.value}
-                  </span>
-                  <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-brand-600"
-                      style={{ width: `${pct}%` }}
-                    />
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy dữ liệu phiên tuần." />
+        ) : totalWeekly === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có phiên nào trong tuần này."
+          />
+        ) : (
+          <EditorialRowList stagger={240} increment={50}>
+            {weeklyFull.map((d) => {
+              const pct = Math.round((d.value / weeklyMax) * 100)
+              return (
+                <EditorialRow key={d.day}>
+                  <div className="flex items-center gap-4">
+                    <span
+                      className="w-12 shrink-0 text-[12px] uppercase tracking-[0.14em] text-slate-500"
+                      style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                    >
+                      {d.label}
+                    </span>
+                    <span
+                      className="text-[20px] font-medium tabular-nums text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {d.value}
+                    </span>
+                    <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-brand-600"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-              </EditorialRow>
-            )
-          })}
-        </EditorialRowList>
+                </EditorialRow>
+              )
+            })}
+          </EditorialRowList>
+        )}
       </EditorialSection>
 
       {/* PHQ-9 distribution */}
       <EditorialSection
         eyebrow="Ba."
-        title={`PHQ-9 Distribution (${totalClients} KH)`}
+        title={`PHQ-9 Distribution (${totalPhq9} KH)`}
         animationDelay={320}
       >
-        <EditorialRowList stagger={340} increment={50}>
-          {PHQ9_DISTRIBUTION.map((d) => (
-            <EditorialRow key={d.label}>
-              <div className="flex items-center gap-4">
-                <span
-                  className={`w-44 shrink-0 text-[12px] ${d.label.includes('Severe') || d.label.includes('Mod-Severe') ? 'font-bold text-slate-900' : 'text-slate-700'}`}
-                >
-                  {d.label}
-                </span>
-                <span
-                  className="text-[20px] font-medium tabular-nums text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
-                  {d.count}
-                  <span className="ml-2 text-sm text-slate-400">{d.percent}%</span>
-                </span>
-                <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className={`h-full rounded-full ${d.color}`}
-                    style={{ width: `${d.percent * 2.5}%` }}
-                  />
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy phân bố PHQ-9." />
+        ) : totalPhq9 === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có dữ liệu PHQ-9."
+          />
+        ) : (
+          <EditorialRowList stagger={340} increment={50}>
+            {phq9Distribution.map((b, idx) => (
+              <EditorialRow key={b.bucket}>
+                <div className="flex items-center gap-4">
+                  <span
+                    className={`w-44 shrink-0 text-[12px] ${idx >= 3 ? 'font-bold text-slate-900' : 'text-slate-700'}`}
+                  >
+                    {b.bucket}
+                  </span>
+                  <span
+                    className="text-[20px] font-medium tabular-nums text-slate-900"
+                    style={{ fontFamily: 'var(--font-serif)' }}
+                  >
+                    {b.count}
+                    <span className="ml-2 text-sm text-slate-400">{b.percent}%</span>
+                  </span>
+                  <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full ${PHQ9_BUCKET_COLORS[idx] ?? 'bg-slate-400'}`}
+                      style={{ width: `${b.percent * 2.5}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
-            </EditorialRow>
-          ))}
-        </EditorialRowList>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
       </EditorialSection>
 
       {/* Curriculum outcomes */}
@@ -188,17 +237,20 @@ export function SupervisorReportsPage() {
         title="Hiệu quả theo curriculum"
         animationDelay={420}
       >
-        {CURRICULUM_OUTCOMES.length === 0 ? (
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy hiệu quả curriculum." />
+        ) : curriculumCompletion.length === 0 ? (
           <EditorialEmpty
             eyebrow="Trống."
             message="Chưa có curriculum nào được gán cho bệnh nhân."
           />
         ) : (
           <EditorialRowList stagger={440} increment={50}>
-            {CURRICULUM_OUTCOMES.map((c) => {
+            {curriculumCompletion.map((c) => {
               const completionPct = Math.round((c.completed / c.enrolled) * 100)
+              const improvementPct = Math.round(c.avgImprovement ?? 0)
               return (
-                <EditorialRow key={c.id}>
+                <EditorialRow key={c.curriculumId}>
                   <div className="space-y-2">
                     <div className="flex items-center gap-3">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
@@ -206,7 +258,7 @@ export function SupervisorReportsPage() {
                         className="flex-1 text-[15px] font-medium text-slate-900"
                         style={{ fontFamily: 'var(--font-serif)' }}
                       >
-                        {c.name}
+                        {c.curriculumName}
                       </div>
                       <Badge variant="info" className="text-[10px]">
                         {c.completed}/{c.enrolled} ({completionPct}%)
@@ -220,13 +272,13 @@ export function SupervisorReportsPage() {
                         className="text-[16px] font-medium tabular-nums text-emerald-700"
                         style={{ fontFamily: 'var(--font-serif)' }}
                       >
-                        {c.avgImprovement}
+                        {improvementPct}
                         <span className="ml-1 text-sm text-slate-400">%</span>
                       </span>
                       <div className="ml-auto h-1.5 w-32 overflow-hidden rounded-full bg-slate-100">
                         <div
                           className="h-full rounded-full bg-emerald-500"
-                          style={{ width: `${c.avgImprovement}%` }}
+                          style={{ width: `${improvementPct}%` }}
                         />
                       </div>
                     </div>

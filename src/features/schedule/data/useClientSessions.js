@@ -1,0 +1,83 @@
+import { useMemo } from 'react'
+
+import { useMyAssignments } from '@/features/quiz/data/useQuizzes'
+
+import { useScheduleSessions } from './useSchedule'
+
+/**
+ * @file useClientSessions — gom "Buổi sắp tới / Buổi đã hoàn thành / Bài
+ * tập cần làm" cho trang `/client/sessions`.
+ *
+ * TẠI SAO KHÔNG MỞ RỘNG BE: endpoint `GET /schedule/sessions` đã trả ALL
+ * sessions của client (BE tự lọc theo `req.user.id`), và `GET /quizzes/assignments`
+ * đã trả các quiz đã gán. Tách 3 mảng là việc 1 lần — chỉ phục vụ 1 trang
+ * — nên làm phía client cho gọn, không thêm endpoint BE chỉ để gom.
+ *
+ * LOGIC PHÂN LOẠI:
+ *  - Upcoming = scheduledAt >= now AND status ∈ {scheduled, proposed, in_progress}
+ *    sort ASC, lấy 1 session đầu (gần nhất). UI chỉ hiện "buổi tiếp theo"
+ *    nên slice(0, 1) là đủ — phòng khi sau này muốn hiện nhiều thì đổi slice.
+ *  - History = status === 'completed', sort DESC (mới nhất lên đầu).
+ *  - Homework = `quiz_assignments` với status ∈ {assigned, in_progress}
+ *    (chưa nộp + đang làm). Status `completed` đã xong thì không hiện,
+ *    `overdue` không tồn tại trong enum DB nhưng nếu BE trả về thì cũng bỏ.
+ *
+ *  `cancelled`/`no-show` bị loại khỏi cả upcoming lẫn history vì:
+ *  - Cancelled: buổi bị huỷ → không tính "sắp tới".
+ *  - No-show: bệnh nhân không đến → về lâm sàng là 1 sự cố, không phải buổi
+ *    thành công, không nên nằm trong "đã hoàn thành".
+ */
+
+const UPCOMING_STATUSES = new Set(['scheduled', 'proposed', 'in_progress'])
+const HOMEWORK_STATUSES = new Set(['assigned', 'in_progress'])
+
+/**
+ * @returns {{
+ *   upcoming: object[],
+ *   history: object[],
+ *   homework: object[],
+ *   isLoading: boolean,
+ *   isError: boolean
+ * }}
+ */
+export function useClientSessions() {
+  const { sessions, isLoading, isError } = useScheduleSessions()
+  const { assignments, isLoading: hwLoading, isError: hwError } = useMyAssignments()
+
+  // Chuẩn hoá: mock trong test có thể thiếu field boolean, force về false để
+  // caller luôn nhận đúng 2 giá trị true/false.
+  const sessionsError = Boolean(isError)
+  const quizError = Boolean(hwError)
+  const sessionsLoading = Boolean(isLoading)
+  const quizLoading = Boolean(hwLoading)
+
+  const upcoming = useMemo(() => {
+    const now = Date.now()
+    return sessions
+      .filter((s) => {
+        if (!UPCOMING_STATUSES.has(s.status)) return false
+        const ts = s.scheduledAt ? new Date(s.scheduledAt).getTime() : 0
+        return ts >= now
+      })
+      .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+      .slice(0, 1)
+  }, [sessions])
+
+  const history = useMemo(() => {
+    return sessions
+      .filter((s) => s.status === 'completed')
+      .sort((a, b) => new Date(b.scheduledAt) - new Date(a.scheduledAt))
+  }, [sessions])
+
+  const homework = useMemo(() => {
+    return (assignments || []).filter((a) => HOMEWORK_STATUSES.has(a.status))
+  }, [assignments])
+
+  return {
+    upcoming,
+    history,
+    homework,
+    isLoading: sessionsLoading || quizLoading,
+    isError: sessionsError || quizError,
+  }
+}
