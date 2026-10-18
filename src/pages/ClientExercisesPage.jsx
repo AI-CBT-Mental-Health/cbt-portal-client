@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import { Badge } from '@/components/ui'
+import { useMyExercisesList } from '@/features/clinical/data/useMyExercises'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 
 /**
@@ -16,6 +17,7 @@ export function ClientExercisesPage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { data } = useHandouts()
+  const { exercises: myExercises } = useMyExercisesList()
   const allHandouts = data?.handouts || []
 
   const filtered = useMemo(() => {
@@ -39,7 +41,8 @@ export function ClientExercisesPage() {
   )
 
   const TABS = [
-    { id: 'mine', label: 'Của tôi', count: 3 },
+    // Tab "Của tôi" lấy count từ API — trước đây hardcode 3 (mock data).
+    { id: 'mine', label: 'Của tôi', count: myExercises.length },
     { id: 'library', label: 'Thư viện', count: allHandouts.length },
     { id: 'submitted', label: 'Đã nộp', count: 5 },
   ]
@@ -132,34 +135,55 @@ export function ClientExercisesPage() {
 
 /* ──────────── Mine ──────────── */
 function MyHandouts() {
-  const MINE = [
-    {
-      id: 'tr-7col-week1',
-      title: 'Thought Record 7-cột (Buổi 4)',
-      due: '2026-10-14',
-      status: 'in_progress',
-      sessionNumber: 4,
-    },
-    {
-      id: 'mood-week2',
-      title: 'Mood Monitoring Chart tuần 2',
-      due: '2026-10-14',
-      status: 'in_progress',
-      sessionNumber: 4,
-    },
-    {
-      id: 'abc-week1',
-      title: 'ABC Functional Analysis',
-      due: '2026-10-21',
-      status: 'new',
-      sessionNumber: 5,
-    },
-  ]
+  // Trước đây tab này render 3 bài tập hardcode (mock data) — đã chuyển sang
+  // lấy từ BE qua `useMyExercisesList()`. Server tự ép `clientId = req.user.id`
+  // cho role client và gắn `sessionNumber` (số buổi) từ bảng
+  // `curriculum_sessions`.
+  const { exercises, isLoading } = useMyExercisesList()
+
+  if (isLoading) {
+    return (
+      <div className="ed-fade py-12 text-center text-[14px] text-slate-500">
+        Đang tải bài tập của bạn…
+      </div>
+    )
+  }
+
+  if (exercises.length === 0) {
+    return (
+      <div className="ed-fade border-t border-slate-200 py-16 text-center">
+        <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-400">
+          Trống
+        </div>
+        <p className="mt-3 text-[15px] text-slate-600">
+          Bạn chưa có bài tập nào được giao. Hãy quay lại sau buổi trị liệu tiếp theo.
+        </p>
+      </div>
+    )
+  }
 
   return (
     <ol className="ed-fade border-t border-slate-200" style={{ animationDelay: '260ms' }}>
-      {MINE.map((hw, i) => {
+      {exercises.map((hw, i) => {
         const isInProgress = hw.status === 'in_progress'
+        const isAssigned = hw.status === 'assigned'
+        const statusLabel =
+          hw.status === 'in_progress'
+            ? 'Đang làm'
+            : hw.status === 'assigned'
+              ? 'Mới'
+              : hw.status === 'submitted'
+                ? 'Đã nộp'
+                : hw.status === 'graded'
+                  ? 'Đã chấm'
+                  : hw.status
+        // Format dueDate: BE trả về 'YYYY-MM-DD' (date column) hoặc ISO datetime.
+        // Cắt lấy phần date nếu là datetime.
+        const dueDisplay = hw.dueDate
+          ? hw.dueDate.length >= 10
+            ? hw.dueDate.slice(0, 10)
+            : hw.dueDate
+          : '—'
         return (
           <li
             key={hw.id}
@@ -171,17 +195,21 @@ function MyHandouts() {
               <div className="flex items-center gap-3 sm:col-span-2">
                 <div
                   className="hidden h-12 w-1 sm:block"
-                  style={{ backgroundColor: isInProgress ? '#0891b2' : '#059669' }}
+                  style={{ backgroundColor: isInProgress ? '#0891b2' : isAssigned ? '#059669' : '#94a3b8' }}
                   aria-hidden="true"
                 />
                 <div>
                   <div
                     className="text-[10px] font-medium uppercase tracking-[0.2em]"
-                    style={{ color: isInProgress ? '#0891b2' : '#059669' }}
+                    style={{ color: isInProgress ? '#0891b2' : isAssigned ? '#059669' : '#64748b' }}
                   >
-                    {isInProgress ? 'Đang làm' : 'Mới'}
+                    {statusLabel}
                   </div>
-                  <div className="text-[11px] text-slate-400">Buổi {hw.sessionNumber}</div>
+                  <div className="text-[11px] text-slate-400">
+                    {typeof hw.sessionNumber === 'number'
+                      ? `Buổi ${hw.sessionNumber}`
+                      : '—'}
+                  </div>
                 </div>
               </div>
 
@@ -194,14 +222,14 @@ function MyHandouts() {
                   {hw.title}
                 </h3>
                 <p className="mt-1 text-[13px] text-slate-500">
-                  Hạn: <span className="text-slate-700">{hw.due}</span>
+                  Hạn: <span className="text-slate-700">{dueDisplay}</span>
                 </p>
               </div>
 
               {/* CTA */}
               <div className="sm:col-span-3 sm:text-right">
-                <a
-                  href="#"
+                <button
+                  type="button"
                   className="group inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
                 >
                   Mở bài tập
@@ -211,7 +239,7 @@ function MyHandouts() {
                   >
                     <path d="M3 8h10M9 4l4 4-4 4" />
                   </svg>
-                </a>
+                </button>
               </div>
             </div>
           </li>

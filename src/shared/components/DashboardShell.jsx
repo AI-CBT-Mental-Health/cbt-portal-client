@@ -28,6 +28,7 @@ import {
   KeyRound,
   LogOut,
   Menu,
+  Play,
   Trash2,
   X,
   ChevronDown,
@@ -164,6 +165,7 @@ const ADMIN_NAV_GROUPS = [
     children: [
       { to: '/admin/articles', label: 'Bài viết', icon: Newspaper },
       { to: '/admin/faq', label: 'FAQ', icon: HelpCircle },
+      { to: '/admin/home-videos', label: 'Video giới thiệu', icon: Play },
       { to: '/admin/how-it-works', label: 'Quy trình', icon: ListOrdered },
       { to: '/admin/library', label: 'Thư viện', icon: Library },
     ],

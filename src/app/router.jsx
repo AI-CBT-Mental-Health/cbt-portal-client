@@ -13,6 +13,7 @@ import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
 import { AdminCrisisResourcesPage } from '@/pages/AdminCrisisResourcesPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
 import { AdminFaqPage } from '@/pages/AdminFaqPage'
+import { AdminHomeVideosPage } from '@/pages/AdminHomeVideosPage'
 import { AdminHowItWorksPage } from '@/pages/AdminHowItWorksPage'
 import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
 import { AdminPartnersPage } from '@/pages/AdminPartnersPage'
@@ -213,6 +214,7 @@ export const router = createBrowserRouter([
       { path: 'question-bank', element: <AdminQuestionBankPage /> },
       { path: 'articles', element: <AdminArticlesPage /> },
       { path: 'faq', element: <AdminFaqPage /> },
+      { path: 'home-videos', element: <AdminHomeVideosPage /> },
       { path: 'how-it-works', element: <AdminHowItWorksPage /> },
       { path: 'partners', element: <AdminPartnersPage /> },
       { path: 'testimonials', element: <AdminTestimonialsPage /> },

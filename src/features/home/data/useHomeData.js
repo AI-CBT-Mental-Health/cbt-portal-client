@@ -82,3 +82,22 @@ export function useFaqs() {
     staleTime: STALE,
   })
 }
+
+/**
+ * Video giới thiệu trên landing. Endpoint `GET /home-videos` trả về
+ * `{ video: {...} | null }` — null khi admin chưa cấu hình.
+ *
+ * `video` chứa `embedUrl` chuẩn do server sinh ra (YouTube/Vimeo embed URL,
+ * hoặc Cloudinary URL cho upload). FE chỉ paste `video.embedUrl` vào
+ * `<iframe src>` — KHÔNG tự parse URL.
+ */
+export function useHomeVideo() {
+  return useQuery({
+    queryKey: ['home-video'],
+    queryFn: async () => {
+      const data = await apiFetch('home-videos')
+      return data.video || null
+    },
+    staleTime: STALE,
+  })
+}
