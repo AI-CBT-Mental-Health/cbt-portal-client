@@ -4,12 +4,36 @@ import {
   Download,
   FileText,
   Heart,
+  MoreVertical,
+  Pencil,
+  Plus,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from 'lucide-react'
+import { useState } from 'react'
 
-import { Alert, Badge, EditorialHero, EditorialSection, FileUpload } from '@/components/ui'
-import { useHandouts } from '@/features/handouts/data/useHandouts'
+import {
+  Alert,
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  EditorialHero,
+  EditorialSection,
+  FileUpload,
+} from '@/components/ui'
+import { notify } from '@/components/ui/notify'
+import {
+  useCreateHandout,
+  useDeleteHandout,
+  useHandouts,
+  useUpdateHandout,
+} from '@/features/handouts/data/useHandouts'
+import { ConfirmAction } from '@/features/handouts/ui/ConfirmAction'
+import { HandoutEditorModal } from '@/features/handouts/ui/HandoutEditorModal'
 
 const CATEGORY_META = {
   foundation: { label: 'Foundation', icon: BookOpen, color: 'bg-brand-100 text-brand-700' },
@@ -18,22 +42,48 @@ const CATEGORY_META = {
   behavioral: { label: 'Behavioral', icon: Sparkles, color: 'bg-emerald-100 text-emerald-700' },
   safety: { label: 'Safety', icon: Heart, color: 'bg-red-100 text-red-700' },
   psychoeducation: { label: 'Psychoeducation', icon: BookOpen, color: 'bg-amber-100 text-amber-700' },
+  general: { label: 'Khác', icon: BookOpen, color: 'bg-slate-100 text-slate-700' },
 }
 
 /**
- * @file AdminLibraryPage — editorial redesign (Phase 5B).
+ * @file AdminLibraryPage — CRUD handout + quan ly danh muc.
  *
- * Admin là chủ sở hữu thư viện handout: nơi DUY NHẤT tài liệu handout
- * (`scope='handout'`) được tải lên. Tham vấn viên chỉ xem/tải; muốn dùng lại
- * thì clone vào khoá của mình.
+ * Admin la chu so huu thu vien handout: noi DUY NHAT tai lieu handout
+ * (`scope='handout'`) duoc tai len. Them/sua/xoa qua 3 mutation
+ * `useCreateHandout` / `useUpdateHandout` / `useDeleteHandout`. Modal
+ * `HandoutEditorModal` chua form; `ConfirmAction` chan thao tac xoa.
  *
- * Note: Page này render dạng tile grid (KHÔNG dùng EditorialRow vì mỗi handout
- * là 1 card có FileUpload kèm theo, chiều cao khác nhau).
+ * Note: Page nay render dang tile grid (KHONG dung `EditorialRow` vi moi
+ * handout la 1 card co FileUpload kem theo, chieu cao khac nhau).
  */
 export function AdminLibraryPage() {
   const { data } = useHandouts()
   const handouts = data?.handouts || []
   const categories = [...new Set(handouts.map((h) => h.category))]
+
+  const createMut = useCreateHandout()
+  const updateMut = useUpdateHandout()
+  const deleteMut = useDeleteHandout()
+
+  // `editing` = null => dong modal; = { handout: object | null } => mo modal
+  // (null handout = tao moi).
+  const [editing, setEditing] = useState(null)
+  // `confirmingId` = id handout dang can xac nhan xoa.
+  const [confirmingId, setConfirmingId] = useState(null)
+
+  const openCreate = () => setEditing({ handout: null })
+  const openEdit = (h) => setEditing({ handout: h })
+  const closeEditor = () => setEditing(null)
+
+  const handleDelete = async (h) => {
+    setConfirmingId(null)
+    try {
+      await deleteMut.mutateAsync({ id: h.id })
+      notify.success('Đã xoá handout khỏi thư viện.')
+    } catch (err) {
+      notify.error(err?.message || 'Không xoá được handout.')
+    }
+  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
@@ -43,6 +93,12 @@ export function AdminLibraryPage() {
         em="handouts"
         description={`${handouts.length} handouts từ Therapist Guide Appendix A.`}
       />
+
+      <div className="ed-rise flex justify-end" style={{ animationDelay: '80ms' }}>
+        <Button onClick={openCreate} size="sm">
+          <Plus className="mr-1 h-4 w-4" /> Thêm handout
+        </Button>
+      </div>
 
       <EditorialSection eyebrow="Một." title="Lưu ý" animationDelay={120}>
         <Alert variant="info">
@@ -58,7 +114,7 @@ export function AdminLibraryPage() {
       <EditorialSection eyebrow="Hai." title="Danh mục" animationDelay={220}>
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => {
-            const meta = CATEGORY_META[cat] || CATEGORY_META.foundation
+            const meta = CATEGORY_META[cat] || CATEGORY_META.general
             const Icon = meta.icon
             const count = handouts.filter((h) => h.category === cat).length
             return (
@@ -79,14 +135,42 @@ export function AdminLibraryPage() {
       >
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {handouts.map((h, i) => {
-            const meta = CATEGORY_META[h.category] || CATEGORY_META.foundation
+            const meta = CATEGORY_META[h.category] || CATEGORY_META.general
             const Icon = h.format === 'interactive' ? ClipboardList : FileText
             return (
               <div
                 key={h.id}
-                className="ed-rise space-y-3 border border-slate-200 p-5"
+                className="ed-rise relative space-y-3 border border-slate-200 p-5"
                 style={{ animationDelay: `${340 + i * 50}ms` }}
               >
+                {/* Action menu: chen absolute goc phai tren, khong pha layout card */}
+                <div className="absolute right-2 top-2">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label={`Thao tác với ${h.title}`}
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => openEdit(h)}>
+                        <Pencil className="mr-2 h-3.5 w-3.5" /> Sửa
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => setConfirmingId(h.id)}
+                        className="text-rose-700 focus:text-rose-700"
+                      >
+                        <Trash2 className="mr-2 h-3.5 w-3.5" /> Xoá
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
                 <div className="flex items-start gap-3">
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.color}`}>
                     <Icon className="h-5 w-5" />
@@ -108,9 +192,11 @@ export function AdminLibraryPage() {
                       <Badge variant="info" className="text-[10px]">
                         {h.format || 'worksheet'}
                       </Badge>
-                      <Badge variant="success" className="text-[10px]">
-                        {h.estimatedMinutes}p
-                      </Badge>
+                      {h.estimatedMinutes && (
+                        <Badge variant="success" className="text-[10px]">
+                          {h.estimatedMinutes}p
+                        </Badge>
+                      )}
                     </div>
                     {h.curricula?.length > 0 && (
                       <div className="mt-1 flex flex-wrap gap-1">
@@ -150,6 +236,32 @@ export function AdminLibraryPage() {
           })}
         </div>
       </EditorialSection>
+
+      {editing && (
+        <HandoutEditorModal
+          initial={editing.handout}
+          onClose={closeEditor}
+          onSaved={closeEditor}
+          createMut={createMut}
+          updateMut={updateMut}
+        />
+      )}
+
+      {confirmingId && (() => {
+        const target = handouts.find((h) => h.id === confirmingId)
+        if (!target) return null
+        return (
+          <ConfirmAction
+            open
+            onCancel={() => setConfirmingId(null)}
+            confirmLabel="Xoá khỏi thư viện"
+            prompt={`Xoá handout "${target.title}" khỏi thư viện?`}
+            hint="Bài tập đã giao cho bệnh nhân vẫn giữ nguyên — chỉ xoá mẫu trong thư viện."
+            onConfirm={() => handleDelete(target)}
+            destructive
+          />
+        )
+      })()}
     </div>
   )
 }
