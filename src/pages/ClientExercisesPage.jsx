@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 
 import { Badge } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useMyExercisesList } from '@/features/clinical/data/useMyExercises'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 
@@ -265,17 +272,23 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
           placeholder="Tìm worksheet…"
           className="min-w-[240px] flex-1 border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[15px] text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
         />
-        <select
+        <Select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[14px] text-slate-700 focus:border-slate-900 focus:outline-none focus:ring-0"
+          onValueChange={setCategory}
         >
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c === 'all' ? 'Tất cả danh mục' : c}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            className="h-auto w-auto min-w-[180px] rounded-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[14px] text-slate-700 focus:border-slate-900 focus:ring-0 data-[placeholder]:text-slate-400"
+          >
+            <SelectValue placeholder="Tất cả danh mục" />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((c) => (
+              <SelectItem key={c} value={c}>
+                {c === 'all' ? 'Tất cả danh mục' : c}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {filtered.length === 0 ? (

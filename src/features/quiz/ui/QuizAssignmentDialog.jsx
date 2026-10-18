@@ -42,6 +42,13 @@ import { useMemo, useState } from 'react'
 import { QuizBuilder } from './QuizBuilder'
 
 import { Badge, Button, Card, Input } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
@@ -461,40 +468,54 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
         <GraduationCap className="h-3 w-3" aria-hidden="true" />
         Chương trình đang trị
       </label>
-      <select
+      <Select
         id={`${baseId}-course`}
         value={value.courseId}
-        onChange={(e) => onChange({ courseId: e.target.value, sessionNumber: '' })}
-        className="cbt-input-pill h-8 w-full text-xs"
+        onValueChange={(v) => onChange({ courseId: v, sessionNumber: '' })}
       >
-        {options.map((r) => (
-          <option key={r.courseId} value={r.courseId}>
-            {r.curriculum.shortTitle || r.curriculum.title}
-            {r.primary ? ' (đang trị)' : ''}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger
+          id={`${baseId}-course`}
+          className="cbt-input-pill h-8 w-full text-xs"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((r) => (
+            <SelectItem key={r.courseId} value={r.courseId}>
+              {r.curriculum.shortTitle || r.curriculum.title}
+              {r.primary ? ' (đang trị)' : ''}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <label htmlFor={`${baseId}-session`} className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]">
         <BookOpen className="h-3 w-3" aria-hidden="true" />
         Buổi học
       </label>
-      <select
+      <Select
         id={`${baseId}-session`}
         value={value.sessionNumber}
-        onChange={(e) => onChange({ sessionNumber: e.target.value })}
-        className="cbt-input-pill h-8 w-full text-xs"
+        onValueChange={(v) => onChange({ sessionNumber: v })}
         disabled={sessions.length === 0}
       >
-        <option value="">— Chưa xếp buổi —</option>
-        {sessions.map((s) => (
-          <option key={s.number} value={s.number}>
-            {/* `title` trong curricula.json đã có sẵn tiền tố "Buổi N —",
-                thêm lần nữa sẽ thành "Buổi 3 — Buổi 3 — ...". */}
-            {/^Buổi\s*\d+/i.test(s.title || '') ? s.title : `Buổi ${s.number} — ${s.title}`}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger
+          id={`${baseId}-session`}
+          className="cbt-input-pill h-8 w-full text-xs"
+        >
+          <SelectValue placeholder="— Chưa xếp buổi —" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="">— Chưa xếp buổi —</SelectItem>
+          {sessions.map((s) => (
+            <SelectItem key={s.number} value={s.number}>
+              {/* `title` trong curricula.json đã có sẵn tiền tố "Buổi N —",
+                  thêm lần nữa sẽ thành "Buổi 3 — Buổi 3 — ...". */}
+              {/^Buổi\s*\d+/i.test(s.title || '') ? s.title : `Buổi ${s.number} — ${s.title}`}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   )
 }

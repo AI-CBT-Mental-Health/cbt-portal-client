@@ -13,6 +13,13 @@
 import { useEffect, useState } from 'react'
 import { useAuthStore } from '@/stores/authStore'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   getDeletionStatus,
   requestDeletion,
   confirmDeletion,
@@ -164,24 +171,32 @@ export function AccountDeletionPage() {
 
           <div className="mt-4 space-y-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Lý do</label>
-              <select
+              <label htmlFor="deletion-reason" className="block text-sm font-medium text-gray-700">Lý do</label>
+              <Select
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                onValueChange={setReason}
               >
-                {REASONS.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="deletion-reason"
+                  className="mt-1 w-full"
+                >
+                  <SelectValue placeholder="Chọn lý do" />
+                </SelectTrigger>
+                <SelectContent>
+                  {REASONS.map((r) => (
+                    <SelectItem key={r.value} value={r.value}>
+                      {r.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {reason === 'other' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700">Lý do cụ thể</label>
+                <label htmlFor="deletion-custom-reason" className="block text-sm font-medium text-gray-700">Lý do cụ thể</label>
                 <textarea
+                  id="deletion-custom-reason"
                   value={customReason}
                   onChange={(e) => setCustomReason(e.target.value)}
                   maxLength={1000}

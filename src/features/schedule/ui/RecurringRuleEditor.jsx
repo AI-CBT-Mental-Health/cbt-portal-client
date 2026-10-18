@@ -6,6 +6,13 @@ import { Repeat } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const DAYS = [
   { code: 'MO', label: 'T2' },
@@ -42,16 +49,23 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="space-y-1">
               <label htmlFor="rr-frequency" className="text-xs font-semibold">Tần suất</label>
-              <select
+              <Select
                 id="rr-frequency"
                 value={rule?.frequency || 'weekly'}
-                onChange={(e) => onChange?.({ ...rule, frequency: e.target.value })}
-                className="cbt-input-pill h-9 w-full text-sm"
+                onValueChange={(v) => onChange?.({ ...rule, frequency: v })}
               >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
+                <SelectTrigger
+                  id="rr-frequency"
+                  className="cbt-input-pill h-9 w-full text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1">
               <label htmlFor="rr-interval" className="text-xs font-semibold">Mỗi (interval)</label>

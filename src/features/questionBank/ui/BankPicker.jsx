@@ -3,6 +3,13 @@ import { useMemo, useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, Input } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { getCurrentUser } from '@/data/mockAuth'
 import {
   useCloneQuestionsToPersonal,
@@ -112,19 +119,25 @@ export function BankPicker({ onPick }) {
             aria-label="Tìm câu hỏi trong kho"
           />
         </div>
-        <select
+        <Select
           value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          className="cbt-input-pill h-9 w-auto text-sm"
-          aria-label="Lọc theo chủ đề"
+          onValueChange={setTopic}
         >
-          <option value="all">— Mọi chủ đề —</option>
-          {TOPIC_GROUPS.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.label}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            className="cbt-input-pill h-9 w-auto text-sm"
+            aria-label="Lọc theo chủ đề"
+          >
+            <SelectValue placeholder="— Mọi chủ đề —" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">— Mọi chủ đề —</SelectItem>
+            {TOPIC_GROUPS.map((g) => (
+              <SelectItem key={g.id} value={g.id}>
+                {g.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {visible.length === 0 ? (

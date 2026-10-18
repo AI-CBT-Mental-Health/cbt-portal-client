@@ -27,6 +27,13 @@ import { useState } from 'react'
 import { RecurringRuleEditor } from './RecurringRuleEditor'
 
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
@@ -513,22 +520,28 @@ export function SessionDetailModal({
                 >
                   Gắn buổi học <span className="font-normal normal-case text-slate-400">(tuỳ chọn — để xem trước tài liệu)</span>
                 </label>
-                <select
+                <Select
                   id="sd-course"
                   value={draft.courseId || ''}
-                  onChange={(e) => {
-                    const courseId = e.target.value
+                  onValueChange={(courseId) => {
                     update({ courseId, sessionNumber: courseId ? draft.sessionNumber || 1 : undefined })
                   }}
-                  className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                 >
-                  <option value="">— Chưa gắn —</option>
-                  {(curriculaData?.curricula || []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.shortTitle || c.title}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="sd-course"
+                    className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  >
+                    <SelectValue placeholder="— Chưa gắn —" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">— Chưa gắn —</SelectItem>
+                    {(curriculaData?.curricula || []).map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.shortTitle || c.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               {draft.courseId && linkedSession && (
@@ -539,18 +552,25 @@ export function SessionDetailModal({
                   >
                     Buổi thứ mấy
                   </label>
-                  <select
+                  <Select
                     id="sd-session-num"
-                    value={draft.sessionNumber || 1}
-                    onChange={(e) => update({ sessionNumber: Number(e.target.value) })}
-                    className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                    value={String(draft.sessionNumber || 1)}
+                    onValueChange={(v) => update({ sessionNumber: Number(v) })}
                   >
-                    {(linkedSession.sessions || []).map((s) => (
-                      <option key={s.number} value={s.number}>
-                        Buổi {s.number} — {s.title}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id="sd-session-num"
+                      className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(linkedSession.sessions || []).map((s) => (
+                        <SelectItem key={s.number} value={String(s.number)}>
+                          Buổi {s.number} — {s.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
 

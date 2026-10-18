@@ -29,6 +29,13 @@ import {
 } from 'lucide-react'
 
 import { Button, Card, CardContent, FileUpload, Input, Textarea } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
 /** Các mức PHQ-9 theo thang điểm, dùng cho min/max severity. */
@@ -317,18 +324,25 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 <label htmlFor={`${baseId}-format`} className="text-sm font-medium">
                   Hình thức
                 </label>
-                <select
+                <Select
                   id={`${baseId}-format`}
                   value={draft.format}
-                  onChange={(e) => update({ format: e.target.value })}
-                  className="cbt-input-pill h-10 w-full text-sm"
+                  onValueChange={(v) => update({ format: v })}
                 >
-                  {FORMAT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id={`${baseId}-format`}
+                    className="cbt-input-pill h-10 w-full text-sm"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FORMAT_OPTIONS.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -336,35 +350,49 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 <label htmlFor={`${baseId}-min-sev`} className="text-sm font-medium">
                   Mức độ tối thiểu
                 </label>
-                <select
+                <Select
                   id={`${baseId}-min-sev`}
                   value={draft.minSeverity}
-                  onChange={(e) => update({ minSeverity: e.target.value })}
-                  className="cbt-input-pill h-10 w-full text-sm"
+                  onValueChange={(v) => update({ minSeverity: v })}
                 >
-                  {SEVERITY_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id={`${baseId}-min-sev`}
+                    className="cbt-input-pill h-10 w-full text-sm"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SEVERITY_OPTIONS.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <label htmlFor={`${baseId}-max-sev`} className="text-sm font-medium">
                   Mức độ tối đa
                 </label>
-                <select
+                <Select
                   id={`${baseId}-max-sev`}
                   value={draft.maxSeverity}
-                  onChange={(e) => update({ maxSeverity: e.target.value })}
-                  className="cbt-input-pill h-10 w-full text-sm"
+                  onValueChange={(v) => update({ maxSeverity: v })}
                 >
-                  {SEVERITY_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id={`${baseId}-max-sev`}
+                    className="cbt-input-pill h-10 w-full text-sm"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SEVERITY_OPTIONS.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <fieldset className="space-y-1.5">

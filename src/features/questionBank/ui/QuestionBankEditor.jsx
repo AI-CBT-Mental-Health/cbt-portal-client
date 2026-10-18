@@ -3,6 +3,13 @@ import { useState } from 'react'
 
 import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   BANK_EDITABLE_TYPES,
   STATUS_DRAFT,
   STATUS_PUBLISHED,
@@ -139,33 +146,47 @@ export function QuestionBankEditor({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor={`${draft.id}-type`}>Dạng câu hỏi</Label>
-              <select
+              <Select
                 id={`${draft.id}-type`}
                 value={draft.type}
-                onChange={(e) => changeType(e.target.value)}
-                className="cbt-input-pill h-9 w-full text-sm"
+                onValueChange={changeType}
               >
-                {BANK_EDITABLE_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id={`${draft.id}-type`}
+                  className="cbt-input-pill h-9 w-full text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {BANK_EDITABLE_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1">
               <Label htmlFor={`${draft.id}-topic`}>Chủ đề CBT</Label>
-              <select
+              <Select
                 id={`${draft.id}-topic`}
                 value={draft.topic || 'other'}
-                onChange={(e) => patch({ topic: e.target.value })}
-                className="cbt-input-pill h-9 w-full text-sm"
+                onValueChange={(v) => patch({ topic: v })}
               >
-                {TOPIC_GROUPS.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id={`${draft.id}-topic`}
+                  className="cbt-input-pill h-9 w-full text-sm"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TOPIC_GROUPS.map((g) => (
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

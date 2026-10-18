@@ -95,6 +95,7 @@ export function ClientRaceListPage() {
               type="checkbox"
               checked={selected.has(c.id)}
               onChange={() => toggleCounselor(c.id)}
+              aria-label={`Chọn tham vấn viên ${c.fullName}`}
               className="mt-1"
             />
             <div className="flex-1">

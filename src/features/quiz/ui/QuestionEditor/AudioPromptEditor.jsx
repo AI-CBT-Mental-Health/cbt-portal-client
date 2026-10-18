@@ -5,6 +5,13 @@
 import { useId } from 'react'
 
 import { Input, Textarea } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 import { OptionList, QuestionShell } from './QuestionShell'
 
@@ -53,11 +60,10 @@ export function AudioPromptEditor({ question, onChange, onRemove, index }) {
 
       <div className="space-y-1.5">
         <label htmlFor={answerTypeId} className="text-xs font-semibold text-[var(--color-muted)]">Dạng câu trả lời</label>
-        <select
+        <Select
           id={answerTypeId}
           value={question.answerType}
-          onChange={(e) => {
-            const t = e.target.value
+          onValueChange={(t) => {
             onChange({
               answerType: t,
               answer:
@@ -70,13 +76,20 @@ export function AudioPromptEditor({ question, onChange, onRemove, index }) {
                       : { type: 'fillblank', text: '', blanks: [] },
             })
           }}
-          className="cbt-input-pill h-8 w-full text-sm"
         >
-          <option value="mcq">MCQ</option>
-          <option value="multi">Multi-select</option>
-          <option value="truefalse">True/False</option>
-          <option value="fillblank">Fill in blank</option>
-        </select>
+          <SelectTrigger
+            id={answerTypeId}
+            className="cbt-input-pill h-8 w-full text-sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="mcq">MCQ</SelectItem>
+            <SelectItem value="multi">Multi-select</SelectItem>
+            <SelectItem value="truefalse">True/False</SelectItem>
+            <SelectItem value="fillblank">Fill in blank</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Embed answer editor */}

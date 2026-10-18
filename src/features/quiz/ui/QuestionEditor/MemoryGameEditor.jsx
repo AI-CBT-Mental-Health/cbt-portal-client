@@ -7,6 +7,13 @@ import { useId } from 'react'
 import { Plus, X } from 'lucide-react'
 
 import { Button, Input } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 import { QuestionShell } from './QuestionShell'
 
@@ -23,17 +30,24 @@ export function MemoryGameEditor({ question, onChange, onRemove, index }) {
     >
       <div className="space-y-1.5">
         <label htmlFor={gridId} className="text-xs font-semibold text-[var(--color-muted)]">Kích thước grid</label>
-        <select
+        <Select
           id={gridId}
           value={question.gridSize}
-          onChange={(e) => onChange({ gridSize: e.target.value })}
-          className="cbt-input-pill h-8 w-full text-sm"
+          onValueChange={(v) => onChange({ gridSize: v })}
         >
-          <option value="2x2">2×2 (4 thẻ - 2 cặp)</option>
-          <option value="2x3">2×3 (6 thẻ - 3 cặp)</option>
-          <option value="3x4">3×4 (12 thẻ - 6 cặp)</option>
-          <option value="4x4">4×4 (16 thẻ - 8 cặp)</option>
-        </select>
+          <SelectTrigger
+            id={gridId}
+            className="cbt-input-pill h-8 w-full text-sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="2x2">2×2 (4 thẻ - 2 cặp)</SelectItem>
+            <SelectItem value="2x3">2×3 (6 thẻ - 3 cặp)</SelectItem>
+            <SelectItem value="3x4">3×4 (12 thẻ - 6 cặp)</SelectItem>
+            <SelectItem value="4x4">4×4 (16 thẻ - 8 cặp)</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-1.5">

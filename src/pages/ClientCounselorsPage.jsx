@@ -366,6 +366,7 @@ function CompareModal({ counselors, onClose }) {
 
   return (
     <div
+      role="presentation"
       className="ed-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose?.()}
     >
