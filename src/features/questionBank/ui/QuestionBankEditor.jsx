@@ -198,7 +198,7 @@ export function QuestionBankEditor({
               <Textarea
                 id={`${draft.id}-prompt`}
                 rows={2}
-                value={draft.prompt}
+                value={draft.prompt ?? ''}
                 onChange={(e) => patch({ prompt: e.target.value })}
                 placeholder="VD: Suy nghĩ 'Nếu mình trượt kỳ thi, cuộc đời sẽ kết thúc' thuộc distortion nào?"
               />
@@ -264,7 +264,7 @@ export function QuestionBankEditor({
                     </span>
                     <Input
                       id={`${draft.id}-o${i + 1}`}
-                      value={o.text}
+                      value={o.text ?? ''}
                       onChange={(e) => setOptionText(o.id, e.target.value)}
                       placeholder={`Đáp án ${String.fromCharCode(65 + i)}`}
                       aria-label={`Nội dung đáp án ${String.fromCharCode(65 + i)}`}
@@ -334,7 +334,7 @@ export function QuestionBankEditor({
             <Textarea
               id={`${draft.id}-explanation`}
               rows={2}
-              value={draft.explanation}
+              value={draft.explanation ?? ''}
               onChange={(e) => patch({ explanation: e.target.value })}
               placeholder="Giải thích ngắn giúp bệnh nhân hiểu vì sao đáp án đúng."
             />

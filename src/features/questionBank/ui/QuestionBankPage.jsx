@@ -170,11 +170,6 @@ export function QuestionBankPage({ userRole, counselorId }) {
             ? 'Kho câu hỏi chung — mọi tham vấn viên đều dùng được.'
             : 'Kho câu hỏi của bạn, dùng để giao bài tập cho bệnh nhân.'
         }
-        cta={
-          canEditHere
-            ? { label: 'Thêm câu hỏi', href: '#' }
-            : undefined
-        }
       />
 
       {/* Stats — 3 EditorialStat */}
@@ -189,6 +184,18 @@ export function QuestionBankPage({ userRole, counselorId }) {
         <EditorialStat value={stats.personalCount} caption="Kho của tôi" />
         <EditorialStat value={stats.total} caption="Tổng câu đang dùng" />
       </section>
+
+      {canEditHere && (
+        <div className="ed-rise flex justify-end" style={{ animationDelay: '160ms' }}>
+          <button
+            type="button"
+            onClick={() => setEditing({ mode: 'create', question: null })}
+            className="group inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[15px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          >
+            <Plus className="h-4 w-4" /> Thêm câu hỏi
+          </button>
+        </div>
+      )}
 
       <EditorialTabBar
         tabs={TABS}
@@ -325,7 +332,20 @@ export function QuestionBankPage({ userRole, counselorId }) {
                 : 'Kho chung (chỉ đọc)'
               : 'Kho của tôi'
           }
-          meta={`${filtered.length} câu`}
+          meta={
+            <span className="flex items-center gap-4">
+              <span>{filtered.length} câu</span>
+              {canEditHere && (
+                <button
+                  type="button"
+                  onClick={() => setEditing({ mode: 'create', question: null })}
+                  className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Thêm câu hỏi
+                </button>
+              )}
+            </span>
+          }
           animationDelay={200}
           className="border-b-0"
         >

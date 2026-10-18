@@ -26,7 +26,11 @@ import {
  * kỹ thuật từ server.
  */
 
-const RESOURCE = 'question-bank'
+// GET dùng endpoint public /question-bank (read-only), POST/PUT/DELETE dùng
+// /content-admin/question-bank (write có ownership guard + audit log). Hai route
+// trả cùng shape `questions[]` nên FE không cần đổi parsing.
+const READ_RESOURCE = 'question-bank'
+const WRITE_RESOURCE = 'content-admin/question-bank'
 
 /**
  * Toàn bộ câu hỏi đang hoạt động (chung + cá nhân của user hiện tại).
@@ -38,9 +42,9 @@ const RESOURCE = 'question-bank'
  */
 export function useQuestionBank() {
   return useQuery({
-    queryKey: [RESOURCE],
+    queryKey: [READ_RESOURCE],
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
+      const data = await apiFetch(READ_RESOURCE)
       return { questions: (data.questions || []).filter((q) => q.status !== STATUS_ARCHIVED) }
     },
     staleTime: 60 * 1000,
@@ -140,14 +144,14 @@ export function useSaveQuestion() {
         createdBy: question.createdBy || user?.id,
       }
       if (!question.id) {
-        return apiFetch(RESOURCE, { method: 'POST', body })
+        return apiFetch(WRITE_RESOURCE, { method: 'POST', body })
       }
-      return apiFetch(`${RESOURCE}/${encodeURIComponent(question.id)}`, {
+      return apiFetch(`${WRITE_RESOURCE}/${encodeURIComponent(question.id)}`, {
         method: 'PUT',
         body,
       })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
   })
 }
 
@@ -166,7 +170,7 @@ export function useCloneQuestionsToPersonal() {
   return useMutation({
     mutationFn: async ({ sources }) => {
       const user = getCurrentUser()
-      const { questions } = await apiFetch(RESOURCE)
+      const { questions } = await apiFetch(READ_RESOURCE)
       const { personal } = splitByScope(questions.questions || [], user?.id)
       const personalIds = new Set(personal.map((q) => q.id))
       const clonedSources = (sources || []).filter((s) => s.scope === SCOPE_GLOBAL)
@@ -184,12 +188,12 @@ export function useCloneQuestionsToPersonal() {
       // server sinh de tranh trung), nen bo id di truoc khi gui.
       await Promise.all(
         clones.map(({ id, ...clone }) =>
-          apiFetch(RESOURCE, { method: 'POST', body: { ...clone, payload: clone } }),
+          apiFetch(WRITE_RESOURCE, { method: 'POST', body: { ...clone, payload: clone } }),
         ),
       )
       return { created: clones.length }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
   })
 }
 
@@ -206,9 +210,9 @@ export function useDeleteQuestion() {
       if (!canDeleteQuestion(question, user)) {
         throw new Error('Không có quyền xoá câu hỏi này.')
       }
-      return apiFetch(`${RESOURCE}/${encodeURIComponent(question.id)}`, { method: 'DELETE' })
+      return apiFetch(`${WRITE_RESOURCE}/${encodeURIComponent(question.id)}`, { method: 'DELETE' })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
   })
 }
 
@@ -236,12 +240,12 @@ export function useSetQuestionStatus() {
       if (![STATUS_DRAFT, STATUS_PUBLISHED, STATUS_ARCHIVED].includes(status)) {
         throw new Error(`Trạng thái "${status}" không hợp lệ.`)
       }
-      return apiFetch(`${RESOURCE}/${encodeURIComponent(question.id)}`, {
+      return apiFetch(`${WRITE_RESOURCE}/${encodeURIComponent(question.id)}`, {
         method: 'PUT',
         body: { status },
       })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
   })
 }
 
