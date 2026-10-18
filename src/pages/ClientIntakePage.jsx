@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowRight,
@@ -25,6 +23,8 @@ import {
   Wind,
   Zap,
 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, Textarea } from '@/components/ui'

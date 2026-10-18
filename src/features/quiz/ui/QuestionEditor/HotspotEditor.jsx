@@ -4,11 +4,12 @@
 
 import { Plus, X } from 'lucide-react'
 
+import { QuestionShell } from './QuestionShell'
+
 import { Button, Input } from '@/components/ui'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
-import { QuestionShell } from './QuestionShell'
 
 export function HotspotEditor({ question, onChange, onRemove, index }) {
   return (

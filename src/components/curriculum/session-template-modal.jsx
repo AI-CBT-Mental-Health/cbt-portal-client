@@ -11,7 +11,6 @@
  * Validation: tổng(agenda.minutes) ≈ session.duration (cảnh báo nếu lệch > 5 phút)
  */
 
-import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -26,9 +25,10 @@ import {
   Target,
   X,
 } from 'lucide-react'
+import { useId, useState } from 'react'
 
-import { apiFetch } from '@/core/http/httpClient'
 import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import { apiFetch } from '@/core/http/httpClient'
 import { cn } from '@/lib/utils'
 
 /**

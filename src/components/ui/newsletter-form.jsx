@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { CheckCircle2, Mail } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
 

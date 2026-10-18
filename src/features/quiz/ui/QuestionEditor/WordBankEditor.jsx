@@ -2,13 +2,14 @@
  * @file WordBankEditor — Word bank fill editor.
  */
 
+import { X } from 'lucide-react'
 import { useId } from 'react'
 
-import { X } from 'lucide-react'
+
+import { QuestionShell } from './QuestionShell'
 
 import { Button, Input, Textarea } from '@/components/ui'
 
-import { QuestionShell } from './QuestionShell'
 
 export function WordBankEditor({ question, onChange, onRemove, index }) {
   const uid = useId()

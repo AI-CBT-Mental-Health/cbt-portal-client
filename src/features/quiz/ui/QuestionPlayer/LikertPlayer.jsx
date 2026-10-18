@@ -2,9 +2,10 @@
  * @file LikertPlayer — rating scale player.
  */
 
+import { QuestionPlayerShell } from './QuestionPlayerShell'
+
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function LikertPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   return (

@@ -4,9 +4,10 @@
 
 import { Check } from 'lucide-react'
 
+import { QuestionPlayerShell } from './QuestionPlayerShell'
+
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function MultiSelectPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const selected = Array.isArray(userAnswer) ? userAnswer : []

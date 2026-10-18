@@ -2,8 +2,10 @@
  * @file MemoryGamePlayer — flip cards and match pairs.
  */
 
-import { useMemo, useState } from 'react'
 import { Check } from 'lucide-react'
+import { useMemo, useState } from 'react'
+
+import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 import {
   countMemoryProgress,
@@ -12,7 +14,6 @@ import {
 } from '@/features/quiz/domain/matchingAnswer'
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const allCards = useMemo(() => {

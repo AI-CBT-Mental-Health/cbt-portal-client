@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import {
   Calendar,
   CheckCircle2,
@@ -7,6 +6,7 @@ import {
   Sparkles,
   Video,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
 import { formatDateTime } from '@/core/format'

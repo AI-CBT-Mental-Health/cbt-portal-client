@@ -22,9 +22,9 @@ import {
   EditorialHero,
   EditorialStat,
 } from '@/components/ui'
-import { CounselorChatThreadPanel } from '@/features/chat/ui/CounselorChatThreadPanel'
-import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
 import { useActiveThreadId } from '@/features/chat/data/useActiveThreadId'
+import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
+import { CounselorChatThreadPanel } from '@/features/chat/ui/CounselorChatThreadPanel'
 
 export function ClientChatInboxPage() {
   const activeThreadId = useActiveThreadId()

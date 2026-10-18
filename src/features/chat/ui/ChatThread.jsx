@@ -15,7 +15,7 @@
  *  - Auto-scroll smooth + jump-to-latest pill.
  *  - Typing indicator: 3 chấm brand color, italic serif label.
  */
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { format, isToday, isYesterday } from 'date-fns'
 import {
   AlertCircle,
   ChevronUp,
@@ -24,25 +24,27 @@ import {
   Send,
   Smile,
 } from 'lucide-react'
-import { format, isToday, isYesterday } from 'date-fns'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
-import { Button } from '@/components/ui'
-import { ChatMessage } from './ChatMessage.jsx'
 import {
   useChatHistory,
   useChatSocket,
   useMarkThreadRead,
 } from '../data/useChatSocket.js'
-import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
 import { useChatThread } from '../data/useChatSocket.js'
+import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
 import { useSystemEvents } from '../data/useSystemEvents.js'
+import { formatAlias } from '../domain/aliasFormat.js'
 import {
   validateMessageBody,
   MAX_MESSAGE_BODY_LENGTH,
   MESSAGE_LENGTH_WARN_THRESHOLD,
 } from '../domain/messageValidator.js'
+
+import { ChatMessage } from './ChatMessage.jsx'
+
+import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
-import { formatAlias } from '../domain/aliasFormat.js'
 
 function groupMessagesByDay(messages) {
   const groups = []

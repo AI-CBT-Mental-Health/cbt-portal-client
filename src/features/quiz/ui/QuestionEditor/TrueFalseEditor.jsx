@@ -4,9 +4,10 @@
 
 import { CheckCircle2, XCircle } from 'lucide-react'
 
+import { QuestionShell } from './QuestionShell'
+
 import { cn } from '@/lib/utils'
 
-import { QuestionShell } from './QuestionShell'
 
 export function TrueFalseEditor({ question, onChange, onRemove, index }) {
   return (

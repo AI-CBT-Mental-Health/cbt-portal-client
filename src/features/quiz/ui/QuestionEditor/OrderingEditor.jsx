@@ -4,9 +4,10 @@
 
 import { GripVertical, Plus, X } from 'lucide-react'
 
+import { QuestionShell } from './QuestionShell'
+
 import { Button, Input } from '@/components/ui'
 
-import { QuestionShell } from './QuestionShell'
 
 export function OrderingEditor({ question, onChange, onRemove, index }) {
   const reorderUp = (i) => {

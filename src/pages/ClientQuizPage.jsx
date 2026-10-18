@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   Brain,
   CheckCircle2,
@@ -8,7 +7,9 @@ import {
   Target,
   XCircle,
 } from 'lucide-react'
+import { useState } from 'react'
 
+import { useToastStore } from '@/app/providers/toastStore'
 import {
   Badge,
   Button,
@@ -22,7 +23,6 @@ import {
   scoreQuiz,
   quizFeedback,
 } from '@/features/quiz/domain/aiQuizGen'
-import { useToastStore } from '@/app/providers/toastStore'
 
 /**
  * @file ClientQuizPage — AI-generated CBT quiz.

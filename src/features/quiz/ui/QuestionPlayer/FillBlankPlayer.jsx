@@ -2,10 +2,11 @@
  * @file FillBlankPlayer — type into input fields rendered inline with text.
  */
 
+import { QuestionPlayerShell } from './QuestionPlayerShell'
+
 import { Input } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function FillBlankPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const values = userAnswer || {}

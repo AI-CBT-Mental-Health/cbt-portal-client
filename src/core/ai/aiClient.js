@@ -10,8 +10,8 @@
  * caller fallback về heuristic local (keyword crisisDetector, etc).
  */
 
-import { httpClient } from '@/core/http/httpClient'
 import { apiBaseUrl } from '@/core/config/env'
+import { httpClient } from '@/core/http/httpClient'
 
 /**
  * @typedef {'none'|'low'|'medium'|'high'} CrisisSeverity

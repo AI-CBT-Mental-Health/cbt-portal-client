@@ -9,9 +9,10 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
-import { useAuthStore } from '@/stores/authStore'
-import { hasPrivateKey } from '@/features/chat/domain/cryptoClient'
 import { KeySetupWizard } from './KeySetupWizard'
+
+import { hasPrivateKey } from '@/features/chat/domain/cryptoClient'
+import { useAuthStore } from '@/stores/authStore'
 
 export function CryptoSetupPage() {
   const user = useAuthStore((s) => s.user)

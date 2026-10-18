@@ -4,10 +4,11 @@
 
 import { useState } from 'react'
 
+import { QuestionPlayerShell } from './QuestionPlayerShell'
+
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function HotspotPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [hover, setHover] = useState(null)

@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { ArrowRight, BadgeCheck, Brain, Shield, Sparkles, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Badge, SmartImage } from '@/components/ui'
 

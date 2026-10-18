@@ -10,8 +10,6 @@
  * component này chỉ render.
  */
 
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -25,14 +23,16 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
+import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Card, CardContent, Drawer } from '@/components/ui'
+import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { getCurrentUser } from '@/data/mockAuth'
 import { buildClientDossier } from '@/features/clients/domain/clientDossier'
 import { useCreateSession } from '@/features/schedule/data/useSchedule'
-import { useToastStore } from '@/app/providers/toastStore'
 import { SessionDetailModal } from '@/features/schedule/ui/SessionDetailModal'
-import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core/format'
 
 /**
  * @param {object} props

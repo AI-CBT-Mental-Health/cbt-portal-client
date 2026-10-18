@@ -3,6 +3,9 @@ import { Briefcase, Lock, Mail, UserPlus, User as UserIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
+import { useRegister } from '../data/useRegister'
+import { registerSchema } from '../domain/schemas'
+
 import {
   Alert,
   Button,
@@ -21,8 +24,6 @@ import {
 import { getCurrentUser } from '@/data/mockAuth'
 import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
-import { registerSchema } from '../domain/schemas'
-import { useRegister } from '../data/useRegister'
 
 /**
  * @file RegisterPage — editorial style 2026-10.

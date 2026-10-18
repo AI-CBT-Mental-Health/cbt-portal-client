@@ -3,13 +3,14 @@
  * Dùng ___ để đánh dấu blank trong text.
  */
 
+import { Plus, X } from 'lucide-react'
 import { useId } from 'react'
 
-import { Plus, X } from 'lucide-react'
+
+import { QuestionShell } from './QuestionShell'
 
 import { Button, Input, Textarea } from '@/components/ui'
 
-import { QuestionShell } from './QuestionShell'
 
 export function FillBlankEditor({ question, onChange, onRemove, index }) {
   const uid = useId()

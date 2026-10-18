@@ -20,9 +20,10 @@
  */
 import { Navigate, useLocation } from 'react-router-dom'
 
+import { LoadingScreen } from './LoadingScreen'
+
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
 
-import { LoadingScreen } from './LoadingScreen'
 
 export function IntakeGuard({ children }) {
   const location = useLocation()

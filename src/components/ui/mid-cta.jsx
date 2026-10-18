@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { SmartImage } from '@/components/ui'
 

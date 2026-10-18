@@ -10,13 +10,14 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest'
-import { setHandoutService, createHandoutServiceFromList } from './handouts'
+
 import {
   executeHandout,
   generateRubric,
   computeExerciseSummary,
   analyzeMoodTrend,
 } from './handoutEngine'
+import { setHandoutService, createHandoutServiceFromList } from './handouts'
 
 /**
  * Fixture giong catalog 3 handout dang test (schema khop voi 3 schema

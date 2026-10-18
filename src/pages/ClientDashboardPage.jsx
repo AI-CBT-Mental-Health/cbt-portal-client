@@ -8,9 +8,9 @@ import {
   CardContent,
 } from '@/components/ui'
 import { formatDateTime, severityColor, severityLabel } from '@/core/format'
+import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
-import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { getCurrentUser } from '@/stores/authStore'

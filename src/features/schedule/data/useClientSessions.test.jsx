@@ -113,7 +113,7 @@ function createWrapper() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
   })
-  // eslint-disable-next-line react/display-name
+   
   return ({ children }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )

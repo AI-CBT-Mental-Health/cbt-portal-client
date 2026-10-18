@@ -25,6 +25,7 @@ import { FileText, Inbox, Phone, Video } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { formatAlias } from '../domain/aliasFormat.js'
+
 import { AssignDialog } from './AssignDialog.jsx'
 
 import { cn } from '@/lib/utils'

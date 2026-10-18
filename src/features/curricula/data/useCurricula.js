@@ -1,7 +1,8 @@
 import { useQuery, useQueries } from '@tanstack/react-query'
 
-import { apiFetch } from '@/core/http/httpClient'
 import { fromCurriculumApi } from './useMyCurricula'
+
+import { apiFetch } from '@/core/http/httpClient'
 
 /**
  * @file Curricula data hooks — đọc `GET /curricula` và `GET /curricula/:id`.

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
+import { initials } from '@/core/format/initials'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { SmartImage } from '@/core/uploads/SmartImage'
-import { initials } from '@/core/format/initials'
 import { useArticle } from '@/features/articles/data/useArticles'
 
 /**

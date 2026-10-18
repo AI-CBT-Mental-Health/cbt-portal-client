@@ -2,13 +2,14 @@
  * @file MonthView — 7×6 grid hiển thị từng ngày với tối đa 3 events, "+N more" link.
  */
 
-import { useMemo } from 'react'
 import { useDraggable } from '@dnd-kit/core'
+import { useMemo } from 'react'
+
+import { SessionEvent } from './SessionEvent'
 
 import { monthGrid, isSameDay, isSameMonth, formatTime } from '@/features/schedule/domain/calendarUtils'
 import { cn } from '@/lib/utils'
 
-import { SessionEvent } from './SessionEvent'
 
 const MAX_VISIBLE = 3
 

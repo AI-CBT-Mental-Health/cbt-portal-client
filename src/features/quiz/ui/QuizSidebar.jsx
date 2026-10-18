@@ -11,9 +11,10 @@
  */
 import { Brain, Check } from 'lucide-react'
 
+import { CircularTimer } from './CircularTimer'
+
 import { cn } from '@/lib/utils'
 
-import { CircularTimer } from './CircularTimer'
 
 /**
  * @param {object} props

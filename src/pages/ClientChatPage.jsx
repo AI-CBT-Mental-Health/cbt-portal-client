@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
+import { useAiChatAnalyze, useAiCrisisDetect } from '@/features/ai/data/useAi'
+import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { analyzeChatMessage } from '@/features/chat/domain/analyzer'
 import { detectCrisis, formatHotlineMessage } from '@/features/chat/domain/crisisDetector'
 import { useDetectCrisis } from '@/features/clinical/data/useClinical'
 import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
-import { useAiChatAnalyze, useAiCrisisDetect } from '@/features/ai/data/useAi'
-import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
 
 /**

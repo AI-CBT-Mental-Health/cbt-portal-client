@@ -2,9 +2,11 @@
  * @file MemoryGameEditor — memory card game editor.
  */
 
+import { Plus, X } from 'lucide-react'
 import { useId } from 'react'
 
-import { Plus, X } from 'lucide-react'
+
+import { QuestionShell } from './QuestionShell'
 
 import { Button, Input } from '@/components/ui'
 import {
@@ -15,7 +17,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-import { QuestionShell } from './QuestionShell'
 
 export function MemoryGameEditor({ question, onChange, onRemove, index }) {
   const uid = useId()

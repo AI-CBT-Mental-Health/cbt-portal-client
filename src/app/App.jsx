@@ -20,12 +20,13 @@ import { RouterProvider } from 'react-router-dom'
 import { QueryProvider } from './providers/QueryProvider'
 import { ToastContainer } from './providers/ToastContainer'
 import { router } from './router'
+
+import { ErrorBoundary } from '@/core/errors/ErrorBoundary'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 import {
   setHandoutService,
   createHandoutServiceFromList,
 } from '@/features/treatment/domain/handouts'
-import { ErrorBoundary } from '@/core/errors/ErrorBoundary'
 
 /**
  * Bridge component — chi render children, khong tao DOM. Wire handout

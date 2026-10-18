@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { ArrowRight, Brain, MessageCircle, ClipboardList, BookOpen } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Card, CardContent, SectionHeading, SmartImage } from '@/components/ui'
 

@@ -2,6 +2,7 @@
  * Test cho FE mirror helper `identityMask.js` — phải khớp với BE helper.
  */
 import { describe, it, expect } from 'vitest';
+
 import { maskFullName, onlyCity } from '@/core/format/identityMask.js';
 
 describe('maskFullName (FE mirror)', () => {

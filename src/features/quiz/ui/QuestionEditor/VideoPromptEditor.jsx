@@ -4,6 +4,8 @@
 
 import { useId } from 'react'
 
+import { OptionList, QuestionShell } from './QuestionShell'
+
 import { Input } from '@/components/ui'
 import {
   Select,
@@ -13,7 +15,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-import { OptionList, QuestionShell } from './QuestionShell'
 
 export function VideoPromptEditor({ question, onChange, onRemove, index }) {
   const uid = useId()

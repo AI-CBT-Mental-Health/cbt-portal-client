@@ -3,9 +3,9 @@
  */
 
 import { McqPlayer } from './McqPlayer'
+import { QuestionPlayerShell } from './QuestionPlayerShell'
 import { TrueFalsePlayer } from './TrueFalsePlayer'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function AudioPromptPlayer(props) {
   const { question } = props

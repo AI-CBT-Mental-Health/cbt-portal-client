@@ -25,16 +25,33 @@
  *  - SessionDetailModal, ConflictWarning giữ nguyên (modal pattern).
  */
 
-import { useMemo, useState } from 'react'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { Download, Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
+
+import { ConflictWarning } from './ConflictWarning'
+import { DateNavigator } from './DateNavigator'
+import { DayView } from './DayView'
+import { ListView } from './ListView'
+import { MonthView } from './MonthView'
+import { ScrollRegion } from './ScrollRegion'
+import { SessionDetailModal } from './SessionDetailModal'
+import { WeekView } from './WeekView'
+
+import { useToastStore } from '@/app/providers/toastStore'
 import {
   Button,
   EditorialHero,
   EditorialSection,
   EditorialStat,
 } from '@/components/ui'
+import {
+  useDeleteSession,
+  useRecurringRules,
+  useScheduleSessions,
+  useUpdateSession,
+} from '@/features/schedule/data/useSchedule'
 import {
   addDays,
   addMonths,
@@ -45,22 +62,6 @@ import {
 } from '@/features/schedule/domain/calendarUtils'
 import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
-import {
-  useDeleteSession,
-  useRecurringRules,
-  useScheduleSessions,
-  useUpdateSession,
-} from '@/features/schedule/data/useSchedule'
-import { useToastStore } from '@/app/providers/toastStore'
-
-import { ConflictWarning } from './ConflictWarning'
-import { DateNavigator } from './DateNavigator'
-import { DayView } from './DayView'
-import { ListView } from './ListView'
-import { MonthView } from './MonthView'
-import { ScrollRegion } from './ScrollRegion'
-import { SessionDetailModal } from './SessionDetailModal'
-import { WeekView } from './WeekView'
 
 export function SchedulePage() {
   const { sessions: allSessions, isLoading } = useScheduleSessions()

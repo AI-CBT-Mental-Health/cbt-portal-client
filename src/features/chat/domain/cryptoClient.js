@@ -34,6 +34,7 @@ import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, hexToBytes, randomBytes as nobleRandomBytes, utf8ToBytes } from '@noble/hashes/utils.js'
 import { generateMnemonic, mnemonicToSeedSync, validateMnemonic } from '@scure/bip39'
 import { wordlist as englishWordlist } from '@scure/bip39/wordlists/english.js'
+
 import { putKey, getKey, deleteKey, listKeys } from './chatKeyDb.js'
 
 // ─── Constants ──────────────────────────────────────────────────────────────

@@ -26,13 +26,11 @@
  * Chấm ở client đồng nghĩa bệnh nhân mở DevTools là biết đáp án, nên điểm số
  * không còn ý nghĩa lâm sàng.
  */
-import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Loader2, Send, Timer as TimerIcon } from 'lucide-react'
+import { useState } from 'react'
 
-import { Badge, Button, Card, CardContent } from '@/components/ui'
-import { useQuizTimer } from '@/features/quiz/domain/useQuizTimer'
-import { cn } from '@/lib/utils'
 
+import { CircularTimer } from './CircularTimer'
 import {
   AudioPromptPlayer,
   FillBlankPlayer,
@@ -49,10 +47,13 @@ import {
   WheelPlayer,
   WordBankPlayer,
 } from './QuestionPlayer'
-import { CircularTimer } from './CircularTimer'
 import { QuizModal } from './QuizModal'
 import { QuizResults } from './QuizResults'
 import { QuizSidebar } from './QuizSidebar'
+
+import { Badge, Button, Card, CardContent } from '@/components/ui'
+import { useQuizTimer } from '@/features/quiz/domain/useQuizTimer'
+import { cn } from '@/lib/utils'
 
 const PLAYERS = {
   mcq: McqPlayer,

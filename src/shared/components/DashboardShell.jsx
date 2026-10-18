@@ -36,9 +36,9 @@ import {
 import { useState } from 'react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
 
+import { EditorialKeyframes } from '@/components/ui'
 import { useLogout } from '@/features/auth/data/useAuth'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
-import { EditorialKeyframes } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'

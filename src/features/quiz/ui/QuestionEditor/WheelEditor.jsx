@@ -4,9 +4,10 @@
 
 import { Plus, RotateCw, X } from 'lucide-react'
 
+import { QuestionShell } from './QuestionShell'
+
 import { Button, Input } from '@/components/ui'
 
-import { QuestionShell } from './QuestionShell'
 
 const PALETTE = ['#dc8cdb', '#f6bf9f', '#a3d9ff', '#b8e6c1', '#ffd6a5', '#ffadad', '#caffbf', '#9bf6ff']
 

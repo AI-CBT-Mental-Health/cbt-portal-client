@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
 import { formatVND } from '@/core/format'
-import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { useAiMatching } from '@/features/ai/data/useAi'
+import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
  * @file ClientCounselorsPage — ranked counselors với match breakdown + compare.

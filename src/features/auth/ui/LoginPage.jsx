@@ -3,6 +3,9 @@ import { LogIn, Mail, Lock } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
+import { useLogin } from '../data/useLogin'
+import { loginSchema } from '../domain/schemas'
+
 import {
   Alert,
   Button,
@@ -16,8 +19,6 @@ import {
 import { getCurrentUser } from '@/data/mockAuth'
 import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
-import { loginSchema } from '../domain/schemas'
-import { useLogin } from '../data/useLogin'
 
 const DEMO_ACCOUNTS = [
   // Phai khop voi BE seed: api-cbt-portal-client/src/database/seeds/run-seeds.ts

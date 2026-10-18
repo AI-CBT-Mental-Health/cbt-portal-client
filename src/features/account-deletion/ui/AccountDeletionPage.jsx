@@ -11,7 +11,7 @@
  * Dev: confirmToken hiện ngay để test nhanh.
  */
 import { useEffect, useState } from 'react'
-import { useAuthStore } from '@/stores/authStore'
+
 import {
   Select,
   SelectContent,
@@ -25,6 +25,7 @@ import {
   confirmDeletion,
   cancelDeletion,
 } from '@/features/account-deletion/data/accountApi'
+import { useAuthStore } from '@/stores/authStore'
 
 const REASONS = [
   { value: 'no_longer_needed', label: 'Không còn cần tư vấn' },

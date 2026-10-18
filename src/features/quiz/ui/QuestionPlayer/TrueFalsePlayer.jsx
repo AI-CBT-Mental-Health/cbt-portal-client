@@ -4,9 +4,10 @@
 
 import { CheckCircle2, XCircle } from 'lucide-react'
 
+import { QuestionPlayerShell } from './QuestionPlayerShell'
+
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function TrueFalsePlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   return (

@@ -14,11 +14,16 @@
  * bị attacker dump (qua XSS), mnemonic đủ để derive lại private key. Nên
  * mnemonic chỉ hiển thị 1 lần — counselor phải tự lưu ở nơi an toàn.
  */
+import { AlertCircle, CheckCircle2, Copy, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertCircle, CheckCircle2, Copy, Eye, EyeOff } from 'lucide-react'
 
-import { useAuthStore } from '@/stores/authStore'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/feedback'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/input'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { apiFetch } from '@/core/http/httpClient'
 import {
   generateKeypair,
@@ -28,12 +33,7 @@ import {
   bytesToBase64,
   base64ToBytes,
 } from '@/features/chat/domain/cryptoClient'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/input'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/feedback'
-import { SectionHeading } from '@/components/ui/section-heading'
+import { useAuthStore } from '@/stores/authStore'
 
 const MIN_PASSPHRASE_LENGTH = 8
 

@@ -9,13 +9,14 @@
  * Animation nằm ở index.css; `prefers-reduced-motion` đã được xử lý global.
  */
 
-import { useState } from 'react'
 import { Brain, Check, RotateCw } from 'lucide-react'
+import { useState } from 'react'
+
+import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [flipped, setFlipped] = useState(false)

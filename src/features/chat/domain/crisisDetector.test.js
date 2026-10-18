@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
+
 import { detectCrisis, shouldHardBlockFromPhq, detectCrisisFromMultiple } from './crisisDetector'
 
 /** Fixture đúng shape `toHotline` của BE (`GET /crisis/hotlines`). */

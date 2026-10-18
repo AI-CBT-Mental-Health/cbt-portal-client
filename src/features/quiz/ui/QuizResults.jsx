@@ -11,11 +11,8 @@
  * đó thay vì giả định luôn có.
  */
 
-import { useState } from 'react'
 import { CheckCircle2, ChevronDown, ChevronUp, RefreshCcw, XCircle } from 'lucide-react'
-
-import { Badge, Button, Card, CardContent } from '@/components/ui'
-import { cn } from '@/lib/utils'
+import { useState } from 'react'
 
 import {
   AudioPromptPlayer,
@@ -33,7 +30,11 @@ import {
   WheelPlayer,
   WordBankPlayer,
 } from './QuestionPlayer'
+
+import { Badge, Button, Card, CardContent } from '@/components/ui'
 import { TYPE_LABELS } from '@/features/quiz/domain/quizSchema'
+import { cn } from '@/lib/utils'
+
 
 const PLAYERS = {
   mcq: McqPlayer,

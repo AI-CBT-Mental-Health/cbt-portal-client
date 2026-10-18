@@ -5,8 +5,8 @@
 import { forwardRef, useEffect } from 'react'
 
 import { McqPlayer } from './McqPlayer'
-import { TrueFalsePlayer } from './TrueFalsePlayer'
 import { QuestionPlayerShell } from './QuestionPlayerShell'
+import { TrueFalsePlayer } from './TrueFalsePlayer'
 
 export function VideoPromptPlayer(props) {
   const { question } = props

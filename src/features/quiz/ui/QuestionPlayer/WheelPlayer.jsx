@@ -2,12 +2,13 @@
  * @file WheelPlayer — spin the wheel picker.
  */
 
-import { useState } from 'react'
 import { RotateCw } from 'lucide-react'
+import { useState } from 'react'
+
+import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 import { Button } from '@/components/ui'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function WheelPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [spinning, setSpinning] = useState(false)

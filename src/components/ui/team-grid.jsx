@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Briefcase, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Badge, Card, CardContent, SectionHeading } from '@/components/ui'
 import { formatVND } from '@/core/format'

@@ -28,8 +28,8 @@ import { useState } from 'react'
 import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
 import { formatDate } from '@/core/format'
-import { generateRubric } from '@/features/treatment/domain/handoutEngine'
 import { useAiThoughtCoach } from '@/features/ai/data/useAi'
+import { generateRubric } from '@/features/treatment/domain/handoutEngine'
 import { cn } from '@/lib/utils'
 
 const SEED_SUBMISSIONS = [

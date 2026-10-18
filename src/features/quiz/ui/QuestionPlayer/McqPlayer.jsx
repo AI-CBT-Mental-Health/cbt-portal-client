@@ -2,10 +2,11 @@
  * @file McqPlayer — multiple choice player.
  */
 
+import { QuestionPlayerShell } from './QuestionPlayerShell'
+
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function McqPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   return (

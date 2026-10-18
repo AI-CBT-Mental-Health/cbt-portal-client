@@ -4,9 +4,10 @@
 
 import { Plus, X } from 'lucide-react'
 
+import { QuestionShell } from './QuestionShell'
+
 import { Button, Input } from '@/components/ui'
 
-import { QuestionShell } from './QuestionShell'
 
 export function LikertEditor({ question, onChange, onRemove, index }) {
   return (

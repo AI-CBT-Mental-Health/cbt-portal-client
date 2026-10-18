@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
-import { SmartImage } from '@/core/uploads/SmartImage'
 import { initials } from '@/core/format/initials'
+import { SmartImage } from '@/core/uploads/SmartImage'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**

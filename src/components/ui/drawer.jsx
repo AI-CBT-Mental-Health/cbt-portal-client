@@ -17,10 +17,11 @@
  * @param {string} [props.width] - class width, mặc định 'max-w-xl'
  */
 
-import { useEffect } from 'react'
 import { X } from 'lucide-react'
+import { useEffect } from 'react'
 
 import { Button } from './button'
+
 import { cn } from '@/lib/utils'
 
 export function Drawer({

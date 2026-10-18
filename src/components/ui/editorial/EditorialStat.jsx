@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils'
 import { severityColor } from '@/core/format'
+import { cn } from '@/lib/utils'
 
 /**
  * @file EditorialStat — stat figure theo editorial pattern.

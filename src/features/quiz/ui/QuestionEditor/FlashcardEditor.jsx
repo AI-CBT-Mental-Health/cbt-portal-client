@@ -4,9 +4,10 @@
 
 import { useId } from 'react'
 
+import { QuestionShell } from './QuestionShell'
+
 import { Input, Textarea } from '@/components/ui'
 
-import { QuestionShell } from './QuestionShell'
 
 export function FlashcardEditor({ question, onChange, onRemove, index }) {
   const uid = useId()

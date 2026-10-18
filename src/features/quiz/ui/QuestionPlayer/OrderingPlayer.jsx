@@ -2,13 +2,14 @@
  * @file OrderingPlayer — drag/reorder list player.
  */
 
-import { useState } from 'react'
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
+import { useState } from 'react'
+
+import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
-import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 export function OrderingPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const userOrder = userAnswer || question.correctOrder // start with given order

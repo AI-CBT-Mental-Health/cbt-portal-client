@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, ClipboardList, MessageCircle, UserPlus, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { SectionHeading, SmartImage } from '@/components/ui'
 import { useHowItWorks } from '@/features/home/data/useHomeData'

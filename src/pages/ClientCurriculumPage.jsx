@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import {
   Award,
   BookOpen,
@@ -9,6 +8,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
 import {

@@ -1,8 +1,9 @@
 import axios from 'axios'
 
-import { useAuthStore } from '@/stores/authStore'
 import { apiBaseUrl } from '../config/env'
 import { toAppError } from '../errors/AppError'
+
+import { useAuthStore } from '@/stores/authStore'
 
 /**
  * @file httpClient — axios instance cho API thật.

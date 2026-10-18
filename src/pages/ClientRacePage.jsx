@@ -18,8 +18,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { useRequestRace, useRaceStatus, useRaceCountdown } from '@/features/connection-requests/data/useRace'
+import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
 
 export function ClientRaceListPage() {
   const navigate = useNavigate()
