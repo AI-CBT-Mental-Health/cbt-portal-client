@@ -5,7 +5,9 @@
 > người Việt.
 
 SPA React 19 mount 4 layout (Public / Auth / Dashboard cho 4 role /
-IntakeGuard), kết nối BE ở [`../api-cbt-portal-client`](../api-cbt-portal-client/README.md).
+IntakeGuard), kết nối BE ở
+[`api-cbt-portal-client`](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md)
+(repo BE riêng — xem [`docs/REPOSITORY.md`](./docs/REPOSITORY.md)).
 
 ## Mục lục
 
@@ -48,8 +50,9 @@ IntakeGuard), kết nối BE ở [`../api-cbt-portal-client`](../api-cbt-portal-
 | Media | `@cloudinary/react` + `@cloudinary/url-gen` | `^1.14.4` / `^1.22.0` |
 | Sheet | `xlsx` (admin import) | `^0.18.5` |
 | Crypto | `@noble/ciphers` / `@noble/curves` / `@noble/hashes` / `@scure/bip39` | `^2.4.0` |
+| Font | `@fontsource-variable/geist` | `^5.3.0` |
 | Toasts | `sonner` | `^2.0.8` |
-| Test | Vitest + `@testing-library/jest-dom` | `^5.0.3` / `^7.0.1` |
+| Test | Vitest + `@testing-library/jest-dom` + `jsdom` | `^5.0.3` / `^7.0.1` / `^30.1.1` |
 | E2E | Playwright | `^1.64.0` |
 
 > **Tailwind v4 — CSS-first**: KHÔNG dùng PostCSS, KHÔNG có `tailwind.config.js`.
@@ -92,12 +95,12 @@ cbt-portal-client/
 │   │
 │   ├── core/                        # Cross-cutting concerns
 │   │   ├── http/                    # httpClient (axios) + apiError
-│   │   ├── config/env.js            # Zod-validated env (VITE_API_URL, Cloudinary, ...)
+│   │   ├── config/env.js            # Zod-validated env (VITE_API_URL, Cloudinary, Firebase, ...)
 │   │   └── errors/ErrorBoundary.jsx
 │   │
 │   ├── components/                  # shadcn/ui primitives (CLI-generated)
 │   │   └── ui/                      # button, input, textarea, card, dialog, dropdown-menu, label, badge, sonner, ...
-│   │                               # + *.variants.js (cva) tách riêng theo rule react-refresh
+│   │                                # + *.variants.js (cva) tách riêng theo rule react-refresh
 │   │
 │   ├── lib/                         # utils thuần
 │   │   └── utils.js                 # re-export `cn` từ package `cn`
@@ -111,12 +114,11 @@ cbt-portal-client/
 │   │   │   ├── RoleGuard.jsx
 │   │   │   ├── TopNav.jsx, MegaMenu.jsx, UserAvatarDropdown.jsx
 │   │   │   └── LoadingScreen.jsx
-│   │   ├── hooks/                   # useDebouncedValue, ...
-│   │   └── constants/roles.js       # ROLE_ADMIN | ROLE_THERAPIST | ROLE_SUPERVISOR | ROLE_CLIENT
+│   │   ├── constants/               # roles.js, severity.js, design-tokens.js, top-nav.constants.js
+│   │   └── hooks/                   # useDebouncedValue, ...
 │   │
 │   ├── stores/                      # Zustand global stores
-│   │   ├── useAuthStore.js          # persist localStorage
-│   │   ├── useUIStore.js
+│   │   ├── authStore.js             # persist localStorage
 │   │   ├── dossierStore.js
 │   │   └── activeThreadStore.js
 │   │
@@ -124,17 +126,17 @@ cbt-portal-client/
 │   │   ├── auth/                    # login, register, session
 │   │   ├── session/                 # FEATURE MẪU — đầy đủ pattern
 │   │   ├── matching/                # EPIC 1 — AI therapist matching + onboarding (PHQ-9)
-│   │   ├── chat/                    # Realtime chat (Socket.IO client)
+│   │   ├── chat/                    # Realtime chat (Socket.IO client) + E2E crypto
+│   │   ├── connection-requests/     # Race request flow (Phase 7)
 │   │   ├── crypto-setup/            # E2E key wizard + recovery (Phase 8)
 │   │   ├── account-deletion/        # Right-to-delete (Phase 10)
 │   │   ├── notification-preferences/# Notification settings (Phase 9)
-│   │   ├── ai/                      # AI suggestion panel
-│   │   ├── alerts/
-│   │   ├── articles/
-│   │   ├── clients/  counselors/  crisis/
-│   │   ├── content/  curricula/  gad7/  handouts/  home/
-│   │   ├── phq9/  questionBank/  quiz/  schedule/  treatment/
-│   │   └── clinical/
+│   │   ├── ai/                      # AI suggestion panel (Vilao LLM)
+│   │   ├── alerts/, articles/, clients/, counselors/, crisis/
+│   │   ├── content/, curricula/, gad7/, handouts/, home/
+│   │   ├── phq9/, questionBank/, quiz/, schedule/, treatment/
+│   │   ├── clinical/                # Bài tập lâm sàng (ABC, thought record, exposure, ...)
+│   │   └── admin/                   # User mgmt, analytics, sessions
 │   │
 │   ├── pages/                       # 68 route-level pages (compose features)
 │   │   ├── HomePage.jsx, AboutPage.jsx, ContactPage.jsx, ...
@@ -142,7 +144,8 @@ cbt-portal-client/
 │   │   ├── therapist/  (Dashboard, Notes, Inbox, Clients, Assignments, Schedule, Profile, Chat, ...)
 │   │   ├── supervisor/  (Dashboard, Reports, Threads, Clients)
 │   │   ├── admin/  (Dashboard, Users, Counselors, Courses, QuestionBank, Articles, FAQ, HowItWorks,
-│   │   │             Partners, Testimonials, CoursesMarketing, CrisisResources, Stats, Library, Alerts, Sessions, Reports)
+│   │   │             Partners, Testimonials, CoursesMarketing, CrisisResources, Stats, Library, Alerts,
+│   │   │             Sessions, Reports, HomeVideos)
 │   │   ├── NotFoundPage.jsx
 │   │   ├── LoginPage.jsx, RegisterPage.jsx
 │   │   └── ... (xem src/app/router.jsx để biết đầy đủ)
@@ -172,7 +175,7 @@ cbt-portal-client/
 │   ├── fetch-home-images.mjs
 │   └── optimize-home-images.mjs
 │
-├── playwright.config.js             # Config cho bộ e2e cũ
+├── playwright.config.js             # Config cho bộ e2e full-flow
 ├── jsconfig.json                    # Path alias cho IDE
 ├── vite.config.js                   # Plugin + alias + proxy /api + /chat
 └── .env.development                 # Defaults dùng chung (commit được)
@@ -255,10 +258,9 @@ phải biết để debug:
 
 1. **Domain layer** (`features/<feature>/domain/`) KHÔNG import React/axios.
    Chỉ typedef + use-case thuần.
-2. **Data layer** (`features/<feature>/data/repository.js`) là cổng DUY
+2. **Data layer** (`features/<feature>/data/<feature>Queries.js`) là cổng DUY
    NHẤT gọi `httpClient`. Component không gọi trực tiếp.
-3. **Queries/mutations** (`features/<feature>/data/<feature>Queries.js`)
-   wrap TanStack Query, có query keys + invalidation.
+3. **Queries/mutations** wrap TanStack Query, có query keys + invalidation.
 4. **UI layer** (`features/<feature>/ui/`) chỉ compose components + gọi
    hooks từ data layer.
 5. **State server** (TanStack Query) **tách bạch** với **state client**
@@ -270,6 +272,9 @@ phải biết để debug:
    thành `@/core/ui` hay tương tự để plugin/AI agent/tooling vẫn hiểu.
 8. **Chọn đúng layout + guard** khi thêm route (xem bảng ở trên).
 9. **Dùng `date-fns`** cho mọi format date (KHÔNG dùng `dayjs` / `moment`).
+10. **HandoutService bridge** — `App.jsx` wire `setHandoutService(...)` 1 lần
+    global để mọi component gọi `executeHandout(...)` đều có schema. Khi
+    server thêm schema mới → query refetch → service tự cập nhật.
 
 ---
 
@@ -303,7 +308,7 @@ features/matching/
 │   ├── matchingScoring.js          # Pure: weighted 5-factor scoring
 │   └── validateIntakeUseCase.js
 ├── data/
-│   ├── matchingRepository.js       # Mock + http switch (VITE_USE_MOCK)
+│   ├── matchingRepository.js       # http switch (VITE_USE_MOCK đã bỏ — dùng real API)
 │   └── matchingQueries.js          # useSubmitIntakeMutation, useRecommendationsQuery
 ├── ui/
 │   ├── pages/                      # MatchingIntakePage, TherapistRecommendationsPage
@@ -311,8 +316,10 @@ features/matching/
 └── index.js
 ```
 
-**Mock mode**: `VITE_USE_MOCK=true` (mặc định) → dùng seed 4 therapist
-+ setTimeout giả lập. Khi BE thật → set `false`, không sửa code.
+**Mock mode**: `VITE_USE_MOCK` đã được **loại bỏ** khỏi env schema (xem
+`src/core/config/env.js`). FE giờ gọi trực tiếp BE — khi BE chưa sẵn
+sàng, một số feature vẫn có `useMock*Repository` fallback trong
+`features/<feature>/data/`.
 
 **Thuật toán**: Weighted sum 5 yếu tố — specialty (40%) + experience
 (25%) + age (15%) + gender (10%) + rating (10%). Chi tiết tại
@@ -347,9 +354,9 @@ features/matching/
 `notes` `profile` `chat` `chat/:threadId` `crypto-setup`
 `crypto-recovery` `notifications` `delete-account`
 
-> `/therapist/courses*` đã bỏ (Phase 10) — giao khoá học/bài tập/quiz
-> giờ thực hiện trong session chat qua dialog. Redirect URL cũ về
-> `/therapist/chat`.
+> `/therapist/courses` đã bỏ (Phase 10) — giao khoá học/bài tập/quiz
+> giờ thực hiện trong session chat qua dialog. URL cũ `/therapist/courses*`
+> tự redirect về `/therapist/chat`.
 
 ### Supervisor (`/supervisor/*`)
 
@@ -358,8 +365,9 @@ features/matching/
 ### Admin (`/admin/*`)
 
 `dashboard` `users` `counselors` `courses` `question-bank` `articles`
-`faq` `how-it-works` `partners` `testimonials` `courses-marketing`
-`crisis-resources` `stats` `library` `alerts` `sessions` `reports`
+`faq` `home-videos` `how-it-works` `partners` `testimonials`
+`courses-marketing` `crisis-resources` `stats` `library` `alerts`
+`sessions` `reports`
 
 ### Catch-all
 
@@ -413,9 +421,12 @@ FE dùng **2 file env** (Vite đọc cả hai):
 | File | Commit? | Mục đích |
 | --- | --- | --- |
 | `.env.development` | ✅ Có | Defaults dùng chung. Không chứa secret. |
-| `.env.development.local` | ❌ `.gitignore` | Override cá nhân (vd trỏ API khác, bật mock). |
+| `.env.development.local` | ❌ `.gitignore` | Override cá nhân (vd trỏ API khác). |
 
-Template (xem `.env.development` đã commit sẵn):
+Env schema validate bằng Zod tại `src/core/config/env.js`. Thiếu biến
+bắt buộc → fail ngay lúc startup, không để undefined trượt qua.
+
+Template (xem `.env.development.example` đã commit sẵn):
 
 ```bash
 # Backend API — phải khớp `API_PREFIX` của BE (mặc định `/api/v1`).
@@ -425,16 +436,15 @@ VITE_API_BASE_URL=http://localhost:3000/api/v1   # alias cũ — giữ để tư
 VITE_APP_NAME=CBT Portal
 
 # Cloudinary (phải khớp CLOUDINARY_CLOUD_NAME trong api-cbt-portal-client/.env)
-VITE_CLOUDINARY_CLOUD_NAME=dywxcpl2v
+VITE_CLOUDINARY_CLOUD_NAME=replace_with_your_cloudinary_cloud_name
 
-# Mock Mode (default: true). Set 'false' khi BE sẵn sàng.
-VITE_USE_MOCK=false
+# Firebase (optional, hiện không dùng — để trống nếu không cần)
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
 ```
 
 > **Vite không tự reload env** khi đổi file. Phải restart `npm run dev`.
-
-Validation xem `src/core/config/env.js` (Zod). Khi thiếu biến bắt buộc
-→ fail ngay lúc startup, không để undefined trượt qua.
 
 ### Vite proxy
 
@@ -457,7 +467,7 @@ Toàn app dùng alias `@` → `src/` (xem `jsconfig.json` + `vite.config.js`):
 ```javascript
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/stores/useAuthStore'
+import { useAuthStore } from '@/stores/authStore'
 import { sessionRepository } from '@/features/session'
 ```
 
@@ -490,9 +500,13 @@ Toàn bộ mock data ở **`public/_legacy/data/`** — đã archive từ
 `public/data/` sau khi hoàn tất FE↔BE integration. Cấu trúc gồm 20 file
 JSON (counselors, clients, schedule, articles, courses, ...).
 
-> BE seed (`npm run seed` trong `api-cbt-portal-client`) **đọc trực tiếp
-> từ `../cbt-portal-client/public/_legacy/data/`**. Khi chạy BE, đường
-> dẫn này phải tồn tại (xem `src/database/seeds/run-seeds.ts`).
+> BE seed (`npm run seed` trong repo
+> [`api-cbt-portal-client`](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md))
+> **đọc trực tiếp từ `../cbt-portal-client/public/_legacy/data/`** —
+> đường dẫn filesystem local. Khi chạy BE, 2 repo phải nằm cạnh nhau
+> (xem [`docs/REPOSITORY.md`](./docs/REPOSITORY.md)). Script BE
+> `src/database/seeds/run-seeds.ts` có fallback `public/data/` cho máy
+> chưa archive.
 
 Khi muốn chạy FE với mock data thuần (không cần BE), đặt
 `VITE_USE_MOCK=true` — FE tự fallback về `useMock*Repository` trong các
@@ -532,6 +546,17 @@ Tự động reset DB qua `sqlcmd` ở `globalSetup`, dùng Page Object Model,
 chụp screenshot mỗi bước quan trọng (full-page). Xem chi tiết tại
 [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md).
 
+Cấu hình `playwright.config.js`:
+
+- `baseURL: http://localhost:5173` (đi qua Vite proxy → BE :3000).
+- `globalSetup` chạy 1 lần → reset DB qua `sqlcmd` (WSL).
+- 1 worker (`fullyParallel: false`) — tránh 2 test cùng register đè nhau.
+- `maxFailures: 1` khi `CI=1` — fail-fast.
+- Timeout 5 phút / file test, 10s / expect.
+- Locale `vi-VN`, timezone `Asia/Ho_Chi_Minh`.
+- Trace + video retain-on-failure, screenshot only-on-failure.
+- Report: HTML (`tests/e2e-full-flow/artifacts/html-report`) + JSON.
+
 ```bash
 # Smoke (verify pipeline trước)
 npm run e2e:full:smoke
@@ -563,6 +588,8 @@ Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, F
 - **EPIC 2-6** (xem admin/therapist/client pages ở trên): chat realtime,
   handouts, quizzes, AI suggestions, schedule, treatments, exercises,
   crisis resources, audit, dashboard metrics.
+- **Phase 7**: Race-request flow (connection-requests) + chat inbox riêng
+  cho client/therapist.
 - **Phase 8**: E2E chat encryption (crypto-setup wizard + recovery).
 - **Phase 9**: Notification preferences + in-app/email/web-push.
 - **Phase 10**: Account deletion + retention archive.
@@ -570,10 +597,10 @@ Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, F
 **Đang MOCK và cần implement tiếp** (tùy thuộc backend state):
 
 - `analyzeMessageUseCase` (AI/NLP thật).
-- `sessionRepository` endpoints (cần backend thật).
 - `AiSuggestionPanel` đang render mock data.
 - `matchingRepository.submitIntake` / `getRecommendations` — hiện mock
-  trên FE; khi BE thật sẵn sàng chỉ cần set `VITE_USE_MOCK=false`.
+  trên FE; khi BE thật sẵn sàng thì tự chuyển sang real API (env
+  `VITE_USE_MOCK` đã bỏ).
 
 **Roadmap tiếp theo** (xem TODO comment trong từng file):
 
@@ -642,13 +669,27 @@ Cả hai OK. KHÔNG tự sửa import path trong file shadcn-generated.
 
 ## Tài liệu liên quan
 
-- [`../api-cbt-portal-client/README.md`](../api-cbt-portal-client/README.md)
-  — Backend API.
-- [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) —
-  E2E full-flow.
-- [`docs/MATCHING.md`](./docs/MATCHING.md) — Thuật toán AI matching.
-- [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Lịch sử thay đổi (Keep a
-  Changelog 1.1.0).
-- [`docs/DEMO_VIDEO_PLAN.md`](./docs/DEMO_VIDEO_PLAN.md) — Kế hoạch quay
-  video demo.
-- `.cursor/rules/ps-tools.mdc` — rule dùng CLI tool.
+- **Repo liên quan**:
+  - [Backend API (api-cbt-portal-client)](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md)
+    → repo này chứa Express 5 + TypeORM + MS SQL Server, cung cấp REST + Socket.IO mà FE này gọi.
+  - [OpenAPI spec](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/src/docs/openapi.ts)
+    → sinh Swagger UI tại `/api/docs` của BE.
+  - [docker-compose.infra.yml](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/docker/docker-compose.infra.yml)
+    → stack MSSQL + Redis dev.
+- **Tài liệu nội bộ repo này**:
+  - [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) —
+    E2E full-flow.
+  - [`docs/MATCHING.md`](./docs/MATCHING.md) — Thuật toán AI matching.
+  - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Lịch sử thay đổi (Keep a
+    Changelog 1.1.0).
+  - [`docs/DEMO_VIDEO_PLAN.md`](./docs/DEMO_VIDEO_PLAN.md) — Kế hoạch quay
+    video demo.
+  - [`docs/REPOSITORY.md`](./docs/REPOSITORY.md) — cấu trúc mono-repo và
+    cách trỏ link giữa các repo.
+- **Rule workspace** (chỉ có ở local, không push GitHub):
+  - `.cursor/rules/ps-tools.mdc` — rule dùng CLI tool.
+
+> **Mỗi sub-folder là 1 repo Git riêng biệt** (xem
+> [`docs/REPOSITORY.md`](./docs/REPOSITORY.md)). Vì vậy mọi link tới
+> repo khác dùng URL GitHub tuyệt đối, không dùng `../...` (sẽ vỡ trên
+> GitHub UI).
