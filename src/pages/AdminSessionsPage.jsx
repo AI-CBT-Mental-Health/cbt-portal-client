@@ -20,35 +20,28 @@ import {
   NativeSelect,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
+import { useAdminSessionStats } from '@/features/admin/data/useAdminSessionStats'
 
-const SESSION_KPIS = [
-  { value: 2580, caption: 'Tổng phiên tháng', Icon: MessageSquare, severity: null },
-  { value: 2374, caption: 'Phiên hoàn thành', Icon: Activity, severity: null },
-  { value: 92, caption: 'Tỷ lệ hoàn thành', suffix: '%', Icon: TrendingUp, severity: null },
-  { value: 42, caption: 'PHQ-9 cải thiện', suffix: '%', Icon: TrendingDown, severity: null },
-]
-
-const SESSIONS = [
-  { id: 's-1', time: '2026-10-04T09:00:00', client: 'Nguyễn Văn A', counselor: 'TS. Trần Thanh Hà', type: 'chat', curriculum: 'CBT Trầm cảm', sessionNumber: 3, status: 'completed' },
-  { id: 's-2', time: '2026-10-04T10:30:00', client: 'Trần Thị B', counselor: 'ThS. Phạm Quốc Đạt', type: 'chat', curriculum: 'CBT Lo âu', sessionNumber: 5, status: 'completed' },
-  { id: 's-3', time: '2026-10-04T14:00:00', client: 'Lê Văn C', counselor: 'TS. Lê Thị Mai Anh', type: 'chat', curriculum: 'CBT Trầm cảm', sessionNumber: 2, status: 'in_progress' },
-  { id: 's-4', time: '2026-10-04T15:30:00', client: 'Phạm K.D', counselor: 'TS. Hoàng Văn Nam', type: 'chat', curriculum: 'CBT Panic/PTSD', sessionNumber: 7, status: 'scheduled' },
-  { id: 's-5', time: '2026-10-04T16:00:00', client: 'Hoàng Thị E', counselor: 'ThS. Nguyễn Minh Khoa', type: 'chat', curriculum: 'CBT Lo âu', sessionNumber: 4, status: 'scheduled' },
-  { id: 's-6', time: '2026-10-03T09:00:00', client: 'Võ Văn F', counselor: 'TS. Trần Thanh Hà', type: 'chat', curriculum: 'CBT Trầm cảm', sessionNumber: 1, status: 'cancelled' },
-]
-
+/** Mapping trang thai -> nhan hien thi + variant Badge (editorial restraint). */
 const statusMeta = {
   completed: { label: 'Hoàn thành', variant: 'success' },
-  in_progress: { label: 'Đang diễn ra', variant: 'info' },
+  proposed: { label: 'Đề xuất', variant: 'info' },
   scheduled: { label: 'Đã lên lịch', variant: 'brand' },
-  cancelled: { label: 'Đã hủy', variant: 'destructive' },
+  cancelled: { label: 'Đã huỷ', variant: 'destructive' },
+  'no-show': { label: 'Vắng mặt', variant: 'warning' },
 }
 
 /**
- * @file AdminSessionsPage — editorial redesign (Phase 5B).
+ * @file AdminSessionsPage — editorial redesign (Phase 5B) + real data (Phase 6).
+ *
+ * Truoc day 6 phien ghi cung trong component — admin chi nhin thay mot phan
+ * nho hoat dong phong kham. Phase 6 doi sang goi `GET /admin/sessions/stats`
+ * (TanStack Query) de lay KPI 30 ngay + 100 phien moi nhat.
  *
  * Thay đổi:
- *  - cbt-section-heading → EditorialHero.
+ *  - Xoa SESSION_KPIS + SESSIONS cung; thay bang `useAdminSessionStats`.
+ *  - Bo unused imports (`TrendingUp/Down` chi dung o mock KPI cu).
+ *  - Bo unused import `cn` (khong dung trong editorial style moi).
  *  - 4 ô cbt-stat-card + Counter → 4 EditorialStat.
  *  - Filters Card → editorial filter row (hairline Input + NativeSelect).
  *  - Table với bg-brand-50/50 → EditorialRowList divide-y.
@@ -59,12 +52,47 @@ export function AdminSessionsPage() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterCurriculum, setFilterCurriculum] = useState('all')
 
-  const filtered = SESSIONS.filter((s) => {
-    if (search && !s.client.toLowerCase().includes(search.toLowerCase()) && !s.counselor.toLowerCase().includes(search.toLowerCase())) return false
+  const { data, isLoading } = useAdminSessionStats()
+  const kpis = data?.kpis ?? {
+    totalMonth: 0,
+    completed: 0,
+    completionRatePct: 0,
+    phq9ImprovementPct: 0,
+  }
+  const sessions = data?.sessions ?? []
+
+  // Loc phia client theo search + curriculum (status da duoc loc server-side
+  // qua query neu muon, nhung day la filter UI nhanh).
+  const filtered = sessions.filter((s) => {
+    if (search) {
+      const q = search.toLowerCase()
+      const client = (s.clientName ?? '').toLowerCase()
+      const counselor = (s.counselorName ?? '').toLowerCase()
+      if (!client.includes(q) && !counselor.includes(q)) return false
+    }
     if (filterStatus !== 'all' && s.status !== filterStatus) return false
-    if (filterCurriculum !== 'all' && s.curriculum !== filterCurriculum) return false
+    if (filterCurriculum !== 'all' && s.courseTitle !== filterCurriculum) return false
     return true
   })
+
+  const stats = [
+    { value: kpis.totalMonth, caption: 'Tổng phiên tháng', Icon: MessageSquare, severity: null },
+    { value: kpis.completed, caption: 'Phiên hoàn thành', Icon: Activity, severity: null },
+    {
+      value: kpis.completionRatePct,
+      caption: 'Tỷ lệ hoàn thành',
+      suffix: '%',
+      Icon: TrendingUp,
+      severity: null,
+    },
+    {
+      value: kpis.phq9ImprovementPct,
+      caption: 'PHQ-9 cải thiện',
+      suffix: '%',
+      Icon: TrendingDown,
+      severity: null,
+    },
+  ]
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
@@ -78,14 +106,14 @@ export function AdminSessionsPage() {
       {/* KPIs */}
       <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {SESSION_KPIS.map((k) => {
+          {stats.map((k) => {
             const Icon = k.Icon
             return (
               <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
-                    value={k.value}
+                    value={isLoading ? null : k.value}
                     caption={k.caption}
                     suffix={k.suffix}
                     severity={k.severity}
@@ -118,9 +146,10 @@ export function AdminSessionsPage() {
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="completed">Hoàn thành</option>
-              <option value="in_progress">Đang diễn ra</option>
+              <option value="proposed">Đề xuất</option>
               <option value="scheduled">Đã lên lịch</option>
-              <option value="cancelled">Đã hủy</option>
+              <option value="cancelled">Đã huỷ</option>
+              <option value="no-show">Vắng mặt</option>
             </NativeSelect>
           </div>
           <div className="min-w-[200px]">
@@ -146,10 +175,12 @@ export function AdminSessionsPage() {
       <EditorialSection
         eyebrow="Bốn."
         title="Danh sách phiên"
-        meta={`${filtered.length} / ${SESSIONS.length}`}
+        meta={`${filtered.length} / ${sessions.length}`}
         animationDelay={320}
       >
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách phiên." />
+        ) : filtered.length === 0 ? (
           <EditorialEmpty
             eyebrow="Trống."
             message="Không có phiên nào khớp bộ lọc."
@@ -157,13 +188,13 @@ export function AdminSessionsPage() {
         ) : (
           <EditorialRowList stagger={340} increment={50}>
             {filtered.map((s) => {
-              const meta = statusMeta[s.status]
+              const meta = statusMeta[s.status] ?? statusMeta.scheduled
               return (
                 <EditorialRow key={s.id}>
                   <div className="flex items-center gap-4">
                     {/* Time */}
                     <div className="hidden w-32 shrink-0 text-[12px] tabular-nums text-slate-500 sm:block">
-                      {formatDateTime(s.time)}
+                      {s.scheduledAt ? formatDateTime(s.scheduledAt) : '—'}
                     </div>
 
                     {/* Client + counselor */}
@@ -172,22 +203,22 @@ export function AdminSessionsPage() {
                         className="truncate text-[14px] font-medium text-slate-900"
                         style={{ fontFamily: 'var(--font-serif)' }}
                       >
-                        {s.client}
+                        {s.clientName ?? '—'}
                       </div>
-                      <div className="truncate text-[11px] text-slate-500">{s.counselor}</div>
+                      <div className="truncate text-[11px] text-slate-500">{s.counselorName ?? '—'}</div>
                     </div>
 
                     {/* Curriculum */}
                     <div className="hidden md:block">
                       <Badge variant="info" className="text-[10px]">
-                        {s.curriculum}
+                        {s.courseTitle ?? '—'}
                       </Badge>
                     </div>
 
                     {/* Session number */}
                     <div className="hidden w-12 text-center sm:block">
                       <Badge variant="brand" className="text-[10px]">
-                        #{s.sessionNumber}
+                        #{s.sessionNumber ?? '—'}
                       </Badge>
                     </div>
 

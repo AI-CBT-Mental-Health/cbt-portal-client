@@ -1,5 +1,5 @@
 import { Search, ShieldAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import {
   Badge,
@@ -12,17 +12,8 @@ import {
   EditorialTabBar,
   Input,
 } from '@/components/ui'
+import { useAdminUsers } from '@/features/admin/data/useAdminUsers'
 import { cn } from '@/lib/utils'
-
-const USERS = [
-  { id: 1, name: 'Nguyễn Văn A', email: 'a@cbt.vn', role: 'client', status: 'active', phq9: 12, hardBlock: false },
-  { id: 2, name: 'Trần Thị B', email: 'b@cbt.vn', role: 'therapist', status: 'active', phq9: null, hardBlock: false },
-  { id: 3, name: 'Lê Văn C', email: 'c@cbt.vn', role: 'client', status: 'active', phq9: 16, hardBlock: true },
-  { id: 4, name: 'Phạm K.D', email: 'd@cbt.vn', role: 'client', status: 'active', phq9: 7, hardBlock: false },
-  { id: 5, name: 'Hoàng T.E', email: 'e@cbt.vn', role: 'therapist', status: 'pending', phq9: null, hardBlock: false },
-  { id: 6, name: 'Đỗ V.F', email: 'f@cbt.vn', role: 'supervisor', status: 'active', phq9: null, hardBlock: false },
-  { id: 7, name: 'Bùi T.G', email: 'g@cbt.vn', role: 'admin', status: 'active', phq9: null, hardBlock: false },
-]
 
 const ROLE_TABS = [
   { id: 'all', label: 'Tất cả' },
@@ -41,27 +32,50 @@ const ROLE_LABELS = {
 }
 
 /**
- * @file AdminUsersPage — editorial redesign (Phase 5B).
+ * @file AdminUsersPage — danh sách người dùng kết nối API thật.
  *
- * Thay đổi:
- *  - cbt-section-heading → EditorialHero.
- *  - Filters trong Card → EditorialTabBar underline + search hairline.
- *  - Row trong Card + cbt-avatar-ring → EditorialRow divide-y.
- *  - Badge row align right → 1 col phải với Badge pill stack (editorial restraint).
- *  - Hard-block callout đỏ bg-red-50 → EditorialCallout tone="rose".
+ * Sau refactor:
+ *  - Bỏ mock data 7 user cứng; data từ `GET /api/v1/admin/users` qua hook
+ *    `useAdminUsers`.
+ *  - Tab 'all' | 'client' | 'therapist' | 'supervisor' | 'admin' do BE lọc
+ *    qua query `role`.  Tab 'highrisk' / 'hardblock' lọc client-side vì BE
+ *    chưa expose filter riêng (xem `users.routes.ts`).
+ *  - Search filter client-side theo `fullName` + `email` (case-insensitive).
+ *  - Design editorial giữ nguyên: EditorialHero + EditorialSection +
+ *    EditorialRowList + EditorialCallout tone="rose" cho hard-block.
  */
 export function AdminUsersPage() {
   const [tab, setTab] = useState('all')
   const [search, setSearch] = useState('')
 
-  const filtered = USERS.filter((u) => {
-    if (tab === 'hardblock' && !u.hardBlock) return false
-    if (tab === 'highrisk' && (u.phq9 == null || u.phq9 < 10)) return false
-    if (tab !== 'all' && tab !== 'hardblock' && tab !== 'highrisk' && u.role !== tab)
-      return false
-    if (search && !u.name.toLowerCase().includes(search.toLowerCase())) return false
-    return true
-  })
+  /**
+   * Chi goi BE voi query `role` khi tab la role cu the (client/therapist/
+   * supervisor/admin).  Tab 'all' / 'highrisk' / 'hardblock' de BE tra het,
+   * loc client-side.
+   */
+  const roleFilter = ['client', 'therapist', 'supervisor', 'admin'].includes(tab)
+    ? tab
+    : undefined
+
+  const { data, isLoading } = useAdminUsers(roleFilter ? { role: roleFilter } : {})
+  const users = useMemo(() => data?.users || [], [data?.users])
+
+  const filtered = useMemo(() => {
+    const needle = search.trim().toLowerCase()
+    return users.filter((u) => {
+      if (tab === 'hardblock') {
+        if (!u.hardBlock) return false
+      } else if (tab === 'highrisk') {
+        if (u.phq9Score == null || u.phq9Score < 10) return false
+      }
+      // Tab 'client' / 'therapist' / 'supervisor' / 'admin' da duoc BE loc
+      // qua query role — khong can check lai o client.
+      if (needle && !u.fullName.toLowerCase().includes(needle) && !u.email?.toLowerCase().includes(needle)) {
+        return false
+      }
+      return true
+    })
+  }, [users, tab, search])
 
   const hardBlockCount = filtered.filter((u) => u.hardBlock).length
 
@@ -93,7 +107,7 @@ export function AdminUsersPage() {
           <div className="relative min-w-[200px] flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
-              placeholder="Tìm theo tên..."
+              placeholder="Tìm theo tên hoặc email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 pl-10 text-[13px]"
@@ -106,10 +120,15 @@ export function AdminUsersPage() {
       <EditorialSection
         eyebrow="Ba."
         title="Danh sách"
-        meta={`${filtered.length} / ${USERS.length}`}
+        meta={`${filtered.length} / ${users.length}`}
         animationDelay={220}
       >
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <EditorialEmpty
+            eyebrow="Tải..."
+            message="Đang lấy danh sách người dùng."
+          />
+        ) : filtered.length === 0 ? (
           <EditorialEmpty
             eyebrow="Trống."
             message="Không có người dùng nào khớp bộ lọc."
@@ -129,7 +148,7 @@ export function AdminUsersPage() {
                       u.hardBlock ? 'bg-rose-500' : 'bg-slate-900',
                     )}
                   >
-                    {u.name.charAt(0)}
+                    {u.fullName?.charAt(0) ?? '?'}
                   </div>
 
                   {/* Name + email */}
@@ -138,22 +157,22 @@ export function AdminUsersPage() {
                       className="truncate text-[15px] font-medium text-slate-900"
                       style={{ fontFamily: 'var(--font-serif)' }}
                     >
-                      {u.name}
+                      {u.fullName}
                     </div>
-                    <div className="text-[11px] text-slate-500">{u.email}</div>
+                    <div className="text-[11px] text-slate-500">{u.email ?? '—'}</div>
                   </div>
 
                   {/* PHQ-9 */}
-                  {u.phq9 != null && (
+                  {u.phq9Score != null && (
                     <div className="hidden text-right sm:block">
                       <span
                         className="text-[18px] font-medium tabular-nums"
                         style={{
                           fontFamily: 'var(--font-serif)',
-                          color: u.phq9 >= 15 ? '#ef4444' : u.phq9 >= 10 ? '#f59e0b' : '#0f172a',
+                          color: u.phq9Score >= 15 ? '#ef4444' : u.phq9Score >= 10 ? '#f59e0b' : '#0f172a',
                         }}
                       >
-                        {u.phq9}
+                        {u.phq9Score}
                       </span>
                       <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400">
                         PHQ-9
