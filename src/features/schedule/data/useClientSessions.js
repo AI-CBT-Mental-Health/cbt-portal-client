@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 import { useMyAssignments } from '@/features/quiz/data/useQuizzes'
 
@@ -51,8 +51,13 @@ export function useClientSessions() {
   const sessionsLoading = Boolean(isLoading)
   const quizLoading = Boolean(hwLoading)
 
+  // Mốc thời gian "hiện tại" — tính 1 lần lúc mount component. Các useMemo
+  // bên dưới dùng giá trị này thay vì Date.now() trực tiếp (Date.now() là
+  // impure function, gọi trong render bị ESLint react-hooks cảnh báo).
+  // useState initializer chỉ chạy 1 lần nên an toàn.
+  const [now] = useState(() => Date.now())
+
   const upcoming = useMemo(() => {
-    const now = Date.now()
     return sessions
       .filter((s) => {
         if (!UPCOMING_STATUSES.has(s.status)) return false

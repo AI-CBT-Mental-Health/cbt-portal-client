@@ -507,23 +507,25 @@ function EditTab({ user, counselor, onSave, isSaving }) {
   const navigate = useNavigate()
 
   // Khi `counselor` thay đổi (refetch từ server) mà không có draft, sync lại form.
-  useEffect(() => {
-    if (Object.keys(form).length && !form.__dirty) {
-      setForm({
-        fullName: counselor?.fullName ?? '',
-        title: counselor?.title ?? '',
-        bio: counselor?.bio ?? '',
-        approach: counselor?.approach ?? '',
-        languages: counselor?.languages ?? '',
-        location: counselor?.location ?? '',
-        pricePerSession: counselor?.pricePerSession ?? 0,
-        responseTime: counselor?.responseTime ?? '',
-        specialty: counselor?.specialty ?? [],
-        modalities: counselor?.modalities ?? [],
-      })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [counselor?.id])
+  // Dùng state `lastSyncedId` thay vì useEffect + setState để khớp pattern
+  // "adjust state during render" của các modal khác trong project (xem
+  // SessionDetailModal) — tránh cảnh báo cascading setState trong effect.
+  const [lastSyncedId, setLastSyncedId] = useState(counselor?.id ?? null)
+  if (counselor?.id !== lastSyncedId && !form.__dirty) {
+    setLastSyncedId(counselor?.id ?? null)
+    setForm({
+      fullName: counselor?.fullName ?? '',
+      title: counselor?.title ?? '',
+      bio: counselor?.bio ?? '',
+      approach: counselor?.approach ?? '',
+      languages: counselor?.languages ?? '',
+      location: counselor?.location ?? '',
+      pricePerSession: counselor?.pricePerSession ?? 0,
+      responseTime: counselor?.responseTime ?? '',
+      specialty: counselor?.specialty ?? [],
+      modalities: counselor?.modalities ?? [],
+    })
+  }
 
   const handleChange = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value, __dirty: true }))

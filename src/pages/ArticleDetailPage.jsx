@@ -17,10 +17,9 @@ export function ArticleDetailPage() {
   const { data: article, isLoading, error } = useArticle(id)
 
   // Detect xem page đang ở public hay client context.
-  const [isClient, setIsClient] = useState(false)
-  useEffect(() => {
-    setIsClient(window.location.pathname.startsWith('/client'))
-  }, [])
+  // Tính trực tiếp từ window.location — giá trị không đổi trong phiên,
+  // không cần state.
+  const isClient = window.location.pathname.startsWith('/client')
 
   const backTo = isClient ? '/client/articles' : '/articles'
 

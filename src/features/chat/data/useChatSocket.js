@@ -253,6 +253,13 @@ export function useChatSocket(threadId, currentUserId, authToken) {
     [threadId, connected],
   )
 
+  // socketRef.current thay đổi khi connect/reconnect; cache thành state để
+  // consumer có thể depend vào nó mà không cần access ref ngoài render.
+  const [socket, setSocket] = useState(/** @type {Socket|null} */ (null))
+  useEffect(() => {
+    setSocket(socketRef.current)
+  }, [connected])
+
   return {
     connected,
     liveMessages,
@@ -262,6 +269,6 @@ export function useChatSocket(threadId, currentUserId, authToken) {
     emitTyping,
     otherTyping,
     reconnecting,
-    socket: socketRef.current,
+    socket,
   }
 }

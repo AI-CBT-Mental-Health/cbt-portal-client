@@ -16,7 +16,7 @@
  *    thuộc crypto. ChatThread layer quyết định path.
  *  - Test riêng được crypto (đã round-trip 100% ở cryptoClient.test thủ công).
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
 import {
@@ -100,14 +100,19 @@ export async function pickSendStrategy(thread, currentUserId) {
 export function useE2EChat(thread, currentUserId, socket, connected) {
   const [strategy, setStrategy] = useState(/** @type {SendStrategy} */ ({ kind: 'plaintext' }))
 
-  // Re-evaluate strategy khi thread / user thay đổi
-  useEffect(() => {
-    if (!thread || !currentUserId) {
+  // Lưu key đã fetch để tránh re-fetch khi re-render (thread reference mới
+  // mỗi lần parent re-render dù content không đổi).
+  const lastKeyRef = useRef(/** @type {string|null} */ (null))
+  const threadId = thread?.id
+  const key = thread && currentUserId ? `${threadId}|${currentUserId}` : null
+  if (key !== lastKeyRef.current) {
+    lastKeyRef.current = key
+    if (!key) {
       setStrategy({ kind: 'plaintext' })
-      return
+    } else {
+      pickSendStrategy(thread, currentUserId).then(setStrategy)
     }
-    pickSendStrategy(thread, currentUserId).then(setStrategy)
-  }, [thread, currentUserId])
+  }
 
   /**
    * Gửi 1 message — tự chọn plaintext hay encrypted theo strategy hiện tại.
