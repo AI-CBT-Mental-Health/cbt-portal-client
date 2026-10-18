@@ -9,7 +9,11 @@ import {
   EditorialRowList,
   EditorialSection,
   Input,
-  NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
@@ -32,7 +36,7 @@ const MAX_SEV_OPTIONS = [
  *
  * Thay đổi:
  *  - cbt-section-heading → EditorialHero.
- *  - Filter trong Card → editorial filter row (NativeSelect + Input hairline).
+ *  - Filter trong Card → editorial filter row (shadcn Select + Input hairline).
  *  - Table bg-brand-50/50 + <tr><td> → EditorialRowList divide-y.
  *  - Avatar bg-eduwell + "Xem chi tiết" Button → severity dot + chevron-link.
  */
@@ -63,7 +67,7 @@ export function AdminCounselorsPage() {
       />
 
       {/* Filters */}
-      <EditorialSection eyebrow="Hai." title="Bộ lọc" animationDelay={120}>
+      <EditorialSection eyebrow="Hai." title="Bộ lọc" animationDelay={120} style={{ borderBottom: 'none' }}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-[200px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -75,28 +79,28 @@ export function AdminCounselorsPage() {
             />
           </div>
           <div className="min-w-[180px]">
-            <NativeSelect
-              value={filterCrisis}
-              onChange={(e) => setFilterCrisis(e.target.value)}
-              aria-label="Crisis competent"
-              className="h-9 text-[13px]"
-            >
-              {CRISIS_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </NativeSelect>
+            <Select value={filterCrisis} onValueChange={setFilterCrisis}>
+              <SelectTrigger aria-label="Crisis competent" className="h-9 text-[13px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CRISIS_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="min-w-[180px]">
-            <NativeSelect
-              value={filterMaxSev}
-              onChange={(e) => setFilterMaxSev(e.target.value)}
-              aria-label="Max severity"
-              className="h-9 text-[13px]"
-            >
-              {MAX_SEV_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </NativeSelect>
+            <Select value={filterMaxSev} onValueChange={setFilterMaxSev}>
+              <SelectTrigger aria-label="Max severity" className="h-9 text-[13px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MAX_SEV_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <Badge variant="info" className="shrink-0 px-3 py-1.5 text-[12px]">
             {filtered.length} kết quả
@@ -110,6 +114,7 @@ export function AdminCounselorsPage() {
         title="Danh sách tham vấn viên"
         meta={`${filtered.length} / ${counselors.length}`}
         animationDelay={220}
+        className="border-b-0"
       >
         {filtered.length === 0 ? (
           <EditorialEmpty

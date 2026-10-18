@@ -17,7 +17,11 @@ import {
   EditorialSection,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
 import { notify } from '@/components/ui/notify'
@@ -223,11 +227,16 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="t">Loại</Label>
-            <NativeSelect id="t" value={form.type} onChange={(e) => update({ type: e.target.value })}>
-              {PARTNER_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </NativeSelect>
+            <Select value={form.type} onValueChange={(v) => update({ type: v })}>
+              <SelectTrigger id="t">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PARTNER_TYPES.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="u">Website</Label>

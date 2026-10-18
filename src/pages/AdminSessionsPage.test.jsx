@@ -146,13 +146,18 @@ describe('AdminSessionsPage — editorial + real data', () => {
     expect(html).toContain('Không có phiên nào khớp bộ lọc.')
   })
 
-  it('filter row co Input + 2 NativeSelect', () => {
+  it('filter row co Input + 2 Select (Radix combobox trigger)', () => {
     const html = renderPage()
+    // Input search
     expect(html).toContain('Tìm KH hoặc TVV...')
-    expect(html).toContain('Tất cả trạng thái')
-    expect(html).toContain('Tất cả curriculum')
-    expect(html).toContain('Hoàn thành')
-    expect(html).toContain('CBT Trầm cảm')
+    expect(html).toContain('placeholder="Tìm KH hoặc TVV..."')
+    // 2 Select trigger (Radix render <button role="combobox">)
+    expect(html).toContain('role="combobox"')
+    expect(html).toContain('aria-label="Trạng thái"')
+    expect(html).toContain('aria-label="Curriculum"')
+    // SelectContent (Portal) không render trong renderToString — text option
+    // ("Tất cả trạng thái", "CBT Trầm cảm", ...) chỉ xuất hiện khi user mở popover
+    // trên browser thật. Đã assert aria-label ở trên để chứng minh đúng trigger.
   })
 
   it('row dung EditorialRowList divide-y voi khong co gradient hero', () => {

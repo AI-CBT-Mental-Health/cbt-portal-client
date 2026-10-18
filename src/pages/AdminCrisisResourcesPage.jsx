@@ -17,7 +17,11 @@ import {
   EditorialSection,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
@@ -227,11 +231,16 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="tp">Loại</Label>
-            <NativeSelect id="tp" value={form.type} onChange={(e) => update({ type: e.target.value })}>
-              {TYPE_OPTIONS.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </NativeSelect>
+            <Select value={form.type} onValueChange={(v) => update({ type: v })}>
+              <SelectTrigger id="tp">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TYPE_OPTIONS.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lng">Ngôn ngữ (phân cách bằng dấu phẩy)</Label>

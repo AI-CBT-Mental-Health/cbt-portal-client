@@ -58,28 +58,3 @@ export const Label = forwardRef(function Label({ className, ...props }, ref) {
     />
   )
 })
-
-/**
- * NativeSelect (raw HTML <select>) — giữ lại vì 6 caller đang dùng pattern
- * `<Select><option/></Select>` cho filter dropdown đơn giản. Khi nào migrate
- * sang Radix Select thì đổi tên import, không cần sửa nơi dùng.
- *
- * Nếu cần multi-select hoặc search, dùng `Select` (Radix shadcn) hoặc
- * `MultiSelect` trong cùng thư mục.
- */
-export const NativeSelect = forwardRef(function NativeSelect({ className, children, ...props }, ref) {
-  return (
-    <select
-      ref={ref}
-      className={cn(
-        'flex h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-500)]',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </select>
-  )
-})

@@ -14,6 +14,11 @@ import {
   EditorialStat,
   EditorialTabBar,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import {
   useQuestionBankByScope,
@@ -222,45 +227,62 @@ export function QuestionBankPage({ userRole, counselorId }) {
               />
             </div>
           </div>
-          <select
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            className="h-9 border-b border-slate-300 bg-transparent text-sm focus:border-brand-600 focus:outline-none"
-            aria-label="Lọc theo chủ đề"
-          >
-            <option value="all">Tất cả chủ đề</option>
-            {TOPIC_GROUPS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            className="h-9 border-b border-slate-300 bg-transparent text-sm focus:border-brand-600 focus:outline-none"
-            aria-label="Lọc theo dạng"
-          >
-            <option value="all">Tất cả dạng</option>
-            {stats.byType.map((t) => (
-              <option key={t.type} value={t.type}>
-                {TYPE_LABELS[t.type]?.label || t.type} ({t.count})
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[200px]">
+            <Select value={topic} onValueChange={setTopic}>
+              <SelectTrigger
+                aria-label="Lọc theo chủ đề"
+                className="h-9 w-full rounded-none border-0 border-b border-slate-300 bg-transparent px-1 text-sm shadow-none focus:border-brand-600 focus:ring-0 data-[placeholder]:text-[var(--color-muted)]"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả chủ đề</SelectItem>
+                {TOPIC_GROUPS.map((g) => (
+                  <SelectItem key={g.id} value={g.id}>
+                    {g.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="min-w-[180px]">
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger
+                aria-label="Lọc theo dạng"
+                className="h-9 w-full rounded-none border-0 border-b border-slate-300 bg-transparent px-1 text-sm shadow-none focus:border-brand-600 focus:ring-0 data-[placeholder]:text-[var(--color-muted)]"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả dạng</SelectItem>
+                {stats.byType.map((t) => (
+                  <SelectItem key={t.type} value={t.type}>
+                    {TYPE_LABELS[t.type]?.label || t.type} ({t.count})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           {isAdmin && tab === SCOPE_GLOBAL && (
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 border-b border-slate-300 bg-transparent text-sm focus:border-brand-600 focus:outline-none"
-              aria-label="Lọc theo trạng thái duyệt"
-            >
-              <option value="all">Mọi trạng thái</option>
-              <option value="draft">Bản nháp ({global.filter((q) => q.status === 'draft').length})</option>
-              <option value="published">
-                Đã xuất bản ({global.filter((q) => q.status === 'published').length})
-              </option>
-            </select>
+            <div className="min-w-[200px]">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger
+                  aria-label="Lọc theo trạng thái duyệt"
+                  className="h-9 w-full rounded-none border-0 border-b border-slate-300 bg-transparent px-1 text-sm shadow-none focus:border-brand-600 focus:ring-0 data-[placeholder]:text-[var(--color-muted)]"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Mọi trạng thái</SelectItem>
+                  <SelectItem value="draft">
+                    Bản nháp ({global.filter((q) => q.status === 'draft').length})
+                  </SelectItem>
+                  <SelectItem value="published">
+                    Đã xuất bản ({global.filter((q) => q.status === 'published').length})
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           )}
         </div>
       </div>

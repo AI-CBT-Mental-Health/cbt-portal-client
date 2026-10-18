@@ -17,7 +17,11 @@ import {
   EditorialSection,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
@@ -279,15 +283,16 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
 
             <div className="space-y-1.5">
               <Label htmlFor="category">Danh mục</Label>
-              <NativeSelect
-                id="category"
-                value={form.category}
-                onChange={(e) => update({ category: e.target.value })}
-              >
-                {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </NativeSelect>
+              <Select value={form.category} onValueChange={(v) => update({ category: v })}>
+                <SelectTrigger id="category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORY_OPTIONS.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-1.5">

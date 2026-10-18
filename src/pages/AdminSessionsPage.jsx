@@ -17,7 +17,11 @@ import {
   EditorialSection,
   EditorialStat,
   Input,
-  NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import { useAdminSessionStats } from '@/features/admin/data/useAdminSessionStats'
@@ -31,6 +35,20 @@ const statusMeta = {
   'no-show': { label: 'Vắng mặt', variant: 'warning' },
 }
 
+/** Filter option cho dropdown "Trạng thái" (filter row). */
+const STATUS_FILTER_OPTIONS = [
+  { value: 'all', label: 'Tất cả trạng thái' },
+  ...Object.entries(statusMeta).map(([value, meta]) => ({ value, label: meta.label })),
+]
+
+/** Filter option cho dropdown "Curriculum" (filter row). */
+const CURRICULUM_FILTER_OPTIONS = [
+  { value: 'all', label: 'Tất cả curriculum' },
+  { value: 'CBT Trầm cảm', label: 'CBT Trầm cảm' },
+  { value: 'CBT Lo âu', label: 'CBT Lo âu' },
+  { value: 'CBT Panic/PTSD', label: 'CBT Panic/PTSD' },
+]
+
 /**
  * @file AdminSessionsPage — editorial redesign (Phase 5B) + real data (Phase 6).
  *
@@ -43,7 +61,7 @@ const statusMeta = {
  *  - Bo unused imports (`TrendingUp/Down` chi dung o mock KPI cu).
  *  - Bo unused import `cn` (khong dung trong editorial style moi).
  *  - 4 ô cbt-stat-card + Counter → 4 EditorialStat.
- *  - Filters Card → editorial filter row (hairline Input + NativeSelect).
+ *  - Filters Card → editorial filter row (hairline Input + shadcn Select).
  *  - Table với bg-brand-50/50 → EditorialRowList divide-y.
  *  - Thời gian 2-line → 1-line tabular-nums.
  */
@@ -138,32 +156,28 @@ export function AdminSessionsPage() {
             />
           </div>
           <div className="min-w-[160px]">
-            <NativeSelect
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              aria-label="Trạng thái"
-              className="h-9 text-[13px]"
-            >
-              <option value="all">Tất cả trạng thái</option>
-              <option value="completed">Hoàn thành</option>
-              <option value="proposed">Đề xuất</option>
-              <option value="scheduled">Đã lên lịch</option>
-              <option value="cancelled">Đã huỷ</option>
-              <option value="no-show">Vắng mặt</option>
-            </NativeSelect>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger aria-label="Trạng thái" className="h-9 text-[13px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_FILTER_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="min-w-[200px]">
-            <NativeSelect
-              value={filterCurriculum}
-              onChange={(e) => setFilterCurriculum(e.target.value)}
-              aria-label="Curriculum"
-              className="h-9 text-[13px]"
-            >
-              <option value="all">Tất cả curriculum</option>
-              <option value="CBT Trầm cảm">CBT Trầm cảm</option>
-              <option value="CBT Lo âu">CBT Lo âu</option>
-              <option value="CBT Panic/PTSD">CBT Panic/PTSD</option>
-            </NativeSelect>
+            <Select value={filterCurriculum} onValueChange={setFilterCurriculum}>
+              <SelectTrigger aria-label="Curriculum" className="h-9 text-[13px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CURRICULUM_FILTER_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <Badge variant="info" className="shrink-0 px-3 py-1.5 text-[12px]">
             {filtered.length} kết quả
