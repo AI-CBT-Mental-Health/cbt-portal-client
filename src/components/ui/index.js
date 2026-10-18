@@ -27,6 +27,7 @@ export {
 export { MultiSelect } from './multi-select'
 export { FileUpload, UPLOAD_ACCEPT } from './file-upload'
 export { UploadList } from './upload-list'
+export { ImageCropModal } from './image-crop-modal'
 export { Drawer } from './drawer'
 export { Badge } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'

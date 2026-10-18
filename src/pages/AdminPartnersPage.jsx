@@ -173,6 +173,10 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
     name: initial?.name || '',
     logo: initial?.logo || '',
     imagePublicId: initial?.imagePublicId || '',
+    imageName: initial?.imageName || '',
+    imageSize: initial?.imageSize || 0,
+    imageWidth: initial?.imageWidth || null,
+    imageHeight: initial?.imageHeight || null,
     url: initial?.url || '',
     type: initial?.type || 'association',
   }))
@@ -182,13 +186,36 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
   const handleImageUpload = (items) => {
     if (items.length > 0) {
       const it = items[0]
-      update({ logo: it.url, imagePublicId: it.publicId || '' })
+      update({
+        logo: it.url,
+        imagePublicId: it.publicId || '',
+        imageName: it.name,
+        imageSize: it.size,
+        imageWidth: it.width,
+        imageHeight: it.height,
+      })
     } else {
-      update({ logo: '', imagePublicId: '' })
+      update({
+        logo: '',
+        imagePublicId: '',
+        imageName: '',
+        imageSize: 0,
+        imageWidth: null,
+        imageHeight: null,
+      })
     }
   }
   const fileUploadValue = form.logo
-    ? [{ id: form.imagePublicId || 'existing', name: 'Logo', url: form.logo, publicId: form.imagePublicId, mime: 'image/*', size: 0 }]
+    ? [{
+        id: form.imagePublicId || 'existing',
+        name: form.imageName || 'Logo',
+        url: form.logo,
+        publicId: form.imagePublicId,
+        mime: 'image/*',
+        size: form.imageSize || 0,
+        width: form.imageWidth,
+        height: form.imageHeight,
+      }]
     : []
 
   const handleSubmit = async (e) => {
@@ -247,9 +274,10 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
             scopeId={initial?.id || 'new'}
             kind="image"
             label="Logo"
-            hint="Ảnh vuông hoặc ngang, nền trong suốt nếu có thể."
+            hint="Ảnh vuông 1:1. Hỗ trợ kéo thả để cắt."
             maxSizeMb={5}
             multiple={false}
+            cropAspect={1}
             value={fileUploadValue}
             onChange={handleImageUpload}
           />

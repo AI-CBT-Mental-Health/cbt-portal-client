@@ -200,6 +200,10 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
     published: initial?.published ?? true,
     image: initial?.image || '',
     imagePublicId: initial?.imagePublicId || '',
+    imageName: initial?.imageName || '',
+    imageSize: initial?.imageSize || 0,
+    imageWidth: initial?.imageWidth || null,
+    imageHeight: initial?.imageHeight || null,
   }))
 
   const update = (patch) => setForm((f) => ({ ...f, ...patch }))
@@ -208,9 +212,23 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
   const handleImageUpload = (items) => {
     if (items.length > 0) {
       const it = items[0]
-      update({ image: it.url, imagePublicId: it.publicId || '' })
+      update({
+        image: it.url,
+        imagePublicId: it.publicId || '',
+        imageName: it.name,
+        imageSize: it.size,
+        imageWidth: it.width,
+        imageHeight: it.height,
+      })
     } else {
-      update({ image: '', imagePublicId: '' })
+      update({
+        image: '',
+        imagePublicId: '',
+        imageName: '',
+        imageSize: 0,
+        imageWidth: null,
+        imageHeight: null,
+      })
     }
   }
 
@@ -249,11 +267,13 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
     ? [
         {
           id: form.imagePublicId || 'existing',
-          name: 'Ảnh bài viết',
+          name: form.imageName || 'Ảnh bài viết',
           url: form.image,
           publicId: form.imagePublicId,
           mime: 'image/*',
-          size: 0,
+          size: form.imageSize || 0,
+          width: form.imageWidth,
+          height: form.imageHeight,
         },
       ]
     : []
@@ -362,9 +382,10 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
                 scopeId={initial?.id || 'new'}
                 kind="image"
                 label="Ảnh bìa"
-                hint="Tải lên Cloudinary. Tối đa 10MB. Định dạng: JPG, PNG, WebP, GIF, SVG."
+                hint="Hero image 16:9. Hỗ trợ kéo thả để cắt."
                 maxSizeMb={10}
                 multiple={false}
+                cropAspect={16 / 9}
                 value={fileUploadValue}
                 onChange={handleImageUpload}
               />

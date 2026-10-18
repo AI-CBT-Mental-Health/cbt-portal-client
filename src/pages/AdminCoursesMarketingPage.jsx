@@ -170,6 +170,10 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
     description: initial?.description || '',
     image: initial?.image || '',
     imagePublicId: initial?.imagePublicId || '',
+    imageName: initial?.imageName || '',
+    imageSize: initial?.imageSize || 0,
+    imageWidth: initial?.imageWidth || null,
+    imageHeight: initial?.imageHeight || null,
     price: initial?.price ?? 0,
     priceLabel: initial?.priceLabel || '',
     originalPrice: initial?.originalPrice || '',
@@ -188,13 +192,40 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
   const handleImageUpload = (items) => {
     if (items.length > 0) {
       const it = items[0]
-      update({ image: it.url, imagePublicId: it.publicId || '' })
+      update({
+        image: it.url,
+        imagePublicId: it.publicId || '',
+        imageName: it.name,
+        imageSize: it.size,
+        imageWidth: it.width,
+        imageHeight: it.height,
+      })
     } else {
-      update({ image: '', imagePublicId: '' })
+      update({
+        image: '',
+        imagePublicId: '',
+        imageName: '',
+        imageSize: 0,
+        imageWidth: null,
+        imageHeight: null,
+      })
     }
   }
+  // Lưu tên gốc + size + dimensions vào value để hiển thị trong FileUpload
+  // (tránh hardcode "Ảnh bìa", 0 B, 0×0 như trước).
   const fileUploadValue = form.image
-    ? [{ id: form.imagePublicId || 'existing', name: 'Ảnh bìa', url: form.image, publicId: form.imagePublicId, mime: 'image/*', size: 0 }]
+    ? [
+        {
+          id: form.imagePublicId || 'existing',
+          name: form.imageName || 'Ảnh bìa',
+          url: form.image,
+          publicId: form.imagePublicId,
+          mime: 'image/*',
+          size: form.imageSize || 0,
+          width: form.imageWidth,
+          height: form.imageHeight,
+        },
+      ]
     : []
 
   const handleSubmit = async (e) => {
@@ -288,9 +319,10 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
                 scopeId={initial?.id || 'new'}
                 kind="image"
                 label="Ảnh bìa"
-                hint="1200x800 hoặc tỉ lệ 3:2."
+                hint="1200x800 hoặc tỉ lệ 3:2. Hỗ trợ kéo thả để cắt."
                 maxSizeMb={10}
                 multiple={false}
+                cropAspect={3 / 2}
                 value={fileUploadValue}
                 onChange={handleImageUpload}
               />
