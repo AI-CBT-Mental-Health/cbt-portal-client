@@ -82,9 +82,17 @@ Nhờ proxy này, E2E test chạy 1 origin duy nhất (FE), tránh đụng CORS.
 ```
 cbt-portal-client/
 ├── public/
-│   ├── favicon.svg                  # Favicon duy nhất (link trong index.html)
+│   ├── favicon.svg                  # Favicon chính — hoa sen vector, NỀN TRONG SUỐT
+│   ├── favicon-tile.svg             # Bản nền trắng bo tròn (tab nền tối, PWA tile)
+│   ├── favicon.ico                  # Fallback 16/32/48 cho trình duyệt cũ, tab cũ (nền trong suốt)
+│   ├── apple-touch-icon.png         # iOS home screen (180×180, nền trắng đặc — iOS tự bo góc)
+│   ├── icon-192.png / icon-512.png  # Icon PWA "any" (nền trắng đặc — Android bỏ qua alpha)
+│   ├── icon-maskable-512.png        # Icon PWA "maskable" (cánh sen thu về vùng an toàn 80%)
+│   ├── site.webmanifest             # PWA manifest (tên, màu theme, icon)
 │   ├── sw.js                        # Service Worker — Web Push notification
 │   └── images/                      # Ảnh tĩnh + ảnh home/ tối ưu WebP
+│   │   ├── header-logo.png          # Logo đầy đủ (emblem + wordmark) dùng ở header/footer
+│   │   └── logo-mark-512.png        # Chỉ emblem hoa sen, nền trong suốt (dùng linh hoạt)
 │
 ├── src/
 │   ├── app/

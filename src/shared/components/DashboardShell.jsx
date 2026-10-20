@@ -201,6 +201,7 @@ const ADMIN_NAV_GROUPS = [
     icon: Activity,
     children: [
       { to: '/admin/monitoring', label: 'Monitoring', icon: Activity },
+      { to: '/admin/rate-limit', label: 'Rate Limit', icon: ScrollText },
     ],
   },
 ]

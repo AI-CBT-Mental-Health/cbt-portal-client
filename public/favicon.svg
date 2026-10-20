@@ -1,19 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2D8B8B" />
-      <stop offset="1" stop-color="#8BCFB4" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#g)" />
-  <text
-    x="50%"
-    y="52%"
-    text-anchor="middle"
-    dominant-baseline="middle"
-    font-family="system-ui, sans-serif"
-    font-size="32"
-    font-weight="700"
-    fill="#ffffff"
-  >M</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MIND">
+  <!-- Logo MIND: hoa sen ve bang Bezier theo dac brand trong public/images/header-logo.png (nen trong suot) -->
+    <path fill="#44603D" d="M30.3 38 L33.7 38 L32.85 59.5 L31.15 59.5 Z"/>
+    <path fill="#44603D" d="M32 33 C37.11 32.63 42.86 26.24 43.73 24.48 C41.78 24.76 33.93 28.26 32 33 Z"/>
+    <path fill="#44603D" d="M32 33 C33.93 37.74 41.78 41.24 43.73 41.52 C42.86 39.76 37.11 33.37 32 33 Z"/>
+    <path fill="#44603D" d="M32 33 C33.17 28.52 29.27 21.86 27.98 20.64 C27.66 22.38 28.42 30.06 32 33 Z"/>
+    <path fill="#44603D" d="M32 33 C28.42 35.94 27.66 43.62 27.98 45.36 C29.27 44.14 33.17 37.48 32 33 Z"/>
+    <path fill="#56784E" d="M32 33 C39.35 37.4 53.56 34.5 56.5 33 C53.56 31.5 39.35 28.6 32 33 Z"/>
+    <path fill="#56784E" d="M32 33 C37.84 27.96 39.28 15.01 38.8 12.08 C36.69 14.17 30.24 25.49 32 33 Z"/>
+    <path fill="#56784E" d="M32 33 C30.24 40.51 36.69 51.83 38.8 53.92 C39.28 50.99 37.84 38.04 32 33 Z"/>
+    <path fill="#56784E" d="M32 33 C29.08 26.3 17.79 21.12 15.01 20.66 C16.31 23.16 24.73 32.29 32 33 Z"/>
+    <path fill="#56784E" d="M32 33 C24.73 33.71 16.31 42.84 15.01 45.34 C17.79 44.88 29.08 39.7 32 33 Z"/>
+    <ellipse fill="#C4A468" cx="32" cy="31.5" rx="4.4" ry="6.4"/>
 </svg>

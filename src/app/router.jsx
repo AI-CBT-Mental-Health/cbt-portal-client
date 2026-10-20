@@ -25,6 +25,7 @@ import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
 import { AdminMonitoringPage } from '@/pages/AdminMonitoringPage'
 import { AdminPartnersPage } from '@/pages/AdminPartnersPage'
 import { AdminQuestionBankPage } from '@/pages/AdminQuestionBankPage'
+import { AdminRateLimitPage } from '@/pages/AdminRateLimitPage'
 import { AdminReportsPage } from '@/pages/AdminReportsPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
 import { AdminStatsPage } from '@/pages/AdminStatsPage'
@@ -233,6 +234,7 @@ export const router = createBrowserRouter([
       { path: 'audit-logs', element: <AdminAuditLogsPage /> },
       { path: 'audit-stats', element: <AdminAuditStatsPage /> },
       { path: 'monitoring', element: <AdminMonitoringPage /> },
+      { path: 'rate-limit', element: <AdminRateLimitPage /> },
     ],
   },
 
