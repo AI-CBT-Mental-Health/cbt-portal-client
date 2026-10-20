@@ -1,13 +1,17 @@
 /**
- * @file AdminAuditStatsPage — Audit analytics dashboard.
+ * @file AdminAuditStatsPage — Phân tích audit log cho admin.
  *
  * Route: /admin/audit-stats
  * Auth : admin only
  *
- * Layout: EditorialHero header + 4 stat cards + bar chart (last 30 days).
- * Dùng EditorialStat (đã có) cho cards.
+ * Editorial pattern (đồng bộ AdminSessionsPage / AdminUsersPage):
+ *   - wrapper `mx-auto max-w-4xl space-y-10`
+ *   - EditorialHero eyebrow/title/em/description
+ *   - EditorialSection eyebrow + title + meta + animationDelay
+ *   - EditorialStat grid 4-up với icon 20px slate-400 phía trên
+ *   - Bar chart bằng div thuần (không recharts) — đồng bộ AdminMonitoringPage
  */
-import { RefreshCw } from 'lucide-react'
+import { Activity, ScrollText, TrendingUp, Zap } from 'lucide-react'
 
 import {
   EditorialHero,
@@ -16,14 +20,14 @@ import {
 } from '@/components/ui'
 import { useAuditStats } from '@/features/admin/data/useAuditLogs'
 
-/** Bar chart đơn giản bằng pure CSS + div (không cần recharts). */
+/** Sparkline ngang — bar chart bằng div thuần. */
 function SimpleBarChart({ data }) {
   if (!data || data.length === 0) return null
   const max = Math.max(...data.map((d) => d.count))
-  const recent = data.slice(-14) // chỉ hiện 14 ngày gần nhất
+  const recent = data.slice(-14)
   return (
-    <div className="space-y-1">
-      <div className="flex items-end gap-[2px]">
+    <div className="space-y-2">
+      <div className="flex items-end gap-1">
         {recent.map((d) => {
           const pct = max > 0 ? (d.count / max) * 100 : 0
           return (
@@ -36,7 +40,7 @@ function SimpleBarChart({ data }) {
           )
         })}
       </div>
-      <div className="flex gap-[2px]">
+      <div className="flex gap-1">
         {recent.map((d) => (
           <span
             key={d.date}
@@ -50,21 +54,33 @@ function SimpleBarChart({ data }) {
   )
 }
 
-/** Top actors list. */
+/** Top actors — danh sách với progress bar. */
 function TopActorsList({ actors }) {
   if (!actors || actors.length === 0) return null
   const max = actors[0]?.count ?? 1
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {actors.slice(0, 5).map((a, i) => (
         <div key={a.actorId} className="flex items-center gap-3">
-          <span className="w-5 text-right text-xs font-semibold text-slate-400">{i + 1}</span>
+          <span
+            className="w-5 text-right text-[11px] uppercase tabular-nums text-slate-400"
+            style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+          >
+            {i + 1}
+          </span>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between">
-              <span className="truncate text-sm font-medium text-slate-700">{a.actorId}</span>
-              <span className="shrink-0 text-xs text-slate-500">{a.count}</span>
+            <div className="flex items-baseline justify-between">
+              <span
+                className="truncate text-[14px] font-medium text-slate-900"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                {a.actorId}
+              </span>
+              <span className="ml-2 shrink-0 text-[12px] tabular-nums text-slate-500">
+                {a.count}
+              </span>
             </div>
-            <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full rounded-full bg-brand-400 transition-all"
                 style={{ width: `${(a.count / max) * 100}%` }}
@@ -77,106 +93,126 @@ function TopActorsList({ actors }) {
   )
 }
 
-export function AdminAuditStatsPage() {
-  const { data, isLoading, refetch, isFetching } = useAuditStats()
+/** Breakdown chip — pill mỗi nhóm + số đếm. */
+function BreakdownChips({ title, items, accent }) {
+  if (!items || Object.keys(items).length === 0) return null
+  const sorted = Object.entries(items).sort((a, b) => b[1] - a[1])
+  return (
+    <EditorialSection
+      eyebrow="Bốn."
+      title={title}
+      animationDelay={420}
+    >
+      <div className="flex flex-wrap gap-2">
+        {sorted.map(([key, count]) => (
+          <span
+            key={key}
+            className={
+              accent === 'brand'
+                ? 'inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[12px] font-medium text-brand-700'
+                : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700'
+            }
+          >
+            {key}
+            <span
+              className={
+                accent === 'brand'
+                  ? 'rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-600 tabular-nums'
+                  : 'rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums'
+              }
+            >
+              {count}
+            </span>
+          </span>
+        ))}
+      </div>
+    </EditorialSection>
+  )
+}
 
-  if (isLoading) {
-    return (
-      <>
-        <EditorialHero title="Audit Analytics" subtitle="Đang tải..." className="mb-0" />
-        <EditorialSection>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-28 animate-pulse rounded-xl bg-slate-100" />
-            ))}
-          </div>
-        </EditorialSection>
-      </>
-    )
-  }
+export function AdminAuditStatsPage() {
+  const { data, isLoading } = useAuditStats()
 
   const s = data ?? {}
-  const topAction = s.byAction ? Object.entries(s.byAction).sort((a, b) => b[1] - a[1])[0] : null
+  const topAction = s.byAction
+    ? Object.entries(s.byAction).sort((a, b) => b[1] - a[1])[0]
+    : null
 
   return (
-    <>
+    <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        title="Audit Analytics"
-        subtitle="Thống kê hoạt động hệ thống — 30 ngày gần nhất."
-        action={
-          <button
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Làm mới
-          </button>
-        }
-        className="mb-0"
+        eyebrow="Một."
+        title="Audit"
+        em="analytics"
+        description="Tổng quan hoạt động 30 ngày gần nhất — theo hành động, đối tượng và người thực hiện."
       />
 
-      {/* Stat cards */}
-      <EditorialSection>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <EditorialStat
-            label="Tổng audit logs"
-            value={s.totalLogs?.toLocaleString('vi-VN') ?? '—'}
-            icon={
-              <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            }
-          />
-          <EditorialStat
-            label="Log 24h qua"
-            value={s.last24h?.toLocaleString('vi-VN') ?? '—'}
-            icon={
-              <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            }
-          />
-          <EditorialStat
-            label="Hành động phổ biến"
-            value={topAction ? topAction[0] : '—'}
-            subValue={topAction ? `${topAction[1]} lần` : ''}
-            icon={
-              <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            }
-          />
-          <EditorialStat
-            label="Đối tượng phổ biến"
-            value={
-              s.byEntity
-                ? Object.entries(s.byEntity).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'
-                : '—'
-            }
-            icon={
-              <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-            }
-          />
+      {/* Stats — editorial 4-up */}
+      <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" animationDelay={120}>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+            <ScrollText className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+            <div className="mt-3">
+              <EditorialStat
+                value={isLoading ? null : (s.totalLogs ?? 0).toLocaleString('vi-VN')}
+                caption="Tổng audit logs"
+              />
+            </div>
+          </div>
+          <div className="ed-rise text-center" style={{ animationDelay: '180ms' }}>
+            <Activity className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+            <div className="mt-3">
+              <EditorialStat
+                value={isLoading ? null : (s.last24h ?? 0).toLocaleString('vi-VN')}
+                caption="Hoạt động 24 giờ qua"
+              />
+            </div>
+          </div>
+          <div className="ed-rise text-center" style={{ animationDelay: '220ms' }}>
+            <Zap className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+            <div className="mt-3">
+              <EditorialStat
+                value={isLoading || !topAction ? null : topAction[0]}
+                caption="Hành động phổ biến"
+                suffix={topAction ? `${topAction[1]} lần` : undefined}
+              />
+            </div>
+          </div>
+          <div className="ed-rise text-center" style={{ animationDelay: '260ms' }}>
+            <TrendingUp className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+            <div className="mt-3">
+              <EditorialStat
+                value={
+                  isLoading || !s.byEntity
+                    ? null
+                    : Object.entries(s.byEntity).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'
+                }
+                caption="Đối tượng phổ biến"
+              />
+            </div>
+          </div>
         </div>
       </EditorialSection>
 
       {/* Charts */}
-      <EditorialSection>
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Bar chart — logs by day */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="mb-4 text-sm font-semibold text-slate-700">
-              Số audit log theo ngày (14 ngày gần nhất)
+      <EditorialSection
+        eyebrow="Ba."
+        title="Hoạt động theo thời gian và người thực hiện"
+        animationDelay={220}
+      >
+        <div className="grid gap-10 md:grid-cols-2">
+          <div>
+            <h3
+              className="mb-4 text-[13px] font-medium uppercase tracking-[0.16em] text-slate-500"
+            >
+              Số audit log theo ngày
             </h3>
             <SimpleBarChart data={s.byDay} />
           </div>
-
-          {/* Top actors */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="mb-4 text-sm font-semibold text-slate-700">
+          <div>
+            <h3
+              className="mb-4 text-[13px] font-medium uppercase tracking-[0.16em] text-slate-500"
+            >
               Top người thực hiện
             </h3>
             <TopActorsList actors={s.topActors} />
@@ -184,57 +220,8 @@ export function AdminAuditStatsPage() {
         </div>
       </EditorialSection>
 
-      {/* Action breakdown */}
-      {s.byAction && Object.keys(s.byAction).length > 0 && (
-        <EditorialSection>
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="mb-4 text-sm font-semibold text-slate-700">
-              Phân bố theo hành động
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(s.byAction)
-                .sort((a, b) => b[1] - a[1])
-                .map(([action, count]) => (
-                  <span
-                    key={action}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700"
-                  >
-                    {action}
-                    <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                      {count}
-                    </span>
-                  </span>
-                ))}
-            </div>
-          </div>
-        </EditorialSection>
-      )}
-
-      {/* Entity breakdown */}
-      {s.byEntity && Object.keys(s.byEntity).length > 0 && (
-        <EditorialSection>
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="mb-4 text-sm font-semibold text-slate-700">
-              Phân bố theo đối tượng
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(s.byEntity)
-                .sort((a, b) => b[1] - a[1])
-                .map(([entity, count]) => (
-                  <span
-                    key={entity}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700"
-                  >
-                    {entity}
-                    <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-600">
-                      {count}
-                    </span>
-                  </span>
-                ))}
-            </div>
-          </div>
-        </EditorialSection>
-      )}
-    </>
+      <BreakdownChips title="Phân bố theo hành động" items={s.byAction} />
+      <BreakdownChips title="Phân bố theo đối tượng" items={s.byEntity} accent="brand" />
+    </div>
   )
 }

@@ -1,200 +1,200 @@
 /**
- * @file AdminMonitoringPage — System health dashboard cho admin.
+ * @file AdminMonitoringPage — Trạng thái sức khoẻ hệ thống cho admin.
  *
  * Route: /admin/monitoring
  * Auth : admin only
  *
- * Layout: EditorialHero header + 3 stat cards (DB, Redis, Uptime) +
- * info callout về endpoint đang poll. Dùng endpoint public:
- *   - GET /api/v1/health       — always-200 uptime heart-beat
- *   - GET /api/v1/health/ready  — DB + Redis health
- *   - GET /api/v1/health/redis  — Redis-only probe với latency
+ * Editorial pattern (đồng bộ AdminSessionsPage / AdminAlertsPage):
+ *   - wrapper `mx-auto max-w-4xl space-y-10`
+ *   - EditorialHero eyebrow/title/em/description
+ *   - EditorialSection eyebrow + title, rule-line thay vì Card
+ *   - EditorialStat grid 4-up với icon mảnh 20px slate-400 ở trên
+ *
+ * Nguồn dữ liệu — qua `useSystemHealth()`, tự poll mỗi 30s.
  */
-import { RefreshCw } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Activity, Database, Gauge, RefreshCw, Server } from 'lucide-react'
 
 import {
+  EditorialCallout,
   EditorialHero,
   EditorialSection,
   EditorialStat,
-  EditorialCallout,
 } from '@/components/ui'
-import { apiFetch } from '@/core/http/httpClient'
+import { useSystemHealth } from '@/features/admin/data/useSystemHealth'
 
-function timeAgo(ms) {
-  if (!ms) return '—'
-  const s = Math.floor((Date.now() - ms) / 1000)
-  if (s < 60) return `${s}s trước`
-  if (s < 3600) return `${Math.floor(s / 60)}m trước`
-  if (s < 86400) return `${Math.floor(s / 3600)}h trước`
-  return `${Math.floor(s / 86400)}d trước`
+/** Trạng thái tổng quát — chỉ 3 nhánh để callout đọc gọn. */
+function deriveOverall(ready, redis) {
+  if (!ready) return null
+  if (ready.database !== 'connected') return 'down'
+  if (redis?.redis === 'disconnected') return 'degraded'
+  return 'ok'
 }
 
 export function AdminMonitoringPage() {
-  const [ready, setReady] = useState(null)
-  const [redis, setRedis] = useState(null)
-  const [uptime, setUptime] = useState(null)
-  const [lastPolled, setLastPolled] = useState(null)
-  const [isFetching, setIsFetching] = useState(false)
-  const [pollError, setPollError] = useState(null)
-  const [samples, setSamples] = useState([])
+  const { data, isLoading, isFetching, refetch, error, dataUpdatedAt } = useSystemHealth()
 
-  const poll = async () => {
-    setIsFetching(true)
-    setPollError(null)
-    try {
-      const [r, redisData, heart] = await Promise.all([
-        apiFetch('health/ready'),
-        apiFetch('health/redis').catch(() => null),
-        apiFetch('health').catch(() => null),
-      ])
-      const dbOkNow = r?.database === 'connected'
-      const redisDown = redisData?.redis === 'disconnected'
-      setReady(r)
-      setRedis(redisData)
-      setUptime(heart)
-      setLastPolled(Date.now())
-      setSamples((prev) => {
-        const next = [...prev, { t: Date.now(), ok: dbOkNow && !redisDown }]
-        return next.slice(-8)
-      })
-    } catch (err) {
-      setPollError(err?.message ?? 'Poll thất bại.')
-    } finally {
-      setIsFetching(false)
-    }
-  }
+  const ready = data?.ready ?? null
+  const redis = data?.redis ?? null
+  const beat = data?.beat ?? null
 
-  const pollRef = useRef(poll)
-  // Ref mới nhất của poll() — tránh warning "exhaustive-deps" mà không cần tắt rule.
-  pollRef.current = poll
-
-  useEffect(() => {
-    pollRef.current()
-    const interval = setInterval(() => pollRef.current(), 30_000)
-    return () => clearInterval(interval)
-  }, [])
-
+  const overall = deriveOverall(ready, redis)
   const dbOk = ready?.database === 'connected'
-  const redisOk = redis?.status === 'ok'
-  const overallOk = dbOk && (redis?.redis !== 'disconnected')
+  const redisDown = redis?.redis === 'disconnected'
+  const redisDisabled = redis?.redis === 'disabled'
+
+  const stats = [
+    {
+      value: ready ? (dbOk ? 'Kết nối' : 'Mất kết nối') : null,
+      caption: 'Database MSSQL',
+      Icon: Database,
+      severity: dbOk ? null : ready ? 'severe' : null,
+    },
+    {
+      value: redis
+        ? redisDown
+          ? 'Mất kết nối'
+          : redisDisabled
+            ? 'Đã tắt'
+            : 'Kết nối'
+        : null,
+      caption: 'Redis cache',
+      Icon: Server,
+      severity: redisDown ? 'moderately_severe' : null,
+    },
+    {
+      value: redis?.latencyMs != null ? `${redis.latencyMs}` : null,
+      suffix: redis?.latencyMs != null ? 'ms' : undefined,
+      caption: 'Độ trễ Redis',
+      Icon: Gauge,
+      severity: redis?.latencyMs > 100 ? 'moderate' : null,
+    },
+    {
+      value: beat?.status ?? null,
+      caption: 'Heart-beat API',
+      Icon: Activity,
+      severity: beat?.status && beat.status !== 'ok' ? 'moderate' : null,
+    },
+  ]
 
   return (
-    <>
+    <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        title="Monitoring"
-        subtitle="Trạng thái sức khoẻ hệ thống — DB, Redis, uptime. Tự động poll mỗi 30 giây."
-        action={
-          <button
-            onClick={poll}
-            disabled={isFetching}
-            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Poll ngay
-          </button>
-        }
-        className="mb-0"
+        eyebrow="Một."
+        title="Sức khoẻ"
+        em="hệ thống"
+        description="Tình trạng kết nối database, cache và API. Tự động kiểm tra mỗi 30 giây."
       />
 
       {/* Status callout */}
-      <EditorialSection>
-        {pollError ? (
-          <EditorialCallout tone="rose" label="Lỗi" message={`Không kết nối được /health: ${pollError}. Hệ thống có thể đang down hoặc CORS chặn.`} />
-        ) : overallOk ? (
-          <EditorialCallout tone="emerald" label="Tất cả OK" message="DB connected, Redis responded, heart-beat uptime OK." />
+      <EditorialSection eyebrow="Hai." title="Trạng thái hiện tại" animationDelay={120}>
+        {error ? (
+          <EditorialCallout
+            tone="rose"
+            label="Không đọc được endpoint"
+            message={`${error.message}. Có thể API đang dừng hoặc request bị chặn.`}
+          />
+        ) : overall === 'ok' ? (
+          <EditorialCallout
+            tone="emerald"
+            label="Ổn"
+            message="Database, Redis và API đều phản hồi bình thường."
+          />
+        ) : overall === 'degraded' ? (
+          <EditorialCallout
+            tone="amber"
+            label="Cache không phản hồi"
+            message="Database vẫn kết nối, nhưng Redis không trả lời. Trang vẫn dùng được vì database là nguồn dữ liệu chính."
+          />
+        ) : overall === 'down' ? (
+          <EditorialCallout
+            tone="rose"
+            label="Mất kết nối"
+            message="Database không phản hồi. Kiểm tra container MSSQL và kết nối mạng."
+          />
         ) : (
-          <EditorialCallout tone="amber" label="Một số thành phần degraded" message="Kiểm tra chi tiết bên dưới. Endpoint /health/ready vẫn public — không cần đăng nhập." />
+          <EditorialCallout
+            tone="slate"
+            label={isLoading ? 'Đang kiểm tra' : 'Chưa có dữ liệu'}
+            message="Đang gọi endpoint sức khoẻ hệ thống."
+          />
         )}
       </EditorialSection>
 
-      {/* Stat strip */}
-      <EditorialSection>
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
-          <EditorialStat
-            value={ready ? (dbOk ? 'OK' : 'DOWN') : '—'}
-            caption="Database (MSSQL)"
-            severity={dbOk ? 'mild' : ready ? 'severe' : undefined}
-          />
-          <EditorialStat
-            value={redis ? (redisOk ? 'OK' : redis.redis === 'disabled' ? 'TẮT' : 'DOWN') : '—'}
-            caption="Redis cache"
-            severity={redis?.redis === 'disconnected' ? 'moderately_severe' : 'mild'}
-          />
-          <EditorialStat
-            value={redis?.latencyMs != null ? `${redis.latencyMs} ms` : '—'}
-            caption="Redis latency"
-            severity="mild"
-          />
+      {/* Stats — editorial 4-up */}
+      <EditorialSection eyebrow="Ba." title="Chỉ số" animationDelay={220}>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((k) => {
+            const Icon = k.Icon
+            return (
+              <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '240ms' }}>
+                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
+                <div className="mt-3">
+                  <EditorialStat
+                    value={isLoading ? null : k.value}
+                    caption={k.caption}
+                    suffix={k.suffix}
+                    severity={k.severity}
+                  />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+          <span className="tabular-nums">
+            Cập nhật lúc{' '}
+            {dataUpdatedAt
+              ? new Date(dataUpdatedAt).toLocaleTimeString('vi-VN', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })
+              : '—'}
+          </span>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-1.5 transition hover:text-slate-600 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {isFetching ? 'Đang kiểm tra' : 'Kiểm tra lại'}
+          </button>
         </div>
       </EditorialSection>
 
-      {/* Metadata */}
-      <EditorialSection>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
-            <div>
-              <div className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                Trạng thái heart-beat
-              </div>
-              <div className="mt-1 font-mono text-slate-900">
-                {uptime?.status ?? '—'} {uptime?.timestamp && (
-                  <span className="ml-2 text-xs text-slate-400">
-                    · {new Date(uptime.timestamp).toLocaleTimeString('vi-VN')}
-                  </span>
-                )}
-              </div>
+      {/* Endpoint map */}
+      <EditorialSection
+        eyebrow="Bốn."
+        title="Endpoint theo dõi"
+        description="Cả ba mở ở mức public — có thể trỏ Datadog hoặc Uptime Kuma vào thẳng."
+        animationDelay={320}
+      >
+        <div className="space-y-3">
+          {[
+            { path: '/api/v1/health', purpose: 'Heart-beat' },
+            { path: '/api/v1/health/ready', purpose: 'Database + Redis' },
+            { path: '/api/v1/health/redis', purpose: 'Redis + độ trễ' },
+          ].map((e) => (
+            <div
+              key={e.path}
+              className="flex items-baseline justify-between gap-4 border-b border-slate-100 pb-3 last:border-b-0"
+            >
+              <code
+                className="text-[13px] text-slate-700"
+                style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+              >
+                {e.path}
+              </code>
+              <span className="shrink-0 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                {e.purpose}
+              </span>
             </div>
-            <div>
-              <div className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                Polled lần cuối
-              </div>
-              <div className="mt-1 font-mono text-slate-900">
-                {lastPolled ? `${timeAgo(lastPolled)} · ${new Date(lastPolled).toLocaleTimeString('vi-VN')}` : '—'}
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <div className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                Raw response (last poll)
-              </div>
-              <pre className="mt-1 overflow-x-auto rounded bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                {JSON.stringify({ ready, redis }, null, 2)}
-              </pre>
-            </div>
-          </div>
+          ))}
         </div>
       </EditorialSection>
-
-      {/* Recent health samples */}
-      <EditorialSection>
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500">
-            Health history (lần poll gần nhất)
-          </div>
-          <div className="flex items-end gap-1">
-            {samples.map((s, i) => (
-              <div
-                key={i}
-                title={`${new Date(s.t).toLocaleTimeString('vi-VN')} · ${s.ok ? 'OK' : 'DEGRADED'}`}
-                className={`min-h-[24px] min-w-[24px] flex-1 rounded-sm ${s.ok ? 'bg-emerald-400' : 'bg-amber-400'}`}
-                style={{ height: 24 }}
-              />
-            ))}
-            {samples.length === 0 && (
-              <div className="text-xs text-slate-400">Chưa có sample — đợi 1 chu kỳ poll.</div>
-            )}
-          </div>
-        </div>
-      </EditorialSection>
-
-      {/* Info */}
-      <EditorialSection>
-        <EditorialCallout
-          tone="slate"
-          label="Về endpoint"
-          message="Trang này poll /api/v1/health, /api/v1/health/ready, và /api/v1/health/redis — cả 3 đều public, không cần auth. Có thể cấu hình Datadog / Uptime Kuma trỏ thẳng vào đây."
-        />
-      </EditorialSection>
-    </>
+    </div>
   )
 }

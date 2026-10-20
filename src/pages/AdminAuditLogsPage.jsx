@@ -1,36 +1,62 @@
 /**
- * @file AdminAuditLogsPage — Centralized audit log viewer for admin.
+ * @file AdminAuditLogsPage — Lịch sử hoạt động toàn hệ thống (admin).
  *
  * Route: /admin/audit-logs
  * Auth : admin only
  *
- * Layout: EditorialHero header + filter bar + EditorialRowList timeline.
- * Filter: actorId, action, entity, date range (from/to).
- * Actions: Xuất CSV (download) + Xoá log cũ (confirm modal → purge).
+ * Editorial pattern (đồng bộ AdminUsersPage / AdminAlertsPage):
+ *   - wrapper `mx-auto max-w-4xl space-y-10`
+ *   - EditorialHero eyebrow/title/em/description
+ *   - EditorialSection có eyebrow + meta slot cho counter + animate delay
+ *   - Input shadcn component (không input HTML thuần)
+ *   - EditorialRowList + EditorialRow cho timeline
+ *
+ * Filter: actorId (text), action (select), entity (select), date range.
+ * Actions (gắn góc phải hero): xuất CSV + xoá log cũ → confirm modal.
  */
 import { useQueryClient } from '@tanstack/react-query'
-import { Search, Download, Trash2, RefreshCw } from 'lucide-react'
+import { Download, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import {
-  EditorialHero,
-  EditorialSection,
-  EditorialRowList,
-  EditorialRow,
-  EditorialEmpty,
-} from '@/components/ui'
-import { useAuditLogs, useExportAuditLog, usePurgeAuditLog } from '@/features/admin/data/useAuditLogs'
 import { useToastStore } from '@/app/providers/toastStore'
+import {
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+} from '@/components/ui'
+import { Input } from '@/components/ui/input'
+import {
+  useAuditLogs,
+  useExportAuditLog,
+  usePurgeAuditLog,
+} from '@/features/admin/data/useAuditLogs'
 import { cn } from '@/lib/utils'
 
-/** Các action phổ biến để filter nhanh */
+/** Action phổ biến — liệt kê thủ công để người dùng chọn nhanh từ dropdown. */
 const COMMON_ACTIONS = [
-  'login', 'logout', 'update_user', 'create_user', 'delete_user',
-  'purge_audit_logs', 'create_handout', 'update_handout', 'delete_handout',
-  'create_question', 'update_question', 'delete_question',
+  'login',
+  'logout',
+  'update_user',
+  'create_user',
+  'delete_user',
+  'purge_audit_logs',
+  'create_handout',
+  'update_handout',
+  'delete_handout',
+  'create_question',
+  'update_question',
+  'delete_question',
 ]
 
 const COMMON_ENTITIES = ['user', 'handout', 'question', 'curriculum', 'article']
+
+const PAGE_SIZE = 50
+
+/** Class Tailwind cho select/date input — khớp với `Input` component. */
+const controlCls =
+  'h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500'
 
 export function AdminAuditLogsPage() {
   const qc = useQueryClient()
@@ -43,9 +69,10 @@ export function AdminAuditLogsPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [page, setPage] = useState(1)
-  const PAGE_SIZE = 50
 
-  // Build filter object
+  // Khi đổi filter → reset về trang 1
+  const resetPage = () => setPage(1)
+
   const filters = {
     ...(actorId ? { actorId } : {}),
     ...(action ? { action } : {}),
@@ -70,10 +97,10 @@ export function AdminAuditLogsPage() {
     purgeLog.mutate(
       { before: purgeBefore },
       {
-        onSuccess: (data) => {
-          push.success(`Đã xoá ${data?.deletedCount ?? 0} bản ghi.`)
+        onSuccess: (result) => {
+          push.success(`Đã xoá ${result?.deletedCount ?? 0} bản ghi.`)
           setShowPurgeModal(false)
-          refetch()
+          qc.invalidateQueries({ queryKey: ['audit'] })
         },
         onError: (err) => {
           push.error(err?.message ?? 'Xoá thất bại.')
@@ -82,169 +109,240 @@ export function AdminAuditLogsPage() {
     )
   }
 
-  // Pagination
-  const totalPages = Math.ceil(total / PAGE_SIZE)
+  // Pagination (client-side trên batch đầu tiên)
+  const totalPages = Math.max(1, Math.ceil(logs.length / PAGE_SIZE))
   const pagedLogs = logs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const start = logs.length > 0 ? (page - 1) * PAGE_SIZE + 1 : 0
+  const end = Math.min(page * PAGE_SIZE, logs.length)
 
   return (
-    <>
-      {/* Header */}
+    <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        title="Audit Logs"
-        subtitle="Lịch sử hoạt động toàn hệ thống — ai làm gì, khi nào, từ đâu."
-        className="mb-0"
+        eyebrow="Một."
+        title="Audit"
+        em="logs"
+        description="Ai làm gì, khi nào, từ đâu — toàn bộ hoạt động ghi vào hệ thống."
       />
 
+      {/* CTA — gom "Làm mới / Xuất CSV / Xoá log cũ" vào một hàng dưới hero */}
+      <div
+        className="ed-rise flex flex-wrap items-center justify-end gap-2"
+        style={{ animationDelay: '80ms' }}
+      >
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
+        >
+          <RefreshCw className={cn('h-3.5 w-3.5', isFetching && 'animate-spin')} />
+          {isFetching ? 'Đang tải' : 'Làm mới'}
+        </button>
+        <span aria-hidden="true" className="text-slate-300">
+          ·
+        </span>
+        <button
+          type="button"
+          onClick={() => exportLog.mutate()}
+          disabled={isLoading}
+          className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
+        >
+          <Download className="h-3.5 w-3.5" /> Xuất CSV
+        </button>
+        <span aria-hidden="true" className="text-slate-300">
+          ·
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowPurgeModal(true)}
+          className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-slate-500 transition hover:border-rose-300 hover:text-rose-600"
+        >
+          <Trash2 className="h-3.5 w-3.5" /> Xoá log cũ
+        </button>
+      </div>
+
       {/* Filter bar */}
-      <EditorialSection className="border-b border-slate-200">
-        <div className="flex flex-wrap items-end gap-3">
-          {/* actorId */}
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-slate-500">Người thực hiện</span>
+      <EditorialSection eyebrow="Hai." title="Bộ lọc" animationDelay={120}>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+          <div className="flex flex-col gap-1">
+            <span
+              htmlFor="audit-filter-actor"
+              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+            >
+              Người thực hiện
+            </span>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
+              <Input
+                id="audit-filter-actor"
                 type="text"
                 value={actorId}
-                onChange={(e) => { setActorId(e.target.value); setPage(1) }}
+                onChange={(e) => {
+                  setActorId(e.target.value)
+                  resetPage()
+                }}
                 placeholder="demo-admin"
-                className="w-40 rounded-md border border-slate-300 py-2 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="pl-9"
               />
             </div>
-          </label>
+          </div>
 
-          {/* action */}
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-slate-500">Hành động</span>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="audit-filter-action"
+              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+            >
+              Hành động
+            </label>
             <select
+              id="audit-filter-action"
               value={action}
-              onChange={(e) => { setAction(e.target.value); setPage(1) }}
-              className="rounded-md border border-slate-300 py-2 pl-3 pr-8 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              onChange={(e) => {
+                setAction(e.target.value)
+                resetPage()
+              }}
+              className={controlCls}
             >
               <option value="">Tất cả</option>
               {COMMON_ACTIONS.map((a) => (
-                <option key={a} value={a}>{a}</option>
+                <option key={a} value={a}>
+                  {a}
+                </option>
               ))}
             </select>
-          </label>
+          </div>
 
-          {/* entity */}
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-slate-500">Đối tượng</span>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="audit-filter-entity"
+              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+            >
+              Đối tượng
+            </label>
             <select
+              id="audit-filter-entity"
               value={entity}
-              onChange={(e) => { setEntity(e.target.value); setPage(1) }}
-              className="rounded-md border border-slate-300 py-2 pl-3 pr-8 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              onChange={(e) => {
+                setEntity(e.target.value)
+                resetPage()
+              }}
+              className={controlCls}
             >
               <option value="">Tất cả</option>
               {COMMON_ENTITIES.map((e) => (
-                <option key={e} value={e}>{e}</option>
+                <option key={e} value={e}>
+                  {e}
+                </option>
               ))}
             </select>
-          </label>
+          </div>
 
-          {/* date range */}
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-slate-500">Từ ngày</span>
-            <input
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="audit-filter-from"
+              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+            >
+              Từ ngày
+            </label>
+            <Input
+              id="audit-filter-from"
               type="date"
               value={from}
-              onChange={(e) => { setFrom(e.target.value); setPage(1) }}
-              className="rounded-md border border-slate-300 py-2 pl-3 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              onChange={(e) => {
+                setFrom(e.target.value)
+                resetPage()
+              }}
             />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-slate-500">Đến ngày</span>
-            <input
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="audit-filter-to"
+              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+            >
+              Đến ngày
+            </label>
+            <Input
+              id="audit-filter-to"
               type="date"
               value={to}
-              onChange={(e) => { setTo(e.target.value); setPage(1) }}
-              className="rounded-md border border-slate-300 py-2 pl-3 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              onChange={(e) => {
+                setTo(e.target.value)
+                resetPage()
+              }}
             />
-          </label>
-
-          {/* actions */}
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={() => refetch()}
-              disabled={isFetching}
-              title="Làm mới"
-              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 text-slate-500 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <RefreshCw className={cn('h-4 w-4', isFetching && 'animate-spin')} />
-            </button>
-            <button
-              onClick={() => exportLog.mutate()}
-              disabled={isLoading}
-              className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" />
-              Xuất CSV
-            </button>
-            <button
-              onClick={() => setShowPurgeModal(true)}
-              className="flex items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-            >
-              <Trash2 className="h-4 w-4" />
-              Xoá log cũ
-            </button>
           </div>
         </div>
-
-        {/* Count summary */}
-        {total > 0 && (
-          <p className="mt-3 text-xs text-slate-400">
-            Hiển thị {pagedLogs.length} / {total} bản ghi
-            {page > 1 && ` (trang ${page}/${totalPages})`}
-          </p>
-        )}
       </EditorialSection>
 
-      {/* Log list */}
-      <EditorialSection>
+      {/* List */}
+      <EditorialSection
+        eyebrow="Ba."
+        title="Danh sách"
+        meta={
+          logs.length > 0
+            ? `${start.toLocaleString('vi-VN')}–${end.toLocaleString('vi-VN')} / ${total.toLocaleString('vi-VN')}`
+            : `${total.toLocaleString('vi-VN')}`
+        }
+        animationDelay={220}
+      >
         {isLoading ? (
-          <EditorialEmpty message="Đang tải audit logs..." />
-        ) : pagedLogs.length === 0 ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang đọc audit log." />
+        ) : logs.length === 0 ? (
           <EditorialEmpty
             eyebrow="Trống."
             message="Không có bản ghi nào khớp với bộ lọc hiện tại."
           />
         ) : (
           <>
-            <EditorialRowList stagger={60} increment={20}>
+            <EditorialRowList stagger={240} increment={50}>
               {pagedLogs.map((log) => (
                 <EditorialRow key={log.id} size="sm">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                        <span
+                          className="text-[15px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
                           {log.action}
                         </span>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400">
+                        <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
                           {log.entity}
                         </span>
                         {log.entityId && (
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span
+                            className="text-[11px] text-slate-500"
+                            style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                          >
                             #{log.entityId}
                           </span>
                         )}
                       </div>
                       {log.actorId && (
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          bởi <span className="font-medium text-slate-700">{log.actorId}</span>
+                        <p className="mt-1 text-[12px] text-slate-500">
+                          Bởi{' '}
+                          <span className="font-medium text-slate-700">{log.actorId}</span>
                           {log.ipAddress && (
-                            <span className="ml-2 text-slate-400">· {log.ipAddress}</span>
+                            <span className="ml-2 text-slate-400 tabular-nums">
+                              · {log.ipAddress}
+                            </span>
                           )}
                         </p>
                       )}
                       {log.metadata && Object.keys(log.metadata).length > 0 && (
-                        <pre className="mt-1 max-w-2xl overflow-x-auto whitespace-pre-wrap rounded bg-slate-50 px-2 py-1.5 text-[11px] text-slate-600">
+                        <pre
+                          className="mt-2 max-w-2xl overflow-x-auto whitespace-pre-wrap rounded border border-slate-100 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600"
+                          style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                        >
                           {JSON.stringify(log.metadata, null, 2)}
                         </pre>
                       )}
                     </div>
                     <time className="shrink-0 text-[11px] tabular-nums text-slate-400">
-                      {log.createdAt ? new Date(log.createdAt).toLocaleString('vi-VN') : '—'}
+                      {log.createdAt
+                        ? new Date(log.createdAt).toLocaleString('vi-VN')
+                        : '—'}
                     </time>
                   </div>
                 </EditorialRow>
@@ -253,23 +351,25 @@ export function AdminAuditLogsPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="mt-4 flex items-center justify-center gap-2">
+              <div className="mt-8 flex items-center justify-center gap-3 text-[13px]">
                 <button
+                  type="button"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-40"
+                  className="border-b border-transparent pb-0.5 font-medium text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-30 disabled:hover:border-transparent disabled:hover:text-slate-500"
                 >
-                  ←
+                  ← Trang trước
                 </button>
-                <span className="text-sm text-slate-500">
+                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
                   Trang {page} / {totalPages}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page >= totalPages}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-40"
+                  className="border-b border-transparent pb-0.5 font-medium text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-30 disabled:hover:border-transparent disabled:hover:text-slate-500"
                 >
-                  →
+                  Trang sau →
                 </button>
               </div>
             )}
@@ -281,38 +381,51 @@ export function AdminAuditLogsPage() {
       {showPurgeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <h3 className="mb-2 text-lg font-semibold text-slate-900">Xoá audit log cũ</h3>
-            <p className="mb-4 text-sm text-slate-600">
-              Hệ thống sẽ xoá toàn bộ bản ghi audit log cũ hơn ngày bạn chọn. Thao tác này{' '}
-              <strong>không thể hoàn tác</strong>.
+            <h3
+              className="mb-3 text-[20px] font-medium text-slate-900"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Xoá log cũ
+            </h3>
+            <p className="mb-4 text-[14px] leading-relaxed text-slate-600">
+              Toàn bộ bản ghi audit log cũ hơn ngày chọn sẽ bị xoá. Thao tác này
+              <strong className="text-slate-900"> không thể hoàn tác</strong>.
             </p>
-            <label className="mb-4 flex flex-col gap-1">
-              <span className="text-xs font-medium text-slate-500">Xoá log cũ hơn ngày</span>
-              <input
+            <div className="mb-5 flex flex-col gap-1">
+              <label
+                htmlFor="audit-purge-before"
+                className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+              >
+                Xoá log cũ hơn ngày
+              </label>
+              <Input
+                id="audit-purge-before"
                 type="date"
                 value={purgeBefore}
                 onChange={(e) => setPurgeBefore(e.target.value)}
-                className="rounded-md border border-slate-300 py-2 pl-3 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
-            </label>
-            <div className="flex justify-end gap-2">
+            </div>
+            <div className="flex justify-end gap-3">
               <button
+                type="button"
                 onClick={() => setShowPurgeModal(false)}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="text-[14px] font-medium text-slate-500 transition hover:text-slate-900"
               >
                 Huỷ
               </button>
               <button
+                type="button"
                 onClick={handlePurge}
                 disabled={!purgeBefore || purgeLog.isPending}
-                className="flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-[13px] font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
               >
-                {purgeLog.isPending ? 'Đang xoá...' : 'Xoá vĩnh viễn'}
+                <Trash2 className="h-3.5 w-3.5" />
+                {purgeLog.isPending ? 'Đang xoá…' : 'Xoá vĩnh viễn'}
               </button>
             </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   )
 }
