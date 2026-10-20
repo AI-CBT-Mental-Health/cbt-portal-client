@@ -11,6 +11,8 @@ import { NotificationSettingsPage } from '@/features/notification-preferences/ui
 import { AboutPage } from '@/pages/AboutPage'
 import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
 import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
+import { AdminAuditLogsPage } from '@/pages/AdminAuditLogsPage'
+import { AdminAuditStatsPage } from '@/pages/AdminAuditStatsPage'
 import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
 import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
 import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
@@ -20,6 +22,7 @@ import { AdminFaqPage } from '@/pages/AdminFaqPage'
 import { AdminHomeVideosPage } from '@/pages/AdminHomeVideosPage'
 import { AdminHowItWorksPage } from '@/pages/AdminHowItWorksPage'
 import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
+import { AdminMonitoringPage } from '@/pages/AdminMonitoringPage'
 import { AdminPartnersPage } from '@/pages/AdminPartnersPage'
 import { AdminQuestionBankPage } from '@/pages/AdminQuestionBankPage'
 import { AdminReportsPage } from '@/pages/AdminReportsPage'
@@ -227,6 +230,9 @@ export const router = createBrowserRouter([
       { path: 'alerts', element: <AdminAlertsPage /> },
       { path: 'sessions', element: <AdminSessionsPage /> },
       { path: 'reports', element: <AdminReportsPage /> },
+      { path: 'audit-logs', element: <AdminAuditLogsPage /> },
+      { path: 'audit-stats', element: <AdminAuditStatsPage /> },
+      { path: 'monitoring', element: <AdminMonitoringPage /> },
     ],
   },
 

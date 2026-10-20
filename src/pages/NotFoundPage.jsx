@@ -27,7 +27,7 @@ export function NotFoundPage() {
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex h-10 items-center gap-1 bg-slate-900 px-5 text-[14px] font-semibold tracking-tight text-white transition hover:bg-brand-700"
+            className="inline-flex h-10 items-center gap-1 bg-brand-500 px-5 text-[14px] font-semibold tracking-tight text-white transition hover:bg-brand-600"
           >
             ← Về trang chủ
           </Link>

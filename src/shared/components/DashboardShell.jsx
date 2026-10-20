@@ -32,6 +32,8 @@ import {
   Trash2,
   X,
   ChevronDown,
+  Activity,
+  ScrollText,
 } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
@@ -189,6 +191,16 @@ const ADMIN_NAV_GROUPS = [
     children: [
       { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
       { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
+      { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText },
+      { to: '/admin/audit-stats', label: 'Analytics', icon: BarChart3 },
+    ],
+  },
+  {
+    id: 'system',
+    label: 'Vận hành hệ thống',
+    icon: Activity,
+    children: [
+      { to: '/admin/monitoring', label: 'Monitoring', icon: Activity },
     ],
   },
 ]
