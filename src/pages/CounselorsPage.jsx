@@ -2,6 +2,7 @@ import { Award, Briefcase, Star, Shield } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { SmartImage } from '@/components/ui'
 import {
   EditorialKeyframes,
   EditorialRow,
@@ -80,6 +81,21 @@ export function CounselorsPage() {
               Đăng ký để kết nối →
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Photo strip — đặt ngay dưới hero, trước filter. Dùng ảnh 16:5 ngang
+          để phá nhịp text-only và visualise chủ đề peer-support. */}
+      <section className="border-b border-slate-200">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-2 sm:px-6 lg:px-8">
+          <SmartImage
+            src="/images/counselors/peer-support-1.jpg"
+            alt="Hai bạn trẻ hỗ trợ lẫn nhau — tham vấn viên đồng hành cùng bạn"
+            w={1280}
+            h={400}
+            crop="fill"
+            className="aspect-[16/5] w-full rounded-md"
+          />
         </div>
       </section>
 

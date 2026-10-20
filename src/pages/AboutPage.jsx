@@ -76,8 +76,8 @@ export function AboutPage() {
           <div className="ed-rise lg:col-span-7">
             <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
               <SmartImage
-                src="/images/about/about-left-image.png"
-                alt="Về chúng tôi"
+                src="/images/about/community-group.jpg"
+                alt="Đội ngũ MIND cùng cộng đồng thân chủ"
                 w={800}
                 h={600}
                 crop="fill"
@@ -85,7 +85,7 @@ export function AboutPage() {
               />
             </div>
             <p className="mt-3 text-[12px] uppercase tracking-[0.18em] text-slate-500">
-              Đội ngũ MIND tại Hà Nội · 2024
+              Cộng đồng MIND · 2024
             </p>
           </div>
           <div className="ed-fade flex flex-col justify-center lg:col-span-5" style={{ animationDelay: '140ms' }}>

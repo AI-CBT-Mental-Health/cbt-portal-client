@@ -26,11 +26,13 @@ export function AuthLayout() {
             </div>
           </div>
 
-          {/* Right column: brand showcase với ảnh nền */}
+          {/* Right column: brand showcase với ảnh nền.
+              Background: /images/login_bg.jpg — ảnh cabin view núi, sáng và
+              thoáng nên chữ trắng + scrim tối đọc rõ. */}
           <div
             className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between"
             style={{
-              backgroundImage: 'url(/images/hero_banner_bg.jpg)',
+              backgroundImage: 'url(/images/login_bg.jpg)',
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}

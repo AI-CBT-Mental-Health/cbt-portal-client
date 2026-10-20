@@ -12,6 +12,13 @@ import {
 import { initials } from '@/core/format/initials'
 import { useArticles } from '@/features/articles/data/useArticles'
 
+/**
+ * KHÔNG có fallback ảnh local cứng. Mọi bài viết đều có `image` do admin
+ * upload qua Cloudinary; nếu thiếu thì `<SmartImage>` tự hiển thị initials
+ * (xem `fallbackInitials`). Trước đây mình gán fallback `portrait-warm-1.jpg`
+ * vô tình trỏ cùng 1 ảnh cho nhiều bài → gây trùng ảnh, sai semantic.
+ */
+
 export function ArticlesPage() {
   const { data: articles = [], isLoading } = useArticles()
   const [category, setCategory] = useState('all')

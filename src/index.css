@@ -342,7 +342,10 @@ a {
     margin-right: auto;
   }
 
-  /* === Hero (573 main-banner with gradient wash + bg image) === */
+  /* === Hero (573 main-banner with gradient wash + bg image) ===
+   Background: photos/home/atmosphere-cozy.webp — dùng chung style với
+   HomePage hero (cùng 1 visual nguồn). Trước đây trỏ hero_banner_bg.jpg
+   trùng với AuthLayout, gây cảm giác lặp ảnh khi user chuyển page. */
   .cbt-hero {
     position: relative;
     overflow: hidden;
@@ -355,7 +358,7 @@ a {
       rgba(15, 42, 71, 0.15) 45%,   /* 0.55 → 0.25 */
       rgba(45, 139, 139, 0.20) 100%  /* 0.55 → 0.30 */
       ),
-      url('/images/hero_banner_bg.jpg');
+      url('/images/home/atmosphere-cozy.jpg');
     background-size: cover;
     background-position: center 65%;
     background-repeat: no-repeat;

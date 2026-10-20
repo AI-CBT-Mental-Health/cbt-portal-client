@@ -20,12 +20,13 @@ export function HomePage() {
     <>
       <EditorialKeyframes />
 
-      {/* Hero — magazine style: rộng hơn, headline 72px, lead prose bên phải */}
+      {/* Hero — magazine style: rộng hơn, headline 72px, lead prose bên phải.
+          Background: photos/home/atmosphere-cozy.webp (riêng, không trùng AuthLayout). */}
       <section
         id="home-editorial-hero"
         className="relative overflow-hidden border-b border-slate-200"
         style={{
-          backgroundImage: 'url(/images/hero_banner_bg.jpg)',
+          backgroundImage: 'url(/images/home/atmosphere-cozy.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}

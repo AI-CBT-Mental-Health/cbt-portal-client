@@ -17,7 +17,7 @@ export function MidCta() {
     >
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <SmartImage
-          name="atmosphere-calm"
+          name="atmosphere-plants-2"
           className="aspect-[4/3] w-full rounded-lg shadow-sm ring-1 ring-slate-200/60"
         />
 

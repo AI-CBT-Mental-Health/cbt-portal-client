@@ -94,6 +94,20 @@ export const homeImages = {
     alt: 'Ánh sáng tự nhiên trong không gian trị liệu',
     bytes: 112230,
   },
+  'atmosphere-plants-2': {
+    src: '/images/home/atmosphere-plants-2.jpg',
+    width: 960,
+    height: 720,
+    alt: 'Phòng khách nhiều cây xanh — không gian tĩnh tâm',
+    bytes: 549520,
+  },
+  'atmosphere-cozy': {
+    src: '/images/home/atmosphere-cozy.jpg',
+    width: 960,
+    height: 720,
+    alt: 'Phòng khách cozy với sofa và bàn cà phê — bầu không khí chữa lành',
+    bytes: 426767,
+  },
 }
 
 /**
