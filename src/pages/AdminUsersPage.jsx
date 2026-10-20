@@ -1,5 +1,6 @@
 import { Search, ShieldAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   Badge,
@@ -41,12 +42,15 @@ const ROLE_LABELS = {
  *    qua query `role`.  Tab 'highrisk' / 'hardblock' lọc client-side vì BE
  *    chưa expose filter riêng (xem `users.routes.ts`).
  *  - Search filter client-side theo `fullName` + `email` (case-insensitive).
+ *  - Click row → navigate `/admin/users/:id` (Phase 5) — `AdminUserDetailPage`
+ *    đọc chi tiết qua `GET /admin/users/:id`.
  *  - Design editorial giữ nguyên: EditorialHero + EditorialSection +
  *    EditorialRowList + EditorialCallout tone="rose" cho hard-block.
  */
 export function AdminUsersPage() {
   const [tab, setTab] = useState('all')
   const [search, setSearch] = useState('')
+  const navigate = useNavigate()
 
   /**
    * Chi goi BE voi query `role` khi tab la role cu the (client/therapist/
@@ -138,7 +142,21 @@ export function AdminUsersPage() {
             {filtered.map((u) => (
               <EditorialRow
                 key={u.id}
-                className={cn(u.hardBlock && 'bg-rose-50/40')}
+                className={cn(
+                  u.hardBlock && 'bg-rose-50/40',
+                  'cursor-pointer transition hover:bg-slate-50',
+                )}
+                interactive
+                onClick={() => navigate(`/admin/users/${encodeURIComponent(u.id)}`)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    navigate(`/admin/users/${encodeURIComponent(u.id)}`)
+                  }
+                }}
+                aria-label={`Xem chi tiết ${u.fullName}`}
               >
                 <div className="flex items-center gap-4">
                   {/* Avatar (editorial ring vs severity) */}

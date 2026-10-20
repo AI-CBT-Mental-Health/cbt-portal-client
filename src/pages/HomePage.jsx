@@ -22,12 +22,14 @@ export function HomePage() {
 
       {/* Hero — magazine style: rộng hơn, headline 72px, lead prose bên phải */}
       <section
+        id="home-editorial-hero"
         className="relative overflow-hidden border-b border-slate-200"
         style={{
           backgroundImage: 'url(/images/hero_banner_bg.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
+
       >
         {/* Scrim trắng + gradient trái→phải để giữ contrast cho chữ bên trái (heading)
             trong khi vẫn show ảnh rõ về phía phải (lead prose) */}

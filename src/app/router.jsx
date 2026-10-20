@@ -26,6 +26,7 @@ import { AdminReportsPage } from '@/pages/AdminReportsPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
 import { AdminStatsPage } from '@/pages/AdminStatsPage'
 import { AdminTestimonialsPage } from '@/pages/AdminTestimonialsPage'
+import { AdminUserDetailPage } from '@/pages/AdminUserDetailPage'
 import { AdminUsersPage } from '@/pages/AdminUsersPage'
 import { ArticleDetailPage } from '@/pages/ArticleDetailPage'
 import { ArticlesPage } from '@/pages/ArticlesPage'
@@ -209,6 +210,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/admin/dashboard" replace /> },
       { path: 'dashboard', element: <AdminDashboardPage /> },
       { path: 'users', element: <AdminUsersPage /> },
+      { path: 'users/:id', element: <AdminUserDetailPage /> },
       { path: 'counselors', element: <AdminCounselorsPage /> },
       { path: 'courses', element: <AdminCoursesPage /> },
       { path: 'question-bank', element: <AdminQuestionBankPage /> },
