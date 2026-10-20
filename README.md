@@ -82,8 +82,9 @@ Nhờ proxy này, E2E test chạy 1 origin duy nhất (FE), tránh đụng CORS.
 ```
 cbt-portal-client/
 ├── public/
-│   ├── _legacy/data/                # 20 file JSON mock (đã archive từ public/data/)
-│   └── data/                        # Fallback cho máy chưa archive
+│   ├── favicon.svg                  # Favicon duy nhất (link trong index.html)
+│   ├── sw.js                        # Service Worker — Web Push notification
+│   └── images/                      # Ảnh tĩnh + ảnh home/ tối ưu WebP
 │
 ├── src/
 │   ├── app/
@@ -496,17 +497,19 @@ Toàn bộ upload ảnh (avatar, article, course) dùng Cloudinary. Cấu hình:
 
 ### Mock JSON data (seed cho matching/EPIC 1)
 
-Toàn bộ mock data ở **`public/_legacy/data/`** — đã archive từ
-`public/data/` sau khi hoàn tất FE↔BE integration. Cấu trúc gồm 20 file
-JSON (counselors, clients, schedule, articles, courses, ...).
-
-> BE seed (`npm run seed` trong repo
-> [`api-cbt-portal-client`](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md))
-> **đọc trực tiếp từ `../cbt-portal-client/public/_legacy/data/`** —
-> đường dẫn filesystem local. Khi chạy BE, 2 repo phải nằm cạnh nhau
-> (xem [`docs/REPOSITORY.md`](./docs/REPOSITORY.md)). Script BE
-> `src/database/seeds/run-seeds.ts` có fallback `public/data/` cho máy
-> chưa archive.
+> ⚠️ **Đã xoá (2026-10-20).** Thư mục `public/_legacy/data/` cùng toàn bộ
+> template `public/assets/`, `public/css/`, `public/js/` đã bị xoá khỏi
+> FE — không còn mục nào trong `src/` tham chiếu tới sau khi FE hoàn tất
+> tích hợp API.
+>
+> Mock JSON giờ nằm **duy nhất trong repo BE** tại
+> `api-cbt-portal-client/src/database/seeds/fixtures/data/` (20 file JSON).
+> Script BE `src/database/seeds/run-seeds.ts` đọc từ đó qua đường dẫn
+> filesystem local — **không** cần FE, 2 repo cũng không bắt buộc phải
+> nằm cạnh nhau để seed.
+>
+> Muốn cập nhật mock: sửa JSON trong `seeds/fixtures/data/` của BE, **không**
+> đụng vào repo FE.
 
 Khi muốn chạy FE với mock data thuần (không cần BE), đặt
 `VITE_USE_MOCK=true` — FE tự fallback về `useMock*Repository` trong các

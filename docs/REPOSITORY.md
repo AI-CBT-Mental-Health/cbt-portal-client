@@ -64,9 +64,9 @@ update link trong README của cả 2 repo.
 ## Workflow dev khi cần cả 2 repo cùng lúc
 
 1. **Clone 2 repo cạnh nhau** (xem layout ở trên).
-2. Một số script trong BE (như `npm run seed`) đọc file JSON từ repo FE
-   qua đường dẫn filesystem local `../cbt-portal-client/public/_legacy/data/`.
-   → Nếu đổi tên folder, phải update script BE tương ứng.
+2. Seed data (`npm run seed`) của BE đọc JSON từ `seeds/fixtures/data/`
+   ngay trong repo BE — **không** đọc chéo sang repo FE. Nên việc seed
+   không cần FE nằm cạnh nhau (chỉ cần cho `npm install`).
 3. Khi build production, FE và BE deploy độc lập — không cần layout cạnh
    nhau.
 

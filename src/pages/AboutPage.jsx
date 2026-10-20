@@ -76,7 +76,7 @@ export function AboutPage() {
           <div className="ed-rise lg:col-span-7">
             <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
               <SmartImage
-                src="/assets/573-eduwell/images/about-left-image.png"
+                src="/images/about/about-left-image.png"
                 alt="Về chúng tôi"
                 w={800}
                 h={600}
