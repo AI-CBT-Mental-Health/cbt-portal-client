@@ -42,7 +42,7 @@ function urlBase64ToUint8Array(base64String) {
  */
 export async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) {
-    console.warn('[webPush] Service Worker khong ho tro')
+    console.warn('[webPush] Service Worker is not supported')
     return null
   }
   try {
