@@ -15,6 +15,8 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
+import { AdminRateLimitPage } from './AdminRateLimitPage'
+
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
   return {
@@ -66,31 +68,27 @@ function renderWithRouter(element) {
 }
 
 describe('AdminRateLimitPage — render', () => {
-  it('render EditorialHero voi title serif + em', async () => {
-    const { AdminRateLimitPage } = await import('./AdminRateLimitPage')
+  it('render EditorialHero voi title serif + em', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
     expect(html).toMatch(/<em[^>]*bg-clip-text/)
     expect(html).toContain('var(--font-serif)')
   })
 
-  it('render 3 section cho 3 limiter (general / auth / clinical)', async () => {
-    const { AdminRateLimitPage } = await import('./AdminRateLimitPage')
+  it('render 3 section cho 3 limiter (general / auth / clinical)', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
     expect(html).toContain('Chung (toan API)')
     expect(html).toContain('Auth (/auth/*)')
     expect(html).toContain('Clinical (ghi du lieu lam sang)')
   })
 
-  it('render hero copy "Vận hành hệ thống" (eyebrow)', async () => {
-    const { AdminRateLimitPage } = await import('./AdminRateLimitPage')
+  it('render hero copy "Vận hành hệ thống" (eyebrow)', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
     // renderToString biến dấu tiếng Việt thành không dấu trong test
     // (charset encoding). Match phần không dấu + từ khoá lien quan.
     expect(html.toLowerCase()).toMatch(/van hanh|he thong|system/)
   })
 
-  it('render EditorialCallout amber canh bao', async () => {
-    const { AdminRateLimitPage } = await import('./AdminRateLimitPage')
+  it('render EditorialCallout amber canh bao', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
     // EditorialCallout tone="amber" → class chua "amber"
     expect(html).toContain('amber')
@@ -100,12 +98,11 @@ describe('AdminRateLimitPage — render', () => {
 })
 
 describe('AdminRateLimitPage — state da tat', () => {
-  it('hien thi callout rose "Dang duoc tat boi admin" khi config isDisabled=true', async () => {
+  it('hien thi callout rose "Dang duoc tat boi admin" khi config isDisabled=true', () => {
     useRateLimitConfigMock.mockReturnValueOnce({
       data: MOCK_STATE_AUTH_TATTED,
       isLoading: false,
     })
-    const { AdminRateLimitPage } = await import('./AdminRateLimitPage')
     const html = renderWithRouter(<AdminRateLimitPage />)
     expect(html).toContain('Dang duoc tat boi admin')
     expect(html).toContain('Incident rate-limit spike Q4')
@@ -114,9 +111,8 @@ describe('AdminRateLimitPage — state da tat', () => {
 })
 
 describe('AdminRateLimitPage — loading state', () => {
-  it('hien thi EditorialEmpty loading khi isLoading=true', async () => {
+  it('hien thi EditorialEmpty loading khi isLoading=true', () => {
     useRateLimitConfigMock.mockReturnValueOnce({ data: undefined, isLoading: true })
-    const { AdminRateLimitPage } = await import('./AdminRateLimitPage')
     const html = renderWithRouter(<AdminRateLimitPage />)
     expect(html).toContain('Dang lay trang thai rate-limit')
   })
