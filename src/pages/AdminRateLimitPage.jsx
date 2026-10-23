@@ -1,12 +1,12 @@
 /**
  * @file AdminRateLimitPage — runtime toggle rate-limit (general/auth/clinical).
  *
- * Admin co the tam thoi tat 1 trong 3 rate-limit khi incident, debug, hoac
- * traffic spike. Moi action ghi audit log + update Redis + hot cache
+ * Admin có thể tạm thời tắt 1 trong 3 rate-limit khi incident, debug, hoặc
+ * traffic spike. Mỗi action ghi audit log + update Redis + hot cache
  * (3-tier cache pattern, xem `api-cbt-portal-client/src/core/http/rateLimitConfig.ts`).
  *
- * Co 1 Dialog confirm cho moi action — vi day la action pha huy (tac dong
- * toan bo API). Reason bat buoc (>= 5 ky tu). Expiry optional.
+ * Có 1 Dialog confirm cho mỗi action — vì đây là action phá hủy (tác động
+ * toàn bộ API). Reason bắt buộc (>= 5 ký tự). Expiry optional.
  */
 import { AlertTriangle, Loader2, Power } from 'lucide-react'
 import { useState } from 'react'
@@ -30,28 +30,28 @@ import {
 import { notify } from '@/components/ui/notify'
 import { useRateLimitConfig, useToggleRateLimit } from '@/features/admin/data/useRateLimit'
 
-/** 3 limiter dang duoc quan ly. */
+/** 3 limiter đang được quản lý. */
 const LIMITERS = [
   {
     key: 'general',
-    title: 'Chung (toan API)',
+    title: 'Chung (toàn API)',
     description:
-      'Ap dung cho moi endpoint (default 100 req / 15 phut). Khi tat, toan bo user co the goi nhieu request hon binh thuong.',
+      'Áp dụng cho mọi endpoint (mặc định 100 req / 15 phút). Khi tắt, toàn bộ user có thể gọi nhiều request hơn bình thường.',
     badge: 'Default',
   },
   {
     key: 'auth',
     title: 'Auth (/auth/*)',
     description:
-      'Chan brute-force dang nhap (default 10 req / 15 phut). Khi tat, co the bi tan cong credential stuffing — chi tat khi can.',
-    badge: 'Bao mat cao',
+      'Chặn brute-force đăng nhập (mặc định 10 req / 15 phút). Khi tắt, có thể bị tấn công credential stuffing — chỉ tắt khi cần.',
+    badge: 'Bảo mật cao',
   },
   {
     key: 'clinical',
-    title: 'Clinical (ghi du lieu lam sang)',
+    title: 'Clinical (ghi dữ liệu lâm sàng)',
     description:
-      'Bao ve rate ghi PHQ-9, thought record, mood log (default 30 req / 15 phut). Khi tat, client co the spam save hang loat.',
-    badge: 'Nhay cam',
+      'Bảo vệ rate ghi PHQ-9, thought record, mood log (mặc định 30 req / 15 phút). Khi tắt, client có thể spam save hàng loạt.',
+    badge: 'Nhạy cảm',
   },
 ]
 
@@ -75,7 +75,7 @@ export function AdminRateLimitPage() {
   const [reason, setReason] = useState('')
   const [expiresAtLocal, setExpiresAtLocal] = useState('')
 
-  // Reset form khi dong Dialog (cancel hoac thanh cong).
+  // Reset form khi đóng Dialog (cancel hoặc thành công).
   const handleCloseDialog = (open) => {
     if (!open) {
       setPending(null)
@@ -87,7 +87,7 @@ export function AdminRateLimitPage() {
   const handleToggle = async () => {
     if (!pending) return
     if (reason.trim().length < 5) {
-      notify.error('Ly do phai co it nhat 5 ky tu (audit trail).')
+      notify.error('Lý do phải có ít nhất 5 ký tự (audit trail).')
       return
     }
     // Convert datetime-local (YYYY-MM-DDTHH:mm) sang ISO UTC.
@@ -105,32 +105,32 @@ export function AdminRateLimitPage() {
       })
       notify.success(
         pending.nextEnabled
-          ? `Da tat ${pending.key} rate-limit.`
-          : `Da bat lai ${pending.key} rate-limit.`,
+          ? `Đã tắt ${pending.key} rate-limit.`
+          : `Đã bật lại ${pending.key} rate-limit.`,
       )
       setPending(null)
     } catch (err) {
-      notify.error(err?.message || 'Khong cap nhat duoc rate-limit.')
+      notify.error(err?.message || 'Không cập nhật được rate-limit.')
     }
   }
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Van hanh he thong"
+        eyebrow="Vận hành hệ thống"
         title="Rate"
         em="Limit"
-        description="Tam thoi tat / bat rate-limit cho 3 nhom route. Moi thao tac deu ghi audit log."
+        description="Tạm thời tắt / bật rate-limit cho 3 nhóm route. Mỗi thao tác đều ghi audit log."
       />
 
       <EditorialCallout
         tone="amber"
-        label="Can than"
-        message="Tat rate-limit se mo cua cho tan cong brute-force / spam. Chi tat trong thoi gian ngan (incident, debug, deploy). Bat lai ngay khi xong. Auto re-enable neu dat expiry lon hon 1 phut."
+        label="Cẩn thận"
+        message="Tắt rate-limit sẽ mở cửa cho tấn công brute-force / spam. Chỉ tắt trong thời gian ngắn (incident, debug, deploy). Bật lại ngay khi xong. Tự động re-enable nếu đặt expiry hơn 1 phút."
       />
 
       {isLoading ? (
-        <EditorialEmpty eyebrow="Tai..." message="Dang lay trang thai rate-limit." />
+        <EditorialEmpty eyebrow="Tải..." message="Đang lấy trạng thái rate-limit." />
       ) : (
         <div className="space-y-8">
           {LIMITERS.map((lim) => {
@@ -146,25 +146,25 @@ export function AdminRateLimitPage() {
                 key={lim.key}
                 eyebrow={lim.badge}
                 title={lim.title}
-                meta={state.isDisabled ? 'DANG TAT' : 'Dang bat'}
+                meta={state.isDisabled ? 'ĐANG TẮT' : 'Đang bật'}
                 animationDelay={120}
               >
                 <p className="text-[14px] text-slate-600">{lim.description}</p>
 
                 {state.isDisabled && (
                   <div className="mt-4 rounded-md border border-rose-300 bg-rose-50 p-3 text-[13px] text-rose-900">
-                    <div className="font-medium">Dang duoc tat boi admin.</div>
+                    <div className="font-medium">Đang được tắt bởi admin.</div>
                     {state.disabledReason && (
                       <div className="mt-1">
-                        Ly do: <strong>{state.disabledReason}</strong>
+                        Lý do: <strong>{state.disabledReason}</strong>
                       </div>
                     )}
                     {state.disabledBy && (
-                      <div className="mt-1">Nguoi tat: {state.disabledBy}</div>
+                      <div className="mt-1">Người tắt: {state.disabledBy}</div>
                     )}
                     {state.expiresAt && (
                       <div className="mt-1">
-                        Tu bat lai luc: {formatExpiresAt(state.expiresAt)}
+                        Tự bật lại lúc: {formatExpiresAt(state.expiresAt)}
                       </div>
                     )}
                   </div>
@@ -175,7 +175,7 @@ export function AdminRateLimitPage() {
                     htmlFor={`switch-${lim.key}`}
                     className="text-[14px] font-medium"
                   >
-                    {state.isDisabled ? 'Bat lai' : 'Tam tat'} rate-limit '{lim.key}'
+                    {state.isDisabled ? 'Bật lại' : 'Tạm tắt'} rate-limit '{lim.key}'
                   </Label>
                   <Switch
                     id={`switch-${lim.key}`}
@@ -203,20 +203,20 @@ export function AdminRateLimitPage() {
           <DialogHeader>
             <DialogTitle>
               <AlertTriangle className="mr-2 inline h-4 w-4 text-amber-600" />
-              {pending?.nextEnabled ? 'Tat' : 'Bat lai'} rate-limit?
+              {pending?.nextEnabled ? 'Tắt' : 'Bật lại'} rate-limit?
             </DialogTitle>
             <DialogDescription>
               {pending && (
                 <>
-                  Ban dang <strong>{pending.nextEnabled ? 'TAT' : 'BAT LAI'}</strong>{' '}
-                  limiter <strong>{pending.key}</strong>. Hanh dong nay se:
+                  Bạn đang <strong>{pending.nextEnabled ? 'TẮT' : 'BẬT LẠI'}</strong>{' '}
+                  limiter <strong>{pending.key}</strong>. Hành động này sẽ:
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px]">
-                    <li>Ghi audit log day du (ly do, thoi gian, IP).</li>
-                    <li>Ap dung ngay cho toan bo Node instance (qua Redis cache).</li>
+                    <li>Ghi audit log đầy đủ (lý do, thời gian, IP).</li>
+                    <li>Áp dụng ngay cho toàn bộ Node instance (qua Redis cache).</li>
                     <li>
                       {pending.nextEnabled
-                        ? 'Mo cua cho spam/brute-force trong khoang thoi gian tat.'
-                        : 'Khoi phuc trang thai binh thuong.'}
+                        ? 'Mở cửa cho spam/brute-force trong khoảng thời gian tắt.'
+                        : 'Khôi phục trạng thái bình thường.'}
                     </li>
                   </ul>
                 </>
@@ -226,18 +226,18 @@ export function AdminRateLimitPage() {
 
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="reason">Ly do * (audit trail)</Label>
+              <Label htmlFor="reason">Lý do * (audit trail)</Label>
               <Input
                 id="reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="vd: Incident deploy Q4, can tat trong 5 phut"
+                placeholder="vd: Incident deploy Q4, cần tắt trong 5 phút"
                 maxLength={500}
                 required
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="expiry">Tu bat lai luc (optional, it nhat 1 phut)</Label>
+              <Label htmlFor="expiry">Tự bật lại lúc (optional, ít nhất 1 phút)</Label>
               <Input
                 id="expiry"
                 type="datetime-local"
@@ -245,7 +245,7 @@ export function AdminRateLimitPage() {
                 onChange={(e) => setExpiresAtLocal(e.target.value)}
               />
               <p className="text-[12px] text-slate-500">
-                De trong = tu bat lai bang tay qua UI.
+                Để trống = tự bật lại bằng tay qua UI.
               </p>
             </div>
           </div>
@@ -257,7 +257,7 @@ export function AdminRateLimitPage() {
               onClick={() => handleCloseDialog(false)}
               disabled={toggleMut.isPending}
             >
-              Huy
+              Hủy
             </Button>
             <Button
               type="button"
@@ -270,7 +270,7 @@ export function AdminRateLimitPage() {
             >
               {toggleMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               <Power className="h-4 w-4" />
-              {pending?.nextEnabled ? 'Xac nhan tat' : 'Xac nhan bat lai'}
+              {pending?.nextEnabled ? 'Xác nhận tắt' : 'Xác nhận bật lại'}
             </Button>
           </DialogFooter>
         </DialogContent>

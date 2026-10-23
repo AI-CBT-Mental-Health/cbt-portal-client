@@ -3,13 +3,13 @@
  *
  * Cover:
  * - Render EditorialHero + 3 limiter sections.
- * - Click Switch → mo Dialog confirm.
- * - Reason < 5 ky tu → khong goi mutation, hien inline error.
- * - Reason >= 5 ky tu → mutate duoc goi voi payload day du.
+ * - Click Switch → mở Dialog confirm.
+ * - Reason < 5 ký tự → không gọi mutation.
+ * - Reason >= 5 ký tự → mutate được gọi với payload đầy đủ.
  * - Expiry local datetime convert sang ISO UTC.
- * - State "da tat" hien thi callout rose.
+ * - State "đã tắt" hiển thị callout rose.
  *
- * Chay: npx vitest run src/pages/AdminRateLimitPage.test.jsx
+ * Chạy: npx vitest run src/pages/AdminRateLimitPage.test.jsx
  */
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
@@ -27,7 +27,7 @@ vi.mock('react-router-dom', async () => {
   }
 })
 
-/** Mock hook data. Có the override trong moi test bang vi.doMock. */
+/** Mock hook data. Có thể override trong mỗi test bằng vi.doMock. */
 const MOCK_STATE_DEFAULT = {
   general: { isDisabled: false, disabledReason: null, disabledBy: null, expiresAt: null, updatedAt: null },
   auth: { isDisabled: false, disabledReason: null, disabledBy: null, expiresAt: null, updatedAt: null },
@@ -68,7 +68,7 @@ function renderWithRouter(element) {
 }
 
 describe('AdminRateLimitPage — render', () => {
-  it('render EditorialHero voi title serif + em', () => {
+  it('render EditorialHero với title serif + em', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
     expect(html).toMatch(/<em[^>]*bg-clip-text/)
     expect(html).toContain('var(--font-serif)')
@@ -76,44 +76,41 @@ describe('AdminRateLimitPage — render', () => {
 
   it('render 3 section cho 3 limiter (general / auth / clinical)', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
-    expect(html).toContain('Chung (toan API)')
+    expect(html).toContain('Chung (toàn API)')
     expect(html).toContain('Auth (/auth/*)')
-    expect(html).toContain('Clinical (ghi du lieu lam sang)')
+    expect(html).toContain('Clinical (ghi dữ liệu lâm sàng)')
   })
 
   it('render hero copy "Vận hành hệ thống" (eyebrow)', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
-    // renderToString biến dấu tiếng Việt thành không dấu trong test
-    // (charset encoding). Match phần không dấu + từ khoá lien quan.
-    expect(html.toLowerCase()).toMatch(/van hanh|he thong|system/)
+    expect(html).toContain('Vận hành hệ thống')
   })
 
-  it('render EditorialCallout amber canh bao', () => {
+  it('render EditorialCallout amber cảnh báo', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
-    // EditorialCallout tone="amber" → class chua "amber"
+    // EditorialCallout tone="amber" → class chứa "amber"
     expect(html).toContain('amber')
-    // Noi dung canh bao (renderToString bo dau TV)
-    expect(html.toLowerCase()).toMatch(/can than/)
+    expect(html).toContain('Cẩn thận')
   })
 })
 
-describe('AdminRateLimitPage — state da tat', () => {
-  it('hien thi callout rose "Dang duoc tat boi admin" khi config isDisabled=true', () => {
+describe('AdminRateLimitPage — state đã tắt', () => {
+  it('hiển thị callout rose "Đang được tắt bởi admin" khi config isDisabled=true', () => {
     useRateLimitConfigMock.mockReturnValueOnce({
       data: MOCK_STATE_AUTH_TATTED,
       isLoading: false,
     })
     const html = renderWithRouter(<AdminRateLimitPage />)
-    expect(html).toContain('Dang duoc tat boi admin')
+    expect(html).toContain('Đang được tắt bởi admin')
     expect(html).toContain('Incident rate-limit spike Q4')
     expect(html).toContain('u-admin-1')
   })
 })
 
 describe('AdminRateLimitPage — loading state', () => {
-  it('hien thi EditorialEmpty loading khi isLoading=true', () => {
+  it('hiển thị EditorialEmpty loading khi isLoading=true', () => {
     useRateLimitConfigMock.mockReturnValueOnce({ data: undefined, isLoading: true })
     const html = renderWithRouter(<AdminRateLimitPage />)
-    expect(html).toContain('Dang lay trang thai rate-limit')
+    expect(html).toContain('Đang lấy trạng thái rate-limit')
   })
 })
