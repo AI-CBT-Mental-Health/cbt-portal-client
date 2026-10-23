@@ -5,7 +5,9 @@ import { cn } from '@/lib/utils'
  *
  * Pattern theo /client editorial (ClientDashboardPage "Theo dõi", "Phiên sắp tới"):
  *   - `ed-rise` entrance (animationDelay là tùy chọn)
- *   - border-b border-slate-200 = ruler line dưới header
+ *   - border-b border-slate-200 = ruler line dưới header (tắt qua
+ *     `divider={false}` cho section cuối trang — tránh kẻ ngang thừa
+ *     nằm dưới layout)
  *   - eyebrow (optional) uppercase tracking-[0.2em]
  *   - serif h2 28px tracking-[-0.015em]
  *   - description (optional)
@@ -33,12 +35,13 @@ export function EditorialSection({
   meta,
   animationDelay,
   className,
+  divider = true,
   children,
   ...props
 }) {
   return (
     <section
-      className={cn('ed-rise border-b border-slate-200', className)}
+      className={cn('ed-rise', divider && 'border-b border-slate-200', className)}
       style={
         animationDelay != null ? { animationDelay: `${animationDelay}ms` } : undefined
       }

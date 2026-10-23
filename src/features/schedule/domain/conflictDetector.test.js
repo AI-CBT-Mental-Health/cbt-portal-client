@@ -13,12 +13,21 @@ import {
   hasConflict,
 } from '@/features/schedule/domain/conflictDetector'
 
+/**
+ * Fixture session tối thiểu.
+ *
+ * `detectConflicts` cố ý BỎ QUA session không có `title`/`clientName` (fix
+ * banner "Buổi "" trùng với """). Fixture này đặt `title` để session tham gia
+ * thật sự vào vòng so sánh — không có nó thì mọi case "phát hiện conflict" đều
+ * rỗng và test pass/fail sai lệch với ý nghĩa.
+ */
 const make = (id, start, duration, counselorId = 'c1', clientId = 'k1') => ({
   id,
   scheduledAt: start,
   duration,
   counselorId,
   clientId,
+  title: `Buổi ${id}`,
 })
 
 describe('getOverlapMinutes', () => {

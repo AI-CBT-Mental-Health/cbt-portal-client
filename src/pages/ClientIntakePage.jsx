@@ -29,6 +29,7 @@ import { useNavigate } from 'react-router-dom'
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, Textarea } from '@/components/ui'
 import { useScorePhq9 } from '@/features/clinical/data/useClinical'
+import { useSubmitIntake } from '@/features/intake/data/useIntake'
 import { PHQ9_OPTIONS, PHQ9_QUESTIONS } from '@/features/phq9/domain/scoring'
 
 /**
@@ -51,6 +52,7 @@ export function ClientIntakePage() {
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
   const scorePhq9Mutation = useScorePhq9()
+  const submitIntakeMutation = useSubmitIntake()
   const [step, setStep] = useState(1)
   const [data, setData] = useState({
     consent: false,
@@ -123,6 +125,36 @@ export function ClientIntakePage() {
     if (!scored.ok) return
     const phqResult = scored.result
 
+    // Ghi vào `client_intakes` — nguồn chân lý cho matcher và cho supervisor
+    // duyệt bác sĩ. PHẢI thành công trước khi chuyển trang: nếu lưu hỏng mà
+    // vẫn qua `/client/counselors`, client sẽ thấy danh sách gợi ý chung chung
+    // vì server không có điểm để xếp hạng.
+    try {
+      await submitIntakeMutation.mutateAsync({
+        answers: data.phqAnswers,
+        intakeText: data.intakeText,
+        broadGoal: data.goals.broadGoal,
+        operationalGoals: data.goals.operationalGoals?.join('\n') ?? null,
+        lifestyle: [
+          data.lifestyle.sleep && `Ngủ: ${data.lifestyle.sleep}`,
+          data.lifestyle.exercise && `Vận động: ${data.lifestyle.exercise}`,
+          data.lifestyle.socialSupport && `Hỗ trợ xã hội: ${data.lifestyle.socialSupport}`,
+        ]
+          .filter(Boolean)
+          .join('\n') || null,
+        suitability: [
+          `Động lực: ${data.suitability.motivation}/5`,
+          data.suitability.timeCommitment && `Thời gian: ${data.suitability.timeCommitment}`,
+          `Hỗ trợ xã hội: ${data.suitability.socialSupport}/5`,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      })
+    } catch (err) {
+      push('error', err?.message || 'Không lưu được kết quả đánh giá. Vui lòng thử lại.')
+      return
+    }
+
     // Chuyên môn + nhóm đối tượng do BE suy ra từ `intakeText` khi gọi
     // `/counselors/match/ranked` — không tự đoán ở FE nữa vì thuật toán này
     // đã có sẵn ở server (`modules/matching/domain/matcher.ts`).
@@ -132,14 +164,13 @@ export function ClientIntakePage() {
       goals: data.goals,
       suitability: data.suitability,
     }
-    // Lưu vào sessionStorage làm fallback khi user F5 hoặc navigate qua
-    // sidebar — `location.state` chỉ tồn tại trong 1 lần navigate qua Link
-    // có `state`, mất khi refresh hoặc click Link từ dashboard.
+    // Cache hiển thị ngay sau khi submit. KHÔNG phải nguồn chân lý: reload
+    // trang thì `/intake` trả lại từ DB, nên mất cache không mất dữ liệu.
     try {
       sessionStorage.setItem('cbt-intake-context', JSON.stringify(intakePayload))
     } catch {
-      // sessionStorage có thể đầy / bị block — không phải lỗi nghiêm trọng,
-      // chỉ làm mất khả năng F5-thấy-lại context.
+      // sessionStorage có thể đầy / bị block — chỉ mất cache hiển thị, không
+      // ảnh hưởng dữ liệu đã lưu.
     }
     push('success', 'Hoàn thành đánh giá!')
     navigate('/client/counselors', { state: intakePayload })
