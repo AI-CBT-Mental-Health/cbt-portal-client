@@ -33,11 +33,11 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
 
       {question.image && (
         <div className="space-y-1.5">
-          <span className="text-xs font-semibold text-[var(--color-muted)]">Preview + Hotspots</span>
+          <span className="text-xs font-semibold text-[var(--color-muted)]">Xem trước + Điểm nóng</span>
           <div className="relative inline-block max-w-full rounded border bg-brand-50/30">
             <img
               src={toCdnUrl(question.image, { w: 800, c: 'limit' })}
-              alt="hotspot preview"
+              alt="xem trước điểm nóng"
               className="max-h-64 max-w-full object-contain"
               onError={(e) => {
                 e.target.style.display = 'none'
@@ -68,7 +68,7 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
       )}
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-[var(--color-muted)]">Hotspots</span>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">Điểm nóng</span>
         {question.hotspots.map((hs, i) => {
           const isCorrect = question.correctHotspotIds.includes(hs.id)
           return (

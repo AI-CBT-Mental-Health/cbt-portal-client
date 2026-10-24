@@ -210,18 +210,20 @@ function PendingSection({ requests, canManage, canAccept, onAccept, onDecline })
       animationDelay={120}
       className="border-b-0"
     >
-      <EditorialRowList stagger={140} increment={50}>
-        {requests.map((r) => (
-          <RequestRow
-            key={r.id}
-            request={r}
-            canManage={canManage}
-            canAccept={canAccept}
-            onAccept={onAccept}
-            onDecline={onDecline}
-          />
-        ))}
-      </EditorialRowList>
+      {/* Khung cuộn cố định: chiều cao section không phình theo số yêu
+          cầu — danh sách tự cuộn trong 1 khung (ListView). */}
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách yêu cầu đang chờ">
+          {requests.map((r) => (
+            <RequestRow
+              key={r.id}
+              request={r}
+              canManage={canManage}
+              canAccept={canAccept}
+              onAccept={onAccept}
+              onDecline={onDecline}
+            />
+          ))}
+        </EditorialRowList>
     </EditorialSection>
   )
 }
@@ -246,11 +248,13 @@ function HistorySection({ requests }) {
       animationDelay={120}
       className="border-b-0"
     >
-      <EditorialRowList stagger={140} increment={50}>
-        {requests.map((r) => (
-          <RequestRow key={r.id} request={r} canManage={false} canAccept={false} />
-        ))}
-      </EditorialRowList>
+      {/* Khung cuộn cố định: chiều cao section không phình theo số yêu
+          cầu — danh sách tự cuộn trong 1 khung (ListView). */}
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách lịch sử yêu cầu">
+          {requests.map((r) => (
+            <RequestRow key={r.id} request={r} canManage={false} canAccept={false} />
+          ))}
+        </EditorialRowList>
     </EditorialSection>
   )
 }

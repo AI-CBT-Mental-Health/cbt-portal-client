@@ -300,8 +300,8 @@ export function SessionDetailModal({
 
               {session.recurringRuleId && (
                 <div className="flex items-center gap-2 rounded bg-blue-50 p-2 text-xs">
-                  <Badge variant="info">Recurring</Badge>
-                  Rule ID: <code>{session.recurringRuleId}</code>
+                  <Badge variant="info">Lặp lại</Badge>
+                  Mã quy tắc: <code>{session.recurringRuleId}</code>
                 </div>
               )}
 

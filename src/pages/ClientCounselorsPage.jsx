@@ -144,7 +144,7 @@ export function ClientCounselorsPage() {
         <section className="ed-rise pb-8">
           <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
-            <span>Matching · {displayList.length} tham vấn viên</span>
+            <span>Xếp hạng · {displayList.length} tham vấn viên</span>
           </div>
 
           <h1
@@ -163,7 +163,7 @@ export function ClientCounselorsPage() {
             className="ed-fade mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-600"
             style={{ animationDelay: '180ms' }}
           >
-            Được xếp hạng theo chuyên môn, đối tượng phù hợp và điểm match tổng thể.
+            Được xếp hạng theo chuyên môn, đối tượng phù hợp và điểm phù hợp tổng thể.
             {phqScore != null && (
               <>
                 {' '}
@@ -173,7 +173,7 @@ export function ClientCounselorsPage() {
                 {crisis && (
                   <>
                     {' · '}
-                    <span className="font-medium text-rose-700">crisis flag</span>
+                    <span className="font-medium text-rose-700">cờ khủng hoảng</span>
                   </>
                 )}
               </>
@@ -195,7 +195,7 @@ export function ClientCounselorsPage() {
               style={{ fontFamily: 'var(--font-serif)' }}
             >
               {aiMatching.isPending
-                ? 'Đang phân tích intake của bạn…'
+                ? 'Đang phân tích hồ sơ đánh giá ban đầu của bạn…'
                 : `"${aiRationale}"`}
             </p>
             {aiSpecialties.length > 0 && (
@@ -285,18 +285,33 @@ export function ClientCounselorsPage() {
                 </div>
               )}
 
-              <ol className="border-t border-slate-200">
-                {displayList.map((c, i) => (
-                  <CounselorRow
-                    key={c.id}
-                    counselor={c}
-                    index={i}
-                    isFallback={isFallback}
-                    isComparing={compareIds.includes(c.id)}
-                    onToggleCompare={() => toggleCompare(c.id)}
-                  />
-                ))}
-              </ol>
+              {/*
+                Khung cuộn cố định: chiều cao của section không phình theo số
+                item, danh sách tự cuộn bên trong 1 khung (ListView).
+
+                `role="list"`: Tailwind v4 preflight đặt `list-style: none` cho
+                `ol`/`ul` → Safari và một số AT coi `<ol>` không còn là list,
+                mất ngữ nghĩa "danh sách" trong accessibility tree.
+              */}
+              <div
+                role="region"
+                aria-label="Danh sách tham vấn viên phù hợp"
+                tabIndex={0}
+                className="max-h-[70vh] overflow-y-auto overscroll-contain border border-slate-200/80 bg-slate-50/40"
+              >
+                <ol className="border-t border-slate-200" role="list">
+                  {displayList.map((c, i) => (
+                    <CounselorRow
+                      key={c.id}
+                      counselor={c}
+                      index={i}
+                      isFallback={isFallback}
+                      isComparing={compareIds.includes(c.id)}
+                      onToggleCompare={() => toggleCompare(c.id)}
+                    />
+                  ))}
+                </ol>
+              </div>
             </>
           )}
         </section>
@@ -355,6 +370,7 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
 
   return (
     <li
+      role="listitem"
       className="ed-rise group relative border-b border-slate-200"
       style={{ animationDelay: `${index * 60}ms` }}
     >
@@ -441,7 +457,7 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
             ))}
             {c.crisisCompetent && (
               <span className="ml-2 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-rose-700">
-                Crisis
+                Khủng hoảng
               </span>
             )}
           </div>
@@ -457,7 +473,7 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
             {hasScore && <span className="ml-0.5 text-base text-slate-400">%</span>}
           </div>
           <div className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
-            {hasScore ? 'Match' : 'Chưa xếp hạng'}
+            {hasScore ? 'Mức phù hợp' : 'Chưa xếp hạng'}
           </div>
           <div className="mt-3 text-[15px] font-medium text-slate-700 tabular-nums">
             {formatVND(c.pricePerSession)}
@@ -544,7 +560,7 @@ function CompareModal({ counselors, onClose }) {
               {/* Match score */}
               <div className="mt-5 border-t border-slate-200 pt-4">
                 <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
-                  Match
+                  Mức phù hợp
                 </div>
                 <div
                   className="mt-1 text-[36px] font-medium leading-none tabular-nums"
@@ -571,16 +587,16 @@ function CompareModal({ counselors, onClose }) {
               <dl className="mt-5 space-y-3 border-t border-slate-200 pt-4">
                 <CompareField label="Chuyên môn" value={c.specialty?.join(', ')} />
                 <CompareField label="Kinh nghiệm" value={`${c.experience}+ năm`} />
-                <CompareField label="Rating" value={c.rating} />
+                <CompareField label="Đánh giá" value={c.rating} />
                 <CompareField label="Phí / buổi" value={formatVND(c.pricePerSession)} />
                 <CompareField label="Vị trí" value={c.location} />
                 <CompareField label="Ngôn ngữ" value={c.languages?.join(', ')} />
                 <CompareField label="Phương pháp" value={c.treatmentModalities?.join(', ')} />
                 <CompareField
-                  label="Crisis competent"
+                  label="Đủ năng lực xử lý khủng hoảng"
                   value={c.crisisCompetent ? 'Có' : 'Không'}
                 />
-                <CompareField label="Max severity" value={c.maxSeverity} />
+                <CompareField label="Mức độ tối đa" value={c.maxSeverity} />
               </dl>
 
               <Link

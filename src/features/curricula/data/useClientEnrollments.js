@@ -9,7 +9,7 @@ import { apiFetch } from '@/core/http/httpClient'
  * (treatment.routes.ts:340)
  *
  * Trả về enrollment kèm tham chiếu curriculumId — ClientCurriculumPage dùng
- * để hiển thị khoá học counselor vừa giao + tiến độ.
+ * để hiển thị chương trình giảng dạy counselor vừa giao + tiến độ.
  *
  * @param {string} clientId
  */
@@ -25,7 +25,7 @@ export function useClientEnrollments(clientId) {
     },
     enabled: !!clientId,
     staleTime: 30_000,
-    // Auto-refetch mỗi 20s để nhận khoá học counselor vừa giao qua chat.
+    // Auto-refetch mỗi 20s để nhận chương trình giảng dạy counselor vừa giao qua chat.
     // (REST polling nhẹ, không qua WS vì enrollment chỉ thay đổi khi counselor
     //  giao — tần suất thấp.)
     refetchInterval: 20_000,

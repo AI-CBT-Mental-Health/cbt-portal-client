@@ -86,9 +86,9 @@ export function AudioPromptEditor({ question, onChange, onRemove, index }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="mcq">MCQ</SelectItem>
-            <SelectItem value="multi">Multi-select</SelectItem>
-            <SelectItem value="truefalse">True/False</SelectItem>
-            <SelectItem value="fillblank">Fill in blank</SelectItem>
+            <SelectItem value="multi">Trắc nghiệm nhiều lựa chọn</SelectItem>
+            <SelectItem value="truefalse">Đúng/Sai</SelectItem>
+            <SelectItem value="fillblank">Điền vào chỗ trống</SelectItem>
           </SelectContent>
         </Select>
       </div>

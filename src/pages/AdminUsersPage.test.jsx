@@ -60,11 +60,11 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
     const html = renderWithRouter(<AdminUsersPage />)
     // Tất cả 6 tab phải render
     expect(html).toContain('Tất cả')
-    expect(html).toContain('Clients')
-    expect(html).toContain('Therapists')
-    expect(html).toContain('Supervisors')
+    expect(html).toContain('Bệnh nhân')
+    expect(html).toContain('Tham vấn viên')
+    expect(html).toContain('Giám sát viên')
     expect(html).toContain('PHQ-9≥10')
-    expect(html).toContain('Hard-block')
+    expect(html).toContain('Bị chặn')
     // EditorialTabBar dùng border-b border-slate-200 cho strip + text-slate-900 active
     expect(html).toContain('border-b')
     expect(html).toContain('border-slate-200')
@@ -77,10 +77,10 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
     expect(html).toContain('Lê Văn C')
     expect(html).toContain('Đỗ V.F')
     // Role labels xuất hiện
-    expect(html).toContain('client')
-    expect(html).toContain('therapist')
-    expect(html).toContain('supervisor')
-    expect(html).toContain('admin')
+    expect(html).toContain('Bệnh nhân')
+    expect(html).toContain('Tham vấn viên')
+    expect(html).toContain('Giám sát viên')
+    expect(html).toContain('Quản trị viên')
   })
 
   it('row list dùng EditorialRowList divide-y', () => {
@@ -100,7 +100,7 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
 
   it('hard-block badge xuất hiện cho client có hardBlock=true (Lê Văn C)', () => {
     const html = renderWithRouter(<AdminUsersPage />)
-    expect(html).toContain('Hard-block')
+    expect(html).toContain('Bị chặn')
   })
 
   it('hard-block callout tone="rose" KHÔNG xuất hiện ở tab mặc định "all"', () => {

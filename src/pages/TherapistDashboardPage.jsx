@@ -108,7 +108,7 @@ export function TherapistDashboardPage() {
               cta={<Link to="/therapist/schedule" className="text-[14px] font-medium text-brand-700 hover:underline">Mở lịch →</Link>}
             />
           ) : (
-            <EditorialRowList stagger={300} increment={60}>
+            <EditorialRowList stagger={300} increment={60} scroll="Danh sách buổi hẹn sắp tới">
               {upcoming.map((item) => {
                 const time = formatTime(item.scheduledAt)
                 const typeLabel =
@@ -174,7 +174,7 @@ export function TherapistDashboardPage() {
               message="Không có cảnh báo nào đang chờ."
             />
           ) : (
-            <EditorialRowList stagger={400} increment={50}>
+            <EditorialRowList stagger={400} increment={50} scroll="Danh sách cảnh báo cần xử lý">
               {pendingAlerts.map((a) => {
                 const severity =
                   a.severity === 'high' || a.severity === 'severe'
@@ -239,7 +239,7 @@ export function TherapistDashboardPage() {
             message="Chưa có bệnh nhân nào được giao cho bạn."
           />
         ) : (
-          <EditorialRowList stagger={500} increment={50}>
+          <EditorialRowList stagger={500} increment={50} scroll="Danh sách bệnh nhân theo mức độ">
             {clients.map((c) => {
               const phq = c.phq9Score
               const severity =

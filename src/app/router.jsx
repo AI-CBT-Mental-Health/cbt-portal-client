@@ -14,6 +14,7 @@ import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
 import { AdminAuditLogsPage } from '@/pages/AdminAuditLogsPage'
 import { AdminAuditStatsPage } from '@/pages/AdminAuditStatsPage'
 import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
+import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
 import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
 import { AdminCrisisResourcesPage } from '@/pages/AdminCrisisResourcesPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
@@ -170,7 +171,7 @@ export const router = createBrowserRouter([
       // Chat inbox + thread (Phase 7)
       { path: 'chat', element: <CounselorChatInboxPage /> },
       { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },
-      // Kho khóa học (Phase E) — 2 tab: kho chung (read-only) + kho của tôi.
+      // Kho chương trình giảng dạy (Phase E) — 2 tab: kho chung (read-only) + kho của tôi.
       { path: 'courses', element: <TherapistCoursesPage /> },
       { path: 'courses/:id', element: <TherapistCoursesPage /> },
       // E2E key setup wizard (Phase 8)
@@ -220,6 +221,7 @@ export const router = createBrowserRouter([
       { path: 'users/:id', element: <AdminUserDetailPage /> },
       { path: 'counselors', element: <AdminCounselorsPage /> },
       { path: 'courses', element: <AdminCoursesPage /> },
+      { path: 'courses-marketing', element: <AdminCoursesMarketingPage /> },
       { path: 'question-bank', element: <AdminQuestionBankPage /> },
       { path: 'articles', element: <AdminArticlesPage /> },
       { path: 'faq', element: <AdminFaqPage /> },

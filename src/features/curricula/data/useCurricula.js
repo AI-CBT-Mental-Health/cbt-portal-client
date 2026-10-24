@@ -23,7 +23,7 @@ const RESOURCE = 'curricula'
  *   - `personal` — kho riêng của bác sĩ.
  *   - không truyền — tất cả curriculum lâm sàng (kho chung + kho riêng).
  *
- * Khoá học landing (marketing, `is_listing=1`) không bao giờ nằm trong kết quả
+ * Chương trình giảng dạy landing (marketing, `is_listing=1`) không bao giờ nằm trong kết quả
  * — BE đã lọc sẵn.
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}

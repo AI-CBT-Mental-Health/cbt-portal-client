@@ -260,9 +260,9 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
           )}
         </Section>
 
-        {/* Khoá học đang theo */}
+        {/* Chương trình giảng dạy đang theo */}
         {d.courses.length > 0 && (
-          <Section title="Khóa học đang theo" icon={<BookOpen className="h-4 w-4" />}>
+          <Section title="Chương trình giảng dạy đang theo" icon={<BookOpen className="h-4 w-4" />}>
             <div className="flex flex-wrap gap-1.5">
               {d.courses.map((c) => (
                 // Phase E — route per-id `/therapist/courses/:id` đã bỏ (trang chỉ

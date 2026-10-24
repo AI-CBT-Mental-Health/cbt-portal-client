@@ -99,7 +99,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
         senderRole: 'system',
         kind: 'system',
         subKind: ev.kind,
-        body: ev.kind === 'quiz' ? `Đã giao quiz: ${ev.title}` : `Đã giao khoá học: ${ev.title}`,
+        body: ev.kind === 'quiz' ? `Đã giao quiz: ${ev.title}` : `Đã giao chương trình giảng dạy: ${ev.title}`,
         linkTarget: ev.linkTarget,
         createdAt: ev.createdAt,
       })

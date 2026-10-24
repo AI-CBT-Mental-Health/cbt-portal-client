@@ -1,7 +1,7 @@
 /**
  * @file useSystemEvents — fetch + write system events cho 1 thread.
  *
- * Phase 10: counselor giao khoá học/quiz trong chat → ghi 1 system event
+ * Phase 10: counselor giao chương trình giảng dạy/quiz trong chat → ghi 1 system event
  * qua `POST /chat/threads/:id/system-events`. Cả counselor & client đều
  * thấy qua `GET /chat/threads/:id/system-events`. Sau đó `ChatMessage`
  * component render event đó như 1 bubble centered với icon + link anchor

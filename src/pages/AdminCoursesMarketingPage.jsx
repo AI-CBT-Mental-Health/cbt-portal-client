@@ -1,0 +1,452 @@
+import { Edit, Loader2, Plus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialRow,
+  EditorialRowList,
+  EditorialSection,
+  Input,
+  Label,
+  Textarea,
+} from '@/components/ui'
+import { FileUpload } from '@/components/ui/file-upload'
+import { notify } from '@/components/ui/notify'
+import { useContentAdmin } from '@/features/content/data/useContentAdmin'
+
+/**
+ * @file AdminCoursesMarketingPage — quản lý chương trình giảng dạy **landing** (marketing).
+ *
+ * ## Vì sao tách khỏi `AdminCoursesPage`
+ *
+ * `AdminCoursesPage` quản lý **curriculum mẫu** (`treatment_curricula` với
+ * `is_listing = 0`) — thư viện mà bác sĩ clone về khoá của mình.
+ *
+ * Trang này quản lý **chương trình giảng dạy landing** (`is_listing = 1`) — nội dung hiển
+ * thị trên trang chủ qua `GET /courses`. Cùng bảng DB nhưng khác mục đích,
+ * khác bộ field, khác quyền (chỉ admin/supervisor được ghi).
+ *
+ * ## Contract với BE
+ *
+ * Ghi qua `useContentAdmin('courses')` → `POST/PUT/DELETE /content-admin/courses`.
+ * BE giữ **đúng tên field cũ** (`description`, `duration`, `sessions`,
+ * `counselorId`) nên form bên dưới map thẳng, không cần tên lệch.
+ */
+export function AdminCoursesMarketingPage() {
+  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('courses')
+  const { data: items = [], isLoading } = useList()
+  const createMut = useCreate()
+  const updateMut = useUpdate()
+  const deleteMut = useRemove()
+  const [editing, setEditing] = useState(null)
+
+  const handleDelete = async (course) => {
+    if (!window.confirm(`Xoá chương trình giảng dạy "${course.title}"?`)) return
+    try {
+      await deleteMut.mutateAsync({ id: course.id })
+      notify.success('Đã xoá chương trình giảng dạy.')
+    } catch (err) {
+      notify.error(err?.message || 'Không xoá được chương trình giảng dạy.')
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <EditorialHero
+          eyebrow="CMS"
+          title="Quản lý"
+          em="chương trình giảng dạy landing"
+          description="Chương trình trị liệu hiển thị trên trang chủ."
+        />
+        <button
+          type="button"
+          onClick={() => setEditing('new')}
+          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+        >
+          <Plus className="h-4 w-4" />
+          Thêm chương trình giảng dạy
+        </button>
+      </div>
+
+      <EditorialSection
+        eyebrow="Một."
+        title="Danh sách chương trình giảng dạy"
+        meta={`${items.length} chương trình giảng dạy`}
+        animationDelay={120}
+      >
+        {isLoading ? (
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy chương trình giảng dạy." />
+        ) : items.length === 0 ? (
+          <EditorialEmpty
+            eyebrow="Mới."
+            message="Chưa có chương trình giảng dạy nào. Bấm 'Thêm chương trình giảng dạy' để bắt đầu."
+          />
+        ) : (
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách chương trình giảng dạy">
+            {items.map((c) => (
+              <EditorialRow key={c.id}>
+                <div className="flex items-center gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div
+                        className="truncate text-[15px] font-medium text-slate-900"
+                        style={{ fontFamily: 'var(--font-serif)' }}
+                      >
+                        {c.title}
+                      </div>
+                      {c.featured && (
+                        <Badge variant="warning" className="shrink-0">
+                          Nổi bật
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+                      {c.category && <span>{c.category}</span>}
+                      {c.level && <span>{c.level}</span>}
+                      {c.duration && <span>{c.duration}</span>}
+                      {c.sessions != null && <span>{c.sessions} buổi</span>}
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-[13px] font-medium text-slate-900">
+                    {c.price > 0 ? formatPrice(c.price) : 'Miễn phí'}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(c)}
+                      aria-label="Sửa"
+                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(c)}
+                      aria-label="Xoá"
+                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </button>
+                  </div>
+                </div>
+              </EditorialRow>
+            ))}
+          </EditorialRowList>
+        )}
+      </EditorialSection>
+
+      {editing && (
+        <CourseModal
+          key={editing === 'new' ? 'new' : editing.id}
+          initial={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          createMut={createMut}
+          updateMut={updateMut}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Format giá theo chuẩn vi-VN (1.200.000đ). */
+function formatPrice(value) {
+  return `${Number(value || 0).toLocaleString('vi-VN')}đ`
+}
+
+/**
+ * Modal tạo/sửa chương trình giảng dạy landing.
+ *
+ * `outcomes` nhập dạng text nhiều dòng → tách theo newline → gửi array (BE
+ * serialize thành JSON string trong cột `ntext`). Ngược lại khi sửa, BE trả
+ * `outcomes` dạng array → join lại bằng newline để prefill textarea.
+ */
+function CourseModal({ initial, onClose, createMut, updateMut }) {
+  const isNew = !initial
+  const [form, setForm] = useState({
+    title: initial?.title || '',
+    subtitle: initial?.subtitle || '',
+    description: initial?.description || '',
+    image: initial?.image || '',
+    imagePublicId: initial?.imagePublicId || '',
+    price: initial?.price ?? 0,
+    priceLabel: initial?.priceLabel || '',
+    originalPrice: initial?.originalPrice || '',
+    category: initial?.category || '',
+    level: initial?.level || '',
+    duration: initial?.duration || '',
+    sessions: initial?.sessions ?? '',
+    outcomesText: Array.isArray(initial?.outcomes)
+      ? initial.outcomes.join('\n')
+      : initial?.outcomes || '',
+    certificate: Boolean(initial?.certificate),
+    featured: Boolean(initial?.featured),
+    counselorId: initial?.counselorId || '',
+  })
+  const update = (p) => setForm((f) => ({ ...f, ...p }))
+  const busy = createMut.isPending || updateMut.isPending
+
+  const handleImageUpload = (items) => {
+    if (items.length > 0) {
+      const it = items[0]
+      update({ image: it.url, imagePublicId: it.publicId || '' })
+    } else {
+      update({ image: '', imagePublicId: '' })
+    }
+  }
+
+  const fileUploadValue = form.image
+    ? [
+        {
+          id: form.imagePublicId || 'existing',
+          name: 'Ảnh chương trình giảng dạy',
+          url: form.image,
+          publicId: form.imagePublicId,
+          mime: 'image/*',
+          size: 0,
+        },
+      ]
+    : []
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!form.title.trim()) {
+      notify.error('Vui lòng nhập tên chương trình giảng dạy.')
+      return
+    }
+    const outcomes = form.outcomesText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+
+    const body = {
+      title: form.title.trim(),
+      subtitle: form.subtitle.trim() || null,
+      description: form.description.trim() || null,
+      image: form.image.trim() || null,
+      imagePublicId: form.imagePublicId.trim() || null,
+      price: Number(form.price) || 0,
+      priceLabel: form.priceLabel.trim() || null,
+      originalPrice: form.originalPrice.trim() || null,
+      category: form.category.trim() || null,
+      level: form.level.trim() || null,
+      duration: form.duration.trim() || null,
+      sessions: form.sessions === '' ? null : Number(form.sessions),
+      outcomes,
+      certificate: Boolean(form.certificate),
+      featured: Boolean(form.featured),
+      counselorId: form.counselorId.trim() || null,
+    }
+
+    try {
+      if (isNew) await createMut.mutateAsync(body)
+      else await updateMut.mutateAsync({ id: initial.id, ...body })
+      notify.success(isNew ? 'Đã thêm chương trình giảng dạy.' : 'Đã cập nhật chương trình giảng dạy.')
+      onClose()
+    } catch (err) {
+      notify.error(err?.message || 'Không lưu được chương trình giảng dạy.')
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isNew ? 'Thêm chương trình giảng dạy' : 'Sửa chương trình giảng dạy'}</DialogTitle>
+          <DialogDescription>
+            Nội dung hiển thị trên tab "Chương trình trị liệu" ở trang chủ.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="ct">Tên chương trình giảng dạy *</Label>
+            <Input
+              id="ct"
+              value={form.title}
+              onChange={(e) => update({ title: e.target.value })}
+              required
+              maxLength={500}
+              placeholder="VD: CBT Trầm cảm"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="cs">Tiêu đề phụ</Label>
+            <Input
+              id="cs"
+              value={form.subtitle}
+              onChange={(e) => update({ subtitle: e.target.value })}
+              maxLength={500}
+              placeholder="VD: Chương trình 8 tuần"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="cd">Mô tả</Label>
+            <Textarea
+              id="cd"
+              rows={3}
+              value={form.description}
+              onChange={(e) => update({ description: e.target.value })}
+              maxLength={4000}
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="cc">Chủ đề</Label>
+              <Input
+                id="cc"
+                value={form.category}
+                onChange={(e) => update({ category: e.target.value })}
+                maxLength={100}
+                placeholder="VD: Trầm cảm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cl">Trình độ</Label>
+              <Input
+                id="cl"
+                value={form.level}
+                onChange={(e) => update({ level: e.target.value })}
+                maxLength={100}
+                placeholder="VD: Cơ bản"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="cdu">Thời lượng</Label>
+              <Input
+                id="cdu"
+                value={form.duration}
+                onChange={(e) => update({ duration: e.target.value })}
+                maxLength={100}
+                placeholder="VD: 8 tuần"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cse">Số buổi</Label>
+              <Input
+                id="cse"
+                type="number"
+                min={0}
+                max={9999}
+                value={form.sessions}
+                onChange={(e) => update({ sessions: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cp">Giá (VNĐ)</Label>
+              <Input
+                id="cp"
+                type="number"
+                min={0}
+                value={form.price}
+                onChange={(e) => update({ price: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="cpl">Nhãn giá</Label>
+              <Input
+                id="cpl"
+                value={form.priceLabel}
+                onChange={(e) => update({ priceLabel: e.target.value })}
+                maxLength={100}
+                placeholder="VD: 1.200.000đ"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cop">Giá gốc</Label>
+              <Input
+                id="cop"
+                value={form.originalPrice}
+                onChange={(e) => update({ originalPrice: e.target.value })}
+                maxLength={100}
+                placeholder="VD: 1.500.000đ"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="co">Kết quả đạt được (mỗi dòng 1 mục)</Label>
+            <Textarea
+              id="co"
+              rows={4}
+              value={form.outcomesText}
+              onChange={(e) => update({ outcomesText: e.target.value })}
+              placeholder={'Hiểu và áp dụng CBT\nTheo dõi được tiến trình'}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ccn">Chuyên viên phụ trách (id)</Label>
+            <Input
+              id="ccn"
+              value={form.counselorId}
+              onChange={(e) => update({ counselorId: e.target.value })}
+              maxLength={64}
+            />
+          </div>
+
+          <FileUpload
+            scope="courses"
+            scopeId={initial?.id || 'new'}
+            kind="image"
+            label="Ảnh bìa"
+            hint="Ảnh ngang, khuyến nghị 16:9."
+            maxSizeMb={5}
+            multiple={false}
+            value={fileUploadValue}
+            onChange={handleImageUpload}
+          />
+
+          <div className="flex flex-wrap gap-4 pt-1">
+            <label className="inline-flex items-center gap-2 text-[13px] text-slate-700">
+              <input
+                type="checkbox"
+                checked={form.certificate}
+                onChange={(e) => update({ certificate: e.target.checked })}
+              />
+              Cấp chứng nhận
+            </label>
+            <label className="inline-flex items-center gap-2 text-[13px] text-slate-700">
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(e) => update({ featured: e.target.checked })}
+              />
+              Chương trình giảng dạy nổi bật
+            </label>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+              Huỷ
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isNew ? 'Thêm' : 'Lưu'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

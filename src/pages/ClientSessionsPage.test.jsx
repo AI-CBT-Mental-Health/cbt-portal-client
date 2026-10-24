@@ -78,7 +78,7 @@ describe('ClientSessionsPage — render từ hook useClientSessions', () => {
     expect(html).toContain('Sắp tới')
     expect(html).toContain('Buổi tiếp theo')
     expect(html).toContain('Bài tập')
-    expect(html).toContain('Homework cần hoàn thành')
+    expect(html).toContain('Bài tập cần hoàn thành')
     expect(html).toContain('Lịch sử')
     expect(html).toContain('Các buổi đã hoàn thành')
   })

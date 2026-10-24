@@ -71,7 +71,7 @@ export function KeyRecoveryFlow() {
   async function handleSubmit() {
     setError(null)
     if (!isFormValid()) {
-      setError(`Vui lòng nhập đủ ${MNEMONIC_WORD_COUNT} từ và passphrase (>= ${MIN_PASSPHRASE_LENGTH} ký tự)`)
+      setError(`Vui lòng nhập đủ ${MNEMONIC_WORD_COUNT} từ và mật khẩu bảo vệ (>= ${MIN_PASSPHRASE_LENGTH} ký tự)`)
       return
     }
     setSubmitting(true)
@@ -171,7 +171,7 @@ export function KeyRecoveryFlow() {
           </div>
 
           <div>
-            <Label htmlFor="pass">Passphrase ban đầu</Label>
+            <Label htmlFor="pass">Mật khẩu bảo vệ ban đầu</Label>
             <Input
               id="pass"
               type="password"

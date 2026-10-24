@@ -55,7 +55,7 @@ import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
 export function AdminCoursesPage() {
   const push = useToastStore((s) => s.push)
   // Phase E — admin quản lý KHO CHUNG (scope='global'). Kho riêng của từng bác
-  // sĩ không hiển thị ở đây; khoá học landing đọc qua endpoint `/courses`.
+  // sĩ không hiển thị ở đây; chương trình giảng dạy landing đọc qua endpoint `/courses`.
   const { data } = useCurricula({ scope: 'global' })
   const curricula = data?.curricula || []
 
@@ -110,16 +110,16 @@ export function AdminCoursesPage() {
                 },
               ]
         await createMutation.mutateAsync({ ...patch, sessions })
-        push('success', 'Đã tạo curriculum mới.')
+        push('success', 'Đã tạo chương trình giảng dạy mới.')
       } else {
         await updateMutation.mutateAsync({ id: editing.id, patch })
-        push('success', 'Đã lưu thay đổi curriculum.')
+        push('success', 'Đã lưu thay đổi chương trình giảng dạy.')
       }
       setEditing(null)
     } catch (err) {
       // Giữ modal mở — `CourseEditorModal` đã hiển thị lỗi qua prop `error`,
       // nhưng ta cũng đẩy toast để user có notification ngay cả khi đã đóng.
-      push('error', err?.message || 'Không lưu được curriculum.')
+      push('error', err?.message || 'Không lưu được chương trình giảng dạy.')
       throw err
     }
   }
@@ -130,9 +130,9 @@ export function AdminCoursesPage() {
     setDeletingId(null)
     try {
       await deleteMutation.mutateAsync(id)
-      push('success', 'Đã xoá curriculum.')
+      push('success', 'Đã xoá chương trình giảng dạy.')
     } catch (err) {
-      push('error', err?.message || 'Không xoá được curriculum.')
+      push('error', err?.message || 'Không xoá được chương trình giảng dạy.')
     }
   }
 
@@ -141,7 +141,7 @@ export function AdminCoursesPage() {
       await cloneMutation.mutateAsync(source)
       push('success', `Đã nhân bản "${source.title}".`)
     } catch (err) {
-      push('error', err?.message || 'Không nhân bản được curriculum.')
+      push('error', err?.message || 'Không nhân bản được chương trình giảng dạy.')
     }
   }
 
@@ -150,7 +150,7 @@ export function AdminCoursesPage() {
       <EditorialHero
         eyebrow="CMS"
         title="Quản lý"
-        em="curriculum"
+        em="giảng dạy"
         description="Thư viện mẫu treatment outline — tham vấn viên sẽ clone về khoá của mình."
       />
 
@@ -158,7 +158,7 @@ export function AdminCoursesPage() {
         <Alert variant="info">
           <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện mẫu</p>
           <p>
-            Curriculum bạn thêm / sửa / xoá ở đây hiển thị cho mọi tham vấn viên ở
+            Chương trình giảng dạy bạn thêm / sửa / xoá ở đây hiển thị cho mọi tham vấn viên ở
             tab <strong>Thư viện mẫu</strong> (chế độ chỉ đọc). Khi tham vấn viên
             cần dùng trong phác đồ riêng, họ clone về khoá của mình — bản gốc của
             bạn không bị ảnh hưởng.
@@ -168,7 +168,7 @@ export function AdminCoursesPage() {
 
       <EditorialSection
         eyebrow="Hai."
-        title="Curriculum mẫu"
+        title="Chương trình giảng dạy mẫu"
         animationDelay={220}
         meta={
           <div className="flex items-center gap-3">
@@ -182,15 +182,13 @@ export function AdminCoursesPage() {
               className="group inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[13px] font-medium text-[var(--color-text)] transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
               data-testid="admin-courses-add"
             >
-              <Plus className="h-3.5 w-3.5" />
-              Thêm curriculum mới
-            </button>
+              <Plus className="h-3.5 w-3.5" />Thêm chương trình giảng dạy mới</button>
           </div>
         }
       >
         {curricula.length === 0 ? (
           <Alert variant="info">
-            Chưa có curriculum nào. Bấm <strong>Thêm curriculum mới</strong> ở trên
+            Chưa có curriculum nào. Bấm <strong>Thêm chương trình giảng dạy mới</strong> ở trên
             để bắt đầu.
           </Alert>
         ) : (
@@ -203,7 +201,7 @@ export function AdminCoursesPage() {
               >
                 <div className="flex items-center justify-between">
                   <Badge variant="info">{c.shortTitle || c.title}</Badge>
-                  <Badge variant="success">Published</Badge>
+                  <Badge variant="success">Đã xuất bản</Badge>
                 </div>
 
                 <div
@@ -312,9 +310,9 @@ export function AdminCoursesPage() {
                   <ConfirmAction
                     open
                     onCancel={() => setDeletingId(null)}
-                    confirmLabel="Xoá curriculum"
+                    confirmLabel="Xoá chương trình giảng dạy"
                     prompt={`Xoá "${c.title}" khỏi thư viện mẫu?`}
-                    hint="Curriculum sẽ được xoá mềm — nếu đã có tham vấn viên clone về khoá của họ, bản clone vẫn dùng được."
+                    hint="Chương trình giảng dạy sẽ được xoá mềm — nếu đã có tham vấn viên sao chép về kho của họ, bản sao chép vẫn dùng được."
                     onConfirm={handleConfirmDelete}
                   />
                 )}

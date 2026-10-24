@@ -75,7 +75,7 @@ export function AdminHomeVideosPage() {
           eyebrow="CMS"
           title="Quản lý"
           em="video giới thiệu"
-          description="Video hiển thị trên landing. Tối đa 1 video đang published."
+          description="Video hiển thị trên trang chủ. Tối đa 1 video đang xuất bản."
         />
         <div className="flex flex-wrap items-center gap-3">
           {video && (
@@ -103,7 +103,7 @@ export function AdminHomeVideosPage() {
       <EditorialSection
         eyebrow="Một."
         title="Video đang hiển thị"
-        meta={video ? 'Đang published' : 'Chưa cấu hình'}
+        meta={video ? 'Đang xuất bản' : 'Chưa cấu hình'}
         animationDelay={120}
       >
         {isLoading ? (
@@ -114,7 +114,7 @@ export function AdminHomeVideosPage() {
             message="Chưa có video. Bấm 'Thêm video' để upload hoặc gán link YouTube/Vimeo."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50}>
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách video đang hiển thị">
             <EditorialRow key={video.id}>
               <div className="flex items-start gap-4">
                 <SmartImage
@@ -129,7 +129,7 @@ export function AdminHomeVideosPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={video.published ? 'success' : 'warning'}>
-                      {video.published ? 'Published' : 'Draft'}
+                      {video.published ? 'Đã xuất bản' : 'Bản nháp'}
                     </Badge>
                     <Badge variant="outline" className="gap-1">
                       <ProviderIcon provider={video.provider} />

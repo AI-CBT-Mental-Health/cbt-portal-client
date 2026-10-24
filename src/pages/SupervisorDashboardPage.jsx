@@ -193,7 +193,7 @@ export function SupervisorDashboardPage() {
             message="Chưa có dữ liệu đánh giá PHQ-9 trong hệ thống."
           />
         ) : (
-          <EditorialRowList stagger={340} increment={50}>
+          <EditorialRowList stagger={340} increment={50} scroll="Danh sách mức độ trầm cảm toàn hệ thống">
             {SEVERITY_ORDER.map((key) => {
               const count = severity[key] ?? 0
               const pct = severityTotal > 0 ? Math.round((count / severityTotal) * 100) : 0
@@ -238,7 +238,7 @@ export function SupervisorDashboardPage() {
             message="Chưa có phiên nào trong kỳ này."
           />
         ) : (
-          <EditorialRowList stagger={440} increment={50}>
+          <EditorialRowList stagger={440} increment={50} scroll="Danh sách trạng thái phiên trị liệu">
             {Object.entries(sessions.byStatus).map(([status, count]) => (
               <EditorialRow key={status}>
                 <div className="flex items-center gap-4">
@@ -269,7 +269,7 @@ export function SupervisorDashboardPage() {
         title="Lối tắt giám sát"
         animationDelay={520}
       >
-        <EditorialRowList stagger={540} increment={50}>
+        <EditorialRowList stagger={540} increment={50} scroll="Danh sách lối tắt giám sát">
           <EditorialRow interactive>
             <Link
               to="/supervisor/threads"

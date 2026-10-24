@@ -73,7 +73,7 @@ const STEPS = [
  * @param {function} props.onSubmit - (quiz, assignment) => void
  * @param {object} props.courseContext - {
  *   title?, courseId?,
- *   sessions?,            // danh sách buổi để gợi ý (khi mở từ trang khoá học)
+ *   sessions?,            // danh sách buổi để gợi ý (khi mở từ trang chương trình giảng dạy)
  *   enrollment?,          // { courseId, sessionNumber } — gắn sẵn (khi mở từ lịch)
  *   clientId?,            // bệnh nhân duy nhất (khi mở từ buổi hẹn)
  * }
@@ -523,7 +523,7 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
 function NoEnrollmentHint() {
   return (
     <p className="text-[11px] text-amber-800">
-      Bệnh nhân mới chưa có lịch hẹn nào gắn chương trình. Hãy gán khoá học ở trang
+      Bệnh nhân mới chưa có lịch hẹn nào gắn chương trình. Hãy gán chương trình giảng dạy ở trang
       Lịch trước, hoặc giao bài không gắn buổi.
     </p>
   )

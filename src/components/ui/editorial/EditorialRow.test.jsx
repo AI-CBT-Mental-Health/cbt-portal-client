@@ -62,4 +62,14 @@ describe('EditorialRow', () => {
     )
     expect(attrs.class).not.toMatch(/border-b/)
   })
+
+  it('as="li" render thẻ <li> thay vì <div>', () => {
+    const html = renderToString(
+      <EditorialRow as="li">
+        <span>x</span>
+      </EditorialRow>,
+    )
+    expect(html).toMatch(/^<li/)
+    expect(html).not.toMatch(/^<div/)
+  })
 })

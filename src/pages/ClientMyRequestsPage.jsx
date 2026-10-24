@@ -303,36 +303,49 @@ export function ClientMyRequestsPage() {
           ) : sorted.length === 0 ? (
             <EmptyState />
           ) : (
-            <ol className="border-t border-slate-200">
-              {sorted.map((r, i) => (
-                <RequestRow
-                  key={r.id}
-                  request={r}
-                  index={i}
-                  onCancel={handleCancel}
-                  onTerminate={handleTerminate}
-                  onAcceptSuggestion={handleAcceptSuggestion}
-                  onRejectSuggestion={handleRejectSuggestion}
-                  onOpenSupervision={handleOpenSupervision}
-                  isCancelling={
-                    cancelMutation.isPending &&
-                    cancelMutation.variables?.id === r.id
-                  }
-                  isTerminating={
-                    terminateMutation.isPending &&
-                    terminateMutation.variables?.id === r.id
-                  }
-                  isAcceptingSuggestion={
-                    acceptSuggestion.isPending &&
-                    acceptSuggestion.variables?.id === r.id
-                  }
-                  isRejectingSuggestion={
-                    rejectSuggestion.isPending &&
-                    rejectSuggestion.variables?.id === r.id
-                  }
-                />
-              ))}
-            </ol>
+            // Khung cuộn cố định: chiều cao section không phình theo số yêu
+            // cầu — danh sách tự cuộn trong 1 khung (ListView).
+            //
+            // `role="list"`: Tailwind v4 preflight đặt `list-style: none` cho
+            // `ol`/`ul` → Safari và một số AT coi `<ol>` không còn là list,
+            // mất ngữ nghĩa "danh sách" trong accessibility tree.
+            <div
+              role="region"
+              aria-label="Danh sách yêu cầu kết nối"
+              tabIndex={0}
+              className="max-h-[70vh] overflow-y-auto overscroll-contain border border-slate-200/80 bg-slate-50/40"
+            >
+              <ol className="border-t border-slate-200" role="list">
+                {sorted.map((r, i) => (
+                  <RequestRow
+                    key={r.id}
+                    request={r}
+                    index={i}
+                    onCancel={handleCancel}
+                    onTerminate={handleTerminate}
+                    onAcceptSuggestion={handleAcceptSuggestion}
+                    onRejectSuggestion={handleRejectSuggestion}
+                    onOpenSupervision={handleOpenSupervision}
+                    isCancelling={
+                      cancelMutation.isPending &&
+                      cancelMutation.variables?.id === r.id
+                    }
+                    isTerminating={
+                      terminateMutation.isPending &&
+                      terminateMutation.variables?.id === r.id
+                    }
+                    isAcceptingSuggestion={
+                      acceptSuggestion.isPending &&
+                      acceptSuggestion.variables?.id === r.id
+                    }
+                    isRejectingSuggestion={
+                      rejectSuggestion.isPending &&
+                      rejectSuggestion.variables?.id === r.id
+                    }
+                  />
+                ))}
+              </ol>
+            </div>
           )}
         </section>
       </div>
@@ -375,6 +388,7 @@ function RequestRow({
 
   return (
     <li
+      role="listitem"
       className="ed-rise border-b border-slate-200"
       style={{ animationDelay: `${index * 50}ms` }}
     >

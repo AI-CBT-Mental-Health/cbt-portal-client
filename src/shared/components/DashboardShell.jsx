@@ -58,7 +58,7 @@ import { useAuthStore } from '@/stores/authStore'
 // Học tập) gom 9 items liên quan. Items phụ (Ôn tập AI, Thông báo, Xóa tài
 // khoản) vẫn ở avatar dropdown.
 const CLIENT_TOP_LEVEL_NAV = [
-  { to: '/client/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/client/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
 ]
 
 /** Group "Đánh giá" — PHQ-9 intake, screening định kỳ, mood log. */
@@ -83,7 +83,7 @@ const ASSESSMENT_GROUP = {
       description: 'Đo lại PHQ-9 / GAD-7 mỗi 2 tuần để theo dõi tiến triển.',
       statusSource: 'screening',
     },
-    { to: '/client/mood', label: 'Mood log', icon: PenLine },
+    { to: '/client/mood', label: 'Nhật ký tâm trạng', icon: PenLine },
   ],
 }
 
@@ -121,14 +121,14 @@ const CLIENT_SECONDARY_NAV = [
 
 // Therapist: 7 core (sidebar), 5 secondary (avatar dropdown)
 const THERAPIST_CORE_NAV = [
-  { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/therapist/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
   { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
   { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
   { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
-  // Phase E — kho khóa học (kho chung + kho của tôi).
-  { to: '/therapist/courses', label: 'Kho khóa học', icon: GraduationCap },
+  // Phase E — kho chương trình giảng dạy (kho chung + kho của tôi).
+  { to: '/therapist/courses', label: 'Kho chương trình giảng dạy', icon: GraduationCap },
 ]
 
 const THERAPIST_SECONDARY_NAV = [
@@ -147,7 +147,7 @@ const ADMIN_NAV_GROUPS = [
     label: 'Tổng quan',
     icon: LayoutDashboard,
     children: [
-      { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/admin/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
       { to: '/admin/stats', label: 'Số liệu nền tảng', icon: BarChart3 },
       { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
     ],
@@ -176,10 +176,11 @@ const ADMIN_NAV_GROUPS = [
   },
   {
     id: 'partner',
-    label: 'Đối tác & Marketing',
+    label: 'Đối tác & Tiếp thị',
     icon: Handshake,
     children: [
-      { to: '/admin/courses', label: 'Khóa học (template)', icon: GraduationCap },
+      { to: '/admin/courses', label: 'Chương trình giảng dạy (mẫu)', icon: GraduationCap },
+      { to: '/admin/courses-marketing', label: 'Chương trình giảng dạy (landing)', icon: GraduationCap },
       { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
       { to: '/admin/partners', label: 'Đối tác', icon: Handshake },
       { to: '/admin/testimonials', label: 'Cảm nhận', icon: Quote },
@@ -192,8 +193,8 @@ const ADMIN_NAV_GROUPS = [
     children: [
       { to: '/admin/sessions', label: 'Phiên', icon: ListChecks },
       { to: '/admin/reports', label: 'Báo cáo', icon: BarChart3 },
-      { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText },
-      { to: '/admin/audit-stats', label: 'Analytics', icon: BarChart3 },
+      { to: '/admin/audit-logs', label: 'Nhật ký hệ thống', icon: ScrollText },
+      { to: '/admin/audit-stats', label: 'Phân tích số liệu', icon: BarChart3 },
     ],
   },
   {
@@ -201,19 +202,19 @@ const ADMIN_NAV_GROUPS = [
     label: 'Vận hành hệ thống',
     icon: Activity,
     children: [
-      { to: '/admin/monitoring', label: 'Monitoring', icon: Activity },
-      { to: '/admin/rate-limit', label: 'Rate Limit', icon: ScrollText },
+      { to: '/admin/monitoring', label: 'Giám sát hệ thống', icon: Activity },
+      { to: '/admin/rate-limit', label: 'Giới hạn tần suất', icon: ScrollText },
     ],
   },
 ]
 
 // Supervisor / Admin: tất cả items là workflow chính, không có secondary.
 const SUPERVISOR_CORE_NAV = [
-  { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/supervisor/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
   { to: '/supervisor/review', label: 'Duyệt yêu cầu', icon: ClipboardList },
   { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
-  { to: '/supervisor/clients', label: 'Phân công counselor', icon: Users },
-  { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },
+  { to: '/supervisor/clients', label: 'Phân công tham vấn viên', icon: Users },
+  { to: '/supervisor/threads', label: 'Luồng trò chuyện', icon: MessageCircle },
   { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
 ]
 
@@ -254,7 +255,7 @@ export function DashboardShell({ role }) {
 
   // Lọc nav items theo `scope`:
   //  - 'active-thread' chỉ hiển thị khi counselor đang chat với 1 thread (vd
-  //    "Khóa học" — không có client = không có ngữ cảnh để giao khoá học).
+  //    "Chương trình giảng dạy" — không có client = không có ngữ cảnh để giao chương trình giảng dạy).
   //  - thiếu `scope` → luôn hiện.
   const activeThread = useActiveThreadStore((s) => s.activeThread)
   const hasActiveThread = !!activeThread

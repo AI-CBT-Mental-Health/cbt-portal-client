@@ -81,7 +81,7 @@ export function AdminTestimonialsPage() {
             message="Chưa có cảm nhận nào. Bấm 'Thêm cảm nhận' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50}>
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách cảm nhận">
             {items.map((t) => (
               <EditorialRow key={t.id}>
                 <div className="flex items-center gap-4">

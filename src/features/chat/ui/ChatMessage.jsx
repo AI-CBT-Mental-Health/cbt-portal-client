@@ -151,12 +151,12 @@ function formatSmart(iso) {
 function SystemMessage({ message }) {
   const isQuiz = message.subKind === 'quiz'
   const Icon = isQuiz ? FileQuestion : BookOpen
-  const label = isQuiz ? 'Quiz đã giao' : 'Khoá học đã giao'
+  const label = isQuiz ? 'Quiz đã giao' : 'Chương trình giảng dạy đã giao'
   const time = format(new Date(message.createdAt), 'HH:mm')
   const linkTarget =
     message.linkTarget ||
     (isQuiz ? '/client/quizzes' : '/client/curriculum')
-  const linkLabel = message.body || (isQuiz ? 'Mở quiz' : 'Mở khoá học')
+  const linkLabel = message.body || (isQuiz ? 'Mở quiz' : 'Mở chương trình giảng dạy')
 
   return (
     <div

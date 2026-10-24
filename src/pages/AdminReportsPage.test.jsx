@@ -48,11 +48,11 @@ const FULL_ANALYTICS = {
     { month: 'T10', value: 100 },
   ],
   phq9Distribution: [
-    { bucket: '0–4 (minimal)', count: 320, percent: 32 },
-    { bucket: '5–9 (mild)', count: 280, percent: 28 },
-    { bucket: '10–14 (moderate)', count: 240, percent: 24 },
-    { bucket: '15–19 (mod-severe)', count: 120, percent: 12 },
-    { bucket: '20–27 (severe)', count: 40, percent: 4 },
+    { bucket: '0–4 (không đáng kể)', count: 320, percent: 32 },
+    { bucket: '5–9 (nhẹ)', count: 280, percent: 28 },
+    { bucket: '10–14 (trung bình)', count: 240, percent: 24 },
+    { bucket: '15–19 (trung bình nặng)', count: 120, percent: 12 },
+    { bucket: '20–27 (nặng)', count: 40, percent: 4 },
   ],
   curriculumCompletion: [
     { curriculumId: 'cur-1', curriculumName: 'Depression 8-session', enrolled: 340, completed: 180, rate: 53 },
@@ -117,13 +117,13 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     const html = renderWithRouter(<AdminReportsPage />)
     // Eyebrow + title
     expect(html).toMatch(/Bốn<!-- -->\.|Bốn\./)
-    expect(html).toContain('PHQ-9 Distribution')
+    expect(html).toContain('Phân bố PHQ-9')
     // 5 bucket labels
-    expect(html).toContain('0–4 (minimal)')
-    expect(html).toContain('5–9 (mild)')
-    expect(html).toContain('10–14 (moderate)')
-    expect(html).toContain('15–19 (mod-severe)')
-    expect(html).toContain('20–27 (severe)')
+    expect(html).toContain('0–4 (không đáng kể)')
+    expect(html).toContain('5–9 (nhẹ)')
+    expect(html).toContain('10–14 (trung bình)')
+    expect(html).toContain('15–19 (trung bình nặng)')
+    expect(html).toContain('20–27 (nặng)')
     // n=1000 tổng
     expect(html).toContain('n=1000')
   })
@@ -143,9 +143,9 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     const html = renderWithRouter(<AdminReportsPage />)
     // EditorialCallout tone="amber" có class bg-amber-50
     expect(html).toMatch(/bg-amber-50/)
-    expect(html).toContain('Cần review')
-    // Panic/PTSD rate 43% < 50% → message về review giáo trình
-    expect(html).toContain('completion rate dưới 50%')
+    expect(html).toContain('Cần xem lại')
+    // Panic/PTSD rate 43% < 50% → message về xem lại giáo trình
+    expect(html).toContain('tỷ lệ hoàn thành dưới 50%')
   })
 
   it('KHÔNG hiển thị high-risk callout khi PHQ-9 distribution sum=0', () => {
@@ -167,7 +167,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     }
     useAdminAnalytics.mockReturnValue({ data: safeAnalytics, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
-    expect(html).not.toContain('Cần review')
+    expect(html).not.toContain('Cần xem lại')
   })
 
   it('empty state tổng thể: KHÔNG hiển thị callout nào, EditorialEmpty đầy đủ các section', () => {
@@ -176,10 +176,10 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     // 4 EditorialEmpty messages
     expect(html).toContain('Chưa có dữ liệu PHQ-9.')
     expect(html).toContain('Chưa có lượt đăng ký nào trong 6 tháng gần nhất.')
-    expect(html).toContain('Chưa có enrollment nào trong hệ thống.')
+    expect(html).toContain('Chưa có lượt đăng ký nào trong hệ thống.')
     // KHÔNG có callout rose/amber
     expect(html).not.toContain('Cảnh báo hệ thống')
-    expect(html).not.toContain('Cần review')
+    expect(html).not.toContain('Cần xem lại')
   })
 
   it('loading state: "Tải..." ở tất cả các section, KPI hiển thị "—"', () => {
@@ -207,7 +207,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Anxiety 8-session')
     expect(html).toContain('Panic/PTSD 8-session')
     // Avg completion: (53+57+43)/3 = 51
-    expect(html).toContain('Avg: 51%')
+    expect(html).toContain('Trung bình: 51%')
   })
 
   it('KHÔNG còn mock constants GROWTH/KPIS/PHQ9_DISTRIBUTION/CURRICULUM_COMPLETION (data đến từ hook)', () => {

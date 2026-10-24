@@ -5,7 +5,7 @@ import { create } from 'zustand'
  *
  * Khi counselor mở `/therapist/chat/:threadId`, hook `useActiveThread` set
  * threadId vào store. Sidebar dùng `hasActiveThread()` để ẩn/hiện các tab
- * đòi hỏi ngữ cảnh chat (vd "Khóa học" — chỉ mở khi đang chat với client).
+ * đòi hỏi ngữ cảnh chat (vd "Chương trình giảng dạy" — chỉ mở khi đang chat với client).
  *
  * Không persist: refresh trang sẽ reset. Counselor phải vào lại chat để
  * tiếp tục làm việc với client — đảm bảo không thao tác nhầm context cũ.

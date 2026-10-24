@@ -25,7 +25,7 @@ import { calculateCurriculumProgress } from '@/features/treatment/domain/curricu
 import { useAuthStore } from '@/stores/authStore'
 
 /**
- * @file ClientCurriculumPage — client xem các khoá học counselor vừa giao
+ * @file ClientCurriculumPage — client xem các chương trình giảng dạy counselor vừa giao
  * qua phiên chat, kèm tiến độ từng buổi.
  *
  * Trước đây page này mock — lấy curriculum đầu tiên từ `useCurricula` và
@@ -37,7 +37,7 @@ import { useAuthStore } from '@/stores/authStore'
  *  3. Progress tính từ `calculateCurriculumProgress` với placeholder (chưa có
  *     submission API nângõ — Phase 5B của treatment sẽ wire sau).
  *
- * Auto-refetch mỗi 20s (xem `useClientEnrollments`) để client nhận khoá học
+ * Auto-refetch mỗi 20s (xem `useClientEnrollments`) để client nhận chương trình giảng dạy
  * counselor vừa giao qua chat gần như real-time.
  */
 export function ClientCurriculumPage() {
@@ -80,7 +80,7 @@ export function ClientCurriculumPage() {
   if (loadingEnrollments) {
     return (
       <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--color-muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải khoá học của bạn...
+        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải chương trình giảng dạy của bạn...
       </div>
     )
   }
@@ -94,7 +94,7 @@ export function ClientCurriculumPage() {
             Chương trình <em>trị liệu</em>
           </h4>
           <p>
-            Chưa có khoá học nào được tham vấn viên giao. Khoá học sẽ xuất hiện
+            Chưa có chương trình giảng dạy nào được tham vấn viên giao. Chương trình giảng dạy sẽ xuất hiện
             ở đây khi tham vấn viên giao trong phiên chat.
           </p>
         </div>
@@ -103,7 +103,7 @@ export function ClientCurriculumPage() {
             <BookOpen className="mx-auto h-10 w-10 text-[var(--color-muted)]" />
             <h3 className="font-bold">Chưa có chương trình</h3>
             <p className="text-sm text-[var(--color-muted)]">
-              Khi tham vấn viên giao khoá học trong chat, bạn sẽ thấy nó ở đây
+              Khi tham vấn viên giao chương trình giảng dạy trong chat, bạn sẽ thấy nó ở đây
               và có thể xem trước tài liệu.
             </p>
           </CardContent>
@@ -119,7 +119,7 @@ export function ClientCurriculumPage() {
         <h4>
           Chương trình <em>trị liệu</em>
         </h4>
-        <p>{enrollments.length} khoá học được tham vấn viên giao.</p>
+        <p>{enrollments.length} chương trình giảng dạy được tham vấn viên giao.</p>
       </div>
 
       <div className="space-y-6">

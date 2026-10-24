@@ -115,7 +115,7 @@ export function AdminArticlesPage() {
             message="Chưa có bài viết nào. Bấm 'Tạo bài viết' để thêm."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50}>
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách bài viết">
             {articles.map((a) => (
               <EditorialRow key={a.id}>
                 <div className="flex items-center gap-4">

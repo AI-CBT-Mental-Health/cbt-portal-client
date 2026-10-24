@@ -40,7 +40,7 @@ import { useAssignQuiz, useQuizzes } from '@/features/quiz/data/useQuizzes'
 import { cn } from '@/lib/utils'
 
 /**
- * @file AssignDialog — counselor giao khoá học / bài tập / quiz ngay trong
+ * @file AssignDialog — counselor giao chương trình giảng dạy / bài tập / quiz ngay trong
  * session chat, không phải mở trang courses riêng (đã bỏ `/therapist/courses`).
  *
  * UI dùng Shadcn primitives: `Dialog` + `Tabs` (3 tab) + `Card` + `Badge`.
@@ -72,7 +72,7 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
         <Button
           size="sm"
           variant="brand"
-          title="Giao khoá học, bài tập hoặc quiz cho bệnh nhân đang chat"
+          title="Giao chương trình giảng dạy, bài tập hoặc quiz cho bệnh nhân đang chat"
           data-testid="btn-assign-open"
         >
           <Send className="h-4 w-4" /> Giao bài
@@ -95,7 +95,7 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
         <Tabs defaultValue="curriculum" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="curriculum" data-testid="tab-curriculum">
-              <BookOpen className="h-3.5 w-3.5" /> Khoá học
+              <BookOpen className="h-3.5 w-3.5" /> Chương trình giảng dạy
             </TabsTrigger>
             <TabsTrigger value="quiz" data-testid="tab-quiz">
               <FileQuestion className="h-3.5 w-3.5" /> Quiz
@@ -168,7 +168,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
       notify.success(`Đã giao "${course.title}" cho bệnh nhân.`)
       onAssigned({ id: course.id, title: course.title, kind: 'curriculum' })
     } catch (err) {
-      notify.error(err?.message || 'Không giao được khoá học.')
+      notify.error(err?.message || 'Không giao được chương trình giảng dạy.')
     } finally {
       setSubmitting(null)
     }
@@ -176,7 +176,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--color-muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải khoá học...
+        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải chương trình giảng dạy...
       </div>
     )
   }
@@ -185,7 +185,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
       <Card>
         <CardContent className="p-6 text-center">
           <p className="text-sm text-[var(--color-muted)]">
-            Bạn chưa có khoá học nào trong kho. Chuyển sang tab{' '}
+            Bạn chưa có chương trình giảng dạy nào trong kho. Chuyển sang tab{' '}
             <strong>Tạo nhanh</strong> để soạn mới.
           </p>
         </CardContent>
@@ -378,7 +378,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
   const handleSubmit = async (e) => {
     e?.preventDefault?.()
     if (!meta.title.trim()) {
-      notify.warning('Nhập tên khoá học trước.')
+      notify.warning('Nhập tên chương trình giảng dạy trước.')
       return
     }
     if (sessions.length === 0) {
@@ -420,7 +420,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
       notify.success(`Đã tạo & giao "${meta.title}" (${sessions.length} buổi).`)
       onAssigned({ id: created.id, title: meta.title, kind: 'curriculum' })
     } catch (err) {
-      notify.error(err?.message || 'Không tạo được khoá học.')
+      notify.error(err?.message || 'Không tạo được chương trình giảng dạy.')
     } finally {
       setSubmitting(false)
     }
@@ -445,7 +445,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
         </div>
         <div className="space-y-1.5">
           <label htmlFor="qc-title" className="text-xs font-medium">
-            Tên khoá học <span className="text-red-500">*</span>
+            Tên chương trình giảng dạy <span className="text-red-500">*</span>
           </label>
           <Input
             id="qc-title"
@@ -464,7 +464,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
             value={meta.summary}
             onChange={(e) => setMeta((m) => ({ ...m, summary: e.target.value }))}
             rows={2}
-            placeholder="Tóm tắt giúp bệnh nhân hiểu khoá học này nhằm mục đích gì..."
+            placeholder="Tóm tắt giúp bệnh nhân hiểu chương trình giảng dạy này nhằm mục đích gì..."
           />
         </div>
         <div className="grid grid-cols-2 gap-3">

@@ -96,7 +96,7 @@ export function SupervisorReportsPage() {
     },
     {
       value: kpis?.homeworkCompletionPct ?? 0,
-      caption: 'Hoàn thành homework',
+      caption: 'Hoàn thành bài tập',
       suffix: '%',
       Icon: TrendingUp,
       severity: null,
@@ -116,7 +116,7 @@ export function SupervisorReportsPage() {
         eyebrow="Báo cáo"
         title="Hiệu suất"
         em="lâm sàng"
-        description="Hiệu suất điều trị, PHQ-9 trends, outcomes theo curriculum."
+        description="Hiệu suất điều trị, xu hướng PHQ-9, kết quả theo chương trình giảng dạy."
       />
 
       {/* KPIs */}
@@ -144,7 +144,7 @@ export function SupervisorReportsPage() {
       {/* Sessions tuần */}
       <EditorialSection
         eyebrow="Hai."
-        title="Sessions tuần này"
+        title="Phiên trong tuần"
         meta={`Tổng: ${totalWeekly} phiên`}
         animationDelay={220}
       >
@@ -156,7 +156,7 @@ export function SupervisorReportsPage() {
             message="Chưa có phiên nào trong tuần này."
           />
         ) : (
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách phiên trong tuần">
             {weeklyFull.map((d) => {
               const pct = Math.round((d.value / weeklyMax) * 100)
               return (
@@ -191,7 +191,7 @@ export function SupervisorReportsPage() {
       {/* PHQ-9 distribution */}
       <EditorialSection
         eyebrow="Ba."
-        title={`PHQ-9 Distribution (${totalPhq9} KH)`}
+        title={`Phân bố PHQ-9 (${totalPhq9} KH)`}
         animationDelay={320}
       >
         {isLoading ? (
@@ -202,7 +202,7 @@ export function SupervisorReportsPage() {
             message="Chưa có dữ liệu PHQ-9."
           />
         ) : (
-          <EditorialRowList stagger={340} increment={50}>
+          <EditorialRowList stagger={340} increment={50} scroll="Danh sách phiên trong tuần">
             {phq9Distribution.map((b, idx) => (
               <EditorialRow key={b.bucket}>
                 <div className="flex items-center gap-4">
@@ -234,18 +234,18 @@ export function SupervisorReportsPage() {
       {/* Curriculum outcomes */}
       <EditorialSection
         eyebrow="Bốn."
-        title="Hiệu quả theo curriculum"
+        title="Hiệu quả theo chương trình giảng dạy"
         animationDelay={420}
       >
         {isLoading ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy hiệu quả curriculum." />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy hiệu quả chương trình giảng dạy." />
         ) : curriculumCompletion.length === 0 ? (
           <EditorialEmpty
             eyebrow="Trống."
-            message="Chưa có curriculum nào được gán cho bệnh nhân."
+            message="Chưa có chương trình giảng dạy nào được gán cho bệnh nhân."
           />
         ) : (
-          <EditorialRowList stagger={440} increment={50}>
+          <EditorialRowList stagger={440} increment={50} scroll="Danh sách hiệu quả theo chương trình giảng dạy">
             {curriculumCompletion.map((c) => {
               const completionPct = Math.round((c.completed / c.enrolled) * 100)
               const improvementPct = Math.round(c.avgImprovement ?? 0)

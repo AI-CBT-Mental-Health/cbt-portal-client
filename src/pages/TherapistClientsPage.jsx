@@ -1,4 +1,4 @@
-import { Award, Briefcase, MessageCircle, UserPlus } from 'lucide-react'
+import { Award, Briefcase, MessageCircle, ShieldCheck, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -12,7 +12,7 @@ import {
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
-import { useClaimClient, useUnassignedClients } from '@/features/clients/data/useClaimClient'
+import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { ClientDossierDrawer } from '@/features/clients/ui/ClientDossierDrawer'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
@@ -50,7 +50,12 @@ const FILTERS = [
   { id: 'inactive', label: 'Tạm dừng' },
 ]
 
-const TABS = [
+/**
+ * Phase D — bác sĩ không tự duyệt/nhận bệnh nhân nên không thấy tab
+ * "Bệnh nhân chờ". Việc phân công là quyết định của giám sát viên
+ * (trang "Phân công" của supervisor).
+ */
+const ALL_TABS = [
   { id: 'mine', label: 'Của tôi' },
   { id: 'unassigned', label: 'Bệnh nhân chờ' },
 ]
@@ -64,7 +69,6 @@ export function TherapistClientsPage() {
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const { data: clientsData, isLoading } = useMyClients()
   const { data: unassignedData, isLoading: isLoadingUnassigned } = useUnassignedClients()
-  const claimMutation = useClaimClient()
   const { data: quizData } = useQuizzes()
   const { data: curriculaData } = useCurricula()
   // Hook này tự nạp seed vào store — trước đây trang này đọc store trực tiếp
@@ -75,7 +79,23 @@ export function TherapistClientsPage() {
   const { data: chatData } = useChatThreads()
 
   const user = getCurrentUser()
-  const canClaim = user?.role === 'therapist' || user?.role === 'supervisor' || user?.role === 'admin'
+  /**
+   * Phase D — bác sĩ KHÔNG tự nhận bệnh nhân.
+   *
+   * Việc gán bệnh nhân cho bác sĩ là quyết định của giám sát viên (xem
+   * `assertCounselorCannotSelfAccept` ở BE). Bác sĩ chỉ xem danh sách chờ
+   * phân công ở chế độ chờ duyệt; chỉ supervisor/admin mới gán được.
+   */
+  const canClaim = user?.role === 'supervisor' || user?.role === 'admin'
+
+  /**
+   * Bác sĩ không thấy tab "Bệnh nhân chờ" — việc phân công là quyết định của
+   * giám sát viên. Supervisor/admin vẫn thấy để theo dõi pool chưa gán.
+   */
+  const visibleTabs = useMemo(
+    () => (canClaim ? ALL_TABS : ALL_TABS.filter((t) => t.id === 'mine')),
+    [canClaim],
+  )
 
   /**
    * Auto-mở Drawer khi vào trang này với `openClientId` từ dossier store —
@@ -139,14 +159,13 @@ export function TherapistClientsPage() {
       {/* Tabs + filter */}
       <div className="space-y-4">
         <EditorialTabBar
-          tabs={TABS.map((t) => ({
+          tabs={visibleTabs.map((t) => ({
             id: t.id,
             label: `${t.label} (${t.id === 'mine' ? clients.length : unassigned.length})`,
           }))}
           active={tab}
           onChange={setTab}
         />
-
         {tab === 'mine' && (
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
             <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
@@ -199,8 +218,14 @@ export function TherapistClientsPage() {
             animationDelay={120}
             className="border-b-0"
           >
-            <EditorialRowList stagger={140} increment={50}>
-              {visible.map((c) => {
+            {/* Khung cuộn cố định: chiều cao section không phình theo số
+                bệnh nhân — danh sách tự cuộn trong 1 khung (ListView). */}
+            <EditorialRowList
+              scroll="Danh sách khách hàng"
+              stagger={140}
+              increment={50}
+            >
+                {visible.map((c) => {
                 // Mức độ chuẩn hoá, đối chiếu với điểm PHQ-9 — dùng 1 biến cho
                 // viền đỏ, màu điểm, badge và bộ lọc để không lệch nhau.
                 const sev = clientSeverity(c)
@@ -336,8 +361,11 @@ export function TherapistClientsPage() {
 }
 
 /**
- * Tab con — danh sách bệnh nhân CHƯA có counselor. Hiển thị nút "Nhận" cho
- * therapist+; supervisor/admin dùng modal reassign riêng.
+ * Tab con — danh sách bệnh nhân CHƯA có counselor.
+ *
+ * Phase D — bác sĩ KHÔNG tự nhận bệnh nhân (việc gán là quyết định của
+ * giám sát viên). Chỉ supervisor/admin mới thấy nút "Gán"; bác sĩ thấy
+ * trạng thái "Chờ giám sát duyệt".
  */
 function UnassignedTab({ clients, isLoading, canClaim, onClaim }) {
   if (isLoading) {
@@ -355,57 +383,73 @@ function UnassignedTab({ clients, isLoading, canClaim, onClaim }) {
   }
   return (
     <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
-      <EditorialRowList stagger={140} increment={50}>
-        {clients.map((c) => {
-          const sev = clientSeverity(c)
-          return (
-            <EditorialRow key={c.id} interactive>
-              <div className="flex items-center gap-4">
-                <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
-                  style={{ backgroundColor: severityColor(sev) }}
-                >
-                  {c.fullName?.charAt(0)}
-                </div>
-                <div className="min-w-0 flex-1">
+      {/* Khung cuộn cố định: chiều cao section không phình theo số bệnh
+          nhân — danh sách tự cuộn trong 1 khung (ListView). */}
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách bệnh nhân chờ">
+          {clients.map((c) => {
+            const sev = clientSeverity(c)
+            return (
+              <EditorialRow key={c.id} interactive>
+                <div className="flex items-center gap-4">
                   <div
-                    className="truncate text-[16px] font-medium text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
+                    style={{ backgroundColor: severityColor(sev) }}
                   >
-                    {c.fullName}
+                    {c.fullName?.charAt(0)}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
-                    {c.anonCode && <span>Mã: {c.anonCode}</span>}
-                    <span className="inline-flex items-center gap-1">
-                      <Award className="h-3 w-3" />
-                      PHQ-9
-                      <span
-                        className="font-medium tabular-nums"
-                        style={{ color: severityColor(sev) }}
-                      >
-                        {c.phq9Score ?? '—'}/27
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className="truncate text-[16px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {c.fullName}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+                      {c.anonCode && <span>Mã: {c.anonCode}</span>}
+                      <span className="inline-flex items-center gap-1">
+                        <Award className="h-3 w-3" />
+                        PHQ-9
+                        <span
+                          className="font-medium tabular-nums"
+                          style={{ color: severityColor(sev) }}
+                        >
+                          {c.phq9Score ?? '—'}/27
+                        </span>
                       </span>
-                    </span>
+                    </div>
                   </div>
+                  <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                    {severityLabel(sev)}
+                  </div>
+                  {/*
+                    Phase D — bác sĩ KHÔNG tự nhận bệnh nhân. Việc gán bệnh
+                    nhân là quyết định của giám sát viên (xem
+                    `assertCounselorCannotSelfAccept` ở BE). Chỉ
+                    supervisor/admin mới gán được.
+                  */}
+                  {canClaim ? (
+                    <button
+                      type="button"
+                      onClick={() => onClaim(c)}
+                      className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    >
+                      <UserPlus className="h-3.5 w-3.5" />
+                      Gán
+                    </button>
+                  ) : (
+                    <span
+                      className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
+                      title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Chờ giám sát duyệt
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
-                  {severityLabel(sev)}
-                </div>
-                {canClaim && (
-                  <button
-                    type="button"
-                    onClick={() => onClaim(c)}
-                    className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-                  >
-                    <UserPlus className="h-3.5 w-3.5" />
-                    Nhận
-                  </button>
-                )}
-              </div>
-            </EditorialRow>
-          )
-        })}
-      </EditorialRowList>
+              </EditorialRow>
+            )
+          })}
+        </EditorialRowList>
     </EditorialSection>
   )
 }

@@ -1,5 +1,7 @@
 import { cn } from '@/lib/utils'
 
+import { useIsInEditorialList } from './EditorialListContext'
+
 /**
  * @file EditorialRow — atom row cho editorial list.
  *
@@ -8,6 +10,11 @@ import { cn } from '@/lib/utils'
  *
  * Khác với `<Card interactive>` ở chỗ: KHÔNG box, KHÔNG shadow, KHÔNG hover-lift.
  * Chỉ `hover:border-brand-400` khi interactive=true để feedback ngầm.
+ *
+ * `as` — tag HTML. Mặc định `'div'` (row đứng riêng). Khi nằm trong
+ * `EditorialRowList` thì component cha tự truyền `as='li'` để `<ol>` có đúng
+ * cấu trúc danh sách (`<ol><li>…</li></ol>`) — HTML không cho phép `<ol>`
+ * chứa thẻ `<div>` trực tiếp.
  *
  * @example
  *   <EditorialRow interactive size="md">
@@ -20,6 +27,7 @@ export function EditorialRow({
   interactive = false,
   divider = 'auto', // 'auto' | 'none'
   animationDelay,
+  as,
   children,
   className,
   ...props
@@ -29,8 +37,15 @@ export function EditorialRow({
 
   const border = divider === 'none' ? '' : 'border-b border-slate-200'
 
+  /**
+   * Đang nằm trong `EditorialRowList` → mặc định render `<li>` để `<ol>` có
+   * đúng cấu trúc danh sách. `as` tường minh (do caller truyền) vẫn ưu tiên.
+   */
+  const inList = useIsInEditorialList()
+  const Tag = as ?? (inList ? 'li' : 'div')
+
   return (
-    <div
+    <Tag
       className={cn(
         border,
         padding,
@@ -44,6 +59,6 @@ export function EditorialRow({
       {...props}
     >
       {children}
-    </div>
+    </Tag>
   )
 }

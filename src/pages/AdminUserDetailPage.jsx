@@ -226,7 +226,7 @@ export function AdminUserDetailPage() {
 
       {/* Quick stats */}
       <EditorialSection eyebrow="Hai." title="Tổng quan" animationDelay={120}>
-        <EditorialRowList stagger={140} increment={50}>
+        <EditorialRowList stagger={140} increment={50} scroll="Danh sách tổng quan">
           <EditorialRow>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
               <Stat
@@ -327,7 +327,7 @@ function Stat({ icon, label, value, tone = 'slate' }) {
 function ProfileTab({ form, setForm, onSave, saving }) {
   return (
     <div className="space-y-6 pt-6">
-      <EditorialRowList stagger={240} increment={50}>
+      <EditorialRowList stagger={240} increment={50} scroll="Danh sách hồ sơ & hành vi">
         <EditorialRow>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Họ và tên">
@@ -449,7 +449,7 @@ function ActivityTab({ userId }) {
 
   return (
     <div className="pt-6">
-      <EditorialRowList stagger={260} increment={40}>
+      <EditorialRowList stagger={260} increment={40} scroll="Danh sách hồ sơ & hành vi">
         {logs.map((log) => (
           <EditorialRow key={log.id} size="sm">
             <div className="flex flex-wrap items-baseline justify-between gap-3">

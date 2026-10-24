@@ -16,19 +16,20 @@ import {
   SelectValue,
 } from '@/components/ui'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
+import { severityLabel } from '@/core/format'
 
 const CRISIS_OPTIONS = [
   { value: 'all', label: 'Tất cả' },
-  { value: 'yes', label: 'Crisis competent ✓' },
-  { value: 'no', label: 'Không crisis competent' },
+  { value: 'yes', label: 'Đủ năng lực xử lý khủng hoảng ✓' },
+  { value: 'no', label: 'Chưa đủ năng lực xử lý khủng hoảng' },
 ]
 
 const MAX_SEV_OPTIONS = [
-  { value: 'all', label: 'Tất cả severity' },
-  { value: 'mild', label: 'Mild' },
-  { value: 'moderate', label: 'Moderate' },
-  { value: 'moderately-severe', label: 'Mod-Severe' },
-  { value: 'severe', label: 'Severe' },
+  { value: 'all', label: 'Tất cả mức độ' },
+  { value: 'mild', label: 'Nhẹ' },
+  { value: 'moderate', label: 'Trung bình' },
+  { value: 'moderately-severe', label: 'Trung bình nặng' },
+  { value: 'severe', label: 'Nặng' },
 ];
 
 /**
@@ -80,7 +81,7 @@ export function AdminCounselorsPage() {
           </div>
           <div className="min-w-[180px]">
             <Select value={filterCrisis} onValueChange={setFilterCrisis}>
-              <SelectTrigger aria-label="Crisis competent" className="h-9 text-[13px]">
+              <SelectTrigger aria-label="Năng lực xử lý khủng hoảng" className="h-9 text-[13px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -92,7 +93,7 @@ export function AdminCounselorsPage() {
           </div>
           <div className="min-w-[180px]">
             <Select value={filterMaxSev} onValueChange={setFilterMaxSev}>
-              <SelectTrigger aria-label="Max severity" className="h-9 text-[13px]">
+              <SelectTrigger aria-label="Mức độ tối đa" className="h-9 text-[13px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -122,7 +123,7 @@ export function AdminCounselorsPage() {
             message="Không có TVV nào khớp bộ lọc hiện tại."
           />
         ) : (
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách tham vấn viên">
             {filtered.map((c) => {
               const sevVariant =
                 c.maxSeverity === 'severe'
@@ -172,10 +173,10 @@ export function AdminCounselorsPage() {
                       {c.populationSuitability?.length || 0} nhóm
                     </div>
 
-                    {/* Max severity */}
+                    {/* Mức độ tối đa */}
                     <div className="hidden w-24 text-center sm:block">
                       <Badge variant={sevVariant} className="text-[10px]">
-                        {c.maxSeverity}
+                        {severityLabel(c.maxSeverity)}
                       </Badge>
                     </div>
 

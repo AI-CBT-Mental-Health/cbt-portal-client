@@ -93,7 +93,7 @@ export function AdminCrisisResourcesPage() {
             message="Chưa có hotline nào. Bấm 'Thêm đường dây' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50}>
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách hotline">
             {items.map((r) => (
               <EditorialRow key={r.id}>
                 <div className="flex items-center gap-4">

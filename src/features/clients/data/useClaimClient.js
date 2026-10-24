@@ -3,12 +3,16 @@
  *
  * Phase 5A (ADR-001 §4.3):
  *  - `useUnassignedClients()` — danh sách bệnh nhân chưa được gán counselor
- *    nào. Therapist dùng để tìm ca cần nhận; supervisor dùng để audit.
- *  - `useClaimClient()` — therapist tự gán mình làm counselor cho 1 ca
- *    unassigned. Sau khi claim, mọi `connection_requests` pending của client
- *    đó sẽ bị huỷ (cancel với `via: 'claim'`).
+ *    nào. Therapist dùng để theo dõi pool chờ phân công; supervisor dùng để
+ *    audit và gán.
+ *  - `useClaimClient()` — supervisor/admin gán counselor cho 1 ca unassigned.
+ *    Sau khi gán, mọi `connection_requests` pending của client đó sẽ bị huỷ
+ *    (cancel với `via: 'claim'`).
  *  - `useReassignClient()` — supervisor/admin đổi counselor cho client.
  *    counselorId = null để gỡ counselor hiện tại.
+ *
+ * Phase D — **bác sĩ KHÔNG tự claim**: việc gán bệnh nhân là quyết định của
+ * giám sát viên (BE trả 403 cho role `therapist`).
  *
  * Lưu ý: hook này KHÔNG can thiệp vào heuristic/LLM ở accept flow — chỉ tác
  * động lên `client_profiles.assigned_counselor_id`. Accept flow riêng (xem
@@ -46,7 +50,9 @@ export function useUnassignedClients() {
 }
 
 /**
- * Therapist tự gán mình làm counselor cho 1 bệnh nhân unassigned.
+ * Supervisor/admin gán counselor cho 1 bệnh nhân unassigned.
+ *
+ * Phase D — bác sĩ KHÔNG tự nhận bệnh nhân; BE trả 403 cho role `therapist`.
  *
  * @returns {import('@tanstack/react-query').UseMutationResult<
  *   { clientId: string, assignedCounselorId: string, pendingCancelled: string[] },

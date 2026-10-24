@@ -153,7 +153,7 @@ describe('buildClientDossier', () => {
     expect(buildClientDossier({ client: null }, NOW)).toBeNull()
   })
 
-  it('gắn khoá học có buổi học tương ứng', () => {
+  it('gắn chương trình giảng dạy có buổi học tương ứng', () => {
     const sessions = [
       { id: 's1', clientName: 'Nguyễn Minh Anh', courseId: 'curriculum-depression-001' },
     ]

@@ -18,18 +18,18 @@ import { cn } from '@/lib/utils'
 
 const ROLE_TABS = [
   { id: 'all', label: 'Tất cả' },
-  { id: 'client', label: 'Clients' },
-  { id: 'therapist', label: 'Therapists' },
-  { id: 'supervisor', label: 'Supervisors' },
+  { id: 'client', label: 'Bệnh nhân' },
+  { id: 'therapist', label: 'Tham vấn viên' },
+  { id: 'supervisor', label: 'Giám sát viên' },
   { id: 'highrisk', label: 'PHQ-9≥10' },
-  { id: 'hardblock', label: 'Hard-block' },
+  { id: 'hardblock', label: 'Bị chặn' },
 ]
 
 const ROLE_LABELS = {
-  client: 'client',
-  therapist: 'therapist',
-  supervisor: 'supervisor',
-  admin: 'admin',
+  client: 'Bệnh nhân',
+  therapist: 'Tham vấn viên',
+  supervisor: 'Giám sát viên',
+  admin: 'Quản trị viên',
 }
 
 /**
@@ -96,7 +96,7 @@ export function AdminUsersPage() {
         <EditorialCallout
           tone="rose"
           label="Cần hỗ trợ ngay"
-          message={`${hardBlockCount} clients đang trong tình trạng hard-block (PHQ-9 Q9≥1 hoặc tổng ≥15).`}
+          message={`${hardBlockCount} bệnh nhân đang bị chặn (PHQ-9 Q9≥1 hoặc tổng ≥15).`}
         />
       )}
 
@@ -138,7 +138,7 @@ export function AdminUsersPage() {
             message="Không có người dùng nào khớp bộ lọc."
           />
         ) : (
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách">
             {filtered.map((u) => (
               <EditorialRow
                 key={u.id}
@@ -203,7 +203,7 @@ export function AdminUsersPage() {
                     {u.hardBlock && (
                       <Badge variant="high" className="text-[10px]">
                         <ShieldAlert className="mr-1 inline h-3 w-3" />
-                        Hard-block
+                        Bị chặn
                       </Badge>
                     )}
                     <Badge variant="brand" className="text-[10px]">

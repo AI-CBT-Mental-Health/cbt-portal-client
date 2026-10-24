@@ -69,6 +69,7 @@ export function severityColor(level) {
 
 const SEVERITY_LABELS = {
   none: 'Không',
+  minimal: 'Không đáng kể',
   mild: 'Nhẹ',
   moderate: 'Trung bình',
   moderately_severe: 'TB nặng',

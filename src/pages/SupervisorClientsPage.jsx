@@ -154,16 +154,18 @@ export function SupervisorClientsPage() {
           />
         ) : (
           <EditorialSection title="Danh sách" animationDelay={120} className="border-b-0">
-            <EditorialRowList stagger={140} increment={50}>
-              {visible.map((c) => (
-                <ClientRow
-                  key={c.id}
-                  client={c}
-                  onReassign={openReassign}
-                  onUnassign={openUnassign}
-                />
-              ))}
-            </EditorialRowList>
+            {/* Khung cuộn cố định: chiều cao section không phình theo số
+                bệnh nhân — danh sách tự cuộn trong 1 khung (ListView). */}
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách">
+                {visible.map((c) => (
+                  <ClientRow
+                    key={c.id}
+                    client={c}
+                    onReassign={openReassign}
+                    onUnassign={openUnassign}
+                  />
+                ))}
+              </EditorialRowList>
           </EditorialSection>
         )
       ) : (
@@ -293,11 +295,13 @@ function UnassignedList({ clients, isLoading, onReassign }) {
   }
   return (
     <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
-      <EditorialRowList stagger={140} increment={50}>
-        {clients.map((c) => (
-          <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
-        ))}
-      </EditorialRowList>
+      {/* Khung cuộn cố định: chiều cao section không phình theo số bệnh
+          nhân — danh sách tự cuộn trong 1 khung (ListView). */}
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách bệnh nhân chờ">
+          {clients.map((c) => (
+            <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
+          ))}
+        </EditorialRowList>
     </EditorialSection>
   )
 }

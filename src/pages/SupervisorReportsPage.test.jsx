@@ -58,11 +58,11 @@ const FULL_ANALYTICS = {
     { day: 'CN', label: 'CN', value: 30 },
   ],
   phq9Distribution: [
-    { bucket: '0–4 (minimal)', count: 8, percent: 18 },
-    { bucket: '5–9 (mild)', count: 14, percent: 32 },
-    { bucket: '10–14 (moderate)', count: 12, percent: 27 },
-    { bucket: '15–19 (mod-severe)', count: 7, percent: 16 },
-    { bucket: '20–27 (severe)', count: 3, percent: 7 },
+    { bucket: '0–4 (không đáng kể)', count: 8, percent: 18 },
+    { bucket: '5–9 (nhẹ)', count: 14, percent: 32 },
+    { bucket: '10–14 (trung bình)', count: 12, percent: 27 },
+    { bucket: '15–19 (trung bình nặng)', count: 7, percent: 16 },
+    { bucket: '20–27 (nặng)', count: 3, percent: 7 },
   ],
   curriculumCompletion: [
     { curriculumId: 'curriculum-depression-001', curriculumName: 'Brief CBT — Trầm cảm', enrolled: 18, completed: 12, rate: 67, avgImprovement: 52 },
@@ -103,7 +103,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     // 4 KPI captions supervisor-specific
     expect(html).toContain('Tổng phiên')
     expect(html).toContain('Thời lượng TB')
-    expect(html).toContain('Hoàn thành homework')
+    expect(html).toContain('Hoàn thành bài tập')
     expect(html).toContain('PHQ-9 cải thiện TB')
     // EditorialStat caption có tracking-[0.16em]
     expect(html).toContain('tracking-[0.16em]')
@@ -139,13 +139,13 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     const html = renderWithRouter(<SupervisorReportsPage />)
     expect(html).toMatch(/Ba<!-- -->\.|Ba\./)
     // Tổng client: 8+14+12+7+3 = 44
-    expect(html).toContain('PHQ-9 Distribution (44 KH)')
+    expect(html).toContain('Phân bố PHQ-9 (44 KH)')
     // 5 bucket labels — match bucket string + count liền sau
-    expect(html).toContain('0–4 (minimal)')
-    expect(html).toContain('5–9 (mild)')
-    expect(html).toContain('10–14 (moderate)')
-    expect(html).toContain('15–19 (mod-severe)')
-    expect(html).toContain('20–27 (severe)')
+    expect(html).toContain('0–4 (không đáng kể)')
+    expect(html).toContain('5–9 (nhẹ)')
+    expect(html).toContain('10–14 (trung bình)')
+    expect(html).toContain('15–19 (trung bình nặng)')
+    expect(html).toContain('20–27 (nặng)')
     // Count + percent từng bucket — count nằm trong span rồi % ở span nested
     expect(html).toMatch(/>8<[\s\S]{0,200}>18<!--\s*-->%</)
     expect(html).toMatch(/>3<[\s\S]{0,200}>7<!--\s*-->%</)
@@ -175,7 +175,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     // Empty messages
     expect(html).toContain('Chưa có phiên nào trong tuần này')
     expect(html).toContain('Chưa có dữ liệu PHQ-9')
-    expect(html).toContain('Chưa có curriculum nào được gán cho bệnh nhân')
+    expect(html).toContain('Chưa có chương trình giảng dạy nào được gán cho bệnh nhân')
   })
 
   it('loading state: "Tải..." ở các section có data, KPI hiển thị "—"', () => {

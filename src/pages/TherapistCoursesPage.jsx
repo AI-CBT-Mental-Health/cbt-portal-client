@@ -1,5 +1,5 @@
 /**
- * @file TherapistCoursesPage — kho khóa học cho tham vấn viên (2 tab).
+ * @file TherapistCoursesPage — kho chương trình giảng dạy cho tham vấn viên (2 tab).
  *
  * ## Vì sao khôi phục trang này
  *
@@ -137,15 +137,15 @@ export function TherapistCoursesPage() {
                 },
               ]
         await createMutation.mutateAsync({ ...patch, sessions })
-        push('success', 'Đã tạo curriculum mới.')
+        push('success', 'Đã tạo chương trình giảng dạy mới.')
       } else {
         await updateMutation.mutateAsync({ id: editing.id, patch })
-        push('success', 'Đã lưu thay đổi curriculum.')
+        push('success', 'Đã lưu thay đổi chương trình giảng dạy.')
       }
       setEditing(null)
     } catch (err) {
       // Giữ modal mở — `CourseEditorModal` tự hiển thị lỗi qua prop `error`.
-      push('error', err?.message || 'Không lưu được curriculum.')
+      push('error', err?.message || 'Không lưu được chương trình giảng dạy.')
       throw err
     }
   }
@@ -156,9 +156,9 @@ export function TherapistCoursesPage() {
     setDeletingId(null)
     try {
       await deleteMutation.mutateAsync(id)
-      push('success', 'Đã xoá curriculum.')
+      push('success', 'Đã xoá chương trình giảng dạy.')
     } catch (err) {
-      push('error', err?.message || 'Không xoá được curriculum.')
+      push('error', err?.message || 'Không xoá được chương trình giảng dạy.')
     }
   }
 
@@ -169,7 +169,7 @@ export function TherapistCoursesPage() {
       // Chuyển sang tab kho riêng để user thấy kết quả ngay.
       setTab('personal')
     } catch (err) {
-      push('error', err?.message || 'Không sao chép được curriculum.')
+      push('error', err?.message || 'Không sao chép được chương trình giảng dạy.')
     }
   }
 
@@ -177,9 +177,9 @@ export function TherapistCoursesPage() {
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
         eyebrow="Kho."
-        title="Khóa học"
-        em="của tôi"
-        description="Sao chép curriculum từ kho chung, hoặc tự soạn khoá học riêng để giao cho bệnh nhân."
+        title="Chương trình"
+        em="giảng dạy"
+        description="Sao chép chương trình giảng dạy từ kho chung, hoặc tự soạn chương trình riêng để giao cho bệnh nhân."
       />
 
       <EditorialTabBar
@@ -199,8 +199,8 @@ export function TherapistCoursesPage() {
         title={isGlobalTab ? 'Kho chung' : 'Kho của tôi'}
         description={
           isGlobalTab
-            ? 'Curriculum mẫu do hệ thống soạn sẵn theo chuẩn CBT. Sao chép về kho của tôi để sửa riêng.'
-            : 'Curriculum bạn sở hữu — sửa được, xoá được, giao cho bệnh nhân trong session chat.'
+            ? 'Chương trình giảng dạy mẫu do hệ thống soạn sẵn theo chuẩn CBT. Sao chép về kho của tôi để sửa riêng.'
+            : 'Chương trình giảng dạy bạn sở hữu — sửa được, xoá được, giao cho bệnh nhân trong phiên chat.'
         }
         animationDelay={120}
         meta={
@@ -213,31 +213,31 @@ export function TherapistCoursesPage() {
               data-testid="therapist-courses-add"
             >
               <Plus className="h-3.5 w-3.5" />
-              Soạn curriculum mới
+              Soạn chương trình mới
             </button>
           ) : null
         }
       >
         {isLoading ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách curriculum." />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách chương trình giảng dạy." />
         ) : visible.length === 0 ? (
           <EditorialEmpty
             eyebrow={isGlobalTab ? 'Trống.' : 'Mới.'}
             message={
               isGlobalTab
-                ? 'Kho chung hiện chưa có curriculum nào.'
-                : 'Bạn chưa có curriculum riêng. Sao chép từ kho chung hoặc tự soạn mới.'
+                ? 'Kho chung hiện chưa có chương trình giảng dạy nào.'
+                : 'Bạn chưa có chương trình giảng dạy riêng. Sao chép từ kho chung hoặc tự soạn mới.'
             }
             cta={
               isGlobalTab ? null : (
                 <Button variant="brand" onClick={handleOpenCreate} className="gap-1.5">
-                  <Plus className="h-4 w-4" /> Soạn curriculum đầu tiên
+                  <Plus className="h-4 w-4" /> Soạn chương trình đầu tiên
                 </Button>
               )
             }
           />
         ) : (
-          <EditorialRowList stagger={200} increment={50}>
+          <EditorialRowList stagger={200} increment={50} scroll="Danh sách chương trình">
             {visible.map((c) => (
               <CurriculumRow
                 key={c.id}
@@ -266,9 +266,9 @@ export function TherapistCoursesPage() {
         <ConfirmAction
           open
           onCancel={() => setDeletingId(null)}
-          confirmLabel="Xoá curriculum"
-          prompt="Xoá curriculum khỏi kho của tôi?"
-          hint="Curriculum sẽ được xoá mềm — bệnh nhân đã giao vẫn xem được."
+          confirmLabel="Xoá chương trình giảng dạy"
+          prompt="Xoá chương trình giảng dạy khỏi kho của tôi?"
+          hint="Chương trình giảng dạy sẽ được xoá mềm — bệnh nhân đã giao vẫn xem được."
           onConfirm={handleConfirmDelete}
         />
       )}

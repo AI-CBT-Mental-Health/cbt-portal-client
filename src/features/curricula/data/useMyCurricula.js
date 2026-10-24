@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/core/http/httpClient'
 
 /**
- * @file Mutation hooks cho "Khóa học của tôi".
+ * @file Mutation hooks cho "Chương trình giảng dạy của tôi".
  *
  * Trước đây đây là localStorage overlay (`mockMyCourses.js` + `myCoursesStore`).
  * Nay mọi thao tác clone / publish / sửa / xoá đi qua API thật:
@@ -81,7 +81,7 @@ export function useUpdateCurriculum() {
   })
 }
 
-/** Xoá khóa học của tôi (BE xoá mềm). */
+/** Xoá chương trình giảng dạy của tôi (BE xoá mềm). */
 export function useDeleteCurriculum() {
   const queryClient = useQueryClient()
   return useMutation({

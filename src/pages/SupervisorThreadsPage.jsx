@@ -47,7 +47,7 @@ import { cn } from '@/lib/utils'
  * Thao tác triage ghi thật qua `PATCH /alerts/:id` nên có audit trail ai đã xử lý.
  */
 const severityMeta = {
-  high: { label: 'CRISIS', color: 'destructive', icon: ShieldAlert },
+  high: { label: 'Khủng hoảng', color: 'destructive', icon: ShieldAlert },
   medium: { label: 'Cảnh báo', color: 'warning', icon: AlertTriangle },
   low: { label: 'Theo dõi', color: 'info', icon: Eye },
 }
@@ -119,7 +119,7 @@ export function SupervisorThreadsPage() {
           {[
             {
               value: crisisCount,
-              caption: 'CRISIS',
+              caption: 'Khủng hoảng',
               severity: crisisCount > 0 ? 'severe' : null,
               Icon: ShieldAlert,
             },
@@ -188,7 +188,7 @@ export function SupervisorThreadsPage() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-5">
               <div className="lg:col-span-2">
-                <EditorialRowList stagger={240} increment={50}>
+                <EditorialRowList stagger={240} increment={50} scroll="Danh sách cảnh báo">
                   {filtered.map((a) => {
                     const meta = severityMeta[a.severity] ?? severityMeta.low
                     const Icon = meta.icon
@@ -334,7 +334,7 @@ function AlertDetail({
 
       {alert.severity === 'high' && (
         <Alert variant="crisis">
-          <strong>CRISIS DETECTED.</strong> Cần review ngay lập tức và liên hệ bệnh nhân.
+          <strong>PHÁT HIỆN KHỦNG HOẢNG.</strong> Cần xem lại ngay lập tức và liên hệ bệnh nhân.
         </Alert>
       )}
 

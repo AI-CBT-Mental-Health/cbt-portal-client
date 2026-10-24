@@ -68,7 +68,7 @@ export function DragHandle({ listeners, isDragging, className }) {
     <button
       type="button"
       {...listeners}
-      aria-label="Keo de sap xep lai"
+      aria-label="Kéo để sắp xếp lại"
       className={cn(
         'inline-flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center',
         'rounded text-[var(--color-muted)] transition-colors duration-150',
@@ -109,10 +109,11 @@ function SortableItem({ id, children }) {
   }
 
   return (
-    <div
+    <li
       ref={setNodeRef}
       style={style}
       {...attributes}
+      role="listitem"
       className={cn(
         'transition-shadow duration-200',
         isDragging &&
@@ -120,7 +121,7 @@ function SortableItem({ id, children }) {
       )}
     >
       {children({ listeners, isDragging })}
-    </div>
+    </li>
   )
 }
 
@@ -231,7 +232,7 @@ export function SortableList({ items, keyOf, renderItem, onReorder, emptyState, 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={display.map(keyOf)} strategy={verticalListSortingStrategy}>
-        <ul className={cn('space-y-2', className)}>
+        <ul className={cn('space-y-2', className)} role="list">
           {display.map((it, idx) => (
             <SortableItem key={keyOf(it)} id={keyOf(it)}>
               {({ listeners, isDragging }) => {

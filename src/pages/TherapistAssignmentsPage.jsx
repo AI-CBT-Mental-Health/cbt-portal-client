@@ -1,8 +1,8 @@
 /**
  * @file TherapistAssignmentsPage — trung tâm bài tập cho tham vấn viên.
  *
- * LÝ DO TÁCH RA KHỎI TRANG "KHOÁ HỌC":
- * Giao bài tập là việc độc lập với khóa học — tham vấn viên có thể giao bài
+ * LÝ DO TÁCH RA KHỎI TRANG "CHƯƠNG TRÌNH GIẢNG DẠY":
+ * Giao bài tập là việc độc lập với chương trình giảng dạy — tham vấn viên có thể giao bài
  * cho bệnh nhân bất kể bệnh nhân có đang theo chương trình nào hay không. Trước
  * đây nút giao chỉ nằm trong `/therapist/courses` nên tìm rất khó, và không
  * có chỗ nào xem lại "đã giao gì, ai làm được mấy điểm".
@@ -257,13 +257,13 @@ function AssignmentsBody({
           <div className="max-w-[220px]">
             <Select value={courseId} onValueChange={setCourseId}>
               <SelectTrigger
-                aria-label="Lọc theo khóa học"
+                aria-label="Lọc theo chương trình giảng dạy"
                 className="h-10 w-full rounded-none border-0 border-b border-slate-300 bg-transparent px-1 text-sm shadow-none focus:border-brand-600 focus:ring-0 data-[placeholder]:text-[var(--color-muted)]"
               >
-                <SelectValue placeholder="— Mọi khóa học —" />
+                <SelectValue placeholder="— Mọi chương trình giảng dạy —" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">— Mọi khóa học —</SelectItem>
+                <SelectItem value="">— Mọi chương trình giảng dạy —</SelectItem>
                 {curricula.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.shortTitle || c.title}
@@ -289,7 +289,7 @@ function AssignmentsBody({
           animationDelay={200}
           className="border-b-0"
         >
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách bài tập">
             {visible.map((a) => (
               <AssignmentRow key={a.id} assignment={a} />
             ))}

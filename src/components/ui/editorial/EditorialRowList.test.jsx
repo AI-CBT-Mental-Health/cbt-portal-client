@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { EditorialRow } from './EditorialRow'
 import { EditorialRowList } from './EditorialRowList'
 
 describe('EditorialRowList', () => {
@@ -68,5 +69,60 @@ describe('EditorialRowList', () => {
       </EditorialRowList>,
     )
     expect(html).toContain('mt-6')
+  })
+
+  it('container có role="list" để giữ ngữ nghĩa danh sách (Tailwind preflight bỏ list-style)', () => {
+    const html = renderToStaticMarkup(
+      <EditorialRowList>
+        <li>x</li>
+      </EditorialRowList>,
+    )
+    expect(html).toContain('role="list"')
+  })
+
+  it('EditorialRow bên trong được ép thành <li> để cấu trúc <ol><li> hợp lệ', () => {
+    const html = renderToStaticMarkup(
+      <EditorialRowList>
+        <EditorialRow>A</EditorialRow>
+        <EditorialRow>B</EditorialRow>
+      </EditorialRowList>,
+    )
+    // Mỗi row phải là <li>, không phải <div> — HTML không cho <ol> chứa <div>.
+    expect(html).toMatch(/<li[^>]*>A<\/li>/)
+    expect(html).toMatch(/<li[^>]*>B<\/li>/)
+    expect(html).not.toMatch(/<div[^>]*>A<\/div>/)
+  })
+
+  it('không ép prop `as` lên thẻ DOM gốc (tránh React warning)', () => {
+    const html = renderToStaticMarkup(
+      <EditorialRowList>
+        <li>x</li>
+      </EditorialRowList>,
+    )
+    expect(html).not.toContain('as=')
+  })
+
+  it('EditorialRow bọc trong component riêng vẫn render <li> (context, không phụ thuộc cloneElement)', () => {
+    // Row component do page tự định nghĩa — child trực tiếp của list KHÔNG
+    // phải `EditorialRow` nên `cloneElement` không can thiệp được.
+    function CustomRow({ label }) {
+      return <EditorialRow>{label}</EditorialRow>
+    }
+
+    const html = renderToStaticMarkup(
+      <EditorialRowList>
+        <CustomRow label="A" />
+        <CustomRow label="B" />
+      </EditorialRowList>,
+    )
+    expect(html).toMatch(/<li[^>]*>A<\/li>/)
+    expect(html).toMatch(/<li[^>]*>B<\/li>/)
+    expect(html).not.toMatch(/<div[^>]*>A<\/div>/)
+  })
+
+  it('EditorialRow đứng ngoài list vẫn render <div> (không ép li sai chỗ)', () => {
+    const html = renderToStaticMarkup(<EditorialRow>X</EditorialRow>)
+    expect(html).toMatch(/^<div[^>]*>/)
+    expect(html).not.toMatch(/^<li/)
   })
 })

@@ -35,7 +35,7 @@ const SEVERITY_UI = {
     icon: Siren,
     ring: 'bg-rose-100 text-rose-700',
     badge: 'destructive',
-    label: 'CRISIS',
+    label: 'Khủng hoảng',
   },
   medium: {
     icon: AlertTriangle,
@@ -53,10 +53,10 @@ const SEVERITY_UI = {
 
 /** Gợi ý hành động theo loại alert — không phải dữ liệu từ server. */
 const TYPE_ACTION = {
-  crisis: 'Liên hệ bệnh nhân ngay, đảm bảo đã nhận hotline 111/115, tạo Safety Plan',
-  chat_risk: 'Review nội dung chat và liên hệ bệnh nhân trong 24h',
-  phq9: 'Review kết quả với tham vấn viên phụ trách',
-  supervision: 'Nhắc nhở tham vấn viên review ghi chú',
+  crisis: 'Liên hệ bệnh nhân ngay, đảm bảo đã nhận hotline 111/115, tạo Kế hoạch an toàn',
+  chat_risk: 'Xem lại nội dung chat và liên hệ bệnh nhân trong 24 giờ',
+  phq9: 'Xem lại kết quả với tham vấn viên phụ trách',
+  supervision: 'Nhắc nhở tham vấn viên xem lại ghi chú',
   engagement: 'Gửi nhắc nhở bệnh nhân',
 }
 
@@ -91,7 +91,7 @@ export function AdminAlertsPage() {
   ).length
 
   const stats = [
-    { value: crisisCount, caption: 'CRISIS active', Icon: Siren, severity: crisisCount > 0 ? 'severe' : null },
+    { value: crisisCount, caption: 'Khủng hoảng đang mở', Icon: Siren, severity: crisisCount > 0 ? 'severe' : null },
     { value: activeCount, caption: 'Chờ xử lý', Icon: AlertTriangle, severity: activeCount > 0 ? 'moderate' : null },
     { value: closedCount, caption: 'Đã đóng', Icon: CheckCircle2, severity: null },
     { value: alerts.length, caption: 'Tổng', Icon: ShieldAlert, severity: null },
@@ -103,7 +103,7 @@ export function AdminAlertsPage() {
         eyebrow="Một."
         title="Cảnh báo"
         em="hệ thống"
-        description="Theo dõi các sự kiện quan trọng: crisis, phát hiện ngôn ngữ trong chat, PHQ-9 tăng cao."
+        description="Theo dõi các sự kiện quan trọng: khủng hoảng, phát hiện ngôn ngữ trong chat, PHQ-9 tăng cao."
       />
 
       {/* Stats — editorial 4-up */}
@@ -149,7 +149,7 @@ export function AdminAlertsPage() {
               message="Trạng thái này không có sự kiện nào được ghi nhận."
             />
           ) : (
-            <EditorialRowList stagger={240} increment={50}>
+            <EditorialRowList stagger={240} increment={50} scroll="Danh sách">
               {filtered.map((a) => {
                 const ui = SEVERITY_UI[a.severity] ?? SEVERITY_UI.low
                 const Icon = ui.icon

@@ -135,11 +135,13 @@ export function SupervisorReviewPage() {
               }
             />
           ) : (
-            <EditorialRowList stagger={140} increment={60}>
-              {requests.map((r) => (
-                <ReviewRow key={r.id} request={r} />
-              ))}
-            </EditorialRowList>
+            /* Khung cuộn cố định: chiều cao section không phình theo số
+               yêu cầu — danh sách tự cuộn trong 1 khung (ListView). */
+            <EditorialRowList stagger={140} increment={60} scroll="Danh sách hộp duyệt">
+                {requests.map((r) => (
+                  <ReviewRow key={r.id} request={r} />
+                ))}
+              </EditorialRowList>
           )}
         </div>
       </EditorialSection>

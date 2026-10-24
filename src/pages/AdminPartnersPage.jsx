@@ -66,7 +66,7 @@ export function AdminPartnersPage() {
           eyebrow="CMS"
           title="Quản lý"
           em="đối tác"
-          description="Logo và tên đối tác hiển thị trong 'TrustBadges'."
+          description="Logo và tên đối tác hiển thị ở dải logo chứng nhận trên trang chủ."
         />
         <button
           type="button"
@@ -92,7 +92,7 @@ export function AdminPartnersPage() {
             message="Chưa có đối tác nào. Bấm 'Thêm đối tác' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50}>
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách đối tác">
             {items.map((p) => (
               <EditorialRow key={p.id}>
                 <div className="flex items-center gap-4">

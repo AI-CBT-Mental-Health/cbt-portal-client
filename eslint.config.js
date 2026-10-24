@@ -54,6 +54,41 @@ export default defineConfig([
       // trên Radix primitives). Hạ cấp thành warn thay vì error.
       'jsx-a11y/role-has-required-aria-props': 'warn',
       'jsx-a11y/no-interactive-element-to-noninteractive-role': 'warn',
+
+      // ─── `no-redundant-roles` + Tailwind preflight ────────────────────
+      //
+      // Rule này cho rằng `<ol>`/`<li>` ĐÃ có implicit role nên khai báo
+      // `role="list"`/`role="listitem"` là thừa. Điều đó chỉ đúng khi browser
+      // suy ra semantics từ tag — nhưng Tailwind v4 preflight đặt:
+      //
+      //   node_modules/tailwindcss/preflight.css:202-205
+      //     ol, ul, menu { list-style: none; margin: 0; padding: 0; }
+      //
+      // Safari (WebKit) coi một `<ol>` bị `list-style: none` là **không còn
+      // là list** → mất ngữ nghĩa "danh sách" trong accessibility tree, AT
+      // và reader mode bỏ qua nó.
+      //
+      // Khuyến nghị chuẩn (WebKit/Safari accessibility): khai báo role tường
+      // minh để khôi phục semantics. Option của rule key theo **tên element**.
+      'jsx-a11y/no-redundant-roles': [
+        'error',
+        { ol: ['list'], li: ['listitem'], ul: ['list'] },
+      ],
+
+      // ─── `no-noninteractive-tabindex` + vùng cuộn ─────────────────────
+      //
+      // Khung cuộn cố định (`max-h` + `overflow-y-auto`) phải có
+      // `tabIndex={0}` để người dùng bàn phím (và screen reader) có thể
+      // cuộn vào bên trong — nếu không, vùng này không thể tiếp cận bằng
+      // bàn phím. Đây là khuyến nghị chuẩn của WAI-ARIA cho "scrollable
+      // region" (https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/).
+      //
+      // Rule mặc định cấm `tabIndex` trên role không interactive (region,
+      // group, …) → cho phép riêng `region` để dùng cho khung cuộn.
+      'jsx-a11y/no-noninteractive-tabindex': [
+        'error',
+        { tags: [], roles: ['region'] },
+      ],
     },
   },
   {

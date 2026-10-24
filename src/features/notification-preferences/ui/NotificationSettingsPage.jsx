@@ -210,9 +210,9 @@ export function NotificationSettingsPage() {
       </section>
 
       <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-gray-900">Quiet hours</h2>
+        <h2 className="text-lg font-medium text-gray-900">Giờ yên lặng</h2>
         <p className="mt-0.5 text-sm text-gray-500">
-          Trong khoảng thời gian này, notification không khẩn cấp sẽ không gửi. Crisis alert luôn gửi.
+          Trong khoảng thời gian này, thông báo không khẩn cấp sẽ không gửi. Cảnh báo khủng hoảng luôn được gửi.
         </p>
         <div className="mt-3 flex items-center gap-3">
           <label htmlFor="quiet-hours-start" className="text-sm text-gray-700">Từ</label>

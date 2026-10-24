@@ -68,7 +68,7 @@ export function ClientQuizPage() {
       <div className="cbt-section-heading" data-divider="true">
         <h6>Ôn tập</h6>
         <h4>Quiz <em>CBT</em></h4>
-        <p>AI tạo câu hỏi từ nội dung các handout và curriculum của bạn.</p>
+        <p>AI tạo câu hỏi từ nội dung các tài liệu và chương trình giảng dạy của bạn.</p>
       </div>
 
       {!quiz && (

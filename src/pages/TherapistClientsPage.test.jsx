@@ -71,7 +71,26 @@ describe('TherapistClientsPage — editorial style', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
     expect(html).toMatch(/border-b-2 border-slate-900/)
     expect(html).toContain('Của tôi')
-    expect(html).toContain('Bệnh nhân chờ')
+  })
+
+  it('Phase D: bác sĩ KHÔNG thấy tab "Bệnh nhân chờ" (việc duyệt là của supervisor)', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).not.toContain('Bệnh nhân chờ')
+    // Không có nút "Nhận" (tự gán bệnh nhân) cho bác sĩ.
+    expect(html).not.toContain('>Nhận<')
+  })
+
+  it('danh sách nằm trong khung cuộn cố định (max-height + overflow-y-auto)', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toContain('max-h-[70vh]')
+    expect(html).toContain('overflow-y-auto')
+    expect(html).toContain('overscroll-contain')
+  })
+
+  it('danh sách có ngữ nghĩa ListView (<ol role="list"> + <li>)', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html).toContain('role="list"')
+    expect(html).toMatch(/<li[^>]*>/)
   })
 
   it('filter pills là underline editorial chứ không pill tròn bg-eduwell', () => {

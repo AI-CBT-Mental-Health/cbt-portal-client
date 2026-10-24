@@ -36,7 +36,7 @@ export function sessionsOfClient(sessions, clientId) {
 }
 
 /**
- * Suy ra khoá học của bệnh nhân từ lịch hẹn: lấy `courseId` xuất hiện nhiều nhất.
+ * Suy ra chương trình giảng dạy của bệnh nhân từ lịch hẹn: lấy `courseId` xuất hiện nhiều nhất.
  *
  * Bỏ qua buổi chưa gán khoá (ví dụ buổi intake của bệnh nhân mới).
  *
@@ -134,7 +134,7 @@ export function resolveFromScheduleSession({ session, curricula }) {
 /**
  * Tất cả chương trình 1 bệnh nhân có thể đang học, kèm buổi hiện tại.
  *
- * Dùng cho dropdown 2 cấp trong wizard giao bài tập: chọn khoá học → chọn buổi.
+ * Dùng cho dropdown 2 cấp trong wizard giao bài tập: chọn chương trình giảng dạy → chọn buổi.
  * Nếu bệnh nhân có nhiều khoá trong lịch, trả về tất cả để bác sĩ chọn đúng;
  * khoá chính (đang trị) đứng đầu và được đánh dấu.
  *

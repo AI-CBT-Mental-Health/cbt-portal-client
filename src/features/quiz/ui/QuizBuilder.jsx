@@ -545,7 +545,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           animationDelay={0}
           className="border-b-0"
         >
-          <EditorialRowList stagger={0} increment={0}>
+          <EditorialRowList stagger={0} increment={0} scroll="Danh sách câu hỏi">
             {quiz.questions.map((q, i) => {
               const Editor = EDITORS[q.type]
               const isExpanded = expandedIdx === i

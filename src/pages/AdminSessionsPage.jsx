@@ -43,7 +43,7 @@ const STATUS_FILTER_OPTIONS = [
 
 /** Filter option cho dropdown "Curriculum" (filter row). */
 const CURRICULUM_FILTER_OPTIONS = [
-  { value: 'all', label: 'Tất cả curriculum' },
+  { value: 'all', label: 'Tất cả chương trình' },
   { value: 'CBT Trầm cảm', label: 'CBT Trầm cảm' },
   { value: 'CBT Lo âu', label: 'CBT Lo âu' },
   { value: 'CBT Panic/PTSD', label: 'CBT Panic/PTSD' },
@@ -118,7 +118,7 @@ export function AdminSessionsPage() {
         eyebrow="Một."
         title="Phiên trị"
         em="liệu"
-        description="Tổng quan tất cả phiên trị liệu với filter lâm sàng theo trạng thái và curriculum."
+        description="Tổng quan tất cả phiên trị liệu với filter lâm sàng theo trạng thái và chương trình giảng dạy."
       />
 
       {/* KPIs */}
@@ -169,7 +169,7 @@ export function AdminSessionsPage() {
           </div>
           <div className="min-w-[200px]">
             <Select value={filterCurriculum} onValueChange={setFilterCurriculum}>
-              <SelectTrigger aria-label="Curriculum" className="h-9 text-[13px]">
+              <SelectTrigger aria-label="Chương trình giảng dạy" className="h-9 text-[13px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -200,7 +200,7 @@ export function AdminSessionsPage() {
             message="Không có phiên nào khớp bộ lọc."
           />
         ) : (
-          <EditorialRowList stagger={340} increment={50}>
+          <EditorialRowList stagger={340} increment={50} scroll="Danh sách phiên">
             {filtered.map((s) => {
               const meta = statusMeta[s.status] ?? statusMeta.scheduled
               return (

@@ -196,7 +196,13 @@ export function ClientChatPage() {
   const isMediumCrisis = crisis?.severity === 'medium'
 
   return (
-    <div className="relative">
+    /**
+     * Root cần `flex h-full min-h-0 flex-col` để khung chat chiếm đúng chiều
+     * cao khung viewport (DashboardShell đã set `main` là `flex-1 min-h-0`).
+     * Thiếu `min-h-0` → flex item không co lại được → khung chat bị đẩy dài
+     * và cả trang cuộn thay vì chỉ vùng messages cuộn.
+     */
+    <div className="relative flex h-full min-h-0 flex-col">
       <style>{`
         @keyframes ed-rise {
           from { opacity: 0; transform: translateY(8px); }
@@ -214,7 +220,8 @@ export function ClientChatPage() {
         .ed-msg   { animation: ed-msg-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
       `}</style>
 
-      <div className="mx-auto flex h-full max-w-4xl flex-col overflow-hidden">
+      {/* `flex-1 min-h-0 w-full`: co giãn theo khung cha, không tràn chiều cao. */}
+      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden">
         {/* ─── Editorial header ─── */}
         <section className="ed-rise shrink-0 pb-4">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3">
@@ -301,10 +308,18 @@ export function ClientChatPage() {
         )}
 
         {/* ─── Message list ─── */}
+        {/*
+          `role="list"` + `role="listitem"`: Tailwind v4 preflight đặt
+          `list-style: none` cho mọi `ol`/`ul` → Safari và một số AT coi
+          `<ol>` không còn là list, mất ngữ nghĩa "danh sách" trong
+          accessibility tree. Role tường minh khôi phục ngữ nghĩa đó.
+        */}
         <section
           ref={scrollRef}
           className="ed-fade min-h-0 flex-1 space-y-5 overflow-y-auto py-6"
           data-testid="ai-chat-message-list"
+          role="list"
+          aria-label="Tin nhắn trò chuyện"
           style={{ animationDelay: '120ms' }}
         >
           {messages.map((m) => (
@@ -369,7 +384,10 @@ function Message({ message }) {
   //  - failed=true: LLM không trả lời → hiển thị thông báo + nút retry
   //  - pending=false & failed=undefined: text bình thường
   return (
-    <div className={`ed-msg flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+    <div
+      role="listitem"
+      className={`ed-msg flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+    >
       {/* Avatar */}
       <div
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${

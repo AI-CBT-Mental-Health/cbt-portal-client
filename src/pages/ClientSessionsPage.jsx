@@ -44,7 +44,7 @@ export function ClientSessionsPage() {
     return (
       <div className="space-y-6">
         <div className="cbt-section-heading" data-divider="true">
-          <h6>Sessions</h6>
+          <h6>Buổi trị liệu</h6>
           <h4>Buổi trị liệu <em>của tôi</em></h4>
           <p>Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập.</p>
         </div>
@@ -58,7 +58,7 @@ export function ClientSessionsPage() {
   return (
     <div className="space-y-6">
       <div className="cbt-section-heading" data-divider="true">
-        <h6>Sessions</h6>
+        <h6>Buổi trị liệu</h6>
         <h4>Buổi trị liệu <em>của tôi</em></h4>
         <p>Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập.</p>
       </div>
@@ -109,7 +109,7 @@ export function ClientSessionsPage() {
       {/* Homework */}
       <Card>
         <CardContent className="p-6">
-          <SectionHeading eyebrow="Bài tập" title="Homework cần hoàn thành" icon={Sparkles} />
+          <SectionHeading eyebrow="Bài tập" title="Bài tập cần hoàn thành" icon={Sparkles} />
           {isLoading ? (
             <p className="mt-3 text-[14px] text-[var(--color-muted)]">Đang tải bài tập…</p>
           ) : homework.length === 0 ? (

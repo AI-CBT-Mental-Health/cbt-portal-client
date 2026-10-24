@@ -119,7 +119,7 @@ export function AdminDashboardPage() {
             message="Chưa có dữ liệu đánh giá."
           />
         ) : (
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách mức độ trầm cảm">
             {SEVERITY_ORDER.map((key) => {
               const count = severity[key] ?? 0
               const pct = Math.round((count / severityTotal) * 100)
@@ -164,7 +164,7 @@ export function AdminDashboardPage() {
             message="Chưa có bài quiz nào được giao."
           />
         ) : (
-          <EditorialRowList stagger={340} increment={50}>
+          <EditorialRowList stagger={340} increment={50} scroll="Danh sách đào tạo & quiz">
             <EditorialRow>
               <div className="flex items-center gap-4">
                 <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">

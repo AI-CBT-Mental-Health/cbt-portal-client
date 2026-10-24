@@ -41,12 +41,12 @@ export function AssignCounselorModal({
   if (!client) return null
 
   const titleByMode = {
-    claim: 'Nhận bệnh nhân',
+    claim: 'Gán tham vấn viên',
     reassign: 'Chuyển counselor',
     unassign: 'Gỡ counselor',
   }
   const descByMode = {
-    claim: `Xác nhận tự gán mình làm tham vấn viên cho ${client.fullName}.`,
+    claim: `Gán tham vấn viên phụ trách cho ${client.fullName}.`,
     reassign: `Chọn counselor mới cho ${client.fullName}.`,
     unassign: `Gỡ counselor hiện tại khỏi ${client.fullName}.`,
   }
@@ -198,7 +198,7 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
               {mode === 'claim' && <UserPlus className="h-4 w-4" />}
               {mode === 'reassign' && <UserCheck className="h-4 w-4" />}
               {mode === 'unassign' && <UserMinus className="h-4 w-4" />}
-              {mode === 'claim' && 'Xác nhận nhận'}
+              {mode === 'claim' && 'Xác nhận gán'}
               {mode === 'reassign' && 'Xác nhận chuyển'}
               {mode === 'unassign' && 'Xác nhận gỡ'}
             </>
@@ -211,7 +211,7 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
 
 function SuccessPanel({ mode, clientName, onClose }) {
   const text = {
-    claim: `Bạn đã nhận ${clientName} làm bệnh nhân. Các yêu cầu kết nối đang chờ đã được huỷ.`,
+    claim: `Đã gán ${clientName} cho tham vấn viên phụ trách. Các yêu cầu kết nối đang chờ đã được huỷ.`,
     reassign: `Đã chuyển ${clientName} sang counselor mới.`,
     unassign: `Đã gỡ counselor khỏi ${clientName}. Client sẽ xuất hiện trong pool "Bệnh nhân chờ".`,
   }

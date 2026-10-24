@@ -61,9 +61,9 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="daily">Daily</SelectItem>
-                  <SelectItem value="weekly">Weekly</SelectItem>
-                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="daily">Hàng ngày</SelectItem>
+                  <SelectItem value="weekly">Hàng tuần</SelectItem>
+                  <SelectItem value="monthly">Hàng tháng</SelectItem>
                 </SelectContent>
               </Select>
             </div>

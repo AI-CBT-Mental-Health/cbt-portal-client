@@ -117,7 +117,7 @@ export function AdminReportsPage() {
         eyebrow="Một."
         title="Phân tích"
         em="lâm sàng"
-        description="Tăng trưởng người dùng, phân bố PHQ-9, completion rate theo curriculum và crisis metrics."
+        description="Tăng trưởng người dùng, phân bố PHQ-9, completion rate theo chương trình giảng dạy và chỉ số khủng hoảng."
       />
 
       {/* KPIs */}
@@ -161,7 +161,7 @@ export function AdminReportsPage() {
             message="Chưa có lượt đăng ký nào trong 6 tháng gần nhất."
           />
         ) : (
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách tăng trưởng người dùng 6 tháng">
             {growth6m.map((d) => {
               const pct = Math.round((d.value / growthMax) * 100)
               return (
@@ -196,7 +196,7 @@ export function AdminReportsPage() {
       {/* PHQ-9 distribution */}
       <EditorialSection
         eyebrow="Bốn."
-        title="PHQ-9 Distribution"
+        title="Phân bố PHQ-9"
         meta={totalPhq9 > 0 ? `n=${totalPhq9}` : undefined}
         animationDelay={320}
       >
@@ -209,7 +209,7 @@ export function AdminReportsPage() {
           />
         ) : (
           <>
-            <EditorialRowList stagger={340} increment={50}>
+            <EditorialRowList stagger={340} increment={50} scroll="Danh sách phân bố phq-9">
               {phq9Distribution.map((b, idx) => (
                 <EditorialRow key={b.bucket}>
                   <div className="flex items-center gap-4">
@@ -249,20 +249,20 @@ export function AdminReportsPage() {
       {/* Curriculum Completion */}
       <EditorialSection
         eyebrow="Năm."
-        title="Curriculum Completion Rate"
-        meta={avgRate != null ? `Avg: ${avgRate}%` : undefined}
+        title="Tỷ lệ hoàn thành chương trình giảng dạy"
+        meta={avgRate != null ? `Trung bình: ${avgRate}%` : undefined}
         animationDelay={420}
       >
         {isLoading ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy completion rate." />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy tỷ lệ hoàn thành." />
         ) : curriculumCompletion.length === 0 ? (
           <EditorialEmpty
             eyebrow="Mới."
-            message="Chưa có enrollment nào trong hệ thống."
+            message="Chưa có lượt đăng ký nào trong hệ thống."
           />
         ) : (
           <>
-            <EditorialRowList stagger={440} increment={50}>
+            <EditorialRowList stagger={440} increment={50} scroll="Danh sách tỷ lệ hoàn thành chương trình giảng dạy">
               {curriculumCompletion.map((c) => (
                 <EditorialRow key={c.curriculumId}>
                   <div className="flex items-center gap-4">
@@ -292,8 +292,8 @@ export function AdminReportsPage() {
               <div className="mt-8">
                 <EditorialCallout
                   tone="amber"
-                  label="Cần review"
-                  message="Một số curriculum có completion rate dưới 50% — cần review giáo trình và homework load."
+                  label="Cần xem lại"
+                  message="Một số chương trình giảng dạy có tỷ lệ hoàn thành dưới 50% — cần xem lại giáo trình và khối lượng bài tập."
                 />
               </div>
             )}

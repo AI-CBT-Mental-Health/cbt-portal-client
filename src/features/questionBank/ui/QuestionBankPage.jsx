@@ -364,7 +364,7 @@ export function QuestionBankPage({ userRole, counselorId }) {
           animationDelay={200}
           className="border-b-0"
         >
-          <EditorialRowList stagger={240} increment={50}>
+          <EditorialRowList stagger={240} increment={50} scroll="Danh sách ngân hàng">
             {filtered.map((q) => (
               <QuestionRow
                 key={q.id}

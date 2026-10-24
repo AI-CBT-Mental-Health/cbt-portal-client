@@ -179,12 +179,12 @@ export function KeySetupWizard() {
             <CardTitle>Bước 1 — Tạo passphrase</CardTitle>
             <CardDescription>
               Passphrase dùng để mã hoá private key trong trình duyệt. Khác với mật khẩu
-              đăng nhập. Hãy dùng passphrase mạnh (ít nhất {MIN_PASSPHRASE_LENGTH} ký tự).
+              đăng nhập. Hãy dùng mật khẩu bảo vệ mạnh (ít nhất {MIN_PASSPHRASE_LENGTH} ký tự).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="pass">Passphrase</Label>
+              <Label htmlFor="pass">Mật khẩu bảo vệ</Label>
               <div className="relative">
                 <Input
                   id="pass"

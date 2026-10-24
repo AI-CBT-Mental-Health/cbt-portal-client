@@ -7,7 +7,7 @@
  * lâm sàng + course marketing). Sau khi gộp 2 hệ về 1 bảng
  * `treatment_curricula`, chỉ còn 5 nhóm thông tin thực sự dùng trong CBT:
  *
- *   1. **Tên khóa học** — `title`.
+ *   1. **Tên chương trình giảng dạy** — `title`.
  *   2. **Mục tiêu lâm sàng** — `summary` (mô tả ngắn chương trình dành cho
  *      bệnh nhân).
  *   3. **Mức độ PHQ-9** — `minSeverity` / `maxSeverity` (thang điểm, dùng để
@@ -196,7 +196,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
   const handleSave = async () => {
     if (isSaving) return
     if (!draft.title.trim()) {
-      setError('Tên khóa học không được để trống.')
+      setError('Tên chương trình giảng dạy không được để trống.')
       return
     }
     const untitled = draft.sessions.filter((s) => !s.title.trim()).length
@@ -240,7 +240,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       onClose()
     } catch (err) {
       // Giữ modal mở để không mất phần đã nhập — lỗi hiển thị ngay dưới form.
-      setError(err?.message || 'Không lưu được khóa học.')
+      setError(err?.message || 'Không lưu được chương trình giảng dạy.')
     } finally {
       setIsSaving(false)
     }
@@ -270,7 +270,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         <div className="flex items-start justify-between border-b bg-white p-4">
           <div>
             <h3 id={titleId} className="text-lg font-bold">
-              {isNew ? 'Soạn khóa học mới' : 'Chỉnh sửa khóa học'}
+              {isNew ? 'Soạn chương trình giảng dạy mới' : 'Chỉnh sửa chương trình giảng dạy'}
             </h3>
             <p className="mt-0.5 text-xs text-[var(--color-muted)]">
               Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các buổi học.
@@ -286,11 +286,11 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
           {/* 1. Tên + 2. Mục tiêu lâm sàng */}
           <section className="space-y-3">
             <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
-              Khóa học
+              Chương trình giảng dạy
             </h4>
             <div className="space-y-1.5">
               <label htmlFor={`${baseId}-name`} className="text-sm font-medium">
-                Tên khóa học
+                Tên chương trình giảng dạy
               </label>
               <Input
                 id={`${baseId}-name`}

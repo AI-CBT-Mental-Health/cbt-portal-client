@@ -77,7 +77,7 @@ export function AdminStatsPage() {
             message="Chưa có số liệu nào. Bấm 'Thêm số liệu' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50}>
+          <EditorialRowList stagger={140} increment={50} scroll="Danh sách số liệu">
             {items.map((s) => (
               <EditorialRow key={s.id}>
                 <div className="flex items-center gap-4">
