@@ -67,7 +67,7 @@ export function useClientSessions() {
       })
       .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
       .slice(0, 1)
-  }, [sessions])
+  }, [sessions, now])
 
   const history = useMemo(() => {
     return sessions

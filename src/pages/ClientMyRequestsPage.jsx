@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
+import { useToastStore } from '@/app/providers/toastStore'
 import { Button } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
+import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import {
   filterPending,
   useCancelConnectionRequest,
+  useClientAcceptSuggestion,
+  useClientRejectSuggestion,
   useMyConnectionRequests,
   useTerminateConnectionRequest,
 } from '@/features/connection-requests/data/useConnectionRequests'
+import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
 /**
  * ClientMyRequestsPage — bệnh nhân quản lý các yêu cầu kết nối đã gửi.
@@ -16,9 +21,17 @@ import {
  * Design: editorial table of contents — mỗi request là 1 row với status
  * indicator trái, tên counselor, dates ở giữa, actions phải. Sắp xếp theo
  * status (pending → accepted → declined/cancelled/terminated).
+ *
+ * Phase D — luồng duyệt của supervisor:
+ *  - `pending` + `origin='client'` → đang chờ giám sát viên duyệt.
+ *  - `approved` → giám sát viên đã duyệt, bệnh nhân đã được gán bác sĩ.
+ *  - `awaiting_client` + `origin='supervisor'` → giám sát viên đề xuất bác sĩ
+ *    khác, chờ bệnh nhân đồng ý / từ chối.
  */
 const STATUS_META = {
   pending: { label: 'Đang chờ', tone: '#d97706', dot: '#d97706' },
+  approved: { label: 'Đã được duyệt', tone: '#059669', dot: '#059669' },
+  awaiting_client: { label: 'Chờ bạn xác nhận', tone: '#0284c7', dot: '#0284c7' },
   accepted: { label: 'Đã chấp nhận', tone: '#059669', dot: '#059669' },
   declined: { label: 'Bị từ chối', tone: '#dc2626', dot: '#dc2626' },
   cancelled: { label: 'Đã huỷ', tone: '#64748b', dot: '#94a3b8' },
@@ -31,12 +44,27 @@ export function ClientMyRequestsPage() {
   const { data, isLoading, isError, refetch } = useMyConnectionRequests()
   const cancelMutation = useCancelConnectionRequest()
   const terminateMutation = useTerminateConnectionRequest()
+  const acceptSuggestion = useClientAcceptSuggestion()
+  const rejectSuggestion = useClientRejectSuggestion()
+  const createSupervisionThread = useCreateSupervisionThread()
+  const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
+  const pushToast = useToastStore((s) => s.push)
+  const navigate = useNavigate()
 
   const requests = useMemo(() => data?.requests ?? [], [data])
 
-  // Sắp xếp: pending trước, rồi accepted, rồi declined/cancelled/terminated
+  // Sắp xếp: cần bệnh nhân hành động trước (awaiting_client), rồi pending
+  // (chờ giám sát duyệt), rồi approved/accepted, cuối cùng là đã đóng.
   const sorted = useMemo(() => {
-    const order = { pending: 0, accepted: 1, declined: 2, cancelled: 3, terminated: 4 }
+    const order = {
+      awaiting_client: 0,
+      pending: 1,
+      approved: 2,
+      accepted: 3,
+      declined: 4,
+      cancelled: 5,
+      terminated: 6,
+    }
     return [...requests].sort((a, b) => {
       const oa = order[a?.status] ?? 99
       const ob = order[b?.status] ?? 99
@@ -46,7 +74,10 @@ export function ClientMyRequestsPage() {
   }, [requests])
 
   const pendingCount = filterPending(requests).length
-  const acceptedCount = sorted.filter((r) => r?.status === 'accepted').length
+  const awaitingCount = sorted.filter((r) => r?.status === 'awaiting_client').length
+  const acceptedCount = sorted.filter(
+    (r) => r?.status === 'accepted' || r?.status === 'approved',
+  ).length
   const closedCount = sorted.filter((r) => ['declined', 'cancelled', 'terminated'].includes(r?.status)).length
 
   const handleCancel = async (id) => {
@@ -72,6 +103,55 @@ export function ClientMyRequestsPage() {
       await terminateMutation.mutateAsync({ id, reason: reason || null })
     } catch (err) {
       window.alert(err?.message || 'Không thể ngắt kết nối, vui lòng thử lại.')
+    }
+  }
+
+  /**
+   * Phase D — client đồng ý với đề xuất của giám sát viên.
+   * Server set `status='accepted'` + gán bác sĩ + mở chat thread.
+   */
+  const handleAcceptSuggestion = async (id) => {
+    try {
+      await acceptSuggestion.mutateAsync({ id })
+      pushToast('success', 'Đã đồng ý — bạn được kết nối với tham vấn viên mới.')
+    } catch (err) {
+      pushToast('error', err?.message || 'Không thể xác nhận đề xuất, vui lòng thử lại.')
+    }
+  }
+
+  /** Phase D — client từ chối đề xuất của giám sát viên. */
+  const handleRejectSuggestion = async (id) => {
+    if (!window.confirm('Bạn có chắc muốn từ chối tham vấn viên này?')) return
+    try {
+      await rejectSuggestion.mutateAsync({ id })
+      pushToast('info', 'Đã từ chối đề xuất. Bạn có thể gửi yêu cầu tới tham vấn viên khác.')
+    } catch (err) {
+      pushToast('error', err?.message || 'Không thể từ chối đề xuất, vui lòng thử lại.')
+    }
+  }
+
+  /**
+   * Mở kênh giám sát để trao đổi với giám sát viên (Phase C).
+   * Client chưa làm đánh giá -> BE trả 422 -> hiện toast hướng dẫn.
+   */
+  const handleOpenSupervision = async () => {
+    try {
+      const thread = await createSupervisionThread.mutateAsync()
+      if (thread) {
+        setActiveThread({
+          threadId: thread.id,
+          clientId: thread.clientId,
+          clientAlias: thread.clientAlias,
+        })
+      }
+      navigate('/client/chat')
+    } catch (err) {
+      pushToast(
+        'error',
+        err?.response?.data?.message ??
+          err?.message ??
+          'Không mở được kênh giám sát. Vui lòng thử lại sau.',
+      )
     }
   }
 
@@ -122,7 +202,7 @@ export function ClientMyRequestsPage() {
 
         {/* ─── Stats row ─── */}
         <section
-          className="ed-fade mb-10 grid grid-cols-3 gap-px border-y border-slate-200"
+          className="ed-fade mb-10 grid grid-cols-2 gap-px border-y border-slate-200 sm:grid-cols-4"
           style={{ animationDelay: '240ms' }}
         >
           <div className="py-5 pr-4">
@@ -138,6 +218,17 @@ export function ClientMyRequestsPage() {
             </div>
           </div>
           <div className="py-5 px-4">
+            <div
+              className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {awaitingCount}
+            </div>
+            <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+              Chờ bạn xác nhận
+            </div>
+          </div>
+          <div className="py-5 px-4 sm:pl-4">
             <div
               className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
               style={{ fontFamily: 'var(--font-serif)' }}
@@ -220,6 +311,9 @@ export function ClientMyRequestsPage() {
                   index={i}
                   onCancel={handleCancel}
                   onTerminate={handleTerminate}
+                  onAcceptSuggestion={handleAcceptSuggestion}
+                  onRejectSuggestion={handleRejectSuggestion}
+                  onOpenSupervision={handleOpenSupervision}
                   isCancelling={
                     cancelMutation.isPending &&
                     cancelMutation.variables?.id === r.id
@@ -227,6 +321,14 @@ export function ClientMyRequestsPage() {
                   isTerminating={
                     terminateMutation.isPending &&
                     terminateMutation.variables?.id === r.id
+                  }
+                  isAcceptingSuggestion={
+                    acceptSuggestion.isPending &&
+                    acceptSuggestion.variables?.id === r.id
+                  }
+                  isRejectingSuggestion={
+                    rejectSuggestion.isPending &&
+                    rejectSuggestion.variables?.id === r.id
                   }
                 />
               ))}
@@ -239,11 +341,29 @@ export function ClientMyRequestsPage() {
 }
 
 /* ──────────── Request row ──────────── */
-function RequestRow({ request, index, onCancel, onTerminate, isCancelling, isTerminating }) {
+function RequestRow({
+  request,
+  index,
+  onCancel,
+  onTerminate,
+  onAcceptSuggestion,
+  onRejectSuggestion,
+  onOpenSupervision,
+  isCancelling,
+  isTerminating,
+  isAcceptingSuggestion,
+  isRejectingSuggestion,
+}) {
   const meta = STATUS_META[request?.status] || STATUS_META.pending
   const displayName = request?.counselorName || `Tham vấn viên #${request.counselorId}`
   const canCancel = request?.status === 'pending'
   const canTerminate = request?.status === 'accepted'
+  /** Phase D — đề xuất của giám sát viên, chờ bệnh nhân quyết định. */
+  const isSuggestion = request?.status === 'awaiting_client'
+  /** Phase D — giám sát viên đã duyệt, bệnh nhân đã được gán bác sĩ. */
+  const isApproved = request?.status === 'approved'
+  /** Yêu cầu do giám sát viên đề xuất (origin='supervisor'). */
+  const fromSupervisor = request?.origin === 'supervisor'
 
   // Initials
   const initials = displayName
@@ -300,6 +420,11 @@ function RequestRow({ request, index, onCancel, onTerminate, isCancelling, isTer
                   Đề xuất: {formatDateTime(request.proposedAt)}
                 </p>
               )}
+              {fromSupervisor && (
+                <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                  Giám sát viên đề xuất
+                </p>
+              )}
             </div>
           </div>
 
@@ -310,6 +435,39 @@ function RequestRow({ request, index, onCancel, onTerminate, isCancelling, isTer
             >
               "{request.message}"
             </p>
+          )}
+
+          {/* Phase D — lý do giám sát viên đưa ra (áp cho cả đề xuất lẫn từ chối) */}
+          {request.reviewNote && (
+            <div className="mt-3 border-l-2 border-sky-300 pl-3 text-[12px] leading-relaxed text-slate-600">
+              <strong className="text-slate-700">Ghi chú của giám sát viên:</strong>{' '}
+              {request.reviewNote}
+            </div>
+          )}
+
+          {/* Phase D — chờ bệnh nhân xác nhận đề xuất */}
+          {isSuggestion && (
+            <div className="mt-3 border-l-4 border-sky-500 bg-sky-50/70 px-4 py-3 text-[13px] leading-relaxed text-sky-900">
+              Giám sát viên đề xuất tham vấn viên này cho bạn. Bạn có thể đồng ý
+              hoặc từ chối — nếu từ chối, bạn vẫn có thể gửi yêu cầu tới tham vấn
+              viên khác.
+            </div>
+          )}
+
+          {/* Phase D — đã được giám sát viên duyệt */}
+          {isApproved && (
+            <div className="mt-3 border-l-4 border-emerald-500 bg-emerald-50/70 px-4 py-3 text-[13px] leading-relaxed text-emerald-900">
+              Yêu cầu đã được giám sát viên duyệt. Bạn có thể bắt đầu chat với{' '}
+              {displayName} ngay.
+            </div>
+          )}
+
+          {/* Phase D — đang chờ giám sát viên duyệt */}
+          {request?.status === 'pending' && !fromSupervisor && (
+            <div className="mt-3 border-l-2 border-amber-300 pl-3 text-[12px] leading-relaxed text-slate-600">
+              Đang chờ giám sát viên duyệt — tham vấn viên sẽ không tự nhận bạn
+              trước khi có quyết định này.
+            </div>
           )}
 
           {request.declineReason && (
@@ -326,14 +484,51 @@ function RequestRow({ request, index, onCancel, onTerminate, isCancelling, isTer
         </div>
 
         {/* Actions */}
-        <div className="flex shrink-0 items-center gap-2 sm:col-span-3 sm:justify-end">
-          {request.counselorId && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:col-span-3 sm:justify-end">
+          {isSuggestion && (
+            <>
+              <Button
+                variant="brand"
+                size="sm"
+                onClick={() => onAcceptSuggestion(request.id)}
+                disabled={isAcceptingSuggestion || isRejectingSuggestion}
+                data-testid="client-accept-suggestion"
+              >
+                {isAcceptingSuggestion ? 'Đang xác nhận…' : 'Đồng ý'}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onRejectSuggestion(request.id)}
+                disabled={isAcceptingSuggestion || isRejectingSuggestion}
+                className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                data-testid="client-reject-suggestion"
+              >
+                {isRejectingSuggestion ? 'Đang từ chối…' : 'Từ chối'}
+              </Button>
+            </>
+          )}
+
+          {!isSuggestion && request.counselorId && (
             <Link to={`/client/counselors/${request.counselorId}`}>
               <Button variant="outline" size="sm">
                 Hồ sơ
               </Button>
             </Link>
           )}
+
+          {/* Phase D — mở kênh giám sát để trao đổi */}
+          {(request?.status === 'pending' || isSuggestion) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onOpenSupervision}
+              data-testid="client-open-supervision"
+            >
+              Trao đổi với giám sát
+            </Button>
+          )}
+
           {canCancel && (
             <Button
               variant="ghost"

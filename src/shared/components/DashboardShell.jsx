@@ -119,7 +119,7 @@ const CLIENT_SECONDARY_NAV = [
   { to: '/client/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
 ]
 
-// Therapist: 8 core (sidebar), 5 secondary (avatar dropdown)
+// Therapist: 7 core (sidebar), 5 secondary (avatar dropdown)
 const THERAPIST_CORE_NAV = [
   { to: '/therapist/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
@@ -127,6 +127,8 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
   { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
   { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
+  // Phase E — kho khóa học (kho chung + kho của tôi).
+  { to: '/therapist/courses', label: 'Kho khóa học', icon: GraduationCap },
 ]
 
 const THERAPIST_SECONDARY_NAV = [
@@ -178,7 +180,6 @@ const ADMIN_NAV_GROUPS = [
     icon: Handshake,
     children: [
       { to: '/admin/courses', label: 'Khóa học (template)', icon: GraduationCap },
-      { to: '/admin/courses-marketing', label: 'Khoá học (landing)', icon: BookOpen },
       { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
       { to: '/admin/partners', label: 'Đối tác', icon: Handshake },
       { to: '/admin/testimonials', label: 'Cảm nhận', icon: Quote },
@@ -209,6 +210,7 @@ const ADMIN_NAV_GROUPS = [
 // Supervisor / Admin: tất cả items là workflow chính, không có secondary.
 const SUPERVISOR_CORE_NAV = [
   { to: '/supervisor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/supervisor/review', label: 'Duyệt yêu cầu', icon: ClipboardList },
   { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
   { to: '/supervisor/clients', label: 'Phân công counselor', icon: Users },
   { to: '/supervisor/threads', label: 'Threads', icon: MessageCircle },

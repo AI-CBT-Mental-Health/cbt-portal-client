@@ -25,7 +25,10 @@ export function ClientExercisesPage() {
   const [category, setCategory] = useState('all')
   const { data } = useHandouts()
   const { exercises: myExercises } = useMyExercisesList()
-  const allHandouts = data?.handouts || []
+  // useMemo riêng để `allHandouts` có identity ổn định giữa các render —
+  // nếu không, dependency của các useMemo bên dưới đổi mỗi lần render
+  // (cảnh báo react-hooks/exhaustive-deps).
+  const allHandouts = useMemo(() => data?.handouts || [], [data])
 
   const filtered = useMemo(() => {
     let list = allHandouts

@@ -44,7 +44,10 @@ export function ClientCurriculumPage() {
   const user = useAuthStore((s) => s.user)
   const clientId = user?.id
   const { data: enrollmentsData, isLoading: loadingEnrollments } = useClientEnrollments(clientId)
-  const rawEnrollments = enrollmentsData?.enrollments || []
+  // Bọc riêng trong useMemo để `rawEnrollments` có identity ổn định giữa các
+  // render — nếu không, dependency của useMemo bên dưới sẽ đổi mỗi lần
+  // render và memo hoá vô ích (cảnh báo react-hooks/exhaustive-deps).
+  const rawEnrollments = useMemo(() => enrollmentsData?.enrollments || [], [enrollmentsData])
 
   // Dedupe: BE có thể trả về nhiều enrollment trùng `clientId+curriculumId`
   // (do counselor bấm giao 2 lần trước khi fix idempotent). Ưu tiên row

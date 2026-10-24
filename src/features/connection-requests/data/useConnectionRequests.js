@@ -23,7 +23,8 @@ import { toAppError } from '@/core/errors/AppError'
 import { apiFetch } from '@/core/http/httpClient'
 
 /**
- * @typedef {'pending'|'accepted'|'declined'|'cancelled'|'terminated'} ConnectionStatus
+ * @typedef {'pending'|'approved'|'awaiting_client'|'accepted'|'declined'|'cancelled'|'terminated'} ConnectionStatus
+ * @typedef {'client'|'supervisor'} ConnectionOrigin
  *
  * @typedef {Object} ConnectionRequest
  * @property {string} id — ví dụ `cr-1739000000-a1b2c3`
@@ -31,9 +32,12 @@ import { apiFetch } from '@/core/http/httpClient'
  * @property {string} counselorId
  * @property {string|null} counselorName — tên TVV populate từ `users.fullName`
  * @property {ConnectionStatus} status
+ * @property {ConnectionOrigin} origin — `client` tự chọn, `supervisor` đề xuất
  * @property {string|null} message — lời nhắn kèm yêu cầu
  * @property {string|null} proposedAt — ISO datetime client muốn gặp
  * @property {string|null} declineReason
+ * @property {string|null} reviewNote — ghi chú của giám sát viên
+ * @property {string|null} reviewedAt — thời điểm giám sát viên duyệt
  * @property {string} createdAt
  * @property {string|null} respondedAt
  * @property {string|null} terminateReason — set khi status='terminated'
@@ -54,6 +58,33 @@ import { apiFetch } from '@/core/http/httpClient'
  * @property {string|null} declineReason
  * @property {string} createdAt
  * @property {string|null} respondedAt
+ *
+ * @typedef {Object} IntakeSummary
+ * @property {number} phq9Score
+ * @property {string} phq9Severity
+ * @property {boolean} phq9Crisis
+ * @property {number|null} gad7Score
+ * @property {string|null} broadGoal
+ * @property {string|null} operationalGoals
+ * @property {string|null} suitability
+ * @property {string|null} ageGroup
+ * @property {string|null} completedAt
+ *
+ * @typedef {Object} ReviewRequestItem
+ * @property {string} id
+ * @property {string} clientId
+ * @property {string|null} clientName
+ * @property {string|null} clientEmail
+ * @property {string} counselorId
+ * @property {string|null} counselorName
+ * @property {ConnectionStatus} status
+ * @property {ConnectionOrigin} origin
+ * @property {string|null} message
+ * @property {string|null} declineReason
+ * @property {string|null} reviewNote
+ * @property {string|null} reviewedAt
+ * @property {string} createdAt
+ * @property {IntakeSummary|null} intake — tóm tắt đánh giá ban đầu
  */
 
 const RESOURCE = 'connection-requests'
@@ -61,6 +92,7 @@ const RESOURCE = 'connection-requests'
 /** Query key cố định để mọi hook trong app cùng trỏ vào 1 cache entry. */
 const LIST_KEY = [RESOURCE, 'me']
 const INBOX_KEY = [RESOURCE, 'inbox']
+const REVIEW_KEY = [RESOURCE, 'review']
 
 /**
  * @returns {import('@tanstack/react-query').UseQueryResult<{
@@ -275,6 +307,10 @@ export function useTerminateConnectionRequest() {
  * Helper parse lỗi từ BE cho counselor accept/decline. Thường là 403/404/409
  * (request không thuộc counselor, hoặc không ở trạng thái pending nữa).
  *
+ * Phase D: `accept` của bác sĩ bị chặn ở server → message BE trả về là
+ * nguyên nhân cụ thể ("Bác sĩ không thể tự nhận bệnh nhân...") — ưu tiên
+ * message gốc từ BE thay vì message chung chung.
+ *
  * @param {unknown} err
  * @param {'accept'|'decline'} [action='accept']
  * @returns {string}
@@ -284,7 +320,12 @@ export function explainRespondError(err, action = 'accept') {
   const verb = action === 'accept' ? 'chấp nhận' : 'từ chối'
   switch (appErr?.code) {
     case 'FORBIDDEN':
-      return `Bạn không có quyền ${verb} yêu cầu này.`
+      return (
+        appErr?.message ||
+        (action === 'accept'
+          ? 'Bạn không có quyền chấp nhận yêu cầu này. Yêu cầu phải được giám sát viên duyệt trước.'
+          : `Bạn không có quyền ${verb} yêu cầu này.`)
+      )
     case 'NOT_FOUND':
       return 'Yêu cầu này không còn tồn tại.'
     case 'CONFLICT':
@@ -329,5 +370,181 @@ export function explainCreateError(err) {
       return 'Bạn không có quyền gửi yêu cầu kết nối.'
     default:
       return appErr?.message || 'Không thể gửi yêu cầu, vui lòng thử lại.'
+  }
+}
+
+// ─── Phase D — Quy trình duyệt của Supervisor ─────────────────────────────────
+
+/**
+ * Danh sách yêu cầu chờ supervisor duyệt — `GET /connection-requests/review`.
+ *
+ * Mỗi request kèm `intake` (tóm tắt PHQ-9 / GAD-7 / mục tiêu từ
+ * `client_intakes`) để supervisor quyết định trên cơ sở hồ sơ lâm sàng,
+ * không phải trên tên bác sĩ.
+ *
+ * @param {{status?: 'pending'|'all'}} [options]
+ * @returns {import('@tanstack/react-query').UseQueryResult<{
+ *   requests: ReviewRequestItem[]
+ * }>}
+ */
+export function useSupervisorReviewQueue({ status = 'pending' } = {}) {
+  return useQuery({
+    queryKey: [...REVIEW_KEY, status],
+    queryFn: async () => {
+      const data = await apiFetch(`${RESOURCE}/review`, { params: { status } })
+      return { requests: data?.requests ?? [] }
+    },
+    staleTime: 15 * 1000,
+  })
+}
+
+/**
+ * Supervisor duyệt yêu cầu — `POST /:id/supervisor-approve`.
+ *
+ * Sau khi duyệt:
+ *  - Request status → `approved`.
+ *  - Client được gán bác sĩ ngay (`assigned_counselor_id`).
+ *  - Chat thread client ↔ bác sĩ được tạo.
+ *  - Client nhận Alert `connection_approved`.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: object, peerCancelled: string[], chatThreadId: string|null },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string, note?: string|null }
+ * >}
+ */
+export function useSupervisorApprove() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, note }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/supervisor-approve`, {
+        method: 'POST',
+        body: { note: note ?? null },
+      })
+      return {
+        request: data?.request,
+        peerCancelled: data?.peerCancelled ?? [],
+        chatThreadId: data?.chatThreadId ?? null,
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: REVIEW_KEY })
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+      qc.invalidateQueries({ queryKey: INBOX_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}
+
+/**
+ * Supervisor từ chối yêu cầu — `POST /:id/supervisor-reject`.
+ *
+ * - Không có `suggestedCounselorId` → request `declined`.
+ * - Có `suggestedCounselorId` → tạo request mới `origin='supervisor'`,
+ *   `status='awaiting_client'` để client xác nhận.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: object, suggestion: object|null },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string, reason: string, suggestedCounselorId?: string|null }
+ * >}
+ */
+export function useSupervisorReject() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, reason, suggestedCounselorId }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/supervisor-reject`, {
+        method: 'POST',
+        body: {
+          reason,
+          ...(suggestedCounselorId ? { suggestedCounselorId } : {}),
+        },
+      })
+      return { request: data?.request, suggestion: data?.suggestion ?? null }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: REVIEW_KEY })
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+      qc.invalidateQueries({ queryKey: INBOX_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}
+
+/**
+ * Client xác nhận đề xuất của supervisor — `POST /:id/client-accept-suggestion`.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: object, chatThreadId: string|null },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string }
+ * >}
+ */
+export function useClientAcceptSuggestion() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/client-accept-suggestion`, {
+        method: 'POST',
+      })
+      return { request: data?.request, chatThreadId: data?.chatThreadId ?? null }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+      qc.invalidateQueries({ queryKey: REVIEW_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}
+
+/**
+ * Client từ chối đề xuất của supervisor — `POST /:id/client-reject-suggestion`.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult<
+ *   { request: object },
+ *   import('@/core/errors/AppError').AppError,
+ *   { id: string }
+ * >}
+ */
+export function useClientRejectSuggestion() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id }) => {
+      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/client-reject-suggestion`, {
+        method: 'POST',
+      })
+      return { request: data?.request }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: LIST_KEY })
+      qc.invalidateQueries({ queryKey: REVIEW_KEY })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}
+
+/**
+ * Helper parse lỗi từ BE cho luồng duyệt của supervisor.
+ *
+ * @param {unknown} err
+ * @param {'approve'|'reject'} [action='approve']
+ * @returns {string}
+ */
+export function explainReviewError(err, action = 'approve') {
+  const appErr = toAppError(err)
+  const verb = action === 'approve' ? 'duyệt' : 'từ chối'
+  switch (appErr?.code) {
+    case 'FORBIDDEN':
+      return appErr?.message || `Bạn không có quyền ${verb} yêu cầu này.`
+    case 'NOT_FOUND':
+      return 'Yêu cầu này không còn tồn tại.'
+    case 'CONFLICT':
+      return 'Yêu cầu này đã được xử lý trước đó.'
+    case 'VALIDATION_ERROR':
+      return appErr?.message || 'Dữ liệu gửi lên không hợp lệ.'
+    case 'TOO_MANY_REQUESTS':
+      return 'Bạn đang thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.'
+    default:
+      return appErr?.message || `Không thể ${verb} yêu cầu, vui lòng thử lại.`
   }
 }

@@ -12,8 +12,9 @@
  *   trình chỉ mô tả *cấu trúc* buổi học, còn thư viện handouts là *pool* để bác sĩ
  *   chọn khi giao cho từng bệnh nhân.
  *
- * File này là nguồn sự thật duy nhất của quy tắc này. UI ở `course-editor-modal.jsx`,
- * `session-editor.jsx` và mock JSON chỉ reference tới đây.
+ * File này là nguồn sự thật duy nhất của quy tắc này. UI ở
+ * `course-editor-modal.jsx`, `AssignDialog.jsx` và mock JSON chỉ reference tới
+ * đây.
  */
 
 /** Session shape chuẩn của giáo trình — KHÔNG có field `homework`. */

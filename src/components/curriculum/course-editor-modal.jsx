@@ -1,19 +1,36 @@
 /**
- * @file CourseEditorModal — sửa giáo trình thuộc "Khóa học của tôi".
+ * @file CourseEditorModal — soạn / sửa curriculum theo chuẩn CBT.
  *
- * BUG P0 đã sửa: nút "Chỉnh sửa" trên `/therapist/courses/:id` không có `onClick`
- * nên bấm không có phản hồi. Modal này là nơi xử lý thật: chỉnh metadata
- * (tên, mô tả, mức độ, số buổi, thời lượng, chuyên khoá, quần thể, format) và
- * chỉnh từng buổi (tiêu đề, mô tả, mục tiêu, agenda, tài liệu đính kèm).
+ * ## Phase E — rút gọn editor
  *
- * KHÔNG có ô "homework" ở đây — xem `src/features/treatment/domain/homeworkPolicy.js`
- * để hiểu lý do lâm sàng. Bài tập chỉ giao cá nhân theo từng bệnh nhân ở
- * từng buổi qua `/therapist/assignments` hoặc từ lịch buổi hẹn.
+ * Editor cũ dài ~520 dòng vì ông chứa mọi trường của cả 2 hệ kho (template
+ * lâm sàng + course marketing). Sau khi gộp 2 hệ về 1 bảng
+ * `treatment_curricula`, chỉ còn 5 nhóm thông tin thực sự dùng trong CBT:
+ *
+ *   1. **Tên khóa học** — `title`.
+ *   2. **Mục tiêu lâm sàng** — `summary` (mô tả ngắn chương trình dành cho
+ *      bệnh nhân).
+ *   3. **Mức độ PHQ-9** — `minSeverity` / `maxSeverity` (thang điểm, dùng để
+ *      lọc bệnh nhân phù hợp).
+ *   4. **Chuyên môn mục tiêu** — `targetSpecialty`.
+ *   5. **Danh sách buổi** — mỗi buổi có *tiêu đề*, *thời lượng*, *mục tiêu*
+ *      và *agenda*.
+ *
+ * ĐÃ BỎ (không dùng trong lâm sàng CBT):
+ *   - `shortTitle` — trùng `title`, chỉ gây nhầm lẫn khi sửa.
+ *   - `format` (video / in-person) — không ảnh hưởng quyết định lâm sàng.
+ *   - `populationSuitability` — thay bằng mức độ PHQ-9 + chuyên môn.
+ *   - `techniques` (CSV) — kỹ thuật CBT nằm trong agenda từng buổi.
+ *   - Cảnh báo "lệch phút" — chỉ là phiền, không chặn gì.
+ *
+ * Bài tập (homework) KHÔNG nằm ở đây — xem
+ * `src/features/treatment/domain/homeworkPolicy.js`. Bài tập được giao riêng
+ * cho từng bệnh nhân ở từng buổi qua `/therapist/assignments`.
  *
  * Pure controlled modal — mọi sửa đổi nằm trong state cục bộ, chỉ ghi xuống
- * API (`PATCH /curricula/:id`) khi bấm "Lưu thay đổi". Modal chỉ đóng sau khi
- * lưu thành công — nếu đóng ngay, lỗi 422/403 sẽ bay mất cùng nội dung đã
- * nhập.
+ * API (`POST /curricula` hoặc `PATCH /curricula/:id`) khi bấm "Lưu thay đổi".
+ * Modal chỉ đóng sau khi lưu thành công — nếu đóng ngay, lỗi 422/403 sẽ bay
+ * mất cùng nội dung đã nhập.
  */
 
 import {
@@ -28,7 +45,7 @@ import {
 } from 'lucide-react'
 import { useId, useState } from 'react'
 
-import { Button, Card, CardContent, FileUpload, Input, Textarea } from '@/components/ui'
+import { Button, Card, CardContent, Input, Textarea } from '@/components/ui'
 import {
   Select,
   SelectContent,
@@ -38,36 +55,40 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
-/** Các mức PHQ-9 theo thang điểm, dùng cho min/max severity. */
+/**
+ * Các mức PHQ-9 theo thang điểm, dùng cho min/max severity.
+ *
+ * Thứ tự phải khớp với `severityRank` ở `matcher.ts`:
+ * `minimal < mild < moderate < moderately-severe < severe`.
+ */
 const SEVERITY_OPTIONS = [
-  { value: 'none', label: 'Không' },
+  { value: 'minimal', label: 'Nhẹ tối thiểu' },
   { value: 'mild', label: 'Nhẹ' },
   { value: 'moderate', label: 'Trung bình' },
   { value: 'moderately-severe', label: 'TB — Nặng' },
   { value: 'severe', label: 'Nặng' },
 ]
 
-const FORMAT_OPTIONS = [
-  { value: 'video', label: 'Video' },
-  { value: 'in-person', label: 'In-person' },
-]
-
-const POPULATION_OPTIONS = [
-  { value: 'adults', label: 'Người lớn' },
-  { value: 'older_adults', label: 'Người cao tuổi' },
-  { value: 'adolescents', label: 'Vị thành niên' },
-  { value: 'telehealth_ok', label: 'Telehealth phù hợp' },
-  { value: 'comorbidity_ok', label: 'Có đồng bệnh' },
+/** Chuyên môn mục tiêu — dùng để lọc bệnh nhân theo vấn đề chính. */
+const SPECIALTY_OPTIONS = [
+  'Trầm cảm',
+  'Lo âu',
+  'PTSD',
+  'Rối loạn lương tâm',
+  'Nghiện chất kích thích',
+  'Mất ngủ',
+  'Căng thẳng công việc',
 ]
 
 /** Một buổi học trống. KHÔNG có `homework` — xem header file. */
 function blankSession(number, durationMin) {
-  return { number, title: '', description: '', durationMin, objectives: [], agenda: [] }
+  return { number, title: '', durationMin, objectives: [], agenda: [] }
 }
 
 /**
- * Chuẩn hoá session cũ (có thể còn `homework` từ dữ liệu cũ trong localStorage)
- * về shape mới: bỏ `homework`, luôn có `objectives`/`agenda` là mảng.
+ * Chuẩn hoá session cũ (có thể còn `homework` / `description` từ dữ liệu cũ)
+ * về shape mới: luôn có `objectives`/`agenda` là mảng.
+ *
  * @param {object} s
  * @param {number} index
  * @param {number} defaultDuration
@@ -75,7 +96,11 @@ function blankSession(number, durationMin) {
  */
 function normalizeSession(s, index, defaultDuration) {
   const base = s || blankSession(index + 1, defaultDuration)
-  const { homework: _staleHomework, ...rest } = base
+  const {
+    homework: _staleHomework,
+    description: _staleDescription,
+    ...rest
+  } = base
   return {
     ...blankSession(index + 1, defaultDuration),
     ...rest,
@@ -91,7 +116,7 @@ function normalizeSession(s, index, defaultDuration) {
  * @param {boolean} props.open
  * @param {function} props.onClose
  * @param {object} props.course - curriculum gốc (để khởi tạo draft)
- * @param {function} props.onSave - (patch) => Promise|void — patch chỉ gồm field đã sửa
+ * @param {function} props.onSave - (patch) => Promise|void
  */
 export function CourseEditorModal({ open, onClose, course, onSave }) {
   const baseId = useId()
@@ -105,8 +130,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
    *
    * Cố tình KHÔNG dùng `useEffect`: setState trong effect tạo thêm 1 vòng render
    * và lộ trạng thái trung gian. React khuyến nghị "adjust state during render" —
-   * so sánh với giá trị đã lưu, nếu lệch thì set ngay trong render. Cùng pattern
-   * với `SessionDetailModal`.
+   * so sánh với giá trị đã lưu, nếu lệch thì set ngay trong render.
    */
   const courseKey = open && course ? `${course.id}|${course.updatedAt || ''}` : null
   const [lastCourseKey, setLastCourseKey] = useState(
@@ -121,16 +145,12 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       const count = course.sessionCount || course.sessions?.length || 1
       setDraft({
         title: course.title || '',
-        shortTitle: course.shortTitle || '',
         summary: course.summary || '',
         minSeverity: course.minSeverity || 'mild',
-        maxSeverity: course.maxSeverity || 'moderate',
+        maxSeverity: course.maxSeverity || 'severe',
         sessionCount: count,
         sessionDurationMin: duration,
-        format: course.format || 'video',
         targetSpecialty: course.targetSpecialty || [],
-        populationSuitability: course.populationSuitability || ['adults'],
-        techniques: course.techniques || [],
         sessions: Array.from({ length: count }, (_, i) =>
           normalizeSession(course.sessions?.[i], i, duration),
         ),
@@ -142,6 +162,8 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 
   if (!open || !course) return null
   if (!draft) return null
+
+  const isNew = course.id === '__new__'
 
   const update = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
@@ -163,18 +185,18 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
     }))
   }
 
-  const toggleListValue = (field, value) =>
+  const toggleSpecialty = (value) =>
     setDraft((d) => ({
       ...d,
-      [field]: d[field].includes(value)
-        ? d[field].filter((v) => v !== value)
-        : [...d[field], value],
+      targetSpecialty: d.targetSpecialty.includes(value)
+        ? d.targetSpecialty.filter((v) => v !== value)
+        : [...d.targetSpecialty, value],
     }))
 
   const handleSave = async () => {
     if (isSaving) return
     if (!draft.title.trim()) {
-      setError('Tên giáo trình không được để trống.')
+      setError('Tên khóa học không được để trống.')
       return
     }
     const untitled = draft.sessions.filter((s) => !s.title.trim()).length
@@ -182,12 +204,16 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       setError(`Còn ${untitled} buổi chưa đặt tên — hãy điền tiêu đề hoặc xoá bớt buổi.`)
       return
     }
-    if (draft.minSeverity && draft.maxSeverity) {
-      const rank = { none: 0, mild: 1, moderate: 2, 'moderately-severe': 3, severe: 4 }
-      if (rank[draft.minSeverity] > rank[draft.maxSeverity]) {
-        setError('Mức độ tối thiểu không được cao hơn mức độ tối đa.')
-        return
-      }
+    const rank = {
+      minimal: 0,
+      mild: 1,
+      moderate: 2,
+      'moderately-severe': 3,
+      severe: 4,
+    }
+    if (rank[draft.minSeverity] > rank[draft.maxSeverity]) {
+      setError('Mức độ tối thiểu không được cao hơn mức độ tối đa.')
+      return
     }
 
     setIsSaving(true)
@@ -195,22 +221,26 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
     try {
       await onSave({
         title: draft.title.trim(),
-        shortTitle: draft.shortTitle.trim() || draft.title.trim(),
         summary: draft.summary,
         minSeverity: draft.minSeverity,
         maxSeverity: draft.maxSeverity,
         sessionCount: draft.sessions.length,
         sessionDurationMin: draft.sessionDurationMin,
-        format: draft.format,
         targetSpecialty: draft.targetSpecialty,
-        populationSuitability: draft.populationSuitability,
-        techniques: draft.techniques,
-        sessions: draft.sessions,
+        sessions: draft.sessions.map((s, i) => ({
+          number: i + 1,
+          title: s.title.trim(),
+          durationMin: s.durationMin,
+          objectives: s.objectives.filter((o) => o && o.trim()),
+          agenda: s.agenda
+            .filter((a) => a && a.item && a.item.trim())
+            .map((a) => ({ item: a.item.trim(), minutes: Number(a.minutes) || 0 })),
+        })),
       })
       onClose()
     } catch (err) {
       // Giữ modal mở để không mất phần đã nhập — lỗi hiển thị ngay dưới form.
-      setError(err?.message || 'Không lưu được giáo trình.')
+      setError(err?.message || 'Không lưu được khóa học.')
     } finally {
       setIsSaving(false)
     }
@@ -221,7 +251,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4">
       {/* Lớp phủ nền bắt click để đóng — dùng <button> native để có sẵn
-          keyboard/role accessibility (nút đóng + Escape xử lý trong `Card`). */}
+          keyboard/role accessibility. */}
       <button
         type="button"
         aria-label="Đóng"
@@ -232,7 +262,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="my-8 w-full max-w-4xl"
+        className="my-8 w-full max-w-3xl"
         onKeyDown={(e) => {
           if (e.key === 'Escape') onClose()
         }}
@@ -240,11 +270,11 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         <div className="flex items-start justify-between border-b bg-white p-4">
           <div>
             <h3 id={titleId} className="text-lg font-bold">
-              Chỉnh sửa giáo trình
+              {isNew ? 'Soạn khóa học mới' : 'Chỉnh sửa khóa học'}
             </h3>
             <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-              Sửa thông tin chung và nội dung từng buổi. Bài tập không nằm trong
-              giáo trình — giao riêng cho từng bệnh nhân ở từng buổi.
+              Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các buổi học.
+              Bài tập giao riêng cho từng bệnh nhân ở từng buổi.
             </p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Đóng">
@@ -253,41 +283,32 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         </div>
 
         <CardContent className="max-h-[65vh] space-y-6 overflow-y-auto p-5">
-          {/* Thông tin chung */}
+          {/* 1. Tên + 2. Mục tiêu lâm sàng */}
           <section className="space-y-3">
             <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
-              Thông tin chung
+              Khóa học
             </h4>
             <div className="space-y-1.5">
               <label htmlFor={`${baseId}-name`} className="text-sm font-medium">
-                Tên giáo trình
+                Tên khóa học
               </label>
               <Input
                 id={`${baseId}-name`}
                 value={draft.title}
                 onChange={(e) => update({ title: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor={`${baseId}-short`} className="text-sm font-medium">
-                Tên ngắn (hiển thị trên thẻ)
-              </label>
-              <Input
-                id={`${baseId}-short`}
-                value={draft.shortTitle}
-                onChange={(e) => update({ shortTitle: e.target.value })}
-                placeholder="VD: CBT Trầm cảm"
+                placeholder="VD: CBT cho trầm cảm cấp độ trung bình"
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor={`${baseId}-summary`} className="text-sm font-medium">
-                Mô tả
+                Mục tiêu lâm sàng
               </label>
               <Textarea
                 id={`${baseId}-summary`}
                 value={draft.summary}
                 onChange={(e) => update({ summary: e.target.value })}
                 rows={3}
+                placeholder="Chương trình này giúp bệnh nhân đạt điều gì sau khi hoàn thành?"
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -320,31 +341,14 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                   }
                 />
               </div>
-              <div className="space-y-1.5">
-                <label htmlFor={`${baseId}-format`} className="text-sm font-medium">
-                  Hình thức
-                </label>
-                <Select
-                  id={`${baseId}-format`}
-                  value={draft.format}
-                  onValueChange={(v) => update({ format: v })}
-                >
-                  <SelectTrigger
-                    id={`${baseId}-format`}
-                    className="cbt-input-pill h-10 w-full text-sm"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {FORMAT_OPTIONS.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
             </div>
+          </section>
+
+          {/* 3. Mức độ PHQ-9 */}
+          <section className="space-y-3">
+            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
+              Mức độ PHQ-9 phù hợp
+            </h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor={`${baseId}-min-sev`} className="text-sm font-medium">
@@ -395,43 +399,24 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 </Select>
               </div>
             </div>
+          </section>
+
+          {/* 4. Chuyên môn mục tiêu */}
+          <section className="space-y-3">
+            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
+              Chuyên môn mục tiêu
+            </h4>
             <fieldset className="space-y-1.5">
-              <legend className="text-sm font-medium">Chuyên khoá mục tiêu</legend>
+              <legend className="sr-only">Chuyên môn mục tiêu</legend>
               <div className="flex flex-wrap gap-1.5">
-                {['Trầm cảm', 'Lo âu', 'PTSD', 'Rối loạn lương tâm', 'Nghiện chất kích thích'].map(
-                  (s) => {
-                    const on = draft.targetSpecialty.includes(s)
-                    return (
-                      <button
-                        key={s}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => toggleListValue('targetSpecialty', s)}
-                        className={cn(
-                          'rounded-full border px-3 py-1 text-xs font-medium transition',
-                          on
-                            ? 'border-brand-500 bg-eduwell text-white'
-                            : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:text-brand-700',
-                        )}
-                      >
-                        {s}
-                      </button>
-                    )
-                  },
-                )}
-              </div>
-            </fieldset>
-            <fieldset className="space-y-1.5">
-              <legend className="text-sm font-medium">Quần thể phù hợp</legend>
-              <div className="flex flex-wrap gap-1.5">
-                {POPULATION_OPTIONS.map((o) => {
-                  const on = draft.populationSuitability.includes(o.value)
+                {SPECIALTY_OPTIONS.map((s) => {
+                  const on = draft.targetSpecialty.includes(s)
                   return (
                     <button
-                      key={o.value}
+                      key={s}
                       type="button"
                       aria-pressed={on}
-                      onClick={() => toggleListValue('populationSuitability', o.value)}
+                      onClick={() => toggleSpecialty(s)}
                       className={cn(
                         'rounded-full border px-3 py-1 text-xs font-medium transition',
                         on
@@ -439,53 +424,33 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                           : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:text-brand-700',
                       )}
                     >
-                      {o.label}
+                      {s}
                     </button>
                   )
                 })}
               </div>
             </fieldset>
-            <div className="space-y-1.5">
-              <label htmlFor={`${baseId}-techniques`} className="text-sm font-medium">
-                Kỹ thuật CBT (ngăn cách bằng dấu phẩy)
-              </label>
-              <Input
-                id={`${baseId}-techniques`}
-                value={draft.techniques.join(', ')}
-                onChange={(e) =>
-                  update({
-                    techniques: e.target.value
-                      .split(',')
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  })
-                }
-              />
-            </div>
           </section>
 
-          {/* Sessions */}
+          {/* 5. Danh sách buổi */}
           <section className="space-y-3">
             <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
-              Buổi học ({draft.sessions.length})
+              Danh sách buổi ({draft.sessions.length})
             </h4>
             <p className="rounded bg-blue-50 px-3 py-2 text-xs text-blue-800">
-              Giáo trình chỉ mô tả <strong>mục tiêu</strong> và <strong>chương trình buổi học</strong>.
-              Bài tập không soạn sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân sau khi
-              đánh giá tình trạng họ ở buổi đó.
+              Mỗi buổi ghi <strong>mục tiêu</strong> và <strong>chương trình</strong>.
+              Bài tập không soạn sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân
+              sau khi đánh giá tình trạng họ ở buổi đó.
             </p>
             <div className="space-y-2">
               {draft.sessions.map((s, i) => (
                 <SessionEditCard
                   key={i}
                   session={s}
-                  scopeId={course.id}
                   isOpen={expanded === i}
                   onToggle={() => setExpanded(expanded === i ? null : i)}
                   onChange={(patch) => updateSession(i, patch)}
-                  onRemove={() =>
-                    setSessionCount(Math.max(1, draft.sessions.length - 1))
-                  }
+                  onRemove={() => setSessionCount(Math.max(1, draft.sessions.length - 1))}
                   canRemove={draft.sessions.length > 1}
                 />
               ))}
@@ -502,7 +467,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               </span>
             ) : (
               <span className="text-[var(--color-muted)]">
-                Thay đổi chỉ lưu vào khóa học của bạn, không ảnh hưởng bản gốc trong thư viện.
+                Thay đổi chỉ lưu vào kho của bạn, không ảnh hưởng bản gốc trong thư viện.
               </span>
             )}
           </div>
@@ -523,24 +488,22 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 /** Một buổi học có sẵn để sửa nhanh trong modal. */
 function SessionEditCard({
   session,
-  scopeId,
   isOpen,
   onToggle,
   onChange,
   onRemove,
   canRemove,
 }) {
-  const baseId = useId()
   const objectives = session.objectives || []
   const agenda = session.agenda || []
-  const totalMinutes = agenda.reduce((sum, a) => sum + (Number(a.minutes) || 0), 0)
-  const minutesWarning =
-    session.durationMin && totalMinutes > 0 && Math.abs(totalMinutes - session.durationMin) > 5
 
   return (
     <div className="rounded-lg border border-[var(--color-border)]">
       <div className="flex items-center gap-2 p-2.5">
-        <GripVertical className="h-4 w-4 shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
+        <GripVertical
+          className="h-4 w-4 shrink-0 text-[var(--color-muted)]"
+          aria-hidden="true"
+        />
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-eduwell text-sm font-bold text-white">
           {session.number}
         </div>
@@ -588,20 +551,6 @@ function SessionEditCard({
 
       {isOpen && (
         <div className="space-y-4 border-t bg-brand-50/20 p-3">
-          <div className="space-y-1.5">
-            <label htmlFor={`${baseId}-desc`} className="text-xs font-semibold text-[var(--color-muted)]">
-              Mô tả buổi học
-            </label>
-            <Textarea
-              id={`${baseId}-desc`}
-              value={session.description || ''}
-              onChange={(e) => onChange({ description: e.target.value })}
-              rows={2}
-              className="text-sm"
-              placeholder="Tóm tắt nội dung buổi học cho bệnh nhân..."
-            />
-          </div>
-
           <fieldset className="space-y-1.5">
             <div className="flex items-center justify-between">
               <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
@@ -657,26 +606,16 @@ function SessionEditCard({
             <div className="flex items-center justify-between">
               <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
                 <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                Agenda (phân bổ thời gian)
+                Chương trình buổi học (agenda)
               </legend>
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    'text-xs font-bold',
-                    minutesWarning ? 'text-amber-600' : 'text-emerald-600',
-                  )}
-                >
-                  {totalMinutes}/{session.durationMin} phút
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onChange({ agenda: [...agenda, { item: '', minutes: 10 }] })}
-                  className="h-6 text-xs"
-                >
-                  <Plus className="mr-1 h-3 w-3" /> Thêm
-                </Button>
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onChange({ agenda: [...agenda, { item: '', minutes: 10 }] })}
+                className="h-6 text-xs"
+              >
+                <Plus className="mr-1 h-3 w-3" /> Thêm
+              </Button>
             </div>
             {agenda.length === 0 && (
               <p className="text-xs italic text-[var(--color-muted)]">
@@ -726,20 +665,7 @@ function SessionEditCard({
                 </div>
               ))}
             </div>
-            {minutesWarning && (
-              <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-700">
-                Tổng agenda ({totalMinutes} phút) lệch so với thời lượng ({session.durationMin} phút) — nên điều
-                chỉnh để khớp.
-              </p>
-            )}
           </fieldset>
-
-          <FileUpload
-            scope="session"
-            scopeId={`${scopeId}-${session.number}`}
-            label="Tài liệu buổi học"
-            hint="Slide, tài liệu in, video minh hoạ. Bệnh nhân có thể xem trước phần này."
-          />
         </div>
       )}
     </div>

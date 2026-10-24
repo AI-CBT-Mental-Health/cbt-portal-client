@@ -19,6 +19,7 @@ import { apiFetch } from '@/core/http/httpClient'
 const RESOURCE = 'curricula'
 const LIST_KEY = [RESOURCE]
 const MINE_KEY = [RESOURCE, 'mine']
+const GLOBAL_KEY = [RESOURCE, 'global']
 
 /**
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
@@ -27,7 +28,24 @@ export function useMyCurricula() {
   return useQuery({
     queryKey: MINE_KEY,
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE, { params: { mine: 'true' } })
+      const data = await apiFetch(RESOURCE, { params: { mine: 'true', scope: 'personal' } })
+      return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+/**
+ * Kho chung — curriculum `scope='global'` do admin soạn, bác sĩ chỉ đọc +
+ * sao chép về kho riêng.
+ *
+ * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
+ */
+export function useGlobalCurricula() {
+  return useQuery({
+    queryKey: GLOBAL_KEY,
+    queryFn: async () => {
+      const data = await apiFetch(RESOURCE, { params: { scope: 'global' } })
       return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
     },
     staleTime: 5 * 60 * 1000,
@@ -74,25 +92,24 @@ export function useDeleteCurriculum() {
 }
 
 /**
- * Clone curriculum từ thư viện mẫu về khoá của mình.
+ * Clone curriculum từ kho chung về khoá của tôi.
  *
- * Không có endpoint "clone curriculum" riêng — BE chỉ có route riêng cho
- * template (`/curricula/templates/:id/clone`). Curriculum trong thư viện
- * được nhân bản bằng cách tạo bản sao từ dữ liệu đã tải về, kèm
+ * Gọi endpoint chuyên biệt `POST /curricula/templates/:id/clone` — server copy
+ * cả curriculum lẫn sessions sang kho riêng (`scope='personal'`) và ghi
  * `templateId` để lưu vết nguồn.
  *
- * @param {object} source - curriculum nguồn từ `GET /curricula`
+ * Trước đây hook này giả lập clone bằng `POST /` + đổi title → mất `templateId`
+ * và mất toàn bộ sessions.
+ *
+ * @param {object} source - curriculum nguồn từ `GET /curricula` hoặc
+ *   `GET /curricula/templates`
  */
 export function useCloneCurriculum() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (/** @type {object} */ source) =>
-      apiFetch(RESOURCE, {
+      apiFetch(`${RESOURCE}/templates/${encodeURIComponent(source.id)}/clone`, {
         method: 'POST',
-        body: toCurriculumApiBody({
-          ...source,
-          title: `${source.title} (bản của tôi)`,
-        }),
       }),
     onSuccess: () => invalidateCurricula(queryClient),
   })
@@ -102,6 +119,7 @@ export function useCloneCurriculum() {
 function invalidateCurricula(queryClient) {
   queryClient.invalidateQueries({ queryKey: LIST_KEY })
   queryClient.invalidateQueries({ queryKey: MINE_KEY })
+  queryClient.invalidateQueries({ queryKey: GLOBAL_KEY })
 }
 
 /**
@@ -116,6 +134,11 @@ function toAgendaStrings(agenda) {
 /**
  * Chuyển curriculum ở dạng UI sang body của BE (`createSchema` / `updateSchema`).
  *
+ * Chỉ gửi field có mặt thật trong object đầu vào — `PATCH` dùng Zod
+ * `.optional()` nên field vắng mặt sẽ KHÔNG bị ghi đè. Nhờ vậy khi editor
+ * rút gọn bỏ `format` / `populationSuitability` / `techniques`, các giá trị cũ
+ * trong DB vẫn được giữ nguyên thay vì bị reset về default.
+ *
  * @param {object} curriculum
  * @returns {object}
  */
@@ -124,7 +147,7 @@ export function toCurriculumApiBody(curriculum) {
     const number = s.number ?? index + 1
     return {
       number,
-      // BE bắt buộc `title` kh��ng rỗng — buổi chưa đặt tên lấy tên mặc định
+      // BE bắt buộc `title` không rỗng — buổi chưa đặt tên lấy tên mặc định
       // để lưu được cả draft thay vì trả 422 làm mất toàn bộ.
       title: s.title?.trim() || `Buổi ${number}`,
       durationMin: s.durationMin ?? curriculum.sessionDurationMin ?? 50,
@@ -133,26 +156,34 @@ export function toCurriculumApiBody(curriculum) {
     }
   })
 
-  return {
+  const body = {
     title: curriculum.title,
-    shortTitle: curriculum.shortTitle ?? curriculum.title ?? null,
-    summary: curriculum.summary || null,
-    targetSpecialty: curriculum.targetSpecialty || [],
-    minSeverity: curriculum.minSeverity || 'mild',
-    maxSeverity: curriculum.maxSeverity || 'severe',
-    populationSuitability: curriculum.populationSuitability || [],
+    summary: curriculum.summary ?? null,
+    targetSpecialty: curriculum.targetSpecialty ?? [],
+    minSeverity: curriculum.minSeverity ?? 'mild',
+    maxSeverity: curriculum.maxSeverity ?? 'severe',
     sessionDurationMin: curriculum.sessionDurationMin ?? 50,
-    format: curriculum.format || 'video',
-    techniques: curriculum.techniques || [],
-    source: curriculum.source ?? null,
     sessions,
   }
+
+  // Field tuỳ chọn — chỉ gửi khi caller thực sự cung cấp.
+  if (curriculum.shortTitle !== undefined) {
+    body.shortTitle = curriculum.shortTitle ?? curriculum.title ?? null
+  }
+  if (curriculum.populationSuitability !== undefined) {
+    body.populationSuitability = curriculum.populationSuitability || []
+  }
+  if (curriculum.format !== undefined) body.format = curriculum.format
+  if (curriculum.techniques !== undefined) body.techniques = curriculum.techniques || []
+  if (curriculum.source !== undefined) body.source = curriculum.source ?? null
+
+  return body
 }
 
 /**
  * Ngược lại: curriculum từ BE về dạng UI.
  *
- * BE lưu `agenda` là chuỗi; UI cần `{ item, minutes }` để `SessionEditor` và
+ * BE lưu `agenda` là chuỗi; UI cần `{ item, minutes }` để
  * `CourseEditorModal` render được. Buổi chưa có agenda thì lấy tạm danh sách
  * rỗng thay vì giữ chuỗi — nếu không sẽ vỡ `a.item` ở component.
  *

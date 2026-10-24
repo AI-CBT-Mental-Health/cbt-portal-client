@@ -14,7 +14,6 @@ import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
 import { AdminAuditLogsPage } from '@/pages/AdminAuditLogsPage'
 import { AdminAuditStatsPage } from '@/pages/AdminAuditStatsPage'
 import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
-import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
 import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
 import { AdminCrisisResourcesPage } from '@/pages/AdminCrisisResourcesPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
@@ -64,9 +63,11 @@ import { RegisterPage } from '@/pages/RegisterPage'
 import { SupervisorClientsPage } from '@/pages/SupervisorClientsPage'
 import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
 import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
+import { SupervisorReviewPage } from '@/pages/SupervisorReviewPage'
 import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
 import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
+import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
 import { TherapistInboxPage } from '@/pages/TherapistInboxPage'
 import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
@@ -169,11 +170,9 @@ export const router = createBrowserRouter([
       // Chat inbox + thread (Phase 7)
       { path: 'chat', element: <CounselorChatInboxPage /> },
       { path: 'chat/:threadId', element: <CounselorChatThreadPage /> },
-      // Đã bỏ route /therapist/courses (Phase 10) — việc giao khoá học/bài
-      // tập/quiz giờ thực hiện trong session chat qua dialog. Redirect mọi
-      // URL cũ `/therapist/courses*` về inbox chat để không vỡ link cũ.
-      { path: 'courses', element: <Navigate to="/therapist/chat" replace /> },
-      { path: 'courses/:id', element: <Navigate to="/therapist/chat" replace /> },
+      // Kho khóa học (Phase E) — 2 tab: kho chung (read-only) + kho của tôi.
+      { path: 'courses', element: <TherapistCoursesPage /> },
+      { path: 'courses/:id', element: <TherapistCoursesPage /> },
       // E2E key setup wizard (Phase 8)
       { path: 'crypto-setup', element: <CryptoSetupPage /> },
       { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
@@ -197,6 +196,10 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <SupervisorDashboardPage /> },
       { path: 'inbox', element: <TherapistInboxPage /> },
       { path: 'threads', element: <SupervisorThreadsPage /> },
+      // Kênh giám sát client ↔ supervisor (Phase C) — viewpoint supervisor.
+      { path: 'chat', element: <CounselorChatInboxPage viewpoint="supervisor" /> },
+      // Hộp duyệt yêu cầu kết nối (Phase D) — supervisor quyết định bác sĩ.
+      { path: 'review', element: <SupervisorReviewPage /> },
       { path: 'reports', element: <SupervisorReportsPage /> },
       { path: 'clients', element: <SupervisorClientsPage /> },
     ],
@@ -224,7 +227,6 @@ export const router = createBrowserRouter([
       { path: 'how-it-works', element: <AdminHowItWorksPage /> },
       { path: 'partners', element: <AdminPartnersPage /> },
       { path: 'testimonials', element: <AdminTestimonialsPage /> },
-      { path: 'courses-marketing', element: <AdminCoursesMarketingPage /> },
       { path: 'crisis-resources', element: <AdminCrisisResourcesPage /> },
       { path: 'stats', element: <AdminStatsPage /> },
       { path: 'library', element: <AdminLibraryPage /> },

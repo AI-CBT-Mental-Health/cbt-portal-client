@@ -147,7 +147,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
           label="Chưa đọc"
           count={totalUnread}
         />
-        {!isClient && (
+        {!isClient && !isSupervisor && (
           <FilterChip
             active={filter === 'assigned'}
             onClick={() => setFilter('assigned')}

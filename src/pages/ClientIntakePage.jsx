@@ -48,6 +48,23 @@ import { PHQ9_OPTIONS, PHQ9_QUESTIONS } from '@/features/phq9/domain/scoring'
  * nằm trong DB để bác sĩ đọc được, không chỉ tồn tại trong RAM của tab. Xem
  * `features/clinical/data/useClinical.js`.
  */
+/* ═══ Nhãn + pull-quote theo từng step ═══ */
+const STEP_LABELS = [
+  'Phần 01 — Mở đầu',
+  'Phần 02 — Lắng nghe',
+  'Phần 03 — Câu chuyện',
+  'Phần 04 — Hướng đi',
+  'Phần 05 — Khả năng',
+]
+
+const PULL_QUOTES = [
+  'Mỗi hành trình dài đều bắt đầu bằng một câu hỏi nhỏ: "Bạn có sẵn sàng không?"',
+  'Có những câu trả lời khiến ta dừng lại — đó là lúc ta bắt đầu hiểu mình hơn.',
+  'Ngôn từ là cách bạn cho thế giới thấy điều bạn đang mang theo.',
+  'Mục tiêu không phải đích đến — đó là la bàn giúp bạn không đi lạc giữa chừng.',
+  'Trị liệu không đòi hỏi bạn phải sẵn sàng hoàn hảo — chỉ cần bạn có mặt ở đây.',
+]
+
 export function ClientIntakePage() {
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
@@ -354,23 +371,6 @@ export function ClientIntakePage() {
   )
 }
 
-/* ═══ Nhãn + pull-quote theo từng step ═══ */
-const STEP_LABELS = [
-  'Phần 01 — Mở đầu',
-  'Phần 02 — Lắng nghe',
-  'Phần 03 — Câu chuyện',
-  'Phần 04 — Hướng đi',
-  'Phần 05 — Khả năng',
-]
-
-const PULL_QUOTES = [
-  'Mỗi hành trình dài đều bắt đầu bằng một câu hỏi nhỏ: "Bạn có sẵn sàng không?"',
-  'Có những câu trả lời khiến ta dừng lại — đó là lúc ta bắt đầu hiểu mình hơn.',
-  'Ngôn từ là cách bạn cho thế giới thấy điều bạn đang mang theo.',
-  'Mục tiêu không phải đích đến — đó là la bàn giúp bạn không đi lạc giữa chừng.',
-  'Trị liệu không đòi hỏi bạn phải sẵn sàng hoàn hảo — chỉ cần bạn có mặt ở đây.',
-]
-
 function Step1Consent({ data, updateData, canProceed, onBegin }) {
   // 3 "điều khoản" — hiển thị theo kiểu list báo chí, có line number LaTeX
   const terms = [
@@ -494,6 +494,10 @@ function BreathAnchor({ ready, onClick }) {
     // Phase lengths: in 4s, hold 7s, out 8s — 19s/cycle.
     // UI chỉ thay text phase, animation dùng CSS @keyframes ed-breathe.
     let mounted = true
+    // Copy giá trị ref vào biến local ngay trong effect: cleanup function có
+    // thể chạy sau khi ref đã bị gán lại, lúc đó `rafRef.current` không còn
+    // là handle của animation đang chạy (react-hooks/exhaustive-deps).
+    const rafId = rafRef.current
     const t1 = setTimeout(() => mounted && setPhase('hold'), 4000)
     const t2 = setTimeout(() => mounted && setPhase('out'), 11000)
     const t3 = setTimeout(() => mounted && setPhase('in'), 19000)
@@ -507,7 +511,7 @@ function BreathAnchor({ ready, onClick }) {
       clearTimeout(t2)
       clearTimeout(t3)
       clearInterval(loop)
-      cancelAnimationFrame(rafRef.current)
+      cancelAnimationFrame(rafId)
     }
   }, [])
 

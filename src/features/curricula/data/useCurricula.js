@@ -7,7 +7,7 @@ import { apiFetch } from '@/core/http/httpClient'
 /**
  * @file Curricula data hooks — đọc `GET /curricula` và `GET /curricula/:id`.
  *
- * BE lưu `agenda` dạng chuỗi trong cột `simple-json`, còn `SessionEditor` /
+ * BE lưu `agenda` dạng chuỗi trong cột `simple-json`, còn
  * `CourseEditorModal` cần `{ item, minutes }` — `fromCurriculumApi` ép 2 chiều
  * nên các component không phải biết về khác biệt lưu trữ.
  */
@@ -15,13 +15,25 @@ import { apiFetch } from '@/core/http/httpClient'
 const RESOURCE = 'curricula'
 
 /**
+ * Danh sách curriculum lâm sàng.
+ *
+ * @param {object} [options]
+ * @param {'global'|'personal'} [options.scope] - lọc theo kho.
+ *   - `global` — kho chung do admin soạn (trang quản lý thư viện admin).
+ *   - `personal` — kho riêng của bác sĩ.
+ *   - không truyền — tất cả curriculum lâm sàng (kho chung + kho riêng).
+ *
+ * Khoá học landing (marketing, `is_listing=1`) không bao giờ nằm trong kết quả
+ * — BE đã lọc sẵn.
+ *
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
  */
-export function useCurricula() {
+export function useCurricula({ scope } = {}) {
   return useQuery({
-    queryKey: [RESOURCE],
+    queryKey: [RESOURCE, scope ?? 'all'],
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
+      const params = scope ? { scope } : undefined
+      const data = await apiFetch(RESOURCE, { params })
       return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
     },
     staleTime: 5 * 60 * 1000,

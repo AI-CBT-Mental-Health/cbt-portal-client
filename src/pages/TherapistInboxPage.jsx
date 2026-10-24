@@ -31,6 +31,7 @@ import {
   Mail,
   MessageSquare,
   Send,
+  ShieldCheck,
   ThumbsDown,
   User,
   X,
@@ -86,6 +87,15 @@ export function TherapistInboxPage() {
   const [declineTarget, setDeclineTarget] = useState(null)
 
   const user = getCurrentUser()
+  /**
+   * Phase D — bác sĩ KHÔNG tự accept nữa.
+   *
+   * Việc gán bệnh nhân cho bác sĩ là quyết định của giám sát viên (xem
+   * `assertCounselorCannotSelfAccept` ở BE). Bác sĩ chỉ còn được phép
+   * `decline` (từ chối) để giám sát viên xem xét lại. Supervisor/admin vẫn
+   * dùng được nút Chấp nhận (đường dự phòng khi không vào hộp duyệt).
+   */
+  const canAccept = user?.role !== 'therapist'
   const canManage = ['therapist', 'supervisor', 'admin'].includes(user?.role)
 
   const { data, isLoading, isError, refetch } = useCounselorInbox()
@@ -120,7 +130,7 @@ export function TherapistInboxPage() {
         em="kết nối"
         description={
           user?.role === 'therapist'
-            ? 'Các yêu cầu kết nối từ bệnh nhân. Chấp nhận yêu cầu sẽ tự động gán bạn là tham vấn viên chính và huỷ các yêu cầu pending khác của cùng bệnh nhân.'
+            ? 'Các yêu cầu kết nối từ bệnh nhân. Yêu cầu sẽ được giám sát viên duyệt trước khi bạn được gán bệnh nhân — bạn có thể từ chối nếu không phù hợp.'
             : 'Giám sát toàn bộ yêu cầu kết nối trong hệ thống.'
         }
         cta={
@@ -155,6 +165,7 @@ export function TherapistInboxPage() {
         <PendingSection
           requests={pending}
           canManage={canManage}
+          canAccept={canAccept}
           onAccept={setAcceptTarget}
           onDecline={setDeclineTarget}
         />
@@ -182,7 +193,7 @@ export function TherapistInboxPage() {
 /**
  * Tab "Yêu cầu mới" — danh sách pending, có nút Accept/Decline.
  */
-function PendingSection({ requests, canManage, onAccept, onDecline }) {
+function PendingSection({ requests, canManage, canAccept, onAccept, onDecline }) {
   if (requests.length === 0) {
     return (
       <EditorialEmpty
@@ -205,6 +216,7 @@ function PendingSection({ requests, canManage, onAccept, onDecline }) {
             key={r.id}
             request={r}
             canManage={canManage}
+            canAccept={canAccept}
             onAccept={onAccept}
             onDecline={onDecline}
           />
@@ -236,7 +248,7 @@ function HistorySection({ requests }) {
     >
       <EditorialRowList stagger={140} increment={50}>
         {requests.map((r) => (
-          <RequestRow key={r.id} request={r} canManage={false} />
+          <RequestRow key={r.id} request={r} canManage={false} canAccept={false} />
         ))}
       </EditorialRowList>
     </EditorialSection>
@@ -246,7 +258,7 @@ function HistorySection({ requests }) {
 /**
  * Row 1 yêu cầu — dùng chung cho pending + history.
  */
-function RequestRow({ request, canManage, onAccept, onDecline }) {
+function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
   const meta = STATUS_META[request?.status] || STATUS_META.pending
   const StatusIcon = meta.Icon
   const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
@@ -335,14 +347,25 @@ function RequestRow({ request, canManage, onAccept, onDecline }) {
         {/* Actions */}
         {canManage && isPending && (
           <div className="flex shrink-0 flex-col items-end gap-1.5 text-[13px] sm:flex-row sm:items-center sm:gap-4">
-            <button
-              type="button"
-              onClick={() => onAccept?.(request)}
-              className="group inline-flex items-center gap-1.5 border-b border-emerald-600 pb-0.5 font-medium text-emerald-700 transition hover:border-emerald-700"
-            >
-              <Check className="h-3.5 w-3.5" />
-              Chấp nhận
-            </button>
+            {canAccept ? (
+              <button
+                type="button"
+                onClick={() => onAccept?.(request)}
+                className="group inline-flex items-center gap-1.5 border-b border-emerald-600 pb-0.5 font-medium text-emerald-700 transition hover:border-emerald-700"
+              >
+                <Check className="h-3.5 w-3.5" />
+                Chấp nhận
+              </button>
+            ) : (
+              // Phase D: bác sĩ không tự accept — giám sát viên duyệt.
+              <span
+                className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
+                title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Chờ giám sát duyệt
+              </span>
+            )}
             <button
               type="button"
               onClick={() => onDecline?.(request)}

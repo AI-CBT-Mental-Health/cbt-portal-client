@@ -54,7 +54,9 @@ import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
  */
 export function AdminCoursesPage() {
   const push = useToastStore((s) => s.push)
-  const { data } = useCurricula()
+  // Phase E — admin quản lý KHO CHUNG (scope='global'). Kho riêng của từng bác
+  // sĩ không hiển thị ở đây; khoá học landing đọc qua endpoint `/courses`.
+  const { data } = useCurricula({ scope: 'global' })
   const curricula = data?.curricula || []
 
   const createMutation = useCreateCurriculum()

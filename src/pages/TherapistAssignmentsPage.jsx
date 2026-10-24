@@ -105,8 +105,11 @@ export function TherapistAssignmentsPage() {
   const { data: curriculaData } = useCurricula()
   const { handleQuizSubmit } = useQuizAssignment()
 
-  const all = data?.assignments || []
-  const curricula = curriculaData?.curricula || []
+  // useMemo riêng cho `all` để identity ổn định giữa các render — nếu không,
+  // dependency của các useMemo bên dưới đổi mỗi lần render
+  // (cảnh báo react-hooks/exhaustive-deps).
+  const all = useMemo(() => data?.assignments || [], [data])
+  const curricula = useMemo(() => curriculaData?.curricula || [], [curriculaData])
 
   const counts = useMemo(() => countByStatus(all), [all])
   const stats = useMemo(() => summarize(all), [all])

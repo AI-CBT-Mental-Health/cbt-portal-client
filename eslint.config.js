@@ -37,6 +37,11 @@ export default defineConfig([
       // để `no-unused-vars` không báo nhầm. Phải bật TRƯỚC no-unused-vars.
       'react/jsx-uses-vars': 'error',
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      // Chặn lỗi TDZ: `const` dùng trước khi khai báo → runtime throw
+      // `ReferenceError: Cannot access 'X' before initialization` → trang trắng.
+      // Chỉ bật cho `variables` — `functions` được hoisting nên dùng trước
+      // khai báo vẫn hợp lệ.
+      'no-use-before-define': ['error', { functions: false, classes: false, variables: true }],
       'import-x/order': [
         'warn',
         {

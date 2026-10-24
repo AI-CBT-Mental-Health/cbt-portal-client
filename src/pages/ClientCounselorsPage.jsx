@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useAiMatching } from '@/features/ai/data/useAi'
+import { SupervisorChatCard } from '@/features/chat/ui/SupervisorChatCard'
 import {
   useCounselorFallback,
   useRankedCounselors,
@@ -21,6 +22,19 @@ import {
  */
 export function ClientCounselorsPage() {
   const location = useLocation()
+
+  /**
+   * Người dùng chủ động bỏ qua bộ lọc/ranking để xem TOÀN BỘ tham vấn viên.
+   * Fallback mặc định chỉ kích hoạt khi ranking rỗng; `showAll` cho phép
+   * xem danh sách đầy đủ ngay cả khi ranking có kết quả.
+   *
+   * ⚠️ PHẢI khai báo TRƯỚC `needsFallback` (dòng dùng `showAll` ở phía
+   * trên) — `const` trong JS bị TDZ, dùng trước khi khai báo sẽ throw
+   * `ReferenceError: Cannot access 'showAll' before initialization` và làm
+   * trang trắng.
+   */
+  const [showAll, setShowAll] = useState(false)
+
   const persistedContext = (() => {
     try {
       const raw = sessionStorage.getItem('cbt-intake-context')
@@ -34,7 +48,7 @@ export function ClientCounselorsPage() {
   const phqScore = intakeContext.phqResult?.score
   const crisis = intakeContext.phqResult?.crisis ?? false
 
-  const { data, isLoading } = useRankedCounselors({
+  const { data, isLoading, isError: isRankedError } = useRankedCounselors({
     phq9Score: phqScore,
     crisis,
     specialtyNeeded: intakeContext.specialtyNeeded,
@@ -51,7 +65,7 @@ export function ClientCounselorsPage() {
    * hoặc hệ thống chưa có dữ liệu bác sĩ) → lấy danh sách công khai để
    * client vẫn có người để chọn. Không hiển thị trang trống.
    */
-  const needsFallback = !isLoading && ranked.length === 0
+  const needsFallback = !isLoading && (ranked.length === 0 || showAll)
   const { data: fallbackData, isLoading: isFallbackLoading } = useCounselorFallback({
     enabled: needsFallback,
   })
@@ -59,13 +73,16 @@ export function ClientCounselorsPage() {
     () => fallbackData?.counselors ?? [],
     [fallbackData],
   )
-  const isFallback = needsFallback && fallbackCounselors.length > 0
+  const isFallback = !showAll && needsFallback && fallbackCounselors.length > 0
 
-  /** Danh sách hiển thị: xếp hạng nếu có, không thì fallback chung. */
-  const displayList = useMemo(
-    () => (ranked.length > 0 ? ranked : fallbackCounselors),
-    [ranked, fallbackCounselors],
-  )
+  /**
+   * Danh sách hiển thị: xếp hạng nếu có; nếu không có hoặc người dùng bấm
+   * "Xem tất cả" → fallback danh sách công khai.
+   */
+  const displayList = useMemo(() => {
+    if (showAll && fallbackCounselors.length > 0) return fallbackCounselors
+    return ranked.length > 0 ? ranked : fallbackCounselors
+  }, [ranked, fallbackCounselors, showAll])
 
   const intakeText = intakeContext.intakeText
   const aiMatching = useAiMatching()
@@ -197,6 +214,24 @@ export function ClientCounselorsPage() {
           </section>
         )}
 
+        {/* ─── Lỗi tải danh sách xếp hạng ─── */}
+        {isRankedError && (
+          <div className="ed-fade mb-8 border-l-2 border-rose-400/70 bg-rose-50/60 py-3 pl-4 pr-3">
+            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-rose-700">
+              Không tải được gợi ý
+            </div>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+              Hệ thống chưa phản hồi danh sách gợi ý. Bạn vẫn có thể xem toàn
+              bộ tham vấn viên hoặc nhờ giám sát viên tư vấn.
+            </p>
+          </div>
+        )}
+
+        {/* ─── Card mở kênh giám sát (luôn hiện trước danh sách) ─── */}
+        <section className="ed-fade mb-10" style={{ animationDelay: '240ms' }}>
+          <SupervisorChatCard />
+        </section>
+
         {/* ─── Counselor list (editorial rows) ─── */}
         <section>
           {isLoading || (needsFallback && isFallbackLoading) ? (
@@ -216,6 +251,14 @@ export function ClientCounselorsPage() {
                 </Link>
                 .
               </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Button variant="outline" onClick={() => setShowAll(true)}>
+                  Xem tất cả bác sĩ
+                </Button>
+              </div>
+              <div className="mx-auto mt-6 max-w-lg text-left">
+                <SupervisorChatCard compact />
+              </div>
             </div>
           ) : (
             <>
@@ -230,6 +273,15 @@ export function ClientCounselorsPage() {
                       ? 'AI đang phân tích hồ sơ của bạn…'
                       : 'Dưới đây là toàn bộ tham vấn viên đang hoạt động. Chúng tôi sẽ tinh chỉnh gợi ý theo hồ sơ của bạn ngay khi phân tích xong.'}
                   </p>
+                </div>
+              )}
+
+              {/* Nút bỏ qua lọc → xem toàn bộ danh sách */}
+              {!showAll && ranked.length > 0 && (
+                <div className="mb-6 flex justify-end">
+                  <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
+                    Xem tất cả bác sĩ
+                  </Button>
                 </div>
               )}
 

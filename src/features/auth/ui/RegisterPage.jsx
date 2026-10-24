@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Briefcase, Lock, Mail, UserPlus, User as UserIcon } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { useRegister } from '../data/useRegister'
@@ -40,7 +40,7 @@ export function RegisterPage() {
   const {
     register: formRegister,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -55,7 +55,11 @@ export function RegisterPage() {
     },
   })
 
-  const role = watch('role')
+  // Dùng `useWatch` thay vì `watch('role')`: `watch()` trả về function không
+  // memoizable nên React Compiler bỏ qua memoization cho component này
+  // (cảnh báo react-hooks/incompatible-library). `useWatch` chỉ subscribe
+  // đúng field cần theo dõi.
+  const role = useWatch({ control, name: 'role' })
 
   if (currentUser) {
     return <Navigate to={ROLE_HOME_PATH[currentUser.role] || '/'} replace />

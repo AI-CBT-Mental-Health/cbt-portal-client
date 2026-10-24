@@ -39,7 +39,7 @@ import { useActiveThreadId } from '@/features/chat/data/useActiveThreadId'
 import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
 import { CounselorChatThreadPanel } from '@/features/chat/ui/CounselorChatThreadPanel'
 
-export function CounselorChatInboxPage() {
+export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
   const activeThreadId = useActiveThreadId()
 
   return (
@@ -80,7 +80,7 @@ export function CounselorChatInboxPage() {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
-          <ChatInboxList />
+          <ChatInboxList viewpoint={viewpoint} />
         </div>
       </aside>
 
