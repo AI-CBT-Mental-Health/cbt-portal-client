@@ -33,16 +33,30 @@ export function EditorialStat({
 
   return (
     <div className={cn('text-center', className)}>
+      {/*
+        Bug: value dài (vd "deletion_requested") + suffix ("18 lần") tràn ngang
+        chồng chữ vì parent chỉ rộng 200px.
+
+        Cách sửa: KHÔNG dùng `inline-flex` — nó shrink-to-fit nên không bị
+        ràng buộc bởi width của parent, vẫn tràn. Thay bằng block thường có
+        `flex flex-wrap` (co đúng 100% width cha) + `justify-center`:
+          - `flex-wrap` + `gap-x-1` → suffix xuống dòng khi không đủ chỗ
+          - `justify-center` → vẫn canh giữa như `text-center` cũ
+          - `min-w-0` cho phép co lại trong grid hẹp
+        Value và suffix tách thành 2 span riêng, mỗi span `min-w-0 break-words`
+        để chuỗi dài không đẩy khối ra ngoài.
+      */}
       <div
-        className={cn(
-          'text-[42px] font-medium leading-none tabular-nums',
-          valueClass,
-        )}
+        className={cn('flex flex-wrap items-baseline justify-center gap-x-1', valueClass)}
         style={{ fontFamily: 'var(--font-serif)', ...(styleColor ?? {}) }}
       >
-        {hasValue ? value : '—'}
+        <span className="min-w-0 break-words text-[42px] font-medium leading-none tabular-nums">
+          {hasValue ? value : '—'}
+        </span>
         {suffix && hasValue && (
-          <span className="ml-1 text-base text-slate-400">{suffix}</span>
+          <span className="min-w-0 break-words text-base leading-none text-slate-400">
+            {suffix}
+          </span>
         )}
       </div>
       {caption && (

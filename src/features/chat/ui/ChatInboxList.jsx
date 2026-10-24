@@ -20,9 +20,10 @@
  *  - useChatThreads hook.
  *
  * @param {Object} props
- * @param {'counselor' | 'client'} [props.viewpoint='counselor']
+ * @param {'counselor' | 'client' | 'supervisor'} [props.viewpoint='counselor']
  *   - 'counselor': hiển thị client alias + counselorUnreadCount, có tab "Đã giao"
  *   - 'client': hiển thị counselor name + clientUnreadCount, không có "Đã giao"
+ *   - 'supervisor': hiển thị client alias + counselorUnreadCount, badge "Giám sát"
  */
 import { useMemo, useState } from 'react'
 
@@ -66,6 +67,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   const [filter, setFilter] = useState(/** @type {'all' | 'unread' | 'assigned'} */ ('all'))
 
   const isClient = viewpoint === 'client'
+  const isSupervisor = viewpoint === 'supervisor'
 
   const threads = useMemo(() => {
     const all = data?.threads || []
@@ -82,10 +84,16 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   }, [data, viewpoint])
 
   const allCount = (data?.threads || []).length
-  const emptyTitle = isClient ? 'Chưa có cuộc trò chuyện' : 'Chưa có thread nào'
+  const emptyTitle = isClient
+    ? 'Chưa có cuộc trò chuyện'
+    : isSupervisor
+      ? 'Chưa có kênh giám sát nào'
+      : 'Chưa có thread nào'
   const emptyDesc = isClient
     ? 'Bấm "Bắt đầu chat" ở trang AI chat để mở cuộc trò chuyện với bác sĩ của bạn.'
-    : 'Thread sẽ tự tạo khi bệnh nhân gửi tin nhắn đầu tiên cho bạn.'
+    : isSupervisor
+      ? 'Kênh giám sát mở khi client bắt đầu trao đổi trước khi bạn duyệt bác sĩ.'
+      : 'Thread sẽ tự tạo khi bệnh nhân gửi tin nhắn đầu tiên cho bạn.'
 
   if (isLoading) {
     return (
@@ -202,7 +210,8 @@ function FilterChip({ active, onClick, label, count }) {
 
 function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
   const isClient = viewpoint === 'client'
-  // Counselor: hiển thị clientAlias; Client: hiển thị counselorName
+  const isSupervisor = viewpoint === 'supervisor'
+  // Counselor/Supervisor: hiển thị clientAlias; Client: hiển thị counselor name
   const displayName = isClient
     ? (thread.counselorName || 'Bác sĩ')
     : formatAlias(thread.clientAlias)
@@ -211,6 +220,8 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
     : (thread.clientAlias || '?').slice(0, 2).toUpperCase()
   const unread = unreadCountFor(thread, viewpoint)
   const hasUnread = unread > 0
+  /** Thread giám sát — badge khác màu để không lẫn với thread chăm sóc. */
+  const isSupervision = thread.kind === 'supervision'
 
   return (
     <li>
@@ -287,6 +298,16 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             {!isClient && thread.hasAssignedResource && (
               <span className="mt-1 inline-block text-[10px] uppercase tracking-[0.14em] text-brand-700">
                 · Đã giao bài
+              </span>
+            )}
+
+            {/* Badge kênh giám sát — chỉ thread `kind='supervision'` */}
+            {isSupervision && (
+              <span
+                className="mt-1 inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-amber-800"
+                data-testid="chat-supervision-badge"
+              >
+                Kênh giám sát
               </span>
             )}
           </div>

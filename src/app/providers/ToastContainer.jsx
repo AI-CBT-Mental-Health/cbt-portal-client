@@ -27,7 +27,7 @@ export function ToastContainer() {
             'pointer-events-auto rounded-md border p-4 text-left text-sm shadow-md',
             t.type === 'success' && 'border-green-500 bg-green-50 text-green-900',
             t.type === 'error' && 'border-red-500 bg-red-50 text-red-900',
-            t.type === 'info' && 'bg-background text-foreground',
+            t.type === 'info' && 'bg-[var(--color-surface)] text-[var(--color-text)]',
           )}
           onClick={() => dismiss(t.id)}
         >

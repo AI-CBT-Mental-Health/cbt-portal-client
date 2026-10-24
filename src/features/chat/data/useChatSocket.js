@@ -18,11 +18,19 @@ import { apiFetch } from '@/core/http/httpClient'
 
 const RESOURCE = 'chat'
 
-/** @typedef {{id: string, threadId: string, senderId: string, senderRole: 'client'|'counselor', body: string|null, clientMessageId: string|null, readAt: string|null, createdAt: string, updatedAt: string}} ChatMessage */
-/** @typedef {{id: string, clientId: string, counselorId: string, clientAlias: string, lastMessageAt: string|null, clientUnreadCount: number, counselorUnreadCount: number, archivedAt: string|null, createdAt: string, updatedAt: string}} ChatThread */
+/** @typedef {{id: string, threadId: string, senderId: string, senderRole: 'client'|'counselor'|'supervisor', body: string|null, clientMessageId: string|null, readAt: string|null, createdAt: string, updatedAt: string}} ChatMessage */
+/**
+ * @typedef {{id: string, clientId: string, counselorId: string|null, supervisorId: string|null, kind: 'care'|'supervision', clientAlias: string, lastMessageAt: string|null, clientUnreadCount: number, counselorUnreadCount: number, archivedAt: string|null, createdAt: string, updatedAt: string}} ChatThread
+ */
 
 // ─── useChatThreads ─────────────────────────────────────────────────────────
 
+/**
+ * Danh sách thread của user hiện tại.
+ *
+ * BE tự suy vai trò từ JWT (`client` / `counselor` / `supervisor`), nên hook
+ * không cần tham số — cùng endpoint phục vụ cả 3 phía.
+ */
 export function useChatThreads() {
   return useQuery({
     queryKey: [RESOURCE, 'threads'],
@@ -92,6 +100,31 @@ export function useMarkThreadRead() {
     },
     onSuccess: (_, { threadId }) => {
       qc.invalidateQueries({ queryKey: [RESOURCE, 'threads', threadId, 'messages'] })
+      qc.invalidateQueries({ queryKey: [RESOURCE, 'threads'] })
+    },
+  })
+}
+
+// ─── useCreateSupervisionThread ────────────────────────────────────────────
+
+/**
+ * Mở (hoặc lấy lại) thread giám sát giữa client và giám sát viên.
+ *
+ * Server tự chọn supervisor phụ trách — client không gửi `supervisorId`.
+ * Client phải hoàn tất đánh giá ban đầu thì mới mở được (BE trả 422 nếu
+ * chưa), vì supervisor cần hồ sơ để duyệt bác sĩ.
+ */
+export function useCreateSupervisionThread() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const data = await apiFetch('/chat/threads/supervision', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
+      return /** @type {{thread: ChatThread}} */ (data).thread
+    },
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: [RESOURCE, 'threads'] })
     },
   })

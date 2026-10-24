@@ -83,8 +83,7 @@ export function useMyCounselorProfile() {
  *   intakeText?: string, ageGroup?: string, limit?: number,
  * }} needs
  */
-export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
-  const {
+export function useRankedCounselors(needs = {}, { enabled = true } = {}) {  const {
     phq9Score,
     crisis,
     populations,
@@ -110,6 +109,26 @@ export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
           limit,
         },
       }),
+    enabled,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+/**
+ * Danh sách tham vấn viên KHÔNG xếp hạng (fallback).
+ *
+ * Vì sao cần: `/counselors/match/ranked` có thể trả rỗng — hồ sơ client
+ * chưa có đánh giá, không còn ai phù hợp (đã decline), hoặc hệ thống chưa
+ * có dữ liệu bác sĩ. Trước đó trang render trống hoàn toàn → client không
+ * có gì để chọn và hiểu nhầm là "không có tham vấn viên nào".
+ *
+ * Fallback lấy danh sách công khai `GET /counselors`. Không gán matchScore
+ * giả — UI hiển thị kiểu "chưa xếp hạng" thay vì bịa điểm.
+ */
+export function useCounselorFallback({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: [RESOURCE, 'fallback'],
+    queryFn: () => apiFetch(RESOURCE),
     enabled,
     staleTime: 5 * 60 * 1000,
   })

@@ -94,13 +94,14 @@ function TopActorsList({ actors }) {
 }
 
 /** Breakdown chip — pill mỗi nhóm + số đếm. */
-function BreakdownChips({ title, items, accent }) {
+function BreakdownChips({ eyebrow, title, items, accent }) {
   if (!items || Object.keys(items).length === 0) return null
   const sorted = Object.entries(items).sort((a, b) => b[1] - a[1])
   return (
     <EditorialSection
-      eyebrow="Bốn."
+      eyebrow={eyebrow}
       title={title}
+      divider={false}
       animationDelay={420}
     >
       <div className="flex flex-wrap gap-2">
@@ -148,7 +149,7 @@ export function AdminAuditStatsPage() {
       />
 
       {/* Stats — editorial 4-up */}
-      <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" animationDelay={120}>
+      <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" divider={false} animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
             <ScrollText className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
@@ -198,6 +199,7 @@ export function AdminAuditStatsPage() {
       <EditorialSection
         eyebrow="Ba."
         title="Hoạt động theo thời gian và người thực hiện"
+        divider={false}
         animationDelay={220}
       >
         <div className="grid gap-10 md:grid-cols-2">
@@ -220,8 +222,13 @@ export function AdminAuditStatsPage() {
         </div>
       </EditorialSection>
 
-      <BreakdownChips title="Phân bố theo hành động" items={s.byAction} />
-      <BreakdownChips title="Phân bố theo đối tượng" items={s.byEntity} accent="brand" />
+      <BreakdownChips eyebrow="Tư." title="Phân bố theo hành động" items={s.byAction} />
+      <BreakdownChips
+        eyebrow="Năm."
+        title="Phân bố theo đối tượng"
+        items={s.byEntity}
+        accent="brand"
+      />
     </div>
   )
 }

@@ -51,6 +51,27 @@ export default defineConfig([
       'jsx-a11y/no-interactive-element-to-noninteractive-role': 'warn',
     },
   },
+  {
+    // ─── File chạy ở Node, không chạy ở browser ──────────────────────
+    // `vite.config.js`, `vitest.config.js`, `playwright.config.js` và các
+    // helper test dùng `process`, `Buffer`, `__dirname` — đều là global của
+    // Node. Không khai báo `globals.node` thì ESLint báo `no-undef` (27 lỗi).
+    //
+    // Vì sao không bỏ qua file này: chúng là **config thật** của build/test,
+    // lint sạch trên đó là điều kiện để CI đáng tin. Bỏ qua = che lỗi.
+    files: ['*.config.js', 'tests/**/*.js', 'playwright.config.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      // Thư mục `tests/` KHÔNG phải code React. Nhưng plugin `react-hooks`
+      // nhận diện `use` (callback của Playwright fixture) là React hook và
+      // báo `rules-of-hooks` — 10 lỗi giả. Tắt rule cho scope này.
+      'react-hooks/rules-of-hooks': 'off',
+    },
+  },
   // PHẢI đặt cuối cùng: tắt tất cả rule ESLint có thể conflict với Prettier format.
   prettier,
 ])

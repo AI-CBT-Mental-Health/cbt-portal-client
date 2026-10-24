@@ -11,6 +11,13 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 
+/* Plugin animation cho shadcn/ui: sinh ra `animate-in`, `animate-out`,
+   `fade-in-0`, `fade-out-0`, `zoom-in-95`, `zoom-out-95`, `slide-in-from-*`,
+   `slide-out-to-*`. KHÔNG có plugin này thì mọi class animation của shadcn
+   trong `src/components/ui/` đều là class không tồn tại → animation im lặng
+   (component vẫn hiện, chỉ không chuyển động). */
+@import "tw-animate-css";
+
 /* ---------------------------------------------------------------------
    1. THEME TOKENS
    - Light mode = :root
@@ -108,6 +115,54 @@
      `font-serif` / `font-sans` tự động. */
   --font-serif: "Newsreader", "Source Serif 4", "Lora", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* ===================================================================
+     SHADCN ALIAS — tên token mà shadcn/ui dùng, ánh xạ sang design
+     system của project.
+     ===================================================================
+     Vì sao cần: `src/components/ui/` có nhiều file port từ shadcn dùng
+     class như `bg-popover`, `text-muted-foreground`, `bg-primary`,
+     `border-input`, `ring-ring`… Trong Tailwind v4, utility `bg-popover`
+     CHỈ được sinh khi có `@theme { --color-popover: … }`. Không khai báo
+     thì class không tồn tại → nền trong suốt, chữ vô màu.
+
+     Vì sao ánh xạ thay vì khai báo màu riêng: design system thật của
+     project dùng namespace `--color-*` (surface / border / text / muted /
+     brand). Khai báo alias trỏ về chính các token đó → shadcn component
+     tự động đồng bộ màu với toàn bộ app, kể cả dark mode, mà không
+     phải sửa từng component.
+
+     LƯU Ý: token ở đây KHÔNG dùng `var(--color-…)` mà khai trực giá trị,
+     vì Tailwind v4 resolve `@theme` ở build time; trỏ về biến runtime
+     (`var()`) sẽ sinh utility trỏ tới biến không tồn tại trong scope
+     `:root` khi token nằm trong `[data-theme="dark"]`.
+     ------------------------------------------------------------------- */
+  /* Nền nổi (popover, sheet, dropdown, select) */
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0F2A47;
+
+  /* Nền + chữ chính (toast, sheet overlay) */
+  --color-background: #F8FAFB;
+  --color-foreground: #0F2A47;
+
+  /* Nền thứ cấp (hover của button/row) */
+  --color-card: #ffffff;
+  --color-card-foreground: #0F2A47;
+  --color-muted-foreground: #64748b;
+  --color-accent: #f1f5f9;
+  --color-accent-foreground: #0F2A47;
+
+  /* Brand → primary (switch/checkbox/radio khi bật) */
+  --color-primary: #2D8B8B;
+  --color-primary-foreground: #ffffff;
+
+  /* Viền input + focus ring */
+  --color-input: #e2e8f0;
+  --color-ring: #2D8B8B;
+
+  /* Destructive (validation error) */
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
 }
 
 /* Light + dark: 607 Glass Admin pattern */
@@ -120,6 +175,24 @@
   --color-muted: rgba(245, 245, 244, 0.6);
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.5);
+
+  /* Override alias shadcn cho dark mode. Utility của Tailwind v4 dùng
+     `var(--color-popover)` → ghi đè ở đây là đủ, không cần khai lại
+     `@theme` (vì `@theme` chỉ sinh `:root` một lần lúc build). */
+  --color-popover: #132419;
+  --color-popover-foreground: #f5f5f4;
+  --color-background: #0a0f0d;
+  --color-foreground: #f5f5f4;
+  --color-card: #132419;
+  --color-card-foreground: #f5f5f4;
+  --color-muted-foreground: rgba(245, 245, 244, 0.6);
+  --color-accent: #0d1a14;
+  --color-accent-foreground: #f5f5f4;
+  --color-primary-foreground: #0a1f1f;
+  --color-input: rgba(245, 245, 244, 0.16);
+  --color-ring: #33a79b;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
 }
 
 /* ---------------------------------------------------------------------

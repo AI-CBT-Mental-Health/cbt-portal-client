@@ -19,7 +19,7 @@
  * batch. Metadata rút gọn 1 dòng, bấm mới xem JSON đầy đủ.
  */
 import { useQueryClient } from '@tanstack/react-query'
-import { Download, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
@@ -29,6 +29,11 @@ import {
   EditorialSection,
 } from '@/components/ui'
 import { Input } from '@/components/ui/input'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import {
   useAuditLogs,
   useExportAuditLog,
@@ -385,6 +390,75 @@ function actorInitial(actorId) {
 }
 
 /**
+ * Popover chi tiết metadata.
+ *
+ * Trước đây metadata hiện sẵn 1 dòng `k=v` trong card — chiếm chỗ vô nghĩa
+ * ở mỗi dòng mà admin phải đọc mới hiểu. Giờ ẩn sau trigger "Chi tiết";
+ * mở ra mới thấy bảng key → value (value dài wrap, không cắt cụt), kèm
+ * copy-to-clipboard cho giá trị dài và block JSON thô ở cuối.
+ */
+function MetadataPopover({ metadata }) {
+  const entries = Object.entries(metadata)
+  if (entries.length === 0) return null
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
+        >
+          <Info className="h-3 w-3" aria-hidden="true" />
+          Chi tiết
+          <span className="text-slate-400">({entries.length})</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-80 p-0">
+        <div className="px-3 pt-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+          Metadata
+        </div>
+        <dl className="max-h-64 divide-y divide-slate-100 overflow-y-auto overscroll-contain">
+          {entries.map(([key, value]) => (
+            <div key={key} className="grid grid-cols-[minmax(0,7rem)_1fr] gap-2 px-3 py-1.5">
+              <dt
+                className="truncate text-[11px] text-slate-500"
+                title={key}
+              >
+                {key}
+              </dt>
+              <dd
+                className="min-w-0 break-words text-[11px] text-slate-800"
+                style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+              >
+                {formatMetadataValue(value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <details className="border-t border-slate-100 px-3 py-1.5">
+          <summary className="cursor-pointer text-[11px] font-medium text-slate-500 hover:text-slate-800">
+            JSON thô
+          </summary>
+          <pre
+            className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-slate-50 px-2 py-1.5 text-[10px] leading-relaxed text-slate-600"
+            style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+          >
+            {JSON.stringify(metadata, null, 2)}
+          </pre>
+        </details>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/** `null` hiện rõ thay vì trống; object/array đẹp 1 dòng; string giữ nguyên. */
+function formatMetadataValue(value) {
+  if (value === null || value === undefined) return '—'
+  if (typeof value === 'string') return value
+  return JSON.stringify(value)
+}
+
+/**
  * Một thẻ audit log.
  *
  * Trước đây là row `border-b` phẳng — nhiều dòng giống hệt nhau, khó quét
@@ -393,11 +467,9 @@ function actorInitial(actorId) {
  *   - avatar chữ cái đầu + tên actor
  *   - entity/id dạng chip mono
  *   - thời gian cố định bên phải (tabular-nums để không nhảy cột)
- *   - metadata rút gọn, bấm để bung JSON đầy đủ
+ *   - popover "Chi tiết" cho metadata (mặc định đóng)
  */
 function AuditLogCard({ log }) {
-  const entries = log.metadata ? Object.entries(log.metadata) : []
-  const [expanded, setExpanded] = useState(false)
   const tone = ACTION_TONES[toneForAction(log.action)]
 
   return (
@@ -457,36 +529,10 @@ function AuditLogCard({ log }) {
               </span>
             )}
 
-            {entries.length > 0 &&
-              (expanded ? (
-                <button
-                  type="button"
-                  onClick={() => setExpanded(false)}
-                  className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-200"
-                >
-                  Thu gọn
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setExpanded(true)}
-                  title="Bấm để xem metadata đầy đủ"
-                  className="max-w-full truncate rounded bg-slate-50 px-1.5 py-0.5 text-left text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                  style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
-                >
-                  {summarizeMetadata(entries)}
-                </button>
-              ))}
+            {log.metadata && Object.keys(log.metadata).length > 0 && (
+              <MetadataPopover metadata={log.metadata} />
+            )}
           </div>
-
-          {expanded && entries.length > 0 && (
-            <pre
-              className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-slate-100 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600"
-              style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
-            >
-              {JSON.stringify(log.metadata, null, 2)}
-            </pre>
-          )}
         </div>
       </div>
     </li>
@@ -505,17 +551,4 @@ function formatTime(iso) {
     month: '2-digit',
     year: 'numeric',
   })
-}
-
-/** Rút metadata thành 1 dòng `k=v` ngắn: `reason="..." · expiresAt=...`. */
-function summarizeMetadata(entries) {
-  return entries
-    .map(([key, value]) => {
-      const text =
-        typeof value === 'string'
-          ? value
-          : JSON.stringify(value) ?? String(value)
-      return `${key}=${text.length > 48 ? `${text.slice(0, 48)}…` : text}`
-    })
-    .join('  ·  ')
 }

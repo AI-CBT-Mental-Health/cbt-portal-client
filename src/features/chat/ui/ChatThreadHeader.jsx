@@ -45,11 +45,13 @@ export function ChatThreadHeader({
 }) {
   const showAlias = currentUserRole === 'therapist' || currentUserRole === 'supervisor'
   const isCounselor = currentUserRole === 'therapist'
+  /** Thread giám sát — client ↔ supervisor, không có bác sĩ. */
+  const isSupervision = thread?.kind === 'supervision'
   const navigate = useNavigate()
   const setOpenClient = useDossierStore((s) => s.setOpenClient)
   const displayName = showAlias
     ? formatAlias(thread.clientAlias)
-    : clientFullName || 'Tham vấn viên'
+    : clientFullName || (isSupervision ? 'Giám sát viên' : 'Tham vấn viên')
   const initials = avatarInitials(thread.clientAlias || displayName)
   const clearActiveThread = useActiveThreadStore((s) => s.clear)
 
@@ -133,6 +135,17 @@ export function ChatThreadHeader({
                 <>
                   <span className="text-slate-300">·</span>
                   <span className="font-medium text-emerald-700">E2E</span>
+                </>
+              )}
+              {isSupervision && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <span
+                    className="font-medium uppercase tracking-[0.14em] text-amber-700"
+                    data-testid="chat-header-supervision-badge"
+                  >
+                    Kênh giám sát
+                  </span>
                 </>
               )}
             </div>

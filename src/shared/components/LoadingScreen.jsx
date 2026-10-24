@@ -6,7 +6,7 @@ export function LoadingScreen({ className }) {
   return (
     <div
       className={cn(
-        'flex min-h-[50vh] items-center justify-center gap-2 text-muted-foreground',
+        'flex min-h-[50vh] items-center justify-center gap-2 text-[var(--color-muted)]',
         className,
       )}
     >

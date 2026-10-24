@@ -33,11 +33,11 @@ export class ErrorBoundary extends Component {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
           <h1 className="text-2xl font-semibold">Đã xảy ra lỗi</h1>
-          <p className="text-muted-foreground">{this.state.error?.message}</p>
+          <p className="text-[var(--color-muted)]">{this.state.error?.message}</p>
           <button
             type="button"
             onClick={this.handleReset}
-            className="rounded-md border px-4 py-2 hover:bg-accent"
+            className="rounded-md border px-4 py-2 hover:bg-[var(--color-surface-2)]"
           >
             Thử lại
           </button>

@@ -90,12 +90,24 @@ export const ChatMessage = memo(function ChatMessage({
       </div>
 
       <div className="min-w-0 flex-1">
-        {message.senderRole === 'therapist' && (
+        {/* Nhãn người gửi — chỉ hiện khi vai trò cần phân biệt.
+            Server gửi `client` | `counselor` | `supervisor` (khớp
+            `CK_cm_sender_role`). Bản cũ so với `'therapist'` — giá trị không
+            tồn tại nên nhãn không bao giờ hiện. */}
+        {message.senderRole === 'counselor' && (
           <div
             className="mb-0.5 text-[11px] font-medium text-slate-500"
             style={{ fontFamily: 'var(--font-serif)' }}
           >
             {otherAlias} <span className="text-[9px] uppercase tracking-[0.18em] text-slate-400">· TVV</span>
+          </div>
+        )}
+        {message.senderRole === 'supervisor' && (
+          <div
+            className="mb-0.5 text-[11px] font-medium text-slate-500"
+            style={{ fontFamily: 'var(--font-serif)' }}
+          >
+            {otherAlias} <span className="text-[9px] uppercase tracking-[0.18em] text-brand-700">· Giám sát</span>
           </div>
         )}
 

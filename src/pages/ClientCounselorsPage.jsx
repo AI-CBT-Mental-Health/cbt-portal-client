@@ -4,7 +4,10 @@ import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useAiMatching } from '@/features/ai/data/useAi'
-import { useRankedCounselors } from '@/features/counselors/data/useCounselors'
+import {
+  useCounselorFallback,
+  useRankedCounselors,
+} from '@/features/counselors/data/useCounselors'
 
 /**
  * @file ClientCounselorsPage — ranked counselors với match breakdown + compare.
@@ -41,7 +44,28 @@ export function ClientCounselorsPage() {
     ageGroup: intakeContext.ageGroup,
     limit: 6,
   })
-  const ranked = data?.counselors || []
+  const ranked = useMemo(() => data?.counselors ?? [], [data])
+
+  /**
+   * Fallback: khi matching không trả về ai (chưa có đánh giá, đã decline hết,
+   * hoặc hệ thống chưa có dữ liệu bác sĩ) → lấy danh sách công khai để
+   * client vẫn có người để chọn. Không hiển thị trang trống.
+   */
+  const needsFallback = !isLoading && ranked.length === 0
+  const { data: fallbackData, isLoading: isFallbackLoading } = useCounselorFallback({
+    enabled: needsFallback,
+  })
+  const fallbackCounselors = useMemo(
+    () => fallbackData?.counselors ?? [],
+    [fallbackData],
+  )
+  const isFallback = needsFallback && fallbackCounselors.length > 0
+
+  /** Danh sách hiển thị: xếp hạng nếu có, không thì fallback chung. */
+  const displayList = useMemo(
+    () => (ranked.length > 0 ? ranked : fallbackCounselors),
+    [ranked, fallbackCounselors],
+  )
 
   const intakeText = intakeContext.intakeText
   const aiMatching = useAiMatching()
@@ -69,7 +93,7 @@ export function ClientCounselorsPage() {
     )
   }
 
-  const compareList = ranked.filter((c) => compareIds.includes(c.id))
+  const compareList = displayList.filter((c) => compareIds.includes(c.id))
 
   return (
     <div className="relative">
@@ -103,7 +127,7 @@ export function ClientCounselorsPage() {
         <section className="ed-rise pb-8">
           <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
-            <span>Matching · {ranked.length} tham vấn viên</span>
+            <span>Matching · {displayList.length} tham vấn viên</span>
           </div>
 
           <h1
@@ -175,24 +199,53 @@ export function ClientCounselorsPage() {
 
         {/* ─── Counselor list (editorial rows) ─── */}
         <section>
-          {isLoading ? (
+          {isLoading || (needsFallback && isFallbackLoading) ? (
             <p className="py-10 text-center text-[14px] text-slate-500">Đang tải…</p>
-          ) : ranked.length === 0 ? (
-            <p className="py-10 text-center text-[14px] text-slate-500">
-              Chưa có tham vấn viên nào phù hợp với nhu cầu hiện tại.
-            </p>
+          ) : displayList.length === 0 ? (
+            <div className="py-10 text-center">
+              <p className="text-[15px] font-medium text-slate-700">
+                Hiện chưa có tham vấn viên nào trên hệ thống.
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-slate-500">
+                Vui lòng quay lại sau. Nếu bạn cần hỗ trợ gấp, hãy xem mục{' '}
+                <Link
+                  to="/client/crisis-support"
+                  className="font-medium text-brand-700 underline underline-offset-2"
+                >
+                  tài nguyên khủng hoảng
+                </Link>
+                .
+              </p>
+            </div>
           ) : (
-            <ol className="border-t border-slate-200">
-              {ranked.map((c, i) => (
-                <CounselorRow
-                  key={c.id}
-                  counselor={c}
-                  index={i}
-                  isComparing={compareIds.includes(c.id)}
-                  onToggleCompare={() => toggleCompare(c.id)}
-                />
-              ))}
-            </ol>
+            <>
+              {/* Banner giải thích vì sao danh sách không có điểm xếp hạng */}
+              {isFallback && (
+                <div className="mb-6 border-l-2 border-amber-400/70 bg-amber-50/50 py-3 pl-4 pr-3">
+                  <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-amber-700">
+                    Chưa có gợi ý cá nhân
+                  </div>
+                  <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                    {aiMatching.isPending
+                      ? 'AI đang phân tích hồ sơ của bạn…'
+                      : 'Dưới đây là toàn bộ tham vấn viên đang hoạt động. Chúng tôi sẽ tinh chỉnh gợi ý theo hồ sơ của bạn ngay khi phân tích xong.'}
+                  </p>
+                </div>
+              )}
+
+              <ol className="border-t border-slate-200">
+                {displayList.map((c, i) => (
+                  <CounselorRow
+                    key={c.id}
+                    counselor={c}
+                    index={i}
+                    isFallback={isFallback}
+                    isComparing={compareIds.includes(c.id)}
+                    onToggleCompare={() => toggleCompare(c.id)}
+                  />
+                ))}
+              </ol>
+            </>
           )}
         </section>
 
@@ -233,10 +286,20 @@ export function ClientCounselorsPage() {
 }
 
 /* ──────────── Counselor row — editorial list entry ──────────── */
-function CounselorRow({ counselor, index, isComparing, onToggleCompare }) {
+function CounselorRow({ counselor, index, isFallback = false, isComparing, onToggleCompare }) {
   const c = counselor
-  const matchTone =
-    c.matchScore >= 80 ? '#059669' : c.matchScore >= 60 ? '#0891b2' : '#d97706'
+  /**
+   * Fallback list không có `matchScore` (BE chỉ xếp hạng khi có hồ sơ hợp lệ).
+   * Không bịa điểm — hiển thị "—" và bỏ màu match.
+   */
+  const hasScore = typeof c.matchScore === 'number'
+  const matchTone = !hasScore
+    ? '#94a3b8'
+    : c.matchScore >= 80
+      ? '#059669'
+      : c.matchScore >= 60
+        ? '#0891b2'
+        : '#d97706'
 
   return (
     <li
@@ -308,6 +371,14 @@ function CounselorRow({ counselor, index, isComparing, onToggleCompare }) {
             </ul>
           )}
 
+          {/* Fallback: thay "reasons" bằng thông tin cơ bản để row không trống */}
+          {isFallback && (!counselor.reasons || counselor.reasons.length === 0) && (
+            <p className="mt-3 text-[13px] leading-relaxed text-slate-500">
+              {c.title}
+              {c.approach ? ` · ${c.approach}` : ''}
+            </p>
+          )}
+
           {/* Specialty + indicators */}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
             {c.specialty?.slice(0, 2).map((s, i) => (
@@ -330,11 +401,11 @@ function CounselorRow({ counselor, index, isComparing, onToggleCompare }) {
             className="text-[40px] font-medium leading-none tabular-nums"
             style={{ fontFamily: 'var(--font-serif)', color: matchTone }}
           >
-            {c.matchScore}
-            <span className="ml-0.5 text-base text-slate-400">%</span>
+            {hasScore ? c.matchScore : '—'}
+            {hasScore && <span className="ml-0.5 text-base text-slate-400">%</span>}
           </div>
           <div className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
-            Match
+            {hasScore ? 'Match' : 'Chưa xếp hạng'}
           </div>
           <div className="mt-3 text-[15px] font-medium text-slate-700 tabular-nums">
             {formatVND(c.pricePerSession)}
@@ -427,11 +498,20 @@ function CompareModal({ counselors, onClose }) {
                   className="mt-1 text-[36px] font-medium leading-none tabular-nums"
                   style={{
                     fontFamily: 'var(--font-serif)',
-                    color: c.matchScore >= 80 ? '#059669' : c.matchScore >= 60 ? '#0891b2' : '#d97706',
+                    color:
+                      typeof c.matchScore !== 'number'
+                        ? '#94a3b8'
+                        : c.matchScore >= 80
+                          ? '#059669'
+                          : c.matchScore >= 60
+                            ? '#0891b2'
+                            : '#d97706',
                   }}
                 >
-                  {c.matchScore}
-                  <span className="ml-0.5 text-base text-slate-400">%</span>
+                  {typeof c.matchScore === 'number' ? c.matchScore : '—'}
+                  {typeof c.matchScore === 'number' && (
+                    <span className="ml-0.5 text-base text-slate-400">%</span>
+                  )}
                 </div>
               </div>
 
