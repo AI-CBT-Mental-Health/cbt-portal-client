@@ -16,6 +16,7 @@ export default defineConfig({
     },
   },
   server: {
+    clearScreen: true,
     port: 5173,
     // Proxy /api/* va /chat (WebSocket) sang BE de E2E test 1 origin.
     // Production nen deploy reverse proxy (nginx) giong pattern.
