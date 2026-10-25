@@ -442,6 +442,17 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               Bài tập không soạn sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân
               sau khi đánh giá tình trạng họ ở buổi đó.
             </p>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={draft.sessions.length >= 20}
+                onClick={() => setSessionCount(draft.sessions.length + 1)}
+              >
+                <Plus className="mr-1 h-3.5 w-3.5" /> Thêm buổi
+              </Button>
+            </div>
             <div className="space-y-2">
               {draft.sessions.map((s, i) => (
                 <SessionEditCard

@@ -1,26 +1,9 @@
-import {
-  BookOpen,
-  Clock,
-  Copy,
-  Layers,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  Trash2,
-} from 'lucide-react'
+import { BookOpen, Clock, Copy, Layers, Pencil, Plus, Sparkles, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
-import {
-  Alert,
-  Badge,
-  EditorialHero,
-  EditorialSection,
-  FileUpload,
-} from '@/components/ui'
+import { Alert, Badge, EditorialHero, EditorialSection } from '@/components/ui'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import {
   useCloneCurriculum,
@@ -28,6 +11,7 @@ import {
   useDeleteCurriculum,
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
 
 /**
@@ -158,10 +142,9 @@ export function AdminCoursesPage() {
         <Alert variant="info">
           <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện mẫu</p>
           <p>
-            Chương trình giảng dạy bạn thêm / sửa / xoá ở đây hiển thị cho mọi tham vấn viên ở
-            tab <strong>Thư viện mẫu</strong> (chế độ chỉ đọc). Khi tham vấn viên
-            cần dùng trong phác đồ riêng, họ clone về khoá của mình — bản gốc của
-            bạn không bị ảnh hưởng.
+            Chương trình giảng dạy bạn thêm / sửa / xoá ở đây hiển thị cho mọi tham vấn viên ở tab{' '}
+            <strong>Thư viện mẫu</strong> (chế độ chỉ đọc). Khi tham vấn viên cần dùng trong phác đồ
+            riêng, họ clone về khoá của mình — bản gốc của bạn không bị ảnh hưởng.
           </p>
         </Alert>
       </EditorialSection>
@@ -182,143 +165,140 @@ export function AdminCoursesPage() {
               className="group inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[13px] font-medium text-[var(--color-text)] transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
               data-testid="admin-courses-add"
             >
-              <Plus className="h-3.5 w-3.5" />Thêm chương trình giảng dạy mới</button>
+              <Plus className="h-3.5 w-3.5" />
+              Thêm chương trình giảng dạy mới
+            </button>
           </div>
         }
       >
         {curricula.length === 0 ? (
           <Alert variant="info">
-            Chưa có curriculum nào. Bấm <strong>Thêm chương trình giảng dạy mới</strong> ở trên
-            để bắt đầu.
+            Chưa có curriculum nào. Bấm <strong>Thêm chương trình giảng dạy mới</strong> ở trên để
+            bắt đầu.
           </Alert>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {curricula.map((c, i) => (
-              <div
-                key={c.id}
-                className="ed-rise space-y-3 border border-slate-200 p-5"
-                style={{ animationDelay: `${240 + i * 60}ms` }}
-              >
-                <div className="flex items-center justify-between">
-                  <Badge variant="info">{c.shortTitle || c.title}</Badge>
-                  <Badge variant="success">Đã xuất bản</Badge>
-                </div>
-
-                <div
-                  className="line-clamp-2 text-[18px] font-medium leading-tight text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
-                  {c.title}
-                </div>
-                <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-500">
-                  {c.summary}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {c.targetSpecialty?.slice(0, 3).map((s) => (
-                    <Badge key={s} variant="brand" className="text-[10px]">
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 border-t border-slate-200 pt-2 text-[11px]">
-                  <div className="flex items-center gap-1">
-                    <Layers className="h-3 w-3 text-slate-400" />
-                    <span>
-                      <strong className="text-slate-900">{c.sessionCount}</strong> buổi
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-slate-400" />
-                    <span>
-                      <strong className="text-slate-900">{c.sessionDurationMin}</strong>p/buổi
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Target className="h-3 w-3 text-slate-400" />
-                    <span>
-                      Max: <strong className="text-slate-900">{c.maxSeverity}</strong>
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                    Techniques
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {c.techniques?.slice(0, 3).map((t) => (
-                      <Badge key={t} variant="info" className="text-[10px]">
-                        <Sparkles className="mr-1 inline h-3 w-3" />
-                        {t}
+          <ScrollView
+            label="Danh sách chương trình giảng dạy mẫu"
+            height="min(70vh, 760px)"
+            items={curricula}
+            renderPage={(pageCurricula, _pageIndex, offset) => (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {pageCurricula.map((c, i) => (
+                  <div
+                    key={c.id}
+                    className="ed-rise space-y-3 border border-slate-200 p-5"
+                    style={{ animationDelay: `${240 + (offset + i) * 60}ms` }}
+                  >
+                    <div className="flex min-w-0 flex-wrap items-start gap-2">
+                      <Badge variant="info" className="max-w-full truncate">
+                        {c.shortTitle || c.title}
                       </Badge>
-                    ))}
-                  </div>
-                </div>
+                    </div>
 
-                <div className="flex items-center gap-1 text-[10px] italic text-slate-400">
-                  <BookOpen className="h-3 w-3" />
-                  {c.source}
-                </div>
+                    <div
+                      className="line-clamp-2 text-[18px] font-medium leading-tight text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {c.title}
+                    </div>
+                    <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-500">
+                      {c.summary}
+                    </p>
 
-                <div className="border-t border-slate-200 pt-3">
-                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-700">
-                    <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-                    Tài liệu mẫu — quản trị viên tải lên
-                  </div>
-                  <FileUpload
-                    scope="template"
-                    scopeId={c.id}
-                    label={`Slide / tài liệu cho "${c.shortTitle || c.title}"`}
-                    hint="Slide deck, handout in, video minh hoạ. Tham vấn viên chỉ xem & clone."
-                  />
-                </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {c.targetSpecialty?.slice(0, 3).map((s) => (
+                        <Badge key={s} variant="brand" className="text-[10px]">
+                          {s}
+                        </Badge>
+                      ))}
+                    </div>
 
-                {/* Action group — inline-link underline pattern (giống
+                    <div className="grid grid-cols-3 gap-2 border-t border-slate-200 pt-2 text-[11px]">
+                      <div className="flex items-center gap-1">
+                        <Layers className="h-3 w-3 text-slate-400" />
+                        <span>
+                          <strong className="text-slate-900">{c.sessionCount}</strong> buổi
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-slate-400" />
+                        <span>
+                          <strong className="text-slate-900">{c.sessionDurationMin}</strong>p/buổi
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Target className="h-3 w-3 text-slate-400" />
+                        <span>
+                          Max: <strong className="text-slate-900">{c.maxSeverity}</strong>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                        Techniques
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {c.techniques?.slice(0, 3).map((t) => (
+                          <Badge key={t} variant="info" className="text-[10px]">
+                            <Sparkles className="mr-1 inline h-3 w-3" />
+                            {t}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 text-[10px] italic text-slate-400">
+                      <BookOpen className="h-3 w-3" />
+                      {c.source}
+                    </div>
+
+                    {/* Action group — inline-link underline pattern (giống
                     QuestionBankPage). Xoá dùng text-rose-700 cho cảnh báo. */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 pt-2 text-[13px]">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(c)}
-                    disabled={updateMutation.isPending}
-                    className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
-                  >
-                    <Pencil className="h-3.5 w-3.5" /> Sửa
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleClone(c)}
-                    disabled={cloneMutation.isPending}
-                    className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
-                  >
-                    <Copy className="h-3.5 w-3.5" /> Nhân bản
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingId(c.id)}
-                    disabled={deleteMutation.isPending}
-                    className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700 disabled:opacity-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" /> Xoá
-                  </button>
-                </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 pt-2 text-[13px]">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(c)}
+                        disabled={updateMutation.isPending}
+                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Sửa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleClone(c)}
+                        disabled={cloneMutation.isPending}
+                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
+                      >
+                        <Copy className="h-3.5 w-3.5" /> Nhân bản
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingId(c.id)}
+                        disabled={deleteMutation.isPending}
+                        className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Xoá
+                      </button>
+                    </div>
 
-                {/* ConfirmAction hiển thị inline ngay dưới action group —
+                    {/* ConfirmAction hiển thị inline ngay dưới action group —
                     đồng bộ pattern với QuestionBankPage, không popup portal. */}
-                {deletingId === c.id && (
-                  <ConfirmAction
-                    open
-                    onCancel={() => setDeletingId(null)}
-                    confirmLabel="Xoá chương trình giảng dạy"
-                    prompt={`Xoá "${c.title}" khỏi thư viện mẫu?`}
-                    hint="Chương trình giảng dạy sẽ được xoá mềm — nếu đã có tham vấn viên sao chép về kho của họ, bản sao chép vẫn dùng được."
-                    onConfirm={handleConfirmDelete}
-                  />
-                )}
+                    {deletingId === c.id && (
+                      <ConfirmAction
+                        open
+                        onCancel={() => setDeletingId(null)}
+                        confirmLabel="Xoá chương trình giảng dạy"
+                        prompt={`Xoá "${c.title}" khỏi thư viện mẫu?`}
+                        hint="Chương trình giảng dạy sẽ được xoá mềm — nếu đã có tham vấn viên sao chép về kho của họ, bản sao chép vẫn dùng được."
+                        onConfirm={handleConfirmDelete}
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          />
         )}
       </EditorialSection>
 

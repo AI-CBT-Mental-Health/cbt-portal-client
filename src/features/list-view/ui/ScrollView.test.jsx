@@ -11,8 +11,7 @@ import { ScrollView } from './ScrollView'
  *  1. Bật scroll snap dọc + mỗi trang có `snap-start`.
  *  2. Chiều cao CỐ ĐỊNH (`height`), không phải `max-h` — nếu `max-h` thì
  *     section bên ngoài phình theo số item và cơ chế snap vô nghĩa.
- *  3. Trang CÓ trang sau được đệm `min-h-full` (= 1 khung cuộn); **trang cuối
- *     KHÔNG** đệm → không có khoảng trắng trơn ở cuối list.
+ *  3. Các trang giữ chiều cao theo nội dung, không thêm spacer rỗng ở cuối.
  *  4. IntersectionObserver: sentinel lazy-load + báo trang đang xem.
  */
 
@@ -115,11 +114,52 @@ describe('ScrollView', () => {
     }
   })
 
+  it('không thêm tail spacer rỗng cho trang cuối ngắn', () => {
+    render(<ScrollView label="Danh sách" items={rows(30)} />)
+    expect(screen.queryByTestId('scroll-view-tail-spacer')).not.toBeInTheDocument()
+  })
+
   it('list 1 trang duy nhất → không có khoảng trắng', () => {
     render(<ScrollView label="Danh sách" items={rows(1)} />)
     const pages = screen.getAllByTestId('scroll-view-page')
     expect(pages).toHaveLength(1)
     expect(pages[0].className).not.toContain('min-h-full')
+  })
+
+  it('nội dung ngắn hơn khung → co về chiều cao tự nhiên, không giữ khung cố định', () => {
+    // jsdom không layout → mọi chiều cao = 0, nên mô phỏng số đo thật:
+    // probe (khung đích) cao 640px, nội dung 1 trang chỉ 150px.
+    const rectSpy = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function mockRect() {
+        const height =
+          this.getAttribute?.('data-testid') === 'scroll-view-probe'
+            ? 640
+            : this.hasAttribute?.('data-scrollview-page')
+              ? 150
+              : 0
+        return { height, width: 500, top: 0, left: 0, bottom: height, right: 500, x: 0, y: 0 }
+      })
+    // `scrollHeight` cũng luôn 0 trong jsdom → giả lập theo chiều cao trang.
+    const scrollHeightSpy = vi
+      .spyOn(Element.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function mockScrollHeight() {
+        return this.hasAttribute?.('data-scrollview-page') ? 150 : 0
+      })
+
+    render(<ScrollView label="Danh sách" items={rows(2)} />)
+
+    const frame = screen.getByTestId('scroll-view-frame')
+    const view = screen.getByTestId('scroll-view')
+    // Không còn khoảng trắng trơn: frame cao đúng bằng nội dung.
+    expect(frame.style.height).toBe('auto')
+    expect(view.className).not.toContain('overflow-y-auto')
+    expect(view.className).not.toContain('snap-y')
+    // Không có vùng cuộn → không chiếm tab order.
+    expect(view).not.toHaveAttribute('tabindex')
+
+    scrollHeightSpy.mockRestore()
+    rectSpy.mockRestore()
   })
 
   it('mọi item vẫn render (chia trang không mất dữ liệu)', () => {

@@ -1,11 +1,4 @@
-import {
-  ArrowLeft,
-  Edit3,
-  Mail,
-  Phone,
-  Save,
-  ShieldAlert,
-} from 'lucide-react'
+import { ArrowLeft, Edit3, Mail, Phone, Save, ShieldAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -28,11 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
-import {
-  useAdminUser,
-  useUpdateUser,
-  useUserAuditLog,
-} from '@/features/admin/data/useAdminUser'
+import { useAdminUser, useUpdateUser, useUserAuditLog } from '@/features/admin/data/useAdminUser'
 import { cn } from '@/lib/utils'
 
 /** Các role hợp lệ — đồng bộ với BE `ROLES`. */
@@ -83,6 +72,11 @@ export function AdminUserDetailPage() {
   const push = useToastStore((s) => s.push)
 
   const { data, isLoading, isError } = useAdminUser(id)
+  const {
+    data: auditData,
+    isLoading: isAuditLoading,
+    isError: isAuditError,
+  } = useUserAuditLog(id, { limit: 100 })
   const user = data?.user
   const profile = data?.profile
   const auditCount = data?.auditCount ?? 0
@@ -203,11 +197,7 @@ export function AdminUserDetailPage() {
           </Badge>
           <Badge
             variant={
-              user.status === 'active'
-                ? 'success'
-                : user.status === 'locked'
-                  ? 'high'
-                  : 'warning'
+              user.status === 'active' ? 'success' : user.status === 'locked' ? 'high' : 'warning'
             }
             className="text-[11px]"
           >
@@ -226,7 +216,7 @@ export function AdminUserDetailPage() {
 
       {/* Quick stats */}
       <EditorialSection eyebrow="Hai." title="Tổng quan" animationDelay={120}>
-        <EditorialRowList stagger={140} increment={50} scroll="Danh sách tổng quan">
+        <EditorialRowList stagger={140} increment={50}>
           <EditorialRow>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
               <Stat
@@ -247,10 +237,7 @@ export function AdminUserDetailPage() {
                 label="Đăng nhập cuối"
                 value={user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('vi-VN') : '—'}
               />
-              <Stat
-                label="Lần đăng nhập sai"
-                value={String(user.failedLoginAttempts ?? 0)}
-              />
+              <Stat label="Lần đăng nhập sai" value={String(user.failedLoginAttempts ?? 0)} />
               {user.role === 'client' && phq9Score != null && (
                 <Stat
                   label="PHQ-9 mới nhất"
@@ -272,16 +259,21 @@ export function AdminUserDetailPage() {
           counter={{ count: auditCount, suffix: 'audit' }}
         />
 
-        {tab === 'profile' && (
+        <div className={tab === 'profile' ? '' : 'hidden'}>
           <ProfileTab
             form={form}
             setForm={setForm}
             onSave={handleSave}
             saving={updateMutation.isPending}
           />
-        )}
-
-        {tab === 'activity' && <ActivityTab userId={user.id} />}
+        </div>
+        <div className={tab === 'activity' ? '' : 'hidden'}>
+          <ActivityTab
+            logs={auditData?.auditLogs || []}
+            isLoading={isAuditLoading}
+            isError={isAuditError}
+          />
+        </div>
       </EditorialSection>
 
       {user.role === 'client' && phq9Score != null && phq9Score >= 15 && (
@@ -291,8 +283,8 @@ export function AdminUserDetailPage() {
             <div>
               <p className="mb-1 font-semibold">Hard-block — cần theo dõi</p>
               <p className="text-[13px]">
-                PHQ-9 ≥ 15. Kiểm tra ghi nhận cảnh báo gần nhất trong `/admin/alerts` và
-                các phiên trị liệu 7 ngày qua.
+                PHQ-9 ≥ 15. Kiểm tra ghi nhận cảnh báo gần nhất trong `/admin/alerts` và các phiên
+                trị liệu 7 ngày qua.
               </p>
             </div>
           </div>
@@ -306,11 +298,7 @@ export function AdminUserDetailPage() {
 
 function Stat({ icon, label, value, tone = 'slate' }) {
   const valueColor =
-    tone === 'rose'
-      ? 'text-rose-600'
-      : tone === 'amber'
-        ? 'text-amber-700'
-        : 'text-slate-900'
+    tone === 'rose' ? 'text-rose-600' : tone === 'amber' ? 'text-amber-700' : 'text-slate-900'
   return (
     <div className="flex flex-col gap-1 border-b border-slate-100 py-2 last:border-b-0 sm:border-b-0 sm:py-0">
       <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
@@ -327,7 +315,7 @@ function Stat({ icon, label, value, tone = 'slate' }) {
 function ProfileTab({ form, setForm, onSave, saving }) {
   return (
     <div className="space-y-6 pt-6">
-      <EditorialRowList stagger={240} increment={50} scroll="Danh sách hồ sơ & hành vi">
+      <EditorialRowList stagger={240} increment={50}>
         <EditorialRow>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Họ và tên">
@@ -370,10 +358,7 @@ function ProfileTab({ form, setForm, onSave, saving }) {
               </Select>
             </Field>
             <Field label="Trạng thái">
-              <Select
-                value={form.status}
-                onValueChange={(v) => setForm({ ...form, status: v })}
-              >
+              <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
                 <SelectTrigger className="h-9 text-[13px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -393,7 +378,9 @@ function ProfileTab({ form, setForm, onSave, saving }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-[12px] text-slate-500">
               <Edit3 className="h-3.5 w-3.5" />
-              Thay đổi sẽ được ghi vào <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">audit_logs</code> với actorId = admin.
+              Thay đổi sẽ được ghi vào{' '}
+              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">audit_logs</code> với
+              actorId = admin.
             </div>
             <Button
               type="button"
@@ -424,14 +411,19 @@ function Field({ label, children }) {
 
 /* ─── ActivityTab ─── */
 
-function ActivityTab({ userId }) {
-  const { data, isLoading } = useUserAuditLog(userId, { limit: 100 })
-  const logs = data?.auditLogs || []
-
+function ActivityTab({ logs, isLoading, isError }) {
   if (isLoading) {
     return (
       <div className="pt-6">
         <EditorialEmpty message="Đang tải lịch sử hoạt động..." />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="pt-6">
+        <EditorialEmpty eyebrow="Lỗi" message="Không tải được lịch sử hoạt động." />
       </div>
     )
   }
@@ -455,15 +447,11 @@ function ActivityTab({ userId }) {
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-[14px] font-medium text-slate-900">
-                    {log.action}
-                  </span>
+                  <span className="text-[14px] font-medium text-slate-900">{log.action}</span>
                   <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
                     {log.entity}
                   </span>
-                  <span className="font-mono text-[11px] text-slate-500">
-                    {log.entityId}
-                  </span>
+                  <span className="font-mono text-[11px] text-slate-500">{log.entityId}</span>
                 </div>
                 {log.metadata && Object.keys(log.metadata).length > 0 && (
                   <pre className="mt-1 max-w-full overflow-x-auto whitespace-pre-wrap rounded bg-slate-50 px-2 py-1.5 text-[11px] text-slate-600">

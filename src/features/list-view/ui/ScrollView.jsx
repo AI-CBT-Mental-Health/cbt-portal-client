@@ -124,6 +124,8 @@ export function ScrollView({
   ...props
 }) {
   const containerRef = useRef(null)
+  const frameRef = useRef(null)
+  const probeRef = useRef(null)
   const sentinelRef = useRef(null)
   const [viewportHeight, setViewportHeight] = useState(0)
   const [activePage, setActivePage] = useState(0)
@@ -139,10 +141,7 @@ export function ScrollView({
    * `Children.toArray` chỉ chấp nhận element, nên phải kiểm tra `Array.isArray`
    * trước — nếu không sẽ throw "Objects are not valid as a React child".
    */
-  const itemList = useMemo(
-    () => (Array.isArray(items) ? items : Children.toArray(items)),
-    [items],
-  )
+  const itemList = useMemo(() => (Array.isArray(items) ? items : Children.toArray(items)), [items])
 
   /**
    * Đo chiều cao THẬT của từng row.
@@ -153,6 +152,7 @@ export function ScrollView({
    * Median chỉ còn làm **fallback** khi chưa đo được (SSR/jsdom).
    */
   const [rowHeights, setRowHeights] = useState([])
+  const [contentHeight, setContentHeight] = useState(0)
 
   const measureRows = useCallback(() => {
     const container = containerRef.current
@@ -171,19 +171,39 @@ export function ScrollView({
     })
   }, [rowSelector])
 
-  /** Đo chiều cao khung cuộn — cần để tính số row/trang. */
+  /** Đo chiều cao khung cuộn đích — cần để tính số row/trang. */
   const measureViewport = useCallback(() => {
-    const container = containerRef.current
-    if (!container) return
-    const measured = container.getBoundingClientRect().height
+    // Đo trên phần tử "probe" cao đúng bằng `height` yêu cầu: đo frame thì
+    // khi nội dung ngắn (frame đang `auto`) sẽ ra chiều cao nội dung → không
+    // bao giờ phát hiện nội dung đã dài trở lại.
+    const probe = probeRef.current
+    if (!probe) return
+    const measured = probe.getBoundingClientRect().height
     if (measured > 0) setViewportHeight(measured)
   }, [])
 
-  // Đo lần đầu + mỗi khi danh sách đổi (row mới có thể khác chiều cao).
+  /**
+   * Tổng chiều cao nội dung thật — cộng `scrollHeight` từng trang.
+   *
+   * Đúng kể cả khi frame đã co về `auto`, nên phát hiện được chiều ngược lại
+   * (nội dung dài lên sau khi lọc).
+   */
+  const measureContent = useCallback(() => {
+    const container = containerRef.current
+    if (!container) return
+    let total = 0
+    container.querySelectorAll('[data-scrollview-page]').forEach((el) => {
+      total += el.scrollHeight
+    })
+    setContentHeight((prev) => (Math.abs(prev - total) < 1 ? prev : total))
+  }, [])
+
+  // Đo lại mỗi khi danh sách đổi (row mới có thể khác chiều cao).
   useLayoutEffect(() => {
     measureRows()
     measureViewport()
-  }, [measureRows, measureViewport, itemList.length])
+    measureContent()
+  }, [measureRows, measureViewport, measureContent, itemList.length])
 
   // ResizeObserver: đổi kích thước cửa sổ → tính lại chunk + căn trang hiện tại.
   useEffect(() => {
@@ -193,10 +213,11 @@ export function ScrollView({
     const observer = new ResizeObserver(() => {
       measureViewport()
       measureRows()
+      measureContent()
     })
     observer.observe(container)
     return () => observer.disconnect()
-  }, [measureViewport, measureRows])
+  }, [measureViewport, measureRows, measureContent])
 
   /**
    * Các trang — chia theo TỔNG CHIỀU CAO thật của các row.
@@ -211,6 +232,23 @@ export function ScrollView({
 
   /** Index gốc của item đầu mỗi trang — giữ stagger liên tục qua các trang. */
   const offsets = useMemo(() => pageOffsets(pages), [pages])
+
+  /**
+   * Nội dung ngắn hơn khung → KHÔNG bật khung cuộn cố định.
+   *
+   * Khung cuộn cao cố định chỉ có ý nghĩa khi có nhiều trang để snap. Với list
+   * 1–2 row, giữ khung 640px nghĩa là phần dưới nội dung là một mảng trắng
+   * lớn — đúng lỗi UI mà ScrollView phải tránh.
+   *
+   * `hasMore`/`isLoadingMore` phải xét trước: khi còn dữ liệu chưa tải thì
+   * không thể kết luận nội dung ngắn.
+   */
+  const isShortContent =
+    !hasMore &&
+    !isLoadingMore &&
+    viewportHeight > 0 &&
+    contentHeight > 0 &&
+    contentHeight <= viewportHeight
 
   /**
    * Gọi khi sentinel lọt vào vùng prefetch → tải trang kế tiếp.
@@ -249,11 +287,11 @@ export function ScrollView({
           loadMoreRef.current?.()
         }
       },
-      { root: container, rootMargin: '100% 0px 0px 0px', threshold: 0 },
+      { root: isShortContent ? null : container, rootMargin: '100% 0px 0px 0px', threshold: 0 },
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [pages.length])
+  }, [pages.length, isShortContent])
 
   /** Báo trang đang xem ra ngoài (pagination dots). */
   const onPageChangeRef = useRef(onPageChange)
@@ -323,33 +361,11 @@ export function ScrollView({
 
   const lastPageIndex = pages.length - 1
 
-  /**
-   * Khoảng trống cuối — để trang cuối (thường ngắn hơn viewport) vẫn CUỘN
-   * TỚI ĐẦU ĐƯỢC.
-   *
-   * Không có spacer này: vị trí cuộn tối đa = `scrollHeight - clientHeight` →
-   * trang cuối không bao giờ tới được đầu khung → `scroll-snap` không "dính"
-   * vào nó, người dùng thấy trang cuối bị cắt lửng ở giữa.
-   *
-   * Spacer cao đúng bằng phần thiếu → khi cuộn hết, trang cuối nằm ở đầu
-   * khung, đúng nghĩa "1 trang = 1 màn hình".
-   */
-  const tailSpacerHeight = useMemo(() => {
-    if (pages.length === 0 || viewportHeight <= 0) return 0
-    const start = offsets[lastPageIndex] ?? 0
-    const lastItems = pages[lastPageIndex] ?? []
-    let total = 0
-    for (let i = 0; i < lastItems.length; i += 1) {
-      const h = Number(rowHeights[start + i])
-      total += Number.isFinite(h) && h > 0 ? h : 0
-    }
-    return Math.max(0, viewportHeight - total)
-  }, [pages, offsets, lastPageIndex, rowHeights, viewportHeight])
-
   return (
     <div
+      ref={frameRef}
       className={cn('relative', className)}
-      style={{ height }}
+      style={{ height: isShortContent ? 'auto' : height }}
       data-testid="scroll-view-frame"
     >
       <div
@@ -358,14 +374,17 @@ export function ScrollView({
         aria-label={label}
         // Vùng cuộn bằng bàn phím (WCAG 2.1.1) — `role="region"` là ngoại lệ
         // hợp lệ cho tabIndex theo WAI-ARIA Authoring Practices.
-        tabIndex={0}
+        // Nội dung ngắn thì không có vùng cuộn → bỏ tabIndex khỏi tab order.
+        {...(isShortContent ? {} : { tabIndex: 0 })}
         data-testid="scroll-view"
         className={cn(
-          'h-full overflow-y-auto overscroll-contain scroll-smooth',
+          isShortContent
+            ? 'overflow-visible'
+            : 'h-full overflow-y-auto overscroll-contain scroll-smooth',
           // Scroll snap dọc: `snap-y` + `snap-proximity` → chỉ "hút" khi đang
           // gần điểm neo. `mandatory` sẽ "dính" người dùng vào trang đang
           // xem kể cả khi trang đó cao hơn khung cuộn → mất nội dung.
-          'snap-y snap-proximity',
+          !isShortContent && 'snap-y snap-proximity',
         )}
         // `...props` đặt sau `className` để caller vẫn ghi đè được class.
         // `style` của caller áp lên vùng cuộn, KHÔNG lên frame — chiều cao
@@ -387,16 +406,18 @@ export function ScrollView({
 
         {/* List rỗng → sentinel nằm ngoài để vẫn kích hoạt tải trang đầu. */}
         {pages.length === 0 && sentinel}
-
-        {/* Spacer cuối — cho phép cuộn tới đầu trang cuối (xem `tailSpacerHeight`). */}
-        {tailSpacerHeight > 0 && (
-          <div
-            aria-hidden="true"
-            data-testid="scroll-view-tail-spacer"
-            style={{ height: `${tailSpacerHeight}px` }}
-          />
-        )}
       </div>
+
+      {/* Phần tử đo: cao đúng bằng `height` yêu cầu, không chiếm chỗ.
+          `measureViewport` đọc chiều cao từ đây thay vì từ frame (frame có
+          thể đang `auto` khi nội dung ngắn → tự đo ra chính nó). */}
+      <div
+        ref={probeRef}
+        aria-hidden="true"
+        data-testid="scroll-view-probe"
+        className="pointer-events-none invisible absolute left-0 top-0 w-full"
+        style={{ height }}
+      />
 
       {/* Nút trang — điều khiển bằng chuột cho người không muốn cuộn dài.
        *

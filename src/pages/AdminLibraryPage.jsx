@@ -7,7 +7,6 @@ import {
   MoreVertical,
   Pencil,
   Plus,
-  ShieldCheck,
   Sparkles,
   Trash2,
 } from 'lucide-react'
@@ -23,7 +22,6 @@ import {
   DropdownMenuTrigger,
   EditorialHero,
   EditorialSection,
-  FileUpload,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import {
@@ -34,14 +32,23 @@ import {
 } from '@/features/handouts/data/useHandouts'
 import { ConfirmAction } from '@/features/handouts/ui/ConfirmAction'
 import { HandoutEditorModal } from '@/features/handouts/ui/HandoutEditorModal'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 
 const CATEGORY_META = {
   foundation: { label: 'Foundation', icon: BookOpen, color: 'bg-brand-100 text-brand-700' },
-  thought_record: { label: 'Thought Record', icon: ClipboardList, color: 'bg-purple-100 text-purple-700' },
+  thought_record: {
+    label: 'Thought Record',
+    icon: ClipboardList,
+    color: 'bg-purple-100 text-purple-700',
+  },
   relaxation: { label: 'Relaxation', icon: Heart, color: 'bg-pink-100 text-pink-700' },
   behavioral: { label: 'Behavioral', icon: Sparkles, color: 'bg-emerald-100 text-emerald-700' },
   safety: { label: 'Safety', icon: Heart, color: 'bg-red-100 text-red-700' },
-  psychoeducation: { label: 'Psychoeducation', icon: BookOpen, color: 'bg-amber-100 text-amber-700' },
+  psychoeducation: {
+    label: 'Psychoeducation',
+    icon: BookOpen,
+    color: 'bg-amber-100 text-amber-700',
+  },
   general: { label: 'Khác', icon: BookOpen, color: 'bg-slate-100 text-slate-700' },
 }
 
@@ -104,9 +111,8 @@ export function AdminLibraryPage() {
         <Alert variant="info">
           <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện handout</p>
           <p>
-            Tải bản PDF/Word mẫu lên ở đây để tham vấn viên tải về in cho bệnh
-            nhân. Tham vấn viên không sửa được bản gốc — muốn tuỳ biến thì clone
-            vào khoá của họ.
+            Tải bản PDF/Word mẫu lên ở đây để tham vấn viên tải về in cho bệnh nhân. Tham vấn viên
+            không sửa được bản gốc — muốn tuỳ biến thì clone vào khoá của họ.
           </p>
         </Alert>
       </EditorialSection>
@@ -133,108 +139,102 @@ export function AdminLibraryPage() {
         meta={`${handouts.length} tài liệu`}
         animationDelay={320}
       >
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {handouts.map((h, i) => {
-            const meta = CATEGORY_META[h.category] || CATEGORY_META.general
-            const Icon = h.format === 'interactive' ? ClipboardList : FileText
-            return (
-              <div
-                key={h.id}
-                className="ed-rise relative space-y-3 border border-slate-200 p-5"
-                style={{ animationDelay: `${340 + i * 50}ms` }}
-              >
-                {/* Action menu: chen absolute goc phai tren, khong pha layout card */}
-                <div className="absolute right-2 top-2">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label={`Thao tác với ${h.title}`}
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => openEdit(h)}>
-                        <Pencil className="mr-2 h-3.5 w-3.5" /> Sửa
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() => setConfirmingId(h.id)}
-                        className="text-rose-700 focus:text-rose-700"
-                      >
-                        <Trash2 className="mr-2 h-3.5 w-3.5" /> Xoá
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.color}`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div
-                      className="line-clamp-2 text-[14px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
-                    >
-                      {h.title}
-                    </div>
-                    <p className="mt-0.5 text-[10px] text-slate-400">
-                      {h.source}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      <Badge variant="brand" className="text-[10px]">
-                        {meta.label}
-                      </Badge>
-                      <Badge variant="info" className="text-[10px]">
-                        {h.format || 'worksheet'}
-                      </Badge>
-                      {h.estimatedMinutes && (
-                        <Badge variant="success" className="text-[10px]">
-                          {h.estimatedMinutes}p
-                        </Badge>
-                      )}
-                    </div>
-                    {h.curricula?.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {h.curricula.slice(0, 2).map((c) => (
-                          <span
-                            key={c}
-                            className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700"
+        <ScrollView
+          label="Danh sách handout"
+          height="min(70vh, 760px)"
+          items={handouts}
+          renderPage={(pageHandouts, _pageIndex, offset) => (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {pageHandouts.map((h, i) => {
+                const meta = CATEGORY_META[h.category] || CATEGORY_META.general
+                const Icon = h.format === 'interactive' ? ClipboardList : FileText
+                return (
+                  <div
+                    key={h.id}
+                    className="ed-rise relative space-y-3 border border-slate-200 p-5"
+                    style={{ animationDelay: `${340 + (offset + i) * 50}ms` }}
+                  >
+                    {/* Action menu: chen absolute goc phai tren, khong pha layout card */}
+                    <div className="absolute right-2 top-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            aria-label={`Thao tác với ${h.title}`}
                           >
-                            📚 {c}
-                          </span>
-                        ))}
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onSelect={() => openEdit(h)}>
+                            <Pencil className="mr-2 h-3.5 w-3.5" /> Sửa
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onSelect={() => setConfirmingId(h.id)}
+                            className="text-rose-700 focus:text-rose-700"
+                          >
+                            <Trash2 className="mr-2 h-3.5 w-3.5" /> Xoá
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.color}`}
+                      >
+                        <Icon className="h-5 w-5" />
                       </div>
-                    )}
+                      <div className="flex-1 min-w-0">
+                        <div
+                          className="line-clamp-2 text-[14px] font-medium text-slate-900"
+                          style={{ fontFamily: 'var(--font-serif)' }}
+                        >
+                          {h.title}
+                        </div>
+                        <p className="mt-0.5 text-[10px] text-slate-400">{h.source}</p>
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          <Badge variant="brand" className="text-[10px]">
+                            {meta.label}
+                          </Badge>
+                          <Badge variant="info" className="text-[10px]">
+                            {h.format || 'worksheet'}
+                          </Badge>
+                          {h.estimatedMinutes && (
+                            <Badge variant="success" className="text-[10px]">
+                              {h.estimatedMinutes}p
+                            </Badge>
+                          )}
+                        </div>
+                        {h.curricula?.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {h.curricula.slice(0, 2).map((c) => (
+                              <span
+                                key={c}
+                                className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700"
+                              >
+                                📚 {c}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="group inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 transition-all hover:text-brand-700"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Tải xuống
+                    </button>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  className="group inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 transition-all hover:text-brand-700"
-                >
-                  <Download className="h-3.5 w-3.5" /> Tải xuống
-                </button>
-                <div className="border-t border-slate-200 pt-3">
-                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-700">
-                    <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-                    Bản in — quản trị viên tải lên
-                  </div>
-                  <FileUpload
-                    scope="handout"
-                    scopeId={h.id}
-                    label={`Tệp in cho "${h.title}"`}
-                    hint="PDF/Word để in phát cho bệnh nhân. Tham vấn viên chỉ tải về."
-                    maxSizeMb={20}
-                  />
-                </div>
-              </div>
-            )
-          })}
-        </div>
+                )
+              })}
+            </div>
+          )}
+        />
       </EditorialSection>
 
       {editing && (
@@ -247,21 +247,22 @@ export function AdminLibraryPage() {
         />
       )}
 
-      {confirmingId && (() => {
-        const target = handouts.find((h) => h.id === confirmingId)
-        if (!target) return null
-        return (
-          <ConfirmAction
-            open
-            onCancel={() => setConfirmingId(null)}
-            confirmLabel="Xoá khỏi thư viện"
-            prompt={`Xoá handout "${target.title}" khỏi thư viện?`}
-            hint="Bài tập đã giao cho bệnh nhân vẫn giữ nguyên — chỉ xoá mẫu trong thư viện."
-            onConfirm={() => handleDelete(target)}
-            destructive
-          />
-        )
-      })()}
+      {confirmingId &&
+        (() => {
+          const target = handouts.find((h) => h.id === confirmingId)
+          if (!target) return null
+          return (
+            <ConfirmAction
+              open
+              onCancel={() => setConfirmingId(null)}
+              confirmLabel="Xoá khỏi thư viện"
+              prompt={`Xoá handout "${target.title}" khỏi thư viện?`}
+              hint="Bài tập đã giao cho bệnh nhân vẫn giữ nguyên — chỉ xoá mẫu trong thư viện."
+              onConfirm={() => handleDelete(target)}
+              destructive
+            />
+          )
+        })()}
     </div>
   )
 }
