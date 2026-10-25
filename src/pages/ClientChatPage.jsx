@@ -34,9 +34,9 @@ export function ClientChatPage() {
 
   const navigate = useNavigate()
   const { data: dashboardData } = useClientDashboard()
-  const { data: chatData } = useChatThreads()
+  const { threads: chatData } = useChatThreads()
   const createThread = useCreateThread()
-  const myThread = (chatData?.threads || [])[0] || null
+  const myThread = (chatData || [])[0] || null
   const openCounselorChat = () => {
     // Phase 11: mở hộp thư chat (split-view) thay vì navigate thẳng tới
     // 1 thread. Client có thể có nhiều thread với nhiều bác sĩ.

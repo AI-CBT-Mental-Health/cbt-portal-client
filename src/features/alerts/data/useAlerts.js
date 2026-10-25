@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
+import {
+  flattenInfinitePages,
+  useInfiniteList,
+} from '@/features/list-view/data/useInfiniteList'
 
 /**
  * @file Alerts data hooks — `GET /alerts` + `PATCH /alerts/:id` (triage).
@@ -14,27 +19,32 @@ import { apiFetch } from '@/core/http/httpClient'
 const RESOURCE = 'alerts'
 
 /**
- * Danh sách cảnh báo.
+ * Danh sách cảnh báo — cursor pagination.
+ *
+ * BE trả `{ alerts, nextCursor }`. Dùng `useInfiniteQuery` để nối trang khi
+ * người dùng cuộn tới đáy (ScrollView gọi `fetchNextPage` qua sentinel).
+ *
+ * Trả về shape phẳng (`alerts`) cho tiện — `data` của query là
+ * `InfiniteData` (`{ pages, pageParams }`), nên các page cũ dùng
+ * `data?.alerts` phải chuyển sang `alerts`.
  *
  * @param {{status?: string, severity?: string, clientId?: string, assignedToId?: string, limit?: number}} [filters]
- * @returns {import('@tanstack/react-query').UseQueryResult<{alerts: object[]}>}
  */
 export function useAlerts(filters = {}) {
   const { status, severity, clientId, assignedToId, limit } = filters
-  return useQuery({
-    queryKey: [RESOURCE, { status, severity, clientId, assignedToId, limit }],
-    queryFn: () =>
-      apiFetch(RESOURCE, {
-        params: {
-          status,
-          severity,
-          clientId,
-          assignedToId,
-          limit,
-        },
-      }),
-    staleTime: 15 * 1000,
+  const query = useInfiniteList({
+    resource: RESOURCE,
+    params: { status, severity, clientId, assignedToId },
+    limit: limit ?? 50,
+    queryKey: ['infinite', RESOURCE, { status, severity, clientId, assignedToId }],
   })
+
+  const alerts = useMemo(
+    () => flattenInfinitePages(query.data?.pages, 'alerts'),
+    [query.data?.pages],
+  )
+
+  return { ...query, alerts }
 }
 
 /**
@@ -61,11 +71,36 @@ export function useTriageAlert() {
       }),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+      queryClient.invalidateQueries({ queryKey: ['infinite', RESOURCE] })
+      // Số đếm trên dashboard / tab đã đóng → phải refetch stats.
+      queryClient.invalidateQueries({ queryKey: [RESOURCE, 'stats'] })
       // Cảnh báo đóng ảnh hưởng số đếm trên mọi dashboard + danh sách client.
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       if (updated?.clientId) {
         queryClient.invalidateQueries({ queryKey: ['clients'] })
+        queryClient.invalidateQueries({ queryKey: ['infinite', 'clients'] })
       }
     },
+  })
+}
+
+/**
+ * Thống kê cảnh báo theo trạng thái / mức độ — `GET /alerts/stats/triage`.
+ *
+ * Bắt buộc dùng endpoint này thay vì đếm client-side: danh sách đã phân
+ * trang cursor nên `alerts.length` chỉ phản ánh các trang đã tải, không phải
+ * tổng thật.
+ */
+export function useAlertStats() {
+  return useQuery({
+    queryKey: [RESOURCE, 'stats'],
+    queryFn: async () => {
+      const data = await apiFetch(`${RESOURCE}/stats/triage`)
+      return {
+        byStatus: data?.byStatus ?? {},
+        bySeverity: data?.bySeverity ?? {},
+      }
+    },
+    staleTime: 15 * 1000,
   })
 }

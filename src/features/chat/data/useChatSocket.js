@@ -11,10 +11,14 @@
  * WebSocket: socket.io client connect ws://<host>/chat voi JWT trong auth.token.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
 
 import { apiFetch } from '@/core/http/httpClient'
+import {
+  flattenInfinitePages,
+  useInfiniteList,
+} from '@/features/list-view/data/useInfiniteList'
 
 const RESOURCE = 'chat'
 
@@ -26,21 +30,30 @@ const RESOURCE = 'chat'
 // ─── useChatThreads ─────────────────────────────────────────────────────────
 
 /**
- * Danh sách thread của user hiện tại.
+ * Danh sách thread của user hiện tại — cursor pagination.
  *
  * BE tự suy vai trò từ JWT (`client` / `counselor` / `supervisor`), nên hook
  * không cần tham số — cùng endpoint phục vụ cả 3 phía.
+ *
+ * Trả shape phẳng (`threads`) + `totalUnread` để các page cũ không cần đổi.
  */
 export function useChatThreads() {
-  return useQuery({
-    queryKey: [RESOURCE, 'threads'],
-    queryFn: async () => {
-      // apiFetch (axios) đã unwrap data qua interceptor.
-      const data = await apiFetch('/chat/threads')
-      return /** @type {{threads: ChatThread[], totalUnread: number}} */ (data)
-    },
+  const query = useInfiniteList({
+    resource: '/chat/threads',
+    queryKey: [RESOURCE, 'threads', 'infinite'],
     staleTime: 30_000,
   })
+
+  const threads = useMemo(
+    () => flattenInfinitePages(query.data?.pages, 'threads'),
+    [query.data?.pages],
+  )
+
+  // `totalUnread` do BE tính riêng (SUM unread_count) — không phụ thuộc
+  // phân trang, nên giữ đúng khi chỉ tải 1 trang.
+  const totalUnread = query.data?.pages?.[0]?.totalUnread ?? 0
+
+  return { ...query, threads, totalUnread }
 }
 
 // ─── useChatThread (single) ─────────────────────────────────────────────────

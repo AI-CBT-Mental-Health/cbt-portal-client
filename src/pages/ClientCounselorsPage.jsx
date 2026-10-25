@@ -9,6 +9,7 @@ import {
   useCounselorFallback,
   useRankedCounselors,
 } from '@/features/counselors/data/useCounselors'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 
 /**
  * @file ClientCounselorsPage — ranked counselors với match breakdown + compare.
@@ -286,32 +287,33 @@ export function ClientCounselorsPage() {
               )}
 
               {/*
-                Khung cuộn cố định: chiều cao của section không phình theo số
-                item, danh sách tự cuộn bên trong 1 khung (ListView).
+                Khung cuộn phân trang (ScrollView): chiều cao CỐ ĐỊNH + scroll
+                snap dọc → mỗi lần cuộn dừng đúng đầu 1 trang, không cắt dở row.
 
                 `role="list"`: Tailwind v4 preflight đặt `list-style: none` cho
                 `ol`/`ul` → Safari và một số AT coi `<ol>` không còn là list,
                 mất ngữ nghĩa "danh sách" trong accessibility tree.
               */}
-              <div
-                role="region"
-                aria-label="Danh sách tham vấn viên phù hợp"
-                tabIndex={0}
-                className="max-h-[70vh] overflow-y-auto overscroll-contain border border-slate-200/80 bg-slate-50/40"
-              >
-                <ol className="border-t border-slate-200" role="list">
-                  {displayList.map((c, i) => (
-                    <CounselorRow
-                      key={c.id}
-                      counselor={c}
-                      index={i}
-                      isFallback={isFallback}
-                      isComparing={compareIds.includes(c.id)}
-                      onToggleCompare={() => toggleCompare(c.id)}
-                    />
-                  ))}
-                </ol>
-              </div>
+              <ScrollView
+                label="Danh sách tham vấn viên phù hợp"
+                items={displayList}
+                renderPage={(pageItems, _pageIndex, offset) => (
+                  <ol className="border-t border-slate-200" role="list">
+                    {pageItems.map((c, i) => (
+                      <CounselorRow
+                        key={c.id}
+                        counselor={c}
+                        // `offset + i` = index gốc trong list → stagger liên tục
+                        // qua các trang (nếu dùng `i` thì mỗi trang reset về 0).
+                        index={offset + i}
+                        isFallback={isFallback}
+                        isComparing={compareIds.includes(c.id)}
+                        onToggleCompare={() => toggleCompare(c.id)}
+                      />
+                    ))}
+                  </ol>
+                )}
+              />
             </>
           )}
         </section>

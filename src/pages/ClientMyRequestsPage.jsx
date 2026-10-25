@@ -13,6 +13,7 @@ import {
   useMyConnectionRequests,
   useTerminateConnectionRequest,
 } from '@/features/connection-requests/data/useConnectionRequests'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
 /**
@@ -303,49 +304,48 @@ export function ClientMyRequestsPage() {
           ) : sorted.length === 0 ? (
             <EmptyState />
           ) : (
-            // Khung cuộn cố định: chiều cao section không phình theo số yêu
-            // cầu — danh sách tự cuộn trong 1 khung (ListView).
+            // Khung cuộn phân trang (ScrollView): chiều cao CỐ ĐỊNH + scroll
+            // snap dọc → mỗi lần cuộn dừng đúng đầu 1 trang, không cắt dở row.
             //
             // `role="list"`: Tailwind v4 preflight đặt `list-style: none` cho
             // `ol`/`ul` → Safari và một số AT coi `<ol>` không còn là list,
             // mất ngữ nghĩa "danh sách" trong accessibility tree.
-            <div
-              role="region"
-              aria-label="Danh sách yêu cầu kết nối"
-              tabIndex={0}
-              className="max-h-[70vh] overflow-y-auto overscroll-contain border border-slate-200/80 bg-slate-50/40"
-            >
-              <ol className="border-t border-slate-200" role="list">
-                {sorted.map((r, i) => (
-                  <RequestRow
-                    key={r.id}
-                    request={r}
-                    index={i}
-                    onCancel={handleCancel}
-                    onTerminate={handleTerminate}
-                    onAcceptSuggestion={handleAcceptSuggestion}
-                    onRejectSuggestion={handleRejectSuggestion}
-                    onOpenSupervision={handleOpenSupervision}
-                    isCancelling={
-                      cancelMutation.isPending &&
-                      cancelMutation.variables?.id === r.id
-                    }
-                    isTerminating={
-                      terminateMutation.isPending &&
-                      terminateMutation.variables?.id === r.id
-                    }
-                    isAcceptingSuggestion={
-                      acceptSuggestion.isPending &&
-                      acceptSuggestion.variables?.id === r.id
-                    }
-                    isRejectingSuggestion={
-                      rejectSuggestion.isPending &&
-                      rejectSuggestion.variables?.id === r.id
-                    }
-                  />
-                ))}
-              </ol>
-            </div>
+            <ScrollView
+              label="Danh sách yêu cầu kết nối"
+              items={sorted}
+              renderPage={(pageItems, _pageIndex, offset) => (
+                <ol className="border-t border-slate-200" role="list">
+                  {pageItems.map((r, i) => (
+                    <RequestRow
+                      key={r.id}
+                      request={r}
+                      index={offset + i}
+                      onCancel={handleCancel}
+                      onTerminate={handleTerminate}
+                      onAcceptSuggestion={handleAcceptSuggestion}
+                      onRejectSuggestion={handleRejectSuggestion}
+                      onOpenSupervision={handleOpenSupervision}
+                      isCancelling={
+                        cancelMutation.isPending &&
+                        cancelMutation.variables?.id === r.id
+                      }
+                      isTerminating={
+                        terminateMutation.isPending &&
+                        terminateMutation.variables?.id === r.id
+                      }
+                      isAcceptingSuggestion={
+                        acceptSuggestion.isPending &&
+                        acceptSuggestion.variables?.id === r.id
+                      }
+                      isRejectingSuggestion={
+                        rejectSuggestion.isPending &&
+                        rejectSuggestion.variables?.id === r.id
+                      }
+                    />
+                  ))}
+                </ol>
+              )}
+            />
           )}
         </section>
       </div>

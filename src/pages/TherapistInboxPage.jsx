@@ -37,7 +37,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Badge,
@@ -98,28 +98,34 @@ export function TherapistInboxPage() {
   const canAccept = user?.role !== 'therapist'
   const canManage = ['therapist', 'supervisor', 'admin'].includes(user?.role)
 
-  const { data, isLoading, isError, refetch } = useCounselorInbox()
-  const requests = useMemo(() => data?.requests ?? [], [data])
+  /**
+   * 2 query riêng cho 2 tab.
+   *
+   * Lọc `pending` / `history` phải do BE làm (query param `status`) — nếu
+   * lọc client-side trên dữ liệu đã phân trang thì 1 trang 50 yêu cầu có
+   * thể không chứa request `pending` nào → tab "Yêu cầu mới" hiển thị rỗng
+   * dù vẫn còn hàng chục yêu cầu đang chờ ở trang sau.
+   */
+  const pendingInbox = useCounselorInbox({ status: 'pending' })
+  const historyInbox = useCounselorInbox({ status: 'history' })
+  const {
+    requests,
+    isLoading,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = pendingInbox
 
-  const { pendingCount, historyCount, pending, history } = useMemo(() => {
-    const pending = requests
-      .filter((r) => r?.status === 'pending')
-      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-    const history = requests
-      .filter((r) => r?.status !== 'pending')
-      .sort(
-        (a, b) =>
-          new Date(b.respondedAt || b.createdAt || 0) -
-          new Date(a.respondedAt || a.createdAt || 0),
-      )
-    return {
-      pendingCount: pending.length,
-      historyCount: history.length,
-      pending,
-      history,
-    }
-  }, [requests])
-
+  /**
+   * Số đếm theo tab — lấy từ độ dài list đã tải.
+   *
+   * Đây là số của các trang đã tải, không phải tổng thật (giống hạn chế đã
+   * mô tả ở `useAlertStats`). Với hộp thư bác sĩ, 1 trang 50 là quá nhiều
+   * để người dùng phải lật — nên con số này vẫn hữu ích.
+   */
+  const pendingCount = pendingInbox.requests.length
+  const historyCount = historyInbox.requests.length
   const tabCounter = tab === 'pending' ? pendingCount : historyCount
 
   return (
@@ -163,14 +169,22 @@ export function TherapistInboxPage() {
         />
       ) : tab === 'pending' ? (
         <PendingSection
-          requests={pending}
+          requests={requests}
           canManage={canManage}
           canAccept={canAccept}
           onAccept={setAcceptTarget}
           onDecline={setDeclineTarget}
+          onLoadMore={fetchNextPage}
+          hasMore={hasNextPage}
+          isLoadingMore={isFetchingNextPage}
         />
       ) : (
-        <HistorySection requests={history} />
+        <HistorySection
+          requests={historyInbox.requests}
+          onLoadMore={historyInbox.fetchNextPage}
+          hasMore={historyInbox.hasNextPage}
+          isLoadingMore={historyInbox.isFetchingNextPage}
+        />
       )}
 
       {/* Modals — giữ nguyên theo risk flag (out of editorial scope) */}
@@ -193,7 +207,16 @@ export function TherapistInboxPage() {
 /**
  * Tab "Yêu cầu mới" — danh sách pending, có nút Accept/Decline.
  */
-function PendingSection({ requests, canManage, canAccept, onAccept, onDecline }) {
+function PendingSection({
+  requests,
+  canManage,
+  canAccept,
+  onAccept,
+  onDecline,
+  onLoadMore,
+  hasMore,
+  isLoadingMore,
+}) {
   if (requests.length === 0) {
     return (
       <EditorialEmpty
@@ -212,7 +235,14 @@ function PendingSection({ requests, canManage, canAccept, onAccept, onDecline })
     >
       {/* Khung cuộn cố định: chiều cao section không phình theo số yêu
           cầu — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList stagger={140} increment={50} scroll="Danh sách yêu cầu đang chờ">
+            <EditorialRowList
+              stagger={140}
+              increment={50}
+              scroll="Danh sách yêu cầu đang chờ"
+              onLoadMore={onLoadMore}
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+            >
           {requests.map((r) => (
             <RequestRow
               key={r.id}
@@ -231,7 +261,7 @@ function PendingSection({ requests, canManage, canAccept, onAccept, onDecline })
 /**
  * Tab "Lịch sử" — chỉ xem, không có action.
  */
-function HistorySection({ requests }) {
+function HistorySection({ requests, onLoadMore, hasMore, isLoadingMore }) {
   if (requests.length === 0) {
     return (
       <EditorialEmpty
@@ -248,13 +278,20 @@ function HistorySection({ requests }) {
       animationDelay={120}
       className="border-b-0"
     >
-      {/* Khung cuộn cố định: chiều cao section không phình theo số yêu
-          cầu — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList stagger={140} increment={50} scroll="Danh sách lịch sử yêu cầu">
-          {requests.map((r) => (
-            <RequestRow key={r.id} request={r} canManage={false} canAccept={false} />
-          ))}
-        </EditorialRowList>
+      {/* Khung cuộn phân trang: chiều cao section không phình theo số yêu
+          cầu — danh sách tự cuộn trong 1 khung (ScrollView). */}
+      <EditorialRowList
+        stagger={140}
+        increment={50}
+        scroll="Danh sách lịch sử yêu cầu"
+        onLoadMore={onLoadMore}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+      >
+        {requests.map((r) => (
+          <RequestRow key={r.id} request={r} canManage={false} canAccept={false} />
+        ))}
+      </EditorialRowList>
     </EditorialSection>
   )
 }

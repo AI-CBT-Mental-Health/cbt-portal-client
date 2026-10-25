@@ -15,7 +15,7 @@ import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { cn } from '@/lib/utils'
-import { SEVERITY_RANK, clientSeverity } from '@/shared/constants/severity'
+import { SEVERITY, SEVERITY_RANK, clientSeverity } from '@/shared/constants/severity'
 
 const FILTERS = [
   { id: 'all', label: 'Tất cả' },
@@ -55,13 +55,25 @@ export function SupervisorClientsPage() {
   const [filter, setFilter] = useState('all')
   const [actionTarget, setActionTarget] = useState(null)
   const [actionMode, setActionMode] = useState(null)
-  const { data: clientsData, isLoading } = useMyClients()
-  const { data: unassignedData, isLoading: isLoadingUnassigned } = useUnassignedClients()
+  const {
+    clients: clientsData,
+    isLoading,
+    fetchNextPage: fetchNextClients,
+    hasNextPage: hasNextClients,
+    isFetchingNextPage: isFetchingNextClients,
+  } = useMyClients()
+  const {
+    clients: unassignedData,
+    isLoading: isLoadingUnassigned,
+    fetchNextPage: fetchNextUnassigned,
+    hasNextPage: hasNextUnassigned,
+    isFetchingNextPage: isFetchingNextUnassigned,
+  } = useUnassignedClients()
   // §6.3 — danh sách counselor thật để populate dropdown trong modal reassign.
   const { data: counselorsData } = useCounselors()
 
   const clients = useMemo(() => {
-    const list = (clientsData?.clients || []).map((c) => ({ ...c }))
+    const list = (clientsData || []).map((c) => ({ ...c }))
     return list.sort(
       (a, b) =>
         (SEVERITY_RANK[clientSeverity(a)] ?? 9) - (SEVERITY_RANK[clientSeverity(b)] ?? 9),
@@ -69,13 +81,26 @@ export function SupervisorClientsPage() {
   }, [clientsData])
 
   const unassigned = useMemo(
-    () => (unassignedData?.clients || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
+    () => (unassignedData || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
     [unassignedData],
   )
 
   const visible = useMemo(() => {
     if (filter === 'all') return clients
-    if (filter === 'attention') return clients.filter((c) => ['moderate', 'moderately-severe', 'severe'].includes(clientSeverity(c)))
+    // "Cần lưu ý" = mức độ TỪ TRUNG BÌNH trở lên.
+    //
+    // So sánh bằng RANK thay vì so sánh chuỗi: `clientSeverity()` trả severity
+    // dạng GẠCH DƯỚI (`moderately_severe`) — đó là chuẩn canonical trong
+    // `shared/constants/severity.js`. So sánh với chuỗi gạch ngang
+    // (`moderately-severe`) luôn false → bệnh nhân mức TB nặng rớt khỏi filter,
+    // giám sát viên không thấy bệnh nhân cần lưu ý.
+    if (filter === 'attention') {
+      const maxRank = SEVERITY_RANK[SEVERITY.MODERATE]
+      return clients.filter((c) => {
+        const rank = SEVERITY_RANK[clientSeverity(c)]
+        return rank !== undefined && rank <= maxRank
+      })
+    }
     return clients.filter((c) => c.status === filter)
   }, [clients, filter])
 
@@ -156,7 +181,14 @@ export function SupervisorClientsPage() {
           <EditorialSection title="Danh sách" animationDelay={120} className="border-b-0">
             {/* Khung cuộn cố định: chiều cao section không phình theo số
                 bệnh nhân — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList stagger={140} increment={50} scroll="Danh sách">
+            <EditorialRowList
+              stagger={140}
+              increment={50}
+              scroll="Danh sách"
+              onLoadMore={fetchNextClients}
+              hasMore={hasNextClients}
+              isLoadingMore={isFetchingNextClients}
+            >
                 {visible.map((c) => (
                   <ClientRow
                     key={c.id}
@@ -174,6 +206,9 @@ export function SupervisorClientsPage() {
           clients={unassigned}
           isLoading={isLoadingUnassigned}
           onReassign={openReassign}
+          onLoadMore={fetchNextUnassigned}
+          hasMore={hasNextUnassigned}
+          isLoadingMore={isFetchingNextUnassigned}
         />
       )}
 
@@ -281,7 +316,14 @@ function ClientRow({ client, onReassign, onUnassign }) {
   )
 }
 
-function UnassignedList({ clients, isLoading, onReassign }) {
+function UnassignedList({
+  clients,
+  isLoading,
+  onReassign,
+  onLoadMore,
+  hasMore,
+  isLoadingMore,
+}) {
   if (isLoading) {
     return <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
   }
@@ -297,7 +339,14 @@ function UnassignedList({ clients, isLoading, onReassign }) {
     <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
       {/* Khung cuộn cố định: chiều cao section không phình theo số bệnh
           nhân — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList stagger={140} increment={50} scroll="Danh sách bệnh nhân chờ">
+            <EditorialRowList
+              stagger={140}
+              increment={50}
+              scroll="Danh sách bệnh nhân chờ"
+              onLoadMore={onLoadMore}
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+            >
           {clients.map((c) => (
             <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
           ))}

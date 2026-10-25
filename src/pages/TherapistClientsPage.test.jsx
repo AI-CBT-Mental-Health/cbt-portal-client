@@ -11,7 +11,7 @@ function renderWithRouter(element) {
 vi.mock('@/features/clients/data/useClaimClient', () => ({
   useClaimClient: () => ({ mutate: () => {} }),
   useUnassignedClients: () => ({
-    data: { clients: [{ id: 'u1', fullName: 'Patient U', phq9Score: 12, status: 'active' }] },
+    clients: [{ id: 'u1', fullName: 'Patient U', phq9Score: 12, status: 'active' }],
     isLoading: false,
   }),
 }))
@@ -29,23 +29,19 @@ vi.mock('@/features/curricula/data/useCurricula', () => ({
 }))
 vi.mock('@/features/chat/data/useChatSocket', () => ({
   useChatThreads: () => ({
-    data: {
-      threads: [
-        { id: 'th1', clientId: 'c1' },
-        { id: 'th2', clientId: 'c2' },
-      ],
-    },
+    threads: [
+      { id: 'th1', clientId: 'c1' },
+      { id: 'th2', clientId: 'c2' },
+    ],
   }),
 }))
 vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useMyClients: () => ({
-    data: {
-      clients: [
-        { id: 'c1', fullName: 'Trần Văn A', phq9Score: 17, severity: 'moderately_severe', status: 'active', totalSessions: 5, lastSessionAt: '2026-10-09' },
-        { id: 'c2', fullName: 'Nguyễn Thị B', phq9Score: 7, severity: 'mild', status: 'active', totalSessions: 3, lastSessionAt: '2026-10-08' },
-        { id: 'c3', fullName: 'Lê Văn C', phq9Score: 0, severity: 'none', status: 'inactive', totalSessions: 0, lastSessionAt: null },
-      ],
-    },
+    clients: [
+      { id: 'c1', fullName: 'Trần Văn A', phq9Score: 17, severity: 'moderately_severe', status: 'active', totalSessions: 5, lastSessionAt: '2026-10-09' },
+      { id: 'c2', fullName: 'Nguyễn Thị B', phq9Score: 7, severity: 'mild', status: 'active', totalSessions: 3, lastSessionAt: '2026-10-08' },
+      { id: 'c3', fullName: 'Lê Văn C', phq9Score: 0, severity: 'none', status: 'inactive', totalSessions: 0, lastSessionAt: null },
+    ],
     isLoading: false,
   }),
   useQuizzes: () => ({ data: { assignments: [] } }),
@@ -80,11 +76,18 @@ describe('TherapistClientsPage — editorial style', () => {
     expect(html).not.toContain('>Nhận<')
   })
 
-  it('danh sách nằm trong khung cuộn cố định (max-height + overflow-y-auto)', () => {
+  it('danh sách nằm trong khung cuộn phân trang (ScrollView + scroll snap)', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    expect(html).toContain('max-h-[70vh]')
+    // ScrollView: chiều cao CỐ ĐỊNH + scroll snap dọc.
+    expect(html).toContain('data-testid="scroll-view"')
     expect(html).toContain('overflow-y-auto')
     expect(html).toContain('overscroll-contain')
+    expect(html).toContain('snap-y')
+    // KHÔNG dùng `max-h` — khung cuộn phải cố định để cơ chế snap hoạt động.
+    expect(html).not.toContain('max-h-[70vh]')
+    // Mỗi trang là 1 `<section>` có điểm neo.
+    expect(html).toContain('data-scrollview-page=')
+    expect(html).toContain('snap-start')
   })
 
   it('danh sách có ngữ nghĩa ListView (<ol role="list"> + <li>)', () => {

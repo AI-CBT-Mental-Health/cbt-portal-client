@@ -28,7 +28,7 @@ import {
   Textarea,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
-import { useAlerts, useTriageAlert } from '@/features/alerts/data/useAlerts'
+import { useAlerts, useAlertStats, useTriageAlert } from '@/features/alerts/data/useAlerts'
 import { cn } from '@/lib/utils'
 
 /**
@@ -67,8 +67,17 @@ export function SupervisorThreadsPage() {
   const push = useToastStore((s) => s.push)
   const triage = useTriageAlert()
 
-  const { data, isLoading } = useAlerts({ status: tab === 'all' ? undefined : tab })
-  const alerts = data?.alerts || []
+  const {
+    alerts,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useAlerts({ status: tab === 'all' ? undefined : tab })
+
+  // Số đếm lấy từ BE — đếm client-side trên danh sách đã phân trang chỉ
+  // phản ánh các trang đã tải, không phải tổng thật.
+  const { data: alertStats } = useAlertStats()
 
   const filtered = alerts.filter((a) => {
     const haystack = `${a.title ?? ''} ${a.description ?? ''} ${a.clientId ?? ''}`.toLowerCase()
@@ -77,9 +86,9 @@ export function SupervisorThreadsPage() {
 
   const selected = filtered.find((a) => a.id === selectedId) || filtered[0] || null
 
-  const crisisCount = alerts.filter((a) => a.severity === 'high').length
-  const mediumCount = alerts.filter((a) => a.severity === 'medium').length
-  const lowCount = alerts.length - crisisCount - mediumCount
+  const crisisCount = alertStats?.bySeverity?.high ?? 0
+  const mediumCount = alertStats?.bySeverity?.medium ?? 0
+  const lowCount = alertStats?.bySeverity?.low ?? 0
 
   const closeAlert = (status) => {
     if (!selected) return
@@ -188,7 +197,14 @@ export function SupervisorThreadsPage() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-5">
               <div className="lg:col-span-2">
-                <EditorialRowList stagger={240} increment={50} scroll="Danh sách cảnh báo">
+                <EditorialRowList
+                  stagger={240}
+                  increment={50}
+                  scroll="Danh sách cảnh báo"
+                  onLoadMore={fetchNextPage}
+                  hasMore={hasNextPage}
+                  isLoadingMore={isFetchingNextPage}
+                >
                   {filtered.map((a) => {
                     const meta = severityMeta[a.severity] ?? severityMeta.low
                     const Icon = meta.icon

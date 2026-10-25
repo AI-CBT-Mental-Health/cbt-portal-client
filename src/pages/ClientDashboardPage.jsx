@@ -30,7 +30,7 @@ export function ClientDashboardPage() {
   const navigate = useNavigate()
   const { data, isLoading, isError } = useClientDashboard()
   const { sessions } = useScheduleSessions()
-  const { data: chatData } = useChatThreads()
+  const { threads: chatData } = useChatThreads()
   const createThread = useCreateThread()
 
   // PHQ-9 mới nhất. BE trả `phq9History` mới nhất trước.
@@ -50,7 +50,7 @@ export function ClientDashboardPage() {
 
   // Thread chat — Phase 11: AI chat ở /client/chat/ai, inbox ở /client/chat.
   // handleOpenChat mở THREAD cụ thể với TVV (deep-link vào inbox).
-  const myThread = (chatData?.threads || [])[0] || null
+  const myThread = (chatData || [])[0] || null
   const handleOpenChat = () => {
     if (myThread) {
       navigate(`/client/chat/${myThread.id}`)

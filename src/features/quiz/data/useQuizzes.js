@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
 import { getCurrentUser } from '@/data/mockAuth'
+import {
+  flattenInfinitePages,
+  useInfiniteList,
+} from '@/features/list-view/data/useInfiniteList'
 
 /**
  * @file Quiz data hooks — đọc/ghi `/quizzes/*` của BE.
@@ -32,17 +37,27 @@ const ASSIGNMENTS_KEY = [RESOURCE, 'assignments']
  * gán) nên hook không cần lọc lại phía client — lọc thêm ở đây chỉ làm lệch
  * số liệu với những bệnh nhân chưa được gán ai.
  *
- * @returns {import('@tanstack/react-query').UseQueryResult<{clients: object[]}>}
+ * Cursor pagination — trả shape phẳng (`clients`) cho tiện.
+ *
+ * @param {object} [options]
+ * @param {number} [options.limit=50] — số bệnh nhân mỗi trang. Màn hình danh
+ *   sách dùng load-more nên 50 là đủ; nơi không có load-more (vd modal giao
+ *   bài) phải truyền `limit` lớn để bác sĩ thấy hết danh sách.
  */
-export function useMyClients() {
-  return useQuery({
-    queryKey: ['clients', 'mine'],
-    queryFn: async () => {
-      const data = await apiFetch('clients')
-      return { clients: data.clients || [] }
-    },
+export function useMyClients({ limit = 50 } = {}) {
+  const query = useInfiniteList({
+    resource: 'clients',
+    queryKey: ['infinite', 'clients', 'mine', limit],
+    limit,
     staleTime: 5 * 60 * 1000,
   })
+
+  const clients = useMemo(
+    () => flattenInfinitePages(query.data?.pages, 'clients'),
+    [query.data?.pages],
+  )
+
+  return { ...query, clients }
 }
 
 /**

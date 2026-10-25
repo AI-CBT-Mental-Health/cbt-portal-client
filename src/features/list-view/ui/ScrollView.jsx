@@ -1,0 +1,432 @@
+import { Children, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+
+import { chunkByHeight, pageOffsets } from '../domain/chunkRows'
+
+import { cn } from '@/lib/utils'
+
+/**
+ * @file ScrollView — khung cuộn dọc có phân trang bằng CSS Scroll Snap.
+ *
+ * ## MỤC TIÊU: CUỘN NHƯ MỘT TRANG, KHÔNG PHẢI NHƯ MỘT KHUM
+ *
+ * `max-h + overflow-y-auto` (cách cũ) chỉ là cuộn trong 1 khum: nội dung bị
+ * cắt ở giữa, không có "trang", không có điểm dừng. ScrollView thay bằng mô
+ * hình **trang** — mỗi lần cuộn, khung tự "hút" và dừng đúng đầu 1 trang.
+ *
+ * ```
+ *   ┌─────────────────────────┐
+ *   │ row1  row2  row3       │  ← trang 1
+ *   ├─────────────────────────┤  ← điểm neo (snap)
+ *   │ row4  row5  row6       │  ← trang 2
+ *   └─────────────────────────┘
+ * ```
+ *
+ * ## 1 TRANG = LẤP ĐẦY VIEWPORT, NHƯNG ROW KHÔNG BỊ CẮT
+ *
+ * Trang được chia theo **TỔNG CHIỀU CAO THẬT** của các row đã đo, không theo
+ * `floor(viewport / rowHeight)`.
+ *
+ * Vì sao không chia theo số row: giả định mọi row cao bằng nhau là sai. Row
+ * 81px trong viewport 640px → `floor(640/81) = 7` row = 567px → hở 73px trống
+ * giữa trang. Row 135px → hở 100px. Trang không lấp đầy → nhìn như lỗi.
+ *
+ * Cách đúng: cộng dồn chiều cao từng row cho tới khi chạm viewport. Trang
+ * lấp gần đầy, không row nào bị cắt (xem `chunkRows.js`).
+ *
+ * ## TRANG GIỮ CHIỀU CAO THEO CONTENT THẬT
+ *
+ * Trang KHÔNG được đệm `min-height: 100%`. Nếu đệm, mọi trang cao đúng 1 khung
+ * cuộn → giữa content thật (vd 567px) và đầu trang sau xuất hiện khoảng trắng
+ * trơn, trông như lỗi render.
+ *
+ * Vì vậy component chia trang theo **tổng chiều cao thật** sao cho mỗi trang
+ * lấp gần đầy viewport, và giữ chiều cao theo content — không đệm, không hở.
+ *
+ * Kết hợp với `snap-proximity` (thay vì `mandatory`), cuộn tới đáy vẫn tự
+ * nhiên, không bị "dính" giữa chừng.
+ *
+ * ## CẤU TRÚC CSS
+ *
+ * ```
+ * .scroll-container {            // component cha
+ *   height: <cố định>;
+ *   overflow-y: scroll;
+ *   scroll-snap-type: y proximity;
+ *   scroll-behavior: smooth;
+ * }
+ * .scroll-page {                // component con — 1 trang
+ *   scroll-snap-align: start;   // điểm neo
+ * }
+ * ```
+ *
+ * Không có `min-height` cho `.scroll-page` — xem mục "TRANG GIỮ CHIỀU CAO THEO
+ * CONTENT THẬT".
+ *
+ * ## VÌ SAO CHIỀU CAO CỐ ĐỊNH, KHÔNG PHẢI `max-h`
+ *
+ * `max-h` → khung phình theo nội dung → mỗi "trang" dài hơn 1 màn hình → cơ
+ * chế snap vô nghĩa. `height` cố định là điều kiện để snap hoạt động.
+ *
+ * ## `proximity` AN TOÀN HƠN `mandatory`
+ *
+ * `mandatory` bắt buộc dừng ở điểm neo. Nếu 1 trang CAO HƠN khung cuộn (row
+ * đo sai, hoặc row cao bất thường), phần dưới của trang sẽ không bao giờ
+ * cuộn tới được → người dùng không đọc được nội dung đó.
+ *
+ * `proximity` chỉ "hút" khi còn gần điểm neo → nội dung dài vẫn cuộn tới hết
+ * được, nhưng cuộn ngắn vẫn có cảm giác dừng ở trang.
+ *
+ * ## INTERSECTION OBSERVER
+ *
+ * 2 việc:
+ *  1. **Lazy load** — sentinel ở cuối khung → khi lọt vào vùng prefetch (1
+ *     viewport phía trên) thì gọi `onLoadMore` → trang kế tiếp sẵn sàng trước
+ *     khi người dùng tới.
+ *  2. **Trang đang xem** — báo `onPageChange` để điều khiển pagination dots.
+ *
+ * @example
+ *   <ScrollView label="Danh sách bệnh nhân" onLoadMore={fetchNextPage} hasMore>
+ *     {rows}
+ *   </ScrollView>
+ */
+export function ScrollView({
+  /** Nhãn vùng cuộn (cho screen reader). */
+  label,
+  /** Chiều cao khung cuộn — CSS length ('70vh', '480px'…). Mặc định bám viewport. */
+  height = 'min(70vh, 640px)',
+  /** Danh sách phẳng các row — component tự chia thành các trang. */
+  items = [],
+  /** Render 1 trang. Nhận mảng row của trang đó + index gốc của row đầu trang. */
+  renderPage,
+  /** Gọi khi cần tải trang kế tiếp (cursor pagination). */
+  onLoadMore,
+  /** Còn dữ liệu để tải không — false → không gọi `onLoadMore`. */
+  hasMore = false,
+  /** Đang tải trang kế tiếp — hiện skeleton ở cuối list. */
+  isLoadingMore = false,
+  /** Báo trang đang xem (0-based). */
+  onPageChange,
+  /** Render loading ở cuối list. */
+  loadingFallback = null,
+  /**
+   * Hiện pagination dots bên cạnh khung cuộn.
+   *
+   * Mặc định `false` — phần lớn list trong app là 1 trang duy nhất, hiện dots
+   * cho chúng chỉ là rác. Bật khi list thực sự có nhiều trang (cuộn kiểu TikTok).
+   */
+  showPageDots = false,
+  /** CSS selector tìm 1 row để đo chiều cao. Mặc định tự dò `[data-scrollview-row]` rồi `li`. */
+  rowSelector,
+  /** Class cho container ngoài cùng. */
+  className,
+  /** Class cho mỗi `<section>` trang. */
+  pageClassName,
+  ...props
+}) {
+  const containerRef = useRef(null)
+  const sentinelRef = useRef(null)
+  const [viewportHeight, setViewportHeight] = useState(0)
+  const [activePage, setActivePage] = useState(0)
+
+  /**
+   * Chuẩn hoá `items` thành mảng phẳng.
+   *
+   * `items` có 2 dạng:
+   *  - mảng React element (từ `EditorialRowList` truyền xuống),
+   *  - mảng dữ liệu thô (vd client/counselor) — caller tự render trong
+   *    `renderPage`.
+   *
+   * `Children.toArray` chỉ chấp nhận element, nên phải kiểm tra `Array.isArray`
+   * trước — nếu không sẽ throw "Objects are not valid as a React child".
+   */
+  const itemList = useMemo(
+    () => (Array.isArray(items) ? items : Children.toArray(items)),
+    [items],
+  )
+
+  /**
+   * Đo chiều cao THẬT của từng row.
+   *
+   * Không dùng chiều cao trung vị để chia trang — chia theo tổng chiều cao
+   * thật cho trang lấp đầy viewport, không hở trống (xem `chunkRows.js`).
+   *
+   * Median chỉ còn làm **fallback** khi chưa đo được (SSR/jsdom).
+   */
+  const [rowHeights, setRowHeights] = useState([])
+
+  const measureRows = useCallback(() => {
+    const container = containerRef.current
+    if (!container) return
+    const rows = rowSelector
+      ? Array.from(container.querySelectorAll(rowSelector))
+      : Array.from(container.querySelectorAll('[data-scrollview-row], li'))
+    if (rows.length === 0) return
+    const heights = rows.map((row) => row.getBoundingClientRect().height)
+    setRowHeights((prev) => {
+      // Chỉ set lại khi thực sự khác → tránh re-render vô ích.
+      if (prev.length === heights.length && prev.every((h, i) => h === heights[i])) {
+        return prev
+      }
+      return heights
+    })
+  }, [rowSelector])
+
+  /** Đo chiều cao khung cuộn — cần để tính số row/trang. */
+  const measureViewport = useCallback(() => {
+    const container = containerRef.current
+    if (!container) return
+    const measured = container.getBoundingClientRect().height
+    if (measured > 0) setViewportHeight(measured)
+  }, [])
+
+  // Đo lần đầu + mỗi khi danh sách đổi (row mới có thể khác chiều cao).
+  useLayoutEffect(() => {
+    measureRows()
+    measureViewport()
+  }, [measureRows, measureViewport, itemList.length])
+
+  // ResizeObserver: đổi kích thước cửa sổ → tính lại chunk + căn trang hiện tại.
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || typeof ResizeObserver === 'undefined') return undefined
+
+    const observer = new ResizeObserver(() => {
+      measureViewport()
+      measureRows()
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [measureViewport, measureRows])
+
+  /**
+   * Các trang — chia theo TỔNG CHIỀU CAO thật của các row.
+   *
+   * Trang lấp gần đầy viewport (không hở trống), và chỉ trang cuối mới có
+   * thể ngắn hơn.
+   */
+  const pages = useMemo(
+    () => chunkByHeight(itemList, rowHeights, viewportHeight),
+    [itemList, rowHeights, viewportHeight],
+  )
+
+  /** Index gốc của item đầu mỗi trang — giữ stagger liên tục qua các trang. */
+  const offsets = useMemo(() => pageOffsets(pages), [pages])
+
+  /**
+   * Gọi khi sentinel lọt vào vùng prefetch → tải trang kế tiếp.
+   *
+   * Ref được đồng bộ trong effect (không gán trong render) để tuân thủ
+   * `react-hooks/refs`; effect đồng bộ khai báo TRƯỚC effect observer nên
+   * callback luôn thấy `onLoadMore` mới nhất.
+   *
+   * `hasMore` / `isLoadingMore` cũng đọc từ ref — nếu đọc closure, observer
+   * giữ giá trị cũ cho tới lần render sau → có thể gọi `onLoadMore` 2 lần
+   * liên tiếp khi sentinel vẫn còn trong vùng prefetch.
+   */
+  const loadMoreRef = useRef(onLoadMore)
+  const hasMoreRef = useRef(hasMore)
+  const isLoadingMoreRef = useRef(isLoadingMore)
+
+  useEffect(() => {
+    loadMoreRef.current = onLoadMore
+  }, [onLoadMore])
+
+  useEffect(() => {
+    hasMoreRef.current = hasMore
+    isLoadingMoreRef.current = isLoadingMore
+  }, [hasMore, isLoadingMore])
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    const container = containerRef.current
+    if (!sentinel || !container || typeof IntersectionObserver === 'undefined') return undefined
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          if (!hasMoreRef.current || isLoadingMoreRef.current) continue
+          loadMoreRef.current?.()
+        }
+      },
+      { root: container, rootMargin: '100% 0px 0px 0px', threshold: 0 },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [pages.length])
+
+  /** Báo trang đang xem ra ngoài (pagination dots). */
+  const onPageChangeRef = useRef(onPageChange)
+  const activePageRef = useRef(0)
+
+  useEffect(() => {
+    onPageChangeRef.current = onPageChange
+  }, [onPageChange])
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || typeof IntersectionObserver === 'undefined') return undefined
+
+    const sections = container.querySelectorAll('[data-scrollview-page]')
+    if (sections.length === 0) return undefined
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Trang chiếm nhiều diện tích nhất trong khung = trang đang xem.
+        let best = null
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry
+        }
+        if (!best?.target) return
+        const index = Number(best.target.getAttribute('data-scrollview-page'))
+        if (!Number.isFinite(index)) return
+        if (index === activePageRef.current) return
+        activePageRef.current = index
+        setActivePage(index)
+        // Gọi callback ngoài state updater — updater có side-effect sẽ bị
+        // gọi 2 lần dưới React StrictMode.
+        onPageChangeRef.current?.(index)
+      },
+      { root: container, threshold: [0.25, 0.5, 0.75, 1] },
+    )
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [pages.length])
+
+  /** Nhảy tới đầu trang (dots). */
+  const handlePageChange = useCallback((index) => {
+    const container = containerRef.current
+    const section = container?.querySelector(`[data-scrollview-page="${index}"]`)
+    if (!container || !section) return
+    // `scroll-behavior: smooth` trên container → cuộn mượt tới đầu trang.
+    container.scrollTo({ top: section.offsetTop, behavior: 'smooth' })
+  }, [])
+
+  /**
+   * Sentinel đặt trong trang cuối → không làm tăng chiều cao cuộn được.
+   *
+   * `aria-hidden` chỉ áp lên phần rỗng của sentinel; `loadingFallback` nằm
+   * NGOÀI phần ẩn và có `role="status"` để screen reader đọc được trạng thái
+   * đang tải (nếu ẩn luôn fallback thì AT không biết list đang tải trang kế).
+   */
+  const sentinel = hasMore ? (
+    <div ref={sentinelRef} data-testid="scroll-view-sentinel">
+      <div aria-hidden="true" />
+      {isLoadingMore && (
+        <div role="status" aria-live="polite">
+          {loadingFallback}
+        </div>
+      )}
+    </div>
+  ) : null
+
+  const lastPageIndex = pages.length - 1
+
+  /**
+   * Khoảng trống cuối — để trang cuối (thường ngắn hơn viewport) vẫn CUỘN
+   * TỚI ĐẦU ĐƯỢC.
+   *
+   * Không có spacer này: vị trí cuộn tối đa = `scrollHeight - clientHeight` →
+   * trang cuối không bao giờ tới được đầu khung → `scroll-snap` không "dính"
+   * vào nó, người dùng thấy trang cuối bị cắt lửng ở giữa.
+   *
+   * Spacer cao đúng bằng phần thiếu → khi cuộn hết, trang cuối nằm ở đầu
+   * khung, đúng nghĩa "1 trang = 1 màn hình".
+   */
+  const tailSpacerHeight = useMemo(() => {
+    if (pages.length === 0 || viewportHeight <= 0) return 0
+    const start = offsets[lastPageIndex] ?? 0
+    const lastItems = pages[lastPageIndex] ?? []
+    let total = 0
+    for (let i = 0; i < lastItems.length; i += 1) {
+      const h = Number(rowHeights[start + i])
+      total += Number.isFinite(h) && h > 0 ? h : 0
+    }
+    return Math.max(0, viewportHeight - total)
+  }, [pages, offsets, lastPageIndex, rowHeights, viewportHeight])
+
+  return (
+    <div
+      className={cn('relative', className)}
+      style={{ height }}
+      data-testid="scroll-view-frame"
+    >
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={label}
+        // Vùng cuộn bằng bàn phím (WCAG 2.1.1) — `role="region"` là ngoại lệ
+        // hợp lệ cho tabIndex theo WAI-ARIA Authoring Practices.
+        tabIndex={0}
+        data-testid="scroll-view"
+        className={cn(
+          'h-full overflow-y-auto overscroll-contain scroll-smooth',
+          // Scroll snap dọc: `snap-y` + `snap-proximity` → chỉ "hút" khi đang
+          // gần điểm neo. `mandatory` sẽ "dính" người dùng vào trang đang
+          // xem kể cả khi trang đó cao hơn khung cuộn → mất nội dung.
+          'snap-y snap-proximity',
+        )}
+        // `...props` đặt sau `className` để caller vẫn ghi đè được class.
+        // `style` của caller áp lên vùng cuộn, KHÔNG lên frame — chiều cao
+        // cố định của frame (`style={{ height }}` ở trên) là điều kiện để
+        // scroll-snap hoạt động nên không được caller vô tình ghi đè.
+        {...props}
+      >
+        {pages.map((pageItems, pageIndex) => (
+          <section
+            key={pageIndex}
+            data-scrollview-page={pageIndex}
+            data-testid="scroll-view-page"
+            className={cn('snap-start', pageClassName)}
+          >
+            {renderPage ? renderPage(pageItems, pageIndex, offsets[pageIndex]) : pageItems}
+            {pageIndex === lastPageIndex && sentinel}
+          </section>
+        ))}
+
+        {/* List rỗng → sentinel nằm ngoài để vẫn kích hoạt tải trang đầu. */}
+        {pages.length === 0 && sentinel}
+
+        {/* Spacer cuối — cho phép cuộn tới đầu trang cuối (xem `tailSpacerHeight`). */}
+        {tailSpacerHeight > 0 && (
+          <div
+            aria-hidden="true"
+            data-testid="scroll-view-tail-spacer"
+            style={{ height: `${tailSpacerHeight}px` }}
+          />
+        )}
+      </div>
+
+      {/* Nút trang — điều khiển bằng chuột cho người không muốn cuộn dài.
+       *
+       * Nhóm có `role="group"` + nhãn để screen reader đọc được đây là bộ
+       * chuyển trang; các nút KHÔNG bị loại khỏi tab order — một widget nhìn
+       * thấy được mà không dùng được bằng bàn phím là trải nghiệm lỗi. */}
+      {showPageDots && pages.length > 1 && (
+        <div
+          role="group"
+          aria-label="Chuyển trang"
+          className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 flex-col gap-1.5"
+          data-testid="scroll-view-dots"
+        >
+          {pages.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-label={`Đến trang ${index + 1}`}
+              // Trạng thái trang hiện tại phải có `aria-current` — chỉ dùng
+              // màu sắc thì screen reader không đọc được trạng thái này.
+              aria-current={index === activePage ? 'true' : undefined}
+              onClick={() => handlePageChange(index)}
+              className={cn(
+                'pointer-events-auto h-1.5 w-1.5 rounded-full transition',
+                index === activePage ? 'bg-slate-900' : 'bg-slate-300 hover:bg-slate-500',
+              )}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

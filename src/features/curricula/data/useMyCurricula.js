@@ -181,6 +181,32 @@ export function toCurriculumApiBody(curriculum) {
 }
 
 /**
+ * Parse 1 field JSON của curriculum về mảng.
+ *
+ * BE parse sẵn các cột `ntext` (`targetSpecialty`, `populationSuitability`,
+ * `techniques`, `objectives`, `agenda`) trước khi trả về. Nhưng response có
+ * thể tới từ cache Redis cũ (TTL 10 phút) hoặc từ endpoint chưa parse
+ * (`/curricula/templates`) — khi đó field vẫn là **chuỗi JSON**. FE gọi
+ * `.map()` trực tiếp trên các field này → crash toàn trang.
+ *
+ * Vì vậy normalize ở biên: chuỗi JSON → mảng, mảng → giữ nguyên, hỏng →
+ * mảng rỗng (nuốt lỗi, không làm sập trang).
+ *
+ * @param {unknown} raw
+ * @returns {unknown[]}
+ */
+function toArray(raw) {
+  if (Array.isArray(raw)) return raw
+  if (typeof raw !== 'string' || !raw.trim()) return []
+  try {
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+/**
  * Ngược lại: curriculum từ BE về dạng UI.
  *
  * BE lưu `agenda` là chuỗi; UI cần `{ item, minutes }` để
@@ -194,11 +220,14 @@ export function fromCurriculumApi(curriculum) {
   if (!curriculum) return null
   return {
     ...curriculum,
+    targetSpecialty: toArray(curriculum.targetSpecialty),
+    populationSuitability: toArray(curriculum.populationSuitability),
+    techniques: toArray(curriculum.techniques),
     sessions: (curriculum.sessions || []).map((s) => ({
       ...s,
       description: s.description || '',
-      objectives: Array.isArray(s.objectives) ? s.objectives : [],
-      agenda: (Array.isArray(s.agenda) ? s.agenda : []).map((a) =>
+      objectives: toArray(s.objectives),
+      agenda: toArray(s.agenda).map((a) =>
         typeof a === 'string' ? { item: a, minutes: 0 } : { minutes: 0, ...a },
       ),
     })),

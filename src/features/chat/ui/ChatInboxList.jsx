@@ -30,6 +30,7 @@ import { useMemo, useState } from 'react'
 import { useChatThreads } from '../data/useChatSocket.js'
 import { formatAlias } from '../domain/aliasFormat.js'
 
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
@@ -61,7 +62,15 @@ function unreadCountFor(thread, viewpoint) {
 }
 
 export function ChatInboxList({ viewpoint = 'counselor' }) {
-  const { data, isLoading, error } = useChatThreads()
+  const {
+    threads: allThreads,
+    totalUnread: serverTotalUnread,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useChatThreads()
   const activeThreadId = useActiveThreadStore((s) => s.activeThread?.threadId)
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const [filter, setFilter] = useState(/** @type {'all' | 'unread' | 'assigned'} */ ('all'))
@@ -70,20 +79,25 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   const isSupervisor = viewpoint === 'supervisor'
 
   const threads = useMemo(() => {
-    const all = data?.threads || []
+    const all = allThreads || []
     if (filter === 'unread') return all.filter((t) => unreadCountFor(t, viewpoint) > 0)
     // 'assigned' chỉ áp dụng cho counselor (client không giao bài)
     if (filter === 'assigned' && !isClient) return all.filter((t) => t.hasAssignedResource)
     return all
-  }, [data, filter, viewpoint, isClient])
+  }, [allThreads, filter, viewpoint, isClient])
 
-  // Total unread cho viewpoint hiện tại
+  // Total unread cho viewpoint hiện tại.
+  //
+  // BE trả `totalUnread` (SUM unread_count) — độc lập với phân trang nên vẫn
+  // đúng khi chỉ tải 1 trang. Tính client-side chỉ là fallback khi BE chưa
+  // trả (hook mock trong test).
   const totalUnread = useMemo(() => {
-    const all = data?.threads || []
+    if (typeof serverTotalUnread === 'number') return serverTotalUnread
+    const all = allThreads || []
     return all.reduce((sum, t) => sum + unreadCountFor(t, viewpoint), 0)
-  }, [data, viewpoint])
+  }, [serverTotalUnread, allThreads, viewpoint])
 
-  const allCount = (data?.threads || []).length
+  const allCount = (allThreads || []).length
   const emptyTitle = isClient
     ? 'Chưa có cuộc trò chuyện'
     : isSupervisor
@@ -128,7 +142,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   }
 
   return (
-    <div className="flex h-full flex-col" data-testid="chat-inbox-list">
+    <div className="flex h-full min-h-0 flex-col" data-testid="chat-inbox-list">
       {/* Sticky filter bar — EditorialTabBar-style underline */}
       <div
         role="tablist"
@@ -156,23 +170,40 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      {/* List thread — khung cuộn có phân trang (ScrollView). */}
+      <div className="min-h-0 flex-1">
         {threads.length === 0 ? (
           <div className="flex h-32 flex-col items-center justify-center text-center">
             <p className="text-[12px] text-slate-400">Không có thread khớp bộ lọc</p>
           </div>
         ) : (
-          <ol className="divide-y divide-slate-200">
-            {threads.map((t) => (
-              <ThreadItem
-                key={t.id}
-                thread={t}
-                isActive={activeThreadId === t.id}
-                viewpoint={viewpoint}
-                onSelect={() => setActiveThread({ threadId: t.id, clientId: t.clientId, clientAlias: t.clientAlias })}
-              />
-            ))}
-          </ol>
+          <ScrollView
+            label="Danh sách cuộc trò chuyện"
+            height="100%"
+            items={threads}
+            onLoadMore={fetchNextPage}
+            hasMore={hasNextPage}
+            isLoadingMore={isFetchingNextPage}
+            renderPage={(pageThreads) => (
+              <ol className="divide-y divide-slate-200">
+                {pageThreads.map((t) => (
+                  <ThreadItem
+                    key={t.id}
+                    thread={t}
+                    isActive={activeThreadId === t.id}
+                    viewpoint={viewpoint}
+                    onSelect={() =>
+                      setActiveThread({
+                        threadId: t.id,
+                        clientId: t.clientId,
+                        clientAlias: t.clientAlias,
+                      })
+                    }
+                  />
+                ))}
+              </ol>
+            )}
+          />
         )}
       </div>
     </div>

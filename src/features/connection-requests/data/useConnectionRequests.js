@@ -18,9 +18,14 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import { toAppError } from '@/core/errors/AppError'
 import { apiFetch } from '@/core/http/httpClient'
+import {
+  flattenInfinitePages,
+  useInfiniteList,
+} from '@/features/list-view/data/useInfiniteList'
 
 /**
  * @typedef {'pending'|'approved'|'awaiting_client'|'accepted'|'declined'|'cancelled'|'terminated'} ConnectionStatus
@@ -89,10 +94,23 @@ import { apiFetch } from '@/core/http/httpClient'
 
 const RESOURCE = 'connection-requests'
 
-/** Query key cố định để mọi hook trong app cùng trỏ vào 1 cache entry. */
+/**
+ * Query key của `useMyConnectionRequests` (hook phẳng, `GET /me`).
+ */
 const LIST_KEY = [RESOURCE, 'me']
-const INBOX_KEY = [RESOURCE, 'inbox']
-const REVIEW_KEY = [RESOURCE, 'review']
+
+/**
+ * Query key của list **phân trang cursor** (inbox / review).
+ *
+ * Các list này dùng `useInfiniteList` → key có tiền tố `'infinite'`.
+ * React Query match theo **prefix** và **có hướng**: invalidate
+ * `['connection-requests','inbox']` KHÔNG match
+ * `['infinite','connection-requests','inbox']` → list sẽ không refresh.
+ *
+ * Vì vậy key của list phân trang phải trùng tiền tố với key thật.
+ */
+const INBOX_KEY = ['infinite', RESOURCE, 'inbox']
+const REVIEW_KEY = ['infinite', RESOURCE, 'review']
 
 /**
  * @returns {import('@tanstack/react-query').UseQueryResult<{
@@ -173,19 +191,26 @@ export function useCancelConnectionRequest() {
  *  - `therapist` chỉ thấy request gửi tới mình.
  *  - `supervisor` / `admin` thấy tất cả.
  *
- * @returns {import('@tanstack/react-query').UseQueryResult<{
- *   requests: CounselorInboxItem[]
- * }>}
+ * Cursor pagination — trả shape phẳng (`requests`) cho tiện.
+ *
+ * @param {object} [options]
+ * @param {'pending'|'approved'|'awaiting_client'|'accepted'|'declined'|'cancelled'|'terminated'} [options.status]
+ *   - Lọc ở server. Bắt buộc khi list đã phân trang — lọc client-side chỉ
+ *     thấy trang đầu nên có thể hiển thị rỗng dù vẫn còn dữ liệu.
  */
-export function useCounselorInbox() {
-  return useQuery({
-    queryKey: INBOX_KEY,
-    queryFn: async () => {
-      const data = await apiFetch(`${RESOURCE}/inbox`)
-      return { requests: data?.requests ?? [] }
-    },
-    staleTime: 15 * 1000,
+export function useCounselorInbox({ status } = {}) {
+  const query = useInfiniteList({
+    resource: `${RESOURCE}/inbox`,
+    params: { status },
+    queryKey: status ? [...INBOX_KEY, { status }] : INBOX_KEY,
   })
+
+  const requests = useMemo(
+    () => flattenInfinitePages(query.data?.pages, 'requests'),
+    [query.data?.pages],
+  )
+
+  return { ...query, requests }
 }
 
 /**
@@ -382,20 +407,21 @@ export function explainCreateError(err) {
  * `client_intakes`) để supervisor quyết định trên cơ sở hồ sơ lâm sàng,
  * không phải trên tên bác sĩ.
  *
- * @param {{status?: 'pending'|'all'}} [options]
- * @returns {import('@tanstack/react-query').UseQueryResult<{
- *   requests: ReviewRequestItem[]
- * }>}
+ * Cursor pagination — trả shape phẳng (`requests`) cho tiện.
  */
 export function useSupervisorReviewQueue({ status = 'pending' } = {}) {
-  return useQuery({
-    queryKey: [...REVIEW_KEY, status],
-    queryFn: async () => {
-      const data = await apiFetch(`${RESOURCE}/review`, { params: { status } })
-      return { requests: data?.requests ?? [] }
-    },
-    staleTime: 15 * 1000,
+  const query = useInfiniteList({
+    resource: `${RESOURCE}/review`,
+    params: { status },
+    queryKey: ['infinite', RESOURCE, 'review', { status }],
   })
+
+  const requests = useMemo(
+    () => flattenInfinitePages(query.data?.pages, 'requests'),
+    [query.data?.pages],
+  )
+
+  return { ...query, requests }
 }
 
 /**

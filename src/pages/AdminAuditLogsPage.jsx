@@ -14,9 +14,10 @@
  * Filter: actorId (text), action (select), entity (select), date range.
  * Actions (gắn góc phải hero): xuất CSV + xoá log cũ → confirm modal.
  *
- * Danh sách cuộn trong khung `max-h-[70vh]` thay vì phân trang: API `GET /audit`
- * chỉ có `limit` không có offset, nên phân trang phía client chỉ cắt nhỏ 1
- * batch. Metadata rút gọn 1 dòng, bấm mới xem JSON đầy đủ.
+ * Danh sách cuộn trong khung phân trang (`ScrollView` + scroll snap) thay vì
+ * phân trang dữ liệu: API `GET /audit` chỉ có `limit` không có offset, nên phân
+ * trang phía client chỉ cắt nhỏ 1 batch. Metadata rút gọn 1 dòng, bấm mới xem
+ * JSON đầy đủ.
  */
 import { useQueryClient } from '@tanstack/react-query'
 import { Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
@@ -34,11 +35,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import {
-  useAuditLogs,
-  useExportAuditLog,
-  usePurgeAuditLog,
-} from '@/features/admin/data/useAuditLogs'
+import { useAuditLogs, useExportAuditLog, usePurgeAuditLog } from '@/features/admin/data/useAuditLogs'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 
 /** Action phổ biến — liệt kê thủ công để người dùng chọn nhanh từ dropdown. */
@@ -295,13 +293,18 @@ export function AdminAuditLogsPage() {
                   : '.'}
               </p>
             )}
-            <div className="max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl border border-slate-200/80 bg-slate-50/60 p-2 sm:p-3">
-              <ul className="flex flex-col gap-2">
-                {logs.map((log) => (
-                  <AuditLogCard key={log.id} log={log} />
-                ))}
-              </ul>
-            </div>
+            <ScrollView
+              label="Danh sách audit log"
+              height="min(70vh, 640px)"
+              items={logs}
+              renderPage={(pageLogs) => (
+                <ul className="flex flex-col gap-2">
+                  {pageLogs.map((log) => (
+                    <AuditLogCard key={log.id} log={log} />
+                  ))}
+                </ul>
+              )}
+            />
           </>
         )}
       </EditorialSection>

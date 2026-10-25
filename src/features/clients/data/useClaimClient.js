@@ -21,32 +21,40 @@
  * @file features/clients/data/useClaimClient.js
  */
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
+import {
+  flattenInfinitePages,
+  useInfiniteList,
+} from '@/features/list-view/data/useInfiniteList'
 
 const RESOURCE = 'clients'
 
 /** Query key cố định cho mọi hook liên quan claim/reassign. */
 const LIST_KEY = ['clients', 'mine']
-const UNASSIGNED_KEY = ['clients', 'unassigned']
+const INFINITE_LIST_KEY = ['infinite', RESOURCE]
 
 /**
  * Danh sách bệnh nhân CHƯA được gán counselor.
  *
- * @returns {import('@tanstack/react-query').UseQueryResult<{
- *   clients: Array<{ id: string, fullName: string, anonCode: string, ... }>
- * }>}
+ * Cursor pagination — trả shape phẳng (`clients`) cho tiện.
  */
 export function useUnassignedClients() {
-  return useQuery({
-    queryKey: UNASSIGNED_KEY,
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE, { params: { unassigned: 'true' } })
-      return { clients: data?.clients ?? [] }
-    },
+  const query = useInfiniteList({
+    resource: RESOURCE,
+    params: { unassigned: 'true' },
+    queryKey: ['infinite', RESOURCE, 'unassigned'],
     staleTime: 30 * 1000,
   })
+
+  const clients = useMemo(
+    () => flattenInfinitePages(query.data?.pages, 'clients'),
+    [query.data?.pages],
+  )
+
+  return { ...query, clients }
 }
 
 /**
@@ -75,11 +83,12 @@ export function useClaimClient() {
     },
     onSuccess: () => {
       // Refresh cả 3 list liên quan.
-      qc.invalidateQueries({ queryKey: UNASSIGNED_KEY })
+      qc.invalidateQueries({ queryKey: INFINITE_LIST_KEY })
       qc.invalidateQueries({ queryKey: LIST_KEY })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       // Connection request list (peer cancelled có thể hiển thị).
       qc.invalidateQueries({ queryKey: ['connection-requests'] })
+      qc.invalidateQueries({ queryKey: ['infinite', 'connection-requests'] })
     },
   })
 }
@@ -114,10 +123,11 @@ export function useReassignClient() {
       }
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: UNASSIGNED_KEY })
+      qc.invalidateQueries({ queryKey: INFINITE_LIST_KEY })
       qc.invalidateQueries({ queryKey: LIST_KEY })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       qc.invalidateQueries({ queryKey: ['connection-requests'] })
+      qc.invalidateQueries({ queryKey: ['infinite', 'connection-requests'] })
     },
   })
 }

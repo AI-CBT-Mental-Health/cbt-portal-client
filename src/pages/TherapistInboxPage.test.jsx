@@ -18,32 +18,40 @@ vi.mock('react-router-dom', async () => {
   }
 })
 
+/**
+ * Mock `useCounselorInbox` — nhận `{ status }` để lọc ở server.
+ *
+ * Trang gọi 2 hook: 1 cho tab "Yêu cầu mới" (`status: 'pending'`), 1 cho tab
+ * "Lịch sử" (`status: 'history'`).
+ */
 vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
-  useCounselorInbox: () => ({
-    data: {
-      requests: [
-        {
-          id: 'r1',
-          status: 'pending',
-          clientId: 'c-001',
-          clientName: 'Trần Văn A',
-          clientEmail: '[email protected]',
-          createdAt: '2026-10-13T09:00:00Z',
-          proposedAt: '2026-10-15T14:00:00Z',
-          message: 'Tôi cần được hỗ trợ.',
-        },
-        {
-          id: 'r2',
-          status: 'declined',
-          clientId: 'c-002',
-          clientName: 'Nguyễn B',
-          clientEmail: '[email protected]',
-          createdAt: '2026-10-12T08:00:00Z',
-          respondedAt: '2026-10-12T10:00:00Z',
-          declineReason: 'Lịch bận 2 tuần tới.',
-        },
-      ],
-    },
+  useCounselorInbox: ({ status } = {}) => ({
+    requests:
+      status === 'history'
+        ? [
+            {
+              id: 'r2',
+              status: 'declined',
+              clientId: 'c-002',
+              clientName: 'Nguyễn B',
+              clientEmail: '[email protected]',
+              createdAt: '2026-10-12T08:00:00Z',
+              respondedAt: '2026-10-12T10:00:00Z',
+              declineReason: 'Lịch bận 2 tuần tới.',
+            },
+          ]
+        : [
+            {
+              id: 'r1',
+              status: 'pending',
+              clientId: 'c-001',
+              clientName: 'Trần Văn A',
+              clientEmail: '[email protected]',
+              createdAt: '2026-10-13T09:00:00Z',
+              proposedAt: '2026-10-15T14:00:00Z',
+              message: 'Tôi cần được hỗ trợ.',
+            },
+          ],
     isLoading: false,
     isError: false,
     refetch: () => {},

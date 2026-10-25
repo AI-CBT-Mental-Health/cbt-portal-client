@@ -23,7 +23,7 @@
  * thao tác bị khoá sau khi xử lý.
  */
 import { Check, MessageCircle, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
@@ -74,10 +74,17 @@ const STATUS_META = {
 
 export function SupervisorReviewPage() {
   const [tab, setTab] = useState('pending')
-  const { data, isLoading, isError, refetch } = useSupervisorReviewQueue({
+  const {
+    requests,
+    isLoading,
+    isError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSupervisorReviewQueue({
     status: tab,
   })
-  const requests = useMemo(() => data?.requests ?? [], [data])
 
   const pendingCount = requests.filter((r) => r.status === 'pending').length
   const crisisCount = requests.filter((r) => r.intake?.phq9Crisis).length
@@ -137,7 +144,14 @@ export function SupervisorReviewPage() {
           ) : (
             /* Khung cuộn cố định: chiều cao section không phình theo số
                yêu cầu — danh sách tự cuộn trong 1 khung (ListView). */
-            <EditorialRowList stagger={140} increment={60} scroll="Danh sách hộp duyệt">
+            <EditorialRowList
+              stagger={140}
+              increment={60}
+              scroll="Danh sách hộp duyệt"
+              onLoadMore={fetchNextPage}
+              hasMore={hasNextPage}
+              isLoadingMore={isFetchingNextPage}
+            >
                 {requests.map((r) => (
                   <ReviewRow key={r.id} request={r} />
                 ))}

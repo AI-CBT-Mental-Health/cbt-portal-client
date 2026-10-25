@@ -19,7 +19,7 @@ import {
   EditorialTabBar,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
-import { useAlerts } from '@/features/alerts/data/useAlerts'
+import { useAlerts, useAlertStats } from '@/features/alerts/data/useAlerts'
 import { cn } from '@/lib/utils'
 
 const STATUS_LABEL = {
@@ -79,22 +79,33 @@ const TYPE_ACTION = {
  */
 export function AdminAlertsPage() {
   const [tab, setTab] = useState('pending')
-  const { data, isLoading } = useAlerts({})
-  const alerts = data?.alerts || []
+  const {
+    alerts,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useAlerts({ status: tab === 'all' ? undefined : tab })
 
-  const filtered = alerts.filter((a) => (tab === 'all' ? true : a.status === tab))
+  // Số đếm lấy từ BE (`/alerts/stats/triage`) — đếm client-side trên danh
+  // sách đã phân trang sẽ chỉ ra số của các trang đã tải, sai khi có trang 2+.
+  const { data: alertStats } = useAlertStats()
+  const byStatus = alertStats?.byStatus ?? {}
+  const bySeverity = alertStats?.bySeverity ?? {}
 
-  const activeCount = alerts.filter((a) => a.status === 'pending').length
-  const crisisCount = alerts.filter((a) => a.severity === 'high' && a.status === 'pending').length
-  const closedCount = alerts.filter(
-    (a) => a.status === 'resolved' || a.status === 'dismissed',
-  ).length
+  const activeCount = byStatus.pending ?? 0
+  const crisisCount = bySeverity.high ?? 0
+  const closedCount = (byStatus.resolved ?? 0) + (byStatus.dismissed ?? 0)
+  const totalCount = Object.values(byStatus).reduce((sum, n) => sum + n, 0)
 
   const stats = [
-    { value: crisisCount, caption: 'Khủng hoảng đang mở', Icon: Siren, severity: crisisCount > 0 ? 'severe' : null },
+    // `bySeverity.high` đếm MỌI alert mức cao (kể cả đã đóng). Muốn số
+    // "đang mở" theo cặp (severity × status) cần endpoint riêng — hiện BE
+    // chỉ trả 2 chiều độc lập, nên caption ghi rõ phạm vi.
+    { value: crisisCount, caption: 'Mức khủng hoảng', Icon: Siren, severity: crisisCount > 0 ? 'severe' : null },
     { value: activeCount, caption: 'Chờ xử lý', Icon: AlertTriangle, severity: activeCount > 0 ? 'moderate' : null },
     { value: closedCount, caption: 'Đã đóng', Icon: CheckCircle2, severity: null },
-    { value: alerts.length, caption: 'Tổng', Icon: ShieldAlert, severity: null },
+    { value: totalCount, caption: 'Tổng', Icon: ShieldAlert, severity: null },
   ]
 
   return (
@@ -143,14 +154,21 @@ export function AdminAlertsPage() {
         <div className="mt-6">
           {isLoading ? (
             <EditorialEmpty eyebrow="Tải..." message="Đang lấy cảnh báo." />
-          ) : filtered.length === 0 ? (
+          ) : alerts.length === 0 ? (
             <EditorialEmpty
               eyebrow="Yên."
               message="Trạng thái này không có sự kiện nào được ghi nhận."
             />
           ) : (
-            <EditorialRowList stagger={240} increment={50} scroll="Danh sách">
-              {filtered.map((a) => {
+            <EditorialRowList
+              stagger={240}
+              increment={50}
+              scroll="Danh sách"
+              onLoadMore={fetchNextPage}
+              hasMore={hasNextPage}
+              isLoadingMore={isFetchingNextPage}
+            >
+              {alerts.map((a) => {
                 const ui = SEVERITY_UI[a.severity] ?? SEVERITY_UI.low
                 const Icon = ui.icon
                 const closed = a.status === 'resolved' || a.status === 'dismissed'

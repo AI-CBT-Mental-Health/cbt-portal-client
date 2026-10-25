@@ -67,8 +67,20 @@ export function TherapistClientsPage() {
   const [claimTarget, setClaimTarget] = useState(null)
   const navigate = useNavigate()
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
-  const { data: clientsData, isLoading } = useMyClients()
-  const { data: unassignedData, isLoading: isLoadingUnassigned } = useUnassignedClients()
+  const {
+    clients: clientsData,
+    isLoading,
+    fetchNextPage: fetchNextClients,
+    hasNextPage: hasNextClients,
+    isFetchingNextPage: isFetchingNextClients,
+  } = useMyClients()
+  const {
+    clients: unassignedData,
+    isLoading: isLoadingUnassigned,
+    fetchNextPage: fetchNextUnassigned,
+    hasNextPage: hasNextUnassigned,
+    isFetchingNextPage: isFetchingNextUnassigned,
+  } = useUnassignedClients()
   const { data: quizData } = useQuizzes()
   const { data: curriculaData } = useCurricula()
   // Hook này tự nạp seed vào store — trước đây trang này đọc store trực tiếp
@@ -76,7 +88,7 @@ export function TherapistClientsPage() {
   // báo 0 buổi học.
   const { sessions } = useScheduleSessions()
   // Map clientId → threadId để hiển thị nút "Mở chat" ngay trong danh sách.
-  const { data: chatData } = useChatThreads()
+  const { threads: chatData } = useChatThreads()
 
   const user = getCurrentUser()
   /**
@@ -117,7 +129,7 @@ export function TherapistClientsPage() {
   }
 
   const clients = useMemo(() => {
-    const list = (clientsData?.clients || []).map((c) => ({ ...c }))
+    const list = (clientsData || []).map((c) => ({ ...c }))
     // Sắp theo mức độ nặng trước: tham vấn viên cần thấy ca nặng nhất lên đầu.
     return list.sort(
       (a, b) =>
@@ -128,12 +140,12 @@ export function TherapistClientsPage() {
   // Map clientId → threadId (chat 1-1 giữa counselor & client).
   const threadByClientId = useMemo(() => {
     const map = new Map()
-    for (const t of chatData?.threads || []) map.set(t.clientId, t)
+    for (const t of chatData || []) map.set(t.clientId, t)
     return map
   }, [chatData])
 
   const unassigned = useMemo(
-    () => (unassignedData?.clients || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
+    () => (unassignedData || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
     [unassignedData],
   )
 
@@ -224,6 +236,9 @@ export function TherapistClientsPage() {
               scroll="Danh sách khách hàng"
               stagger={140}
               increment={50}
+              onLoadMore={fetchNextClients}
+              hasMore={hasNextClients}
+              isLoadingMore={isFetchingNextClients}
             >
                 {visible.map((c) => {
                 // Mức độ chuẩn hoá, đối chiếu với điểm PHQ-9 — dùng 1 biến cho
@@ -338,6 +353,9 @@ export function TherapistClientsPage() {
           isLoading={isLoadingUnassigned}
           canClaim={canClaim}
           onClaim={(c) => setClaimTarget(c)}
+          onLoadMore={fetchNextUnassigned}
+          hasMore={hasNextUnassigned}
+          isLoadingMore={isFetchingNextUnassigned}
         />
       )}
 
@@ -367,7 +385,15 @@ export function TherapistClientsPage() {
  * giám sát viên). Chỉ supervisor/admin mới thấy nút "Gán"; bác sĩ thấy
  * trạng thái "Chờ giám sát duyệt".
  */
-function UnassignedTab({ clients, isLoading, canClaim, onClaim }) {
+function UnassignedTab({
+  clients,
+  isLoading,
+  canClaim,
+  onClaim,
+  onLoadMore,
+  hasMore,
+  isLoadingMore,
+}) {
   if (isLoading) {
     return (
       <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
@@ -385,7 +411,14 @@ function UnassignedTab({ clients, isLoading, canClaim, onClaim }) {
     <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
       {/* Khung cuộn cố định: chiều cao section không phình theo số bệnh
           nhân — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList stagger={140} increment={50} scroll="Danh sách bệnh nhân chờ">
+            <EditorialRowList
+              stagger={140}
+              increment={50}
+              scroll="Danh sách bệnh nhân chờ"
+              onLoadMore={onLoadMore}
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+            >
           {clients.map((c) => {
             const sev = clientSeverity(c)
             return (

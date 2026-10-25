@@ -87,13 +87,15 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
   // Giao cho nhiều người ở các chương trình khác nhau là chuyện bình thường.
   const [placement, setPlacement] = useState({})
   const [error, setError] = useState('')
-  const { data: clientsData } = useMyClients()
+  // Modal không có load-more → lấy trang lớn để bác sĩ thấy hết bệnh nhân
+  // được gán (BE chặn `limit` ở 500).
+  const { clients: clientsData } = useMyClients({ limit: 500 })
   const { data: curriculaData } = useCurricula()
   const { sessions: scheduleSessions } = useScheduleSessions()
 
   // `|| []` tạo array mới mỗi render nên phải bọc memo, nếu không useMemo bên
   // dưới sẽ tính lại vô hạn lần.
-  const myClients = useMemo(() => clientsData?.clients || [], [clientsData])
+  const myClients = useMemo(() => clientsData || [], [clientsData])
   const curricula = useMemo(() => curriculaData?.curricula || [], [curriculaData])
   const contextSessions = useMemo(() => courseContext?.sessions || [], [courseContext])
 
