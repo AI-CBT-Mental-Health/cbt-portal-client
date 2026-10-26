@@ -92,11 +92,16 @@ export function TherapistInboxPage() {
    *
    * Việc gán bệnh nhân cho bác sĩ là quyết định của giám sát viên (xem
    * `assertCounselorCannotSelfAccept` ở BE). Bác sĩ chỉ còn được phép
-   * `decline` (từ chối) để giám sát viên xem xét lại. Supervisor/admin vẫn
-   * dùng được nút Chấp nhận (đường dự phòng khi không vào hộp duyệt).
+   * `decline` (từ chối) để giám sát viên xem xét lại.
+   *
+   * Supervisor/admin vào trang này chỉ để GIÁM SÁT: `assertCanRespond` đòi
+   * `request.counselorId === actorId` nên mọi lời gọi accept/decline từ
+   * supervisor đều trả 403 — hiện nút chỉ mời người dùng bấm vào hành động
+   * chắc chắn thất bại. Họ quyết định ở `/supervisor/review`.
    */
-  const canAccept = user?.role !== 'therapist'
-  const canManage = ['therapist', 'supervisor', 'admin'].includes(user?.role)
+  const isReadOnlyViewer = user?.role === 'supervisor' || user?.role === 'admin'
+  const canAccept = !isReadOnlyViewer && user?.role !== 'therapist'
+  const canManage = user?.role === 'therapist'
 
   /**
    * 2 query riêng cho 2 tab.
@@ -108,14 +113,8 @@ export function TherapistInboxPage() {
    */
   const pendingInbox = useCounselorInbox({ status: 'pending' })
   const historyInbox = useCounselorInbox({ status: 'history' })
-  const {
-    requests,
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = pendingInbox
+  const { requests, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    pendingInbox
 
   /**
    * Số đếm theo tab — lấy từ độ dài list đã tải.
@@ -137,14 +136,26 @@ export function TherapistInboxPage() {
         description={
           user?.role === 'therapist'
             ? 'Các yêu cầu kết nối từ bệnh nhân. Yêu cầu sẽ được giám sát viên duyệt trước khi bạn được gán bệnh nhân — bạn có thể từ chối nếu không phù hợp.'
-            : 'Giám sát toàn bộ yêu cầu kết nối trong hệ thống.'
+            : isReadOnlyViewer
+              ? 'Chế độ giám sát — chỉ đọc. Việc duyệt và gán tham vấn viên nằm ở trang Duyệt yêu cầu.'
+              : 'Giám sát toàn bộ yêu cầu kết nối trong hệ thống.'
         }
         cta={
-          pendingCount > 0
-            ? { label: `${pendingCount} đang chờ`, href: '/therapist/inbox' }
-            : undefined
+          isReadOnlyViewer
+            ? { label: 'Sang trang duyệt', href: '/supervisor/review' }
+            : pendingCount > 0
+              ? { label: `${pendingCount} đang chờ`, href: '/therapist/inbox' }
+              : undefined
         }
       />
+
+      {isReadOnlyViewer && (
+        <EditorialCallout
+          tone="slate"
+          label="Chỉ đọc"
+          message="Bạn chỉ xem được danh sách ở đây. Để duyệt, đề xuất bác sĩ khác hoặc từ chối, dùng trang Duyệt yêu cầu — nơi có kèm hồ sơ đánh giá ban đầu."
+        />
+      )}
 
       <EditorialTabBar
         tabs={TABS.map((t) => ({
@@ -157,10 +168,7 @@ export function TherapistInboxPage() {
       />
 
       {isLoading ? (
-        <EditorialEmpty
-          eyebrow="Tải..."
-          message="Đang lấy hộp thư yêu cầu."
-        />
+        <EditorialEmpty eyebrow="Tải..." message="Đang lấy hộp thư yêu cầu." />
       ) : isError ? (
         <EditorialCallout
           tone="rose"
@@ -189,16 +197,10 @@ export function TherapistInboxPage() {
 
       {/* Modals — giữ nguyên theo risk flag (out of editorial scope) */}
       {acceptTarget && (
-        <AcceptConfirmModal
-          request={acceptTarget}
-          onClose={() => setAcceptTarget(null)}
-        />
+        <AcceptConfirmModal request={acceptTarget} onClose={() => setAcceptTarget(null)} />
       )}
       {declineTarget && (
-        <DeclineReasonModal
-          request={declineTarget}
-          onClose={() => setDeclineTarget(null)}
-        />
+        <DeclineReasonModal request={declineTarget} onClose={() => setDeclineTarget(null)} />
       )}
     </div>
   )
@@ -235,25 +237,25 @@ function PendingSection({
     >
       {/* Khung cuộn cố định: chiều cao section không phình theo số yêu
           cầu — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList
-              stagger={140}
-              increment={50}
-              scroll="Danh sách yêu cầu đang chờ"
-              onLoadMore={onLoadMore}
-              hasMore={hasMore}
-              isLoadingMore={isLoadingMore}
-            >
-          {requests.map((r) => (
-            <RequestRow
-              key={r.id}
-              request={r}
-              canManage={canManage}
-              canAccept={canAccept}
-              onAccept={onAccept}
-              onDecline={onDecline}
-            />
-          ))}
-        </EditorialRowList>
+      <EditorialRowList
+        stagger={140}
+        increment={50}
+        scroll="Danh sách yêu cầu đang chờ"
+        onLoadMore={onLoadMore}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+      >
+        {requests.map((r) => (
+          <RequestRow
+            key={r.id}
+            request={r}
+            canManage={canManage}
+            canAccept={canAccept}
+            onAccept={onAccept}
+            onDecline={onDecline}
+          />
+        ))}
+      </EditorialRowList>
     </EditorialSection>
   )
 }
@@ -263,12 +265,7 @@ function PendingSection({
  */
 function HistorySection({ requests, onLoadMore, hasMore, isLoadingMore }) {
   if (requests.length === 0) {
-    return (
-      <EditorialEmpty
-        eyebrow="Trống."
-        message="Chưa có lịch sử yêu cầu."
-      />
-    )
+    return <EditorialEmpty eyebrow="Trống." message="Chưa có lịch sử yêu cầu." />
   }
   return (
     <EditorialSection
@@ -311,9 +308,7 @@ function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
       <div className="flex flex-wrap items-start gap-4">
         {/* Avatar client */}
         <div className="relative h-10 w-10 shrink-0">
-          <div
-            className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-[15px] font-medium text-slate-700"
-          >
+          <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-[15px] font-medium text-slate-700">
             {displayName.charAt(0).toUpperCase()}
           </div>
           <span
@@ -359,9 +354,7 @@ function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
                 Đề xuất: {formatDateTime(request.proposedAt)}
               </span>
             )}
-            {request.respondedAt && (
-              <span>Cập nhật: {formatDateTime(request.respondedAt)}</span>
-            )}
+            {request.respondedAt && <span>Cập nhật: {formatDateTime(request.respondedAt)}</span>}
           </div>
 
           {request.message && (
@@ -376,11 +369,7 @@ function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
 
           {request.declineReason && (
             <div className="mt-3">
-              <EditorialCallout
-                tone="rose"
-                label="Lý do từ chối"
-                message={request.declineReason}
-              />
+              <EditorialCallout tone="rose" label="Lý do từ chối" message={request.declineReason} />
             </div>
           )}
         </div>
@@ -444,8 +433,8 @@ function AcceptConfirmModal({ request, onClose }) {
     <Drawer open onClose={onClose} title="Chấp nhận yêu cầu kết nối" side="right" width="md">
       <div className="space-y-4">
         <p className="text-sm text-slate-700">
-          Bạn sắp chấp nhận yêu cầu từ <strong>{displayName}</strong>. Bạn sẽ trở thành
-          tham vấn viên chính và các yêu cầu pending khác của bệnh nhân này sẽ bị huỷ.
+          Bạn sắp chấp nhận yêu cầu từ <strong>{displayName}</strong>. Bạn sẽ trở thành tham vấn
+          viên chính và các yêu cầu pending khác của bệnh nhân này sẽ bị huỷ.
         </p>
         {request?.proposedAt && (
           <div className="rounded-md bg-slate-50 p-3 text-sm">
@@ -512,8 +501,8 @@ function DeclineReasonModal({ request, onClose }) {
     <Drawer open onClose={onClose} title="Từ chối yêu cầu kết nối" side="right" width="md">
       <div className="space-y-4">
         <p className="text-sm text-slate-700">
-          Bạn sắp từ chối yêu cầu từ <strong>{displayName}</strong>. Bệnh nhân sẽ nhận
-          được thông báo kèm lý do bên dưới.
+          Bạn sắp từ chối yêu cầu từ <strong>{displayName}</strong>. Bệnh nhân sẽ nhận được thông
+          báo kèm lý do bên dưới.
         </p>
         <div className="space-y-2">
           <Label htmlFor="decline-reason">Lý do từ chối</Label>

@@ -1,12 +1,4 @@
-import {
-  AlertTriangle,
-  Calendar,
-  Eye,
-  Heart,
-  MessageCircle,
-  ShieldAlert,
-  Users,
-} from 'lucide-react'
+import { AlertTriangle, Calendar, Eye, Heart, ShieldAlert, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -106,25 +98,19 @@ export function SupervisorDashboardPage() {
       />
 
       {/* Quy mô */}
-      <EditorialSection
-        eyebrow="Hai."
-        title="Quy mô hệ thống"
-        animationDelay={120}
-      >
+      <EditorialSection eyebrow="Hai." title="Quy mô hệ thống" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-3">
           {scaleStats.map((s) => {
             const Icon = s.Icon
             return (
-              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
-                <Icon
-                  className="mx-auto h-5 w-5 text-slate-400"
-                  aria-hidden="true"
-                />
+              <div
+                key={s.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
+                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
-                  <EditorialStat
-                    value={isLoading ? null : s.value}
-                    caption={s.caption}
-                  />
+                  <EditorialStat value={isLoading ? null : s.value} caption={s.caption} />
                 </div>
               </div>
             )
@@ -162,11 +148,12 @@ export function SupervisorDashboardPage() {
           {riskStats.map((s) => {
             const Icon = s.Icon
             return (
-              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '240ms' }}>
-                <Icon
-                  className="mx-auto h-5 w-5 text-slate-400"
-                  aria-hidden="true"
-                />
+              <div
+                key={s.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '240ms' }}
+              >
+                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
                     value={isLoading ? null : s.value}
@@ -188,21 +175,20 @@ export function SupervisorDashboardPage() {
         animationDelay={320}
       >
         {severityTotal === 0 ? (
-          <EditorialEmpty
-            eyebrow="Mới."
-            message="Chưa có dữ liệu đánh giá PHQ-9 trong hệ thống."
-          />
+          <EditorialEmpty eyebrow="Mới." message="Chưa có dữ liệu đánh giá PHQ-9 trong hệ thống." />
         ) : (
-          <EditorialRowList stagger={340} increment={50} scroll="Danh sách mức độ trầm cảm toàn hệ thống">
+          <EditorialRowList
+            stagger={340}
+            increment={50}
+            scroll="Danh sách mức độ trầm cảm toàn hệ thống"
+          >
             {SEVERITY_ORDER.map((key) => {
               const count = severity[key] ?? 0
               const pct = severityTotal > 0 ? Math.round((count / severityTotal) * 100) : 0
               return (
                 <EditorialRow key={key}>
                   <div className="flex items-center gap-4">
-                    <span
-                      className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500"
-                    >
+                    <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
                       {severityLabel(key)}
                     </span>
                     <span
@@ -227,24 +213,19 @@ export function SupervisorDashboardPage() {
       </EditorialSection>
 
       {/* Trạng thái phiên */}
-      <EditorialSection
-        eyebrow="Năm."
-        title="Trạng thái phiên trị liệu"
-        animationDelay={420}
-      >
+      <EditorialSection eyebrow="Năm." title="Trạng thái phiên trị liệu" animationDelay={420}>
         {sessions.inRange === 0 ? (
-          <EditorialEmpty
-            eyebrow="Yên."
-            message="Chưa có phiên nào trong kỳ này."
-          />
+          <EditorialEmpty eyebrow="Yên." message="Chưa có phiên nào trong kỳ này." />
         ) : (
-          <EditorialRowList stagger={440} increment={50} scroll="Danh sách trạng thái phiên trị liệu">
+          <EditorialRowList
+            stagger={440}
+            increment={50}
+            scroll="Danh sách trạng thái phiên trị liệu"
+          >
             {Object.entries(sessions.byStatus).map(([status, count]) => (
               <EditorialRow key={status}>
                 <div className="flex items-center gap-4">
-                  <span
-                    className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500"
-                  >
+                  <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
                     {STATUS_LABEL[status] ?? status}
                   </span>
                   <span
@@ -253,9 +234,7 @@ export function SupervisorDashboardPage() {
                   >
                     {count}
                   </span>
-                  <span className="text-[12px] text-slate-400">
-                    phiên trong kỳ
-                  </span>
+                  <span className="text-[12px] text-slate-400">phiên trong kỳ</span>
                 </div>
               </EditorialRow>
             ))}
@@ -264,39 +243,36 @@ export function SupervisorDashboardPage() {
       </EditorialSection>
 
       {/* Quick links */}
-      <EditorialSection
-        eyebrow="Sáu."
-        title="Lối tắt giám sát"
-        animationDelay={520}
-      >
+      <EditorialSection eyebrow="Sáu." title="Lối tắt giám sát" animationDelay={520}>
         <EditorialRowList stagger={540} increment={50} scroll="Danh sách lối tắt giám sát">
           <EditorialRow interactive>
-            <Link
-              to="/supervisor/threads"
-              className="flex items-center gap-4 focus:outline-none"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0 text-slate-400" />
+            <Link to="/supervisor/threads" className="flex items-center gap-4 focus:outline-none">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-slate-400" />
               <div className="flex-1 min-w-0">
                 <div
                   className="text-[16px] font-medium text-slate-900"
                   style={{ fontFamily: 'var(--font-serif)' }}
                 >
-                  Threads realtime
+                  Cảnh báo khủng hoảng
                 </div>
                 <div className="text-[12px] text-slate-500">
-                  Giám sát chat với crisis detection
+                  Triage cảnh báo do crisis detection và TVV tạo
                 </div>
               </div>
-              <svg className="h-3.5 w-3.5 text-slate-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg
+                className="h-3.5 w-3.5 text-slate-300"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <path d="M3 8h10M9 4l4 4-4 4" />
               </svg>
             </Link>
           </EditorialRow>
           <EditorialRow interactive>
-            <Link
-              to="/supervisor/reports"
-              className="flex items-center gap-4 focus:outline-none"
-            >
+            <Link to="/supervisor/reports" className="flex items-center gap-4 focus:outline-none">
               <Heart className="h-4 w-4 shrink-0 text-slate-400" />
               <div className="flex-1 min-w-0">
                 <div
@@ -309,7 +285,14 @@ export function SupervisorDashboardPage() {
                   PHQ-9 trends, completion rates theo curriculum
                 </div>
               </div>
-              <svg className="h-3.5 w-3.5 text-slate-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg
+                className="h-3.5 w-3.5 text-slate-300"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <path d="M3 8h10M9 4l4 4-4 4" />
               </svg>
             </Link>

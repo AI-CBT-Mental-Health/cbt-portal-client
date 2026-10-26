@@ -12,7 +12,6 @@ import {
   User as UserIcon,
   UserPlus,
   AlertTriangle,
-  Inbox,
   ListChecks,
   BarChart3,
   CheckCircle,
@@ -45,6 +44,7 @@ import { cn } from '@/lib/utils'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
 import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
+import { SUPERVISOR_CORE_NAV } from '@/shared/constants/supervisorNav'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -180,7 +180,11 @@ const ADMIN_NAV_GROUPS = [
     icon: Handshake,
     children: [
       { to: '/admin/courses', label: 'Chương trình giảng dạy (mẫu)', icon: GraduationCap },
-      { to: '/admin/courses-marketing', label: 'Chương trình giảng dạy (landing)', icon: GraduationCap },
+      {
+        to: '/admin/courses-marketing',
+        label: 'Chương trình giảng dạy (landing)',
+        icon: GraduationCap,
+      },
       { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
       { to: '/admin/partners', label: 'Đối tác', icon: Handshake },
       { to: '/admin/testimonials', label: 'Cảm nhận', icon: Quote },
@@ -208,15 +212,8 @@ const ADMIN_NAV_GROUPS = [
   },
 ]
 
-// Supervisor / Admin: tất cả items là workflow chính, không có secondary.
-const SUPERVISOR_CORE_NAV = [
-  { to: '/supervisor/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
-  { to: '/supervisor/review', label: 'Duyệt yêu cầu', icon: ClipboardList },
-  { to: '/supervisor/inbox', label: 'Hộp thư kết nối', icon: Inbox },
-  { to: '/supervisor/clients', label: 'Phân công tham vấn viên', icon: Users },
-  { to: '/supervisor/threads', label: 'Luồng trò chuyện', icon: MessageCircle },
-  { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
-]
+// Supervisor: mỗi mục là một câu hỏi nghiệp vụ riêng — xem
+// `shared/constants/supervisorNav.js` cho lý do từng mục.
 
 // Lookup theo role — trả về shape phù hợp với từng shell.
 // - Client: { topLevel, groups, secondary } — top-nav chia thành Dashboard
@@ -280,28 +277,28 @@ export function DashboardShell({ role }) {
     return (
       <>
         {keyframes}
-      <ClientDashboardShell
-        role={role}
-        topLevelItems={nav.topLevel || []}
-        navGroups={nav.groups || []}
-        secondaryItems={nav.secondary}
-        user={user}
-        onLogout={handleLogout}
-      />
+        <ClientDashboardShell
+          role={role}
+          topLevelItems={nav.topLevel || []}
+          navGroups={nav.groups || []}
+          secondaryItems={nav.secondary}
+          user={user}
+          onLogout={handleLogout}
+        />
       </>
     )
   }
   return (
     <>
       {keyframes}
-    <StaffDashboardShell
-      role={role}
-      coreItems={filteredCore}
-      navGroups={nav.groups}
-      secondaryItems={nav.secondary}
-      user={user}
-      onLogout={handleLogout}
-    />
+      <StaffDashboardShell
+        role={role}
+        coreItems={filteredCore}
+        navGroups={nav.groups}
+        secondaryItems={nav.secondary}
+        user={user}
+        onLogout={handleLogout}
+      />
     </>
   )
 }
@@ -387,14 +384,13 @@ function ClientNavLink({ item, variant, onNavigate }) {
     variant === 'mobile'
       ? 'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium'
       : 'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200'
-  const stateClass =
-    isActive
-      ? variant === 'mobile'
-        ? 'bg-brand-50 text-brand-700'
-        : 'bg-eduwell text-white shadow-glow-brand'
-      : variant === 'mobile'
-        ? 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]'
-        : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]'
+  const stateClass = isActive
+    ? variant === 'mobile'
+      ? 'bg-brand-50 text-brand-700'
+      : 'bg-eduwell text-white shadow-glow-brand'
+    : variant === 'mobile'
+      ? 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]'
+      : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]'
 
   return (
     <NavLink
@@ -430,14 +426,7 @@ function ClientNavLink({ item, variant, onNavigate }) {
   )
 }
 
-function ClientDashboardShell({
-  role,
-  topLevelItems,
-  navGroups,
-  secondaryItems,
-  user,
-  onLogout,
-}) {
+function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, user, onLogout }) {
   return (
     <div className="flex h-screen flex-col bg-[var(--color-bg)]">
       {/* Sub-header (569 pattern: greeting + user actions) */}
@@ -495,11 +484,11 @@ function ClientDashboardShell({
         </div>
       </div>
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
-            <Outlet />
-          </div>
-        </main>
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
+          <Outlet />
+        </div>
+      </main>
     </div>
   )
 }
@@ -519,8 +508,7 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
   const hasActiveChild = childrenPaths.some(
     (to) =>
       typeof window !== 'undefined' &&
-      (window.location.pathname === to ||
-        window.location.pathname.startsWith(to + '/')),
+      (window.location.pathname === to || window.location.pathname.startsWith(to + '/')),
   )
   const [open, setOpen] = useState(Boolean(hasActiveChild))
   return (
@@ -539,10 +527,7 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
         {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
         <span className="flex-1">{group.label}</span>
         <ChevronDown
-          className={cn(
-            'h-3.5 w-3.5 transition-transform duration-200',
-            open && 'rotate-180',
-          )}
+          className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')}
         />
       </button>
       {open && (
@@ -593,9 +578,7 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
                   key={item.to}
                   item={item}
                   variant="mobile"
-                  onNavigate={() =>
-                    document.querySelector('details[open] summary')?.click()
-                  }
+                  onNavigate={() => document.querySelector('details[open] summary')?.click()}
                 />
               ))}
             </nav>
@@ -611,9 +594,7 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
             renderItem={(item, onNavigate) => (
               <ClientNavLink item={item} variant="mobile" onNavigate={onNavigate} />
             )}
-            onNavigate={() =>
-              document.querySelector('details[open] summary')?.click()
-            }
+            onNavigate={() => document.querySelector('details[open] summary')?.click()}
           />
         ))}
 
@@ -631,9 +612,7 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    onClick={() =>
-                      document.querySelector('details[open] summary')?.click()
-                    }
+                    onClick={() => document.querySelector('details[open] summary')?.click()}
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
@@ -891,9 +870,7 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
                 renderItem={(item, onNavigate) => (
                   <StaffNavLink item={item} depth={0} onNavigate={onNavigate} />
                 )}
-                onNavigate={() =>
-                  document.querySelector('details[open] summary')?.click()
-                }
+                onNavigate={() => document.querySelector('details[open] summary')?.click()}
               />
             ))
           : coreItems.map((item) => (
@@ -901,9 +878,7 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
                 key={item.to}
                 item={item}
                 depth={0}
-                onNavigate={() =>
-                  document.querySelector('details[open] summary')?.click()
-                }
+                onNavigate={() => document.querySelector('details[open] summary')?.click()}
               />
             ))}
 
@@ -921,9 +896,7 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    onClick={() =>
-                      document.querySelector('details[open] summary')?.click()
-                    }
+                    onClick={() => document.querySelector('details[open] summary')?.click()}
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
