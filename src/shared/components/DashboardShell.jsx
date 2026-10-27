@@ -54,9 +54,8 @@ import { useAuthStore } from '@/stores/authStore'
    shell/items phụ → SECONDARY (avatar dropdown, không làm nhiễu nav chính).
    ===================================================================== */
 
-// Client top-nav: 1 standalone (Dashboard) + 3 mega-group (Đánh giá, Tư vấn,
-// Học tập) gom 9 items liên quan. Items phụ (Ôn tập AI, Thông báo, Xóa tài
-// khoản) vẫn ở avatar dropdown.
+// Client top-nav: Dashboard + 3 mega-group (Đánh giá, Tư vấn, Học tập).
+// Hồ sơ, thông báo và xoá tài khoản thuộc nhóm thiết lập trong avatar dropdown.
 const CLIENT_TOP_LEVEL_NAV = [
   { to: '/client/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
 ]
@@ -108,22 +107,24 @@ const LEARNING_GROUP = {
     { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
     { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
+    { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
   ],
 }
 
 const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELING_GROUP, LEARNING_GROUP]
 
 const CLIENT_SECONDARY_NAV = [
-  { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
+  { to: '/client/profile', label: 'Hồ sơ cá nhân', icon: UserIcon },
   { to: '/client/notifications', label: 'Thông báo & Email', icon: Bell },
   { to: '/client/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
 ]
 
-// Therapist: 7 core (sidebar), 5 secondary (avatar dropdown)
+// Therapist: workflow chính ở sidebar; bảo mật, thông báo và tài khoản ở dropdown.
 const THERAPIST_CORE_NAV = [
   { to: '/therapist/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
   { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
+  { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
   { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
   { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
@@ -132,7 +133,6 @@ const THERAPIST_CORE_NAV = [
 ]
 
 const THERAPIST_SECONDARY_NAV = [
-  { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
   { to: '/therapist/profile', label: 'Hồ sơ', icon: UserIcon },
   { to: '/therapist/crypto-setup', label: 'Khóa bảo mật (E2E)', icon: KeyRound },
   { to: '/therapist/notifications', label: 'Thông báo & Email', icon: Bell },
@@ -238,7 +238,7 @@ const ROLE_NAV = {
  *
  * Navigation được tách 2 lớp để tránh "nhồi" items vào shell:
  * - CORE: items trong luồng nghiệp vụ chính — hiển thị trong shell.
- * - SECONDARY: items cấu hình tài khoản / bảo mật / profile — vào
+ * - SECONDARY: items cấu hình tài khoản / bảo mật — vào
  *   <UserAvatarDropdown /> ở góc phải header (cả desktop lẫn mobile drawer).
  */
 export function DashboardShell({ role }) {
@@ -441,8 +441,7 @@ function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, 
               {ROLE_LABELS[role]}
             </span>
           </div>
-          {/* Avatar dropdown thay cho Bell + Logout rời rạc trước đây.
-              Items phụ (Ôn tập AI, Thông báo, Xóa tài khoản) dồn vào đây. */}
+          {/* Thiết lập tài khoản và thao tác phụ nằm trong menu avatar. */}
           <UserAvatarDropdown
             user={user}
             role={role}

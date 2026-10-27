@@ -68,9 +68,12 @@ export function ClientCounselorsPage() {
    * client vẫn có người để chọn. Không hiển thị trang trống.
    */
   const needsFallback = !isLoading && (ranked.length === 0 || showAll)
-  const { data: fallbackData, isLoading: isFallbackLoading } = useCounselorFallback({
-    enabled: needsFallback,
-  })
+  const {
+    data: fallbackData,
+    isLoading: isFallbackLoading,
+    isError: isFallbackError,
+    refetch: refetchFallback,
+  } = useCounselorFallback({ enabled: needsFallback })
   const fallbackCounselors = useMemo(() => fallbackData?.counselors ?? [], [fallbackData])
   const isFallback = !showAll && needsFallback && fallbackCounselors.length > 0
 
@@ -213,15 +216,28 @@ export function ClientCounselorsPage() {
         )}
 
         {/* ─── Lỗi tải danh sách xếp hạng ─── */}
-        {isRankedError && (
+        {(isRankedError || isFallbackError) && (
           <div className="ed-fade mb-8 border-l-2 border-rose-400/70 bg-rose-50/60 py-3 pl-4 pr-3">
             <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-rose-700">
-              Không tải được gợi ý
+              {!isFallbackError && isRankedError
+                ? 'Không tải được gợi ý'
+                : 'Không tải được danh sách'}
             </div>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
-              Hệ thống chưa phản hồi danh sách gợi ý. Bạn vẫn có thể xem toàn bộ tham vấn viên hoặc
-              nhờ giám sát viên tư vấn.
+              {isFallbackError
+                ? 'Hệ thống chưa tải được danh sách tham vấn viên. Vui lòng thử tải lại.'
+                : 'Hệ thống chưa phản hồi danh sách gợi ý. Bạn vẫn có thể xem toàn bộ tham vấn viên hoặc nhờ giám sát viên tư vấn.'}
             </p>
+            {isFallbackError && (
+              <Button
+                className="mt-3"
+                variant="outline"
+                size="sm"
+                onClick={() => refetchFallback()}
+              >
+                Thử tải lại danh sách
+              </Button>
+            )}
           </div>
         )}
 
@@ -250,8 +266,15 @@ export function ClientCounselorsPage() {
                 .
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Button variant="outline" onClick={() => setShowAll(true)}>
-                  Xem tất cả bác sĩ
+                <Button
+                  variant="outline"
+                  disabled={isFallbackLoading}
+                  onClick={() => {
+                    setShowAll(true)
+                    refetchFallback()
+                  }}
+                >
+                  {isFallbackLoading ? 'Đang tải danh sách…' : 'Xem tất cả bác sĩ'}
                 </Button>
               </div>
               <div className="mx-auto mt-6 max-w-lg text-left">

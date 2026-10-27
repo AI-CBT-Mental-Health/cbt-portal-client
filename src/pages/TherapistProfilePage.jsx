@@ -1,22 +1,8 @@
-import {
-  Award,
-  Briefcase,
-  Calendar,
-  GraduationCap,
-  Save,
-  Shield,
-  Sparkles,
-  Star,
-  User as UserIcon,
-  Users,
-  Video,
-} from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Award, Briefcase, GraduationCap, Shield, Sparkles, Star, Users, Video } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import {
-  Badge,
   Button,
   EditorialHero,
   EditorialSection,
@@ -24,7 +10,6 @@ import {
   EditorialTabBar,
   FileUpload,
   Input,
-  Label,
 } from '@/components/ui'
 import { getCurrentUser } from '@/data/mockAuth'
 import {
@@ -33,11 +18,12 @@ import {
   useUpdateCounselor,
 } from '@/features/counselors/data/useCounselors'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
+import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
 
 /**
- * @file TherapistProfilePage — therapist profile với 5 tabs clinical (editorial).
+ * @file TherapistProfilePage — therapist profile với bốn tabs clinical (editorial).
  *
- * Tabs: Tổng quan | Bằng cấp & Chứng chỉ | Phương pháp | Lịch khả dụng | Chỉnh sửa
+ * Tabs: Tổng quan | Bằng cấp & Chứng chỉ | Phương pháp | Lịch khả dụng
  *
  * EDITORIAL REDESIGN (Phase 3b):
  *  - Hero cũ (cbt-section-heading) → EditorialHero serif 44px.
@@ -45,8 +31,8 @@ import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
  *  - Tab cũ → EditorialTabBar underline.
  *  - <Card> cho Overview/Education/Modalities → EditorialSection ruler-line.
  *  - Pill bg-brand-50 cho price/next/response → EditorialStat 3-up serif.
- *  - EditTab form GIỮ NGUYÊN (out of scope — form inputs không phải editorial).
- *  - AvailabilityTab GIỮ NGUYÊN (logic calendar phức tạp, out of scope).
+ *  - Chỉnh sửa được thực hiện ngay trong từng mục hồ sơ.
+ *  - Lịch khả dụng cho phép thêm/xoá slot trực tiếp.
  */
 export function TherapistProfilePage() {
   const user = getCurrentUser()
@@ -64,7 +50,7 @@ export function TherapistProfilePage() {
   const baseCounselor = useMemo(() => {
     if (myProfile) return myProfile
     const list = counselorsData?.counselors || []
-    return list.find((c) => c.id === user?.id) || list[0] || null
+    return list.find((c) => c.id === user?.id) || null
   }, [myProfile, counselorsData, user?.id])
 
   /** Chỉ chứa các field người dùng đã bấm "Lưu thay đổi" và chưa được server xác nhận. */
@@ -76,13 +62,29 @@ export function TherapistProfilePage() {
   )
 
   const [activeTab, setActiveTab] = useState('overview')
+  const [editingSections, setEditingSections] = useState({})
+  const [drafts, setDrafts] = useState({})
+  const [sectionError, setSectionError] = useState(null)
 
-  /**
-   * Lưu hồ sơ qua `PATCH /counselors/:id`.
-   *
-   * Trả Promise để form chỉ báo thành công khi server đã nhận; nếu không, người
-   * dùng tưởng đã lưu trong khi thay đổi thực ra chưa được ghi.
-   */
+  const toggleSection = (section) => {
+    setSectionError(null)
+    const enteringEditMode = !editingSections[section]
+    setEditingSections((current) => ({ ...current, [section]: enteringEditMode }))
+    if (enteringEditMode) {
+      setDrafts((current) => ({ ...current, [section]: counselor ?? {} }))
+    }
+  }
+
+  const updateDraft = (section, field, value) => {
+    setDrafts((current) => ({ ...current, [section]: { ...current[section], [field]: value } }))
+  }
+
+  const cancelSection = (section) => {
+    setSectionError(null)
+    setEditingSections((current) => ({ ...current, [section]: false }))
+    setDrafts((current) => ({ ...current, [section]: undefined }))
+  }
+
   const handleSaveProfile = (nextPatch) =>
     new Promise((resolve, reject) => {
       if (!user?.id) {
@@ -105,12 +107,39 @@ export function TherapistProfilePage() {
       )
     })
 
+  const saveSection = async (section, fields) => {
+    try {
+      const sectionDraft = drafts[section] ?? {}
+      const nextPatch = Object.fromEntries(
+        fields
+          .filter((field) => {
+            if (!Object.hasOwn(sectionDraft, field)) return false
+            return JSON.stringify(sectionDraft[field]) !== JSON.stringify(counselor?.[field])
+          })
+          .map((field) => [field, sectionDraft[field]]),
+      )
+      if (Object.keys(nextPatch).length === 0) {
+        setEditingSections((current) => ({ ...current, [section]: false }))
+        return
+      }
+      await handleSaveProfile(nextPatch)
+      setEditingSections((current) => ({ ...current, [section]: false }))
+    } catch (error) {
+      setSectionError(error?.message || 'Không lưu được hồ sơ.')
+    }
+  }
+
+  /**
+   * Lưu hồ sơ qua `PATCH /counselors/:id`.
+   *
+   * Trả Promise để form chỉ báo thành công khi server đã nhận; nếu không, người
+   * dùng tưởng đã lưu trong khi thay đổi thực ra chưa được ghi.
+   */
   const TABS = [
     { id: 'overview', label: 'Tổng quan' },
     { id: 'education', label: 'Bằng cấp & Chứng chỉ' },
     { id: 'modalities', label: 'Phương pháp' },
     { id: 'availability', label: 'Lịch khả dụng' },
-    { id: 'edit', label: 'Chỉnh sửa' },
   ]
 
   return (
@@ -184,23 +213,154 @@ export function TherapistProfilePage() {
       <EditorialTabBar tabs={TABS} active={activeTab} onChange={setActiveTab} />
 
       {/* Tab content */}
-      {activeTab === 'overview' && <OverviewTab counselor={counselor} />}
-      {activeTab === 'education' && <EducationTab counselor={counselor} />}
-      {activeTab === 'modalities' && <ModalitiesTab counselor={counselor} />}
-      {activeTab === 'availability' && <AvailabilityTab counselor={counselor} userId={user?.id} />}
-      {activeTab === 'edit' && (
-        <EditTab user={user} counselor={counselor} onSave={handleSaveProfile} isSaving={isSaving} />
+      {sectionError && (
+        <div
+          role="alert"
+          className="border-l border-rose-300 bg-rose-50 px-3 py-2 text-[13px] text-rose-700"
+        >
+          {sectionError}
+        </div>
       )}
+      {activeTab === 'overview' && (
+        <OverviewTab
+          counselor={counselor}
+          editing={editingSections.overview}
+          draft={drafts.overview}
+          isSaving={isSaving}
+          onEdit={() =>
+            editingSections.overview ? cancelSection('overview') : toggleSection('overview')
+          }
+          onChange={(field, value) => updateDraft('overview', field, value)}
+          onSave={() =>
+            saveSection('overview', [
+              'fullName',
+              'email',
+              'phone',
+              'title',
+              'bio',
+              'approach',
+              'languages',
+              'location',
+              'pricePerSession',
+              'responseTime',
+              'sessionFormats',
+            ])
+          }
+        />
+      )}
+      {activeTab === 'education' && (
+        <EducationTab
+          counselor={counselor}
+          editing={editingSections.education}
+          draft={drafts.education}
+          isSaving={isSaving}
+          onEdit={() =>
+            editingSections.education ? cancelSection('education') : toggleSection('education')
+          }
+          onChange={(field, value) => updateDraft('education', field, value)}
+          onSave={() => saveSection('education', ['education', 'certifications'])}
+        />
+      )}
+      {activeTab === 'modalities' && (
+        <ModalitiesTab
+          counselor={counselor}
+          editing={editingSections.modalities}
+          draft={drafts.modalities}
+          isSaving={isSaving}
+          onEdit={() =>
+            editingSections.modalities ? cancelSection('modalities') : toggleSection('modalities')
+          }
+          onChange={(field, value) => updateDraft('modalities', field, value)}
+          onSave={() =>
+            saveSection('modalities', [
+              'specialty',
+              'treatmentModalities',
+              'crisisCompetent',
+              'maxSeverity',
+            ])
+          }
+        />
+      )}
+      {activeTab === 'availability' && <AvailabilityTab counselor={counselor} userId={user?.id} />}
     </div>
   )
 }
 
-function OverviewTab({ counselor }) {
-  if (!counselor) return null
+function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, onSave }) {
+  if (!counselor)
+    return (
+      <p role="status" className="py-8 text-sm text-slate-500">
+        Đang tải hồ sơ tham vấn viên...
+      </p>
+    )
+  const value = (field) => draft?.[field] ?? counselor[field] ?? ''
   return (
     <div className="space-y-12">
+      <div className="flex justify-end gap-2">
+        {editing ? (
+          <>
+            <Button type="button" variant="outline" onClick={onEdit}>
+              Huỷ
+            </Button>
+            <Button type="button" variant="brand" disabled={isSaving} onClick={onSave}>
+              {isSaving ? 'Đang lưu...' : 'Lưu tổng quan'}
+            </Button>
+          </>
+        ) : (
+          <Button type="button" variant="outline" onClick={onEdit}>
+            Chỉnh sửa tổng quan
+          </Button>
+        )}
+      </div>
+      {editing && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {[
+            ['fullName', 'Họ tên'],
+            ['email', 'Email'],
+            ['phone', 'Điện thoại'],
+            ['title', 'Chức danh'],
+            ['approach', 'Cách tiếp cận'],
+            ['languages', 'Ngôn ngữ'],
+            ['location', 'Nơi công tác'],
+            ['pricePerSession', 'Phí mỗi buổi'],
+            ['responseTime', 'Thời gian phản hồi'],
+            ['sessionFormats', 'Hình thức buổi'],
+          ].map(([field, label]) => (
+            <label key={field} className="text-sm text-slate-600">
+              {label}
+              <Input
+                value={Array.isArray(value(field)) ? value(field).join(', ') : value(field)}
+                onChange={(event) =>
+                  onChange(
+                    field,
+                    ['pricePerSession'].includes(field)
+                      ? Number(event.target.value) || 0
+                      : ['sessionFormats', 'languages'].includes(field)
+                        ? event.target.value
+                            .split(',')
+                            .map((item) => item.trim())
+                            .filter(Boolean)
+                        : event.target.value,
+                  )
+                }
+              />
+            </label>
+          ))}
+          <label className="text-sm text-slate-600 md:col-span-2">
+            Giới thiệu
+            <textarea
+              rows={4}
+              value={value('bio')}
+              onChange={(event) => onChange('bio', event.target.value)}
+              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
+            />
+          </label>
+        </div>
+      )}
       <EditorialSection eyebrow="Phương pháp." title="Cách tiếp cận trị liệu" animationDelay={120}>
-        <p className="text-[15px] leading-relaxed text-slate-700">{counselor.approach}</p>
+        <p className="text-[15px] leading-relaxed text-slate-700">
+          {counselor.approach || 'Chưa cập nhật cách tiếp cận.'}
+        </p>
         <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-[12px] uppercase tracking-[0.14em] text-slate-500">
           {(counselor.specialty || []).map((s) => (
             <span key={s} className="border-b border-slate-300 pb-0.5">
@@ -212,14 +372,18 @@ function OverviewTab({ counselor }) {
 
       <div className="grid gap-12 md:grid-cols-2">
         <EditorialSection eyebrow="Ngôn ngữ." title="Hỗ trợ đa ngôn ngữ" animationDelay={180}>
-          <p className="text-[15px] text-slate-700">{counselor.languages}</p>
+          <p className="text-[15px] text-slate-700">
+            {Array.isArray(counselor.languages)
+              ? counselor.languages.join(', ') || 'Chưa cập nhật ngôn ngữ.'
+              : counselor.languages || 'Chưa cập nhật ngôn ngữ.'}
+          </p>
         </EditorialSection>
 
         <EditorialSection eyebrow="Vị trí." title="Nơi công tác" animationDelay={240}>
           <p className="text-[15px] text-slate-700">{counselor.location}</p>
           <div className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-slate-500">
             <Video className="h-3.5 w-3.5" />
-            Hình thức: {counselor.sessionFormats?.join(', ')}
+            Hình thức: {counselor.sessionFormats?.join(', ') || 'Chưa cập nhật'}
           </div>
         </EditorialSection>
       </div>
@@ -257,44 +421,156 @@ function OverviewTab({ counselor }) {
   )
 }
 
-function EducationTab({ counselor }) {
-  if (!counselor) return null
+function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, onSave }) {
+  if (!counselor)
+    return (
+      <p role="status" className="py-8 text-sm text-slate-500">
+        Đang tải hồ sơ tham vấn viên...
+      </p>
+    )
+  const education = draft?.education ?? counselor.education ?? []
+  const certifications = draft?.certifications ?? counselor.certifications ?? []
   return (
     <div className="space-y-12">
+      <div className="flex justify-end gap-2">
+        {editing ? (
+          <>
+            <Button type="button" variant="outline" onClick={onEdit}>
+              Huỷ
+            </Button>
+            <Button type="button" variant="brand" disabled={isSaving} onClick={onSave}>
+              {isSaving ? 'Đang lưu...' : 'Lưu bằng cấp & chứng chỉ'}
+            </Button>
+          </>
+        ) : (
+          <Button type="button" variant="outline" onClick={onEdit}>
+            Chỉnh sửa bằng cấp & chứng chỉ
+          </Button>
+        )}
+      </div>
+      {editing && (
+        <div className="space-y-5">
+          <div className="space-y-3">
+            {education.map((entry, index) => (
+              <div key={index} className="grid gap-3 md:grid-cols-[1fr_1fr_120px_auto]">
+                {['degree', 'institution', 'year'].map((field) => (
+                  <Input
+                    key={field}
+                    aria-label={`${field}-${index}`}
+                    placeholder={
+                      field === 'degree'
+                        ? 'Bằng cấp'
+                        : field === 'institution'
+                          ? 'Cơ sở đào tạo'
+                          : 'Năm'
+                    }
+                    value={entry[field] ?? ''}
+                    onChange={(event) =>
+                      onChange(
+                        'education',
+                        education.map((item, i) =>
+                          i === index
+                            ? {
+                                ...item,
+                                [field]:
+                                  field === 'year'
+                                    ? Number(event.target.value) || 1900
+                                    : event.target.value,
+                              }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    onChange(
+                      'education',
+                      education.filter((_, i) => i !== index),
+                    )
+                  }
+                >
+                  Xoá
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                onChange('education', [
+                  ...education,
+                  { degree: '', institution: '', year: new Date().getFullYear() },
+                ])
+              }
+            >
+              Thêm bằng cấp
+            </Button>
+          </div>
+          <label className="block text-sm text-slate-600">
+            Chứng chỉ (mỗi dòng một chứng chỉ)
+            <textarea
+              rows={4}
+              value={certifications.join('\n')}
+              onChange={(event) =>
+                onChange(
+                  'certifications',
+                  event.target.value
+                    .split('\n')
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                )
+              }
+              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
+            />
+          </label>
+        </div>
+      )}
       <EditorialSection eyebrow="Học vấn." title="Hành trình đào tạo" animationDelay={120}>
-        <ol className="divide-y divide-slate-200">
-          {(counselor.education || []).map((e, i) => (
-            <li key={i} className="py-4">
-              <div className="flex items-baseline gap-3">
-                <GraduationCap className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
-                <div className="flex-1">
-                  <div
-                    className="text-[16px] font-medium text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
-                  >
-                    {e.degree}
-                  </div>
-                  <div className="mt-1 text-[12px] text-slate-500">
-                    {e.institution} · {e.year}
+        {(counselor.education || []).length > 0 ? (
+          <ol className="divide-y divide-slate-200">
+            {(counselor.education || []).map((e, i) => (
+              <li key={i} className="py-4">
+                <div className="flex items-baseline gap-3">
+                  <GraduationCap className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="flex-1">
+                    <div
+                      className="text-[16px] font-medium text-slate-900"
+                      style={{ fontFamily: 'var(--font-serif)' }}
+                    >
+                      {e.degree}
+                    </div>
+                    <div className="mt-1 text-[12px] text-slate-500">
+                      {e.institution} · {e.year}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="py-3 text-sm text-slate-500">Chưa có thông tin bằng cấp.</p>
+        )}
       </EditorialSection>
 
       <EditorialSection eyebrow="Chứng chỉ." title="Chứng chỉ hành nghề" animationDelay={180}>
-        <ol className="divide-y divide-slate-200">
-          {(counselor.certifications || []).map((c, i) => (
-            <li key={i} className="py-3">
-              <div className="flex items-baseline gap-3">
-                <Award className="mt-1 h-4 w-4 shrink-0" style={{ color: '#f59e0b' }} />
-                <span className="text-[14px] text-slate-700">{c}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
+        {(counselor.certifications || []).length > 0 ? (
+          <ol className="divide-y divide-slate-200">
+            {(counselor.certifications || []).map((c, i) => (
+              <li key={i} className="py-3">
+                <div className="flex items-baseline gap-3">
+                  <Award className="mt-1 h-4 w-4 shrink-0" style={{ color: '#f59e0b' }} />
+                  <span className="text-[14px] text-slate-700">{c}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="py-3 text-sm text-slate-500">Chưa có chứng chỉ được cập nhật.</p>
+        )}
       </EditorialSection>
 
       <EditorialSection
@@ -315,54 +591,120 @@ function EducationTab({ counselor }) {
   )
 }
 
-function ModalitiesTab({ counselor }) {
-  if (!counselor) return null
+function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, onSave }) {
+  if (!counselor)
+    return (
+      <p role="status" className="py-8 text-sm text-slate-500">
+        Đang tải hồ sơ tham vấn viên...
+      </p>
+    )
+  const specialties = draft?.specialty ?? counselor.specialty ?? []
+  const modalities =
+    draft?.treatmentModalities ?? counselor.treatmentModalities ?? counselor.modalities ?? []
+  const parseList = (value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean)
   return (
-    <EditorialSection
-      eyebrow="Phương pháp."
-      title="Phương pháp trị liệu đã đào tạo"
-      animationDelay={120}
-      className="border-b-0"
-    >
-      <ol className="divide-y divide-slate-200">
-        {(counselor.modalities || []).map((m, i) => (
-          <li key={i} className="py-4">
-            <div className="flex items-baseline gap-3">
-              <Sparkles className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
-              <span
-                className="text-[16px] font-medium text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
-              >
-                {m}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </EditorialSection>
+    <div className="space-y-6">
+      <div className="flex justify-end gap-2">
+        {editing ? (
+          <>
+            <Button type="button" variant="outline" onClick={onEdit}>
+              Huỷ
+            </Button>
+            <Button type="button" variant="brand" disabled={isSaving} onClick={onSave}>
+              {isSaving ? 'Đang lưu...' : 'Lưu phương pháp'}
+            </Button>
+          </>
+        ) : (
+          <Button type="button" variant="outline" onClick={onEdit}>
+            Chỉnh sửa phương pháp
+          </Button>
+        )}
+      </div>
+      {editing && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="text-sm text-slate-600">
+            <label htmlFor="therapist-specialties">Chuyên khoa</label>
+            <Input
+              id="therapist-specialties"
+              value={specialties.join(', ')}
+              onChange={(event) => onChange('specialty', parseList(event.target.value))}
+            />
+          </div>
+          <div className="text-sm text-slate-600">
+            <label htmlFor="therapist-modalities">Phương pháp đã đào tạo</label>
+            <Input
+              id="therapist-modalities"
+              value={modalities.join(', ')}
+              onChange={(event) => onChange('treatmentModalities', parseList(event.target.value))}
+            />
+          </div>
+          <div className="text-sm text-slate-600">
+            <label htmlFor="therapist-max-severity">Mức độ ca tối đa</label>
+            <Input
+              id="therapist-max-severity"
+              value={draft?.maxSeverity ?? counselor.maxSeverity ?? ''}
+              onChange={(event) => onChange('maxSeverity', event.target.value || null)}
+            />
+          </div>
+          <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={draft?.crisisCompetent ?? counselor.crisisCompetent ?? false}
+              onChange={(event) => onChange('crisisCompetent', event.target.checked)}
+            />
+            Được đào tạo xử lý khủng hoảng
+          </label>
+        </div>
+      )}
+      <EditorialSection
+        eyebrow="Phương pháp."
+        title="Phương pháp trị liệu đã đào tạo"
+        animationDelay={120}
+        className="border-b-0"
+      >
+        {modalities.length > 0 ? (
+          <ol className="divide-y divide-slate-200">
+            {modalities.map((modality, index) => (
+              <li key={`${modality}-${index}`} className="py-4">
+                <div className="flex items-baseline gap-3">
+                  <Sparkles className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                  <span
+                    className="text-[16px] font-medium text-slate-900"
+                    style={{ fontFamily: 'var(--font-serif)' }}
+                  >
+                    {modality}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-sm text-slate-500">Chưa có phương pháp trị liệu được cập nhật.</p>
+        )}
+        <div className="mt-8 pt-5">
+          <h3 className="text-sm font-medium text-slate-900">Chuyên khoa</h3>
+          {specialties.length > 0 ? (
+            <p className="mt-2 text-sm text-slate-700">{specialties.join(', ')}</p>
+          ) : (
+            <p className="mt-2 text-sm text-slate-500">Chưa có chuyên khoa được cập nhật.</p>
+          )}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+          <span>
+            {counselor.crisisCompetent ? 'Có' : 'Chưa khai báo'} đào tạo xử lý khủng hoảng
+          </span>
+          {counselor.maxSeverity && <span>Mức độ ca tối đa: {counselor.maxSeverity}</span>}
+        </div>
+      </EditorialSection>
+    </div>
   )
 }
 
-/* AvailabilityTab & EditTab — giữ nguyên logic cũ (out of editorial scope)
-   vì chứa calendar/date-picker/form-input phức tạp, không phải editorial issue. */
-
-// (Tái sử dụng nguyên xi các tab dưới — copy-paste từ version cũ để giữ
-//  behavior 1-1 với `mockProfile.saveProfileOverride` removal PR.)
-// === BEGIN KEEP-AS-IS ===
-import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
-
-const MODALITIES_LIBRARY = [
-  'CBT',
-  'ACT',
-  'DBT',
-  'Mindfulness-Based Therapy',
-  'EMDR',
-  'Schema Therapy',
-  'Behavioral Activation',
-  'Exposure Therapy',
-  'Positive Psychology',
-  'Motivational Interviewing',
-]
+/* AvailabilityTab giữ thao tác thêm và xoá slot trực tiếp trên lịch. */
 
 function AvailabilityTab({ counselor, userId }) {
   // (giữ logic calendar cũ — không editorial)
@@ -458,382 +800,3 @@ function AvailabilityTab({ counselor, userId }) {
     </EditorialSection>
   )
 }
-
-function EditTab({ user, counselor, onSave, isSaving }) {
-  const [form, setForm] = useState({
-    fullName: counselor?.fullName ?? user?.fullName ?? '',
-    title: counselor?.title ?? user?.title ?? '',
-    bio: counselor?.bio ?? '',
-    approach: counselor?.approach ?? '',
-    languages: counselor?.languages ?? '',
-    location: counselor?.location ?? '',
-    pricePerSession: counselor?.pricePerSession ?? 0,
-    experience: counselor?.experience ?? 0,
-    responseTime: counselor?.responseTime ?? '',
-    specialty: counselor?.specialty ?? [],
-    languages: Array.isArray(counselor?.languages)
-      ? counselor.languages.join(', ')
-      : (counselor?.languages ?? ''),
-    certifications: counselor?.certifications ?? [],
-    education: counselor?.education ?? [],
-    sessionFormats: counselor?.sessionFormats ?? [],
-    modalities: counselor?.modalities ?? counselor?.treatmentModalities ?? [],
-    crisisCompetent: counselor?.crisisCompetent ?? false,
-    maxSeverity: counselor?.maxSeverity ?? '',
-  })
-  const [error, setError] = useState(null)
-  const navigate = useNavigate()
-
-  // Khi `counselor` thay đổi (refetch từ server) mà không có draft, sync lại form.
-  // Dùng state `lastSyncedId` thay vì useEffect + setState để khớp pattern
-  // "adjust state during render" của các modal khác trong project (xem
-  // SessionDetailModal) — tránh cảnh báo cascading setState trong effect.
-  const counselorId = counselor?.id ?? null
-  const [lastSyncedId, setLastSyncedId] = useState(counselorId)
-  if (counselorId !== lastSyncedId && !form.__dirty) {
-    setLastSyncedId(counselor?.id ?? null)
-    setForm({
-      fullName: counselor?.fullName ?? '',
-      title: counselor?.title ?? '',
-      bio: counselor?.bio ?? '',
-      approach: counselor?.approach ?? '',
-      languages: counselor?.languages ?? '',
-      location: counselor?.location ?? '',
-      pricePerSession: counselor?.pricePerSession ?? 0,
-      experience: counselor?.experience ?? 0,
-      responseTime: counselor?.responseTime ?? '',
-      specialty: counselor?.specialty ?? [],
-      languages: Array.isArray(counselor?.languages)
-        ? counselor.languages.join(', ')
-        : (counselor?.languages ?? ''),
-      certifications: counselor?.certifications ?? [],
-      education: counselor?.education ?? [],
-      sessionFormats: counselor?.sessionFormats ?? [],
-      modalities: counselor?.modalities ?? counselor?.treatmentModalities ?? [],
-      crisisCompetent: counselor?.crisisCompetent ?? false,
-      maxSeverity: counselor?.maxSeverity ?? '',
-    })
-  }
-
-  const handleChange = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value, __dirty: true }))
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError(null)
-    const nextPatch = { ...form }
-    delete nextPatch.__dirty
-    try {
-      await onSave(nextPatch)
-    } catch (err) {
-      setError(err?.message || 'Không lưu được hồ sơ.')
-    }
-  }
-
-  const toggleArrayItem = (key, item) => {
-    setForm((prev) => {
-      const list = prev[key] || []
-      const next = list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
-      return { ...prev, [key]: next, __dirty: true }
-    })
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-12">
-      <EditorialSection eyebrow="Cá nhân." title="Thông tin cơ bản" animationDelay={120}>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <Label htmlFor="fullName">Họ tên</Label>
-            <Input
-              id="fullName"
-              value={form.fullName}
-              onChange={(e) => handleChange('fullName', e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <Label htmlFor="title">Tiêu đề</Label>
-            <Input
-              id="title"
-              value={form.title}
-              onChange={(e) => handleChange('title', e.target.value)}
-              placeholder="Ví dụ: Chuyên gia CBT"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <Label htmlFor="bio">Giới thiệu</Label>
-            <textarea
-              id="bio"
-              rows={4}
-              value={form.bio}
-              onChange={(e) => handleChange('bio', e.target.value)}
-              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
-            />
-          </div>
-        </div>
-      </EditorialSection>
-
-      <EditorialSection
-        eyebrow="Phương pháp."
-        title="Cách tiếp cận & ngôn ngữ"
-        animationDelay={180}
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <Label htmlFor="approach">Cách tiếp cận</Label>
-            <Input
-              id="approach"
-              value={form.approach}
-              onChange={(e) => handleChange('approach', e.target.value)}
-              placeholder="CBT, ACT, Mindfulness"
-            />
-          </div>
-          <div>
-            <Label htmlFor="languages">Ngôn ngữ</Label>
-            <Input
-              id="languages"
-              value={form.languages}
-              onChange={(e) => handleChange('languages', e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="location">Nơi công tác</Label>
-            <Input
-              id="location"
-              value={form.location}
-              onChange={(e) => handleChange('location', e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="experience">Số năm kinh nghiệm</Label>
-            <Input
-              id="experience"
-              type="number"
-              min="0"
-              max="80"
-              value={form.experience}
-              onChange={(e) => handleChange('experience', Number(e.target.value) || 0)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="responseTime">Thời gian phản hồi</Label>
-            <Input
-              id="responseTime"
-              value={form.responseTime}
-              onChange={(e) => handleChange('responseTime', e.target.value)}
-              placeholder="< 4 giờ"
-            />
-          </div>
-          <div>
-            <Label htmlFor="pricePerSession">Phí / buổi (VND)</Label>
-            <Input
-              id="pricePerSession"
-              type="number"
-              min="0"
-              step="50000"
-              value={form.pricePerSession}
-              onChange={(e) => handleChange('pricePerSession', Number(e.target.value) || 0)}
-            />
-          </div>
-        </div>
-      </EditorialSection>
-
-      <EditorialSection
-        eyebrow="Hồ sơ."
-        title="Chuyên khoa & thông tin công khai"
-        animationDelay={210}
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <Label htmlFor="specialty">Chuyên khoa (phân tách bằng dấu phẩy)</Label>
-            <Input
-              id="specialty"
-              value={form.specialty.join(', ')}
-              onChange={(e) =>
-                handleChange(
-                  'specialty',
-                  e.target.value
-                    .split(',')
-                    .map((item) => item.trim())
-                    .filter(Boolean),
-                )
-              }
-            />
-          </div>
-          <div>
-            <Label htmlFor="sessionFormats">Hình thức buổi (phân tách bằng dấu phẩy)</Label>
-            <Input
-              id="sessionFormats"
-              value={form.sessionFormats.join(', ')}
-              onChange={(e) =>
-                handleChange(
-                  'sessionFormats',
-                  e.target.value
-                    .split(',')
-                    .map((item) => item.trim())
-                    .filter(Boolean),
-                )
-              }
-            />
-          </div>
-          <div>
-            <Label htmlFor="maxSeverity">Mức độ ca tối đa</Label>
-            <Input
-              id="maxSeverity"
-              value={form.maxSeverity}
-              onChange={(e) => handleChange('maxSeverity', e.target.value)}
-            />
-          </div>
-          <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={form.crisisCompetent}
-              onChange={(e) => handleChange('crisisCompetent', e.target.checked)}
-            />
-            Được đào tạo xử lý khủng hoảng
-          </label>
-          <div className="md:col-span-2">
-            <Label htmlFor="certifications">Chứng chỉ (mỗi dòng một chứng chỉ)</Label>
-            <textarea
-              id="certifications"
-              rows={3}
-              value={form.certifications.join('\\n')}
-              onChange={(e) =>
-                handleChange(
-                  'certifications',
-                  e.target.value
-                    .split('\\n')
-                    .map((item) => item.trim())
-                    .filter(Boolean),
-                )
-              }
-              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <Label>Học vấn</Label>
-            <div className="space-y-3">
-              {form.education.map((item, index) => (
-                <div
-                  key={`${item.degree}-${index}`}
-                  className="grid gap-3 md:grid-cols-[1fr_1fr_120px_auto]"
-                >
-                  <Input
-                    aria-label={`Bằng cấp ${index + 1}`}
-                    value={item.degree}
-                    placeholder="Bằng cấp"
-                    onChange={(e) =>
-                      handleChange(
-                        'education',
-                        form.education.map((entry, i) =>
-                          i === index ? { ...entry, degree: e.target.value } : entry,
-                        ),
-                      )
-                    }
-                  />
-                  <Input
-                    aria-label={`Cơ sở đào tạo ${index + 1}`}
-                    value={item.institution}
-                    placeholder="Cơ sở đào tạo"
-                    onChange={(e) =>
-                      handleChange(
-                        'education',
-                        form.education.map((entry, i) =>
-                          i === index ? { ...entry, institution: e.target.value } : entry,
-                        ),
-                      )
-                    }
-                  />
-                  <Input
-                    aria-label={`Năm tốt nghiệp ${index + 1}`}
-                    type="number"
-                    min="1900"
-                    max="2200"
-                    value={item.year}
-                    onChange={(e) =>
-                      handleChange(
-                        'education',
-                        form.education.map((entry, i) =>
-                          i === index ? { ...entry, year: Number(e.target.value) || 1900 } : entry,
-                        ),
-                      )
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="text-sm text-rose-700"
-                    onClick={() =>
-                      handleChange(
-                        'education',
-                        form.education.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    Xoá
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="border-b border-slate-800 pb-0.5 text-sm font-medium"
-                onClick={() =>
-                  handleChange('education', [
-                    ...form.education,
-                    { degree: '', institution: '', year: new Date().getFullYear() },
-                  ])
-                }
-              >
-                Thêm bằng cấp
-              </button>
-            </div>
-          </div>
-        </div>
-      </EditorialSection>
-
-      <EditorialSection
-        eyebrow="Chuyên môn."
-        title="Phương pháp đã đào tạo"
-        description="Chọn những phương pháp bạn đã được đào tạo chính thức."
-        animationDelay={240}
-      >
-        <div className="flex flex-wrap gap-2">
-          {MODALITIES_LIBRARY.map((m) => {
-            const active = (form.modalities || []).includes(m)
-            return (
-              <button
-                key={m}
-                type="button"
-                onClick={() => toggleArrayItem('modalities', m)}
-                className={`border-b-2 px-2 py-1 text-[13px] transition ${
-                  active
-                    ? 'border-slate-900 text-slate-900'
-                    : 'border-transparent text-slate-400 hover:text-slate-700'
-                }`}
-              >
-                {m}
-              </button>
-            )
-          })}
-        </div>
-      </EditorialSection>
-
-      {error && (
-        <div className="border-l border-rose-300 bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
-          {error}
-        </div>
-      )}
-
-      <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-        <Button type="button" variant="outline" onClick={() => navigate('/therapist/dashboard')}>
-          Huỷ bỏ
-        </Button>
-        <Button type="submit" variant="brand" disabled={isSaving} className="gap-1.5">
-          <Save className="h-4 w-4" />
-          {isSaving ? 'Đang lưu...' : 'Lưu thay đổi'}
-        </Button>
-      </div>
-    </form>
-  )
-}
-// === END KEEP-AS-IS ===

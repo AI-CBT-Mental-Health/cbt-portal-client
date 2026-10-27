@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from '@/core/http/httpClient'
 import { getCurrentUser } from '@/data/mockAuth'
+import { useAuthStore } from '@/stores/authStore'
 
 /**
  * @file Counselors data hooks — đọc `GET /counselors` và `GET /counselors/:id`.
@@ -45,12 +46,17 @@ export function useCounselor(id) {
  */
 export function useUpdateCounselor() {
   const queryClient = useQueryClient()
+  const setUser = useAuthStore((state) => state.setUser)
   return useMutation({
     // BE trả `{ counselor }` để khớp envelope của các route khác.
     mutationFn: (/** @type {{id: string, patch: object}} */ { id, patch }) =>
       apiFetch(`${RESOURCE}/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch }),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      const counselor = result?.counselor
       queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+      if (counselor) {
+        setUser({ ...useAuthStore.getState().user, ...counselor })
+      }
     },
   })
 }

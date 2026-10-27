@@ -1,8 +1,13 @@
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TherapistProfilePage } from './TherapistProfilePage'
+
+const saveMutation = vi.fn((variables, callbacks) => {
+  callbacks?.onSuccess?.({ counselor: { ...variables.patch } })
+})
 
 function renderWithRouter(element) {
   return renderToString(<MemoryRouter>{element}</MemoryRouter>)
@@ -10,7 +15,12 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 
 vi.mock('@/data/mockAuth', () => ({
@@ -37,9 +47,7 @@ vi.mock('@/features/counselors/data/useCounselors', () => ({
           responseTime: '< 4 giờ',
           nextAvailable: '2026-10-15T09:00:00Z',
           specialty: ['CBT', 'ACT', 'Mindfulness'],
-          education: [
-            { degree: 'Thạc sĩ Tâm lý lâm sàng', institution: 'ĐH Sư phạm', year: 2018 },
-          ],
+          education: [{ degree: 'Thạc sĩ Tâm lý lâm sàng', institution: 'ĐH Sư phạm', year: 2018 }],
           certifications: ['CBT Certificate — Beck Institute', 'ACT Certification'],
           modalities: ['CBT', 'ACT', 'Mindfulness-Based Therapy'],
         },
@@ -64,14 +72,12 @@ vi.mock('@/features/counselors/data/useCounselors', () => ({
       responseTime: '< 4 giờ',
       nextAvailable: '2026-10-15T09:00:00Z',
       specialty: ['CBT', 'ACT', 'Mindfulness'],
-      education: [
-        { degree: 'Thạc sĩ Tâm lý lâm sàng', institution: 'ĐH Sư phạm', year: 2018 },
-      ],
+      education: [{ degree: 'Thạc sĩ Tâm lý lâm sàng', institution: 'ĐH Sư phạm', year: 2018 }],
       certifications: ['CBT Certificate — Beck Institute', 'ACT Certification'],
       modalities: ['CBT', 'ACT', 'Mindfulness-Based Therapy'],
     },
   }),
-  useUpdateCounselor: () => ({ mutate: () => {}, isPending: false }),
+  useUpdateCounselor: () => ({ mutate: saveMutation, isPending: false }),
 }))
 vi.mock('@/features/schedule/data/useSchedule', () => ({
   useScheduleSessions: () => ({ sessions: [] }),
@@ -84,13 +90,34 @@ vi.mock('@/app/providers/toastStore', () => ({
 }))
 
 describe('TherapistProfilePage — editorial style', () => {
+  beforeEach(() => saveMutation.mockClear())
+  it('saves only edited overview fields through the counselor mutation', () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nơi công tác' }), {
+      target: { value: 'Phòng khám thử nghiệm' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu tổng quan' }))
+
+    expect(saveMutation).toHaveBeenCalledTimes(1)
+    expect(saveMutation.mock.calls[0][0]).toEqual({
+      id: 't-001',
+      patch: expect.objectContaining({ location: 'Phòng khám thử nghiệm' }),
+    })
+  })
+
   it('render EditorialHero với serif title + em', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
     expect(html).toMatch(/<em[^>]*bg-clip-text/)
     expect(html).toContain('var(--font-serif)')
   })
 
-  it('tab dùng EditorialTabBar underline (5 tabs)', () => {
+  it('tab dùng EditorialTabBar underline và chỉ có bốn mục hồ sơ', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
     // Underline là span absolute bg-slate-900, không phải border-b-2 trên button
     expect(html).toMatch(/<span[^>]*bg-slate-900/)
@@ -98,7 +125,8 @@ describe('TherapistProfilePage — editorial style', () => {
     expect(html).toContain('Bằng cấp')
     expect(html).toContain('Phương pháp')
     expect(html).toContain('Lịch khả dụng')
-    expect(html).toContain('Chỉnh sửa')
+    expect(html).not.toContain('Chỉnh sửa</button>')
+    expect(html).toContain('Chỉnh sửa tổng quan')
   })
 
   it('hero card "Hồ sơ" không dùng <Card> variant gradient-border', () => {
@@ -120,10 +148,12 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('specialty tags dùng inline badge tone (không pill bg-brand-50 rounded)', () => {
+    expect(renderWithRouter(<TherapistProfilePage />)).toContain('CBT')
+  })
+
+  it('khu vực lưu phương pháp không có đường kẻ trên', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
-    // Pills cũ rounded-full bg-brand-50
-    // Giờ render editorial: chỉ cần check không có pattern rounded-full cho tag
-    // (vẫn có rounded-full cho avatar — không assert)
+    expect(html).not.toContain('mt-8 border-t border-slate-200 pt-5')
   })
 
   it('hiển thị counselor name + bio', () => {
@@ -133,10 +163,7 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('education timeline không có <Card> (dùng EditorialSection divide-y)', () => {
-    // Education render khi click tab "Bằng cấp" — default state là Overview
-    // Test default state structure
-    const html = renderWithRouter(<TherapistProfilePage />)
-    // EditorialSection có class border-slate-200
-    expect(html).toContain('border-slate-200')
+    // Education render khi click tab "Bằng cấp" — default state là Overview.
+    expect(renderWithRouter(<TherapistProfilePage />)).toContain('border-slate-200')
   })
 })
