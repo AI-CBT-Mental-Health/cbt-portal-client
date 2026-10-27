@@ -1,19 +1,7 @@
-/**
- * @file NotificationSettingsPage — trang cai dat notification.
- *
- * Hien thi 4 toggle channels:
- * - In-app (qua WebSocket) — default on, khong the tat.
- * - Email — SMTP qua Gmail.
- * - SMS — placeholder, default off (Phase 9.3).
- * - Web Push — yeu cau permission browser.
- *
- * Ngoai ra co Quiet Hours (start/end "HH:MM") va locale toggle vi/en.
- *
- * Luu y: Toggle "Web Push" yeu cau browser permission. Neu user tu choi
- * hoac browser khong ho tro → hien warning, giu checkbox off.
- */
+import { Bell, Clock3, Globe2, History } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { EditorialHero, EditorialSection, Switch } from '@/components/ui'
 import {
   getPreferences,
   updatePreferences,
@@ -28,10 +16,14 @@ import {
 import { useAuthStore } from '@/stores/authStore'
 
 const CHANNEL_INFO = [
-  { key: 'inAppEnabled', label: 'In-app (WebSocket)', desc: 'Toast + bell icon trong app.' },
-  { key: 'emailEnabled', label: 'Email', desc: 'Gửi qua Gmail SMTP (tới Gmail của bạn).' },
-  { key: 'smsEnabled', label: 'SMS', desc: 'Chưa hỗ trợ ở MVP — lưu trữ số điện thoại.' },
-  { key: 'webPushEnabled', label: 'Web Push', desc: 'Thông báo trình duyệt khi không mở app.' },
+  {
+    key: 'inAppEnabled',
+    label: 'Trong ứng dụng',
+    desc: 'Thông báo trong hộp thư và biểu tượng chuông.',
+  },
+  { key: 'emailEnabled', label: 'Email', desc: 'Gửi tới địa chỉ email trong hồ sơ của bạn.' },
+  { key: 'smsEnabled', label: 'SMS', desc: 'SMS chưa khả dụng; lựa chọn sẽ được lưu.' },
+  { key: 'webPushEnabled', label: 'Trình duyệt', desc: 'Nhận thông báo khi không mở ứng dụng.' },
 ]
 
 export function NotificationSettingsPage() {
@@ -40,16 +32,15 @@ export function NotificationSettingsPage() {
   const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  // Detect push support synchronously in render (browser features don't change).
   const pushSupported =
     typeof navigator !== 'undefined' &&
     'serviceWorker' in navigator &&
+    typeof window !== 'undefined' &&
     'PushManager' in window
   const [hasPushSub, setHasPushSub] = useState(false)
   const [error, setError] = useState(null)
   const hasLoadedRef = useRef(false)
 
-  // Stable ref to load (declared below) so useEffect deps stay minimal.
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -60,7 +51,6 @@ export function NotificationSettingsPage() {
         const l = await getNotificationLogs()
         setLogs(Array.isArray(l?.logs) ? l.logs : [])
       } catch (logErr) {
-        // Log fetch fail khong can blocking UI — set rong, hien thi "Chua co"
         console.warn('getNotificationLogs failed:', logErr)
         setLogs([])
       }
@@ -80,12 +70,8 @@ export function NotificationSettingsPage() {
     if (pushSupported) {
       void registerServiceWorker()
         .then(() => getCurrentSubscription())
-        .then((sub) => {
-          setHasPushSub(!!sub)
-        })
-        .catch(() => {
-          /* ignore — push not configured */
-        })
+        .then((sub) => setHasPushSub(!!sub))
+        .catch(() => {})
     }
   }, [user, pushSupported, load])
 
@@ -127,168 +113,190 @@ export function NotificationSettingsPage() {
     }
   }
 
-  if (!user) {
-    return <div className="p-8 text-sm text-gray-500">Vui lòng đăng nhập.</div>
-  }
+  if (!user) return <div className="p-8 text-sm text-slate-500">Vui lòng đăng nhập.</div>
   if (loading) {
-    return <div className="p-8 text-sm text-gray-500">Đang tải cài đặt...</div>
+    return (
+      <div className="mx-auto max-w-4xl space-y-10">
+        <EditorialHero
+          eyebrow="Tài khoản."
+          title="Thông báo"
+          em="& email"
+          description="Đang tải tuỳ chọn của bạn…"
+        />
+        <div className="h-40 animate-pulse bg-slate-50" />
+      </div>
+    )
   }
   if (!prefs) {
-    return <div className="p-8 text-sm text-red-600">{error ?? 'Lỗi tải prefs'}</div>
+    return (
+      <div className="mx-auto max-w-4xl space-y-8">
+        <EditorialHero
+          eyebrow="Tài khoản."
+          title="Thông báo"
+          em="& email"
+          description="Không tải được tuỳ chọn thông báo."
+        />
+        <div
+          role="alert"
+          className="border-l-2 border-rose-400 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          {error ?? 'Lỗi tải tuỳ chọn.'}
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="border-b border-slate-800 pb-1 text-sm font-medium"
+        >
+          Thử tải lại
+        </button>
+      </div>
+    )
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-semibold text-gray-900">Cài đặt notification</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Chọn kênh bạn muốn nhận thông báo. Quiet hours áp dụng cho mọi kênh trừ crisis alert.
-      </p>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <EditorialHero
+        eyebrow="Tài khoản."
+        title="Thông báo"
+        em="& email"
+        description="Quản lý kênh nhận tin, giờ yên lặng và ngôn ngữ thông báo. Cảnh báo khủng hoảng luôn được gửi."
+      />
 
       {error && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div
+          role="alert"
+          className="border-l-2 border-rose-400 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
           {error}
         </div>
       )}
 
-      <section className="mt-6 space-y-3">
-        <h2 className="text-lg font-medium text-gray-900">Kênh thông báo</h2>
-        {CHANNEL_INFO.map((ch) => {
-          const enabled = !!prefs[ch.key]
-          return (
-            <div
-              key={ch.key}
-              className="flex items-start justify-between rounded-lg border border-gray-200 bg-white p-4"
-            >
-              <div className="flex-1">
-                <div className="font-medium text-gray-900">{ch.label}</div>
-                <div className="mt-0.5 text-sm text-gray-500">{ch.desc}</div>
-                {ch.key === 'webPushEnabled' && !pushSupported && (
-                  <div className="mt-1 text-xs text-amber-600">
-                    Trình duyệt không hỗ trợ Web Push.
-                  </div>
-                )}
-                {ch.key === 'webPushEnabled' && pushSupported && !hasPushSub && enabled && (
-                  <div className="mt-1 text-xs text-amber-600">
-                    Chưa có subscription trình duyệt. Bấm Enable push để yêu cầu quyền.
-                  </div>
-                )}
-              </div>
-              {ch.key === 'webPushEnabled' ? (
-                <button
-                  type="button"
-                  onClick={handlePushToggle}
-                  disabled={!pushSupported || saving}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-                    enabled ? 'bg-blue-600' : 'bg-gray-300'
-                  } ${!pushSupported ? 'opacity-50' : ''}`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-                      enabled ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => save({ [ch.key]: !enabled })}
-                  disabled={saving}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-                    enabled ? 'bg-blue-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
-                      enabled ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              )}
-            </div>
-          )
-        })}
-      </section>
-
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-gray-900">Giờ yên lặng</h2>
-        <p className="mt-0.5 text-sm text-gray-500">
-          Trong khoảng thời gian này, thông báo không khẩn cấp sẽ không gửi. Cảnh báo khủng hoảng luôn được gửi.
-        </p>
-        <div className="mt-3 flex items-center gap-3">
-          <label htmlFor="quiet-hours-start" className="text-sm text-gray-700">Từ</label>
-          <input
-            id="quiet-hours-start"
-            type="time"
-            value={prefs.quietHoursStart ?? ''}
-            onChange={(e) => save({ quietHoursStart: e.target.value || null })}
-            disabled={saving}
-            className="rounded border border-gray-300 px-2 py-1 text-sm"
-          />
-          <label htmlFor="quiet-hours-end" className="text-sm text-gray-700">Đến</label>
-          <input
-            id="quiet-hours-end"
-            type="time"
-            value={prefs.quietHoursEnd ?? ''}
-            onChange={(e) => save({ quietHoursEnd: e.target.value || null })}
-            disabled={saving}
-            className="rounded border border-gray-300 px-2 py-1 text-sm"
-          />
-        </div>
-      </section>
-
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-gray-900">Ngôn ngữ</h2>
-        <div className="mt-2 flex gap-2">
-          {['vi', 'en'].map((loc) => (
-            <button
-              key={loc}
-              type="button"
-              onClick={() => save({ locale: loc })}
-              disabled={saving}
-              className={`rounded-md border px-3 py-1 text-sm ${
-                prefs.locale === loc
-                  ? 'border-blue-600 bg-blue-50 text-blue-700'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              {loc === 'vi' ? 'Tiếng Việt' : 'English'}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-lg font-medium text-gray-900">Lịch sử gần đây</h2>
-        {logs.length === 0 ? (
-          <p className="mt-2 text-sm text-gray-500">Chưa có notification nào.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-gray-100">
-            {logs.slice(0, 20).map((l) => (
-              <li key={l.id} className="flex items-center justify-between py-2 text-sm">
-                <div>
-                  <div className="font-medium text-gray-900">{l.eventType}</div>
-                  <div className="text-xs text-gray-500">
-                    {l.channel} · {new Date(l.createdAt).toLocaleString('vi-VN')}
-                  </div>
+      <EditorialSection eyebrow="Một." title="Kênh nhận tin" animationDelay={100}>
+        <ul className="divide-y divide-slate-200">
+          {CHANNEL_INFO.map((channel) => {
+            const enabled = !!prefs[channel.key]
+            const isPush = channel.key === 'webPushEnabled'
+            const disabled = saving || (isPush && !pushSupported)
+            return (
+              <li key={channel.key} className="flex items-center gap-4 py-4">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-slate-200 text-slate-600">
+                  <Bell className="h-4 w-4" />
                 </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs ${
-                    l.status === 'sent'
-                      ? 'bg-green-100 text-green-700'
-                      : l.status === 'failed'
-                        ? 'bg-red-100 text-red-700'
-                        : l.status === 'skipped'
-                          ? 'bg-gray-100 text-gray-600'
-                          : 'bg-blue-100 text-blue-700'
-                  }`}
-                >
-                  {l.status}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-slate-900">{channel.label}</div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{channel.desc}</p>
+                  {isPush && !pushSupported && (
+                    <p className="mt-1 text-xs text-amber-700">
+                      Trình duyệt không hỗ trợ Web Push.
+                    </p>
+                  )}
+                  {isPush && pushSupported && !hasPushSub && enabled && (
+                    <p className="mt-1 text-xs text-amber-700">Chưa có đăng ký trình duyệt.</p>
+                  )}
+                </div>
+                <Switch
+                  checked={enabled}
+                  disabled={disabled}
+                  aria-label={`Thông báo ${channel.label}`}
+                  onCheckedChange={() =>
+                    isPush ? void handlePushToggle() : void save({ [channel.key]: !enabled })
+                  }
+                />
               </li>
+            )
+          })}
+        </ul>
+      </EditorialSection>
+
+      <EditorialSection eyebrow="Hai." title="Giờ yên lặng" animationDelay={160}>
+        <div className="flex items-start gap-4">
+          <Clock3 className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-slate-600">
+              Thông báo không khẩn cấp được tạm dừng trong khoảng thời gian này.
+            </p>
+            <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
+              <label className="grid gap-1.5 text-xs text-slate-500" htmlFor="quiet-hours-start">
+                Từ
+                <input
+                  id="quiet-hours-start"
+                  type="time"
+                  value={prefs.quietHoursStart ?? ''}
+                  onChange={(e) => save({ quietHoursStart: e.target.value || null })}
+                  disabled={saving}
+                  className="h-9 border-b border-slate-300 bg-transparent px-1 text-sm text-slate-900 focus:border-brand-600 focus:outline-none"
+                />
+              </label>
+              <label className="grid gap-1.5 text-xs text-slate-500" htmlFor="quiet-hours-end">
+                Đến
+                <input
+                  id="quiet-hours-end"
+                  type="time"
+                  value={prefs.quietHoursEnd ?? ''}
+                  onChange={(e) => save({ quietHoursEnd: e.target.value || null })}
+                  disabled={saving}
+                  className="h-9 border-b border-slate-300 bg-transparent px-1 text-sm text-slate-900 focus:border-brand-600 focus:outline-none"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </EditorialSection>
+
+      <EditorialSection eyebrow="Ba." title="Ngôn ngữ" animationDelay={220}>
+        <div className="flex items-start gap-4">
+          <Globe2 className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {['vi', 'en'].map((locale) => (
+              <button
+                key={locale}
+                type="button"
+                onClick={() => save({ locale })}
+                disabled={saving}
+                aria-pressed={prefs.locale === locale}
+                className={`border-b-2 pb-1 text-sm transition ${prefs.locale === locale ? 'border-slate-900 font-medium text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              >
+                {locale === 'vi' ? 'Tiếng Việt' : 'English'}
+              </button>
             ))}
-          </ul>
-        )}
-      </section>
+          </div>
+        </div>
+      </EditorialSection>
+
+      <EditorialSection
+        eyebrow="Bốn."
+        title="Hoạt động gần đây"
+        animationDelay={280}
+        className="border-b-0"
+      >
+        <div className="flex items-start gap-4">
+          <History className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
+          {logs.length === 0 ? (
+            <p className="text-sm text-slate-500">Chưa có thông báo nào được ghi nhận.</p>
+          ) : (
+            <ul className="w-full divide-y divide-slate-200">
+              {logs.slice(0, 20).map((log) => (
+                <li
+                  key={log.id}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
+                >
+                  <div>
+                    <div className="text-sm font-medium text-slate-800">{log.eventType}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">
+                      {log.channel} · {new Date(log.createdAt).toLocaleString('vi-VN')}
+                    </div>
+                  </div>
+                  <span
+                    className={`border-l-2 pl-2 text-xs font-medium ${log.status === 'sent' ? 'border-emerald-500 text-emerald-700' : log.status === 'failed' ? 'border-rose-500 text-rose-700' : log.status === 'skipped' ? 'border-slate-400 text-slate-600' : 'border-amber-500 text-amber-700'}`}
+                  >
+                    {log.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </EditorialSection>
     </div>
   )
 }

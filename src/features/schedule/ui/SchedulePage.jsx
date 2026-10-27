@@ -29,7 +29,6 @@ import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from 
 import { Download, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-
 import { ConflictWarning } from './ConflictWarning'
 import { DateNavigator } from './DateNavigator'
 import { DayView } from './DayView'
@@ -40,12 +39,7 @@ import { SessionDetailModal } from './SessionDetailModal'
 import { WeekView } from './WeekView'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import {
-  Button,
-  EditorialHero,
-  EditorialSection,
-  EditorialStat,
-} from '@/components/ui'
+import { Button, EditorialHero, EditorialSection, EditorialStat } from '@/components/ui'
 import {
   useDeleteSession,
   useRecurringRules,
@@ -67,7 +61,7 @@ export function SchedulePage() {
   const { sessions: allSessions, isLoading } = useScheduleSessions()
   const { data: rulesData } = useRecurringRules()
   const [view, setView] = useState('week')
-  const [date, setDate] = useState(new Date('2026-10-12T00:00:00+07:00'))
+  const [date, setDate] = useState(() => new Date())
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
@@ -240,10 +234,7 @@ export function SchedulePage() {
         <EditorialStat value={totalCount} caption="Buổi tổng" />
         <EditorialStat value={completedCount} caption="Hoàn thành" severity="mild" />
         <EditorialStat value={scheduledCount} caption="Sắp tới" severity="moderate" />
-        <EditorialStat
-          value={recurringCount}
-          caption="Recurring rules"
-        />
+        <EditorialStat value={recurringCount} caption="Recurring rules" />
       </section>
 
       {/* Toolbar — DateNavigator + Export */}
@@ -257,12 +248,7 @@ export function SchedulePage() {
                 ? `⚠ ${visibleConflicts.length} xung đột`
                 : 'Không có xung đột'}
             </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportIcs}
-              className="gap-1.5"
-            >
+            <Button variant="outline" size="sm" onClick={handleExportIcs} className="gap-1.5">
               <Download className="h-3.5 w-3.5" /> Export ICS
             </Button>
           </div>
@@ -291,11 +277,7 @@ export function SchedulePage() {
 
       {/* Calendar views — GIỮ NGUYÊN (functional grid UI)
           Xem docs/followups/audit-result-schedule-questionbank.md */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         {view === 'month' && (
           <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tháng">
             <MonthView

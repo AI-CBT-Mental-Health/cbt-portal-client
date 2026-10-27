@@ -30,11 +30,7 @@
  */
 import { MessageCircle, Search, ShieldCheck } from 'lucide-react'
 
-import {
-  EditorialCallout,
-  EditorialHero,
-  EditorialStat,
-} from '@/components/ui'
+import { EditorialCallout, EditorialHero, EditorialStat } from '@/components/ui'
 import { useActiveThreadId } from '@/features/chat/data/useActiveThreadId'
 import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
 import { CounselorChatThreadPanel } from '@/features/chat/ui/CounselorChatThreadPanel'
@@ -50,7 +46,7 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
       <aside
         className={[
-          'flex w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px] lg:w-[380px]',
+          'flex min-h-0 w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px] lg:w-[380px]',
           // Mobile: nếu đang mở 1 thread → ẩn list để thread chiếm full
           activeThreadId ? 'hidden md:flex' : 'flex',
         ].join(' ')}
@@ -67,9 +63,7 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
           >
             Hộp thư chat
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Bệnh nhân ẩn danh · bảo mật đầu cuối
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Bệnh nhân ẩn danh · bảo mật đầu cuối</p>
           {/* Search affordance (decorative — list tự filter khi user gõ) */}
           <div className="mt-3 flex items-center gap-2 border-b border-slate-300 px-1 py-1.5 text-xs text-slate-400">
             <Search className="h-3.5 w-3.5" />
@@ -79,7 +73,7 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
             </span>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-hidden" data-testid="chat-inbox-scroll-region">
           <ChatInboxList viewpoint={viewpoint} />
         </div>
       </aside>
@@ -122,15 +116,9 @@ function EmptyInboxState() {
 
         {/* Feature tags — inline hairline underline */}
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px]">
-          <span className="border-b border-emerald-300 pb-0.5 text-emerald-700">
-            Mã hoá E2E
-          </span>
-          <span className="border-b border-brand-300 pb-0.5 text-brand-700">
-            Ẩn danh
-          </span>
-          <span className="border-b border-slate-300 pb-0.5 text-slate-700">
-            Giao bài inline
-          </span>
+          <span className="border-b border-emerald-300 pb-0.5 text-emerald-700">Mã hoá E2E</span>
+          <span className="border-b border-brand-300 pb-0.5 text-brand-700">Ẩn danh</span>
+          <span className="border-b border-slate-300 pb-0.5 text-slate-700">Giao bài inline</span>
         </div>
 
         {/* Quick stat row — EditorialStat 3-up */}

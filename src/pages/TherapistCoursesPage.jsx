@@ -16,16 +16,9 @@
  * Pattern: Editorial (hero + tab bar + row list) — đồng bộ
  * `TherapistAssignmentsPage`.
  */
-import {
-  Clock,
-  Copy,
-  Layers,
-  Pencil,
-  Plus,
-  Target,
-  Trash2,
-} from 'lucide-react'
+import { Clock, Copy, Layers, Pencil, Plus, Send, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
@@ -49,6 +42,7 @@ import {
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
 import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
+import { SendCurriculumDialog } from '@/features/chat/ui/SendCurriculumDialog'
 
 const PAGE_TABS = [
   { id: 'global', label: 'Kho chung' },
@@ -69,6 +63,8 @@ const SEVERITY_LABEL = {
  */
 export function TherapistCoursesPage() {
   const push = useToastStore((s) => s.push)
+  const queryClient = useQueryClient()
+  const [sendingCourse, setSendingCourse] = useState(null)
   // Đọc `?tab=personal` để link từ hồ sơ bệnh nhân mở đúng tab.
   const [searchParams, setSearchParams] = useSearchParams()
   const [tab, setTabState] = useState(
@@ -78,10 +74,7 @@ export function TherapistCoursesPage() {
   /** Đổi tab + đồng bộ query string để link chia sẻ giữ nguyên trạng thái. */
   const setTab = (next) => {
     setTabState(next)
-    setSearchParams(
-      next === 'personal' ? { tab: 'personal' } : {},
-      { replace: true },
-    )
+    setSearchParams(next === 'personal' ? { tab: 'personal' } : {}, { replace: true })
   }
 
   const { data: globalData, isLoading: loadingGlobal } = useGlobalCurricula()
@@ -142,6 +135,7 @@ export function TherapistCoursesPage() {
         await updateMutation.mutateAsync({ id: editing.id, patch })
         push('success', 'Đã lưu thay đổi chương trình giảng dạy.')
       }
+      await queryClient.invalidateQueries({ queryKey: ['curricula', 'mine'] })
       setEditing(null)
     } catch (err) {
       // Giữ modal mở — `CourseEditorModal` tự hiển thị lỗi qua prop `error`.
@@ -246,6 +240,7 @@ export function TherapistCoursesPage() {
                 isPending={cloneMutation.isPending}
                 onClone={() => handleClone(c)}
                 onEdit={() => setEditing(c)}
+                onSend={() => setSendingCourse(c)}
                 onRequestDelete={() => setDeletingId(c.id)}
               />
             ))}
@@ -254,6 +249,8 @@ export function TherapistCoursesPage() {
       </EditorialSection>
 
       {/* Modal edit — dùng chung với trang admin. */}
+      <SendCurriculumDialog course={sendingCourse} onClose={() => setSendingCourse(null)} />
+
       <CourseEditorModal
         open={!!editing}
         course={editing}
@@ -289,6 +286,7 @@ function CurriculumRow({
   isPending,
   onClone,
   onEdit,
+  onSend,
   onRequestDelete,
 }) {
   return (
@@ -345,6 +343,15 @@ function CurriculumRow({
             </button>
           ) : (
             <>
+              <button
+                type="button"
+                onClick={onSend}
+                disabled={isPending}
+                className="group inline-flex items-center gap-1.5 border-b border-brand-700 pb-0.5 font-medium text-brand-800 transition hover:border-brand-600 hover:text-brand-700 disabled:opacity-50"
+                aria-label={`Gửi ${c.title} vào chat`}
+              >
+                <Send className="h-3.5 w-3.5" /> Gửi vào chat
+              </button>
               <button
                 type="button"
                 onClick={onEdit}

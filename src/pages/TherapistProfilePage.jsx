@@ -187,16 +187,9 @@ export function TherapistProfilePage() {
       {activeTab === 'overview' && <OverviewTab counselor={counselor} />}
       {activeTab === 'education' && <EducationTab counselor={counselor} />}
       {activeTab === 'modalities' && <ModalitiesTab counselor={counselor} />}
-      {activeTab === 'availability' && (
-        <AvailabilityTab counselor={counselor} userId={user?.id} />
-      )}
+      {activeTab === 'availability' && <AvailabilityTab counselor={counselor} userId={user?.id} />}
       {activeTab === 'edit' && (
-        <EditTab
-          user={user}
-          counselor={counselor}
-          onSave={handleSaveProfile}
-          isSaving={isSaving}
-        />
+        <EditTab user={user} counselor={counselor} onSave={handleSaveProfile} isSaving={isSaving} />
       )}
     </div>
   )
@@ -206,33 +199,23 @@ function OverviewTab({ counselor }) {
   if (!counselor) return null
   return (
     <div className="space-y-12">
-      <EditorialSection
-        eyebrow="Phương pháp."
-        title="Cách tiếp cận trị liệu"
-        animationDelay={120}
-      >
+      <EditorialSection eyebrow="Phương pháp." title="Cách tiếp cận trị liệu" animationDelay={120}>
         <p className="text-[15px] leading-relaxed text-slate-700">{counselor.approach}</p>
         <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-[12px] uppercase tracking-[0.14em] text-slate-500">
           {(counselor.specialty || []).map((s) => (
-            <span key={s} className="border-b border-slate-300 pb-0.5">{s}</span>
+            <span key={s} className="border-b border-slate-300 pb-0.5">
+              {s}
+            </span>
           ))}
         </div>
       </EditorialSection>
 
       <div className="grid gap-12 md:grid-cols-2">
-        <EditorialSection
-          eyebrow="Ngôn ngữ."
-          title="Hỗ trợ đa ngôn ngữ"
-          animationDelay={180}
-        >
+        <EditorialSection eyebrow="Ngôn ngữ." title="Hỗ trợ đa ngôn ngữ" animationDelay={180}>
           <p className="text-[15px] text-slate-700">{counselor.languages}</p>
         </EditorialSection>
 
-        <EditorialSection
-          eyebrow="Vị trí."
-          title="Nơi công tác"
-          animationDelay={240}
-        >
+        <EditorialSection eyebrow="Vị trí." title="Nơi công tác" animationDelay={240}>
           <p className="text-[15px] text-slate-700">{counselor.location}</p>
           <div className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-slate-500">
             <Video className="h-3.5 w-3.5" />
@@ -247,10 +230,7 @@ function OverviewTab({ counselor }) {
         animationDelay={300}
         className="border-b-0"
       >
-        <div
-          className="ed-rise grid gap-8 sm:grid-cols-3"
-          style={{ animationDelay: '360ms' }}
-        >
+        <div className="ed-rise grid gap-8 sm:grid-cols-3" style={{ animationDelay: '360ms' }}>
           <EditorialStat
             value={
               counselor.pricePerSession
@@ -270,10 +250,7 @@ function OverviewTab({ counselor }) {
             }
             caption="Lịch tiếp theo"
           />
-          <EditorialStat
-            value={counselor.responseTime || '—'}
-            caption="Phản hồi"
-          />
+          <EditorialStat value={counselor.responseTime || '—'} caption="Phản hồi" />
         </div>
       </EditorialSection>
     </div>
@@ -284,11 +261,7 @@ function EducationTab({ counselor }) {
   if (!counselor) return null
   return (
     <div className="space-y-12">
-      <EditorialSection
-        eyebrow="Học vấn."
-        title="Hành trình đào tạo"
-        animationDelay={120}
-      >
+      <EditorialSection eyebrow="Học vấn." title="Hành trình đào tạo" animationDelay={120}>
         <ol className="divide-y divide-slate-200">
           {(counselor.education || []).map((e, i) => (
             <li key={i} className="py-4">
@@ -311,11 +284,7 @@ function EducationTab({ counselor }) {
         </ol>
       </EditorialSection>
 
-      <EditorialSection
-        eyebrow="Chứng chỉ."
-        title="Chứng chỉ hành nghề"
-        animationDelay={180}
-      >
+      <EditorialSection eyebrow="Chứng chỉ." title="Chứng chỉ hành nghề" animationDelay={180}>
         <ol className="divide-y divide-slate-200">
           {(counselor.certifications || []).map((c, i) => (
             <li key={i} className="py-3">
@@ -499,9 +468,18 @@ function EditTab({ user, counselor, onSave, isSaving }) {
     languages: counselor?.languages ?? '',
     location: counselor?.location ?? '',
     pricePerSession: counselor?.pricePerSession ?? 0,
+    experience: counselor?.experience ?? 0,
     responseTime: counselor?.responseTime ?? '',
     specialty: counselor?.specialty ?? [],
-    modalities: counselor?.modalities ?? [],
+    languages: Array.isArray(counselor?.languages)
+      ? counselor.languages.join(', ')
+      : (counselor?.languages ?? ''),
+    certifications: counselor?.certifications ?? [],
+    education: counselor?.education ?? [],
+    sessionFormats: counselor?.sessionFormats ?? [],
+    modalities: counselor?.modalities ?? counselor?.treatmentModalities ?? [],
+    crisisCompetent: counselor?.crisisCompetent ?? false,
+    maxSeverity: counselor?.maxSeverity ?? '',
   })
   const [error, setError] = useState(null)
   const navigate = useNavigate()
@@ -510,8 +488,9 @@ function EditTab({ user, counselor, onSave, isSaving }) {
   // Dùng state `lastSyncedId` thay vì useEffect + setState để khớp pattern
   // "adjust state during render" của các modal khác trong project (xem
   // SessionDetailModal) — tránh cảnh báo cascading setState trong effect.
-  const [lastSyncedId, setLastSyncedId] = useState(counselor?.id ?? null)
-  if (counselor?.id !== lastSyncedId && !form.__dirty) {
+  const counselorId = counselor?.id ?? null
+  const [lastSyncedId, setLastSyncedId] = useState(counselorId)
+  if (counselorId !== lastSyncedId && !form.__dirty) {
     setLastSyncedId(counselor?.id ?? null)
     setForm({
       fullName: counselor?.fullName ?? '',
@@ -521,9 +500,18 @@ function EditTab({ user, counselor, onSave, isSaving }) {
       languages: counselor?.languages ?? '',
       location: counselor?.location ?? '',
       pricePerSession: counselor?.pricePerSession ?? 0,
+      experience: counselor?.experience ?? 0,
       responseTime: counselor?.responseTime ?? '',
       specialty: counselor?.specialty ?? [],
-      modalities: counselor?.modalities ?? [],
+      languages: Array.isArray(counselor?.languages)
+        ? counselor.languages.join(', ')
+        : (counselor?.languages ?? ''),
+      certifications: counselor?.certifications ?? [],
+      education: counselor?.education ?? [],
+      sessionFormats: counselor?.sessionFormats ?? [],
+      modalities: counselor?.modalities ?? counselor?.treatmentModalities ?? [],
+      crisisCompetent: counselor?.crisisCompetent ?? false,
+      maxSeverity: counselor?.maxSeverity ?? '',
     })
   }
 
@@ -553,11 +541,7 @@ function EditTab({ user, counselor, onSave, isSaving }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-12">
-      <EditorialSection
-        eyebrow="Cá nhân."
-        title="Thông tin cơ bản"
-        animationDelay={120}
-      >
+      <EditorialSection eyebrow="Cá nhân." title="Thông tin cơ bản" animationDelay={120}>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <Label htmlFor="fullName">Họ tên</Label>
@@ -622,6 +606,17 @@ function EditTab({ user, counselor, onSave, isSaving }) {
             />
           </div>
           <div>
+            <Label htmlFor="experience">Số năm kinh nghiệm</Label>
+            <Input
+              id="experience"
+              type="number"
+              min="0"
+              max="80"
+              value={form.experience}
+              onChange={(e) => handleChange('experience', Number(e.target.value) || 0)}
+            />
+          </div>
+          <div>
             <Label htmlFor="responseTime">Thời gian phản hồi</Label>
             <Input
               id="responseTime"
@@ -638,10 +633,160 @@ function EditTab({ user, counselor, onSave, isSaving }) {
               min="0"
               step="50000"
               value={form.pricePerSession}
+              onChange={(e) => handleChange('pricePerSession', Number(e.target.value) || 0)}
+            />
+          </div>
+        </div>
+      </EditorialSection>
+
+      <EditorialSection
+        eyebrow="Hồ sơ."
+        title="Chuyên khoa & thông tin công khai"
+        animationDelay={210}
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <Label htmlFor="specialty">Chuyên khoa (phân tách bằng dấu phẩy)</Label>
+            <Input
+              id="specialty"
+              value={form.specialty.join(', ')}
               onChange={(e) =>
-                handleChange('pricePerSession', Number(e.target.value) || 0)
+                handleChange(
+                  'specialty',
+                  e.target.value
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                )
               }
             />
+          </div>
+          <div>
+            <Label htmlFor="sessionFormats">Hình thức buổi (phân tách bằng dấu phẩy)</Label>
+            <Input
+              id="sessionFormats"
+              value={form.sessionFormats.join(', ')}
+              onChange={(e) =>
+                handleChange(
+                  'sessionFormats',
+                  e.target.value
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                )
+              }
+            />
+          </div>
+          <div>
+            <Label htmlFor="maxSeverity">Mức độ ca tối đa</Label>
+            <Input
+              id="maxSeverity"
+              value={form.maxSeverity}
+              onChange={(e) => handleChange('maxSeverity', e.target.value)}
+            />
+          </div>
+          <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={form.crisisCompetent}
+              onChange={(e) => handleChange('crisisCompetent', e.target.checked)}
+            />
+            Được đào tạo xử lý khủng hoảng
+          </label>
+          <div className="md:col-span-2">
+            <Label htmlFor="certifications">Chứng chỉ (mỗi dòng một chứng chỉ)</Label>
+            <textarea
+              id="certifications"
+              rows={3}
+              value={form.certifications.join('\\n')}
+              onChange={(e) =>
+                handleChange(
+                  'certifications',
+                  e.target.value
+                    .split('\\n')
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                )
+              }
+              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <Label>Học vấn</Label>
+            <div className="space-y-3">
+              {form.education.map((item, index) => (
+                <div
+                  key={`${item.degree}-${index}`}
+                  className="grid gap-3 md:grid-cols-[1fr_1fr_120px_auto]"
+                >
+                  <Input
+                    aria-label={`Bằng cấp ${index + 1}`}
+                    value={item.degree}
+                    placeholder="Bằng cấp"
+                    onChange={(e) =>
+                      handleChange(
+                        'education',
+                        form.education.map((entry, i) =>
+                          i === index ? { ...entry, degree: e.target.value } : entry,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    aria-label={`Cơ sở đào tạo ${index + 1}`}
+                    value={item.institution}
+                    placeholder="Cơ sở đào tạo"
+                    onChange={(e) =>
+                      handleChange(
+                        'education',
+                        form.education.map((entry, i) =>
+                          i === index ? { ...entry, institution: e.target.value } : entry,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    aria-label={`Năm tốt nghiệp ${index + 1}`}
+                    type="number"
+                    min="1900"
+                    max="2200"
+                    value={item.year}
+                    onChange={(e) =>
+                      handleChange(
+                        'education',
+                        form.education.map((entry, i) =>
+                          i === index ? { ...entry, year: Number(e.target.value) || 1900 } : entry,
+                        ),
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="text-sm text-rose-700"
+                    onClick={() =>
+                      handleChange(
+                        'education',
+                        form.education.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    Xoá
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="border-b border-slate-800 pb-0.5 text-sm font-medium"
+                onClick={() =>
+                  handleChange('education', [
+                    ...form.education,
+                    { degree: '', institution: '', year: new Date().getFullYear() },
+                  ])
+                }
+              >
+                Thêm bằng cấp
+              </button>
+            </div>
           </div>
         </div>
       </EditorialSection>
@@ -680,11 +825,7 @@ function EditTab({ user, counselor, onSave, isSaving }) {
       )}
 
       <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => navigate('/therapist/dashboard')}
-        >
+        <Button type="button" variant="outline" onClick={() => navigate('/therapist/dashboard')}>
           Huỷ bỏ
         </Button>
         <Button type="submit" variant="brand" disabled={isSaving} className="gap-1.5">
