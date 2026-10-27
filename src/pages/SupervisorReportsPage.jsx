@@ -1,10 +1,4 @@
-import {
-  CheckCircle2,
-  Clock,
-  TrendingDown,
-  TrendingUp,
-  Users,
-} from 'lucide-react'
+import { CheckCircle2, Clock, TrendingDown, TrendingUp, Users } from 'lucide-react'
 
 import {
   Badge,
@@ -125,7 +119,11 @@ export function SupervisorReportsPage() {
           {kpiCards.map((k) => {
             const Icon = k.Icon
             return (
-              <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+              <div
+                key={k.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
@@ -151,10 +149,7 @@ export function SupervisorReportsPage() {
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy dữ liệu phiên tuần." />
         ) : totalWeekly === 0 ? (
-          <EditorialEmpty
-            eyebrow="Mới."
-            message="Chưa có phiên nào trong tuần này."
-          />
+          <EditorialEmpty eyebrow="Mới." message="Chưa có phiên nào trong tuần này." />
         ) : (
           <EditorialRowList stagger={240} increment={50} scroll="Danh sách phiên trong tuần">
             {weeklyFull.map((d) => {
@@ -197,10 +192,7 @@ export function SupervisorReportsPage() {
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy phân bố PHQ-9." />
         ) : totalPhq9 === 0 ? (
-          <EditorialEmpty
-            eyebrow="Mới."
-            message="Chưa có dữ liệu PHQ-9."
-          />
+          <EditorialEmpty eyebrow="Mới." message="Chưa có dữ liệu PHQ-9." />
         ) : (
           <EditorialRowList stagger={340} increment={50} scroll="Danh sách phiên trong tuần">
             {phq9Distribution.map((b, idx) => (
@@ -245,9 +237,14 @@ export function SupervisorReportsPage() {
             message="Chưa có chương trình giảng dạy nào được gán cho bệnh nhân."
           />
         ) : (
-          <EditorialRowList stagger={440} increment={50} scroll="Danh sách hiệu quả theo chương trình giảng dạy">
+          <EditorialRowList
+            stagger={440}
+            increment={50}
+            scroll="Danh sách hiệu quả theo chương trình giảng dạy"
+          >
             {curriculumCompletion.map((c) => {
-              const completionPct = Math.round((c.completed / c.enrolled) * 100)
+              const completionPct =
+                c.enrolled > 0 ? Math.round((c.completed / c.enrolled) * 100) : 0
               const improvementPct = Math.round(c.avgImprovement ?? 0)
               return (
                 <EditorialRow key={c.curriculumId}>

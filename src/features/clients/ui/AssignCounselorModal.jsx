@@ -17,7 +17,16 @@
 import { AlertTriangle, CheckCircle2, Loader2, UserCheck, UserMinus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button, Drawer, Label, Select } from '@/components/ui'
+import {
+  Button,
+  Drawer,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui'
 import { useClaimClient, useReassignClient } from '@/features/clients/data/useClaimClient'
 
 /**
@@ -132,7 +141,9 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">{client.fullName}</div>
           {client.anonCode && (
-            <div className="text-[11px] text-[var(--color-muted)]">Mã ẩn danh: {client.anonCode}</div>
+            <div className="text-[11px] text-[var(--color-muted)]">
+              Mã ẩn danh: {client.anonCode}
+            </div>
           )}
         </div>
       </div>
@@ -147,19 +158,31 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
         <div className="space-y-1.5">
           <Label htmlFor="reassign-counselor">Chọn counselor mới</Label>
           <Select
-            id="reassign-counselor"
             value={selectedCounselorId}
-            onChange={(e) => setSelectedCounselorId(e.target.value)}
+            onValueChange={setSelectedCounselorId}
             disabled={isPending}
           >
-            <option value="">— Chọn —</option>
-            {availableCounselors
-              .filter((c) => c.id !== currentCounselor?.id)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.fullName}
-                </option>
-              ))}
+            <SelectTrigger id="reassign-counselor" className="h-9 text-[13px]">
+              <SelectValue placeholder="Chọn counselor" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableCounselors
+                .filter((c) => c.id !== currentCounselor?.id)
+                .map((c) => (
+                  <SelectItem key={c.id} value={c.id} className="py-2.5">
+                    <span className="block font-medium">{c.fullName}</span>
+                    <span className="block whitespace-normal text-xs text-slate-500">
+                      {c.specialty?.length ? c.specialty.join(', ') : 'Chưa cập nhật chuyên môn'}
+                      {Number.isFinite(c.experience) ? ` · ${c.experience} năm kinh nghiệm` : ''}
+                    </span>
+                    {c.bio && (
+                      <span className="block whitespace-normal text-xs text-slate-500">
+                        {c.bio}
+                      </span>
+                    )}
+                  </SelectItem>
+                ))}
+            </SelectContent>
           </Select>
         </div>
       )}
@@ -168,14 +191,17 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
         <div className="flex items-start gap-1.5">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <div>
-            Mọi <strong>yêu cầu kết nối đang chờ</strong> của bệnh nhân này
-            sẽ bị huỷ tự động. Hành động này được ghi vào audit log.
+            Mọi <strong>yêu cầu kết nối đang chờ</strong> của bệnh nhân này sẽ bị huỷ tự động. Hành
+            động này được ghi vào audit log.
           </div>
         </div>
       </div>
 
       {errorMsg && (
-        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+        >
           {errorMsg}
         </div>
       )}

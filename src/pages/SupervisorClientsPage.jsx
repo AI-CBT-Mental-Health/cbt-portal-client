@@ -1,5 +1,6 @@
-import { Award, UserCheck, UserMinus, UserPlus } from 'lucide-react'
+import { Award, MessageCircle, UserCheck, UserMinus, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   EditorialEmpty,
@@ -12,8 +13,10 @@ import {
 import { severityColor, severityLabel } from '@/core/format'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
+import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
+import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { cn } from '@/lib/utils'
 import { SEVERITY, SEVERITY_RANK, clientSeverity } from '@/shared/constants/severity'
 
@@ -75,13 +78,15 @@ export function SupervisorClientsPage() {
   const clients = useMemo(() => {
     const list = (clientsData || []).map((c) => ({ ...c }))
     return list.sort(
-      (a, b) =>
-        (SEVERITY_RANK[clientSeverity(a)] ?? 9) - (SEVERITY_RANK[clientSeverity(b)] ?? 9),
+      (a, b) => (SEVERITY_RANK[clientSeverity(a)] ?? 9) - (SEVERITY_RANK[clientSeverity(b)] ?? 9),
     )
   }, [clientsData])
 
   const unassigned = useMemo(
-    () => (unassignedData || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
+    () =>
+      (unassignedData || [])
+        .slice()
+        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
     [unassignedData],
   )
 
@@ -173,10 +178,7 @@ export function SupervisorClientsPage() {
         isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách bệnh nhân." />
         ) : visible.length === 0 ? (
-          <EditorialEmpty
-            eyebrow="Trống."
-            message="Không có bệnh nhân nào khớp bộ lọc."
-          />
+          <EditorialEmpty eyebrow="Trống." message="Không có bệnh nhân nào khớp bộ lọc." />
         ) : (
           <EditorialSection title="Danh sách" animationDelay={120} className="border-b-0">
             {/* Khung cuộn cố định: chiều cao section không phình theo số
@@ -189,15 +191,15 @@ export function SupervisorClientsPage() {
               hasMore={hasNextClients}
               isLoadingMore={isFetchingNextClients}
             >
-                {visible.map((c) => (
-                  <ClientRow
-                    key={c.id}
-                    client={c}
-                    onReassign={openReassign}
-                    onUnassign={openUnassign}
-                  />
-                ))}
-              </EditorialRowList>
+              {visible.map((c) => (
+                <ClientRow
+                  key={c.id}
+                  client={c}
+                  onReassign={openReassign}
+                  onUnassign={openUnassign}
+                />
+              ))}
+            </EditorialRowList>
           </EditorialSection>
         )
       ) : (
@@ -224,9 +226,8 @@ export function SupervisorClientsPage() {
             ? {
                 id: actionTarget.assignedCounselorId,
                 fullName:
-                  counselorsData?.counselors?.find(
-                    (c) => c.id === actionTarget.assignedCounselorId,
-                  )?.fullName ?? actionTarget.assignedCounselorId,
+                  counselorsData?.counselors?.find((c) => c.id === actionTarget.assignedCounselorId)
+                    ?.fullName ?? actionTarget.assignedCounselorId,
               }
             : null
         }
@@ -236,6 +237,7 @@ export function SupervisorClientsPage() {
 }
 
 function ClientRow({ client, onReassign, onUnassign }) {
+  const navigate = useNavigate()
   const sev = clientSeverity(client)
   return (
     <EditorialRow>
@@ -281,6 +283,7 @@ function ClientRow({ client, onReassign, onUnassign }) {
 
         {/* CTA inline-links */}
         <div className="flex shrink-0 items-center gap-4">
+          <SupervisorClientChatButton client={client} navigate={navigate} />
           {client.assignedCounselorId ? (
             <>
               <button
@@ -316,14 +319,51 @@ function ClientRow({ client, onReassign, onUnassign }) {
   )
 }
 
-function UnassignedList({
-  clients,
-  isLoading,
-  onReassign,
-  onLoadMore,
-  hasMore,
-  isLoadingMore,
-}) {
+function SupervisorClientChatButton({ client, navigate }) {
+  const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
+  const createThread = useCreateSupervisionThread()
+  const [error, setError] = useState('')
+
+  const handleOpen = async () => {
+    setError('')
+    try {
+      const thread = await createThread.mutateAsync({ clientId: client.id })
+      setActiveThread({
+        threadId: thread.id,
+        clientId: thread.clientId,
+        clientAlias: thread.clientAlias,
+      })
+      navigate('/supervisor/chat')
+    } catch (err) {
+      setError(err?.message || 'Không mở được cuộc trò chuyện')
+    }
+  }
+
+  return (
+    <span className="relative">
+      <button
+        type="button"
+        onClick={handleOpen}
+        disabled={createThread.isPending}
+        aria-label={`Nhắn tin với ${client.fullName}`}
+        title="Chủ động nhắn tin"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-sky-700 hover:bg-sky-50 disabled:opacity-50"
+      >
+        <MessageCircle className="h-4 w-4" />
+      </button>
+      {error && (
+        <span
+          role="alert"
+          className="absolute right-0 top-full z-10 w-56 bg-white p-2 text-xs text-rose-700 shadow-lg"
+        >
+          {error}
+        </span>
+      )}
+    </span>
+  )
+}
+
+function UnassignedList({ clients, isLoading, onReassign, onLoadMore, hasMore, isLoadingMore }) {
   if (isLoading) {
     return <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
   }
@@ -339,18 +379,18 @@ function UnassignedList({
     <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
       {/* Khung cuộn cố định: chiều cao section không phình theo số bệnh
           nhân — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList
-              stagger={140}
-              increment={50}
-              scroll="Danh sách bệnh nhân chờ"
-              onLoadMore={onLoadMore}
-              hasMore={hasMore}
-              isLoadingMore={isLoadingMore}
-            >
-          {clients.map((c) => (
-            <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
-          ))}
-        </EditorialRowList>
+      <EditorialRowList
+        stagger={140}
+        increment={50}
+        scroll="Danh sách bệnh nhân chờ"
+        onLoadMore={onLoadMore}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+      >
+        {clients.map((c) => (
+          <ClientRow key={c.id} client={c} onReassign={onReassign} onUnassign={() => {}} />
+        ))}
+      </EditorialRowList>
     </EditorialSection>
   )
 }

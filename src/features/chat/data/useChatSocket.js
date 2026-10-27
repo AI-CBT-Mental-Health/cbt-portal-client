@@ -15,10 +15,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
 
 import { apiFetch } from '@/core/http/httpClient'
-import {
-  flattenInfinitePages,
-  useInfiniteList,
-} from '@/features/list-view/data/useInfiniteList'
+import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
 const RESOURCE = 'chat'
 
@@ -123,17 +120,16 @@ export function useMarkThreadRead() {
 /**
  * Mở (hoặc lấy lại) thread giám sát giữa client và giám sát viên.
  *
- * Server tự chọn supervisor phụ trách — client không gửi `supervisorId`.
- * Client phải hoàn tất đánh giá ban đầu thì mới mở được (BE trả 422 nếu
- * chưa), vì supervisor cần hồ sơ để duyệt bác sĩ.
+ * Client bỏ trống options để server tự chọn supervisor; supervisor truyền
+ * clientId để mở thread chủ động với client trong phạm vi phụ trách.
  */
 export function useCreateSupervisionThread() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (/** @type {{clientId?: string}} */ options) => {
       const data = await apiFetch('/chat/threads/supervision', {
         method: 'POST',
-        body: JSON.stringify({}),
+        body: JSON.stringify(options),
       })
       return /** @type {{thread: ChatThread}} */ (data).thread
     },

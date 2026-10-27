@@ -64,9 +64,10 @@ export function useMyCounselorProfile() {
   const { data, isLoading, isError } = useCounselor(user?.role === 'therapist' ? user.id : null)
   // `data` co the la object counselor (GET :id) hoac wrapper {counselor}
   // (mutation) — defensive flatten.
-  const counselor = data && typeof data === 'object' && 'counselor' in data && data.counselor
-    ? data.counselor
-    : data
+  const counselor =
+    data && typeof data === 'object' && 'counselor' in data && data.counselor
+      ? data.counselor
+      : data
   return { counselor, isLoading, isError }
 }
 
@@ -80,10 +81,11 @@ export function useMyCounselorProfile() {
  * @param {{
  *   phq9Score?: number, crisis?: boolean, populations?: string[],
  *   specialtyNeeded?: string[], preferredFormat?: string,
- *   intakeText?: string, ageGroup?: string, limit?: number,
+ *   intakeText?: string, ageGroup?: string, limit?: number, recommend?: boolean,
  * }} needs
  */
-export function useRankedCounselors(needs = {}, { enabled = true } = {}) {  const {
+export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
+  const {
     phq9Score,
     crisis,
     populations,
@@ -92,6 +94,7 @@ export function useRankedCounselors(needs = {}, { enabled = true } = {}) {  cons
     intakeText,
     ageGroup,
     limit,
+    recommend,
   } = needs
 
   return useQuery({
@@ -107,6 +110,7 @@ export function useRankedCounselors(needs = {}, { enabled = true } = {}) {  cons
           intakeText,
           ageGroup,
           limit,
+          recommend: recommend ? 1 : undefined,
         },
       }),
     enabled,

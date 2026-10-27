@@ -31,6 +31,12 @@ vi.mock('@/features/clients/data/useClaimClient', () => ({
 vi.mock('@/features/clients/ui/AssignCounselorModal', () => ({
   AssignCounselorModal: () => null,
 }))
+vi.mock('@/features/chat/data/useChatSocket', () => ({
+  useCreateSupervisionThread: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}))
+vi.mock('@/stores/activeThreadStore', () => ({
+  useActiveThreadStore: () => vi.fn(),
+}))
 vi.mock('@/features/counselors/data/useCounselors', () => ({
   useCounselors: () => ({ data: { counselors: [] } }),
 }))
@@ -38,7 +44,13 @@ vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useMyClients: () => ({
     clients: [
       // `moderately_severe` (gạch dưới) — chuẩn canonical của `clientSeverity()`.
-      { id: 'c1', fullName: 'Trần Văn A', phq9Score: 17, severity: 'moderately_severe', status: 'active' },
+      {
+        id: 'c1',
+        fullName: 'Trần Văn A',
+        phq9Score: 17,
+        severity: 'moderately_severe',
+        status: 'active',
+      },
       { id: 'c2', fullName: 'Nguyễn Thị B', phq9Score: 24, severity: 'severe', status: 'active' },
       { id: 'c3', fullName: 'Lê Văn C', phq9Score: 7, severity: 'mild', status: 'inactive' },
       // Mức ngưỡng của "Cần lưu ý" — trung bình trở lên thì vào.

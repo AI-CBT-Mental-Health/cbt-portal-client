@@ -44,6 +44,11 @@ import {
   EditorialStat,
   EditorialTabBar,
   Textarea,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import {
@@ -52,7 +57,7 @@ import {
   useSupervisorReject,
   useSupervisorReviewQueue,
 } from '@/features/connection-requests/data/useConnectionRequests'
-import { useCounselors } from '@/features/counselors/data/useCounselors'
+import { useCounselors, useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { cn } from '@/lib/utils'
 
 const TABS = [
@@ -174,6 +179,17 @@ function ReviewRow({ request }) {
   const approve = useSupervisorApprove()
   const reject = useSupervisorReject()
   const { data: counselorsData } = useCounselors()
+  const { data: rankedData } = useRankedCounselors(
+    {
+      phq9Score: request.intake?.phq9Score,
+      crisis: request.intake?.phq9Crisis,
+      intakeText: request.intake?.broadGoal,
+      ageGroup: request.intake?.ageGroup,
+      limit: 20,
+      recommend: true,
+    },
+    { enabled: Boolean(request.intake) },
+  )
 
   const [mode, setMode] = useState(null) // null | 'reject' | 'suggest'
   const [reason, setReason] = useState('')
@@ -184,10 +200,14 @@ function ReviewRow({ request }) {
   const busy = approve.isPending || reject.isPending
 
   const counselors = counselorsData?.counselors ?? []
+  const rankedById = new Map((rankedData?.counselors ?? []).map((c) => [c.id, c]))
 
   const handleApprove = async () => {
     try {
-      await approve.mutateAsync({ id: request.id, note: reason.trim() || null })
+      await approve.mutateAsync({
+        id: request.id,
+        ...(reason.trim() ? { note: reason.trim() } : {}),
+      })
       push('success', 'Đã duyệt yêu cầu — bệnh nhân được kết nối')
     } catch (err) {
       push('error', explainReviewError(err, 'approve'))
@@ -385,21 +405,47 @@ function ReviewRow({ request }) {
                   <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
                     Bác sĩ đề xuất
                   </div>
-                  <select
+                  <Select
                     value={suggestedCounselorId}
-                    onChange={(e) => setSuggestedCounselorId(e.target.value)}
-                    className="h-9 w-full border border-slate-300 bg-white px-2 text-[13px] text-slate-800"
-                    data-testid="supervisor-review-suggest-select"
+                    onValueChange={setSuggestedCounselorId}
+                    disabled={busy}
                   >
-                    <option value="">— Chọn bác sĩ —</option>
-                    {counselors
-                      .filter((c) => c.id !== request.counselorId)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.fullName || c.id}
-                        </option>
-                      ))}
-                  </select>
+                    <SelectTrigger data-testid="supervisor-review-suggest-select">
+                      <SelectValue placeholder="Chọn bác sĩ phù hợp" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {counselors
+                        .filter((c) => c.id !== request.counselorId)
+                        .map((c) => {
+                          const ranked = rankedById.get(c.id)
+                          const specialties = Array.isArray(c.specialty) ? c.specialty : []
+                          const fit = ranked?.reasons ?? []
+                          return (
+                            <SelectItem key={c.id} value={c.id} className="py-2.5">
+                              <span className="block font-medium">{c.fullName || c.id}</span>
+                              <span className="block whitespace-normal text-xs text-slate-500">
+                                {specialties.length
+                                  ? specialties.join(', ')
+                                  : 'Chưa cập nhật chuyên môn'}
+                                {Number.isFinite(c.experience)
+                                  ? ` · ${c.experience} năm kinh nghiệm`
+                                  : ''}
+                              </span>
+                              <span className="block whitespace-normal text-xs text-slate-500">
+                                {fit.length
+                                  ? fit.join(' · ')
+                                  : ranked
+                                    ? `Điểm phù hợp ${ranked.matchScore}%`
+                                    : c.bio || 'Chưa có dữ liệu phù hợp cụ thể'}
+                                {c.certifications?.length
+                                  ? ` · ${c.certifications.slice(0, 2).join(', ')}`
+                                  : ''}
+                              </span>
+                            </SelectItem>
+                          )
+                        })}
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
 

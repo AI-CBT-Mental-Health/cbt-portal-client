@@ -54,7 +54,23 @@ vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
 }))
 
 vi.mock('@/features/counselors/data/useCounselors', () => ({
-  useCounselors: () => ({ data: { counselors: [] } }),
+  useCounselors: () => ({
+    data: {
+      counselors: [
+        {
+          id: 't-2',
+          fullName: 'BS. Nguyễn C',
+          specialty: ['Lo âu'],
+          experience: 8,
+          certifications: ['CBT nâng cao'],
+          bio: 'Kinh nghiệm hỗ trợ lo âu',
+        },
+      ],
+    },
+  }),
+  useRankedCounselors: () => ({
+    data: { counselors: [{ id: 't-2', reasons: ['Chuyên môn khớp nhu cầu'] }] },
+  }),
 }))
 
 vi.mock('@/app/providers/toastStore', () => ({

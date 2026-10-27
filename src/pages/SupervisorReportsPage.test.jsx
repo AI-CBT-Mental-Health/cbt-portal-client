@@ -23,7 +23,12 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 
 // Mock hook mới — mỗi test override trước khi render.
@@ -65,9 +70,38 @@ const FULL_ANALYTICS = {
     { bucket: '20–27 (nặng)', count: 3, percent: 7 },
   ],
   curriculumCompletion: [
-    { curriculumId: 'curriculum-depression-001', curriculumName: 'Brief CBT — Trầm cảm', enrolled: 18, completed: 12, rate: 67, avgImprovement: 52 },
-    { curriculumId: 'curriculum-anxiety-001', curriculumName: 'Brief CBT — Lo âu', enrolled: 14, completed: 9, rate: 64, avgImprovement: 47 },
-    { curriculumId: 'curriculum-panic-ptsd-001', curriculumName: 'Brief CBT — Panic/PTSD', enrolled: 6, completed: 3, rate: 50, avgImprovement: 38 },
+    {
+      curriculumId: 'curriculum-depression-001',
+      curriculumName: 'Brief CBT — Trầm cảm',
+      enrolled: 18,
+      completed: 12,
+      rate: 67,
+      avgImprovement: 52,
+    },
+    {
+      curriculumId: 'curriculum-anxiety-001',
+      curriculumName: 'Brief CBT — Lo âu',
+      enrolled: 14,
+      completed: 9,
+      rate: 64,
+      avgImprovement: 47,
+    },
+    {
+      curriculumId: 'curriculum-panic-ptsd-001',
+      curriculumName: 'Brief CBT — Panic/PTSD',
+      enrolled: 6,
+      completed: 3,
+      rate: 50,
+      avgImprovement: 38,
+    },
+    {
+      curriculumId: 'curriculum-empty-001',
+      curriculumName: 'Chưa có lượt ghi danh',
+      enrolled: 0,
+      completed: 0,
+      rate: 0,
+      avgImprovement: 0,
+    },
   ],
 }
 
@@ -159,6 +193,9 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Brief CBT — Trầm cảm')
     expect(html).toContain('Brief CBT — Lo âu')
     expect(html).toContain('Brief CBT — Panic/PTSD')
+    expect(html).toContain('Chưa có lượt ghi danh')
+    expect(html).not.toContain('0/0 (NaN%)')
+    expect(html).toContain('(<!-- -->0<!-- -->%)')
     // Badge completion ratio hiển thị (12/18 (67%)) — React render text node
     // cách nhau bằng comment marker `<!-- -->`, nên match theo pattern linh hoạt.
     expect(html).toMatch(/12<!--\s*-->\/<!--\s*-->18/)

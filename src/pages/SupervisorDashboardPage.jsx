@@ -196,7 +196,7 @@ export function SupervisorDashboardPage() {
                       style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {count}
-                      <span className="ml-2 text-sm text-slate-400">{pct}%</span>
+                      <span className="ml-2 text-sm text-slate-400">({pct}%)</span>
                     </span>
                     <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
                       <div

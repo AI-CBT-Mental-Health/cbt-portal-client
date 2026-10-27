@@ -443,7 +443,7 @@ export function useSupervisorApprove() {
     mutationFn: async ({ id, note }) => {
       const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/supervisor-approve`, {
         method: 'POST',
-        body: { note: note ?? null },
+        body: note ? { note } : {},
       })
       return {
         request: data?.request,
