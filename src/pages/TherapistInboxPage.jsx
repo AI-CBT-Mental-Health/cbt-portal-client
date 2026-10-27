@@ -1,21 +1,21 @@
 /**
- * TherapistInboxPage — hộp thư yêu cầu kết nối cho tham vấn viên (và
- * supervisor/admin cũng có thể truy cập để giám sát).
+ * TherapistInboxPage — hộp thư yêu cầu kết nối của tham vấn viên.
  *
  * Phase 3 scope (xem ADR-001 §4.2):
- *  - Tab "Yêu cầu mới" (status=pending) — nơi TVV accept/decline.
+ *  - Tab "Yêu cầu mới" (status=pending) — TVV xem và từ chối nếu không phù hợp.
  *  - Tab "Lịch sử" (accepted/declined/cancelled) — chỉ xem.
- *  - Accept modal xác nhận + (Phase 4 sẽ cho LLM suggest slot ở đây).
  *  - Decline modal bắt buộc nhập lý do (1-500 ký tự).
  *  - Phase 6 sẽ bổ sung filter theo ngày + bulk actions.
+ *
+ * Phase D: TVV KHÔNG tự accept nữa — việc gán bệnh nhân cho TVV là quyết
+ * định chuyên môn của giám sát viên (`/supervisor/queue`). Trang này vì thế
+ * không còn nút "Chấp nhận" và không còn modal accept (BE luôn trả 403).
  *
  * EDITORIAL REDESIGN (Phase 2c):
  *  - Hero bg-eduwell → EditorialHero serif 44px.
  *  - Tab "rounded border-b-2 px-4 py-2" → EditorialTabBar underline.
  *  - <Card> cho mỗi request → EditorialRowList divide-y + EditorialRow.
- *  - <Button variant="brand"> Accept/Decline → inline-link underline.
- *  - Decline reason → EditorialCallout tone="rose".
- *  - Modals (Accept/Decline) GIỮ NGUYÊN (out of editorial scope).
+ *  - Decline → inline-link underline, lý do → EditorialCallout tone="rose".
  *
  * @file pages/TherapistInboxPage.jsx
  */
@@ -23,10 +23,8 @@
 import {
   AlertCircle,
   Calendar,
-  Check,
   CheckCircle2,
   Clock,
-  Inbox,
   Loader2,
   Mail,
   MessageSquare,
@@ -40,7 +38,6 @@ import {
 import { useState } from 'react'
 
 import {
-  Badge,
   Button,
   EditorialCallout,
   EditorialEmpty,
@@ -56,7 +53,6 @@ import {
 import { formatDateTime } from '@/core/format'
 import {
   explainRespondError,
-  useAcceptConnectionRequest,
   useCounselorInbox,
   useDeclineConnectionRequest,
 } from '@/features/connection-requests/data/useConnectionRequests'
@@ -83,26 +79,20 @@ const TABS = [
 
 export function TherapistInboxPage() {
   const [tab, setTab] = useState('pending')
-  const [acceptTarget, setAcceptTarget] = useState(null)
   const [declineTarget, setDeclineTarget] = useState(null)
 
   const user = getCurrentUser()
   /**
    * Phase D — bác sĩ KHÔNG tự accept nữa.
-   *
    * Việc gán bệnh nhân cho bác sĩ là quyết định của giám sát viên (xem
-   * `assertCounselorCannotSelfAccept` ở BE). Bác sĩ chỉ còn được phép
-   * `decline` (từ chối) để giám sát viên xem xét lại.
+   * `assertCounselorCannotSelfAccept` ở BE). Bác sĩ chỉ còn `decline` (từ
+   * chối) để giám sát viên xem xét lại.
    *
-   * Supervisor/admin vào trang này chỉ để GIÁM SÁT: `assertCanRespond` đòi
-   * `request.counselorId === actorId` nên mọi lời gọi accept/decline từ
-   * supervisor đều trả 403 — hiện nút chỉ mời người dùng bấm vào hành động
-   * chắc chắn thất bại. Họ quyết định ở `/supervisor/review`.
+   * Trang này chỉ dành cho TVV: supervisor không còn route `/supervisor/inbox`
+   * (redirect sang `/supervisor/queue`). Trước đây supervisor vào đây ở chế độ
+   * "chỉ đọc" — cùng dữ liệu, khác bộ nút, và phần lớn nút trả 403.
    */
-  const isReadOnlyViewer = user?.role === 'supervisor' || user?.role === 'admin'
-  const canAccept = !isReadOnlyViewer && user?.role !== 'therapist'
   const canManage = user?.role === 'therapist'
-
   /**
    * 2 query riêng cho 2 tab.
    *
@@ -134,28 +124,14 @@ export function TherapistInboxPage() {
         title="Yêu cầu"
         em="kết nối"
         description={
-          user?.role === 'therapist'
-            ? 'Các yêu cầu kết nối từ bệnh nhân. Yêu cầu sẽ được giám sát viên duyệt trước khi bạn được gán bệnh nhân — bạn có thể từ chối nếu không phù hợp.'
-            : isReadOnlyViewer
-              ? 'Chế độ giám sát — chỉ đọc. Việc duyệt và gán tham vấn viên nằm ở trang Duyệt yêu cầu.'
-              : 'Giám sát toàn bộ yêu cầu kết nối trong hệ thống.'
+          'Các yêu cầu kết nối từ bệnh nhân. Yêu cầu sẽ được giám sát viên duyệt trước khi bạn được gán bệnh nhân — bạn có thể từ chối nếu không phù hợp.'
         }
         cta={
-          isReadOnlyViewer
-            ? { label: 'Sang trang duyệt', href: '/supervisor/review' }
-            : pendingCount > 0
-              ? { label: `${pendingCount} đang chờ`, href: '/therapist/inbox' }
-              : undefined
+          pendingCount > 0
+            ? { label: `${pendingCount} đang chờ`, href: '/therapist/inbox' }
+            : undefined
         }
       />
-
-      {isReadOnlyViewer && (
-        <EditorialCallout
-          tone="slate"
-          label="Chỉ đọc"
-          message="Bạn chỉ xem được danh sách ở đây. Để duyệt, đề xuất bác sĩ khác hoặc từ chối, dùng trang Duyệt yêu cầu — nơi có kèm hồ sơ đánh giá ban đầu."
-        />
-      )}
 
       <EditorialTabBar
         tabs={TABS.map((t) => ({
@@ -179,8 +155,6 @@ export function TherapistInboxPage() {
         <PendingSection
           requests={requests}
           canManage={canManage}
-          canAccept={canAccept}
-          onAccept={setAcceptTarget}
           onDecline={setDeclineTarget}
           onLoadMore={fetchNextPage}
           hasMore={hasNextPage}
@@ -195,10 +169,6 @@ export function TherapistInboxPage() {
         />
       )}
 
-      {/* Modals — giữ nguyên theo risk flag (out of editorial scope) */}
-      {acceptTarget && (
-        <AcceptConfirmModal request={acceptTarget} onClose={() => setAcceptTarget(null)} />
-      )}
       {declineTarget && (
         <DeclineReasonModal request={declineTarget} onClose={() => setDeclineTarget(null)} />
       )}
@@ -207,18 +177,10 @@ export function TherapistInboxPage() {
 }
 
 /**
- * Tab "Yêu cầu mới" — danh sách pending, có nút Accept/Decline.
+ * Tab "Yêu cầu mới" — danh sách pending; TVV chỉ từ chối được (accept do
+ * giám sát viên duyệt).
  */
-function PendingSection({
-  requests,
-  canManage,
-  canAccept,
-  onAccept,
-  onDecline,
-  onLoadMore,
-  hasMore,
-  isLoadingMore,
-}) {
+function PendingSection({ requests, canManage, onDecline, onLoadMore, hasMore, isLoadingMore }) {
   if (requests.length === 0) {
     return (
       <EditorialEmpty
@@ -246,14 +208,7 @@ function PendingSection({
         isLoadingMore={isLoadingMore}
       >
         {requests.map((r) => (
-          <RequestRow
-            key={r.id}
-            request={r}
-            canManage={canManage}
-            canAccept={canAccept}
-            onAccept={onAccept}
-            onDecline={onDecline}
-          />
+          <RequestRow key={r.id} request={r} canManage={canManage} onDecline={onDecline} />
         ))}
       </EditorialRowList>
     </EditorialSection>
@@ -286,7 +241,7 @@ function HistorySection({ requests, onLoadMore, hasMore, isLoadingMore }) {
         isLoadingMore={isLoadingMore}
       >
         {requests.map((r) => (
-          <RequestRow key={r.id} request={r} canManage={false} canAccept={false} />
+          <RequestRow key={r.id} request={r} canManage={false} />
         ))}
       </EditorialRowList>
     </EditorialSection>
@@ -296,7 +251,7 @@ function HistorySection({ requests, onLoadMore, hasMore, isLoadingMore }) {
 /**
  * Row 1 yêu cầu — dùng chung cho pending + history.
  */
-function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
+function RequestRow({ request, canManage, onDecline }) {
   const meta = STATUS_META[request?.status] || STATUS_META.pending
   const StatusIcon = meta.Icon
   const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
@@ -374,28 +329,16 @@ function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
           )}
         </div>
 
-        {/* Actions */}
+        {/* Actions — TVV chỉ từ chối được; accept do giám sát viên duyệt */}
         {canManage && isPending && (
           <div className="flex shrink-0 flex-col items-end gap-1.5 text-[13px] sm:flex-row sm:items-center sm:gap-4">
-            {canAccept ? (
-              <button
-                type="button"
-                onClick={() => onAccept?.(request)}
-                className="group inline-flex items-center gap-1.5 border-b border-emerald-600 pb-0.5 font-medium text-emerald-700 transition hover:border-emerald-700"
-              >
-                <Check className="h-3.5 w-3.5" />
-                Chấp nhận
-              </button>
-            ) : (
-              // Phase D: bác sĩ không tự accept — giám sát viên duyệt.
-              <span
-                className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
-                title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Chờ giám sát duyệt
-              </span>
-            )}
+            <span
+              className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
+              title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Chờ giám sát duyệt
+            </span>
             <button
               type="button"
               onClick={() => onDecline?.(request)}
@@ -412,66 +355,8 @@ function RequestRow({ request, canManage, canAccept, onAccept, onDecline }) {
 }
 
 /* ============================================================
- * Modals (giữ nguyên theo risk flag — out of editorial scope)
+ * Decline modal — lý do bắt buộc, client sẽ thấy.
  * ============================================================ */
-
-function AcceptConfirmModal({ request, onClose }) {
-  const acceptMutation = useAcceptConnectionRequest()
-  const [error, setError] = useState(null)
-  const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
-
-  const handleAccept = async () => {
-    try {
-      await acceptMutation.mutateAsync(request.id)
-      onClose()
-    } catch (err) {
-      setError(explainRespondError(err))
-    }
-  }
-
-  return (
-    <Drawer open onClose={onClose} title="Chấp nhận yêu cầu kết nối" side="right" width="md">
-      <div className="space-y-4">
-        <p className="text-sm text-slate-700">
-          Bạn sắp chấp nhận yêu cầu từ <strong>{displayName}</strong>. Bạn sẽ trở thành tham vấn
-          viên chính và các yêu cầu pending khác của bệnh nhân này sẽ bị huỷ.
-        </p>
-        {request?.proposedAt && (
-          <div className="rounded-md bg-slate-50 p-3 text-sm">
-            <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
-              Đề xuất
-            </div>
-            <div className="mt-1 font-medium">{formatDateTime(request.proposedAt)}</div>
-          </div>
-        )}
-        {error && (
-          <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-            <AlertCircle className="mr-1 inline h-4 w-4" />
-            {error}
-          </div>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose} disabled={acceptMutation.isPending}>
-            Huỷ bỏ
-          </Button>
-          <Button
-            variant="brand"
-            onClick={handleAccept}
-            disabled={acceptMutation.isPending}
-            className="gap-1.5"
-          >
-            {acceptMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Check className="h-4 w-4" />
-            )}
-            Xác nhận chấp nhận
-          </Button>
-        </div>
-      </div>
-    </Drawer>
-  )
-}
 
 function DeclineReasonModal({ request, onClose }) {
   const declineMutation = useDeclineConnectionRequest()

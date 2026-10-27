@@ -2,10 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
-import {
-  flattenInfinitePages,
-  useInfiniteList,
-} from '@/features/list-view/data/useInfiniteList'
+import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
 /**
  * @file Alerts data hooks — `GET /alerts` + `PATCH /alerts/:id` (triage).
@@ -28,15 +25,20 @@ const RESOURCE = 'alerts'
  * `InfiniteData` (`{ pages, pageParams }`), nên các page cũ dùng
  * `data?.alerts` phải chuyển sang `alerts`.
  *
- * @param {{status?: string, severity?: string, clientId?: string, assignedToId?: string, limit?: number}} [filters]
+ * `scope: 'clinical'` bỏ các alert chỉ là bản sao thông báo của luồng yêu cầu
+ * kết nối — hàng đợi triage dùng scope này để không hiện trùng việc đã có ở
+ * trang duyệt yêu cầu.
+ *
+ * @param {{status?: string, severity?: string, clientId?: string,
+ *   assignedToId?: string, scope?: 'all'|'clinical', limit?: number}} [filters]
  */
 export function useAlerts(filters = {}) {
-  const { status, severity, clientId, assignedToId, limit } = filters
+  const { status, severity, clientId, assignedToId, scope, limit } = filters
   const query = useInfiniteList({
     resource: RESOURCE,
-    params: { status, severity, clientId, assignedToId },
+    params: { status, severity, clientId, assignedToId, scope },
     limit: limit ?? 50,
-    queryKey: ['infinite', RESOURCE, { status, severity, clientId, assignedToId }],
+    queryKey: ['infinite', RESOURCE, { status, severity, clientId, assignedToId, scope }],
   })
 
   const alerts = useMemo(
@@ -90,12 +92,17 @@ export function useTriageAlert() {
  * Bắt buộc dùng endpoint này thay vì đếm client-side: danh sách đã phân
  * trang cursor nên `alerts.length` chỉ phản ánh các trang đã tải, không phải
  * tổng thật.
+ *
+ * `scope` phải khớp scope của danh sách đang hiển thị, nếu không tab sẽ ghi
+ * "3 chờ xử lý" nhưng mở ra chỉ có 1 dòng.
+ *
+ * @param {{scope?: 'all'|'clinical'}} [options]
  */
-export function useAlertStats() {
+export function useAlertStats({ scope = 'all' } = {}) {
   return useQuery({
-    queryKey: [RESOURCE, 'stats'],
+    queryKey: [RESOURCE, 'stats', { scope }],
     queryFn: async () => {
-      const data = await apiFetch(`${RESOURCE}/stats/triage`)
+      const data = await apiFetch(`${RESOURCE}/stats/triage`, { params: { scope } })
       return {
         byStatus: data?.byStatus ?? {},
         bySeverity: data?.bySeverity ?? {},

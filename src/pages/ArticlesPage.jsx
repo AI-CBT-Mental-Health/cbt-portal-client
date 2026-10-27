@@ -99,10 +99,7 @@ export function ArticlesPage() {
           {featured && (
             <section className="border-b border-slate-200">
               <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8">
-                <Link
-                  to={`/articles/${featured.id}`}
-                  className="ed-rise group lg:col-span-7"
-                >
+                <Link to={`/articles/${featured.id}`} className="ed-rise group lg:col-span-7">
                   <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
                     <SmartImage
                       src={featured.image}
@@ -115,7 +112,10 @@ export function ArticlesPage() {
                     />
                   </div>
                 </Link>
-                <div className="ed-fade flex flex-col justify-center lg:col-span-5" style={{ animationDelay: '120ms' }}>
+                <div
+                  className="ed-fade flex flex-col justify-center lg:col-span-5"
+                  style={{ animationDelay: '120ms' }}
+                >
                   <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
                     Mới nhất · {featured.category}
                   </div>
@@ -153,7 +153,12 @@ export function ArticlesPage() {
           {/* Rest — row list nhỏ gọn */}
           <section className="py-12">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-              <EditorialRowList stagger={60} increment={40} className="border-t border-slate-200">
+              <EditorialRowList
+                scroll="Danh sách bài viết"
+                stagger={60}
+                increment={40}
+                className="border-t border-slate-200"
+              >
                 {rest.map((a) => (
                   <EditorialRow key={a.id} interactive>
                     <Link to={`/articles/${a.id}`} className="grid grid-cols-12 items-center gap-4">

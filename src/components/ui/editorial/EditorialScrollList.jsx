@@ -40,6 +40,7 @@ export function EditorialScrollList({
   increment = 60,
   children,
   className,
+  bare = false,
   listClassName,
   ...props
 }) {
@@ -49,9 +50,8 @@ export function EditorialScrollList({
       aria-label={label}
       tabIndex={0}
       className={cn(
-        'overflow-y-auto overscroll-contain',
-        // Viền hairline + nền nhẹ để người dùng thấy rõ đây là 1 khung cuộn.
-        'border border-slate-200/80 bg-slate-50/40',
+        'overflow-y-auto overscroll-contain scroll-smooth',
+        bare ? 'ed-scroll-sm' : 'border border-slate-200/80 bg-slate-50/40',
         className,
       )}
       style={{ maxHeight }}

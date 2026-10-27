@@ -22,10 +22,7 @@ import { useMemo } from 'react'
 
 import { toAppError } from '@/core/errors/AppError'
 import { apiFetch } from '@/core/http/httpClient'
-import {
-  flattenInfinitePages,
-  useInfiniteList,
-} from '@/features/list-view/data/useInfiniteList'
+import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
 /**
  * @typedef {'pending'|'approved'|'awaiting_client'|'accepted'|'declined'|'cancelled'|'terminated'} ConnectionStatus
@@ -409,10 +406,11 @@ export function explainCreateError(err) {
  *
  * Cursor pagination — trả shape phẳng (`requests`) cho tiện.
  */
-export function useSupervisorReviewQueue({ status = 'pending' } = {}) {
+export function useSupervisorReviewQueue({ status = 'pending', enabled = true } = {}) {
   const query = useInfiniteList({
     resource: `${RESOURCE}/review`,
     params: { status },
+    enabled,
     queryKey: ['infinite', RESOURCE, 'review', { status }],
   })
 
@@ -510,9 +508,12 @@ export function useClientAcceptSuggestion() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id }) => {
-      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/client-accept-suggestion`, {
-        method: 'POST',
-      })
+      const data = await apiFetch(
+        `${RESOURCE}/${encodeURIComponent(id)}/client-accept-suggestion`,
+        {
+          method: 'POST',
+        },
+      )
       return { request: data?.request, chatThreadId: data?.chatThreadId ?? null }
     },
     onSuccess: () => {
@@ -536,9 +537,12 @@ export function useClientRejectSuggestion() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id }) => {
-      const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/client-reject-suggestion`, {
-        method: 'POST',
-      })
+      const data = await apiFetch(
+        `${RESOURCE}/${encodeURIComponent(id)}/client-reject-suggestion`,
+        {
+          method: 'POST',
+        },
+      )
       return { request: data?.request }
     },
     onSuccess: () => {

@@ -1,18 +1,25 @@
 /**
- * @file SupervisorReviewPage — màn hình duyệt yêu cầu kết nối của giám sát viên.
+ * @file SupervisorQueuePage — hàng đợi yêu cầu kết nối của giám sát viên.
  *
- * ## Vì sao trang này tồn tại
+ * ## Vì sao chỉ còn MỘT trang
  *
- * Trước Phase D, bác sĩ tự `accept` yêu cầu của client. Việc gán một bệnh
- * nhân cho bác sĩ là quyết định chuyên môn: bệnh nhân nặng cần bác sĩ có
- * chuyên môn tương ứng. Nếu bác sĩ tự chọn, bước duyệt trở thành hình thức.
+ * Trước đây supervisor có 3 đường vào cùng một dữ liệu `connection_requests`:
+ * `/supervisor/review` (duyệt), `/supervisor/inbox` (hộp thư therapist, mở cho
+ * supervisor ở chế độ chỉ đọc) và các alert `type='connection_request'` trong
+ * trang triage cảnh báo. Cùng một yêu cầu hiện ở 3 nơi với 3 bộ nút khác nhau,
+ * trong đó phần lớn nút trả 403 vì BE chỉ cho TVV của request tự phản hồi.
  *
- * Nay giám sát viên giữ quyền quyết định, dựa trên:
- *  - Hồ sơ đánh giá ban đầu (PHQ-9 / GAD-7 / mức độ) — từ `client_intakes`.
- *  - Chuyên môn của bác sĩ mà client xin kết nối.
- *  - Trao đổi trực tiếp với client qua kênh giám sát (`/supervisor/chat`).
+ * Trang này gộp lại thành một hàng đợi 2 tab theo đúng vòng đời:
  *
- * ## Ba hành động
+ * 1. **Chờ duyệt** (`status='pending'`) — việc phải làm, kèm hồ sơ intake
+ *    (PHQ-9 / GAD-7 / mục tiêu) để quyết định trên cơ sở lâm sàng.
+ * 2. **Tất cả** (`status='all'`) — tra cứu lịch sử, chỉ đọc (mọi trạng thái,
+ *    kèm ghi chú duyệt / lý do từ chối).
+ *
+ * `/supervisor/review` và `/supervisor/inbox` redirect về đây để link cũ
+ * không chết.
+ *
+ * ## Ba hành động (chỉ ở tab Chờ duyệt)
  *
  * 1. **Duyệt** (`POST /:id/supervisor-approve`) — gán bác sĩ ngay + mở chat.
  * 2. **Đề xuất bác sĩ khác** (`POST /:id/supervisor-reject` + `suggestedCounselorId`)
@@ -50,7 +57,7 @@ import { cn } from '@/lib/utils'
 
 const TABS = [
   { id: 'pending', label: 'Chờ duyệt' },
-  { id: 'all', label: 'Đã xử lý' },
+  { id: 'all', label: 'Tất cả' },
 ]
 
 /** Mức độ PHQ-9 → nhãn + tone hiển thị. */
@@ -72,37 +79,35 @@ const STATUS_META = {
   terminated: { label: 'Đã ngắt', tone: 'text-slate-500' },
 }
 
-export function SupervisorReviewPage() {
+export function SupervisorQueuePage() {
   const [tab, setTab] = useState('pending')
-  const {
-    requests,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useSupervisorReviewQueue({
-    status: tab,
-  })
 
-  const pendingCount = requests.filter((r) => r.status === 'pending').length
-  const crisisCount = requests.filter((r) => r.intake?.phq9Crisis).length
+  // Tab "Chờ duyệt" luôn được tải: cần con số trên tab + đây là việc chính.
+  // Tab "Tất cả" chỉ tải khi mở — lịch sử dài, không nên chiếm băng thông
+  // ngay lần đầu vào trang.
+  const pendingQueue = useSupervisorReviewQueue({ status: 'pending' })
+  const allQueue = useSupervisorReviewQueue({ status: 'all', enabled: tab === 'all' })
+
+  const active = tab === 'pending' ? pendingQueue : allQueue
+  const { requests, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    active
+
+  const pendingCount = pendingQueue.requests.length
+  const crisisCount = pendingQueue.requests.filter((r) => r.intake?.phq9Crisis).length
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
         eyebrow="Một."
-        title="Duyệt"
+        title="Hàng đợi"
         em="yêu cầu"
-        description="Đọc hồ sơ đánh giá, trao đổi với bệnh nhân qua kênh giám sát, rồi quyết định bác sĩ nào phù hợp. Bệnh nhân sẽ không được kết nối với bác sĩ cho tới khi bạn duyệt."
+        description="Đọc hồ sơ đánh giá, trao đổi với bệnh nhân qua kênh giám sát, rồi quyết định bác sĩ nào phù hợp. Bệnh nhân chỉ được kết nối sau khi bạn duyệt."
       />
 
       {/* Stats */}
       <EditorialSection eyebrow="Hai." title="Tình hình" animationDelay={120}>
-        <div className="grid gap-8 sm:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2">
           <EditorialStat value={pendingCount} caption="Chờ duyệt" />
-          <EditorialStat value={requests.length} caption="Tổng trong hộp" />
           <EditorialStat
             value={crisisCount}
             caption="Cờ khủng hoảng"
@@ -112,7 +117,7 @@ export function SupervisorReviewPage() {
       </EditorialSection>
 
       {/* Tabs */}
-      <EditorialSection eyebrow="Ba." title="Hộp duyệt" animationDelay={220}>
+      <EditorialSection eyebrow="Ba." title="Hàng đợi" animationDelay={220}>
         <EditorialTabBar
           tabs={TABS.map((t) => ({
             id: t.id,
@@ -124,7 +129,7 @@ export function SupervisorReviewPage() {
 
         <div className="mt-6">
           {isLoading ? (
-            <EditorialEmpty eyebrow="Tải..." message="Đang lấy yêu cầu chờ duyệt." />
+            <EditorialEmpty eyebrow="Tải..." message="Đang lấy yêu cầu." />
           ) : isError ? (
             <div className="border-l-4 border-rose-500 bg-rose-50/70 px-5 py-4 text-[13px] text-rose-700">
               Không tải được danh sách yêu cầu.{' '}
@@ -138,7 +143,7 @@ export function SupervisorReviewPage() {
               message={
                 tab === 'pending'
                   ? 'Không có yêu cầu nào đang chờ duyệt.'
-                  : 'Chưa có yêu cầu nào đã xử lý.'
+                  : 'Chưa có yêu cầu nào trong hệ thống.'
               }
             />
           ) : (
@@ -147,15 +152,15 @@ export function SupervisorReviewPage() {
             <EditorialRowList
               stagger={140}
               increment={60}
-              scroll="Danh sách hộp duyệt"
+              scroll="Danh sách hàng đợi yêu cầu"
               onLoadMore={fetchNextPage}
               hasMore={hasNextPage}
               isLoadingMore={isFetchingNextPage}
             >
-                {requests.map((r) => (
-                  <ReviewRow key={r.id} request={r} />
-                ))}
-              </EditorialRowList>
+              {requests.map((r) => (
+                <ReviewRow key={r.id} request={r} />
+              ))}
+            </EditorialRowList>
           )}
         </div>
       </EditorialSection>
@@ -230,7 +235,9 @@ function ReviewRow({ request }) {
             >
               {request.clientName || 'Bệnh nhân'}
             </span>
-            <span className={cn('text-[11px] font-medium uppercase tracking-[0.14em]', statusMeta.tone)}>
+            <span
+              className={cn('text-[11px] font-medium uppercase tracking-[0.14em]', statusMeta.tone)}
+            >
               {statusMeta.label}
             </span>
             {request.origin === 'supervisor' && (
@@ -265,12 +272,7 @@ function ReviewRow({ request }) {
             max={27}
             severity={request.intake.phq9Severity}
           />
-          <IntakeMetric
-            label="GAD-7"
-            value={request.intake.gad7Score}
-            max={21}
-            severity={null}
-          />
+          <IntakeMetric label="GAD-7" value={request.intake.gad7Score} max={21} severity={null} />
           <div>
             <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
               Mức độ
@@ -291,15 +293,12 @@ function ReviewRow({ request }) {
             <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
               Nhóm tuổi
             </div>
-            <div className="mt-1 text-[15px] text-slate-800">
-              {request.intake.ageGroup || '—'}
-            </div>
+            <div className="mt-1 text-[15px] text-slate-800">{request.intake.ageGroup || '—'}</div>
           </div>
         </div>
       ) : (
         <div className="mt-4 border-l-2 border-amber-400/70 bg-amber-50/50 px-4 py-2.5 text-[12px] text-amber-800">
-          Bệnh nhân chưa hoàn tất đánh giá ban đầu — hãy nhắc họ làm đánh giá trước
-          khi duyệt.
+          Bệnh nhân chưa hoàn tất đánh giá ban đầu — hãy nhắc họ làm đánh giá trước khi duyệt.
         </div>
       )}
 
@@ -424,11 +423,7 @@ function ReviewRow({ request }) {
                   disabled={busy}
                   data-testid="supervisor-review-submit"
                 >
-                  {busy
-                    ? 'Đang gửi…'
-                    : mode === 'suggest'
-                      ? 'Gửi đề xuất'
-                      : 'Từ chối yêu cầu'}
+                  {busy ? 'Đang gửi…' : mode === 'suggest' ? 'Gửi đề xuất' : 'Từ chối yêu cầu'}
                 </Button>
               </div>
             </div>
@@ -451,9 +446,7 @@ function IntakeMetric({ label, value, max, severity }) {
         className={cn('mt-1 text-[15px] font-medium tabular-nums', meta?.tone ?? 'text-slate-800')}
       >
         {value == null ? '—' : value}
-        {value != null && max != null && (
-          <span className="text-[12px] text-slate-400">/{max}</span>
-        )}
+        {value != null && max != null && <span className="text-[12px] text-slate-400">/{max}</span>}
       </div>
       {value != null && max != null && (
         <div className="mt-1.5 h-1 w-full bg-slate-100">

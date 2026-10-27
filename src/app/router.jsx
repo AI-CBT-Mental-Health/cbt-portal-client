@@ -63,8 +63,8 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SupervisorClientsPage } from '@/pages/SupervisorClientsPage'
 import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
+import { SupervisorQueuePage } from '@/pages/SupervisorQueuePage'
 import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
-import { SupervisorReviewPage } from '@/pages/SupervisorReviewPage'
 import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
 import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
@@ -80,12 +80,7 @@ import { DashboardShell } from '@/shared/components/DashboardShell'
 import { IntakeGuard } from '@/shared/components/IntakeGuard'
 import { PublicLayout } from '@/shared/components/PublicLayout'
 import { RoleGuard } from '@/shared/components/RoleGuard'
-import {
-  ROLE_ADMIN,
-  ROLE_CLIENT,
-  ROLE_SUPERVISOR,
-  ROLE_THERAPIST,
-} from '@/shared/constants/roles'
+import { ROLE_ADMIN, ROLE_CLIENT, ROLE_SUPERVISOR, ROLE_THERAPIST } from '@/shared/constants/roles'
 
 export const router = createBrowserRouter([
   // ====== Public marketing routes ======
@@ -124,7 +119,14 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <ClientDashboardPage /> },
       { path: 'intake', element: <ClientIntakePage /> },
       { path: 'crisis-support', element: <ClientCrisisSupportPage /> },
-      { path: 'counselors', element: <IntakeGuard><ClientCounselorsPage /></IntakeGuard> },
+      {
+        path: 'counselors',
+        element: (
+          <IntakeGuard>
+            <ClientCounselorsPage />
+          </IntakeGuard>
+        ),
+      },
       { path: 'counselors/:id', element: <CounselorDetailPage context="client" /> },
       { path: 'curriculum', element: <ClientCurriculumPage /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
@@ -195,12 +197,17 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/supervisor/dashboard" replace /> },
       { path: 'dashboard', element: <SupervisorDashboardPage /> },
-      { path: 'inbox', element: <TherapistInboxPage /> },
       { path: 'threads', element: <SupervisorThreadsPage /> },
       // Kênh giám sát client ↔ supervisor (Phase C) — viewpoint supervisor.
       { path: 'chat', element: <CounselorChatInboxPage viewpoint="supervisor" /> },
-      // Hộp duyệt yêu cầu kết nối (Phase D) — supervisor quyết định bác sĩ.
-      { path: 'review', element: <SupervisorReviewPage /> },
+      // Hàng đợi yêu cầu kết nối (Phase D) — supervisor quyết định bác sĩ.
+      // Trước đây tách thành `/review` + `/inbox`: cùng đọc
+      // `connection_requests`, cùng bảng, chỉ khác bộ nút — trong đó phần lớn
+      // nút của `/inbox` trả 403 vì BE chỉ cho TVV của request phản hồi.
+      { path: 'queue', element: <SupervisorQueuePage /> },
+      // Link cũ — giữ để bookmark/sidebar cũ không chết.
+      { path: 'review', element: <Navigate to="/supervisor/queue" replace /> },
+      { path: 'inbox', element: <Navigate to="/supervisor/queue" replace /> },
       { path: 'reports', element: <SupervisorReportsPage /> },
       { path: 'clients', element: <SupervisorClientsPage /> },
     ],

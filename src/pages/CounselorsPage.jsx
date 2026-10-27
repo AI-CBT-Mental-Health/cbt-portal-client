@@ -2,11 +2,10 @@ import { Award, Briefcase, Star, Shield } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { SmartImage } from '@/components/ui'
 import {
   EditorialKeyframes,
   EditorialRow,
-  EditorialRowList,
+  EditorialScrollList,
   EditorialTabBar,
 } from '@/components/ui/editorial'
 import { avatarColor, avatarInitials, formatVND } from '@/core/format'
@@ -59,12 +58,14 @@ export function CounselorsPage() {
               className="mt-6 max-w-2xl text-[20px] leading-[1.5] text-slate-700"
               style={{ fontFamily: 'var(--font-serif)' }}
             >
-              Tất cả đều có chứng chỉ hành nghề, đào tạo chuyên sâu CBT, và đã
-              qua đánh giá population suitability. Bạn chọn người mình thấy dễ
-              nói chuyện nhất.
+              Tất cả đều có chứng chỉ hành nghề, đào tạo chuyên sâu CBT, và đã qua đánh giá
+              population suitability. Bạn chọn người mình thấy dễ nói chuyện nhất.
             </p>
           </div>
-          <div className="ed-fade flex flex-col items-end justify-end text-right lg:col-span-4" style={{ animationDelay: '120ms' }}>
+          <div
+            className="ed-fade flex flex-col items-end justify-end text-right lg:col-span-4"
+            style={{ animationDelay: '120ms' }}
+          >
             <div
               className="text-[80px] font-medium leading-none tracking-[-0.025em] text-slate-900"
               style={{ fontFamily: 'var(--font-serif)' }}
@@ -102,10 +103,20 @@ export function CounselorsPage() {
                 Không ai trong chuyên môn này — thử chọn "Tất cả" hoặc quay lại sau.
               </div>
             ) : (
-              <EditorialRowList stagger={80} increment={40} className="border-t border-slate-200">
+              <EditorialScrollList
+                label="Danh sách tham vấn viên"
+                maxHeight="min(68vh, 680px)"
+                bare
+                stagger={80}
+                increment={40}
+                listClassName="border-t border-slate-200"
+              >
                 {filtered.map((c) => (
                   <EditorialRow key={c.id} size="lg" interactive>
-                    <Link to={`/counselors/${c.id}`} className="grid grid-cols-12 items-center gap-4">
+                    <Link
+                      to={`/counselors/${c.id}`}
+                      className="grid grid-cols-12 items-center gap-4"
+                    >
                       <div className="col-span-2 sm:col-span-1">
                         <div
                           className="flex h-12 w-12 items-center justify-center text-[14px] font-medium"
@@ -160,12 +171,13 @@ export function CounselorsPage() {
                         </div>
                       </div>
                       <div className="col-span-6 flex items-center justify-end text-[14px] font-medium text-slate-700 sm:col-span-3">
-                        Xem hồ sơ <span className="ml-2 transition group-hover:translate-x-1">→</span>
+                        Xem hồ sơ{' '}
+                        <span className="ml-2 transition group-hover:translate-x-1">→</span>
                       </div>
                     </Link>
                   </EditorialRow>
                 ))}
-              </EditorialRowList>
+              </EditorialScrollList>
             )}
           </div>
         </div>

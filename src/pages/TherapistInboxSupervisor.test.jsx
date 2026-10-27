@@ -8,7 +8,7 @@ function renderWithRouter(element) {
   return renderToString(<MemoryRouter>{element}</MemoryRouter>)
 }
 
-let currentRole = 'supervisor'
+let currentRole = 'therapist'
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
@@ -39,7 +39,6 @@ vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
     isError: false,
     refetch: () => {},
   }),
-  useAcceptConnectionRequest: () => ({ mutate: () => {} }),
   useDeclineConnectionRequest: () => ({ mutate: () => {} }),
   explainRespondError: () => '',
 }))
@@ -49,30 +48,36 @@ vi.mock('@/stores/authStore', () => ({
 }))
 
 /**
- * Supervisor vào `/supervisor/inbox` chỉ để GIÁM SÁT.
+ * Phase D: quyền quyết định gán bệnh nhân thuộc về giám sát viên.
  *
- * `POST /:id/accept` chặn mọi role không phải counselor của request
- * (`assertCounselorCannotSelfAccept` + `assertCanRespond`), nên nút
- * Chấp nhận/Từ chối ở đây luôn trả 403. Hiển thị nút = mời người dùng bấm
- * vào một hành động chắc chắn thất bại.
+ * `POST /:id/accept` chặn mọi role là `therapist`
+ * (`assertCounselorCannotSelfAccept`), nên nút "Chấp nhận" ở hộp thư TVV là
+ * lời mời bấm vào hành động chắc chắn 403 — đã bị xoá khỏi trang, cùng modal
+ * accept.
+ *
+ * Supervisor không còn vào trang này qua `/supervisor/inbox` (route redirect
+ * sang `/supervisor/queue`), nên trang chỉ cần đúng hành vi cho TVV.
  */
-describe('TherapistInboxPage — supervisor read-only', () => {
-  it('KHÔNG hiện nút Chấp nhận / Từ chối cho supervisor', () => {
-    currentRole = 'supervisor'
-    const html = renderWithRouter(<TherapistInboxPage />)
-    expect(html).not.toContain('Chấp nhận')
-    expect(html).not.toContain('Từ chối')
+describe('TherapistInboxPage — không còn tự accept', () => {
+  it('KHÔNG render nút Chấp nhận cho bất kỳ role nào', () => {
+    for (const role of ['therapist', 'supervisor', 'admin']) {
+      currentRole = role
+      const html = renderWithRouter(<TherapistInboxPage />)
+      expect(html).not.toContain('Chấp nhận')
+    }
   })
 
-  it('hiện chỉ dẫn xử lý ở trang duyệt', () => {
-    currentRole = 'supervisor'
-    const html = renderWithRouter(<TherapistInboxPage />)
-    expect(html).toContain('/supervisor/review')
-  })
-
-  it('therapist vẫn thấy nút Từ chối (được phép decline)', () => {
+  it('TVV thấy nhắc "Chờ giám sát duyệt" + nút Từ chối', () => {
     currentRole = 'therapist'
     const html = renderWithRouter(<TherapistInboxPage />)
+    expect(html).toContain('Chờ giám sát duyệt')
     expect(html).toContain('Từ chối')
+  })
+
+  it('supervisor/admin không thao tác được ở hộp thư TVV', () => {
+    currentRole = 'supervisor'
+    const html = renderWithRouter(<TherapistInboxPage />)
+    expect(html).not.toContain('Chờ giám sát duyệt')
+    expect(html).not.toContain('Từ chối')
   })
 })

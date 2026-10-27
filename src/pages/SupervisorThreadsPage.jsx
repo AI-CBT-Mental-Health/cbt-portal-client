@@ -45,6 +45,15 @@ import { cn } from '@/lib/utils'
  * không tồn tại.
  *
  * Thao tác triage ghi thật qua `PATCH /alerts/:id` nên có audit trail ai đã xử lý.
+ *
+ * ## Vì sao gọi `scope: 'clinical'`
+ *
+ * Luồng yêu cầu kết nối cũng ghi alert (`type='connection_request'`, ...) để
+ * đẩy thông báo. Đó **không phải** cảnh báo an toàn — cùng dữ liệu đã có màn
+ * hình riêng ở `/supervisor/queue`. Nếu trang này đọc toàn bộ `alerts`,
+ * supervisor thấy một yêu cầu ở 2 nơi và số "chờ xử lý" bị thổi lên. BE lọc
+ * bằng `scope=clinical` (xem `alerts/domain/alertScope.ts`), FE không tự lọc
+ * để cursor phân trang không bị lệch.
  */
 const severityMeta = {
   high: { label: 'Khủng hoảng', color: 'destructive', icon: ShieldAlert },
@@ -67,17 +76,16 @@ export function SupervisorThreadsPage() {
   const push = useToastStore((s) => s.push)
   const triage = useTriageAlert()
 
-  const {
-    alerts,
-    isLoading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useAlerts({ status: tab === 'all' ? undefined : tab })
+  const { alerts, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useAlerts({
+    status: tab === 'all' ? undefined : tab,
+    scope: 'clinical',
+  })
 
   // Số đếm lấy từ BE — đếm client-side trên danh sách đã phân trang chỉ
-  // phản ánh các trang đã tải, không phải tổng thật.
-  const { data: alertStats } = useAlertStats()
+  // phản ánh các trang đã tải, không phải tổng thật. `scope` phải khớp danh
+  // sách, nếu không tab ghi số của cả tập (gồm yêu cầu kết nối) trong khi
+  // danh sách đã lọc bỏ chúng.
+  const { data: alertStats } = useAlertStats({ scope: 'clinical' })
 
   const filtered = alerts.filter((a) => {
     const haystack = `${a.title ?? ''} ${a.description ?? ''} ${a.clientId ?? ''}`.toLowerCase()
@@ -147,14 +155,14 @@ export function SupervisorThreadsPage() {
           ].map((s) => {
             const Icon = s.Icon
             return (
-              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+              <div
+                key={s.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
-                  <EditorialStat
-                    value={s.value}
-                    caption={s.caption}
-                    severity={s.severity}
-                  />
+                  <EditorialStat value={s.value} caption={s.caption} severity={s.severity} />
                 </div>
               </div>
             )
@@ -190,10 +198,7 @@ export function SupervisorThreadsPage() {
           {isLoading ? (
             <EditorialEmpty eyebrow="Tải..." message="Đang lấy cảnh báo." />
           ) : filtered.length === 0 ? (
-            <EditorialEmpty
-              eyebrow="Yên."
-              message="Không có cảnh báo nào ở trạng thái này."
-            />
+            <EditorialEmpty eyebrow="Yên." message="Không có cảnh báo nào ở trạng thái này." />
           ) : (
             <div className="grid gap-4 lg:grid-cols-5">
               <div className="lg:col-span-2">
@@ -302,15 +307,7 @@ export function SupervisorThreadsPage() {
   )
 }
 
-function AlertDetail({
-  alert,
-  draft,
-  setDraft,
-  onAcknowledge,
-  onResolve,
-  onDismiss,
-  busy,
-}) {
+function AlertDetail({ alert, draft, setDraft, onAcknowledge, onResolve, onDismiss, busy }) {
   const meta = severityMeta[alert.severity] ?? severityMeta.low
   const Icon = meta.icon
   const closed = alert.status === 'resolved' || alert.status === 'dismissed'
@@ -338,9 +335,7 @@ function AlertDetail({
             {alert.title || 'Cảnh báo'}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
-            <Badge variant={meta.color}>
-              {meta.label}
-            </Badge>
+            <Badge variant={meta.color}>{meta.label}</Badge>
             <span>{formatDateTime(alert.triggeredAt ?? alert.createdAt)}</span>
             <span>·</span>
             <span>{STATUS_LABEL[alert.status] ?? alert.status}</span>
@@ -377,15 +372,9 @@ function AlertDetail({
         <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
           Triage
         </div>
-        <div className="mb-1 text-[14px] font-medium text-slate-900">
-          Ghi chú xử lý
-        </div>
+        <div className="mb-1 text-[14px] font-medium text-slate-900">Ghi chú xử lý</div>
         {alert.resolutionNotes && !draft && (
-          <EditorialCallout
-            tone="emerald"
-            label="Note đã lưu"
-            message={alert.resolutionNotes}
-          />
+          <EditorialCallout tone="emerald" label="Note đã lưu" message={alert.resolutionNotes} />
         )}
         <Textarea
           rows={3}

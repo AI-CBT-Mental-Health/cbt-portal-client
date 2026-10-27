@@ -36,7 +36,7 @@ export function CoursesTabs() {
         {/* Tab sidebar (desktop) / pill bar (mobile) */}
         <div className="mt-12 grid gap-8 lg:grid-cols-12">
           <div
-            className="flex gap-2 overflow-x-auto lg:col-span-4 lg:flex-col lg:gap-2"
+            className="flex gap-2 overflow-x-auto lg:col-span-4 lg:max-h-[min(70vh,640px)] lg:flex-col lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:gap-2"
             role="tablist"
           >
             {courses.map((c) => {
