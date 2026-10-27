@@ -5,10 +5,7 @@ import { Button } from '@/components/ui'
 import { formatVND } from '@/core/format'
 import { useAiMatching } from '@/features/ai/data/useAi'
 import { SupervisorChatCard } from '@/features/chat/ui/SupervisorChatCard'
-import {
-  useCounselorFallback,
-  useRankedCounselors,
-} from '@/features/counselors/data/useCounselors'
+import { useCounselorFallback, useRankedCounselors } from '@/features/counselors/data/useCounselors'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 
 /**
@@ -49,7 +46,11 @@ export function ClientCounselorsPage() {
   const phqScore = intakeContext.phqResult?.score
   const crisis = intakeContext.phqResult?.crisis ?? false
 
-  const { data, isLoading, isError: isRankedError } = useRankedCounselors({
+  const {
+    data,
+    isLoading,
+    isError: isRankedError,
+  } = useRankedCounselors({
     phq9Score: phqScore,
     crisis,
     specialtyNeeded: intakeContext.specialtyNeeded,
@@ -70,10 +71,7 @@ export function ClientCounselorsPage() {
   const { data: fallbackData, isLoading: isFallbackLoading } = useCounselorFallback({
     enabled: needsFallback,
   })
-  const fallbackCounselors = useMemo(
-    () => fallbackData?.counselors ?? [],
-    [fallbackData],
-  )
+  const fallbackCounselors = useMemo(() => fallbackData?.counselors ?? [], [fallbackData])
   const isFallback = !showAll && needsFallback && fallbackCounselors.length > 0
 
   /**
@@ -201,12 +199,11 @@ export function ClientCounselorsPage() {
             </p>
             {aiSpecialties.length > 0 && (
               <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">Chuyên môn gợi ý</span>
+                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                  Chuyên môn gợi ý
+                </span>
                 {aiSpecialties.map((s) => (
-                  <span
-                    key={s}
-                    className="text-[13px] font-medium text-slate-700"
-                  >
+                  <span key={s} className="text-[13px] font-medium text-slate-700">
                     {s}
                   </span>
                 ))}
@@ -222,8 +219,8 @@ export function ClientCounselorsPage() {
               Không tải được gợi ý
             </div>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
-              Hệ thống chưa phản hồi danh sách gợi ý. Bạn vẫn có thể xem toàn
-              bộ tham vấn viên hoặc nhờ giám sát viên tư vấn.
+              Hệ thống chưa phản hồi danh sách gợi ý. Bạn vẫn có thể xem toàn bộ tham vấn viên hoặc
+              nhờ giám sát viên tư vấn.
             </p>
           </div>
         )}
@@ -325,7 +322,9 @@ export function ClientCounselorsPage() {
               <span className="text-[13px] font-medium text-slate-700">
                 Đã chọn {compareIds.length}/3
               </span>
-              <span className="text-slate-300" aria-hidden="true">·</span>
+              <span className="text-slate-300" aria-hidden="true">
+                ·
+              </span>
               <button
                 type="button"
                 onClick={() => setCompareIds([])}
@@ -391,7 +390,15 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
             }`}
           >
             {isComparing && (
-              <svg viewBox="0 0 12 12" className="h-3 w-3 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 12 12"
+                className="h-3 w-3 text-white"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M2 6.5L4.5 9 10 3.5" />
               </svg>
             )}
@@ -427,10 +434,7 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
           {counselor.reasons && counselor.reasons.length > 0 && (
             <ul className="mt-3 space-y-1">
               {counselor.reasons.slice(0, 2).map((r, i) => (
-                <li
-                  key={i}
-                  className="flex items-baseline gap-2 text-[13px] text-slate-600"
-                >
+                <li key={i} className="flex items-baseline gap-2 text-[13px] text-slate-600">
                   <span
                     className="inline-block h-1 w-1 shrink-0 translate-y-[-2px] rounded-full"
                     style={{ backgroundColor: matchTone }}
@@ -486,7 +490,15 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
             className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-slate-900 transition hover:gap-2 hover:text-brand-700"
           >
             Xem hồ sơ
-            <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              className="h-3.5 w-3.5"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M3 8h10M9 4l4 4-4 4" />
             </svg>
           </Link>
@@ -511,7 +523,7 @@ function CompareModal({ counselors, onClose }) {
       className="ed-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose?.()}
     >
-      <div className="ed-scale-in max-h-[90vh] w-full max-w-4xl overflow-y-auto bg-white shadow-2xl">
+      <div className="ed-scale-in flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-baseline justify-between border-b border-slate-200 px-6 py-5">
           <div>
@@ -531,84 +543,95 @@ function CompareModal({ counselors, onClose }) {
             className="flex h-8 w-8 items-center justify-center text-slate-500 transition hover:text-slate-900"
             aria-label="Đóng"
           >
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <svg
+              viewBox="0 0 16 16"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            >
               <path d="M3 3l10 10M13 3L3 13" />
             </svg>
           </button>
         </div>
 
         {/* Body — grid 2-3 cột, mỗi counselor là 1 column typography */}
-        <div className={`grid gap-0 divide-x divide-slate-200 ${counselors.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
-          {counselors.map((c) => (
-            <div key={c.id} className="px-6 py-6">
-              {/* Initials */}
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-[16px] font-semibold text-slate-600">
-                {c.fullName
-                  ?.split(' ')
-                  .slice(-2)
-                  .map((s) => s.charAt(0))
-                  .join('')
-                  .toUpperCase() || 'TV'}
-              </div>
-
-              <h3
-                className="mt-4 text-[18px] font-medium text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
-              >
-                {c.fullName}
-              </h3>
-              <p className="mt-0.5 text-[12px] text-slate-500">{c.title}</p>
-
-              {/* Match score */}
-              <div className="mt-5 border-t border-slate-200 pt-4">
-                <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
-                  Mức phù hợp
+        <div className="ed-scroll-sm min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div
+            className={`grid grid-cols-1 gap-0 divide-y divide-slate-200 ${counselors.length === 2 ? 'sm:grid-cols-2 sm:divide-x sm:divide-y-0' : 'sm:grid-cols-2 lg:grid-cols-3 sm:divide-x sm:divide-y-0'}`}
+          >
+            {counselors.map((c) => (
+              <div key={c.id} className="px-6 py-6">
+                {/* Initials */}
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-[16px] font-semibold text-slate-600">
+                  {c.fullName
+                    ?.split(' ')
+                    .slice(-2)
+                    .map((s) => s.charAt(0))
+                    .join('')
+                    .toUpperCase() || 'TV'}
                 </div>
-                <div
-                  className="mt-1 text-[36px] font-medium leading-none tabular-nums"
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    color:
-                      typeof c.matchScore !== 'number'
-                        ? '#94a3b8'
-                        : c.matchScore >= 80
-                          ? '#059669'
-                          : c.matchScore >= 60
-                            ? '#0891b2'
-                            : '#d97706',
-                  }}
+
+                <h3
+                  className="mt-4 text-[18px] font-medium text-slate-900"
+                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
-                  {typeof c.matchScore === 'number' ? c.matchScore : '—'}
-                  {typeof c.matchScore === 'number' && (
-                    <span className="ml-0.5 text-base text-slate-400">%</span>
-                  )}
+                  {c.fullName}
+                </h3>
+                <p className="mt-0.5 text-[12px] text-slate-500">{c.title}</p>
+
+                {/* Match score */}
+                <div className="mt-5 border-t border-slate-200 pt-4">
+                  <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                    Mức phù hợp
+                  </div>
+                  <div
+                    className="mt-1 text-[36px] font-medium leading-none tabular-nums"
+                    style={{
+                      fontFamily: 'var(--font-serif)',
+                      color:
+                        typeof c.matchScore !== 'number'
+                          ? '#94a3b8'
+                          : c.matchScore >= 80
+                            ? '#059669'
+                            : c.matchScore >= 60
+                              ? '#0891b2'
+                              : '#d97706',
+                    }}
+                  >
+                    {typeof c.matchScore === 'number' ? c.matchScore : '—'}
+                    {typeof c.matchScore === 'number' && (
+                      <span className="ml-0.5 text-base text-slate-400">%</span>
+                    )}
+                  </div>
                 </div>
+
+                {/* Fields list */}
+                <dl className="mt-5 space-y-3 border-t border-slate-200 pt-4">
+                  <CompareField label="Chuyên môn" value={c.specialty?.join(', ')} />
+                  <CompareField label="Kinh nghiệm" value={`${c.experience}+ năm`} />
+                  <CompareField label="Đánh giá" value={c.rating} />
+                  <CompareField label="Phí / buổi" value={formatVND(c.pricePerSession)} />
+                  <CompareField label="Vị trí" value={c.location} />
+                  <CompareField label="Ngôn ngữ" value={c.languages?.join(', ')} />
+                  <CompareField label="Phương pháp" value={c.treatmentModalities?.join(', ')} />
+                  <CompareField
+                    label="Đủ năng lực xử lý khủng hoảng"
+                    value={c.crisisCompetent ? 'Có' : 'Không'}
+                  />
+                  <CompareField label="Mức độ tối đa" value={c.maxSeverity} />
+                </dl>
+
+                <Link
+                  to={`/client/counselors/${c.id}`}
+                  className="mt-6 inline-flex w-full items-center justify-center border border-slate-900 px-4 py-2 text-[13px] font-medium text-slate-900 transition hover:bg-slate-900 hover:text-white"
+                >
+                  Xem hồ sơ
+                </Link>
               </div>
-
-              {/* Fields list */}
-              <dl className="mt-5 space-y-3 border-t border-slate-200 pt-4">
-                <CompareField label="Chuyên môn" value={c.specialty?.join(', ')} />
-                <CompareField label="Kinh nghiệm" value={`${c.experience}+ năm`} />
-                <CompareField label="Đánh giá" value={c.rating} />
-                <CompareField label="Phí / buổi" value={formatVND(c.pricePerSession)} />
-                <CompareField label="Vị trí" value={c.location} />
-                <CompareField label="Ngôn ngữ" value={c.languages?.join(', ')} />
-                <CompareField label="Phương pháp" value={c.treatmentModalities?.join(', ')} />
-                <CompareField
-                  label="Đủ năng lực xử lý khủng hoảng"
-                  value={c.crisisCompetent ? 'Có' : 'Không'}
-                />
-                <CompareField label="Mức độ tối đa" value={c.maxSeverity} />
-              </dl>
-
-              <Link
-                to={`/client/counselors/${c.id}`}
-                className="mt-6 inline-flex w-full items-center justify-center border border-slate-900 px-4 py-2 text-[13px] font-medium text-slate-900 transition hover:bg-slate-900 hover:text-white"
-              >
-                Xem hồ sơ
-              </Link>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>

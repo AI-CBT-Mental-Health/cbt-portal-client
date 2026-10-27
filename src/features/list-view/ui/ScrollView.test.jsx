@@ -41,9 +41,7 @@ function mockIntersectionObserver() {
     observers,
     /** Observer đã observe element khớp selector. */
     findByObserved(selector) {
-      return observers.find((o) =>
-        o.observed.some((el) => el?.matches?.(selector)),
-      )
+      return observers.find((o) => o.observed.some((el) => el?.matches?.(selector)))
     },
     restore() {
       globalThis.IntersectionObserver = original
@@ -66,6 +64,7 @@ describe('ScrollView', () => {
     expect(view.className).toContain('snap-y')
     expect(view.className).toContain('scroll-smooth')
     expect(view.className).toContain('overflow-y-auto')
+    expect(view.className).toContain('ed-scroll-sm')
   })
 
   it('dùng snap-proximity (không mandatory) để nội dung dài vẫn cuộn tới hết', () => {
@@ -176,14 +175,10 @@ describe('ScrollView', () => {
   })
 
   it('hiện sentinel lazy-load khi còn dữ liệu, ẩn khi hết', () => {
-    const { rerender } = render(
-      <ScrollView label="Danh sách" hasMore items={rows(3)} />,
-    )
+    const { rerender } = render(<ScrollView label="Danh sách" hasMore items={rows(3)} />)
     expect(screen.getByTestId('scroll-view-sentinel')).toBeInTheDocument()
 
-    rerender(
-      <ScrollView label="Danh sách" hasMore={false} items={rows(3)} />,
-    )
+    rerender(<ScrollView label="Danh sách" hasMore={false} items={rows(3)} />)
     expect(screen.queryByTestId('scroll-view-sentinel')).not.toBeInTheDocument()
   })
 
@@ -192,9 +187,7 @@ describe('ScrollView', () => {
     const { findByObserved, restore } = mockIntersectionObserver()
 
     try {
-      render(
-        <ScrollView label="Danh sách" hasMore onLoadMore={onLoadMore} items={rows(3)} />,
-      )
+      render(<ScrollView label="Danh sách" hasMore onLoadMore={onLoadMore} items={rows(3)} />)
       const sentinelObserver = findByObserved('[data-testid="scroll-view-sentinel"]')
       expect(sentinelObserver).toBeDefined()
       sentinelObserver.cb([{ isIntersecting: true, intersectionRatio: 1, target: null }])
@@ -225,9 +218,7 @@ describe('ScrollView', () => {
     const { findByObserved, restore } = mockIntersectionObserver()
 
     try {
-      render(
-        <ScrollView label="Danh sách" onPageChange={onPageChange} items={rows(30)} />,
-      )
+      render(<ScrollView label="Danh sách" onPageChange={onPageChange} items={rows(30)} />)
       const pageObserver = findByObserved('[data-scrollview-page]')
       expect(pageObserver).toBeDefined()
       const target = document.createElement('section')
@@ -258,9 +249,7 @@ describe('ScrollView', () => {
   })
 
   it('hiện pagination dots khi bật showPageDots và có nhiều hơn 1 trang', () => {
-    const { rerender } = render(
-      <ScrollView label="Danh sách" showPageDots items={rows(3)} />,
-    )
+    const { rerender } = render(<ScrollView label="Danh sách" showPageDots items={rows(3)} />)
     expect(screen.getByTestId('scroll-view-dots')).toBeInTheDocument()
 
     rerender(<ScrollView label="Danh sách" showPageDots items={[]} />)

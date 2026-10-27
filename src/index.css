@@ -8,15 +8,15 @@
    - REBRAND 2026: Healthcare Teal-Sage-Navy palette (from EduWell purple-pink)
    ===================================================================== */
 
-@import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
 
 /* Plugin animation cho shadcn/ui: sinh ra `animate-in`, `animate-out`,
    `fade-in-0`, `fade-out-0`, `zoom-in-95`, `zoom-out-95`, `slide-in-from-*`,
    `slide-out-to-*`. KHÔNG có plugin này thì mọi class animation của shadcn
    trong `src/components/ui/` đều là class không tồn tại → animation im lặng
    (component vẫn hiện, chỉ không chuyển động). */
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 /* ---------------------------------------------------------------------
    1. THEME TOKENS
@@ -33,10 +33,10 @@
   --color-brand-200: #99d1cd;
   --color-brand-300: #66b9b4;
   --color-brand-400: #33a79b;
-  --color-brand-500: #2D8B8B;
+  --color-brand-500: #2d8b8b;
   --color-brand-600: #237171;
   --color-brand-700: #1a5a5a;
-  --color-brand-800: #0F2A47;
+  --color-brand-800: #0f2a47;
   --color-brand-900: #0a1a2a;
 
   /* === Secondary scale (anchor: Sage #8BCFB4 from header-logo.png) === */
@@ -44,7 +44,7 @@
   --color-secondary-100: #dcedde;
   --color-secondary-200: #b8dabd;
   --color-secondary-300: #93c69c;
-  --color-secondary-400: #8BCFB4;
+  --color-secondary-400: #8bcfb4;
   --color-secondary-500: #6db893;
   --color-secondary-600: #549972;
   --color-secondary-700: #427c5c;
@@ -52,11 +52,11 @@
   --color-secondary-900: #2a4636;
 
   /* === Surface / chrome (slate scale) === */
-  --color-bg: #F8FAFB;
+  --color-bg: #f8fafb;
   --color-surface: #ffffff;
   --color-surface-2: #f1f5f9;
   --color-border: rgba(15, 42, 71, 0.08);
-  --color-text: #0F2A47;
+  --color-text: #0f2a47;
   --color-muted: #64748b;
 
   /* === Risk levels (PHQ-9 + crisis) === */
@@ -68,7 +68,7 @@
   --color-success: #6db893;
   --color-warning: #d4a574;
   --color-danger: #dc2626;
-  --color-info: #0EA5E9;
+  --color-info: #0ea5e9;
 
   /* === Glass admin (607) — used by staff dashboards in dark mode === */
   --color-emerald: #059669;
@@ -81,10 +81,18 @@
   --color-bg-dark: #0a0f0d;
 
   /* === Gradients (Healthcare Teal-Sage brand signature) === */
-  --gradient-eduwell: linear-gradient(135deg, #2D8B8B 0%, #8BCFB4 100%);
-  --gradient-brand: linear-gradient(-145deg, #2D8B8B 0%, #8BCFB4 100%);
-  --gradient-hero-wash: linear-gradient(135deg, rgba(45, 139, 139, 0.06) 0%, rgba(139, 207, 180, 0.06) 100%);
-  --gradient-cta: linear-gradient(135deg, rgba(45, 139, 139, 0.10) 0%, rgba(139, 207, 180, 0.10) 100%);
+  --gradient-eduwell: linear-gradient(135deg, #2d8b8b 0%, #8bcfb4 100%);
+  --gradient-brand: linear-gradient(-145deg, #2d8b8b 0%, #8bcfb4 100%);
+  --gradient-hero-wash: linear-gradient(
+    135deg,
+    rgba(45, 139, 139, 0.06) 0%,
+    rgba(139, 207, 180, 0.06) 100%
+  );
+  --gradient-cta: linear-gradient(
+    135deg,
+    rgba(45, 139, 139, 0.1) 0%,
+    rgba(139, 207, 180, 0.1) 100%
+  );
   --gradient-glass: linear-gradient(135deg, var(--color-emerald) 0%, var(--color-gold) 100%);
   --gradient-emergency: linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%);
 
@@ -113,8 +121,8 @@
      - Inter: sans-serif UI (modern, full Vietnamese).
      Tailwind v4 nhận `--font-serif` / `--font-sans` làm utility
      `font-serif` / `font-sans` tự động. */
-  --font-serif: "Newsreader", "Source Serif 4", "Lora", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: 'Newsreader', 'Source Serif 4', 'Lora', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* ===================================================================
      SHADCN ALIAS — tên token mà shadcn/ui dùng, ánh xạ sang design
@@ -139,26 +147,26 @@
      ------------------------------------------------------------------- */
   /* Nền nổi (popover, sheet, dropdown, select) */
   --color-popover: #ffffff;
-  --color-popover-foreground: #0F2A47;
+  --color-popover-foreground: #0f2a47;
 
   /* Nền + chữ chính (toast, sheet overlay) */
-  --color-background: #F8FAFB;
-  --color-foreground: #0F2A47;
+  --color-background: #f8fafb;
+  --color-foreground: #0f2a47;
 
   /* Nền thứ cấp (hover của button/row) */
   --color-card: #ffffff;
-  --color-card-foreground: #0F2A47;
+  --color-card-foreground: #0f2a47;
   --color-muted-foreground: #64748b;
   --color-accent: #f1f5f9;
-  --color-accent-foreground: #0F2A47;
+  --color-accent-foreground: #0f2a47;
 
   /* Brand → primary (switch/checkbox/radio khi bật) */
-  --color-primary: #2D8B8B;
+  --color-primary: #2d8b8b;
   --color-primary-foreground: #ffffff;
 
   /* Viền input + focus ring */
   --color-input: #e2e8f0;
-  --color-ring: #2D8B8B;
+  --color-ring: #2d8b8b;
 
   /* Destructive (validation error) */
   --color-destructive: #dc2626;
@@ -166,7 +174,7 @@
 }
 
 /* Light + dark: 607 Glass Admin pattern */
-[data-theme="dark"] {
+[data-theme='dark'] {
   --color-bg: #0a0f0d;
   --color-surface: #132419;
   --color-surface-2: #0d1a14;
@@ -198,16 +206,26 @@
 /* ---------------------------------------------------------------------
    2. BASE
    --------------------------------------------------------------------- */
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
 }
 
 body {
   margin: 0;
-  font-family: "Geist Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    'Geist Variable',
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
-  -webkit-font-smoothing: antialiased;  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 a {
@@ -222,7 +240,9 @@ a {
 
 /* Reduce motion respect for accessibility */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -244,7 +264,8 @@ a {
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -274,7 +295,9 @@ a {
 }
 
 @keyframes chat-dot {
-  0%, 60%, 100% {
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.35;
   }
@@ -285,7 +308,8 @@ a {
 }
 
 @keyframes gradientPan {
-  0%, 100% {
+  0%,
+  100% {
     background-position: 0% 50%;
   }
   50% {
@@ -333,7 +357,9 @@ a {
 
 /* Chat typing indicator — 3 dots chạy lên xuống tạo cảm giác "đang nhập". */
 @keyframes chatDot {
-  0%, 60%, 100% {
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.5;
   }
@@ -349,7 +375,6 @@ a {
    - .cbt-* = "cảm xúc, hồn, thần thái" of the original UI
    --------------------------------------------------------------------- */
 @layer components {
-
   /* === Logo (gradient text from 573) === */
   .cbt-logo {
     font-size: 1.4rem;
@@ -394,15 +419,15 @@ a {
     line-height: 1.6;
     max-width: 640px;
   }
-  .cbt-section-heading[data-align="center"] {
+  .cbt-section-heading[data-align='center'] {
     text-align: center;
   }
-  .cbt-section-heading[data-align="center"] p {
+  .cbt-section-heading[data-align='center'] p {
     margin-left: auto;
     margin-right: auto;
   }
-  .cbt-section-heading[data-divider="true"]::after {
-    content: "";
+  .cbt-section-heading[data-divider='true']::after {
+    content: '';
     display: block;
     width: 60px;
     height: 4px;
@@ -410,7 +435,7 @@ a {
     background: var(--gradient-brand);
     border-radius: var(--radius-pill);
   }
-  .cbt-section-heading[data-align="center"][data-divider="true"]::after {
+  .cbt-section-heading[data-align='center'][data-divider='true']::after {
     margin-left: auto;
     margin-right: auto;
   }
@@ -427,9 +452,9 @@ a {
     background-image:
       linear-gradient(
         135deg,
-      rgba(15, 42, 71, 0.35) 0%,    /* 0.78 → 0.45 */
-      rgba(15, 42, 71, 0.15) 45%,   /* 0.55 → 0.25 */
-      rgba(45, 139, 139, 0.20) 100%  /* 0.55 → 0.30 */
+        rgba(15, 42, 71, 0.35) 0%,
+        /* 0.78 → 0.45 */ rgba(15, 42, 71, 0.15) 45%,
+        /* 0.55 → 0.25 */ rgba(45, 139, 139, 0.2) 100% /* 0.55 → 0.30 */
       ),
       url('/images/home/atmosphere-cozy.jpg');
     background-size: cover;
@@ -441,19 +466,12 @@ a {
     z-index: 1;
   }
   .cbt-hero::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(
-      circle at 20% 0%,
-      rgba(45, 139, 139, 0.18) 0%,
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 80% 100%,
-      rgba(139, 207, 180, 0.15) 0%,
-      transparent 40%
-    );
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(45, 139, 139, 0.18) 0%, transparent 40%),
+      radial-gradient(circle at 80% 100%, rgba(139, 207, 180, 0.15) 0%, transparent 40%);
     pointer-events: none;
   }
 
@@ -465,44 +483,44 @@ a {
     pointer-events: none;
     will-change: transform;
   }
-  .cbt-decorative-blob[data-color="primary"] {
+  .cbt-decorative-blob[data-color='primary'] {
     background: var(--color-brand-400);
   }
-  .cbt-decorative-blob[data-color="secondary"] {
+  .cbt-decorative-blob[data-color='secondary'] {
     background: var(--color-secondary-400);
   }
-  .cbt-decorative-blob[data-color="both"] {
+  .cbt-decorative-blob[data-color='both'] {
     background: var(--gradient-brand);
   }
-  .cbt-decorative-blob[data-size="sm"] {
+  .cbt-decorative-blob[data-size='sm'] {
     width: 12rem;
     height: 12rem;
   }
-  .cbt-decorative-blob[data-size="md"] {
+  .cbt-decorative-blob[data-size='md'] {
     width: 20rem;
     height: 20rem;
   }
-  .cbt-decorative-blob[data-size="lg"] {
+  .cbt-decorative-blob[data-size='lg'] {
     width: 30rem;
     height: 30rem;
   }
-  .cbt-decorative-blob[data-size="xl"] {
+  .cbt-decorative-blob[data-size='xl'] {
     width: 40rem;
     height: 40rem;
   }
-  .cbt-decorative-blob[data-position="top-left"] {
+  .cbt-decorative-blob[data-position='top-left'] {
     top: -10%;
     left: -10%;
   }
-  .cbt-decorative-blob[data-position="top-right"] {
+  .cbt-decorative-blob[data-position='top-right'] {
     top: -10%;
     right: -10%;
   }
-  .cbt-decorative-blob[data-position="bottom-left"] {
+  .cbt-decorative-blob[data-position='bottom-left'] {
     bottom: -10%;
     left: -10%;
   }
-  .cbt-decorative-blob[data-position="bottom-right"] {
+  .cbt-decorative-blob[data-position='bottom-right'] {
     bottom: -10%;
     right: -10%;
   }
@@ -514,7 +532,10 @@ a {
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     padding: 1.25rem;
-    transition: transform 300ms var(--ease-soft), box-shadow 300ms var(--ease-soft), border-color 300ms var(--ease-soft);
+    transition:
+      transform 300ms var(--ease-soft),
+      box-shadow 300ms var(--ease-soft),
+      border-color 300ms var(--ease-soft);
   }
   .cbt-card-interactive {
     cursor: pointer;
@@ -532,7 +553,9 @@ a {
     border-radius: var(--radius-card);
     padding: 1.5rem;
     box-shadow: var(--shadow-card);
-    transition: transform 300ms var(--ease-soft), box-shadow 300ms var(--ease-soft);
+    transition:
+      transform 300ms var(--ease-soft),
+      box-shadow 300ms var(--ease-soft);
   }
   .cbt-stat-card:hover {
     transform: translateY(-2px);
@@ -576,7 +599,10 @@ a {
     background: var(--gradient-brand);
     color: white;
     box-shadow: var(--shadow-glow-brand);
-    transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap), filter 200ms var(--ease-snap);
+    transition:
+      transform 200ms var(--ease-snap),
+      box-shadow 200ms var(--ease-snap),
+      filter 200ms var(--ease-snap);
     cursor: pointer;
     border: 0;
     text-decoration: none;
@@ -616,11 +642,11 @@ a {
     border-color: var(--color-brand-500);
     transform: translateY(-2px);
   }
-  .cbt-btn-outline-pill[data-color="white"] {
+  .cbt-btn-outline-pill[data-color='white'] {
     color: white;
     border-color: rgba(255, 255, 255, 0.6);
   }
-  .cbt-btn-outline-pill[data-color="white"]:hover {
+  .cbt-btn-outline-pill[data-color='white']:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: white;
   }
@@ -683,7 +709,7 @@ a {
     color: #0369a1;
   }
   .cbt-badge-dot::before {
-    content: "";
+    content: '';
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -702,7 +728,9 @@ a {
     border-radius: var(--radius-card);
     padding: 1.25rem;
     box-shadow: var(--shadow-card);
-    transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+    transition:
+      transform 200ms var(--ease-snap),
+      box-shadow 200ms var(--ease-snap);
   }
   .cbt-hotline-card:hover {
     transform: translateX(4px);
@@ -745,14 +773,16 @@ a {
     border-top: 3px solid transparent;
     border-image: var(--gradient-brand) 1;
     position: relative;
-    transition: transform 300ms var(--ease-soft), box-shadow 300ms var(--ease-soft);
+    transition:
+      transform 300ms var(--ease-soft),
+      box-shadow 300ms var(--ease-soft);
   }
   .cbt-testimonial-card:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-card-hover);
   }
   .cbt-testimonial-card::before {
-    content: "\201C";
+    content: '\201C';
     position: absolute;
     top: 0.5rem;
     left: 1rem;
@@ -797,18 +827,22 @@ a {
     border-radius: var(--radius-card);
     box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
   }
-  [data-theme="dark"] .cbt-glass {
+  [data-theme='dark'] .cbt-glass {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.1);
   }
   .cbt-glass-3d {
     transform-style: preserve-3d;
     perspective: 1000px;
-    transition: transform 400ms var(--ease-snap), box-shadow 400ms var(--ease-snap);
+    transition:
+      transform 400ms var(--ease-snap),
+      box-shadow 400ms var(--ease-snap);
   }
   .cbt-glass-3d:hover {
     transform: rotateX(2deg) rotateY(-2deg) translateZ(8px);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 40px rgba(52, 211, 153, 0.15);
+    box-shadow:
+      0 25px 50px -12px rgba(0, 0, 0, 0.15),
+      0 0 40px rgba(52, 211, 153, 0.15);
   }
 
   /* === Flip card 3D — câu học thuật ngữ ===
@@ -924,7 +958,9 @@ a {
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 1rem 1rem;
-    transition: border-color 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap);
+    transition:
+      border-color 200ms var(--ease-snap),
+      box-shadow 200ms var(--ease-snap);
   }
   .cbt-input-pill:hover:not(:disabled) {
     border-color: var(--color-brand-400);
@@ -939,7 +975,7 @@ a {
     cursor: not-allowed;
   }
   /* Dark mode: mũi tên dùng màu sáng hơn để không chìm vào nền */
-  [data-theme="dark"] .cbt-input-pill {
+  [data-theme='dark'] .cbt-input-pill {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
   }
 
@@ -972,7 +1008,7 @@ a {
 
   /* === Footer (rich 3-column) === */
   .cbt-footer {
-    background: #0F2A47;
+    background: #0f2a47;
     color: rgba(255, 255, 255, 0.85);
     padding: 3.5rem 0 1.5rem;
     margin-top: 4rem;
@@ -1009,7 +1045,9 @@ a {
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
     color: white;
-    transition: background 200ms var(--ease-snap), transform 200ms var(--ease-snap);
+    transition:
+      background 200ms var(--ease-snap),
+      transform 200ms var(--ease-snap);
   }
   .cbt-social-icon:hover {
     background: var(--color-brand-500);
@@ -1027,7 +1065,7 @@ a {
     position: relative;
   }
   .cbt-heading-page::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
@@ -1043,14 +1081,30 @@ a {
     opacity: 0;
     animation: fadeInUp 600ms var(--ease-soft) forwards;
   }
-  .cbt-stagger > *:nth-child(1) { animation-delay: 100ms; }
-  .cbt-stagger > *:nth-child(2) { animation-delay: 200ms; }
-  .cbt-stagger > *:nth-child(3) { animation-delay: 300ms; }
-  .cbt-stagger > *:nth-child(4) { animation-delay: 400ms; }
-  .cbt-stagger > *:nth-child(5) { animation-delay: 500ms; }
-  .cbt-stagger > *:nth-child(6) { animation-delay: 600ms; }
-  .cbt-stagger > *:nth-child(7) { animation-delay: 700ms; }
-  .cbt-stagger > *:nth-child(8) { animation-delay: 800ms; }
+  .cbt-stagger > *:nth-child(1) {
+    animation-delay: 100ms;
+  }
+  .cbt-stagger > *:nth-child(2) {
+    animation-delay: 200ms;
+  }
+  .cbt-stagger > *:nth-child(3) {
+    animation-delay: 300ms;
+  }
+  .cbt-stagger > *:nth-child(4) {
+    animation-delay: 400ms;
+  }
+  .cbt-stagger > *:nth-child(5) {
+    animation-delay: 500ms;
+  }
+  .cbt-stagger > *:nth-child(6) {
+    animation-delay: 600ms;
+  }
+  .cbt-stagger > *:nth-child(7) {
+    animation-delay: 700ms;
+  }
+  .cbt-stagger > *:nth-child(8) {
+    animation-delay: 800ms;
+  }
 
   /* === HomePage Premium Sections (Phase 3) === */
 
@@ -1134,7 +1188,7 @@ a {
   }
 
   /* Decorative blob position: center (for HowItWorks) */
-  .cbt-decorative-blob[data-position="center"] {
+  .cbt-decorative-blob[data-position='center'] {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -1175,16 +1229,36 @@ a {
     animation: drawerIn 220ms var(--ease-snap) both;
   }
   /* Staggered animation delay utilities (100-1000ms in 100ms steps) */
-  .animation-delay-100 { animation-delay: 100ms; }
-  .animation-delay-200 { animation-delay: 200ms; }
-  .animation-delay-300 { animation-delay: 300ms; }
-  .animation-delay-400 { animation-delay: 400ms; }
-  .animation-delay-500 { animation-delay: 500ms; }
-  .animation-delay-600 { animation-delay: 600ms; }
-  .animation-delay-700 { animation-delay: 700ms; }
-  .animation-delay-800 { animation-delay: 800ms; }
-  .animation-delay-900 { animation-delay: 900ms; }
-  .animation-delay-1000 { animation-delay: 1000ms; }
+  .animation-delay-100 {
+    animation-delay: 100ms;
+  }
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  .animation-delay-300 {
+    animation-delay: 300ms;
+  }
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+  .animation-delay-500 {
+    animation-delay: 500ms;
+  }
+  .animation-delay-600 {
+    animation-delay: 600ms;
+  }
+  .animation-delay-700 {
+    animation-delay: 700ms;
+  }
+  .animation-delay-800 {
+    animation-delay: 800ms;
+  }
+  .animation-delay-900 {
+    animation-delay: 900ms;
+  }
+  .animation-delay-1000 {
+    animation-delay: 1000ms;
+  }
   /* Custom CSS prop utilities (avoid needing arbitrary values everywhere) */
   .bg-eduwell {
     background: var(--gradient-eduwell);
@@ -1233,27 +1307,67 @@ a {
 
   /* === Brand color utilities (explicit, ensures Tailwind v4 always generates
      even if auto-detection misses JSX usage in some build configs) === */
-  .text-brand-50  { color: #e6f4f3; }
-  .text-brand-100 { color: #cce8e6; }
-  .text-brand-200 { color: #99d1cd; }
-  .text-brand-300 { color: #66b9b4; }
-  .text-brand-400 { color: #33a79b; }
-  .text-brand-500 { color: #2D8B8B; }
-  .text-brand-600 { color: #237171; }
-  .text-brand-700 { color: #1a5a5a; }
-  .text-brand-800 { color: #0F2A47; }
-  .text-brand-900 { color: #0a1a2a; }
+  .text-brand-50 {
+    color: #e6f4f3;
+  }
+  .text-brand-100 {
+    color: #cce8e6;
+  }
+  .text-brand-200 {
+    color: #99d1cd;
+  }
+  .text-brand-300 {
+    color: #66b9b4;
+  }
+  .text-brand-400 {
+    color: #33a79b;
+  }
+  .text-brand-500 {
+    color: #2d8b8b;
+  }
+  .text-brand-600 {
+    color: #237171;
+  }
+  .text-brand-700 {
+    color: #1a5a5a;
+  }
+  .text-brand-800 {
+    color: #0f2a47;
+  }
+  .text-brand-900 {
+    color: #0a1a2a;
+  }
 
-  .bg-brand-50  { background-color: #e6f4f3; }
-  .bg-brand-100 { background-color: #cce8e6; }
-  .bg-brand-200 { background-color: #99d1cd; }
-  .bg-brand-300 { background-color: #66b9b4; }
-  .bg-brand-400 { background-color: #33a79b; }
-  .bg-brand-500 { background-color: #2D8B8B; }
-  .bg-brand-600 { background-color: #237171; }
-  .bg-brand-700 { background-color: #1a5a5a; }
-  .bg-brand-800 { background-color: #0F2A47; }
-  .bg-brand-900 { background-color: #0a1a2a; }
+  .bg-brand-50 {
+    background-color: #e6f4f3;
+  }
+  .bg-brand-100 {
+    background-color: #cce8e6;
+  }
+  .bg-brand-200 {
+    background-color: #99d1cd;
+  }
+  .bg-brand-300 {
+    background-color: #66b9b4;
+  }
+  .bg-brand-400 {
+    background-color: #33a79b;
+  }
+  .bg-brand-500 {
+    background-color: #2d8b8b;
+  }
+  .bg-brand-600 {
+    background-color: #237171;
+  }
+  .bg-brand-700 {
+    background-color: #1a5a5a;
+  }
+  .bg-brand-800 {
+    background-color: #0f2a47;
+  }
+  .bg-brand-900 {
+    background-color: #0a1a2a;
+  }
 
   /* === Ẩn thanh cuộn (scrollbar) nhưng VẪN cuộn được ===
      Dùng cho vùng lịch (`ScrollRegion`): nội dung dài hơn viewport, cuộn
@@ -1293,8 +1407,8 @@ a {
     scrollbar-color: rgb(203 213 225 / 0.55) transparent;
   }
   *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
   *::-webkit-scrollbar-track {
     background: transparent;
@@ -1303,7 +1417,7 @@ a {
     background-color: rgb(203 213 225 / 0.55);
     border: 2px solid transparent;
     background-clip: padding-box;
-    border-radius: 0;
+    border-radius: 2px;
     transition: background-color 0.18s ease;
   }
   *::-webkit-scrollbar-thumb:hover {
@@ -1314,8 +1428,7 @@ a {
     background: transparent;
   }
 
-
-     Triết lý:
+  Triết lý:
        - Track: trong suốt, không vẽ (giữ bố cục gọn như editorial).
        - Thumb: slate-300/55 hairline (8px), bo vuông 0 (không pill —
          đồng bộ với outline inputs, ruler lines).

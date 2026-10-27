@@ -40,7 +40,7 @@ export function EditorialScrollList({
   increment = 60,
   children,
   className,
-  bare = false,
+  bare = true,
   listClassName,
   ...props
 }) {

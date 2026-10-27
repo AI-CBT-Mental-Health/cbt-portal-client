@@ -380,7 +380,7 @@ export function ScrollView({
         className={cn(
           isShortContent
             ? 'overflow-visible'
-            : 'h-full overflow-y-auto overscroll-contain scroll-smooth',
+            : 'h-full overflow-y-auto overscroll-contain scroll-smooth ed-scroll-sm',
           // Scroll snap dọc: `snap-y` + `snap-proximity` → chỉ "hút" khi đang
           // gần điểm neo. `mandatory` sẽ "dính" người dùng vào trang đang
           // xem kể cả khi trang đó cao hơn khung cuộn → mất nội dung.
