@@ -4,16 +4,24 @@
  * - Sai role -> /login (kèm redirect về home role của user nếu muốn)
  * - Hợp lệ -> render children
  */
+import { useEffect } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import { LoadingScreen } from './LoadingScreen'
 
-import { getCurrentUser } from '@/data/mockAuth'
+import { useCurrentUser } from '@/features/auth/data/useAuth'
+import { useAuthStore } from '@/stores/authStore'
 
 export function RoleGuard({ role, children }) {
-  const user = getCurrentUser()
+  const { data: user, isPending, isError } = useCurrentUser()
+  const clear = useAuthStore((state) => state.clear)
 
-  if (!user) return <Navigate to="/login" replace />
+  useEffect(() => {
+    if (isError) clear()
+  }, [clear, isError])
+
+  if (isPending) return <LoadingScreen />
+  if (isError || !user) return <Navigate to="/login" replace />
   if (user.role !== role) return <Navigate to="/login" replace />
 
   return children || <LoadingScreen />

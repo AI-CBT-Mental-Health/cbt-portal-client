@@ -3,6 +3,11 @@ import { useMemo, useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import {
+  parseCurrencyInput,
+  sanitizeLegacyList,
+  sanitizeLegacyText,
+} from './therapistProfile.utils'
+import {
   Button,
   EditorialHero,
   EditorialSection,
@@ -19,6 +24,7 @@ import {
 } from '@/features/counselors/data/useCounselors'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
+import { ModalitiesProfileFields, OverviewProfileFields } from './TherapistProfileFields'
 
 /**
  * @file TherapistProfilePage — therapist profile với bốn tabs clinical (editorial).
@@ -112,11 +118,34 @@ export function TherapistProfilePage() {
       const sectionDraft = drafts[section] ?? {}
       const nextPatch = Object.fromEntries(
         fields
-          .filter((field) => {
-            if (!Object.hasOwn(sectionDraft, field)) return false
-            return JSON.stringify(sectionDraft[field]) !== JSON.stringify(counselor?.[field])
+          .filter((field) => Object.hasOwn(sectionDraft, field))
+          .map((field) => {
+            const rawValue = sectionDraft[field]
+            const normalizedValue =
+              field === 'pricePerSession'
+                ? parseCurrencyInput(rawValue)
+                : Array.isArray(rawValue)
+                  ? sanitizeLegacyList(rawValue)
+                  : [
+                        'responseTime',
+                        'title',
+                        'fullName',
+                        'email',
+                        'phone',
+                        'location',
+                        'approach',
+                        'bio',
+                      ].includes(field)
+                    ? sanitizeLegacyText(rawValue)
+                    : rawValue
+            return [field, { rawValue, normalizedValue }]
           })
-          .map((field) => [field, sectionDraft[field]]),
+          .filter(
+            ([field, { rawValue, normalizedValue }]) =>
+              JSON.stringify(rawValue) !== JSON.stringify(counselor?.[field]) ||
+              JSON.stringify(rawValue) !== JSON.stringify(normalizedValue),
+          )
+          .map(([field, { normalizedValue }]) => [field, normalizedValue]),
       )
       if (Object.keys(nextPatch).length === 0) {
         setEditingSections((current) => ({ ...current, [section]: false }))
@@ -293,7 +322,6 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
         Đang tải hồ sơ tham vấn viên...
       </p>
     )
-  const value = (field) => draft?.[field] ?? counselor[field] ?? ''
   return (
     <div className="space-y-12">
       <div className="flex justify-end gap-2">
@@ -312,51 +340,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
           </Button>
         )}
       </div>
-      {editing && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {[
-            ['fullName', 'Họ tên'],
-            ['email', 'Email'],
-            ['phone', 'Điện thoại'],
-            ['title', 'Chức danh'],
-            ['approach', 'Cách tiếp cận'],
-            ['languages', 'Ngôn ngữ'],
-            ['location', 'Nơi công tác'],
-            ['pricePerSession', 'Phí mỗi buổi'],
-            ['responseTime', 'Thời gian phản hồi'],
-            ['sessionFormats', 'Hình thức buổi'],
-          ].map(([field, label]) => (
-            <label key={field} className="text-sm text-slate-600">
-              {label}
-              <Input
-                value={Array.isArray(value(field)) ? value(field).join(', ') : value(field)}
-                onChange={(event) =>
-                  onChange(
-                    field,
-                    ['pricePerSession'].includes(field)
-                      ? Number(event.target.value) || 0
-                      : ['sessionFormats', 'languages'].includes(field)
-                        ? event.target.value
-                            .split(',')
-                            .map((item) => item.trim())
-                            .filter(Boolean)
-                        : event.target.value,
-                  )
-                }
-              />
-            </label>
-          ))}
-          <label className="text-sm text-slate-600 md:col-span-2">
-            Giới thiệu
-            <textarea
-              rows={4}
-              value={value('bio')}
-              onChange={(event) => onChange('bio', event.target.value)}
-              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
-            />
-          </label>
-        </div>
-      )}
+      {editing && <OverviewProfileFields counselor={counselor} draft={draft} onChange={onChange} />}
       <EditorialSection eyebrow="Phương pháp." title="Cách tiếp cận trị liệu" animationDelay={120}>
         <p className="text-[15px] leading-relaxed text-slate-700">
           {counselor.approach || 'Chưa cập nhật cách tiếp cận.'}
@@ -383,7 +367,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
           <p className="text-[15px] text-slate-700">{counselor.location}</p>
           <div className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-slate-500">
             <Video className="h-3.5 w-3.5" />
-            Hình thức: {counselor.sessionFormats?.join(', ') || 'Chưa cập nhật'}
+            Hình thức: {sanitizeLegacyList(counselor.sessionFormats).join(', ') || 'Chưa cập nhật'}
           </div>
         </EditorialSection>
       </div>
@@ -414,7 +398,10 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
             }
             caption="Lịch tiếp theo"
           />
-          <EditorialStat value={counselor.responseTime || '—'} caption="Phản hồi" />
+          <EditorialStat
+            value={sanitizeLegacyText(counselor.responseTime) || '—'}
+            caption="Phản hồi"
+          />
         </div>
       </EditorialSection>
     </div>
@@ -598,14 +585,12 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
         Đang tải hồ sơ tham vấn viên...
       </p>
     )
-  const specialties = draft?.specialty ?? counselor.specialty ?? []
-  const modalities =
-    draft?.treatmentModalities ?? counselor.treatmentModalities ?? counselor.modalities ?? []
-  const parseList = (value) =>
-    value
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean)
+  const specialties = Array.isArray(counselor.specialty) ? counselor.specialty : []
+  const modalities = Array.isArray(counselor.treatmentModalities)
+    ? counselor.treatmentModalities
+    : Array.isArray(counselor.modalities)
+      ? counselor.modalities
+      : []
   return (
     <div className="space-y-6">
       <div className="flex justify-end gap-2">
@@ -625,40 +610,7 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
         )}
       </div>
       {editing && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="text-sm text-slate-600">
-            <label htmlFor="therapist-specialties">Chuyên khoa</label>
-            <Input
-              id="therapist-specialties"
-              value={specialties.join(', ')}
-              onChange={(event) => onChange('specialty', parseList(event.target.value))}
-            />
-          </div>
-          <div className="text-sm text-slate-600">
-            <label htmlFor="therapist-modalities">Phương pháp đã đào tạo</label>
-            <Input
-              id="therapist-modalities"
-              value={modalities.join(', ')}
-              onChange={(event) => onChange('treatmentModalities', parseList(event.target.value))}
-            />
-          </div>
-          <div className="text-sm text-slate-600">
-            <label htmlFor="therapist-max-severity">Mức độ ca tối đa</label>
-            <Input
-              id="therapist-max-severity"
-              value={draft?.maxSeverity ?? counselor.maxSeverity ?? ''}
-              onChange={(event) => onChange('maxSeverity', event.target.value || null)}
-            />
-          </div>
-          <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={draft?.crisisCompetent ?? counselor.crisisCompetent ?? false}
-              onChange={(event) => onChange('crisisCompetent', event.target.checked)}
-            />
-            Được đào tạo xử lý khủng hoảng
-          </label>
-        </div>
+        <ModalitiesProfileFields counselor={counselor} draft={draft} onChange={onChange} />
       )}
       <EditorialSection
         eyebrow="Phương pháp."

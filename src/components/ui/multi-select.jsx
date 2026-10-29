@@ -29,6 +29,7 @@ export function MultiSelect({
   placeholder = 'Chọn...',
   disabled,
   className,
+  ariaLabelledBy,
   emptyText = 'Không có lựa chọn nào.',
 }) {
   const [open, setOpen] = useState(false)
@@ -55,39 +56,45 @@ export function MultiSelect({
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-      <PopoverPrimitive.Trigger
-        ref={triggerRef}
-        id={id}
-        disabled={disabled}
+      <div
         className={cn(
-          'flex min-h-10 w-full items-center justify-between rounded-md border border-[var(--color-border)] bg-white px-2 py-1.5 text-sm',
-          'focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500',
-          'disabled:cursor-not-allowed disabled:opacity-50',
+          'flex min-h-10 w-full flex-wrap items-center gap-1 rounded-md border border-[var(--color-border)] bg-white px-2 py-1.5 text-sm',
+          'focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500',
+          disabled && 'cursor-not-allowed opacity-50',
           className,
         )}
       >
-        <div className="flex flex-1 flex-wrap items-center gap-1 overflow-hidden">
-          {selectedOptions.length === 0 ? (
-            <span className="px-1 text-[var(--color-muted)]">{placeholder}</span>
-          ) : (
-            selectedOptions.map((o) => (
-              <Badge key={o.value} variant="brand" className="gap-1 text-[10px]">
-                {o.icon ? <span className="text-xs">{o.icon}</span> : null}
-                {o.label}
-                <button
-                  type="button"
-                  aria-label={`Bỏ chọn ${o.label}`}
-                  onClick={(e) => remove(o.value, e)}
-                  className="ml-0.5 rounded-sm hover:bg-white/20"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </Badge>
-            ))
+        {selectedOptions.map((option) => (
+          <Badge key={option.value} variant="brand" className="gap-1 text-[10px]">
+            {option.icon ? <span className="text-xs">{option.icon}</span> : null}
+            {option.label}
+            <button
+              type="button"
+              aria-label={`Bỏ chọn ${option.label}`}
+              disabled={disabled}
+              onClick={(event) => remove(option.value, event)}
+              className="ml-0.5 rounded-sm hover:bg-white/20"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </Badge>
+        ))}
+        <PopoverPrimitive.Trigger
+          ref={triggerRef}
+          id={id}
+          disabled={disabled}
+          aria-label={selectedOptions.length ? 'Chọn thêm giá trị' : placeholder}
+          aria-labelledby={ariaLabelledBy}
+          className={cn(
+            'inline-flex min-h-7 flex-1 items-center justify-between gap-2 rounded-sm px-1 text-left text-sm',
+            'text-[var(--color-muted)] hover:text-[var(--color-text)] focus:outline-none',
+            'disabled:cursor-not-allowed',
           )}
-        </div>
-        <ChevronsUpDown className="ml-1 h-4 w-4 shrink-0 opacity-60" />
-      </PopoverPrimitive.Trigger>
+        >
+          <span>{selectedOptions.length ? 'Chọn thêm' : placeholder}</span>
+          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-60" />
+        </PopoverPrimitive.Trigger>
+      </div>
 
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content

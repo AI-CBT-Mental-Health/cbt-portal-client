@@ -22,6 +22,7 @@ const AUTH_KEY = ['auth', 'me']
 export function useLogin(opts = {}) {
   const push = useToastStore((s) => s.push)
   const setUser = useAuthStore((s) => s.setUser)
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (/** @type {{email: string, password: string}} */ input) => {
@@ -30,6 +31,7 @@ export function useLogin(opts = {}) {
     },
     onSuccess: (user) => {
       setUser(user)
+      queryClient.setQueryData(AUTH_KEY, user)
       push('success', `Chào mừng ${user.fullName}`)
       opts.onSuccess?.(user)
     },
@@ -46,6 +48,7 @@ export function useLogin(opts = {}) {
 export function useRegister(opts = {}) {
   const push = useToastStore((s) => s.push)
   const setUser = useAuthStore((s) => s.setUser)
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (
@@ -56,6 +59,7 @@ export function useRegister(opts = {}) {
     },
     onSuccess: (user) => {
       setUser(user)
+      queryClient.setQueryData(AUTH_KEY, user)
       push('success', 'Đăng ký thành công')
       opts.onSuccess?.(user)
     },

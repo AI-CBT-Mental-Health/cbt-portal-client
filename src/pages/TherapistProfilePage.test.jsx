@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TherapistProfilePage } from './TherapistProfilePage'
+import { OverviewProfileFields } from './TherapistProfileFields'
+import { sanitizeLegacyList, sanitizeLegacyText } from './therapistProfile.utils'
 
 const saveMutation = vi.fn((variables, callbacks) => {
   callbacks?.onSuccess?.({ counselor: { ...variables.patch } })
@@ -89,6 +91,38 @@ vi.mock('@/app/providers/toastStore', () => ({
   useToastStore: () => () => () => {},
 }))
 
+describe('legacy profile value cleanup', () => {
+  it('removes the known legacy suffix from scalar values', () => {
+    expect(sanitizeLegacyText('Trong 24 giờasdasd')).toBe('Trong 24 giờ')
+  })
+
+  it('removes the known legacy suffix from list values', () => {
+    expect(sanitizeLegacyList(['Trực tuyếnasdasd', 'Tại phòng khám'])).toEqual([
+      'Trực tuyến',
+      'Tại phòng khám',
+    ])
+  })
+
+  it('renders sanitized legacy values in profile controls', () => {
+    render(
+      <OverviewProfileFields
+        counselor={{
+          responseTime: 'Trong 24 giờasdasd',
+          sessionFormats: ['Trực tuyếnasdasd'],
+        }}
+        draft={{}}
+        onChange={() => {}}
+      />,
+    )
+
+    expect(screen.getByRole('combobox', { name: 'Thời gian phản hồi' })).toHaveTextContent(
+      'Trong 24 giờ',
+    )
+    expect(screen.getByText('Trực tuyến')).toBeInTheDocument()
+    expect(screen.queryByText('asdasd')).not.toBeInTheDocument()
+  })
+})
+
 describe('TherapistProfilePage — editorial style', () => {
   beforeEach(() => saveMutation.mockClear())
   it('saves only edited overview fields through the counselor mutation', () => {
@@ -109,6 +143,65 @@ describe('TherapistProfilePage — editorial style', () => {
       id: 't-001',
       patch: expect.objectContaining({ location: 'Phòng khám thử nghiệm' }),
     })
+  })
+
+  it('formats session price for display and sends a numeric amount', () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
+    const priceInput = screen.getByRole('textbox', { name: 'Phí mỗi buổi' })
+    expect(priceInput).toHaveValue('500.000')
+    fireEvent.change(priceInput, { target: { value: '850000' } })
+    expect(priceInput).toHaveValue('850.000')
+    fireEvent.blur(priceInput)
+    expect(priceInput).toHaveValue('850.000')
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu tổng quan' }))
+
+    expect(saveMutation.mock.calls[0][0].patch).toEqual(
+      expect.objectContaining({ pricePerSession: 850000 }),
+    )
+  })
+
+  it('saves selected languages and session formats as arrays', async () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
+    const languagePicker = screen.getByRole('button', { name: 'Ngôn ngữ' })
+    const sessionFormatPicker = screen.getByRole('button', { name: 'Hình thức buổi' })
+    fireEvent.click(languagePicker)
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Tiếng Pháp' }))
+    fireEvent.click(sessionFormatPicker)
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Điện thoại' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu tổng quan' }))
+
+    expect(saveMutation.mock.calls[0][0].patch).toEqual(
+      expect.objectContaining({
+        languages: ['Tiếng Việt', 'English', 'Tiếng Pháp'],
+        sessionFormats: ['Trực tuyến', 'Tại phòng khám', 'audio'],
+      }),
+    )
+  })
+
+  it('uses select controls for response time and therapist title', () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
+    expect(screen.getByRole('combobox', { name: 'Thời gian phản hồi' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Chức danh' })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Ngôn ngữ' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Hình thức buổi' })).not.toBeInTheDocument()
   })
 
   it('render EditorialHero với serif title + em', () => {
