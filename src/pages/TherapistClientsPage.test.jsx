@@ -133,8 +133,9 @@ describe('TherapistClientsPage — editorial style', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
     expect(html).toContain('divide-y')
     expect(html).toContain('divide-slate-200')
-    // Không Card
-    expect(html).not.toContain('rounded-2xl')
+    // Nhóm inset: một bề mặt bo góc chứa cả list, không phải Card riêng từng hàng
+    expect(html).toContain('ring-slate-900/[0.06]')
+    expect(html).not.toContain('bg-card')
   })
 
   it('client name + meta hiển thị đầy đủ', () => {

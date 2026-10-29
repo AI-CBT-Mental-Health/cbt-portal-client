@@ -12,7 +12,7 @@ export function CounselorCard({ counselor: c }) {
   return (
     <Link
       to={`/counselors/${c.id}`}
-      className="group flex w-full flex-col rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-900/5 transition-[transform,box-shadow,background-color] duration-150 hover:bg-white hover:shadow-lg active:scale-[0.985]"
+      className="group flex w-full flex-col rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_2px_8px_rgba(0,0,0,0.04),0_14px_32px_rgba(0,0,0,0.08)] active:translate-y-0 active:scale-[0.985]"
     >
       <h3 className="text-lg font-semibold leading-snug text-slate-900">{c.fullName}</h3>
       <p className="mt-0.5 text-sm text-slate-600">{c.title}</p>

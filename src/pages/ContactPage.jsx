@@ -5,7 +5,6 @@ import { z } from 'zod'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, Input, Label, Textarea } from '@/components/ui'
-import { EditorialKeyframes } from '@/components/ui/editorial'
 import { PageHero } from '@/components/ui/page-hero'
 
 const contactSchema = z.object({
@@ -59,8 +58,6 @@ export function ContactPage() {
 
   return (
     <>
-      <EditorialKeyframes />
-
       <PageHero
         id="contact-title"
         eyebrow="Liên hệ"
@@ -69,7 +66,7 @@ export function ContactPage() {
         description="Một câu hỏi, một lời góp ý, hay chỉ muốn nói chuyện. Đội ngũ MIND phản hồi trong vòng 24 giờ làm việc."
       />
 
-      <section className="bg-red-50 py-10 sm:py-12" aria-labelledby="contact-crisis-title">
+      <section className="bg-red-50/80 py-10 sm:py-12" aria-labelledby="contact-crisis-title">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="max-w-xl">
             <h2
@@ -100,7 +97,7 @@ export function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-white py-20 lg:py-28" aria-label="Gửi tin nhắn">
+      <section className="bg-white py-24 lg:py-32" aria-label="Gửi tin nhắn">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
           <div className="lg:col-span-7">
             <p className="text-sm font-semibold text-brand-700">Gửi tin nhắn</p>
@@ -110,7 +107,7 @@ export function ContactPage() {
 
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="mt-8 space-y-6 rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-900/5 sm:p-8"
+              className="mt-8 space-y-6 rounded-3xl bg-slate-50 p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 sm:p-8"
               noValidate
             >
               <div className="space-y-2">
@@ -177,7 +174,7 @@ export function ContactPage() {
               {CONTACT_INFO.map(({ icon: Icon, title, value, href }) => (
                 <li
                   key={title}
-                  className="flex items-start gap-4 rounded-3xl bg-slate-50 p-5 ring-1 ring-slate-900/5"
+                  className="flex items-start gap-4 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-900/5 transition-colors duration-150 hover:bg-brand-50/50"
                 >
                   <Icon className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
                   <div>

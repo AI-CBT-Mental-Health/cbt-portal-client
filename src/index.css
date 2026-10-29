@@ -273,6 +273,111 @@
   }
 }
 
+/* Shared entrance used by every role page (replaces per-page <style> copies).
+   Ease-out-expo feel: fast start, long soft settle, no overshoot. */
+@keyframes ed-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ed-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ed-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Page-specific motion that used to live in per-page <style> tags. */
+@keyframes ed-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes ed-zoom {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ed-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes ed-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ed-pulse-ring {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes ed-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+@keyframes ed-breathe-outer {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.18;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.04;
+  }
+}
+
 @keyframes slideDownFade {
   from {
     opacity: 0;
@@ -382,6 +487,43 @@
   .cbt-section-heading[data-align='center'] .cbt-section-lead {
     margin-left: auto;
     margin-right: auto;
+  }
+
+  /* === Action: tinted capsule, the secondary button of every role page.
+     Replaces the old underlined text link. Feedback is on press. === */
+  .cbt-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-brand-700);
+    background: color-mix(in srgb, var(--color-brand-600) 10%, transparent);
+    transition:
+      background-color 150ms ease-out,
+      transform 100ms ease-out;
+  }
+  .cbt-action:hover {
+    background: color-mix(in srgb, var(--color-brand-600) 16%, transparent);
+  }
+  .cbt-action:active {
+    transform: scale(0.97);
+  }
+  .cbt-action:disabled,
+  .cbt-action[aria-disabled='true'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .cbt-action svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
   }
 
   /* === Material: translucent surface over photography (Apple "Liquid
@@ -804,6 +946,67 @@
   }
   .animate-drawer-in {
     animation: drawerIn 220ms var(--ease-snap) both;
+  }
+  .ed-rise {
+    animation: ed-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ed-fade {
+    animation: ed-fade 0.5s ease-out both;
+  }
+  .ed-pulse {
+    animation: ed-pulse 2s ease-in-out infinite;
+  }
+  .ed-scale-in {
+    animation: ed-scale-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ed-overlay-in {
+    animation: ed-fade 0.2s ease-out both;
+  }
+  .ed-zoom {
+    animation: ed-zoom 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ed-grow {
+    animation: ed-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: left center;
+  }
+  .ed-msg {
+    animation: ed-msg-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mood-ring {
+    animation: ed-pulse-ring 2s ease-in-out infinite;
+    transform-origin: 50% 50%;
+  }
+  .ed-breathe {
+    animation: ed-breathe 4.5s ease-in-out infinite;
+    transform-origin: 50% 50%;
+  }
+  .ed-breathe-outer {
+    animation: ed-breathe-outer 4.5s ease-in-out infinite;
+    transform-origin: 50% 50%;
+  }
+  /* Hairline vertical separator that fades out at both ends. */
+  .ed-divider {
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      rgba(0, 0, 0, 0.08) 12%,
+      rgba(0, 0, 0, 0.08) 88%,
+      transparent 100%
+    );
+  }
+  /* Translucent bar material for sticky chrome (nav, toolbars). */
+  .cbt-bar {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .cbt-bar {
+      background: #ffffff;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
   .animation-delay-100 {
     animation-delay: 100ms;

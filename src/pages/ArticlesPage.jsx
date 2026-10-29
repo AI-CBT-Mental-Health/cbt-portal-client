@@ -2,8 +2,8 @@ import { ArrowRight, Clock, User as UserIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { EditorialKeyframes, EditorialTabBar } from '@/components/ui/editorial'
 import { PageHero, PageHeroStat } from '@/components/ui/page-hero'
+import { PublicFilterTabs } from '@/components/ui/public-filter-tabs'
 import { initials } from '@/core/format/initials'
 import { SmartImage } from '@/core/uploads/SmartImage'
 import { useArticles } from '@/features/articles/data/useArticles'
@@ -48,8 +48,6 @@ export function ArticlesPage() {
 
   return (
     <>
-      <EditorialKeyframes />
-
       <PageHero
         id="articles-title"
         eyebrow="Thư viện"
@@ -61,11 +59,11 @@ export function ArticlesPage() {
 
       <section className="bg-white pb-20 lg:pb-28" aria-label="Danh sách bài viết">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <EditorialTabBar
+          <PublicFilterTabs
             tabs={tabs}
             active={category}
             onChange={setCategory}
-            counter={{ count: filtered.length, suffix: `/ ${articles.length}` }}
+            count={`${filtered.length} / ${articles.length} bài viết`}
           />
 
           {isLoading ? (

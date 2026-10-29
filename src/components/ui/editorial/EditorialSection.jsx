@@ -1,14 +1,18 @@
 import { cn } from '@/lib/utils'
 
 /**
- * @file EditorialSection — heading + thân section, ngăn cách bằng một đường kẻ.
+ * @file EditorialSection — tiêu đề nhóm + thân section.
+ *
+ * Apple tách các nhóm bằng khoảng trắng và tiêu đề, không bằng đường kẻ ngang
+ * toàn chiều rộng. Thân section thường là một nhóm (`EditorialRowList`) hoặc
+ * lưới tile (`EditorialStat`) tự mang bề mặt riêng.
  *
  * - h2 20-24px, weight 600 (tracking âm lấy từ rule `h2` ở base layer)
  * - eyebrow (tuỳ chọn): nhãn nhỏ màu thương hiệu phía trên tiêu đề. Dùng nhãn
  *   có nghĩa ("Tuần này"), không dùng số thứ tự ("Hai.") vì không giúp người
  *   dùng định hướng.
  * - description (tuỳ chọn) và meta (slot bên phải: bộ đếm, link phụ)
- * - `divider={false}` cho section cuối trang để khỏi thừa một đường kẻ
+ * - `divider` (mặc định false): bật đường kẻ dưới section khi thật sự cần
  *
  * @example
  *   <EditorialSection
@@ -26,17 +30,17 @@ export function EditorialSection({
   meta,
   animationDelay,
   className,
-  divider = true,
+  divider = false,
   children,
   ...props
 }) {
   return (
     <section
-      className={cn('ed-rise', divider && 'border-b border-slate-200', className)}
+      className={cn('ed-rise', divider && 'border-b border-slate-200 pb-10', className)}
       style={animationDelay != null ? { animationDelay: `${animationDelay}ms` } : undefined}
       {...props}
     >
-      <header className="mb-5 flex items-end justify-between gap-4">
+      <header className="mb-4 flex items-end justify-between gap-4 px-1">
         <div className="min-w-0">
           {eyebrow && <div className="mb-1 text-xs font-semibold text-brand-700">{eyebrow}</div>}
           <h2 className="text-balance text-xl font-semibold leading-tight text-slate-900 sm:text-2xl">

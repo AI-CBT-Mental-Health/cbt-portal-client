@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 
 import { ClosingCta } from '@/components/ui/closing-cta'
 import { CounselorCard } from '@/components/ui/counselor-card'
-import { EditorialKeyframes, EditorialTabBar } from '@/components/ui/editorial'
 import { PageHero, PageHeroStat } from '@/components/ui/page-hero'
+import { PublicFilterTabs } from '@/components/ui/public-filter-tabs'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 export function CounselorsPage() {
@@ -32,8 +32,6 @@ export function CounselorsPage() {
 
   return (
     <>
-      <EditorialKeyframes />
-
       <PageHero
         id="counselors-title"
         eyebrow="Tham vấn viên"
@@ -55,11 +53,11 @@ export function CounselorsPage() {
 
       <section className="bg-white pb-20 lg:pb-28" aria-label="Danh sách tham vấn viên">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <EditorialTabBar
+          <PublicFilterTabs
             tabs={tabs}
             active={filter}
             onChange={setFilter}
-            counter={{ count: filtered.length, suffix: `/ ${counselors.length}` }}
+            count={`${filtered.length} / ${counselors.length} tham vấn viên`}
           />
 
           <div className="mt-8">

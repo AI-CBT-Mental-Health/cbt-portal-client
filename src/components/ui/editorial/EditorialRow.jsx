@@ -1,15 +1,16 @@
-import { cn } from '@/lib/utils'
-
 import { useIsInEditorialList } from './EditorialListContext'
 
+import { cn } from '@/lib/utils'
+
 /**
- * @file EditorialRow — atom row cho editorial list.
+ * @file EditorialRow — một hàng trong nhóm (inset grouped list).
  *
- * Dùng bên trong `<EditorialRowList>` (hoặc đứng riêng). Row editorial chỉ là
- * một dải ngang với border-b + padding vừa đủ (py-4/5/6 tuỳ size).
+ * Dùng bên trong `<EditorialRowList>` (hoặc đứng riêng). Hàng nằm trong list
+ * được đệm ngang `px-4/5` vì bề mặt trắng bo góc của list đã là khung; vạch
+ * phân cách giữa các hàng là hairline và hàng cuối không có vạch.
  *
- * Khác với `<Card interactive>` ở chỗ: KHÔNG box, KHÔNG shadow, KHÔNG hover-lift.
- * Chỉ `hover:border-brand-400` khi interactive=true để feedback ngầm.
+ * `interactive`: highlight nền ngay khi trỏ/nhấn (không chờ nhả chuột) — đúng
+ * hành vi của list iOS.
  *
  * `as` — tag HTML. Mặc định `'div'` (row đứng riêng). Khi nằm trong
  * `EditorialRowList` thì component cha tự truyền `as='li'` để `<ol>` có đúng
@@ -32,10 +33,7 @@ export function EditorialRow({
   className,
   ...props
 }) {
-  const padding =
-    size === 'sm' ? 'py-3' : size === 'lg' ? 'py-6' : 'py-5'
-
-  const border = divider === 'none' ? '' : 'border-b border-slate-200'
+  const padding = size === 'sm' ? 'py-3' : size === 'lg' ? 'py-6' : 'py-5'
 
   /**
    * Đang nằm trong `EditorialRowList` → mặc định render `<li>` để `<ol>` có
@@ -44,13 +42,18 @@ export function EditorialRow({
   const inList = useIsInEditorialList()
   const Tag = as ?? (inList ? 'li' : 'div')
 
+  // Trong list, `divide-y` của EditorialRowList đã vẽ vạch giữa các hàng —
+  // thêm border-b ở đây sẽ ra vạch đôi.
+  const border = divider === 'none' || inList ? '' : 'border-b border-slate-200'
+
   return (
     <Tag
       className={cn(
         border,
         padding,
+        inList && 'px-4 sm:px-5',
         interactive &&
-          'group transition hover:border-brand-400',
+          'group cursor-pointer transition-colors duration-150 hover:bg-slate-900/[0.035] active:bg-slate-900/[0.06]',
         className,
       )}
       style={

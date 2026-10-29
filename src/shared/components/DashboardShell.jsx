@@ -37,7 +37,6 @@ import {
 import { useState } from 'react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
 
-import { EditorialKeyframes } from '@/components/ui'
 import { useLogout } from '@/features/auth/data/useAuth'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
 import { cn } from '@/lib/utils'
@@ -261,11 +260,6 @@ export function DashboardShell({ role }) {
     return true
   })
 
-  // Inject editorial keyframes (ed-rise, ed-fade, ed-pulse) một lần global
-  // cho mọi role. Khai báo nằm trong shell thay vì từng page để không trùng lặp.
-  // Component tự dedupe qua React reconciliation khi re-render.
-  const keyframes = <EditorialKeyframes />
-
   const handleLogout = () => {
     // `mutate` chạy bất đồng bộ nhưng `onSettled` đã xoá store, nên chuyển
     // trang ngay là an toàn (điều hướng không phụ thuộc kết quả mạng).
@@ -275,31 +269,25 @@ export function DashboardShell({ role }) {
 
   if (!isStaff) {
     return (
-      <>
-        {keyframes}
-        <ClientDashboardShell
-          role={role}
-          topLevelItems={nav.topLevel || []}
-          navGroups={nav.groups || []}
-          secondaryItems={nav.secondary}
-          user={user}
-          onLogout={handleLogout}
-        />
-      </>
-    )
-  }
-  return (
-    <>
-      {keyframes}
-      <StaffDashboardShell
+      <ClientDashboardShell
         role={role}
-        coreItems={filteredCore}
-        navGroups={nav.groups}
+        topLevelItems={nav.topLevel || []}
+        navGroups={nav.groups || []}
         secondaryItems={nav.secondary}
         user={user}
         onLogout={handleLogout}
       />
-    </>
+    )
+  }
+  return (
+    <StaffDashboardShell
+      role={role}
+      coreItems={filteredCore}
+      navGroups={nav.groups}
+      secondaryItems={nav.secondary}
+      user={user}
+      onLogout={handleLogout}
+    />
   )
 }
 
@@ -384,13 +372,13 @@ function ClientNavLink({ item, variant, onNavigate }) {
   // hero; navigation should say "you are here" without shouting.
   const baseClass =
     variant === 'mobile'
-      ? 'flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-[background-color,transform] duration-150 active:scale-[0.98]'
-      : 'flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97]'
+      ? 'flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-[15px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98]'
+      : 'flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97]'
   const stateClass = isActive
-    ? 'bg-brand-50 text-brand-700'
+    ? 'bg-slate-900/[0.06] text-slate-900'
     : variant === 'mobile'
-      ? 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]'
-      : 'text-slate-600 hover:bg-slate-900/5 hover:text-[var(--color-text)]'
+      ? 'text-[var(--color-text)] hover:bg-slate-900/5'
+      : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900'
 
   return (
     <NavLink
@@ -429,48 +417,29 @@ function ClientNavLink({ item, variant, onNavigate }) {
 function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, user, onLogout }) {
   return (
     <div className="flex h-screen flex-col bg-[var(--color-bg)]">
-      {/* Sub-header (569 pattern: greeting + user actions) */}
-      <div className="hidden border-b border-[var(--color-border)] bg-[var(--color-surface-2)] md:block">
-        <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 text-xs sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-[var(--color-muted)]">
-            <span>Xin chào,</span>
-            <span className="font-semibold text-[var(--color-text)]">
-              {user?.fullName ?? 'Khách'}
-            </span>
-            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
-              {ROLE_LABELS[role]}
-            </span>
-          </div>
-          {/* Thiết lập tài khoản và thao tác phụ nằm trong menu avatar. */}
-          <UserAvatarDropdown
-            user={user}
-            role={role}
-            items={secondaryItems}
-            onLogout={onLogout}
-            variant="header"
-          />
-        </div>
-      </div>
-
-      {/* Top nav (reuse eduwell variant) */}
-      <div className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+      {/* One translucent bar (Apple toolbar): brand, navigation, account. The
+          greeting lives in the page hero, not in a second strip of chrome. */}
+      <header className="cbt-bar sticky top-0 z-40">
+        <div className="mx-auto flex h-12 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
           <NavLink
             to={ROLE_HOME_PATH[role]}
-            className="flex shrink-0 items-center"
+            className="flex shrink-0 items-center transition-opacity duration-150 active:opacity-60"
             aria-label="MIND — Trang chính"
           >
             <img
               src="/images/header-logo.png"
               alt=""
-              className="h-8 w-auto"
+              className="h-7 w-auto"
               width="120"
               height="32"
             />
           </NavLink>
           {/* Sau khi gom vào 3 mega-group, top-nav chỉ còn ~4 items: Dashboard
               + 3 MegaMenu. Không còn horizontal scroll — render phẳng. */}
-          <nav className="hidden min-w-0 flex-1 items-center gap-1 md:flex">
+          <nav
+            className="hidden min-w-0 flex-1 items-center gap-0.5 md:flex"
+            aria-label="Điều hướng chính"
+          >
             {topLevelItems.map((item) => (
               <ClientNavLink key={item.to} item={item} variant="horizontal" />
             ))}
@@ -478,14 +447,24 @@ function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, 
               <MegaMenu key={group.id} group={group} parentPath="/client" />
             ))}
           </nav>
-          <ClientMobileMenu
-            topLevelItems={topLevelItems}
-            navGroups={navGroups}
-            secondaryItems={secondaryItems}
-            onLogout={onLogout}
-          />
+          <div className="ml-auto flex items-center gap-1">
+            {/* Thiết lập tài khoản và thao tác phụ nằm trong menu avatar. */}
+            <UserAvatarDropdown
+              user={user}
+              role={role}
+              items={secondaryItems}
+              onLogout={onLogout}
+              variant="header"
+            />
+            <ClientMobileMenu
+              topLevelItems={topLevelItems}
+              navGroups={navGroups}
+              secondaryItems={secondaryItems}
+              onLogout={onLogout}
+            />
+          </div>
         </div>
-      </div>
+      </header>
 
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
@@ -547,11 +526,14 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
 
 function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }) {
   return (
-    <details className="ml-auto md:hidden [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
+    <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
+      <summary
+        aria-label="Mở menu"
+        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-700 transition-[background-color,transform] duration-150 hover:bg-slate-900/5 active:scale-[0.94]"
+      >
         <Menu className="h-5 w-5" />
       </summary>
-      <div className="absolute left-0 right-0 top-16 z-50 max-h-[calc(100vh-4rem)] overflow-y-auto animate-slide-down-fade border-b border-[var(--color-border)] bg-white p-4 shadow-2xl">
+      <div className="absolute inset-x-2 top-full z-50 mt-1 max-h-[calc(100vh-4rem)] origin-top animate-slide-down-fade overflow-y-auto rounded-3xl bg-white/90 p-3 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150">
         {/* Header — gợi ý bấm group để mở rộng */}
         <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2">
           <span className="px-3 text-xs font-semibold text-[var(--color-muted)]">
@@ -665,8 +647,8 @@ function StaffNavLink({ item, depth = 0, onNavigate }) {
           'group flex min-h-10 items-center gap-3 rounded-xl text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
           depth > 0 ? 'py-2 pl-9 pr-3 text-[13px]' : 'px-3 py-2.5',
           navActive || isActive
-            ? 'bg-brand-50 text-brand-700'
-            : 'text-slate-700 hover:bg-slate-900/5 hover:text-[var(--color-text)]',
+            ? 'bg-brand-600 text-white shadow-sm'
+            : 'text-slate-700 hover:bg-slate-900/5 hover:text-slate-900',
         )
       }
     >
@@ -705,7 +687,7 @@ function CollapsibleNavGroup({ group }) {
         type="button"
         onClick={toggle}
         aria-expanded={isOpen}
-        className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-muted)] transition-colors hover:bg-slate-900/5 hover:text-[var(--color-text)]"
+        className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-muted)] transition-[background-color,color,transform] duration-150 hover:bg-slate-900/5 hover:text-[var(--color-text)] active:scale-[0.98]"
       >
         {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
         <span className="flex-1">{group.label}</span>
@@ -733,8 +715,8 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
   return (
     <div className="flex h-screen bg-[var(--color-bg)]">
       {/* Sidebar glassmorphism (607 pattern) */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex md:flex-col">
-        <div className="border-b border-[var(--color-border)] px-5 py-4">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-black/[0.06] bg-slate-50/90 backdrop-blur-xl backdrop-saturate-150 md:flex md:flex-col">
+        <div className="px-5 pb-3 pt-5">
           <NavLink
             to={ROLE_HOME_PATH[role]}
             className="flex items-center justify-between gap-3"
@@ -769,7 +751,7 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
         </nav>
         {/* User card cuối sidebar → giờ dùng UserAvatarDropdown 'sidebar' variant.
             Click avatar để mở dropdown chứa secondary items + logout. */}
-        <div className="border-t border-[var(--color-border)] p-3">
+        <div className="border-t border-black/[0.06] p-3">
           <UserAvatarDropdown
             user={user}
             role={role}
@@ -780,9 +762,9 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-xl backdrop-saturate-150 sm:px-6">
+        <header className="cbt-bar sticky top-0 z-40 flex h-12 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <StaffMobileMenu
               coreItems={coreItems}
@@ -836,10 +818,13 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
   const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
     <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
-      <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--color-border)] hover:bg-[var(--color-surface-2)]">
-        <Menu className="h-4 w-4" />
+      <summary
+        aria-label="Mở menu"
+        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-700 transition-[background-color,transform] duration-150 hover:bg-slate-900/5 active:scale-[0.94]"
+      >
+        <Menu className="h-5 w-5" />
       </summary>
-      <div className="fixed inset-y-0 left-0 z-50 w-72 animate-slide-down-fade border-r border-[var(--color-border)] bg-white p-4 shadow-2xl">
+      <div className="fixed inset-y-0 left-0 z-50 w-72 animate-slide-down-fade overflow-y-auto rounded-r-3xl bg-white/90 p-4 shadow-[0_16px_48px_rgba(0,0,0,0.18)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex flex-col gap-1">
             <img

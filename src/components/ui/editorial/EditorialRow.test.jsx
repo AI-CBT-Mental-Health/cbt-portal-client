@@ -44,13 +44,14 @@ describe('EditorialRow', () => {
     expect(attrs.class).toContain('py-6')
   })
 
-  it('interactive=true thêm hover:border-brand-400 transition', () => {
+  it('interactive=true highlight nền khi hover và phản hồi ngay khi nhấn', () => {
     const attrs = renderAttrs(
       <EditorialRow interactive>
         <span>x</span>
       </EditorialRow>,
     )
-    expect(attrs.class).toContain('hover:border-brand-400')
+    expect(attrs.class).toContain('hover:bg-slate-900/[0.035]')
+    expect(attrs.class).toContain('active:bg-slate-900/[0.06]')
     expect(attrs.class).toContain('transition')
   })
 

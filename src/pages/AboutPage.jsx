@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 
 import { ClosingCta } from '@/components/ui/closing-cta'
 import { CounselorCard } from '@/components/ui/counselor-card'
-import { EditorialKeyframes } from '@/components/ui/editorial'
 import { PageHero } from '@/components/ui/page-hero'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { SmartImage } from '@/core/uploads/SmartImage'
@@ -45,8 +44,6 @@ export function AboutPage() {
 
   return (
     <>
-      <EditorialKeyframes />
-
       <PageHero
         id="about-title"
         eyebrow="Về chúng tôi"
@@ -55,9 +52,9 @@ export function AboutPage() {
         description="Bắt đầu từ một nhóm bạn trẻ ở Hà Nội, sau một mùa hè mà ai cũng biết có người đang cần trợ giúp nhưng không biết gọi cho ai. MIND ra đời để việc tìm đến trị liệu bớt xa lạ hơn."
       />
 
-      <section className="bg-white pb-20 lg:pb-28" aria-labelledby="about-mission-title">
+      <section className="bg-white pb-24 lg:pb-32" aria-labelledby="about-mission-title">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
-          <figure className="ed-rise lg:col-span-7">
+          <figure className="lg:col-span-7">
             <SmartImage
               src="/images/about/community-group.jpg"
               alt="Đội ngũ MIND cùng cộng đồng thân chủ"
@@ -66,7 +63,7 @@ export function AboutPage() {
             />
           </figure>
 
-          <div className="ed-fade lg:col-span-5" style={{ animationDelay: '120ms' }}>
+          <div className="lg:col-span-5">
             <p className="text-sm font-semibold text-brand-700">Sứ mệnh</p>
             <h2
               id="about-mission-title"
@@ -93,7 +90,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-slate-50 py-20 lg:py-28" aria-label="Giá trị của MIND">
+      <section className="bg-slate-100/70 py-24 lg:py-32" aria-label="Giá trị của MIND">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Giá trị"
@@ -102,7 +99,10 @@ export function AboutPage() {
           />
           <ul className="cbt-stagger grid gap-6 sm:grid-cols-2">
             {VALUES.map(({ icon: Icon, title, desc }) => (
-              <li key={title} className="rounded-3xl bg-white p-6 ring-1 ring-slate-900/5 sm:p-8">
+              <li
+                key={title}
+                className="rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)] ring-1 ring-slate-900/5 sm:p-8"
+              >
                 <Icon className="h-6 w-6 text-brand-600" aria-hidden="true" />
                 <h3 className="mt-4 text-xl font-semibold tracking-[-0.01em] text-slate-900">
                   {title}

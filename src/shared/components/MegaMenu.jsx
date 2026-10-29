@@ -37,9 +37,7 @@ export function MegaMenu({ group, parentPath }) {
   // `child.to` là string cố định (xem ASSESSMENT_GROUP/COUNSELING_GROUP/...
   // ở DashboardShell.jsx), không có param động nên so sánh chuỗi là đủ.
   const isParentActive = location.pathname.startsWith(`${parentPath}/`)
-  const hasActiveChild = group.children.some(
-    (child) => location.pathname === child.to,
-  )
+  const hasActiveChild = group.children.some((child) => location.pathname === child.to)
   const groupHighlighted = isParentActive && hasActiveChild
   const Icon = group.icon
 
@@ -96,19 +94,18 @@ export function MegaMenu({ group, parentPath }) {
         aria-haspopup="menu"
         aria-expanded={open}
         className={cn(
-          'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200',
-          groupHighlighted || open
-            ? 'bg-eduwell text-white shadow-glow-brand'
-            : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]',
+          'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97]',
+          groupHighlighted
+            ? 'bg-slate-900/[0.06] text-slate-900'
+            : open
+              ? 'bg-slate-900/5 text-slate-900'
+              : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900',
         )}
       >
         {Icon ? <Icon className="h-4 w-4" /> : null}
         <span className="whitespace-nowrap">{group.label}</span>
         <ChevronDown
-          className={cn(
-            'h-3.5 w-3.5 transition-transform duration-200',
-            open && 'rotate-180',
-          )}
+          className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')}
         />
       </button>
 
@@ -116,7 +113,7 @@ export function MegaMenu({ group, parentPath }) {
         <div
           role="menu"
           aria-label={group.label}
-          className="absolute left-0 top-full z-50 mt-2 min-w-[260px] animate-slide-down-fade overflow-hidden rounded-xl border border-[var(--color-border)] bg-white p-2 shadow-2xl"
+          className="absolute left-0 top-full z-50 mt-2 min-w-[280px] origin-top-left animate-slide-down-fade overflow-hidden rounded-2xl bg-white/90 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150"
         >
           <nav className="flex flex-col">
             {group.children.map((child) => {
@@ -130,24 +127,38 @@ export function MegaMenu({ group, parentPath }) {
                   onClick={() => setOpen(false)}
                   className={({ isActive: childActive }) =>
                     cn(
-                      'flex items-start gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
+                      'flex items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-[background-color,transform] duration-100 active:scale-[0.98]',
                       childActive
-                        ? 'bg-brand-50 text-brand-700'
-                        : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                        ? 'bg-brand-600 text-white'
+                        : 'text-[var(--color-text)] hover:bg-slate-900/5',
                     )
                   }
                 >
-                  {ChildIcon ? (
-                    <ChildIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-muted)]" />
-                  ) : null}
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium">{child.label}</div>
-                    {child.description && (
-                      <div className="mt-0.5 line-clamp-2 text-xs text-[var(--color-muted)]">
-                        {child.description}
+                  {({ isActive: childActive }) => (
+                    <>
+                      {ChildIcon ? (
+                        <ChildIcon
+                          className={cn(
+                            'mt-0.5 h-4 w-4 shrink-0',
+                            childActive ? 'text-white' : 'text-[var(--color-muted)]',
+                          )}
+                        />
+                      ) : null}
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium">{child.label}</div>
+                        {child.description && (
+                          <div
+                            className={cn(
+                              'mt-0.5 line-clamp-2 text-xs',
+                              childActive ? 'text-white/85' : 'text-[var(--color-muted)]',
+                            )}
+                          >
+                            {child.description}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    </>
+                  )}
                 </NavLink>
               )
             })}

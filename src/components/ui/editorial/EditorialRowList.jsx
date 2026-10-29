@@ -91,6 +91,8 @@ export function EditorialRowList({
 }) {
   const divideClass = DIVIDE_COLORS[divideColor] ?? DIVIDE_COLORS.slate
   const Tag = as
+  // Inset grouped: một bề mặt trắng bo góc chứa cả nhóm, hairline giữa các hàng.
+  const surfaceClass = 'overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/[0.06]'
   const isListTag = as === 'ol' || as === 'ul'
 
   const rendered = useMemo(
@@ -131,7 +133,7 @@ export function EditorialRowList({
    */
   const renderList = (items, _pageIndex, _offset) => (
     <Tag
-      className={cn('divide-y', divideClass, className)}
+      className={cn('divide-y', divideClass, !scroll && surfaceClass, className)}
       role={isListTag ? 'list' : undefined}
       // Trong chế độ scroll, prop DOM của caller áp lên **khung cuộn** (một
       // element duy nhất) chứ không lặp lại trên từng trang — nếu không,
@@ -153,6 +155,7 @@ export function EditorialRowList({
       label={typeof scroll === 'string' ? scroll : scrollLabel}
       height={scrollHeight}
       items={rendered}
+      className={surfaceClass}
       renderPage={renderList}
       onLoadMore={onLoadMore}
       hasMore={hasMore}

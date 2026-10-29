@@ -223,11 +223,11 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('—')
   })
 
-  it('section dùng EditorialSection ruler-line border-b (không <Card>)', () => {
+  it('section dùng EditorialSection + nhóm inset (hairline giữa các hàng, không <Card>)', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
-    // Ruler line pattern
-    expect(html).toContain('border-slate-200')
+    // Inset grouped: hairline giữa các hàng trong nhóm
+    expect(html).toContain('divide-slate-200')
     // KHÔNG dùng cbt-card rounded
     expect(html).not.toContain('rounded-2xl bg-card')
   })

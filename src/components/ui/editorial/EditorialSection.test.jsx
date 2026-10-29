@@ -12,9 +12,14 @@ function renderAttrs(element) {
 }
 
 describe('EditorialSection', () => {
-  it('render section có class ed-rise và divider border-b border-slate-200', () => {
+  it('render section có class ed-rise và mặc định không có đường kẻ dưới', () => {
     const attrs = renderAttrs(<EditorialSection title="Theo dõi" />)
     expect(attrs.class).toContain('ed-rise')
+    expect(attrs.class).not.toContain('border-b')
+  })
+
+  it('divider bật đường kẻ border-b border-slate-200', () => {
+    const attrs = renderAttrs(<EditorialSection title="Theo dõi" divider />)
     expect(attrs.class).toContain('border-slate-200')
     expect(attrs.class).toContain('border-b')
   })

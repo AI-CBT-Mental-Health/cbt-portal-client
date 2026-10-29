@@ -28,13 +28,7 @@ import { ROLE_LABELS } from '@/shared/constants/roles'
  * @param {'header'|'sidebar'} [props.variant='header'] - 'header' nhỏ gọn ở
  *   góc phải topbar; 'sidebar' dùng cho user card cuối sidebar staff.
  */
-export function UserAvatarDropdown({
-  user,
-  items = [],
-  role,
-  onLogout,
-  variant = 'header',
-}) {
+export function UserAvatarDropdown({ user, items = [], role, onLogout, variant = 'header' }) {
   const detailsRef = useRef(null)
   const initial = (user?.fullName ?? 'U').charAt(0).toUpperCase()
   const roleLabel = role ? ROLE_LABELS[role] : null
@@ -77,9 +71,10 @@ export function UserAvatarDropdown({
         className={cn(
           'flex cursor-pointer list-none items-center gap-2 rounded-full',
           'transition-all duration-200',
+          'active:scale-[0.97]',
           variant === 'header'
-            ? 'p-1 hover:bg-[var(--color-surface-2)]'
-            : 'flex-1 p-2 hover:bg-[var(--color-surface-2)]',
+            ? 'p-1 hover:bg-slate-900/5'
+            : 'flex-1 rounded-2xl p-2 hover:bg-slate-900/5',
         )}
         aria-label="Mở menu tài khoản"
       >
@@ -103,16 +98,15 @@ export function UserAvatarDropdown({
 
       <div
         className={cn(
-          'absolute z-50 overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-2xl',
+          'absolute z-50 overflow-hidden rounded-2xl bg-white/90 ring-1 ring-black/5',
+          'shadow-[0_16px_48px_rgba(0,0,0,0.16)] backdrop-blur-2xl backdrop-saturate-150',
           'animate-slide-down-fade',
-          variant === 'header'
-            ? 'right-0 top-full mt-2 w-64'
-            : 'bottom-full left-0 right-0 mb-2',
+          variant === 'header' ? 'right-0 top-full mt-2 w-64' : 'bottom-full left-0 right-0 mb-2',
         )}
         role="menu"
       >
         {/* Header: tên + email + role badge */}
-        <div className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
+        <div className="border-b border-black/[0.06] p-3.5">
           <div className="truncate text-sm font-semibold text-[var(--color-text)]">
             {user?.fullName ?? 'Người dùng'}
           </div>
@@ -139,10 +133,10 @@ export function UserAvatarDropdown({
                   onClick={closeOnNav}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium',
+                      'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-[background-color,transform] duration-100 active:scale-[0.98]',
                       isActive
-                        ? 'bg-brand-50 text-brand-700'
-                        : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
+                        ? 'bg-brand-600 text-white'
+                        : 'text-[var(--color-text)] hover:bg-slate-900/5',
                     )
                   }
                 >
@@ -155,7 +149,7 @@ export function UserAvatarDropdown({
         )}
 
         {/* Logout */}
-        <div className="border-t border-[var(--color-border)] p-1">
+        <div className="border-t border-black/[0.06] p-1">
           <button
             type="button"
             onClick={() => {
@@ -163,7 +157,7 @@ export function UserAvatarDropdown({
               onLogout?.()
             }}
             role="menuitem"
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-red-600 transition-[background-color,transform] duration-100 hover:bg-red-50 active:scale-[0.98]"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             <span>Đăng xuất</span>
