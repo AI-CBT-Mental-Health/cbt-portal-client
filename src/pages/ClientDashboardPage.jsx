@@ -23,8 +23,9 @@ import { getCurrentUser } from '@/stores/authStore'
 
 /**
  * Secondary destinations. The four primary ones (AI chat, mood, screening,
- * exercises) are photo tiles in `FeaturedTiles`; these stay as an iOS-Settings
- * style list with a colour chip per row.
+ * exercises) are photo tiles in `FeaturedTiles`; these stay as a plain grouped
+ * list. Icons are bare glyphs in the single brand colour (as in iOS lists),
+ * not per-row coloured chips, so the list does not compete with the photos.
  */
 const SHORTCUTS = [
   {
@@ -32,21 +33,18 @@ const SHORTCUTS = [
     label: 'Bài viết',
     sub: 'Giáo dục tâm lý',
     icon: Newspaper,
-    tint: 'bg-pink-600',
   },
   {
     to: '/client/quizzes',
     label: 'Quiz của tôi',
     sub: 'Kiểm tra hiểu biết',
     icon: ListChecks,
-    tint: 'bg-amber-600',
   },
   {
     to: '/client/curriculum',
     label: 'Chương trình CBT',
     sub: 'Bài tập hàng tuần',
     icon: BookOpen,
-    tint: 'bg-emerald-600',
   },
 ]
 
@@ -137,18 +135,17 @@ function CounselorTile({ counselor, myThread, pending, onOpenChat }) {
 function ShortcutList() {
   return (
     <ul className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
-      {SHORTCUTS.map(({ to, label, sub, icon: Icon, tint }) => (
+      {SHORTCUTS.map(({ to, label, sub, icon: Icon }) => (
         <li key={to}>
           <Link
             to={to}
             className="group flex min-h-14 items-center gap-3.5 px-4 py-2.5 transition-colors duration-150 hover:bg-slate-900/[0.035] active:bg-slate-900/[0.06] sm:px-5"
           >
-            <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-white ${tint}`}
+            <Icon
+              className="h-5 w-5 shrink-0 text-brand-700"
+              strokeWidth={1.75}
               aria-hidden="true"
-            >
-              <Icon className="h-[18px] w-[18px]" />
-            </span>
+            />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-medium text-slate-900">{label}</span>
               <span className="block truncate text-xs text-slate-500">{sub}</span>
