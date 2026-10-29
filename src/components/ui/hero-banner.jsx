@@ -24,7 +24,7 @@ export function HeroBanner() {
             </Badge>
             <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
               Chăm sóc{' '}
-              <span className="bg-gradient-to-r from-secondary-300 to-secondary-500 bg-clip-text text-transparent">
+              <span className="text-brand-200">
                 sức khỏe tinh thần
               </span>{' '}
               cho mọi người Việt
@@ -41,7 +41,7 @@ export function HeroBanner() {
               </Link>
               <Link
                 to="/counselors"
-                className="cbt-btn-outline-pill border-2 border-white bg-white px-8 text-brand-700 shadow-[0_8px_30px_rgba(0,0,0,0.35)] hover:bg-brand-50 hover:text-brand-800 hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)] hover:-translate-y-0.5"
+                className="cbt-btn-outline-pill border-2 border-white bg-white px-8 text-brand-700 shadow-[0_8px_30px_rgba(0,0,0,0.35)] hover:bg-brand-50 hover:text-brand-800 hover:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
               >
                 Tìm tham vấn viên
               </Link>
@@ -89,7 +89,7 @@ export function HeroBanner() {
                     <div className="text-lg font-bold text-brand-700">14 → 6</div>
                   </div>
                 </div>
-                <div className="mt-2 text-[10px] text-[var(--color-muted)]">
+                <div className="mt-2 text-[11px] text-[var(--color-muted)]">
                   Sau 8 tuần trị liệu
                 </div>
               </div>
@@ -105,7 +105,7 @@ export function HeroBanner() {
                   ))}
                 </div>
                 <div className="mt-1 text-xs font-semibold">"Đã thay đổi cuộc tôi"</div>
-                <div className="text-[10px] text-[var(--color-muted)]">— Nguyễn M.A.</div>
+                <div className="text-[11px] text-[var(--color-muted)]">— Nguyễn M.A.</div>
               </div>
             </div>
           </div>

@@ -140,7 +140,6 @@ export function AdminHomeVideosPage() {
                   </div>
                   <div
                     className="mt-2 truncate text-[15px] font-medium text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {video.title || '(không có tiêu đề)'}
                   </div>

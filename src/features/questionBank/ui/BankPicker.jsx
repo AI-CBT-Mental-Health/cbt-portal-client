@@ -156,10 +156,10 @@ export function BankPicker({ onPick }) {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant="brand" className="text-[10px]">
+                    <Badge variant="brand" className="text-[11px]">
                       {TYPE_LABELS[q.type]?.label || q.type}
                     </Badge>
-                    <Badge variant="info" className="text-[10px]">
+                    <Badge variant="info" className="text-[11px]">
                       {topicLabel}
                     </Badge>
                   </div>

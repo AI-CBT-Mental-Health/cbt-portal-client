@@ -53,7 +53,7 @@ export function OrderingPlayer({ question, index, userAnswer, onAnswer, showFeed
               )}
             >
               <GripVertical className="h-4 w-4 text-[var(--color-muted)]" />
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">
                 {i + 1}
               </span>
               <span className="flex-1">{item.text}</span>

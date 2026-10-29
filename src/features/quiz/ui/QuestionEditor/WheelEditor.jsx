@@ -94,7 +94,7 @@ export function WheelEditor({ question, onChange, onRemove, index }) {
             <Plus className="mr-1 h-3 w-3" /> Thêm segment
           </Button>
         )}
-        <p className="text-[10px] text-[var(--color-muted)]">
+        <p className="text-[11px] text-[var(--color-muted)]">
           Wheel picker — random chọn 1 segment, không có đáp án đúng.
         </p>
       </div>

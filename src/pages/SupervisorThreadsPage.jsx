@@ -247,7 +247,6 @@ export function SupervisorThreadsPage() {
                             <div className="flex items-center gap-1.5">
                               <span
                                 className="truncate text-[14px] font-medium text-slate-900"
-                                style={{ fontFamily: 'var(--font-serif)' }}
                               >
                                 {a.title || 'Cảnh báo'}
                               </span>
@@ -329,7 +328,6 @@ function AlertDetail({ alert, draft, setDraft, onAcknowledge, onResolve, onDismi
         <div className="flex-1 min-w-0">
           <div
             className="text-[22px] font-medium text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {alert.title || 'Cảnh báo'}
           </div>
@@ -368,7 +366,7 @@ function AlertDetail({ alert, draft, setDraft, onAcknowledge, onResolve, onDismi
       )}
 
       <div className="border-t border-slate-200 pt-4">
-        <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+        <div className="mb-2 text-[11px] font-medium text-slate-500">
           Triage
         </div>
         <div className="mb-1 text-[14px] font-medium text-slate-900">Ghi chú xử lý</div>

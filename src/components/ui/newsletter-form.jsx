@@ -31,7 +31,7 @@ export function NewsletterForm() {
       aria-label="Đăng ký nhận bản tin"
     >
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[var(--color-border)] bg-gradient-to-br from-white to-brand-50/30 p-8 shadow-sm sm:p-10">
+        <div className="rounded-2xl border border-[var(--color-border)] bg-white p-8 shadow-sm sm:p-10">
           <Mail className="mx-auto h-10 w-10 text-brand-600" />
           <h3 className="mt-4 text-2xl font-extrabold sm:text-3xl">
             Nhận bài viết mới mỗi tuần
@@ -80,7 +80,7 @@ export function NewsletterForm() {
             <p className="mt-2 text-xs text-red-600">Vui lòng nhập email hợp lệ</p>
           )}
 
-          <p className="mt-3 text-[10px] text-[var(--color-muted)]">
+          <p className="mt-3 text-[11px] text-[var(--color-muted)]">
             Bằng việc đăng ký, bạn đồng ý với Chính sách bảo mật của chúng tôi.
           </p>
         </div>

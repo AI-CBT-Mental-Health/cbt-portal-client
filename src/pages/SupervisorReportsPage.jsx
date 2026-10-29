@@ -157,14 +157,13 @@ export function SupervisorReportsPage() {
                 <EditorialRow key={d.day}>
                   <div className="flex items-center gap-4">
                     <span
-                      className="w-12 shrink-0 text-[12px] uppercase tracking-[0.14em] text-slate-500"
+                      className="w-12 shrink-0 text-[12px] text-slate-500"
                       style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
                     >
                       {d.label}
                     </span>
                     <span
                       className="text-[20px] font-medium tabular-nums text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {d.value}
                     </span>
@@ -203,7 +202,6 @@ export function SupervisorReportsPage() {
                   </span>
                   <span
                     className="text-[20px] font-medium tabular-nums text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {b.count}
                     <span className="ml-2 text-sm text-slate-400">{b.percent}%</span>
@@ -250,21 +248,19 @@ export function SupervisorReportsPage() {
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                       <div
                         className="flex-1 text-[15px] font-medium text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {c.curriculumName}
                       </div>
-                      <Badge variant="info" className="text-[10px]">
+                      <Badge variant="info" className="text-[11px]">
                         {c.completed}/{c.enrolled} ({completionPct}%)
                       </Badge>
                     </div>
                     <div className="flex items-center gap-4 pl-7">
-                      <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                      <span className="text-[11px] text-slate-500">
                         PHQ-9 cải thiện
                       </span>
                       <span
                         className="text-[16px] font-medium tabular-nums text-emerald-700"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {improvementPct}
                         <span className="ml-1 text-sm text-slate-400">%</span>

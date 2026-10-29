@@ -289,7 +289,6 @@ export function TherapistClientsPage() {
                       <div className="min-w-0 flex-1">
                         <div
                           className="truncate text-[16px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {c.fullName}
                         </div>
@@ -310,7 +309,7 @@ export function TherapistClientsPage() {
                             </span>
                           </span>
                           {c.status && c.status !== 'active' && (
-                            <span className="text-[11px] uppercase tracking-[0.14em] text-amber-600">
+                            <span className="text-[11px] text-amber-600">
                               {c.status}
                             </span>
                           )}
@@ -318,7 +317,7 @@ export function TherapistClientsPage() {
                       </div>
 
                       {/* Severity label */}
-                      <div className="hidden text-right text-[11px] uppercase tracking-[0.16em] text-slate-500 sm:block">
+                      <div className="hidden text-right text-[11px] text-slate-500 sm:block">
                         {severityLabel(sev)}
                       </div>
 
@@ -424,7 +423,6 @@ function UnassignedTab({
                 <div className="min-w-0 flex-1">
                   <div
                     className="truncate text-[16px] font-medium text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {c.fullName}
                   </div>
@@ -442,7 +440,7 @@ function UnassignedTab({
                     </span>
                   </div>
                 </div>
-                <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                <div className="text-[11px] text-slate-500">
                   {severityLabel(sev)}
                 </div>
                 {/*

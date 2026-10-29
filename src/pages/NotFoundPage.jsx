@@ -7,20 +7,18 @@ export function NotFoundPage() {
     <div className="flex min-h-[70vh] items-center justify-center">
       <EditorialKeyframes />
       <div className="ed-rise mx-auto max-w-md text-center">
-        <div className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+        <div className="inline-flex items-center gap-3 text-[11px] font-medium text-slate-500">
           <span aria-hidden="true" className="h-px w-6 bg-slate-400" />
           Lạc đường
           <span aria-hidden="true" className="h-px w-6 bg-slate-400" />
         </div>
         <div
           className="mt-6 text-[120px] font-medium leading-[0.85] tracking-[-0.04em] text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           404
         </div>
         <p
           className="mt-4 text-[20px] leading-relaxed text-slate-700"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Trang này không có — hoặc đã chuyển nhà.
         </p>

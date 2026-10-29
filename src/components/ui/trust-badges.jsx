@@ -13,7 +13,7 @@ export function TrustBadges() {
       aria-label="Đối tác và chứng nhận"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <p className="mb-6 text-center text-xs font-semibold uppercase tracking-widest text-[var(--color-muted)]">
+        <p className="mb-6 text-center text-xs font-semibold text-[var(--color-muted)]">
           Được tin tưởng bởi các tổ chức uy tín
         </p>
 
@@ -33,7 +33,7 @@ export function TrustBadges() {
                 <span className="text-base font-extrabold tracking-tight text-[var(--color-text)] transition-colors group-hover:text-brand-700 sm:text-lg">
                   {p.name}
                 </span>
-                <span className="text-[10px] text-[var(--color-muted)] sm:text-xs">
+                <span className="text-[11px] text-[var(--color-muted)] sm:text-xs">
                   {p.type === 'government' && 'Chính phủ'}
                   {p.type === 'international' && 'Quốc tế'}
                   {p.type === 'academic' && 'Học thuật'}

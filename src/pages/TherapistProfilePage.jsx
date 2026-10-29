@@ -194,8 +194,7 @@ export function TherapistProfilePage() {
               className="flex h-full w-full items-center justify-center rounded-full text-3xl font-medium text-white"
               style={{
                 backgroundColor: 'var(--color-brand-500, #0f766e)',
-                fontFamily: 'var(--font-serif)',
-              }}
+                }}
             >
               {counselor?.fullName?.charAt(0) ?? user?.fullName?.charAt(0) ?? 'T'}
             </div>
@@ -204,7 +203,6 @@ export function TherapistProfilePage() {
             <div>
               <h2
                 className="text-[28px] font-medium leading-tight tracking-[-0.015em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {counselor?.fullName ?? user?.fullName ?? 'Tham vấn viên'}
               </h2>
@@ -348,7 +346,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
         <p className="text-[15px] leading-relaxed text-slate-700">
           {counselor.approach || 'Chưa cập nhật cách tiếp cận.'}
         </p>
-        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-[12px] uppercase tracking-[0.14em] text-slate-500">
+        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-[12px] text-slate-500">
           {(counselor.specialty || []).map((s) => (
             <span key={s} className="border-b border-slate-300 pb-0.5">
               {s}
@@ -529,7 +527,6 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
                   <div className="flex-1">
                     <div
                       className="text-[16px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {e.degree}
                     </div>
@@ -629,7 +626,6 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
                   <Sparkles className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
                   <span
                     className="text-[16px] font-medium text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {modality}
                   </span>
@@ -718,7 +714,7 @@ function AvailabilityTab({ counselor, userId }) {
           const label = day.toLocaleDateString('vi-VN', { weekday: 'short' })
           return (
             <div key={d} className="space-y-1">
-              <div className="text-center text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+              <div className="text-center text-[11px] font-medium text-slate-500">
                 {label}
                 <span className="ml-1 text-slate-900">
                   {day.getDate()}/{day.getMonth() + 1}

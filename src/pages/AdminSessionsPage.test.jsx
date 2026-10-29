@@ -316,6 +316,6 @@ describe('AdminSessionsPage — editorial + real data', () => {
     const html = renderPage()
     // Curriculum badge se hien "—" khi courseTitle null
     // Pattern: Badge info variant chua text "—"
-    expect(html).toContain('text-[#0369a1] text-[10px]">—</span>')
+    expect(html).toContain('text-[#0066cc] text-[11px]">—</span>')
   })
 })

@@ -36,7 +36,6 @@ export function ArticleDetailPage() {
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
         <p
           className="text-[22px] font-medium text-slate-400"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Không tìm thấy bài viết.
         </p>
@@ -88,12 +87,11 @@ export function ArticleDetailPage() {
               Quay lại
             </Link>
 
-            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/60">
+            <div className="text-[11px] font-medium text-white/60">
               {article.category}
             </div>
             <h1
               className="mt-2 text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-white"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {article.title}
             </h1>
@@ -110,7 +108,7 @@ export function ArticleDetailPage() {
           {article.excerpt && (
             <blockquote
               className="mb-8 border-l-4 border-slate-300 pl-5 text-[17px] leading-relaxed text-slate-600"
-              style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}
+              style={{ fontStyle: 'italic' }}
             >
               {article.excerpt}
             </blockquote>

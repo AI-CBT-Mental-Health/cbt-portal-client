@@ -107,11 +107,10 @@ export function AdminPartnersPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="truncate text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {p.name}
                     </div>
-                    <Badge variant="outline" className="mt-0.5 text-[10px]">
+                    <Badge variant="outline" className="mt-0.5 text-[11px]">
                       {PARTNER_TYPES.find((t) => t.value === p.type)?.label || p.type}
                     </Badge>
                   </div>

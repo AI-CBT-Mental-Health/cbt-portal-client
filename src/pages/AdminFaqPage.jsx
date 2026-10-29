@@ -112,7 +112,6 @@ export function AdminFaqPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {f.question}
                     </div>

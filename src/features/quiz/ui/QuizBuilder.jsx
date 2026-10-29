@@ -226,7 +226,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           <div className="space-y-1.5">
             <label
               htmlFor={titleId}
-              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Tiêu đề quiz <span className="text-red-500">*</span>
             </label>
@@ -236,13 +236,12 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
               onChange={(e) => updateQuiz({ title: e.target.value })}
               placeholder="VD: Buổi 4 — Unhelpful Thinking Styles"
               className="h-9 border-0 border-b border-slate-300 bg-transparent px-0 text-[16px] focus:border-brand-600 focus:outline-none focus:ring-0"
-              style={{ fontFamily: 'var(--font-serif)' }}
             />
           </div>
           <div className="space-y-1.5">
             <label
               htmlFor={descId}
-              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Mô tả
             </label>
@@ -259,7 +258,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           <div className="space-y-1.5">
             <label
               htmlFor={passingId}
-              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Điểm đạt (%)
             </label>
@@ -276,7 +275,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           <div className="space-y-1.5">
             <label
               htmlFor={feedbackId}
-              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Hiển thị đáp án
             </label>
@@ -296,7 +295,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           </div>
           <div className="flex items-end justify-end">
             <span
-              className="text-[12px] uppercase tracking-[0.14em] text-slate-500"
+              className="text-[12px] text-slate-500"
               data-testid="quiz-meta"
             >
               {quiz.questions.length} câu · {totalPoints} điểm
@@ -356,7 +355,6 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                     </span>
                     <span
                       className="border-b border-transparent pb-0.5 text-[15px] font-medium text-slate-900 transition group-hover:border-brand-600 group-hover:text-brand-700"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {meta.label}
                     </span>
@@ -441,7 +439,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             <div className="space-y-2">
               <label
                 htmlFor={aiPromptId}
-                className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                className="text-[11px] font-medium text-slate-500"
               >
                 Prompt · Ngữ cảnh buổi học
               </label>
@@ -452,11 +450,10 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 placeholder="Dán objectives + agenda của buổi học, hoặc ghi chú tình trạng bệnh nhân muốn kiểm tra..."
                 rows={5}
                 className="resize-y text-[18px] leading-relaxed"
-                style={{ fontFamily: 'var(--font-serif)' }}
               />
               {/* Chips — 4 ví dụ prompt preset, click là fill vào textarea */}
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                <span className="text-[11px] text-slate-400">
                   Hoặc thử
                 </span>
                 {[
@@ -484,7 +481,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 <div className="space-y-1">
                   <label
                     htmlFor={aiCountId}
-                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                    className="text-[11px] font-medium text-slate-500"
                   >
                     Số câu
                   </label>
@@ -501,7 +498,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                 <div className="min-w-[280px] flex-1 space-y-1">
                   <label
                     htmlFor={aiTypesId}
-                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                    className="text-[11px] font-medium text-slate-500"
                   >
                     Dạng câu hỏi · đã chọn {aiTypes.length}
                   </label>
@@ -562,11 +559,10 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                     <div className="min-w-0 flex-1">
                       <p
                         className="truncate text-[16px] font-medium text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {q.prompt || '(câu hỏi trống)'}
                       </p>
-                      <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                      <p className="mt-0.5 text-[11px] text-slate-500">
                         Câu {i + 1} · {TYPE_LABELS[q.type]?.label} · {q.points} điểm
                       </p>
                     </div>
@@ -624,7 +620,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
 
       {/* Footer — inline-link + Button brand. Match pattern Editor + QuestionBank. */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
-        <p className="text-[12px] uppercase tracking-[0.14em] text-slate-500">
+        <p className="text-[12px] text-slate-500">
           {quiz.questions.length} câu · {totalPoints} điểm
         </p>
         <div className="flex items-center gap-4">

@@ -65,7 +65,7 @@ export function MultiSelect({
         )}
       >
         {selectedOptions.map((option) => (
-          <Badge key={option.value} variant="brand" className="gap-1 text-[10px]">
+          <Badge key={option.value} variant="brand" className="gap-1 text-[11px]">
             {option.icon ? <span className="text-xs">{option.icon}</span> : null}
             {option.label}
             <button

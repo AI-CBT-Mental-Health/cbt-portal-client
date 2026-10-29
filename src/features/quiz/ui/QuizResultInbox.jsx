@@ -226,7 +226,7 @@ function QuizResultRow({ assignment: a, isSelected, onSelect }) {
           <Badge variant={status.variant}>{status.label}</Badge>
         )}
       </div>
-      <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--color-muted)]">
+      <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
         <Clock className="h-3 w-3" />
         {a.completedAt
           ? `Nộp ${formatDate(a.completedAt)}`
@@ -285,7 +285,7 @@ function QuizResultDetail({ assignment: a, questions }) {
                 <XCircle className="h-6 w-6 text-red-500" />
               )}
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                <div className="text-xs font-semibold text-emerald-800">
                   Điểm tự chấm
                 </div>
                 <div className="text-2xl font-bold text-emerald-900">
@@ -367,7 +367,7 @@ function PerQuestionList({ result, questions }) {
               </span>
               <Badge
                 variant={pq.isCorrect ? 'success' : 'danger'}
-                className="text-[10px]"
+                className="text-[11px]"
               >
                 +{pq.earned}/{pq.points}
               </Badge>

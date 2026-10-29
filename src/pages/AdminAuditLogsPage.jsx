@@ -170,7 +170,7 @@ export function AdminAuditLogsPage() {
           <div className="flex flex-col gap-1">
             <span
               htmlFor="audit-filter-actor"
-              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Người thực hiện
             </span>
@@ -190,7 +190,7 @@ export function AdminAuditLogsPage() {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="audit-filter-action"
-              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Hành động
             </label>
@@ -212,7 +212,7 @@ export function AdminAuditLogsPage() {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="audit-filter-entity"
-              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Đối tượng
             </label>
@@ -234,7 +234,7 @@ export function AdminAuditLogsPage() {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="audit-filter-from"
-              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Từ ngày
             </label>
@@ -249,7 +249,7 @@ export function AdminAuditLogsPage() {
           <div className="flex flex-col gap-1">
             <label
               htmlFor="audit-filter-to"
-              className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Đến ngày
             </label>
@@ -313,7 +313,6 @@ export function AdminAuditLogsPage() {
           <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-2xl">
             <h3
               className="mb-3 text-[20px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Xoá log cũ
             </h3>
@@ -324,7 +323,7 @@ export function AdminAuditLogsPage() {
             <div className="mb-5 flex flex-col gap-1">
               <label
                 htmlFor="audit-purge-before"
-                className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500"
+                className="text-[11px] font-medium text-slate-500"
               >
                 Xoá log cũ hơn ngày
               </label>
@@ -415,7 +414,7 @@ function MetadataPopover({ metadata }) {
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 p-0">
-        <div className="px-3 pt-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+        <div className="px-3 pt-2.5 text-[11px] font-medium text-slate-500">
           Metadata
         </div>
         <dl className="max-h-64 divide-y divide-slate-100 overflow-y-auto overscroll-contain">
@@ -441,7 +440,7 @@ function MetadataPopover({ metadata }) {
             JSON thô
           </summary>
           <pre
-            className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-slate-50 px-2 py-1.5 text-[10px] leading-relaxed text-slate-600"
+            className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-slate-50 px-2 py-1.5 text-[11px] leading-relaxed text-slate-600"
             style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
           >
             {JSON.stringify(metadata, null, 2)}
@@ -498,7 +497,7 @@ function AuditLogCard({ log }) {
             </span>
 
             <span className="flex items-center gap-1 text-[12px] text-slate-500">
-              <span className="uppercase tracking-[0.14em]">{log.entity}</span>
+              <span>{log.entity}</span>
               {log.entityId && (
                 <span
                   className="text-slate-400"

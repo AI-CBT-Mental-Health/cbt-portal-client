@@ -96,7 +96,6 @@ export function AdminTestimonialsPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="truncate text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {t.name}
                     </div>

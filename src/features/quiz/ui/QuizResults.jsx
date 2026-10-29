@@ -131,7 +131,7 @@ export function QuizResults({ result, quiz, answers, onRetake }) {
                     {TYPE_LABELS[question.type]?.icon}
                   </span>
                   <span className="flex-1 truncate text-sm">{question.prompt}</span>
-                  <Badge variant={pq.isCorrect ? 'success' : 'danger'} className="text-[10px]">
+                  <Badge variant={pq.isCorrect ? 'success' : 'danger'} className="text-[11px]">
                     +{pq.earned}/{pq.points}
                   </Badge>
                   {isExpanded ? (

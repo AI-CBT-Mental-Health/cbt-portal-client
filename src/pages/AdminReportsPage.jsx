@@ -165,14 +165,13 @@ export function AdminReportsPage() {
                 <EditorialRow key={d.month}>
                   <div className="flex items-center gap-4">
                     <span
-                      className="w-16 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500"
+                      className="w-16 shrink-0 text-[11px] text-slate-500"
                       style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
                     >
                       {d.month}
                     </span>
                     <span
                       className="text-[20px] font-medium tabular-nums text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {d.value}
                     </span>
@@ -214,7 +213,6 @@ export function AdminReportsPage() {
                     </span>
                     <span
                       className="text-[20px] font-medium tabular-nums text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {b.count}
                       <span className="ml-2 text-sm text-slate-400">{b.percent}%</span>
@@ -266,7 +264,6 @@ export function AdminReportsPage() {
                     </span>
                     <span
                       className="text-[20px] font-medium tabular-nums text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {c.completed}
                       <span className="ml-2 text-sm text-slate-400">

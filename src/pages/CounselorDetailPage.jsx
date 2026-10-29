@@ -38,7 +38,6 @@ export function CounselorDetailPage() {
       <div className="mx-auto max-w-5xl px-4 py-12 text-center">
         <p
           className="text-[22px] font-medium text-slate-400"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Không tìm thấy tham vấn viên.
         </p>
@@ -102,7 +101,6 @@ export function CounselorDetailPage() {
             <div className="sm:col-span-7">
               <h1
                 className="text-[36px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {counselor.fullName}
               </h1>
@@ -119,7 +117,7 @@ export function CounselorDetailPage() {
                 <span>{counselor.totalSessions} phiên</span>
                 <span>{counselor.experience} năm kinh nghiệm</span>
                 {counselor.crisisCompetent && (
-                  <span className="border border-rose-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-rose-700">
+                  <span className="border border-rose-200 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
                     Crisis
                   </span>
                 )}
@@ -128,12 +126,11 @@ export function CounselorDetailPage() {
 
             {/* Price sidebar */}
             <div className="sm:col-span-4 sm:text-right">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-slate-400">
+              <div className="text-[11px] text-slate-400">
                 Phí mỗi buổi
               </div>
               <div
                 className="mt-1 text-[32px] font-medium leading-none text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {formatVND(counselor.pricePerSession)}
               </div>
@@ -147,13 +144,12 @@ export function CounselorDetailPage() {
         {/* ─── Bio ─── */}
         <section className="ed-fade border-b border-slate-200 py-8" style={{ animationDelay: '120ms' }}>
           <h2
-            className="mb-4 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400"
+            className="mb-4 text-[11px] font-medium text-slate-400"
           >
             Giới thiệu
           </h2>
           <p
             className="text-[16px] leading-relaxed text-slate-700"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {counselor.bio}
           </p>
@@ -162,7 +158,7 @@ export function CounselorDetailPage() {
         {/* ─── Specialty ─── */}
         <section className="ed-fade border-b border-slate-200 py-8" style={{ animationDelay: '160ms' }}>
           <h2
-            className="mb-4 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400"
+            className="mb-4 text-[11px] font-medium text-slate-400"
           >
             Chuyên môn
           </h2>
@@ -178,20 +174,20 @@ export function CounselorDetailPage() {
           </div>
           <dl className="mt-5 grid gap-x-8 gap-y-3 text-[14px] text-slate-600 sm:grid-cols-2">
             <div>
-              <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+              <dt className="text-[11px] font-medium text-slate-400">
                 Phương pháp
               </dt>
               <dd className="mt-0.5 text-slate-700">{counselor.approach}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+              <dt className="text-[11px] font-medium text-slate-400">
                 Ngôn ngữ
               </dt>
               <dd className="mt-0.5 text-slate-700">{counselor.languages}</dd>
             </div>
             {counselor.location && (
               <div>
-                <dt className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                <dt className="text-[11px] font-medium text-slate-400">
                   Vị trí
                 </dt>
                 <dd className="mt-0.5 text-slate-700">{counselor.location}</dd>
@@ -207,7 +203,7 @@ export function CounselorDetailPage() {
             {counselor.education?.length > 0 && (
               <div>
                 <h2
-                  className="mb-4 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400"
+                  className="mb-4 text-[11px] font-medium text-slate-400"
                 >
                   Học vấn
                 </h2>
@@ -218,7 +214,6 @@ export function CounselorDetailPage() {
                       <div>
                         <div
                           className="text-[15px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {e.degree}
                         </div>
@@ -236,14 +231,14 @@ export function CounselorDetailPage() {
             {counselor.certifications?.length > 0 && (
               <div>
                 <h2
-                  className="mb-4 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400"
+                  className="mb-4 text-[11px] font-medium text-slate-400"
                 >
                   Chứng chỉ
                 </h2>
                 <ol className="space-y-3">
                   {counselor.certifications.map((cert, i) => (
                     <li key={i} className="flex items-start gap-2 text-[14px] text-slate-700">
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[9px] font-bold text-brand-700">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">
                         ✓
                       </span>
                       {cert}
@@ -265,7 +260,7 @@ export function CounselorDetailPage() {
             <div className="grid gap-8 sm:grid-cols-2">
               {counselor.treatmentModalities?.length > 0 && (
                 <div>
-                  <h2 className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  <h2 className="mb-3 text-[11px] font-medium text-slate-400">
                     Phương pháp
                   </h2>
                   <div className="flex flex-wrap gap-2">
@@ -280,7 +275,7 @@ export function CounselorDetailPage() {
 
               {counselor.populationSuitability?.length > 0 && (
                 <div>
-                  <h2 className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  <h2 className="mb-3 text-[11px] font-medium text-slate-400">
                     Đối tượng phù hợp
                   </h2>
                   <div className="flex flex-wrap gap-2">
@@ -305,13 +300,13 @@ export function CounselorDetailPage() {
             {/* Severity + crisis */}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="border border-slate-200 p-3 text-[13px]">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                <span className="text-[11px] font-medium text-slate-400">
                   Mức độ tối đa nhận
                 </span>
                 <div className="mt-1 font-medium text-slate-900">{counselor.maxSeverity}</div>
               </div>
               <div className="border border-slate-200 p-3 text-[13px]">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                <span className="text-[11px] font-medium text-slate-400">
                   Khủng hoảng
                 </span>
                 <div className="mt-1 font-medium text-slate-900">
@@ -335,12 +330,11 @@ export function CounselorDetailPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.16em] text-slate-400">
+              <div className="text-[11px] text-slate-400">
                 Phí mỗi buổi
               </div>
               <div
                 className="text-[32px] font-medium leading-none"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {formatVND(counselor.pricePerSession)}
               </div>

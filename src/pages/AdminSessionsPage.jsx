@@ -213,7 +213,6 @@ export function AdminSessionsPage() {
                     <div className="min-w-0 w-40 shrink-0">
                       <div
                         className="truncate text-[14px] font-medium text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {s.clientName ?? '—'}
                       </div>
@@ -222,21 +221,21 @@ export function AdminSessionsPage() {
 
                     {/* Curriculum */}
                     <div className="hidden md:block">
-                      <Badge variant="info" className="text-[10px]">
+                      <Badge variant="info" className="text-[11px]">
                         {s.courseTitle ?? '—'}
                       </Badge>
                     </div>
 
                     {/* Session number */}
                     <div className="hidden w-12 text-center sm:block">
-                      <Badge variant="brand" className="text-[10px]">
+                      <Badge variant="brand" className="text-[11px]">
                         #{s.sessionNumber ?? '—'}
                       </Badge>
                     </div>
 
                     {/* Type */}
                     <div className="hidden w-20 text-center sm:block">
-                      <Badge variant="brand" className="text-[10px]">
+                      <Badge variant="brand" className="text-[11px]">
                         <Video className="mr-1 inline h-3 w-3" />
                         {s.type}
                       </Badge>
@@ -244,7 +243,7 @@ export function AdminSessionsPage() {
 
                     {/* Status */}
                     <div className="ml-auto shrink-0">
-                      <Badge variant={meta.variant} className="text-[10px]">
+                      <Badge variant={meta.variant} className="text-[11px]">
                         {meta.label}
                       </Badge>
                     </div>

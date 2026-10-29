@@ -59,7 +59,6 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
           </div>
           <h1
             className="text-[24px] font-medium leading-tight tracking-[-0.015em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Hộp thư chat
           </h1>
@@ -68,7 +67,7 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
           <div className="mt-3 flex items-center gap-2 border-b border-slate-300 px-1 py-1.5 text-xs text-slate-400">
             <Search className="h-3.5 w-3.5" />
             <span className="truncate">Tìm bệnh nhân hoặc tin nhắn…</span>
-            <span className="ml-auto rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
+            <span className="ml-auto rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[11px] text-slate-500">
               Ctrl K
             </span>
           </div>

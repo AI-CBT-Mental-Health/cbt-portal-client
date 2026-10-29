@@ -45,7 +45,7 @@ export function ConfirmAction({
         </p>
         {hint && (
           <p
-            className={`text-[10px] leading-tight ${
+            className={`text-[11px] leading-tight ${
               destructive ? 'text-rose-700' : 'text-amber-700'
             }`}
           >

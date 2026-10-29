@@ -140,7 +140,7 @@ export function AdminMonitoringPage() {
           })}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-400">
           <span className="tabular-nums">
             Cập nhật lúc{' '}
             {dataUpdatedAt
@@ -186,7 +186,7 @@ export function AdminMonitoringPage() {
               >
                 {e.path}
               </code>
-              <span className="shrink-0 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+              <span className="shrink-0 text-[11px] text-slate-400">
                 {e.purpose}
               </span>
             </div>

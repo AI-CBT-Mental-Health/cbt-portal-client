@@ -40,11 +40,10 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white p-3">
         <h3
           className="text-[18px] font-medium tracking-[-0.015em] text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {formatVietnamese(date)}
         </h3>
-        <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-slate-500 tabular-nums">
+        <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
           {daySessions.length} buổi trong ngày
         </p>
       </div>
@@ -55,7 +54,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
           {HOURS.map((h) => (
             <div
               key={h}
-              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[10px] text-[var(--color-muted)]"
+              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[11px] text-[var(--color-muted)]"
               style={{ height: `${HOUR_HEIGHT}px` }}
             >
               {String(h).padStart(2, '0')}:00

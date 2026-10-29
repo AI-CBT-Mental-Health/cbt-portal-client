@@ -141,7 +141,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
             thấy đầu tiên khi mở hồ sơ. */}
         {d.risk.items.length > 0 ? (
           <div className={`rounded-lg border-2 p-3 ${riskTone}`}>
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
+            <div className="flex items-center gap-1.5 text-xs font-bold">
               <AlertTriangle className="h-4 w-4" />
               Cần lưu ý
             </div>
@@ -213,7 +213,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
                         : s.status === 'cancelled' ? 'danger'
                           : 'info'
                     }
-                    className="text-[10px]"
+                    className="text-[11px]"
                   >
                     {s.status}
                   </Badge>
@@ -249,7 +249,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
                     </span>
                     <Badge
                       variant={overdue ? 'danger' : a.status === 'completed' ? 'success' : 'info'}
-                      className="text-[10px]"
+                      className="text-[11px]"
                     >
                       {overdue ? 'Quá hạn' : a.status === 'completed' ? 'Đã nộp' : 'Chờ nộp'}
                     </Badge>
@@ -338,7 +338,7 @@ function Stat({ label, value }) {
   return (
     <div className="rounded-lg border border-[var(--color-border)] bg-white p-3 text-center">
       <div className="text-2xl font-bold text-brand-700">{value}</div>
-      <div className="text-[11px] uppercase tracking-[0.14em] text-[var(--color-muted)]">
+      <div className="text-[11px] text-[var(--color-muted)]">
         {label}
       </div>
     </div>
@@ -350,7 +350,6 @@ function Section({ title, icon, children }) {
     <section>
       <h4
         className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[var(--color-text)]"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         <span className="text-brand-500">{icon}</span>
         {title}

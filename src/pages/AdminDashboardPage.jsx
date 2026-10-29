@@ -123,12 +123,11 @@ export function AdminDashboardPage() {
               return (
                 <EditorialRow key={key}>
                   <div className="flex items-center gap-4">
-                    <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                    <span className="w-32 shrink-0 text-[11px] text-slate-500">
                       {severityLabel(key)}
                     </span>
                     <span
                       className="text-[20px] font-medium tabular-nums text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {count}
                       <span className="ml-2 text-sm text-slate-400">{pct}%</span>
@@ -163,12 +162,11 @@ export function AdminDashboardPage() {
           <EditorialRowList stagger={340} increment={50} scroll="Danh sách đào tạo & quiz">
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">
                   Tổng giao
                 </span>
                 <span
                   className="text-[20px] font-medium tabular-nums text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {quiz.total}
                 </span>
@@ -177,12 +175,11 @@ export function AdminDashboardPage() {
             </EditorialRow>
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">
                   Đang làm
                 </span>
                 <span
                   className="text-[20px] font-medium tabular-nums text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {quiz.inProgress}
                 </span>
@@ -191,12 +188,11 @@ export function AdminDashboardPage() {
             </EditorialRow>
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">
                   Hoàn thành
                 </span>
                 <span
                   className="text-[20px] font-medium tabular-nums text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {quiz.completed}
                   <span className="ml-2 text-sm text-slate-400">/ {quiz.total} ({completionPct}%)</span>
@@ -211,12 +207,11 @@ export function AdminDashboardPage() {
             </EditorialRow>
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">
                   Điểm TB
                 </span>
                 <span
                   className="text-[20px] font-medium tabular-nums text-brand-700"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {quiz.averageScore}
                   <span className="ml-1 text-sm text-slate-400">%</span>

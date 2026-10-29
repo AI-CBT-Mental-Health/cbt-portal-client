@@ -116,7 +116,6 @@ export function ChatThreadHeader({
           <div className="min-w-0 flex-1">
             <h2
               className="truncate text-[18px] font-medium leading-[1.1] tracking-[-0.01em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {displayName}
             </h2>
@@ -141,7 +140,7 @@ export function ChatThreadHeader({
                 <>
                   <span className="text-slate-300">·</span>
                   <span
-                    className="font-medium uppercase tracking-[0.14em] text-amber-700"
+                    className="font-medium text-amber-700"
                     data-testid="chat-header-supervision-badge"
                   >
                     Kênh giám sát

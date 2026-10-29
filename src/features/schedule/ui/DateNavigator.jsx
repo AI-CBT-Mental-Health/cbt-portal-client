@@ -38,7 +38,6 @@ export function DateNavigator({ label, onPrev, onNext, onToday, view, onViewChan
         </Button>
         <h3
           className="ml-2 text-[18px] font-medium tracking-[-0.015em] text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {label}
         </h3>
@@ -52,7 +51,7 @@ export function DateNavigator({ label, onPrev, onNext, onToday, view, onViewChan
             aria-selected={view === v}
             onClick={() => onViewChange?.(v)}
             className={cn(
-              'relative -mb-px border-b-2 pb-1 text-[12px] font-medium uppercase tracking-[0.14em] transition',
+              'relative -mb-px border-b-2 pb-1 text-[12px] font-medium transition',
               view === v
                 ? 'border-slate-900 text-slate-900'
                 : 'border-transparent text-slate-400 hover:text-slate-700',

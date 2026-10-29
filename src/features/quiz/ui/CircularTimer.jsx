@@ -61,7 +61,7 @@ export function CircularTimer({ progress, timeLeft, content, className }) {
           {formatTime(timeLeft)}
         </span>
         {content && (
-          <span className="mt-0.5 text-[10px] uppercase tracking-wider text-[var(--color-muted)] lg:text-xs">
+          <span className="mt-0.5 text-[11px] text-[var(--color-muted)] lg:text-xs">
             {content}
           </span>
         )}

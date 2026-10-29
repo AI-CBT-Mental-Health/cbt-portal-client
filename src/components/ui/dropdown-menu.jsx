@@ -160,7 +160,7 @@ const DropdownMenuShortcut = forwardRef(function DropdownMenuShortcut(
   return (
     <span
       ref={ref}
-      className={cn('ml-auto text-xs tracking-widest text-[var(--color-muted)]', className)}
+      className={cn('ml-auto text-xs text-[var(--color-muted)]', className)}
       {...props}
     />
   )

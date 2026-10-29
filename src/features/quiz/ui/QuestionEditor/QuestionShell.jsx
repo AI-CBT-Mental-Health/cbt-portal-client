@@ -77,11 +77,10 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           </span>
           <span
             className="text-[15px] font-medium text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {label.label}
           </span>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
+          <span className="text-[11px] text-slate-500">
             · Câu {index + 1}
           </span>
         </div>
@@ -91,7 +90,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
             htmlFor={pointsId}
             className="flex items-center gap-2 text-slate-500"
           >
-            <span className="uppercase tracking-[0.14em]">Điểm</span>
+            <span>Điểm</span>
             <Input
               id={pointsId}
               type="number"
@@ -121,7 +120,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
         <div className="space-y-1.5">
           <label
             htmlFor={promptId}
-            className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+            className="text-[11px] font-medium text-slate-500"
           >
             Câu hỏi <span className="text-rose-500">*</span>
           </label>
@@ -132,7 +131,6 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
             placeholder="Nhập câu hỏi..."
             rows={2}
             className="text-[15px] leading-relaxed"
-            style={{ fontFamily: 'var(--font-serif)' }}
           />
         </div>
 
@@ -145,7 +143,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           <div className="space-y-1.5">
             <label
               htmlFor={explanationId}
-              className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+              className="text-[11px] font-medium text-slate-500"
             >
               Giải thích
             </label>
@@ -162,7 +160,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           {/* Col 2: Media + Theme */}
           <div className="space-y-4">
             <div>
-              <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+              <div className="mb-1.5 text-[11px] font-medium text-slate-500">
                 Media đính kèm
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -197,7 +195,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
             </div>
 
             <div>
-              <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+              <div className="mb-1.5 text-[11px] font-medium text-slate-500">
                 Tông màu
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -231,7 +229,7 @@ function MediaField({ id, label, icon, value, onChange }) {
     <div className="space-y-1">
       <label
         htmlFor={id}
-        className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500"
+        className="flex items-center gap-1 text-[11px] font-medium text-slate-500"
       >
         {icon} {label}
       </label>
@@ -251,7 +249,7 @@ function ColorField({ id, label, value, onChange }) {
     <div className="space-y-1">
       <label
         htmlFor={id}
-        className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500"
+        className="text-[11px] font-medium text-slate-500"
       >
         {label}
       </label>
@@ -272,7 +270,7 @@ function ColorField({ id, label, value, onChange }) {
 export function OptionList({ options, correctId, onChange, allowMultiple = false }) {
   return (
     <div className="space-y-1.5">
-      <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+      <div className="text-[11px] font-medium text-slate-500">
         Đáp án {allowMultiple ? '— tick nhiều đáp án đúng' : '— chọn 1 đáp án đúng'}
       </div>
       {options.map((opt, i) => {

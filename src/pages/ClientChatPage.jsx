@@ -226,13 +226,12 @@ export function ClientChatPage() {
         <section className="ed-rise shrink-0 pb-4">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3">
             <div>
-              <div className="mb-1 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+              <div className="mb-1 flex items-center gap-3 text-[11px] font-medium text-slate-500">
                 <span className="h-px w-6 bg-slate-400" />
                 <span>Trợ lý AI · CBT</span>
               </div>
               <h1
-                className="bg-gradient-to-r from-brand-700 via-brand-700 to-emerald-700 bg-clip-text pb-1 text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-transparent"
-                style={{ fontFamily: 'var(--font-serif)' }}
+                className="text-brand-600 pb-1 text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-transparent"
               >
                 Trò chuyện với AI.
               </h1>
@@ -267,12 +266,11 @@ export function ClientChatPage() {
           <section
             className="ed-fade mb-6 border-l-4 border-rose-600 bg-rose-50/70 p-5"
           >
-            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-rose-700">
+            <div className="text-[11px] font-medium text-rose-700">
               Hotline
             </div>
             <p
               className="mt-2 text-[20px] font-medium leading-snug text-rose-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Mình nhận thấy bạn đang gặp khó khăn nghiêm trọng. Vui lòng liên hệ
               đường dây khẩn cấp.
@@ -350,7 +348,6 @@ export function ClientChatPage() {
                   }
                 }}
                 className="flex-1 resize-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-2 text-[16px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-                style={{ fontFamily: 'var(--font-serif)' }}
               />
               <button
                 type="button"
@@ -365,7 +362,7 @@ export function ClientChatPage() {
               </button>
             </div>
           )}
-          <p className="mt-3 text-[10px] uppercase tracking-[0.16em] text-slate-400">
+          <p className="mt-3 text-[11px] text-slate-400">
             AI tự động phát hiện dấu hiệu khủng hoảng và hiển thị hỗ trợ phù hợp.
           </p>
         </section>
@@ -390,7 +387,7 @@ function Message({ message }) {
     >
       {/* Avatar */}
       <div
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
           isUser ? 'bg-slate-900 text-white' : 'bg-brand-100 text-brand-700'
         }`}
       >
@@ -403,7 +400,6 @@ function Message({ message }) {
           // Đang đợi LLM - dots animation + label
           <div
             className="inline-flex items-center gap-2 border-l-2 border-brand-600/60 bg-white px-4 py-2.5 text-[15px] leading-relaxed"
-            style={{ fontFamily: 'var(--font-serif)' }}
             data-testid="ai-pending"
           >
             <span className="flex items-center gap-1">
@@ -417,10 +413,9 @@ function Message({ message }) {
           // LLM fail/timeout - thông báo rõ ràng
           <div
             className="inline-block border-l-2 border-amber-500 bg-amber-50/40 px-4 py-2.5 text-[15px] leading-relaxed text-amber-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
             data-testid="ai-failed"
           >
-            <span className="text-[12px] uppercase tracking-[0.14em] text-amber-700">
+            <span className="text-[12px] text-amber-700">
               Chưa nhận phản hồi
             </span>
             <p className="mt-1">
@@ -435,7 +430,6 @@ function Message({ message }) {
                 ? 'border border-slate-900 bg-white text-slate-900'
                 : 'border-l-2 border-brand-600/60 bg-white text-slate-900'
             }`}
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {text}
           </div>
@@ -446,19 +440,19 @@ function Message({ message }) {
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[11px] text-slate-500">
             {analysis.sentiment && (
               <span>
-                <span className="uppercase tracking-[0.14em] text-slate-400">Cảm xúc</span>{' '}
+                <span className="text-slate-400">Cảm xúc</span>{' '}
                 <span className="text-slate-700">{analysis.sentiment}</span>
               </span>
             )}
             {analysis.distortions?.length > 0 && (
               <span>
-                <span className="uppercase tracking-[0.14em] text-slate-400">Lệch lạc</span>{' '}
+                <span className="text-slate-400">Lệch lạc</span>{' '}
                 <span className="text-slate-700">{analysis.distortions.join(', ')}</span>
               </span>
             )}
             {analysis.suggestedFrameworks?.length > 0 && (
               <span>
-                <span className="uppercase tracking-[0.14em] text-slate-400">Gợi ý</span>{' '}
+                <span className="text-slate-400">Gợi ý</span>{' '}
                 <span className="text-slate-700">{analysis.suggestedFrameworks.join(', ')}</span>
               </span>
             )}

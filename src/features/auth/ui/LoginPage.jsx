@@ -65,7 +65,6 @@ export function LoginPage() {
         </div>
         <CardTitle
           className="text-[28px] font-medium leading-tight tracking-[-0.01em]"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Đăng nhập
         </CardTitle>
@@ -147,7 +146,7 @@ export function LoginPage() {
 
         {/* Demo accounts — editorial list */}
         <div className="border-t border-slate-200 pt-5">
-          <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+          <div className="text-[11px] font-medium text-slate-500">
             Tài khoản demo
           </div>
           <div className="mt-1 text-xs text-slate-500">

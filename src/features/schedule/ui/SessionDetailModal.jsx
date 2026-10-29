@@ -215,7 +215,6 @@ export function SessionDetailModal({
             <Calendar className="h-5 w-5 text-brand-500" />
             <h3
               className="text-[18px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {mode === 'read'
                 ? 'Chi tiết buổi học'
@@ -238,7 +237,6 @@ export function SessionDetailModal({
               <div>
                 <h2
                   className="text-[20px] font-medium text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {session.title}
                 </h2>
@@ -324,7 +322,7 @@ export function SessionDetailModal({
               <div className="space-y-2">
                 <label
                   htmlFor="sd-title"
-                  className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                  className="text-[11px] font-medium text-slate-500"
                 >
                   Tiêu đề <span className="text-rose-500">*</span>
                 </label>
@@ -339,7 +337,6 @@ export function SessionDetailModal({
                   className={`h-10 text-[16px] ${
                     titleError ? 'border-rose-400 focus:border-rose-500' : ''
                   }`}
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 />
                 {titleError && (
                   <p className="flex items-center gap-1 text-xs text-rose-600">
@@ -368,12 +365,12 @@ export function SessionDetailModal({
 
               {/* ── 2. Schedule — date | time | duration (chip) + conflict inline ── */}
               <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4">
-                <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                <div className="mb-3 text-[11px] font-medium text-slate-500">
                   Thời gian
                 </div>
                 <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
                   <div className="space-y-1.5">
-                    <label htmlFor="sd-date" className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                    <label htmlFor="sd-date" className="text-[11px] font-medium text-slate-500">
                       Ngày
                     </label>
                     <Input
@@ -390,7 +387,7 @@ export function SessionDetailModal({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="sd-time" className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                    <label htmlFor="sd-time" className="text-[11px] font-medium text-slate-500">
                       Giờ
                     </label>
                     <Input
@@ -407,7 +404,7 @@ export function SessionDetailModal({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                    <div className="text-[11px] font-medium text-slate-500">
                       Thời lượng
                     </div>
                     <div className="flex flex-wrap gap-1">
@@ -482,7 +479,7 @@ export function SessionDetailModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="sd-client"
-                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                    className="text-[11px] font-medium text-slate-500"
                   >
                     Khách hàng
                   </label>
@@ -497,7 +494,7 @@ export function SessionDetailModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="sd-location"
-                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                    className="text-[11px] font-medium text-slate-500"
                   >
                     Địa điểm <span className="font-normal normal-case text-slate-400">(tuỳ chọn)</span>
                   </label>
@@ -516,7 +513,7 @@ export function SessionDetailModal({
               <div className="space-y-1.5">
                 <label
                   htmlFor="sd-course"
-                  className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                  className="text-[11px] font-medium text-slate-500"
                 >
                   Gắn buổi học <span className="font-normal normal-case text-slate-400">(tuỳ chọn — để xem trước tài liệu)</span>
                 </label>
@@ -548,7 +545,7 @@ export function SessionDetailModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="sd-session-num"
-                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                    className="text-[11px] font-medium text-slate-500"
                   >
                     Buổi thứ mấy
                   </label>
@@ -583,10 +580,10 @@ export function SessionDetailModal({
                     <Edit className="h-3.5 w-3.5 text-slate-400 group-open:text-brand-500" />
                     Thêm ghi chú &amp; lặp lại
                   </span>
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400 group-open:hidden">
+                  <span className="text-[11px] text-slate-400 group-open:hidden">
                     Mở
                   </span>
-                  <span className="hidden text-[11px] uppercase tracking-[0.14em] text-slate-400 group-open:inline">
+                  <span className="hidden text-[11px] text-slate-400 group-open:inline">
                     Đóng
                   </span>
                 </summary>
@@ -594,7 +591,7 @@ export function SessionDetailModal({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="sd-notes"
-                      className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500"
+                      className="text-[11px] font-medium text-slate-500"
                     >
                       Ghi chú lâm sàng
                     </label>
@@ -702,7 +699,7 @@ function InfoRow({ icon, label, children }) {
     <div className="flex items-start gap-2 border-b border-dashed border-[var(--color-border)] py-1.5 text-sm">
       <span className="mt-0.5 shrink-0 text-brand-500">{icon}</span>
       <div className="flex-1 min-w-0">
-        <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--color-muted)]">
+        <div className="text-[11px] font-medium text-[var(--color-muted)]">
           {label}
         </div>
         <div className="mt-0.5 break-words text-[var(--color-text)]">{children}</div>

@@ -73,7 +73,6 @@ export function RegisterPage() {
         </div>
         <CardTitle
           className="text-[28px] font-medium leading-tight tracking-[-0.01em]"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Đăng ký tài khoản
         </CardTitle>

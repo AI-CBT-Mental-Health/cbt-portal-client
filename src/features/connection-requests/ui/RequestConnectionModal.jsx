@@ -52,7 +52,7 @@ export function RequestConnectionModal({ open, onClose, counselor }) {
         <button type="button" onClick={onClose} className="absolute inset-0 bg-black/40" aria-label="Đóng" />
         <aside className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl animate-drawer-in">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-            <h2 className="text-[15px] font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
+            <h2 className="text-[15px] font-medium text-slate-900">
               Yêu cầu kết nối
             </h2>
             <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-900" aria-label="Đóng">
@@ -87,7 +87,6 @@ export function RequestConnectionModal({ open, onClose, counselor }) {
           <div className="min-w-0 flex-1">
             <h2
               className="text-[16px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Yêu cầu kết nối
             </h2>
@@ -161,7 +160,6 @@ function RequestConnectionForm({ counselor, onClose }) {
         </div>
         <h3
           className="mt-5 text-[20px] font-medium text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Đã gửi yêu cầu
         </h3>
@@ -211,8 +209,6 @@ function RequestConnectionForm({ counselor, onClose }) {
           display: block;
           font-size: 11px;
           font-weight: 500;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
           color: #64748b;
           margin-bottom: 6px;
         }
@@ -237,7 +233,6 @@ function RequestConnectionForm({ counselor, onClose }) {
         <div className="min-w-0 flex-1">
           <div
             className="text-[16px] font-medium text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {counselor.fullName}
           </div>

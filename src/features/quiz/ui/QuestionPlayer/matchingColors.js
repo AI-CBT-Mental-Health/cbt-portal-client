@@ -12,7 +12,7 @@
  * @type {ReadonlyArray<{stroke: string, fill: string, text: string}>}
  */
 export const PAIR_COLORS = [
-  { stroke: '#2D8B8B', fill: '#e6f4f3', text: '#1a5a5a' }, // teal
+  { stroke: '#007C8C', fill: '#EEF8FA', text: '#006674' }, // teal
   { stroke: '#B45309', fill: '#FEF3C7', text: '#92400E' }, // amber
   { stroke: '#7C3AED', fill: '#EDE9FE', text: '#5B21B6' }, // violet
   { stroke: '#DB2777', fill: '#FCE7F3', text: '#9D174D' }, // pink

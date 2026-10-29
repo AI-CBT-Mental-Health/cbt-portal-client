@@ -243,7 +243,7 @@ export function SchedulePage() {
         title={getLabel()}
         meta={
           <div className="flex items-center gap-3">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
+            <span className="text-[11px] text-slate-400">
               {visibleConflicts.length > 0
                 ? `⚠ ${visibleConflicts.length} xung đột`
                 : 'Không có xung đột'}

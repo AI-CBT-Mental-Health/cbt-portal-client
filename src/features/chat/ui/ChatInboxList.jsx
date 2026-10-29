@@ -131,7 +131,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
         className="flex h-full flex-col items-center justify-center p-8 text-center"
         data-testid="chat-inbox-empty"
       >
-        <p className="text-[15px] font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
+        <p className="text-[15px] font-medium text-slate-900">
           {emptyTitle}
         </p>
         <p className="mt-2 max-w-[260px] text-[12px] leading-relaxed text-slate-500">
@@ -228,7 +228,7 @@ function FilterChip({ active, onClick, label, count }) {
       {typeof count === 'number' && count > 0 && (
         <span
           className={cn(
-            'ml-1.5 text-[10px] uppercase tracking-[0.14em] tabular-nums',
+            'ml-1.5 text-[11px] tabular-nums',
             active ? 'text-brand-700' : 'text-slate-400',
           )}
         >
@@ -283,7 +283,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             </div>
             {hasUnread && (
               <span
-                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-[9px] font-bold text-white"
+                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-[11px] font-bold text-white"
                 aria-label={`${unread} chưa đọc`}
               >
                 {unread}
@@ -299,14 +299,13 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
                   'truncate text-[14px] font-medium',
                   isActive ? 'text-slate-900' : 'text-slate-700',
                 )}
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {displayName}
               </span>
               {thread.lastMessageAt && (
                 <span
                   className={cn(
-                    'shrink-0 text-[10px] uppercase tracking-[0.14em] tabular-nums',
+                    'shrink-0 text-[11px] tabular-nums',
                     hasUnread ? 'text-brand-700' : 'text-slate-400',
                   )}
                 >
@@ -327,7 +326,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             )}
 
             {!isClient && thread.hasAssignedResource && (
-              <span className="mt-1 inline-block text-[10px] uppercase tracking-[0.14em] text-brand-700">
+              <span className="mt-1 inline-block text-[11px] text-brand-700">
                 · Đã giao bài
               </span>
             )}
@@ -335,7 +334,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             {/* Badge kênh giám sát — chỉ thread `kind='supervision'` */}
             {isSupervision && (
               <span
-                className="mt-1 inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-amber-800"
+                className="mt-1 inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800"
                 data-testid="chat-supervision-badge"
               >
                 Kênh giám sát

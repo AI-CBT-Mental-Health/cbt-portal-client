@@ -190,20 +190,19 @@ export function AdminLibraryPage() {
                       <div className="flex-1 min-w-0">
                         <div
                           className="line-clamp-2 text-[14px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {h.title}
                         </div>
-                        <p className="mt-0.5 text-[10px] text-slate-400">{h.source}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-400">{h.source}</p>
                         <div className="mt-2 flex flex-wrap gap-1">
-                          <Badge variant="brand" className="text-[10px]">
+                          <Badge variant="brand" className="text-[11px]">
                             {meta.label}
                           </Badge>
-                          <Badge variant="info" className="text-[10px]">
+                          <Badge variant="info" className="text-[11px]">
                             {h.format || 'worksheet'}
                           </Badge>
                           {h.estimatedMinutes && (
-                            <Badge variant="success" className="text-[10px]">
+                            <Badge variant="success" className="text-[11px]">
                               {h.estimatedMinutes}p
                             </Badge>
                           )}
@@ -213,7 +212,7 @@ export function AdminLibraryPage() {
                             {h.curricula.slice(0, 2).map((c) => (
                               <span
                                 key={c}
-                                className="rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-700"
+                                className="rounded bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700"
                               >
                                 📚 {c}
                               </span>

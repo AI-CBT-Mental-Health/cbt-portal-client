@@ -46,7 +46,7 @@ export function QuizSidebar({
           <Brain className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
+          <p className="text-[11px] text-[var(--color-muted)]">
             CBT Quiz
           </p>
           <p className="truncate text-sm font-bold">{quizTitle}</p>
@@ -70,7 +70,7 @@ export function QuizSidebar({
       {/* Progress summary khi không có timer */}
       {totalTime === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-lg bg-brand-50 px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-700">
+          <p className="text-[11px] font-semibold text-brand-700">
             Tiến độ
           </p>
           <p className="font-mono text-2xl font-bold tabular-nums text-brand-700">

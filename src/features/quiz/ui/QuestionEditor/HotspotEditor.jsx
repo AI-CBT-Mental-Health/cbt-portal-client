@@ -49,7 +49,7 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
                 <div
                   key={hs.id}
                   className={cn(
-                    'absolute flex items-center justify-center rounded border-2 text-[10px] font-bold text-white',
+                    'absolute flex items-center justify-center rounded border-2 text-[11px] font-bold text-white',
                     isCorrect
                       ? 'border-emerald-500 bg-emerald-500/40'
                       : 'border-amber-500 bg-amber-500/40',
@@ -61,7 +61,7 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
               )
             })}
           </div>
-          <p className="text-[10px] text-[var(--color-muted)]">
+          <p className="text-[11px] text-[var(--color-muted)]">
             Click "Thêm hotspot" → nhập tọa độ (%). Click vào item để toggle đúng/sai.
           </p>
         </div>

@@ -297,7 +297,7 @@ function ComposeTab({ onOpenWizard }) {
   return (
     <div className="space-y-4">
       <aside className="border-l border-brand-300 bg-brand-50/40 px-4 py-3 text-[14px] leading-relaxed text-slate-700">
-        <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
+        <div className="mb-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
           <Bot className="h-3 w-3" /> Giao nhiều người
         </div>
         <p>
@@ -338,11 +338,10 @@ function AssignmentRow({ assignment }) {
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span
               className="truncate text-[16px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {assignment.quizTitle || assignment.title || 'Bài tập'}
             </span>
-            <span className="text-[11px] uppercase tracking-[0.14em]" style={{ color: dot }}>
+            <span className="text-[11px]" style={{ color: dot }}>
               {meta.label}
             </span>
           </div>
@@ -370,7 +369,6 @@ function AssignmentRow({ assignment }) {
         {assignment.score != null && (
           <span
             className="text-[22px] font-medium leading-none tabular-nums"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {assignment.score}
             <span className="ml-0.5 text-sm text-slate-400">%</span>

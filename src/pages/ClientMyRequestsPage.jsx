@@ -176,18 +176,17 @@ export function ClientMyRequestsPage() {
       <div className="mx-auto max-w-4xl">
         {/* ─── Editorial header ─── */}
         <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
             <span>Yêu cầu · {requests.length} tổng</span>
           </div>
 
           <h1
             className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Yêu cầu
             <br />
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               của tôi
             </em>.
           </h1>
@@ -209,45 +208,41 @@ export function ClientMyRequestsPage() {
           <div className="py-5 pr-4">
             <div
               className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {pendingCount}
               <span className="ml-1 text-base text-slate-400">/ {PENDING_LIMIT}</span>
             </div>
-            <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+            <div className="mt-1.5 text-[11px] text-slate-400">
               Đang chờ
             </div>
           </div>
           <div className="py-5 px-4">
             <div
               className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {awaitingCount}
             </div>
-            <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+            <div className="mt-1.5 text-[11px] text-slate-400">
               Chờ bạn xác nhận
             </div>
           </div>
           <div className="py-5 px-4 sm:pl-4">
             <div
               className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {acceptedCount}
             </div>
-            <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+            <div className="mt-1.5 text-[11px] text-slate-400">
               Đã chấp nhận
             </div>
           </div>
           <div className="py-5 pl-4">
             <div
               className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {closedCount}
             </div>
-            <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+            <div className="mt-1.5 text-[11px] text-slate-400">
               Đã đóng
             </div>
           </div>
@@ -275,7 +270,6 @@ export function ClientMyRequestsPage() {
         >
           <h2
             className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Tất cả yêu cầu
           </h2>
@@ -402,7 +396,7 @@ function RequestRow({
           />
           <div>
             <div
-              className="text-[10px] font-medium uppercase tracking-[0.2em]"
+              className="text-[11px] font-medium"
               style={{ color: meta.tone }}
             >
               {meta.label}
@@ -425,7 +419,6 @@ function RequestRow({
             <div>
               <h3
                 className="text-[17px] font-medium text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {displayName}
               </h3>
@@ -435,7 +428,7 @@ function RequestRow({
                 </p>
               )}
               {fromSupervisor && (
-                <p className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                <p className="text-[11px] text-slate-400">
                   Giám sát viên đề xuất
                 </p>
               )}
@@ -445,7 +438,6 @@ function RequestRow({
           {request.message && (
             <p
               className="mt-3 border-l-2 border-slate-200 pl-3 text-[14px] leading-relaxed text-slate-600"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               "{request.message}"
             </p>
@@ -576,7 +568,6 @@ function EmptyState() {
     <div className="ed-fade border-y border-slate-200 py-16 text-center">
       <p
         className="text-[22px] font-medium text-slate-400"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Chưa có yêu cầu nào.
       </p>

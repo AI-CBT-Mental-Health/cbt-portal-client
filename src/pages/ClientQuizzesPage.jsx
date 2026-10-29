@@ -61,17 +61,16 @@ export function ClientQuizzesPage() {
       <div className="mx-auto max-w-4xl">
         {/* ─── Editorial header ─── */}
         <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
             <span>Quiz · {stats.total} bài tập</span>
           </div>
 
           <h1
             className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Quiz &amp; bài tập
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               {' '}
               CBT
             </em>.
@@ -145,11 +144,10 @@ function Stat({ label, value }) {
     <div className="py-5 pr-4 first:pl-0 last:pr-0">
       <div
         className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         {value}
       </div>
-      <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+      <div className="mt-1.5 text-[11px] text-slate-400">
         {label}
       </div>
     </div>
@@ -162,7 +160,6 @@ function EmptyState() {
     <div className="ed-fade border-y border-slate-200 py-16 text-center">
       <p
         className="text-[22px] font-medium text-slate-400"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Chưa có bài tập nào.
       </p>
@@ -179,12 +176,11 @@ function Section({ eyebrow, title, description, items, ctaLabel }) {
     <section className="ed-fade mb-10">
       <header className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2">
         <div>
-          <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+          <div className="text-[11px] font-medium text-slate-400">
             {eyebrow}
           </div>
           <h2
             className="mt-1 text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {title}
           </h2>
@@ -220,7 +216,7 @@ function AssignmentRow({ assignment, ctaLabel, index }) {
           <div className="hidden h-12 w-1 sm:block" style={{ backgroundColor: status.tone }} aria-hidden="true" />
           <div>
             <div
-              className="text-[10px] font-medium uppercase tracking-[0.2em]"
+              className="text-[11px] font-medium"
               style={{ color: status.tone }}
             >
               {status.label}
@@ -232,7 +228,6 @@ function AssignmentRow({ assignment, ctaLabel, index }) {
         <div className="sm:col-span-7">
           <h3
             className="text-[18px] font-medium leading-tight text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {assignment.quizTitle}
           </h3>

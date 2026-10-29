@@ -179,7 +179,7 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
         <Card className="lg:hidden">
           <CardContent className="flex items-center justify-between py-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+              <p className="text-[11px] font-semibold text-[var(--color-muted)]">
                 Tiến độ
               </p>
               <p className="font-mono text-xl font-bold tabular-nums text-brand-700">
@@ -187,7 +187,7 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+              <p className="text-[11px] font-semibold text-[var(--color-muted)]">
                 Đã trả lời
               </p>
               <p className="font-mono text-xl font-bold tabular-nums text-emerald-600">
@@ -201,7 +201,7 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
       {/* Mobile + tablet: compact question-jump strip (grid buttons) */}
       <div className="lg:hidden">
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+          <span className="shrink-0 text-xs font-semibold text-[var(--color-muted)]">
             Câu:
           </span>
           <div className="flex flex-wrap gap-1">

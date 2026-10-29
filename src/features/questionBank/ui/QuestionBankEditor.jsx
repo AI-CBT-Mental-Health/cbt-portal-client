@@ -128,7 +128,7 @@ export function QuestionBankEditor({
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold">
               {question ? 'Sửa câu hỏi' : 'Thêm câu hỏi mới'}
-              <span className="ml-2 font-mono text-[10px] text-[var(--color-muted)]">
+              <span className="ml-2 font-mono text-[11px] text-[var(--color-muted)]">
                 {draft.id}
               </span>
             </h4>
@@ -350,13 +350,13 @@ export function QuestionBankEditor({
 
           <div className="flex items-center justify-between gap-2 border-t pt-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="info" className="text-[10px]">
+              <Badge variant="info" className="text-[11px]">
                 {draft.points || 1} điểm
               </Badge>
               {scope === 'global' && (
                 <Badge
                   variant={draft.status === STATUS_PUBLISHED ? 'success' : 'warning'}
-                  className="text-[10px]"
+                  className="text-[11px]"
                 >
                   {draft.status === STATUS_PUBLISHED ? 'Đã xuất bản' : 'Bản nháp'}
                 </Badge>

@@ -278,11 +278,10 @@ function RequestRow({ request, canManage, onDecline }) {
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span
               className="truncate text-[16px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {displayName}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
               <StatusIcon className="h-3 w-3" style={{ color: dotColor }} />
               {meta.label}
             </span>
@@ -314,7 +313,7 @@ function RequestRow({ request, canManage, onDecline }) {
 
           {request.message && (
             <div className="mt-3 border-l border-slate-200 pl-3 text-[13px] leading-relaxed text-slate-700">
-              <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+              <div className="mb-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
                 <MessageSquare className="h-3 w-3" />
                 Lời nhắn
               </div>

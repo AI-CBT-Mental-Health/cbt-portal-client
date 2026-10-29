@@ -42,21 +42,19 @@ export function CounselorsPage() {
       <section className="border-b border-slate-200">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="ed-rise lg:col-span-8">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-[11px] font-medium text-slate-500">
               Tham vấn viên
             </div>
             <h1
               className="mt-4 text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[80px]"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Người bạn có thể{' '}
-              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              <em className="not-italic text-brand-600">
                 tin.
               </em>
             </h1>
             <p
               className="mt-6 max-w-2xl text-[20px] leading-[1.5] text-slate-700"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Tất cả đều có chứng chỉ hành nghề, đào tạo chuyên sâu CBT, và đã qua đánh giá
               population suitability. Bạn chọn người mình thấy dễ nói chuyện nhất.
@@ -68,11 +66,10 @@ export function CounselorsPage() {
           >
             <div
               className="text-[80px] font-medium leading-none tracking-[-0.025em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {counselors.length || '—'}
             </div>
-            <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <div className="mt-2 text-[11px] font-medium text-slate-500">
               Tham vấn viên đang hoạt động
             </div>
             <Link
@@ -131,7 +128,6 @@ export function CounselorsPage() {
                       <div className="col-span-10 sm:col-span-5">
                         <div
                           className="text-[20px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {c.fullName}
                         </div>
@@ -152,7 +148,7 @@ export function CounselorsPage() {
                             {c.totalSessions} phiên
                           </span>
                           {c.crisisCompetent && (
-                            <span className="ml-1 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-rose-700">
+                            <span className="ml-1 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
                               <Shield className="h-2.5 w-2.5" />
                               Crisis
                             </span>
@@ -160,12 +156,11 @@ export function CounselorsPage() {
                         </div>
                       </div>
                       <div className="col-span-6 sm:col-span-3">
-                        <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
+                        <div className="text-[11px] font-medium text-slate-500">
                           Phí / buổi
                         </div>
                         <div
                           className="mt-0.5 text-[22px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {formatVND(c.pricePerSession)}
                         </div>

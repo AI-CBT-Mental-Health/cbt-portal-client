@@ -41,9 +41,9 @@ describe('DateNavigator — editorial style', () => {
     expect(html).toMatch(/border-transparent/)
   })
 
-  it('label dùng serif font (editorial)', () => {
+  it('label dùng font hệ thống (không serif)', () => {
     const html = render(<DateNavigator {...props} />)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).not.toContain('var(--font-serif)')
   })
 
   it('4 view buttons: Tháng / Tuần / Ngày / Danh sách', () => {

@@ -125,7 +125,7 @@ export function SupervisorDashboardPage() {
         meta={
           <Link
             to="/supervisor/threads"
-            className="group inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.16em] text-slate-500 hover:text-brand-700"
+            className="group inline-flex items-center gap-1 text-[12px] text-slate-500 hover:text-brand-700"
           >
             Mở triage
             <svg
@@ -185,12 +185,11 @@ export function SupervisorDashboardPage() {
               return (
                 <EditorialRow key={key}>
                   <div className="flex items-center gap-4">
-                    <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                    <span className="w-32 shrink-0 text-[11px] text-slate-500">
                       {severityLabel(key)}
                     </span>
                     <span
                       className="text-[20px] font-medium tabular-nums text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {count}
                       <span className="ml-2 text-sm text-slate-400">({pct}%)</span>
@@ -222,12 +221,11 @@ export function SupervisorDashboardPage() {
             {Object.entries(sessions.byStatus).map(([status, count]) => (
               <EditorialRow key={status}>
                 <div className="flex items-center gap-4">
-                  <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                  <span className="w-32 shrink-0 text-[11px] text-slate-500">
                     {STATUS_LABEL[status] ?? status}
                   </span>
                   <span
                     className="text-[20px] font-medium tabular-nums text-slate-900"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {count}
                   </span>
@@ -248,7 +246,6 @@ export function SupervisorDashboardPage() {
               <div className="flex-1 min-w-0">
                 <div
                   className="text-[16px] font-medium text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   Cảnh báo khủng hoảng
                 </div>
@@ -274,7 +271,6 @@ export function SupervisorDashboardPage() {
               <div className="flex-1 min-w-0">
                 <div
                   className="text-[16px] font-medium text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   Reports lâm sàng
                 </div>

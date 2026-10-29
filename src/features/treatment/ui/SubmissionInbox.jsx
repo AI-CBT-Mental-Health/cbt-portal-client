@@ -206,7 +206,7 @@ export function SubmissionInbox() {
                     <Badge variant="success">{s.score}</Badge>
                   )}
                 </div>
-                <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--color-muted)]">
+                <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
                   <Clock className="h-3 w-3" />
                   {s.submittedAt}
                 </div>

@@ -4,29 +4,30 @@ import { forwardRef } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * Card primitive — shadcn-style với design system variants.
- * - `default`: white surface + border + shadow
- * - `glass`: backdrop-blur + translucent (607 pattern)
- * - `gradient-border`: top border brand gradient (573 testimonial)
+ * Card primitive — Apple-style grouped surface.
+ * - `default`: white surface + hairline border + soft ambient shadow
+ * - `glass`: translucent material with backdrop blur
+ * - `gradient-border`: kept for API compat; renders as `default`
  * - `stat`: stat card layout
- * - `interactive`: prop bật hover lift
+ * - `interactive`: deepens the shadow on hover and responds on press.
+ *   It never moves the card, so neighbouring content does not jump.
  */
 const cardVariants = cva(
-  'rounded-[var(--radius-card)] text-[var(--color-text)] transition-all duration-300 ease-out',
+  'rounded-[var(--radius-card)] text-[var(--color-text)] transition-[box-shadow,transform] duration-200 ease-out',
   {
     variants: {
       variant: {
         default:
           'border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]',
         glass:
-          'border border-white/20 bg-white/70 backdrop-blur-xl shadow-[var(--shadow-glass)] dark:bg-white/5 dark:border-white/10',
+          'border border-white/40 bg-white/75 backdrop-blur-xl backdrop-saturate-150 shadow-[var(--shadow-glass)] dark:bg-white/5 dark:border-white/10',
         'gradient-border':
           'border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]',
         stat:
           'border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-6',
       },
       interactive: {
-        true: 'cursor-pointer hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)] hover:border-brand-soft',
+        true: 'cursor-pointer hover:shadow-[var(--shadow-card-hover)] active:scale-[0.99]',
         false: '',
       },
     },

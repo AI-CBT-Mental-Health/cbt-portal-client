@@ -18,8 +18,8 @@ import { cn } from '@/lib/utils'
 
 const VARIANT_BG = {
   success: 'bg-eduwell shadow-glow-brand',
-  warning: 'bg-gradient-to-br from-amber-400 to-orange-500',
-  danger: 'bg-gradient-to-br from-red-400 to-red-600',
+  warning: 'bg-amber-500',
+  danger: 'bg-red-500',
 }
 
 /**

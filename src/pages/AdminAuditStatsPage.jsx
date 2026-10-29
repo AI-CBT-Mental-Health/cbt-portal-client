@@ -44,7 +44,7 @@ function SimpleBarChart({ data }) {
         {recent.map((d) => (
           <span
             key={d.date}
-            className="min-w-[16px] flex-1 text-center text-[10px] text-slate-400"
+            className="min-w-[16px] flex-1 text-center text-[11px] text-slate-400"
           >
             {d.date.slice(5)}
           </span>
@@ -63,7 +63,7 @@ function TopActorsList({ actors }) {
       {actors.slice(0, 5).map((a, i) => (
         <div key={a.actorId} className="flex items-center gap-3">
           <span
-            className="w-5 text-right text-[11px] uppercase tabular-nums text-slate-400"
+            className="w-5 text-right text-[11px] tabular-nums text-slate-400"
             style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
           >
             {i + 1}
@@ -72,7 +72,6 @@ function TopActorsList({ actors }) {
             <div className="flex items-baseline justify-between">
               <span
                 className="truncate text-[14px] font-medium text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {a.actorId}
               </span>
@@ -118,8 +117,8 @@ function BreakdownChips({ eyebrow, title, items, accent }) {
             <span
               className={
                 accent === 'brand'
-                  ? 'rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-600 tabular-nums'
-                  : 'rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums'
+                  ? 'rounded-full bg-brand-100 px-1.5 py-0.5 text-[11px] font-semibold text-brand-600 tabular-nums'
+                  : 'rounded-full bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums'
               }
             >
               {count}
@@ -203,7 +202,7 @@ export function AdminAuditStatsPage() {
         <div className="grid gap-10 md:grid-cols-2">
           <div>
             <h3
-              className="mb-4 text-[13px] font-medium uppercase tracking-[0.16em] text-slate-500"
+              className="mb-4 text-[13px] font-medium text-slate-500"
             >
               Số audit log theo ngày
             </h3>
@@ -211,7 +210,7 @@ export function AdminAuditStatsPage() {
           </div>
           <div>
             <h3
-              className="mb-4 text-[13px] font-medium uppercase tracking-[0.16em] text-slate-500"
+              className="mb-4 text-[13px] font-medium text-slate-500"
             >
               Top người thực hiện
             </h3>

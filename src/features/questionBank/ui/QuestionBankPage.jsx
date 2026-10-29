@@ -462,22 +462,22 @@ function QuestionRow({
         {/* Left: meta + prompt */}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+            <span className="text-[11px] font-medium text-slate-500">
               {typeLabel}
             </span>
-            <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+            <span className="text-[11px] text-slate-400">
               · {topicLabel}
             </span>
             {q.status === 'draft' && (
               <span
-                className="text-[11px] uppercase tracking-[0.14em] text-amber-600"
+                className="text-[11px] text-amber-600"
                 title="Bản nháp — tham vấn viên chưa thấy câu này"
               >
                 · Bản nháp
               </span>
             )}
             {q.clonedFrom && (
-              <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+              <span className="text-[11px] text-slate-400">
                 · Sao chép
               </span>
             )}
@@ -485,7 +485,6 @@ function QuestionRow({
 
           <p
             className="mt-2 text-[16px] font-medium leading-snug text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {questionPreview(q)}
           </p>

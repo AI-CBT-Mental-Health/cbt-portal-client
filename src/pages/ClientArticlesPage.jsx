@@ -38,17 +38,16 @@ export function ClientArticlesPage() {
       <div className="mx-auto max-w-5xl">
         {/* ─── Editorial header ─── */}
         <section className="ed-rise pb-6">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
             <span>Thư viện · {articles.length} bài viết</span>
           </div>
 
           <h1
             className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Bài viết
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               {' '}
               gợi ý
             </em>
@@ -95,18 +94,16 @@ export function ClientArticlesPage() {
                   </div>
 
                   <div className="sm:col-span-5 sm:py-2">
-                    <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                    <div className="text-[11px] font-medium text-slate-400">
                       Bài nổi bật · {hero.category}
                     </div>
                     <h2
                       className="mt-3 text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {hero.title}
                     </h2>
                     <p
                       className="mt-4 text-[16px] leading-relaxed text-slate-600"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {hero.excerpt || hero.description}
                     </p>
@@ -150,12 +147,11 @@ export function ClientArticlesPage() {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       </div>
-                      <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                      <div className="text-[11px] font-medium text-slate-400">
                         {a.category}
                       </div>
                       <h3
                         className="mt-2 text-[22px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {a.title}
                       </h3>

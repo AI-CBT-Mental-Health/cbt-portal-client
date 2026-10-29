@@ -35,7 +35,7 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
           rows={3}
           className="font-mono text-sm"
         />
-        <p className="text-[10px] text-[var(--color-muted)]">
+        <p className="text-[11px] text-[var(--color-muted)]">
           Số ___ trong text phải khớp với số đáp án bên dưới.
         </p>
       </div>
@@ -44,7 +44,7 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
         <span className="text-xs font-semibold text-[var(--color-muted)]">Đáp án cho từng blank</span>
         {question.blanks.map((blank, i) => (
           <div key={blank.id} className="flex items-center gap-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">
               {i + 1}
             </span>
             <Input
@@ -60,7 +60,7 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
               placeholder="đáp án 1 / đáp án 2 (cách nhau bằng /)"
               className="h-8 text-sm"
             />
-            <label className="flex items-center gap-1 text-[10px] text-[var(--color-muted)]">
+            <label className="flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
               <input
                 type="checkbox"
                 checked={blank.caseSensitive}

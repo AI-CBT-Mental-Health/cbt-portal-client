@@ -109,7 +109,6 @@ export function AdminHowItWorksPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="truncate text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {s.title}
                     </div>
@@ -119,7 +118,7 @@ export function AdminHowItWorksPage() {
                       </p>
                     )}
                   </div>
-                  {s.icon && <Badge variant="outline" className="text-[10px]">{s.icon}</Badge>}
+                  {s.icon && <Badge variant="outline" className="text-[11px]">{s.icon}</Badge>}
                   <button
                     type="button"
                     onClick={() => setEditing(s)}

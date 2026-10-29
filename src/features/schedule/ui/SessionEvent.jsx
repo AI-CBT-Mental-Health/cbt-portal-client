@@ -56,7 +56,7 @@ export function SessionEvent({
         type="button"
         onClick={onClick}
         className={cn(
-          'flex w-full items-start gap-1 border-l-2 bg-white px-1.5 py-0.5 text-left text-[10px] text-slate-700 transition',
+          'flex w-full items-start gap-1 border-l-2 bg-white px-1.5 py-0.5 text-left text-[11px] text-slate-700 transition',
           STATUS_STYLES[session.status] || STATUS_STYLES.scheduled,
           isConflicting && 'ring-2 ring-red-500',
           isDragging && 'opacity-50',
@@ -68,7 +68,7 @@ export function SessionEvent({
         {isConflicting && <AlertTriangle className="h-3 w-3 shrink-0 text-red-500" />}
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold tabular-nums">{session.title}</div>
-          <div className="flex items-center gap-1 text-[9px] text-slate-500 tabular-nums">
+          <div className="flex items-center gap-1 text-[11px] text-slate-500 tabular-nums">
             <Clock className="h-2.5 w-2.5" />
             {startLabel}
             {TypeIcon && <TypeIcon className="h-2.5 w-2.5" />}
@@ -108,10 +108,10 @@ export function SessionEvent({
           <span className="truncate">{session.clientName}</span>
         </div>
       )}
-      <div className="mt-1 flex items-center gap-1 text-[10px]">
+      <div className="mt-1 flex items-center gap-1 text-[11px]">
         <span
           className={cn(
-            'rounded-full bg-slate-100 px-1.5 py-0.5 font-semibold uppercase tracking-[0.14em] text-slate-600',
+            'rounded-full bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600',
             // Text tone theo trạng thái
             session.status === 'scheduled' && 'bg-brand-50 text-brand-700',
             session.status === 'in_progress' && 'bg-amber-50 text-amber-700',

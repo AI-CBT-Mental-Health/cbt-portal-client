@@ -130,7 +130,6 @@ export function AdminArticlesPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="truncate text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {a.title}
                     </div>
@@ -140,7 +139,7 @@ export function AdminArticlesPage() {
                   </div>
                   <Badge
                     variant={a.published ? 'success' : 'warning'}
-                    className="shrink-0 text-[10px]"
+                    className="shrink-0 text-[11px]"
                   >
                     {a.published ? 'Đã xuất bản' : 'Bản nháp'}
                   </Badge>

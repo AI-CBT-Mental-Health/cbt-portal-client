@@ -64,7 +64,7 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-brand-700">
+            <div className="text-[11px] font-medium text-brand-700">
               Cần tư vấn thêm?
             </div>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
@@ -105,7 +105,6 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
           <div className="min-w-0">
             <h3
               className="text-[19px] font-medium leading-tight text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Nói chuyện với giám sát viên trước khi chọn
             </h3>

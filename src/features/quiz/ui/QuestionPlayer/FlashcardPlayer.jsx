@@ -65,10 +65,10 @@ export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFee
           <span
             className={cn(
               'cbt-flip-face rounded-xl border-2 border-brand-300 p-4',
-              'bg-gradient-to-br from-white to-brand-50',
+              'bg-white',
             )}
           >
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
               <Brain className="h-3.5 w-3.5" />
               Thuật ngữ
             </span>
@@ -83,10 +83,10 @@ export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFee
           <span
             className={cn(
               'cbt-flip-face cbt-flip-back rounded-xl border-2 p-4',
-              'border-brand-500 bg-gradient-to-br from-brand-50 to-white',
+              'border-brand-500 bg-brand-50',
             )}
           >
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-700">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-brand-700">
               <Brain className="h-3.5 w-3.5" />
               Định nghĩa
             </span>

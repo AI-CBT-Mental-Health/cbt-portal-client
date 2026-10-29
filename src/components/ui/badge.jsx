@@ -3,15 +3,16 @@ import { cva } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * Badge primitive — semantic colors for status, severity, role tags.
+ * Badge primitive — Apple-style tinted capsules for status, severity, role.
+ * Text colours are the dark system shades so each tint passes 4.5:1.
  *
  * Variants:
- * - default: brand filled
- * - brand: brand soft (low intensity)
+ * - default: solid accent
+ * - brand: accent tint
  * - low/medium/high: PHQ-9 risk levels
  * - success/warning/danger/info: status
- * - outline: bordered
- * - glass: gradient text on glass
+ * - outline: hairline border
+ * - glass: translucent over photography
  */
 const badgeVariants = cva(
   cn(
@@ -22,28 +23,17 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          'bg-brand-600 text-white shadow-sm',
-        brand:
-          'bg-brand-50 text-brand-700',
-        low:
-          'bg-[rgba(16,185,129,0.12)] text-[#047857]',
-        medium:
-          'bg-[rgba(245,158,11,0.12)] text-[#b45309]',
-        high:
-          'bg-[rgba(239,68,68,0.12)] text-[#b91c1c]',
-        success:
-          'bg-[rgba(34,197,94,0.12)] text-[#15803d]',
-        warning:
-          'bg-[rgba(234,179,8,0.14)] text-[#a16207]',
-        danger:
-          'bg-[rgba(220,38,38,0.12)] text-[#b91c1c]',
-        info:
-          'bg-[rgba(14,165,233,0.12)] text-[#0369a1]',
-        outline:
-          'border border-[var(--color-border)] text-[var(--color-text)] bg-transparent',
-        glass:
-          'bg-white/10 backdrop-blur-sm text-white border border-white/20',
+        default: 'bg-brand-600 text-white',
+        brand: 'bg-brand-50 text-brand-700',
+        low: 'bg-[rgba(52,199,89,0.14)] text-[#1d7032]',
+        medium: 'bg-[rgba(255,159,10,0.16)] text-[#8a4b00]',
+        high: 'bg-[rgba(255,59,48,0.12)] text-[#c1121f]',
+        success: 'bg-[rgba(52,199,89,0.14)] text-[#1d7032]',
+        warning: 'bg-[rgba(255,159,10,0.16)] text-[#8a4b00]',
+        danger: 'bg-[rgba(255,59,48,0.12)] text-[#c1121f]',
+        info: 'bg-[rgba(0,113,227,0.1)] text-[#0066cc]',
+        outline: 'border border-slate-300 text-[var(--color-text)] bg-transparent',
+        glass: 'bg-white/15 backdrop-blur-md text-white border border-white/25',
       },
     },
     defaultVariants: { variant: 'default' },

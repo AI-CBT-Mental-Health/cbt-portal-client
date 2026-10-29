@@ -142,7 +142,7 @@ export function SupervisorClientsPage() {
 
       {tab === 'mine' && (
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
+          <span className="text-[11px] font-medium text-slate-400">
             Lọc
           </span>
           {FILTERS.map((f) => {
@@ -162,7 +162,7 @@ export function SupervisorClientsPage() {
               >
                 {f.label}
                 {f.id === 'all' && (
-                  <span className="ml-1.5 text-[11px] uppercase tracking-[0.14em] opacity-80">
+                  <span className="ml-1.5 text-[11px] opacity-80">
                     ({clients.length})
                   </span>
                 )}
@@ -253,7 +253,6 @@ function ClientRow({ client, onReassign, onUnassign }) {
         <div className="min-w-0 flex-1">
           <div
             className="truncate text-[16px] font-medium text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {client.fullName}
           </div>
@@ -276,7 +275,7 @@ function ClientRow({ client, onReassign, onUnassign }) {
         </div>
 
         {/* Severity label */}
-        <div className="hidden text-right text-[11px] uppercase tracking-[0.16em] text-slate-500 sm:block">
+        <div className="hidden text-right text-[11px] text-slate-500 sm:block">
           {severityLabel(sev)}
         </div>
 

@@ -1,218 +1,171 @@
 /* =====================================================================
    CBT Portal — Design Tokens, Components & Animations
    - Tailwind v4 (CSS-first config via @theme)
-   - Geist font (variable)
-   - 5-layer design system: tokens + components + animations
-   - Sources: 573 EduWell (marketing), 569 Edu Meeting (client dashboard),
-     607 Glass Admin (staff dashboards), 524 Product Admin (admin dense)
-   - REBRAND 2026: Healthcare Teal-Sage-Navy palette (from EduWell purple-pink)
+   - Apple Human Interface design language:
+     system font stack, neutral greys, ONE accent colour, continuous
+     corner radii, soft ambient elevation, instant press feedback.
+   - Tokens here cascade to every page: change a value, not 60 files.
    ===================================================================== */
 
 @import 'tailwindcss';
+/* Fallback face for platforms without SF Pro (Windows/Android). */
 @import '@fontsource-variable/geist';
 
 /* Plugin animation cho shadcn/ui: sinh ra `animate-in`, `animate-out`,
    `fade-in-0`, `fade-out-0`, `zoom-in-95`, `zoom-out-95`, `slide-in-from-*`,
    `slide-out-to-*`. KHÔNG có plugin này thì mọi class animation của shadcn
-   trong `src/components/ui/` đều là class không tồn tại → animation im lặng
-   (component vẫn hiện, chỉ không chuyển động). */
+   trong `src/components/ui/` đều là class không tồn tại. */
 @import 'tw-animate-css';
 
 /* ---------------------------------------------------------------------
    1. THEME TOKENS
-   - Light mode = :root
-   - Dark mode (staff dashboards) = [data-theme="dark"]
-   - All tokens prefixed --color-* and --gradient-* / --shadow-* / --radius-*
-   - In Tailwind v4, @theme registers these as utilities (bg-brand-500, etc.)
-   - BRAND: Teal-Sage-Navy — clinical professional, calming, trustworthy
+   - In Tailwind v4, @theme registers these as utilities (bg-brand-500…).
+   - Slate is re-pointed to Apple neutrals so every `text-slate-*` /
+     `border-slate-*` in the app loses its blue cast at once.
    --------------------------------------------------------------------- */
 @theme {
-  /* === Brand scale (anchor: Teal #2D8B8B from header-logo.png) === */
-  --color-brand-50: #e6f4f3;
-  --color-brand-100: #cce8e6;
-  --color-brand-200: #99d1cd;
-  --color-brand-300: #66b9b4;
-  --color-brand-400: #33a79b;
-  --color-brand-500: #2d8b8b;
-  --color-brand-600: #237171;
-  --color-brand-700: #1a5a5a;
-  --color-brand-800: #0f2a47;
-  --color-brand-900: #0a1a2a;
+  /* === Brand: one accent. 600 = 4.9:1 with white text (AA). === */
+  --color-brand-50: #eef8fa;
+  --color-brand-100: #d3eef2;
+  --color-brand-200: #a6dde5;
+  --color-brand-300: #6cc4d1;
+  --color-brand-400: #34a8b9;
+  --color-brand-500: #0b93a6;
+  --color-brand-600: #007c8c;
+  --color-brand-700: #006674;
+  --color-brand-800: #004f5b;
+  --color-brand-900: #00363f;
 
-  /* === Secondary scale (anchor: Sage #8BCFB4 from header-logo.png) === */
-  --color-secondary-50: #f0f7f2;
-  --color-secondary-100: #dcedde;
-  --color-secondary-200: #b8dabd;
-  --color-secondary-300: #93c69c;
-  --color-secondary-400: #8bcfb4;
-  --color-secondary-500: #6db893;
-  --color-secondary-600: #549972;
-  --color-secondary-700: #427c5c;
-  --color-secondary-800: #365e47;
-  --color-secondary-900: #2a4636;
+  /* === Secondary: system green, used for positive states only === */
+  --color-secondary-50: #eefaf1;
+  --color-secondary-100: #d5f2dd;
+  --color-secondary-200: #aee5bd;
+  --color-secondary-300: #7fd498;
+  --color-secondary-400: #4cc46e;
+  --color-secondary-500: #34c759;
+  --color-secondary-600: #248a3d;
+  --color-secondary-700: #1d7032;
+  --color-secondary-800: #165a28;
+  --color-secondary-900: #0f3f1c;
 
-  /* === Surface / chrome (slate scale) === */
-  --color-bg: #f8fafb;
+  /* === Neutral greys (Apple). 500 = 5.0:1 on white = safe body-secondary. === */
+  --color-slate-50: #fafafc;
+  --color-slate-100: #f5f5f7;
+  --color-slate-200: #e5e5ea;
+  --color-slate-300: #d2d2d7;
+  --color-slate-400: #86868b;
+  --color-slate-500: #6e6e73;
+  --color-slate-600: #515154;
+  --color-slate-700: #424245;
+  --color-slate-800: #2c2c2e;
+  --color-slate-900: #1d1d1f;
+  --color-slate-950: #0a0a0c;
+
+  /* === Surfaces === */
+  --color-bg: #f5f5f7;
   --color-surface: #ffffff;
-  --color-surface-2: #f1f5f9;
-  --color-border: rgba(15, 42, 71, 0.08);
-  --color-text: #0f2a47;
-  --color-muted: #64748b;
+  --color-surface-2: #f2f2f7;
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-text: #1d1d1f;
+  --color-muted: #6e6e73;
 
-  /* === Risk levels (PHQ-9 + crisis) === */
-  --color-risk-low: #6db893;
-  --color-risk-medium: #d4a574;
-  --color-risk-high: #ef4444;
+  /* === Risk levels (PHQ-9 + crisis) — Apple system colours === */
+  --color-risk-low: #34c759;
+  --color-risk-medium: #ff9f0a;
+  --color-risk-high: #ff3b30;
 
   /* === Status / semantic === */
-  --color-success: #6db893;
-  --color-warning: #d4a574;
-  --color-danger: #dc2626;
-  --color-info: #0ea5e9;
+  --color-success: #34c759;
+  --color-warning: #ff9f0a;
+  --color-danger: #d70015;
+  --color-info: #0071e3;
+  --color-emergency-bg: #fff1f0;
 
-  /* === Glass admin (607) — used by staff dashboards in dark mode === */
-  --color-emerald: #059669;
-  --color-emerald-light: #34d399;
-  --color-gold: #d4a574;
-  --color-amber: #b45309;
-  --color-cream: #fef3e2;
-  --color-coral: #e07a5f;
-  --color-slate: #475569;
-  --color-bg-dark: #0a0f0d;
-
-  /* === Gradients (Healthcare Teal-Sage brand signature) === */
-  --gradient-eduwell: linear-gradient(135deg, #2d8b8b 0%, #8bcfb4 100%);
-  --gradient-brand: linear-gradient(-145deg, #2d8b8b 0%, #8bcfb4 100%);
-  --gradient-hero-wash: linear-gradient(
-    135deg,
-    rgba(45, 139, 139, 0.06) 0%,
-    rgba(139, 207, 180, 0.06) 100%
-  );
-  --gradient-cta: linear-gradient(
-    135deg,
-    rgba(45, 139, 139, 0.1) 0%,
-    rgba(139, 207, 180, 0.1) 100%
-  );
-  --gradient-glass: linear-gradient(135deg, var(--color-emerald) 0%, var(--color-gold) 100%);
-  --gradient-emergency: linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%);
-
-  /* === Radii === */
-  --radius-card: 16px;
+  /* === Radii: continuous, generous === */
+  --radius-card: 20px;
   --radius-pill: 9999px;
-  --radius-btn: 10px;
+  --radius-btn: 12px;
 
-  /* === Shadows === */
-  --shadow-card: 0 1px 3px rgba(15, 42, 71, 0.04), 0 1px 2px rgba(15, 42, 71, 0.06);
-  --shadow-card-hover: 0 12px 28px rgba(15, 42, 71, 0.08), 0 4px 8px rgba(15, 42, 71, 0.04);
-  --shadow-glass: 0 4px 24px rgba(15, 42, 71, 0.06);
-  /* Calmer than the original neon glow: a tight contact shadow + a soft tint. */
-  --shadow-glow-brand: 0 1px 2px rgba(15, 42, 71, 0.1), 0 4px 12px rgba(45, 139, 139, 0.18);
-  --shadow-glow-brand-hover: 0 2px 4px rgba(15, 42, 71, 0.1), 0 8px 20px rgba(45, 139, 139, 0.24);
-  --shadow-glow-emerald: 0 0 20px rgba(52, 211, 153, 0.25);
-  --shadow-emergency: 0 8px 28px rgba(239, 68, 68, 0.18);
+  /* === Elevation: soft ambient, never coloured, never harsh === */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.08);
+  /* Legacy name kept (33 usages): now a neutral contact shadow, no glow. */
+  --shadow-glow-brand: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-glow-brand-hover: 0 2px 4px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.12);
+  --shadow-emergency: 0 4px 16px rgba(215, 0, 21, 0.12);
 
-  /* === Easing curves (573 signature curve + others) === */
-  --ease-soft: cubic-bezier(0.075, 0.82, 0.165, 1);
+  /* === Motion: iOS-like curves. Spring has a hair of overshoot. === */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snap: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
 
-  /* === Typography ===
-     - Newsreader: serif editorial (Google Fonts, hỗ trợ đầy đủ tiếng Việt
-       precomposed glyphs — không cần combining diacritic như Georgia).
-     - Inter: sans-serif UI (modern, full Vietnamese).
-     Tailwind v4 nhận `--font-serif` / `--font-sans` làm utility
-     `font-serif` / `font-sans` tự động. */
-  --font-serif: 'Newsreader', 'Source Serif 4', 'Lora', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* === Typography: the platform's own font first (SF Pro on Apple). ===
+     `--font-serif` is aliased to the same stack so legacy `font-serif`
+     utilities render as system sans instead of a serif. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Geist Variable', 'Inter',
+    system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-serif:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Geist Variable', 'Inter', system-ui,
+    'Segoe UI', Roboto, sans-serif;
 
-  /* ===================================================================
-     SHADCN ALIAS — tên token mà shadcn/ui dùng, ánh xạ sang design
-     system của project.
-     ===================================================================
-     Vì sao cần: `src/components/ui/` có nhiều file port từ shadcn dùng
-     class như `bg-popover`, `text-muted-foreground`, `bg-primary`,
-     `border-input`, `ring-ring`… Trong Tailwind v4, utility `bg-popover`
-     CHỈ được sinh khi có `@theme { --color-popover: … }`. Không khai báo
-     thì class không tồn tại → nền trong suốt, chữ vô màu.
-
-     Vì sao ánh xạ thay vì khai báo màu riêng: design system thật của
-     project dùng namespace `--color-*` (surface / border / text / muted /
-     brand). Khai báo alias trỏ về chính các token đó → shadcn component
-     tự động đồng bộ màu với toàn bộ app, kể cả dark mode, mà không
-     phải sửa từng component.
-
-     LƯU Ý: token ở đây KHÔNG dùng `var(--color-…)` mà khai trực giá trị,
-     vì Tailwind v4 resolve `@theme` ở build time; trỏ về biến runtime
-     (`var()`) sẽ sinh utility trỏ tới biến không tồn tại trong scope
-     `:root` khi token nằm trong `[data-theme="dark"]`.
-     ------------------------------------------------------------------- */
-  /* Nền nổi (popover, sheet, dropdown, select) */
+  /* === shadcn aliases — values written out, not var(), because Tailwind
+     resolves @theme at build time. === */
   --color-popover: #ffffff;
-  --color-popover-foreground: #0f2a47;
-
-  /* Nền + chữ chính (toast, sheet overlay) */
-  --color-background: #f8fafb;
-  --color-foreground: #0f2a47;
-
-  /* Nền thứ cấp (hover của button/row) */
+  --color-popover-foreground: #1d1d1f;
+  --color-background: #f5f5f7;
+  --color-foreground: #1d1d1f;
   --color-card: #ffffff;
-  --color-card-foreground: #0f2a47;
-  --color-muted-foreground: #64748b;
-  --color-accent: #f1f5f9;
-  --color-accent-foreground: #0f2a47;
-
-  /* Brand → primary (switch/checkbox/radio khi bật) */
-  --color-primary: #2d8b8b;
+  --color-card-foreground: #1d1d1f;
+  --color-muted-foreground: #6e6e73;
+  --color-accent: #f2f2f7;
+  --color-accent-foreground: #1d1d1f;
+  --color-primary: #007c8c;
   --color-primary-foreground: #ffffff;
-
-  /* Viền input + focus ring */
-  --color-input: #e2e8f0;
-  --color-ring: #2d8b8b;
-
-  /* Destructive (validation error) */
-  --color-destructive: #dc2626;
+  --color-input: #d2d2d7;
+  --color-ring: #007c8c;
+  --color-destructive: #d70015;
   --color-destructive-foreground: #ffffff;
 }
 
-/* Light + dark: 607 Glass Admin pattern */
+/* Dark appearance: true-black canvas, elevated greys (Apple dark mode). */
 [data-theme='dark'] {
-  --color-bg: #0a0f0d;
-  --color-surface: #132419;
-  --color-surface-2: #0d1a14;
-  --color-border: rgba(245, 245, 244, 0.1);
-  --color-text: #f5f5f4;
-  --color-muted: rgba(245, 245, 244, 0.6);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-2: #2c2c2e;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-text: #f5f5f7;
+  --color-muted: #a1a1a6;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --color-popover: #1c1c1e;
+  --color-popover-foreground: #f5f5f7;
+  --color-background: #000000;
+  --color-foreground: #f5f5f7;
+  --color-card: #1c1c1e;
+  --color-card-foreground: #f5f5f7;
+  --color-muted-foreground: #a1a1a6;
+  --color-accent: #2c2c2e;
+  --color-accent-foreground: #f5f5f7;
+  --color-input: rgba(255, 255, 255, 0.2);
+  --color-ring: #34a8b9;
+  --color-destructive: #ff453a;
+}
 
-  /* Override alias shadcn cho dark mode. Utility của Tailwind v4 dùng
-     `var(--color-popover)` → ghi đè ở đây là đủ, không cần khai lại
-     `@theme` (vì `@theme` chỉ sinh `:root` một lần lúc build). */
-  --color-popover: #132419;
-  --color-popover-foreground: #f5f5f4;
-  --color-background: #0a0f0d;
-  --color-foreground: #f5f5f4;
-  --color-card: #132419;
-  --color-card-foreground: #f5f5f4;
-  --color-muted-foreground: rgba(245, 245, 244, 0.6);
-  --color-accent: #0d1a14;
-  --color-accent-foreground: #f5f5f4;
-  --color-primary-foreground: #0a1f1f;
-  --color-input: rgba(245, 245, 244, 0.16);
-  --color-ring: #33a79b;
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
+/* Increase Contrast: stronger separators and secondary text. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: rgba(0, 0, 0, 0.4);
+    --color-muted: #424245;
+  }
 }
 
 /* ---------------------------------------------------------------------
    2. BASE
+   Rules MUST live in `@layer base`: un-layered CSS beats Tailwind's
+   `@layer utilities`, which would silently override `text-*` on links.
    --------------------------------------------------------------------- */
-/* IMPORTANT: these rules MUST live in `@layer base`.
-   Tailwind v4 puts utilities in `@layer utilities`, and un-layered CSS always
-   beats layered CSS regardless of specificity. A bare `a { color: inherit }`
-   therefore silently overrode every `text-*` / `underline` utility on links
-   (e.g. `text-teal-700` rendered navy), which is why several components had to
-   patch colours with inline styles. Keep resets inside the base layer. */
 @layer base {
   html,
   body,
@@ -227,14 +180,7 @@
 
   body {
     margin: 0;
-    font-family:
-      'Geist Variable',
-      'Inter',
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      sans-serif;
+    font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.5;
     background: var(--color-bg);
@@ -259,19 +205,19 @@
     letter-spacing: -0.01em;
   }
 
-  /* One consistent, visible keyboard focus ring for every interactive element. */
+  /* One consistent, visible keyboard focus ring for every control. */
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: rgba(45, 139, 139, 0.25);
+    background: rgba(0, 124, 140, 0.2);
     color: var(--color-text);
   }
 }
 
-/* Reduce motion respect for accessibility */
+/* Reduce Motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -283,12 +229,12 @@
 }
 
 /* ---------------------------------------------------------------------
-   3. KEYFRAMES (5 essential animations)
+   3. KEYFRAMES
    --------------------------------------------------------------------- */
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -302,7 +248,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-12px);
+    transform: translateY(-6px);
   }
 }
 
@@ -317,36 +263,13 @@
 
 @keyframes pulseRing {
   0% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+    box-shadow: 0 0 0 12px rgba(255, 59, 48, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-  }
-}
-
-@keyframes chat-dot {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.35;
-  }
-  30% {
-    transform: translateY(-3px);
-    opacity: 1;
-  }
-}
-
-@keyframes gradientPan {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
   }
 }
 
@@ -361,22 +284,20 @@
   }
 }
 
-/* Thẻ lật 3D cho câu học thuật ngữ. Animation nằm ở class bên dưới,
-   keyframe này chỉ phục vụ hiệu ứng "nảy" khi người học bấm Đã thuộc/Chưa thuộc. */
+/* Nảy nhẹ khi người học bấm Đã thuộc / Chưa thuộc (thẻ lật). */
 @keyframes cardPop {
   0% {
     transform: scale(1);
   }
   45% {
-    transform: scale(1.045);
+    transform: scale(1.03);
   }
   100% {
     transform: scale(1);
   }
 }
 
-/* Drawer trượt từ phải (chi tiết bệnh nhân, chi tiết buổi học...).
-   Dùng transform thay vì `right` để không ép trình duyệt reflow mỗi khung hình. */
+/* Drawer trượt từ phải. Dùng transform để không ép reflow. */
 @keyframes drawerIn {
   from {
     opacity: 0.4;
@@ -388,41 +309,27 @@
   }
 }
 
-/* Chat typing indicator — 3 dots chạy lên xuống tạo cảm giác "đang nhập". */
-@keyframes chatDot {
+/* Chat typing indicator — 3 dots (ChatThread references this by name). */
+@keyframes chat-dot {
   0%,
   60%,
   100% {
     transform: translateY(0);
-    opacity: 0.5;
+    opacity: 0.35;
   }
   30% {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     opacity: 1;
   }
 }
 
 /* ---------------------------------------------------------------------
-   4. UTILITY CLASSES — Component-class pattern
-   These map directly to the design DNA of legacy templates:
-   - .cbt-* = "cảm xúc, hồn, thần thái" of the original UI
+   4. COMPONENT CLASSES (.cbt-*)
+   Only classes that are actually referenced from JSX live here.
    --------------------------------------------------------------------- */
 @layer components {
-  /* === Logo (gradient text from 573) === */
-  .cbt-logo {
-    font-size: 1.4rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-  }
-
   /* === Section heading: eyebrow (p) + title (h2 with <em>) + lead (p) ===
-     Sentence-case eyebrow (uppercase wide tracking breaks Vietnamese
-     diacritics), tight-tracked display title, 4.5:1+ lead text. */
+     Sentence-case eyebrow: wide-tracked caps break Vietnamese diacritics. */
   .cbt-section-heading {
     margin-bottom: 3rem;
   }
@@ -442,13 +349,19 @@
     margin-bottom: 1rem;
     text-wrap: balance;
   }
-  /* Emphasis is a solid brand colour: gradient text on sage fails contrast. */
+  /* Emphasis is a solid accent colour, never gradient text. */
   .cbt-section-heading h2 em,
   .cbt-section-heading h3 em {
     font-style: normal;
     color: var(--color-brand-600);
   }
-  /* In-card variant: a compact h3, no big bottom gap. */
+  .cbt-section-heading .cbt-section-lead {
+    color: var(--color-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
   .cbt-section-heading[data-size='sm'] {
     margin-bottom: 1rem;
   }
@@ -463,18 +376,22 @@
   .cbt-section-heading[data-size='sm'] .cbt-section-lead {
     font-size: 0.9375rem;
   }
+  .cbt-section-heading[data-align='center'] {
+    text-align: center;
+  }
+  .cbt-section-heading[data-align='center'] .cbt-section-lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
 
-  /* === Material: translucent floating surface over photography ===
-     Used where text sits on an image. 78% white keeps body copy above 4.5:1
-     on any photo; the bright top edge reads as light catching the glass. */
+  /* === Material: translucent surface over photography (Apple "Liquid
+     Glass" family). 78% white keeps body copy above 4.5:1 on any photo. === */
   .cbt-material {
     background: rgba(255, 255, 255, 0.78);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    backdrop-filter: blur(24px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.8),
-      0 24px 60px -24px rgba(15, 42, 71, 0.35);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   }
   @media (prefers-reduced-transparency: reduce) {
     .cbt-material {
@@ -489,37 +406,15 @@
       border-color: var(--color-brand-700);
     }
   }
-  .cbt-section-heading .cbt-section-lead {
-    color: #475569;
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    max-width: 40rem;
-    text-wrap: pretty;
-  }
-  .cbt-section-heading[data-align='center'] {
-    text-align: center;
-  }
-  .cbt-section-heading[data-align='center'] .cbt-section-lead {
-    margin-left: auto;
-    margin-right: auto;
-  }
 
-  /* === Hero (573 main-banner with gradient wash + bg image) ===
-   Background: photos/home/atmosphere-cozy.webp — dùng chung style với
-   HomePage hero (cùng 1 visual nguồn). Trước đây trỏ hero_banner_bg.jpg
-   trùng với AuthLayout, gây cảm giác lặp ảnh khi user chuyển page. */
+  /* === Hero: photograph under a neutral scrim so white copy stays >= 4.5:1 === */
   .cbt-hero {
     position: relative;
     overflow: hidden;
     padding: 5rem 0 3rem;
-    background-color: var(--color-brand-900);
+    background-color: var(--color-slate-900);
     background-image:
-      linear-gradient(
-        135deg,
-        rgba(15, 42, 71, 0.35) 0%,
-        /* 0.78 → 0.45 */ rgba(15, 42, 71, 0.15) 45%,
-        /* 0.55 → 0.25 */ rgba(45, 139, 139, 0.2) 100% /* 0.55 → 0.30 */
-      ),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.4) 100%),
       url('/images/home/atmosphere-cozy.jpg');
     background-size: cover;
     background-position: center 65%;
@@ -529,32 +424,22 @@
     position: relative;
     z-index: 1;
   }
-  .cbt-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(circle at 20% 0%, rgba(45, 139, 139, 0.18) 0%, transparent 40%),
-      radial-gradient(circle at 80% 100%, rgba(139, 207, 180, 0.15) 0%, transparent 40%);
-    pointer-events: none;
-  }
 
-  /* === Decorative floating blob (replaces PNG corner decorations) === */
+  /* === Decorative blob: quiet tinted wash, not a coloured glow === */
   .cbt-decorative-blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(60px);
+    filter: blur(80px);
+    opacity: 0.35;
     pointer-events: none;
     will-change: transform;
   }
-  .cbt-decorative-blob[data-color='primary'] {
-    background: var(--color-brand-400);
+  .cbt-decorative-blob[data-color='primary'],
+  .cbt-decorative-blob[data-color='both'] {
+    background: var(--color-brand-200);
   }
   .cbt-decorative-blob[data-color='secondary'] {
-    background: var(--color-secondary-400);
-  }
-  .cbt-decorative-blob[data-color='both'] {
-    background: var(--gradient-brand);
+    background: var(--color-secondary-200);
   }
   .cbt-decorative-blob[data-size='sm'] {
     width: 12rem;
@@ -588,60 +473,33 @@
     bottom: -10%;
     right: -10%;
   }
-
-  /* === Card (base + interactive hover lift) === */
-  .cbt-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    padding: 1.25rem;
-    transition:
-      transform 300ms var(--ease-soft),
-      box-shadow 300ms var(--ease-soft),
-      border-color 300ms var(--ease-soft);
-  }
-  .cbt-card-interactive {
-    cursor: pointer;
-  }
-  .cbt-card-interactive:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: rgba(45, 139, 139, 0.4);
+  .cbt-decorative-blob[data-position='center'] {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
 
-  /* === Stat card (gradient text value from 573) === */
+  /* === Stat card: flat surface, solid number, sentence-case label === */
   .cbt-stat-card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     padding: 1.5rem;
     box-shadow: var(--shadow-card);
-    transition:
-      transform 300ms var(--ease-soft),
-      box-shadow 300ms var(--ease-soft);
-  }
-  .cbt-stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
   }
   .cbt-stat-card-label {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--color-muted);
     margin-bottom: 0.5rem;
   }
   .cbt-stat-card-value {
     font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1.1;
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
   }
   .cbt-stat-card-suffix {
     font-size: 0.875rem;
@@ -649,7 +507,7 @@
     margin-top: 0.25rem;
   }
 
-  /* === Pill button (rounded-full 30px gradient from 573) === */
+  /* === Pill buttons. Feedback is instant on press (scale), never a lift. === */
   .cbt-btn-pill {
     display: inline-flex;
     align-items: center;
@@ -660,14 +518,10 @@
     padding: 0.75rem 1.75rem;
     font-weight: 600;
     font-size: 0.9375rem;
-    /* Solid brand-600: white text on it is 5.7:1 (the old gradient ended on
-       light sage, ~1.9:1 at the right edge). */
     background: var(--color-brand-600);
     color: white;
-    box-shadow: var(--shadow-glow-brand);
     transition:
       transform 120ms var(--ease-snap),
-      box-shadow 200ms var(--ease-snap),
       background-color 200ms var(--ease-snap);
     cursor: pointer;
     border: 0;
@@ -675,9 +529,7 @@
   }
   .cbt-btn-pill:hover {
     background: var(--color-brand-700);
-    box-shadow: var(--shadow-glow-brand-hover);
   }
-  /* Respond on press, not on release: feedback must be instant. */
   .cbt-btn-pill:active {
     transform: scale(0.97);
   }
@@ -693,229 +545,175 @@
     justify-content: center;
     gap: 0.5rem;
     border-radius: var(--radius-pill);
+    min-height: 2.75rem;
     padding: 0.75rem 2rem;
     font-weight: 600;
     font-size: 0.9375rem;
     background: transparent;
-    color: var(--color-brand-600);
-    border: 2px solid var(--color-brand-300);
-    transition: all 200ms var(--ease-snap);
+    color: var(--color-brand-700);
+    border: 1px solid var(--color-brand-300);
+    transition:
+      transform 120ms var(--ease-snap),
+      background-color 200ms var(--ease-snap),
+      border-color 200ms var(--ease-snap);
     cursor: pointer;
     text-decoration: none;
   }
   .cbt-btn-outline-pill:hover {
     background: var(--color-brand-50);
     border-color: var(--color-brand-500);
-    transform: translateY(-2px);
+  }
+  .cbt-btn-outline-pill:active {
+    transform: scale(0.97);
   }
   .cbt-btn-outline-pill[data-color='white'] {
     color: white;
     border-color: rgba(255, 255, 255, 0.6);
   }
   .cbt-btn-outline-pill[data-color='white']:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.12);
     border-color: white;
   }
 
-  /* === Gradient-border tab (573 nacc + gradient-border active state) === */
-  .cbt-gradient-border {
-    transition: all 250ms var(--ease-snap);
-    cursor: pointer;
-    position: relative;
-  }
-  .cbt-gradient-border.active,
-  .cbt-gradient-border:hover {
-    background: var(--gradient-brand);
-    color: white;
-    transform: translateX(4px);
-    box-shadow: var(--shadow-glow-brand);
-  }
-
-  /* === Badges (semantic variants from cbt-overrides.css) === */
-  .cbt-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.125rem 0.625rem;
-    border-radius: var(--radius-pill);
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .cbt-badge-brand {
-    background: var(--color-brand-50);
-    color: var(--color-brand-700);
-  }
-  .cbt-badge-low {
-    background: rgba(16, 185, 129, 0.12);
-    color: #047857;
-  }
-  .cbt-badge-medium {
-    background: rgba(245, 158, 11, 0.12);
-    color: #b45309;
-  }
-  .cbt-badge-high {
-    background: rgba(239, 68, 68, 0.12);
-    color: #b91c1c;
-  }
-  .cbt-badge-success {
-    background: rgba(34, 197, 94, 0.12);
-    color: #15803d;
-  }
-  .cbt-badge-warning {
-    background: rgba(234, 179, 8, 0.14);
-    color: #a16207;
-  }
-  .cbt-badge-danger {
-    background: rgba(220, 38, 38, 0.12);
-    color: #b91c1c;
-  }
-  .cbt-badge-info {
-    background: rgba(14, 165, 233, 0.12);
-    color: #0369a1;
-  }
-  .cbt-badge-dot::before {
-    content: '';
-    width: 6px;
-    height: 6px;
+  /* === Avatar ring: neutral hairline instead of a gradient border === */
+  .cbt-avatar-ring {
+    padding: 2px;
     border-radius: 50%;
-    background: currentColor;
-    box-shadow: 0 0 6px currentColor;
+    background: var(--color-slate-200);
+  }
+  .cbt-avatar-ring > * {
+    display: block;
+    border-radius: 50%;
+    border: 2px solid var(--color-surface);
   }
 
-  /* === Hotline card (red left border + circular icon bg) === */
-  .cbt-hotline-card {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    background: var(--color-surface);
+  /* === Filter pill: active = solid accent, like a segmented control === */
+  .cbt-filter-pill {
+    min-height: 2.25rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 500;
     border: 1px solid var(--color-border);
-    border-left: 4px solid var(--color-risk-high);
-    border-radius: var(--radius-card);
-    padding: 1.25rem;
-    box-shadow: var(--shadow-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
     transition:
-      transform 200ms var(--ease-snap),
+      transform 120ms var(--ease-snap),
+      background-color 200ms var(--ease-snap),
+      color 200ms var(--ease-snap);
+  }
+  .cbt-filter-pill:hover {
+    background: var(--color-surface-2);
+  }
+  .cbt-filter-pill:active {
+    transform: scale(0.97);
+  }
+  .cbt-filter-pill.active {
+    background: var(--color-brand-600);
+    color: white;
+    border-color: transparent;
+  }
+
+  /* === Input pill: select / filter dropdown. Height comes from h-* utilities. === */
+  .cbt-input-pill {
+    padding: 0 2.25rem 0 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+    transition:
+      border-color 200ms var(--ease-snap),
       box-shadow 200ms var(--ease-snap);
   }
-  .cbt-hotline-card:hover {
-    transform: translateX(4px);
-    box-shadow: var(--shadow-card-hover);
+  .cbt-input-pill:hover:not(:disabled) {
+    border-color: var(--color-brand-400);
   }
-  .cbt-hotline-card-icon {
-    width: 3.5rem;
-    height: 3.5rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--color-risk-high);
+  .cbt-input-pill:focus-visible {
+    outline: none;
+    border-color: var(--color-brand-600);
+    box-shadow: 0 0 0 4px rgba(0, 124, 140, 0.18);
   }
-  .cbt-hotline-card-name {
-    font-weight: 700;
-    font-size: 1rem;
-    margin-bottom: 0.125rem;
+  .cbt-input-pill:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
-  .cbt-hotline-card-phone {
-    font-weight: 800;
-    font-size: 1.25rem;
-    color: var(--color-risk-high);
-    letter-spacing: 0.02em;
-  }
-  .cbt-hotline-card-desc {
-    font-size: 0.8125rem;
-    color: var(--color-muted);
-    margin-top: 0.125rem;
+  [data-theme='dark'] .cbt-input-pill {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a1a1a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
   }
 
-  /* === Testimonial card (top gradient border + soft shadow) === */
-  .cbt-testimonial-card {
-    background: var(--color-surface);
-    border-radius: var(--radius-card);
-    padding: 1.75rem;
-    box-shadow: var(--shadow-card);
-    border-top: 3px solid transparent;
-    border-image: var(--gradient-brand) 1;
-    position: relative;
-    transition:
-      transform 300ms var(--ease-soft),
-      box-shadow 300ms var(--ease-soft);
+  /* === Footer: neutral near-black, sentence-case column titles === */
+  .cbt-footer {
+    background: var(--color-slate-900);
+    color: rgba(255, 255, 255, 0.8);
+    padding: 3.5rem 0 1.5rem;
+    margin-top: 4rem;
   }
-  .cbt-testimonial-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
-  }
-  .cbt-testimonial-card::before {
-    content: '\201C';
-    position: absolute;
-    top: 0.5rem;
-    left: 1rem;
-    font-size: 3rem;
-    line-height: 1;
-    font-family: Georgia, serif;
-    color: var(--color-brand-300);
-    opacity: 0.4;
-  }
-
-  /* === Crisis banner (top-level emergency call-out) === */
-  .cbt-crisis-banner {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    background: var(--gradient-emergency);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-left: 4px solid var(--color-risk-high);
-    border-radius: var(--radius-card);
-    padding: 1rem 1.25rem;
-    box-shadow: var(--shadow-emergency);
-  }
-  .cbt-crisis-banner-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-risk-high);
+  .cbt-footer h5 {
     color: white;
-    animation: pulseRing 2s var(--ease-snap) infinite;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    margin-bottom: 1rem;
+  }
+  .cbt-footer a {
+    color: rgba(255, 255, 255, 0.72);
+    transition: color 200ms var(--ease-snap);
+  }
+  .cbt-footer a:hover {
+    color: white;
+  }
+  .cbt-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 1.5rem;
+    margin-top: 2.5rem;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.8125rem;
+  }
+  .cbt-social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transition:
+      background-color 200ms var(--ease-snap),
+      transform 120ms var(--ease-snap);
+  }
+  .cbt-social-icon:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .cbt-social-icon:active {
+    transform: scale(0.94);
   }
 
-  /* === Glass card (607 pattern for staff dashboards) === */
-  .cbt-glass {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: var(--radius-card);
-    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
-  }
-  [data-theme='dark'] .cbt-glass {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-  .cbt-glass-3d {
-    transform-style: preserve-3d;
-    perspective: 1000px;
-    transition:
-      transform 400ms var(--ease-snap),
-      box-shadow 400ms var(--ease-snap);
-  }
-  .cbt-glass-3d:hover {
-    transform: rotateX(2deg) rotateY(-2deg) translateZ(8px);
-    box-shadow:
-      0 25px 50px -12px rgba(0, 0, 0, 0.15),
-      0 0 40px rgba(52, 211, 153, 0.15);
+  /* === Loading skeleton (neutral shimmer) === */
+  .cbt-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-2) 0%,
+      rgba(255, 255, 255, 0.7) 50%,
+      var(--color-surface-2) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
   }
 
   /* === Flip card 3D — câu học thuật ngữ ===
-     Cấu trúc 3 lớp: .cbt-flip-card (perspective) > .cbt-flip-inner
-     (preserve-3d + transition) > 2 phần .cbt-flip-face (backface-visibility).
-     Trạng thái lật điều khiển bằng data attribute, không dùng class động
-     để tránh sinh class Tailwind mới ở mỗi lần render. */
+     .cbt-flip-card (perspective) > .cbt-flip-inner (preserve-3d) > 2x
+     .cbt-flip-face (backface-visibility). State is a data attribute so no
+     dynamic Tailwind classes get generated. */
   .cbt-flip-card {
     perspective: 1200px;
   }
@@ -944,329 +742,49 @@
   .cbt-flip-back {
     transform: rotateY(180deg);
   }
-  /* Nảy nhẹ khi người học bấm Đã thuộc / Chưa thuộc. */
   .cbt-card-pop {
-    animation: cardPop 320ms var(--ease-bounce);
+    animation: cardPop 320ms var(--ease-spring);
   }
 
-  /* === Gradient text (general utility) === */
-  .cbt-gradient-text {
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-  }
-  .cbt-gradient-text-glass {
-    background: var(--gradient-glass);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* === Avatar ring (gradient border) === */
-  .cbt-avatar-ring {
-    padding: 3px;
-    border-radius: 50%;
-    background: var(--gradient-brand);
-  }
-  .cbt-avatar-ring > * {
-    display: block;
-    border-radius: 50%;
-    border: 2px solid var(--color-surface);
-  }
-
-  /* === Filter pill (articles page) === */
-  .cbt-filter-pill {
-    padding: 0.5rem 1.25rem;
-    border-radius: var(--radius-pill);
-    font-size: 0.875rem;
-    font-weight: 500;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    cursor: pointer;
-    transition: all 200ms var(--ease-snap);
-  }
-  .cbt-filter-pill:hover {
-    border-color: var(--color-brand-400);
-    color: var(--color-brand-700);
-  }
-  .cbt-filter-pill.active {
-    background: var(--gradient-brand);
-    color: white;
-    border-color: transparent;
-    box-shadow: var(--shadow-glow-brand);
-  }
-
-  /* === Input pill (select / filter dropdown dạng viên) ===
-     Class này được dùng ở 19 chỗ (TherapistQuizBankPage, TherapistAssignmentsPage,
-     course-editor-modal, SessionDetailModal, RecurringRuleEditor, các QuestionEditor...)
-     nhưng trước đây chưa được định nghĩa ở file nào → select hiển thị style mặc định
-     của trình duyệt, không có viền. Chiều cao (h-8/h-9/h-10) và cỡ chữ do Tailwind
-     utility lo, nên class này chỉ phụ trách viền + bo góc + trạng thái tương tác. */
-  .cbt-input-pill {
-    /* KHÔNG set width/height ở đây: width do `w-full` (nơi cần) và auto (nơi không)
-       quyết định — giữ nguyên hành vi co giãn sẵn có. Tương tự, chiều cao do
-       h-8/h-9/h-10 lo nên padding chỉ đặt theo trục ngang cho khỏi tràn. */
-    padding: 0 2.25rem 0 0.875rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    font-family: inherit;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    /* Mũi tên SVG nội tuyến (không phụ thuộc asset ngoài) */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.75rem center;
-    background-size: 1rem 1rem;
-    transition:
-      border-color 200ms var(--ease-snap),
-      box-shadow 200ms var(--ease-snap);
-  }
-  .cbt-input-pill:hover:not(:disabled) {
-    border-color: var(--color-brand-400);
-  }
-  .cbt-input-pill:focus-visible {
-    outline: none;
-    border-color: var(--color-brand-500);
-    box-shadow: 0 0 0 3px rgba(45, 139, 139, 0.18);
-  }
-  .cbt-input-pill:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  /* Dark mode: mũi tên dùng màu sáng hơn để không chìm vào nền */
-  [data-theme='dark'] .cbt-input-pill {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5'/%3E%3C/svg%3E");
-  }
-
-  /* === Table (cbt-table pattern from 607) === */
-  .cbt-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-  }
-  .cbt-table th,
-  .cbt-table td {
-    padding: 0.65rem 0.85rem;
-    text-align: left;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .cbt-table th {
-    font-weight: 600;
-    color: var(--color-muted);
-    background: var(--color-surface-2);
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.05em;
-  }
-  .cbt-table tbody tr {
-    transition: background 150ms var(--ease-snap);
-  }
-  .cbt-table tbody tr:hover td {
-    background: rgba(45, 139, 139, 0.04);
-  }
-
-  /* === Footer (rich 3-column) === */
-  .cbt-footer {
-    background: #0f2a47;
-    color: rgba(255, 255, 255, 0.85);
-    padding: 3.5rem 0 1.5rem;
-    margin-top: 4rem;
-  }
-  .cbt-footer h5 {
-    color: white;
-    font-weight: 700;
-    font-size: 0.9375rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 1rem;
-  }
-  .cbt-footer a {
-    color: rgba(255, 255, 255, 0.7);
-    transition: color 200ms var(--ease-snap);
-  }
-  .cbt-footer a:hover {
-    color: var(--color-brand-300);
-  }
-  .cbt-footer-bottom {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 1.5rem;
-    margin-top: 2.5rem;
-    text-align: center;
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 0.8125rem;
-  }
-  .cbt-social-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: white;
-    transition:
-      background 200ms var(--ease-snap),
-      transform 200ms var(--ease-snap);
-  }
-  .cbt-social-icon:hover {
-    background: var(--color-brand-500);
-    transform: translateY(-2px);
-  }
-
-  /* === Heading page (569 sub-header pattern for client) === */
-  .cbt-heading-page {
-    background-color: rgba(31, 39, 43, 0.75);
-    background-blend-mode: multiply;
-    background-size: cover;
-    background-position: center;
-    color: white;
-    padding: 7rem 0 3rem;
-    position: relative;
-  }
-  .cbt-heading-page::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 100%);
-    pointer-events: none;
-  }
-  .cbt-heading-page > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* === Stagger reveal helpers === */
+  /* === Stagger reveal === */
   .cbt-stagger > * {
     opacity: 0;
-    animation: fadeInUp 600ms var(--ease-soft) forwards;
+    animation: fadeInUp 500ms var(--ease-soft) forwards;
   }
   .cbt-stagger > *:nth-child(1) {
-    animation-delay: 100ms;
+    animation-delay: 60ms;
   }
   .cbt-stagger > *:nth-child(2) {
-    animation-delay: 200ms;
+    animation-delay: 120ms;
   }
   .cbt-stagger > *:nth-child(3) {
-    animation-delay: 300ms;
+    animation-delay: 180ms;
   }
   .cbt-stagger > *:nth-child(4) {
-    animation-delay: 400ms;
+    animation-delay: 240ms;
   }
   .cbt-stagger > *:nth-child(5) {
-    animation-delay: 500ms;
+    animation-delay: 300ms;
   }
   .cbt-stagger > *:nth-child(6) {
-    animation-delay: 600ms;
+    animation-delay: 360ms;
   }
   .cbt-stagger > *:nth-child(7) {
-    animation-delay: 700ms;
+    animation-delay: 420ms;
   }
   .cbt-stagger > *:nth-child(8) {
-    animation-delay: 800ms;
-  }
-
-  /* === HomePage Premium Sections (Phase 3) === */
-
-  /* HowItWorks — gradient numbered circle */
-  .cbt-step-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--gradient-brand);
-    color: white;
-    font-weight: 800;
-    border-radius: 14px;
-    box-shadow: var(--shadow-glow-brand);
-  }
-
-  /* Services grid — service icon wrapper */
-  .cbt-service-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 14px;
-    box-shadow: var(--shadow-glow-brand);
-    transition: transform 300ms var(--ease-soft);
-  }
-  .cbt-service-icon:hover {
-    transform: scale(1.05) rotate(3deg);
-  }
-
-  /* Courses tabs — active state */
-  .cbt-course-tab {
-    transition: all 300ms var(--ease-soft);
-    cursor: pointer;
-  }
-  .cbt-course-tab.active {
-    background: var(--gradient-brand);
-    color: white;
-    box-shadow: var(--shadow-glow-brand);
-    transform: translateX(4px);
-  }
-
-  /* Video player — pulse ring on play button */
-  .cbt-video-pulse {
-    animation: pulseRing 2s var(--ease-snap) infinite;
-  }
-
-  /* FAQ accordion — smooth height transition helper */
-  .cbt-faq-panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 300ms var(--ease-soft);
-  }
-  .cbt-faq-panel.open {
-    grid-template-rows: 1fr;
-  }
-  .cbt-faq-panel > * {
-    overflow: hidden;
-  }
-
-  /* Trust badge logo (text-based since we don't load external assets) */
-  .cbt-trust-logo {
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    opacity: 0.6;
-    filter: grayscale(100%);
-    transition: all 300ms var(--ease-soft);
-  }
-  .cbt-trust-logo:hover {
-    opacity: 1;
-    filter: grayscale(0%);
-    color: var(--color-brand-700);
-  }
-
-  /* HeroBanner — floating glass card base */
-  .cbt-hero-glass-card {
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 16px;
-    box-shadow: var(--shadow-glow-brand);
-  }
-
-  /* Decorative blob position: center (for HowItWorks) */
-  .cbt-decorative-blob[data-position='center'] {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    animation-delay: 480ms;
   }
 }
 
 /* ---------------------------------------------------------------------
-   5. ANIMATION UTILITIES (Tailwind extend via @layer utilities)
+   5. UTILITIES
+   Legacy utility names are kept (bg-eduwell: 43 uses, shadow-glow-brand:
+   33 uses) but now resolve to flat accent / neutral elevation.
    --------------------------------------------------------------------- */
 @layer utilities {
   .animate-fade-in-up {
-    animation: fadeInUp 600ms var(--ease-soft) both;
+    animation: fadeInUp 500ms var(--ease-soft) both;
   }
   .animate-float {
     animation: float 6s var(--ease-soft) infinite;
@@ -1281,20 +799,12 @@
     background-size: 200% 100%;
     animation: shimmer 1.5s linear infinite;
   }
-  .animate-pulse-ring {
-    animation: pulseRing 2s var(--ease-snap) infinite;
-  }
-  .animate-gradient-pan {
-    background-size: 200% 200%;
-    animation: gradientPan 8s var(--ease-soft) infinite;
-  }
   .animate-slide-down-fade {
     animation: slideDownFade 250ms var(--ease-snap) both;
   }
   .animate-drawer-in {
     animation: drawerIn 220ms var(--ease-snap) both;
   }
-  /* Staggered animation delay utilities (100-1000ms in 100ms steps) */
   .animation-delay-100 {
     animation-delay: 100ms;
   }
@@ -1310,59 +820,21 @@
   .animation-delay-500 {
     animation-delay: 500ms;
   }
-  .animation-delay-600 {
-    animation-delay: 600ms;
-  }
-  .animation-delay-700 {
-    animation-delay: 700ms;
-  }
-  .animation-delay-800 {
-    animation-delay: 800ms;
-  }
-  .animation-delay-900 {
-    animation-delay: 900ms;
-  }
-  .animation-delay-1000 {
-    animation-delay: 1000ms;
-  }
-  /* Custom CSS prop utilities (avoid needing arbitrary values everywhere) */
+
   .bg-eduwell {
-    background: var(--gradient-eduwell);
-  }
-  .bg-brand-wash {
-    background: var(--gradient-hero-wash);
-  }
-  .bg-cta-wash {
-    background: var(--gradient-cta);
-  }
-  .bg-emergency {
-    background: var(--gradient-emergency);
-  }
-  .bg-glass {
-    background: var(--gradient-glass);
+    background: var(--color-brand-600);
   }
   .text-eduwell {
-    background: var(--gradient-eduwell);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-brand-600);
   }
-  .text-glass {
-    background: var(--gradient-glass);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+  .bg-emergency {
+    background: var(--color-emergency-bg);
   }
   .shadow-glow-brand {
     box-shadow: var(--shadow-glow-brand);
   }
   .shadow-glow-brand-hover {
     box-shadow: var(--shadow-glow-brand-hover);
-  }
-  .shadow-glow-emerald {
-    box-shadow: var(--shadow-glow-emerald);
   }
   .shadow-emergency {
     box-shadow: var(--shadow-emergency);
@@ -1371,78 +843,10 @@
     border-color: var(--color-brand-200);
   }
 
-  /* === Brand color utilities (explicit, ensures Tailwind v4 always generates
-     even if auto-detection misses JSX usage in some build configs) === */
-  .text-brand-50 {
-    color: #e6f4f3;
-  }
-  .text-brand-100 {
-    color: #cce8e6;
-  }
-  .text-brand-200 {
-    color: #99d1cd;
-  }
-  .text-brand-300 {
-    color: #66b9b4;
-  }
-  .text-brand-400 {
-    color: #33a79b;
-  }
-  .text-brand-500 {
-    color: #2d8b8b;
-  }
-  .text-brand-600 {
-    color: #237171;
-  }
-  .text-brand-700 {
-    color: #1a5a5a;
-  }
-  .text-brand-800 {
-    color: #0f2a47;
-  }
-  .text-brand-900 {
-    color: #0a1a2a;
-  }
-
-  .bg-brand-50 {
-    background-color: #e6f4f3;
-  }
-  .bg-brand-100 {
-    background-color: #cce8e6;
-  }
-  .bg-brand-200 {
-    background-color: #99d1cd;
-  }
-  .bg-brand-300 {
-    background-color: #66b9b4;
-  }
-  .bg-brand-400 {
-    background-color: #33a79b;
-  }
-  .bg-brand-500 {
-    background-color: #2d8b8b;
-  }
-  .bg-brand-600 {
-    background-color: #237171;
-  }
-  .bg-brand-700 {
-    background-color: #1a5a5a;
-  }
-  .bg-brand-800 {
-    background-color: #0f2a47;
-  }
-  .bg-brand-900 {
-    background-color: #0a1a2a;
-  }
-
-  /* === Ẩn thanh cuộn (scrollbar) nhưng VẪN cuộn được ===
-     Dùng cho vùng lịch (`ScrollRegion`): nội dung dài hơn viewport, cuộn
-     bằng chuột/bàn phím vẫn hoạt động bình thường — chỉ bỏ thanh trượt.
-     Ba cách cần dùng CÙNG lúc:
-       - `scrollbar-width: none`     → Firefox + chuẩn CSS
-       - `::-webkit-scrollbar`        → Chrome/Edge/Safari (legacy)
-       - `-ms-overflow-style: none`   → hỗ trợ IE/Edge cũ
-     Không dùng `display: none` trên scrollbar vì sẽ vô hiệu hoá cuộn. */
+  /* === Ẩn thanh cuộn nhưng VẪN cuộn được (vùng lịch `ScrollRegion`) ===
+     Cần cả 3: scrollbar-width (Firefox/chuẩn), ::-webkit-scrollbar
+     (Chromium/Safari), -ms-overflow-style (Edge cũ). KHÔNG dùng display:none
+     trên chính element vì sẽ vô hiệu hoá cuộn. */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -1453,85 +857,47 @@
     height: 0;
   }
 
-  /* === Global editorial scrollbar (auto-apply cho mọi element) ===
-     Mặc định: tone-on-tone hairline, vuông (không pill), overlay — đồng bộ
-     với editorial style. Không cần thêm class vào từng component.
-
-     Cú pháp dùng `*` (mọi element) + selector con cho ::-webkit-scrollbar*
-     của chính nó. Mỗi scrollable element tự có scrollbar riêng nhưng
-     share cùng tông.
-
-     Override:
-       - `.ed-scroll` (nếu explicit) — không cần vì đã match global
-       - `.ed-scroll-sm` — 6px cho vùng nhỏ
-       - `.ed-scroll-dark` — tông tối cho dark surface
-       - `.scrollbar-hide` — ẩn hoàn toàn (đã có từ trước) */
+  /* === Global scrollbar: thin, overlay-style, rounded like macOS ===
+     Applies to every scrollable element; variants below override. */
   *,
   *::before,
   *::after {
     scrollbar-width: thin;
-    scrollbar-color: rgb(203 213 225 / 0.55) transparent;
+    scrollbar-color: rgb(0 0 0 / 0.25) transparent;
   }
   *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
   *::-webkit-scrollbar-track {
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background-color: rgb(203 213 225 / 0.55);
+    background-color: rgb(0 0 0 / 0.25);
     border: 2px solid transparent;
     background-clip: padding-box;
-    border-radius: 2px;
+    border-radius: 9999px;
     transition: background-color 0.18s ease;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(148 163 184 / 0.85);
+    background-color: rgb(0 0 0 / 0.45);
   }
-  /* Corner (góc giao giữa scrollbar dọc + ngang) — trong suốt */
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
 
-  Triết lý:
-       - Track: trong suốt, không vẽ (giữ bố cục gọn như editorial).
-       - Thumb: slate-300/55 hairline (8px), bo vuông 0 (không pill —
-         đồng bộ với outline inputs, ruler lines).
-       - Hover: đậm hơn 1 tone (slate-400/85) để feedback nhẹ.
-       - Native (Firefox): cùng tông qua `scrollbar-color`.
-       - Không chiếm reserved space — overlay mặc định. */
-  /* === Editorial scrollbar — class variants (override) ===
-     GLOBAL: rules `*::-webkit-scrollbar` ở khối trên đã auto-apply cho
-     mọi element trong app. Các class dưới là OVERRIDE cho variant cụ thể:
-
-       - `.ed-scroll`       — marker explicit (no-op), giữ cho semantic.
-       - `.ed-scroll-sm`    — 6px cho vùng nhỏ (inline list, chip rail).
-       - `.ed-scroll-dark`  — tông tối cho dark surface (drawer overlay).
-
-     Triết lý thiết kế (áp dụng cho cả global + variants):
-       - Track: trong suốt, không vẽ (giữ bố cục gọn như editorial).
-       - Thumb: slate-300/55 hairline (8px), bo vuông 0 (không pill —
-         đồng bộ với outline inputs, ruler lines).
-       - Hover: đậm hơn 1 tone (slate-400/85) để feedback nhẹ.
-       - Native (Firefox): cùng tông qua `scrollbar-color`.
-       - Không chiếm reserved space — overlay mặc định. */
-  .ed-scroll {
-    /* Marker; global rule đã cover. Để ở đây cho semantic. */
-  }
-  /* Biến thể mảnh hơn (6px) cho vùng nhỏ */
+  /* Variants: `.ed-scroll` is a semantic marker (global rule covers it). */
   .ed-scroll-sm::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
-  /* Biến thể tối (dùng trong dark surface, vd drawer overlay) */
   .ed-scroll-dark {
-    scrollbar-color: rgb(71 85 105 / 0.7) transparent;
+    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
   }
   .ed-scroll-dark::-webkit-scrollbar-thumb {
-    background-color: rgb(71 85 105 / 0.7);
+    background-color: rgb(255 255 255 / 0.3);
   }
   .ed-scroll-dark::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(100 116 139 / 0.9);
+    background-color: rgb(255 255 255 / 0.5);
   }
 }

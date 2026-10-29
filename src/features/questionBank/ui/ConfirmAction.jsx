@@ -29,7 +29,7 @@ export function ConfirmAction({ open, onCancel, confirmLabel, prompt, hint, onCo
     <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5">
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold leading-tight text-amber-900">{prompt}</p>
-        {hint && <p className="text-[10px] leading-tight text-amber-700">{hint}</p>}
+        {hint && <p className="text-[11px] leading-tight text-amber-700">{hint}</p>}
       </div>
       <Button variant="brand" size="sm" onClick={onConfirm}>
         {confirmLabel}

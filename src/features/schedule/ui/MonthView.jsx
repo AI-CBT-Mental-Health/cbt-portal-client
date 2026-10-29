@@ -42,7 +42,7 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
       {/* Day headers — `sticky` vì vùng này cuộn trong `ScrollRegion`. */}
       <div className="sticky top-0 z-20 grid grid-cols-7 border-b border-slate-200 bg-white">
         {DAYS_VN.map((d) => (
-          <div key={d} className="border-r border-slate-200 p-2 text-center text-[10px] uppercase tracking-[0.14em] text-slate-500 last:border-r-0">
+          <div key={d} className="border-r border-slate-200 p-2 text-center text-[11px] text-slate-500 last:border-r-0">
             {d}
           </div>
         ))}
@@ -88,7 +88,6 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
                   !isToday && inMonth && 'text-slate-700',
                   !inMonth && 'text-slate-300',
                 )}
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {day.getDate()}
               </div>
@@ -111,7 +110,7 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
                       e.stopPropagation()
                       onDayClick?.(day)
                     }}
-                    className="block w-full rounded px-1 text-left text-[10px] text-brand-700 hover:bg-brand-50"
+                    className="block w-full rounded px-1 text-left text-[11px] text-brand-700 hover:bg-brand-50"
                   >
                     +{hidden} more
                   </button>

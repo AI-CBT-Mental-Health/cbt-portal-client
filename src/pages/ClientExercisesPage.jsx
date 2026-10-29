@@ -74,17 +74,16 @@ export function ClientExercisesPage() {
       <div className="mx-auto max-w-5xl">
         {/* ─── Editorial header ─── */}
         <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
             <span>Thực hành · {allHandouts.length} worksheet</span>
           </div>
 
           <h1
             className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Bài tập
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               {' '}
               CBT
             </em>.
@@ -162,7 +161,7 @@ function MyHandouts() {
   if (exercises.length === 0) {
     return (
       <div className="ed-fade border-t border-slate-200 py-16 text-center">
-        <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-400">
+        <div className="text-[11px] font-medium text-slate-400">
           Trống
         </div>
         <p className="mt-3 text-[15px] text-slate-600">
@@ -210,7 +209,7 @@ function MyHandouts() {
                 />
                 <div>
                   <div
-                    className="text-[10px] font-medium uppercase tracking-[0.2em]"
+                    className="text-[11px] font-medium"
                     style={{ color: isInProgress ? '#0891b2' : isAssigned ? '#059669' : '#64748b' }}
                   >
                     {statusLabel}
@@ -227,7 +226,6 @@ function MyHandouts() {
               <div className="sm:col-span-7">
                 <h3
                   className="text-[20px] font-medium leading-tight text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {hw.title}
                 </h3>
@@ -306,12 +304,11 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
               className="ed-rise border-b border-slate-100 pb-6"
               style={{ animationDelay: `${i * 50}ms` }}
             >
-              <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
+              <div className="text-[11px] font-medium text-slate-400">
                 {h.category}
               </div>
               <h3
                 className="mt-2 text-[20px] font-medium leading-tight text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {h.title}
               </h3>
@@ -397,11 +394,11 @@ function Submitted() {
               <div className="sm:col-span-2">
                 <div
                   className="text-[36px] font-medium leading-none tabular-nums"
-                  style={{ fontFamily: 'var(--font-serif)', color: scoreTone }}
+                  style={{ color: scoreTone }}
                 >
                   {s.score}
                 </div>
-                <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-slate-400">
+                <div className="mt-1 text-[11px] text-slate-400">
                   / 100
                 </div>
               </div>
@@ -410,7 +407,6 @@ function Submitted() {
               <div className="sm:col-span-10">
                 <h3
                   className="text-[20px] font-medium leading-tight text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {s.title}
                 </h3>
@@ -420,7 +416,7 @@ function Submitted() {
                 {s.feedback && (
                   <blockquote
                     className="mt-4 border-l-2 border-slate-200 pl-4 text-[15px] leading-relaxed text-slate-700"
-                    style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}
+                    style={{ fontStyle: 'italic' }}
                   >
                     "{s.feedback}"
                   </blockquote>

@@ -296,12 +296,11 @@ function CurriculumRow({
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span
               className="truncate text-[17px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {c.title}
             </span>
             {c.shortTitle && c.shortTitle !== c.title && (
-              <Badge variant="info" className="text-[10px]">
+              <Badge variant="info" className="text-[11px]">
                 {c.shortTitle}
               </Badge>
             )}

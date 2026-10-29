@@ -99,7 +99,6 @@ export function AdminCrisisResourcesPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="truncate text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {r.name}
                     </div>
@@ -116,12 +115,12 @@ export function AdminCrisisResourcesPage() {
                     )}
                   </div>
                   <div className="hidden flex-wrap items-center gap-1 sm:flex">
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {TYPE_OPTIONS.find((t) => t.value === r.type)?.label || r.type}
                     </Badge>
-                    {r.region && <Badge variant="brand" className="text-[10px]">{r.region}</Badge>}
-                    {r.availability && <Badge variant="success" className="text-[10px]">{r.availability}</Badge>}
-                    {!r.published && <Badge variant="warning" className="text-[10px]">Nháp</Badge>}
+                    {r.region && <Badge variant="brand" className="text-[11px]">{r.region}</Badge>}
+                    {r.availability && <Badge variant="success" className="text-[11px]">{r.availability}</Badge>}
+                    {!r.published && <Badge variant="warning" className="text-[11px]">Nháp</Badge>}
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
                     <button

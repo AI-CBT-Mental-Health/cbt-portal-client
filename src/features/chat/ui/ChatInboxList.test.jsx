@@ -19,9 +19,30 @@ function renderList() {
 vi.mock('../data/useChatSocket.js', () => ({
   useChatThreads: () => ({
     threads: [
-      { id: 't1', clientAlias: 'Vượt qua sợ hãi', lastMessageAt: '2026-10-13T09:00:00Z', counselorUnreadCount: 2, lastMessagePreview: 'Chào bác sĩ', hasAssignedResource: true },
-      { id: 't2', clientAlias: 'Người lạ', lastMessageAt: '2026-10-12T18:00:00Z', counselorUnreadCount: 0, lastMessagePreview: 'Cảm ơn bác sĩ', hasAssignedResource: false },
-      { id: 't3', clientAlias: 'Ánh sáng cuối đường', lastMessageAt: '2026-10-11T15:00:00Z', counselorUnreadCount: 1, lastMessagePreview: 'Hôm nay tôi cảm thấy...', hasAssignedResource: true },
+      {
+        id: 't1',
+        clientAlias: 'Vượt qua sợ hãi',
+        lastMessageAt: '2026-10-13T09:00:00Z',
+        counselorUnreadCount: 2,
+        lastMessagePreview: 'Chào bác sĩ',
+        hasAssignedResource: true,
+      },
+      {
+        id: 't2',
+        clientAlias: 'Người lạ',
+        lastMessageAt: '2026-10-12T18:00:00Z',
+        counselorUnreadCount: 0,
+        lastMessagePreview: 'Cảm ơn bác sĩ',
+        hasAssignedResource: false,
+      },
+      {
+        id: 't3',
+        clientAlias: 'Ánh sáng cuối đường',
+        lastMessageAt: '2026-10-11T15:00:00Z',
+        counselorUnreadCount: 1,
+        lastMessagePreview: 'Hôm nay tôi cảm thấy...',
+        hasAssignedResource: true,
+      },
     ],
     totalUnread: 3,
     isLoading: false,
@@ -46,10 +67,9 @@ describe('ChatInboxList — editorial style', () => {
     expect(html).not.toContain('bg-brand-50')
   })
 
-  it('thread alias dùng serif font (editorial)', () => {
+  it('thread alias dùng font hệ thống (không serif)', () => {
     const html = renderList()
-    // Alias render với font-serif
-    expect(html).toContain('var(--font-serif)')
+    expect(html).not.toContain('var(--font-serif)')
   })
 
   it('hiển thị thread alias (sau formatAlias) + last message preview', () => {

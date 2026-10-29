@@ -119,7 +119,7 @@ export function UserAvatarDropdown({
           <div className="mt-0.5 flex items-center gap-2">
             <div className="truncate text-xs text-[var(--color-muted)]">{user?.email}</div>
             {roleLabel && (
-              <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+              <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                 {roleLabel}
               </span>
             )}

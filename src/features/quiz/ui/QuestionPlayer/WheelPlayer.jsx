@@ -46,7 +46,7 @@ export function WheelPlayer({ question, index, userAnswer, onAnswer, showFeedbac
     >
       <div className="flex flex-col items-center gap-3">
         <div
-          className="relative flex h-48 w-48 items-center justify-center rounded-full border-4 border-brand-500 bg-gradient-to-br from-white to-brand-50 shadow-glow-brand"
+          className="relative flex h-48 w-48 items-center justify-center rounded-full border-4 border-brand-500 bg-white shadow-glow-brand"
           style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? 'transform 2s ease-out' : 'none' }}
         >
           {question.segments.map((seg, i) => {

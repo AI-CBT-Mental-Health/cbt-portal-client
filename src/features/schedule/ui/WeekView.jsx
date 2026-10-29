@@ -54,7 +54,7 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
               key={day.toISOString()}
               className={cn('border-r border-slate-200 p-2 text-center text-xs last:border-r-0')}
             >
-              <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+              <div className="text-[11px] text-slate-500">
                 {DAYS_VN[day.getDay() === 0 ? 6 : day.getDay() - 1]}
               </div>
               <div
@@ -63,7 +63,6 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
                   isToday ? 'text-brand-700' : 'text-slate-700',
                   isToday && 'underline decoration-2 decoration-brand-500 underline-offset-4',
                 )}
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {day.getDate()}
               </div>
@@ -79,7 +78,7 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
           {HOURS.map((h) => (
             <div
               key={h}
-              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[10px] text-[var(--color-muted)]"
+              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[11px] text-[var(--color-muted)]"
               style={{ height: `${HOUR_HEIGHT}px` }}
             >
               {String(h).padStart(2, '0')}:00

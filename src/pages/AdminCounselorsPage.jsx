@@ -141,7 +141,6 @@ export function AdminCounselorsPage() {
                     <div className="min-w-0 w-44 shrink-0">
                       <div
                         className="truncate text-[15px] font-medium text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {c.fullName}
                       </div>
@@ -152,14 +151,14 @@ export function AdminCounselorsPage() {
                     <div className="hidden flex-1 min-w-0 md:block">
                       <div className="flex flex-wrap gap-1">
                         {c.specialty?.slice(0, 2).map((s) => (
-                          <Badge key={s} variant="brand" className="text-[10px]">
+                          <Badge key={s} variant="brand" className="text-[11px]">
                             {s}
                           </Badge>
                         ))}
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {c.treatmentModalities?.slice(0, 3).map((m) => (
-                          <Badge key={m} variant="info" className="text-[10px]">
+                          <Badge key={m} variant="info" className="text-[11px]">
                             {m}
                           </Badge>
                         ))}
@@ -173,7 +172,7 @@ export function AdminCounselorsPage() {
 
                     {/* Mức độ tối đa */}
                     <div className="hidden w-24 text-center sm:block">
-                      <Badge variant={sevVariant} className="text-[10px]">
+                      <Badge variant={sevVariant} className="text-[11px]">
                         {severityLabel(c.maxSeverity)}
                       </Badge>
                     </div>

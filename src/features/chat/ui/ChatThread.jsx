@@ -16,21 +16,10 @@
  *  - Typing indicator: 3 chấm brand color, italic serif label.
  */
 import { format, isToday, isYesterday } from 'date-fns'
-import {
-  AlertCircle,
-  ChevronUp,
-  Lock,
-  Paperclip,
-  Send,
-  Smile,
-} from 'lucide-react'
+import { AlertCircle, ChevronUp, Lock, Paperclip, Send, Smile } from 'lucide-react'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
-import {
-  useChatHistory,
-  useChatSocket,
-  useMarkThreadRead,
-} from '../data/useChatSocket.js'
+import { useChatHistory, useChatSocket, useMarkThreadRead } from '../data/useChatSocket.js'
 import { useChatThread } from '../data/useChatSocket.js'
 import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
 import { useSystemEvents } from '../data/useSystemEvents.js'
@@ -81,8 +70,16 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   const { data: thread } = useChatThread(threadId)
   const { data: history, isLoading: historyLoading } = useChatHistory(threadId)
   const { data: systemEvents } = useSystemEvents(threadId)
-  const { connected, liveMessages, sendMessage, sendEncryptedMessage, markRead, emitTyping, otherTyping, socket } =
-    useChatSocket(threadId, currentUserId, authToken)
+  const {
+    connected,
+    liveMessages,
+    sendMessage,
+    sendEncryptedMessage,
+    markRead,
+    emitTyping,
+    otherTyping,
+    socket,
+  } = useChatSocket(threadId, currentUserId, authToken)
   const { strategy, send: sendE2E } = useE2EChat(thread, currentUserId, socket, connected)
   const markReadMut = useMarkThreadRead()
 
@@ -99,7 +96,10 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
         senderRole: 'system',
         kind: 'system',
         subKind: ev.kind,
-        body: ev.kind === 'quiz' ? `Đã giao quiz: ${ev.title}` : `Đã giao chương trình giảng dạy: ${ev.title}`,
+        body:
+          ev.kind === 'quiz'
+            ? `Đã giao quiz: ${ev.title}`
+            : `Đã giao chương trình giảng dạy: ${ev.title}`,
         linkTarget: ev.linkTarget,
         createdAt: ev.createdAt,
       })
@@ -188,18 +188,13 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   }
 
   const messageGroups = useMemo(() => groupMessagesByDay(allMessages), [allMessages])
-  const otherAlias = thread?.clientAlias
-    ? formatAlias(thread.clientAlias)
-    : 'Bệnh nhân'
+  const otherAlias = thread?.clientAlias ? formatAlias(thread.clientAlias) : 'Bệnh nhân'
   const encryptionBadge = strategy.kind === 'encrypted'
   const canSend = connected && input.trim().length > 0
   const inputExceedsWarn = input.length > MESSAGE_LENGTH_WARN_THRESHOLD
 
   return (
-    <div
-      className="flex h-full min-h-0 flex-col"
-      style={{ background: 'var(--gradient-hero-wash)' }}
-    >
+    <div className="flex h-full min-h-0 flex-col bg-[var(--color-bg)]">
       {/* Message list */}
       <div
         ref={listRef}
@@ -211,12 +206,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
           <div className="flex h-full items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-sm text-slate-500">
               <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
-              <span
-                className="text-[15px] italic text-slate-500"
-                style={{ fontFamily: 'var(--font-serif)' }}
-              >
-                Đang mở hội thoại…
-              </span>
+              <span className="text-[15px] italic text-slate-500">Đang mở hội thoại…</span>
             </div>
           </div>
         ) : allMessages.length === 0 ? (
@@ -224,29 +214,19 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
             {/* Editorial empty — quote glyph + serif heading */}
             <div
               className="mb-4 text-[64px] font-medium leading-none text-brand-200"
-              style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}
+              style={{ fontStyle: 'italic' }}
               aria-hidden
             >
               &ldquo;
             </div>
-            <h3
-              className="text-[28px] font-medium leading-tight tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              Bắt đầu{' '}
-              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
-                câu chuyện
-              </em>
-              .
+            <h3 className="text-[28px] font-medium leading-tight tracking-[-0.015em] text-slate-900">
+              Bắt đầu <em className="not-italic text-brand-600">câu chuyện</em>.
             </h3>
-            <p
-              className="mt-3 max-w-md text-[14px] leading-relaxed text-slate-600"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              Gửi tin nhắn đầu tiên — toàn bộ nội dung sẽ được mã hoá đầu cuối
-              giữa bạn và bệnh nhân, không ai khác đọc được.
+            <p className="mt-3 max-w-md text-[14px] leading-relaxed text-slate-600">
+              Gửi tin nhắn đầu tiên — toàn bộ nội dung sẽ được mã hoá đầu cuối giữa bạn và bệnh
+              nhân, không ai khác đọc được.
             </p>
-            <div className="mt-6 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+            <div className="mt-6 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
               <span className="h-px w-8 bg-slate-300" />
               <span>Nhấn Enter để gửi</span>
               <span className="h-px w-8 bg-slate-300" />
@@ -261,8 +241,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                   const prev = group.items[idx - 1]
                   const isOwn = m.senderId === currentUserId
                   const showAlias =
-                    !isOwn &&
-                    (!prev || prev.senderId !== m.senderId || m.kind === 'system')
+                    !isOwn && (!prev || prev.senderId !== m.senderId || m.kind === 'system')
                   return (
                     <div key={m.id} className="space-y-2">
                       <ChatMessage
@@ -289,7 +268,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
             onClick={() =>
               listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
             }
-            className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-glow-brand transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-glow-brand-hover"
+            className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-glow-brand transition hover:border-brand-400 hover:shadow-glow-brand-hover"
             data-testid="chat-jump-latest"
           >
             <ChevronUp className="h-3 w-3" />
@@ -306,7 +285,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
         <div className="mx-auto max-w-2xl">
           {/* Status row — encryption badge only (Phase 11: ẩn ConnectionPill
               vì nhiễu UX; vẫn log connected state trong console nếu debug). */}
-          <div className="mb-1.5 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.16em]">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium">
             <div className="flex items-center gap-2.5 text-slate-500">
               {encryptionBadge && (
                 <span
@@ -377,10 +356,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
               disabled={!canSend}
               variant="brand"
               size="icon"
-              className={cn(
-                'h-8 w-8 shrink-0 rounded-lg',
-                !canSend && 'opacity-50',
-              )}
+              className={cn('h-8 w-8 shrink-0 rounded-lg', !canSend && 'opacity-50')}
               title="Gửi (Enter)"
               data-testid="chat-send-button"
             >
@@ -397,16 +373,9 @@ function DaySeparator({ day, label }) {
   const num = dayNumber(day)
   return (
     <div className="my-2 flex items-center gap-4 px-1" data-testid="chat-day-separator">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400 tabular-nums">
-        Ngày {num}
-      </span>
+      <span className="text-[11px] font-semibold text-slate-400 tabular-nums">Ngày {num}</span>
       <span className="h-px flex-1 bg-slate-200" />
-      <span
-        className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500"
-        style={{ fontFamily: 'var(--font-serif)' }}
-      >
-        {label}
-      </span>
+      <span className="text-[11px] font-medium text-slate-500">{label}</span>
       <span className="h-px flex-1 bg-slate-200" />
     </div>
   )
@@ -419,7 +388,7 @@ function TypingIndicator({ otherAlias }) {
       data-testid="chat-typing-indicator"
     >
       <div className="flex h-8 w-8 shrink-0 items-end">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[10px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[11px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
           {(otherAlias || 'BN').slice(0, 2).toUpperCase()}
         </div>
       </div>
@@ -429,12 +398,7 @@ function TypingIndicator({ otherAlias }) {
           <Dot delay="0.2s" />
           <Dot delay="0.4s" />
         </div>
-        <span
-          className="text-[11px] italic text-slate-500"
-          style={{ fontFamily: 'var(--font-serif)' }}
-        >
-          {otherAlias} đang viết…
-        </span>
+        <span className="text-[11px] italic text-slate-500">{otherAlias} đang viết…</span>
       </div>
     </div>
   )

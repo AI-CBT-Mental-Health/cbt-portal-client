@@ -123,18 +123,18 @@ export function ClientMoodPage() {
         {/* ═══ CỘT TRÁI — editorial journal sidebar ═══ */}
         <aside className="lg:col-span-5">
           <div className="sticky top-8">
-            <div className="ed-fade mb-8 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <div className="ed-fade mb-8 flex items-center gap-3 text-[11px] font-medium text-slate-500">
               <span className="h-px w-6 bg-slate-400" />
               <span>Số 03 · Nhật ký</span>
             </div>
 
             <h1
               className="ed-rise text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)', animationDelay: '80ms' }}
+              style={{ animationDelay: '80ms' }}
             >
               Ghi lại
               <br />
-              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              <em className="not-italic text-brand-600">
                 cảm xúc
               </em>{' '}
               hôm nay.
@@ -155,11 +155,10 @@ export function ClientMoodPage() {
             >
               <p
                 className="text-[20px] font-medium leading-snug text-slate-800"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Cảm xúc không phải đích đến — chúng là những điểm đánh dấu trên bản đồ.
               </p>
-              <footer className="mt-3 text-xs uppercase tracking-[0.16em] text-slate-400">
+              <footer className="mt-3 text-xs text-slate-400">
                 — Mood log
               </footer>
             </blockquote>
@@ -172,22 +171,20 @@ export function ClientMoodPage() {
               <div className="py-4 pr-4">
                 <div
                   className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {logs.length}
                 </div>
-                <div className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                <div className="mt-1 text-[11px] text-slate-400">
                   ngày đã ghi
                 </div>
               </div>
               <div className="py-4 pl-4">
                 <div
                   className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {streak}
                 </div>
-                <div className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                <div className="mt-1 text-[11px] text-slate-400">
                   ngày liên tiếp
                 </div>
               </div>
@@ -202,13 +199,12 @@ export function ClientMoodPage() {
         <main className="lg:col-span-6">
           {/* Mood entry — phần chính */}
           <section className="ed-rise">
-            <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="mb-3 text-[11px] font-medium text-slate-500">
               <span className="text-slate-900">Hôm nay.</span> Cảm xúc
             </div>
 
             <h2
               className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Bạn cảm thấy
               <br />
@@ -276,7 +272,6 @@ export function ClientMoodPage() {
                   <div>
                     <div
                       className="text-[18px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {MOODS[today - 1].label}
                     </div>
@@ -293,7 +288,7 @@ export function ClientMoodPage() {
 
                 {/* Textarea — editorial underline style */}
                 <div className="mt-5">
-                  <label htmlFor="mood-note" className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                  <label htmlFor="mood-note" className="mb-2 block text-[11px] font-medium text-slate-500">
                     Ghi chú — tuỳ chọn
                   </label>
                   <textarea
@@ -303,7 +298,6 @@ export function ClientMoodPage() {
                     placeholder="Chuyện gì đang xảy ra hôm nay?..."
                     rows={4}
                     className="w-full resize-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-3 text-[18px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   />
                 </div>
 
@@ -329,13 +323,12 @@ export function ClientMoodPage() {
 
           {/* History timeline */}
           <section className="ed-rise mt-16 border-t border-slate-300 pt-8" style={{ animationDelay: '240ms' }}>
-            <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="mb-3 text-[11px] font-medium text-slate-500">
               <span className="text-slate-900">Hôm khác.</span> Lịch sử
             </div>
 
             <h2
               className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Những ngày
               <br />
@@ -350,7 +343,6 @@ export function ClientMoodPage() {
               <div className="ed-fade mt-10 border-y border-slate-200 py-12 text-center">
                 <p
                   className="text-[20px] font-medium text-slate-400"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   Chưa có ngày nào.
                 </p>
@@ -391,7 +383,6 @@ export function ClientMoodPage() {
                           <div className="flex items-center gap-2">
                             <span
                               className="text-[15px] font-medium text-slate-900"
-                              style={{ fontFamily: 'var(--font-serif)' }}
                             >
                               {formatShortDate(l.loggedOn)}
                             </span>
@@ -401,14 +392,13 @@ export function ClientMoodPage() {
                               aria-hidden="true"
                             />
                           </div>
-                          <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                          <span className="text-[11px] text-slate-400">
                             {formatFullDate(l.loggedOn)}
                           </span>
                         </div>
                         {l.note && (
                           <p
                             className="mt-2 text-[15px] leading-relaxed text-slate-600"
-                            style={{ fontFamily: 'var(--font-serif)' }}
                           >
                             {l.note}
                           </p>

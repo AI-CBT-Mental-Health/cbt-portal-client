@@ -206,7 +206,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
               className={cn(
                 'group flex w-full items-start gap-3 rounded-lg border border-[var(--color-border)] p-3 text-left',
                 'transition-all duration-200',
-                'hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md',
+                'hover:border-brand-400 hover:shadow-md',
                 'disabled:opacity-60',
               )}
             >
@@ -225,10 +225,10 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
                   </p>
                 )}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-muted)]">
-                  <Badge variant="info" className="text-[10px]">
+                  <Badge variant="info" className="text-[11px]">
                     {c.sessionCount ?? '—'} buổi
                   </Badge>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-[11px]">
                     {c.sessionDurationMin ?? 50} phút/buổi
                   </Badge>
                 </div>
@@ -302,7 +302,7 @@ function QuizTab({ clientId, onAssigned }) {
               className={cn(
                 'group flex w-full items-start gap-3 rounded-lg border border-[var(--color-border)] p-3 text-left',
                 'transition-all duration-200',
-                'hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md',
+                'hover:border-brand-400 hover:shadow-md',
                 'disabled:opacity-60',
               )}
             >
@@ -321,11 +321,11 @@ function QuizTab({ clientId, onAssigned }) {
                   </p>
                 )}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-muted)]">
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-[11px]">
                     {q.questionCount ?? '—'} câu
                   </Badge>
                   {q.durationMin && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {q.durationMin} phút
                     </Badge>
                   )}
@@ -436,10 +436,10 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
       {/* Step 1: metadata */}
       <div className="space-y-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
         <div className="flex items-baseline justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-700">
+          <span className="text-[11px] font-semibold text-brand-700">
             Bước 1
           </span>
-          <span className="text-[10px] text-[var(--color-muted)]">
+          <span className="text-[11px] text-[var(--color-muted)]">
             Thông tin chung
           </span>
         </div>
@@ -499,10 +499,10 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
       {/* Step 2: buổi học */}
       <div className="space-y-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
         <div className="flex items-baseline justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-700">
+          <span className="text-[11px] font-semibold text-brand-700">
             Bước 2
           </span>
-          <span className="text-[10px] text-[var(--color-muted)]">
+          <span className="text-[11px] text-[var(--color-muted)]">
             {sessions.length} buổi
           </span>
         </div>
@@ -582,7 +582,7 @@ function SessionEditor({ index, session, durationMin, onChange, onRemove }) {
               : ''}
           </span>
         </span>
-        <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-muted)]">
+        <span className="text-[11px] text-[var(--color-muted)]">
           {durationMin} phút · {(session.objectives.length || 0)} mục tiêu ·{' '}
           {(session.agenda.length || 0)} bước
         </span>
@@ -657,7 +657,7 @@ function LinesField({ label, helper, lines, onChange, placeholder }) {
         className="text-xs"
         data-testid={`qc-lines-${label.toLowerCase().split(' ')[0]}`}
       />
-      <p className="text-[10px] text-[var(--color-muted)]">{helper}</p>
+      <p className="text-[11px] text-[var(--color-muted)]">{helper}</p>
     </div>
   )
 }

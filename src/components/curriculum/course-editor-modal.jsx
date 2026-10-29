@@ -285,7 +285,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         <CardContent className="max-h-[65vh] space-y-6 overflow-y-auto p-5">
           {/* 1. Tên + 2. Mục tiêu lâm sàng */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">
               Chương trình giảng dạy
             </h4>
             <div className="space-y-1.5">
@@ -346,7 +346,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 
           {/* 3. Mức độ PHQ-9 */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">
               Mức độ PHQ-9 phù hợp
             </h4>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -403,7 +403,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 
           {/* 4. Chuyên môn mục tiêu */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">
               Chuyên môn mục tiêu
             </h4>
             <fieldset className="space-y-1.5">
@@ -434,7 +434,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 
           {/* 5. Danh sách buổi */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wide text-[var(--color-muted)]">
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">
               Danh sách buổi ({draft.sessions.length})
             </h4>
             <p className="rounded bg-blue-50 px-3 py-2 text-xs text-blue-800">

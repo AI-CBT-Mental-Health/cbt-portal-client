@@ -47,15 +47,14 @@ export function ArticlesPage() {
         <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
           <div className="ed-rise flex items-end justify-between gap-6">
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+              <div className="text-[11px] font-medium text-slate-500">
                 Thư viện
               </div>
               <h1
                 className="mt-4 text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[96px]"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Đọc &{' '}
-                <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+                <em className="not-italic text-brand-600">
                   áp dụng.
                 </em>
               </h1>
@@ -63,11 +62,10 @@ export function ArticlesPage() {
             <div className="hidden text-right sm:block">
               <div
                 className="text-[64px] font-medium leading-none tracking-[-0.025em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {articles.length}
               </div>
-              <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+              <div className="mt-2 text-[11px] font-medium text-slate-500">
                 Bài viết
               </div>
             </div>
@@ -116,13 +114,12 @@ export function ArticlesPage() {
                   className="ed-fade flex flex-col justify-center lg:col-span-5"
                   style={{ animationDelay: '120ms' }}
                 >
-                  <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+                  <div className="text-[11px] font-medium text-slate-500">
                     Mới nhất · {featured.category}
                   </div>
                   <Link to={`/articles/${featured.id}`} className="group">
                     <h2
                       className="mt-3 text-[36px] font-medium leading-[1.1] tracking-[-0.02em] text-slate-900 transition group-hover:text-brand-700 lg:text-[44px]"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {featured.title}
                     </h2>
@@ -176,12 +173,11 @@ export function ArticlesPage() {
                         </div>
                       </div>
                       <div className="col-span-10 sm:col-span-7">
-                        <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">
+                        <div className="text-[11px] font-medium text-slate-500">
                           {a.category}
                         </div>
                         <div
                           className="mt-1 line-clamp-1 text-[18px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {a.title}
                         </div>

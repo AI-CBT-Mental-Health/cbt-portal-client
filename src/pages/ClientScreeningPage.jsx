@@ -61,18 +61,18 @@ export function ClientScreeningPage() {
         {/* ═══ CỘT TRÁI — editorial sidebar ═══ */}
         <aside className="lg:col-span-5">
           <div className="sticky top-8">
-            <div className="ed-fade mb-8 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <div className="ed-fade mb-8 flex items-center gap-3 text-[11px] font-medium text-slate-500">
               <span className="h-px w-6 bg-slate-400" />
               <span>Số 02 · Sàng lọc</span>
             </div>
 
             <h1
               className="ed-rise text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)', animationDelay: '80ms' }}
+              style={{ animationDelay: '80ms' }}
             >
               Số đo
               <br />
-              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+              <em className="not-italic text-brand-600">
                 cảm xúc
               </em>{' '}
               của bạn
@@ -96,12 +96,11 @@ export function ClientScreeningPage() {
             >
               <p
                 className="text-[20px] font-medium leading-snug text-slate-800"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Số liệu không thay thế cảm nhận của bạn — nhưng nó giúp bạn
                 nhìn lại đoạn đường mình đã đi.
               </p>
-              <footer className="mt-3 text-xs uppercase tracking-[0.16em] text-slate-400">
+              <footer className="mt-3 text-xs text-slate-400">
                 — Sàng lọc định kỳ
               </footer>
             </blockquote>
@@ -128,12 +127,11 @@ export function ClientScreeningPage() {
               )}
               {!latestPhq && !latestGad && (
                 <div className="border-t border-slate-200 pt-6">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  <div className="text-[11px] font-medium text-slate-400">
                     —
                   </div>
                   <p
                     className="mt-2 text-[20px] font-medium leading-snug text-slate-700"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     Chưa có lần đánh giá nào.
                   </p>
@@ -144,7 +142,7 @@ export function ClientScreeningPage() {
               )}
             </div>
 
-            <div className="ed-fade mt-12 text-[10px] uppercase tracking-[0.18em] text-slate-400" style={{ animationDelay: '500ms' }}>
+            <div className="ed-fade mt-12 text-[11px] text-slate-400" style={{ animationDelay: '500ms' }}>
               Điểm giảm là tiến triển — không phải thất bại.
             </div>
           </div>
@@ -157,12 +155,11 @@ export function ClientScreeningPage() {
         <main className="lg:col-span-6">
           {/* 2 score cards — editorial style, không Card wrapper */}
           <section className="ed-rise">
-            <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="mb-3 text-[11px] font-medium text-slate-500">
               <span className="text-slate-900">Một.</span> Tổng quan
             </div>
             <h2
               className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Hai con số
               <em className="italic text-brand-700"> quan trọng nhất</em>.
@@ -196,12 +193,11 @@ export function ClientScreeningPage() {
           {/* Trend chart — editorial bar; show cho cả PHQ-9 lẫn GAD-7 nếu đủ history */}
           {(phqHistory.length >= 2 || gadHistory.length >= 2) && (
             <section className="ed-rise mt-16" style={{ animationDelay: '120ms' }}>
-              <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+              <div className="mb-3 text-[11px] font-medium text-slate-500">
                 <span className="text-slate-900">Hai.</span> Tiến triển
               </div>
               <h2
                 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Đường đi của <em className="italic text-brand-700">bạn</em>.
               </h2>
@@ -211,10 +207,10 @@ export function ClientScreeningPage() {
                 {phqHistory.length >= 2 && (
                   <div>
                     <div className="mb-3 flex items-baseline justify-between">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                      <span className="text-[11px] font-medium text-slate-500">
                         Trầm cảm
                       </span>
-                      <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
+                      <span className="text-[11px] text-slate-400 tabular-nums">
                         PHQ-9 / 27
                       </span>
                     </div>
@@ -229,10 +225,10 @@ export function ClientScreeningPage() {
                 {gadHistory.length >= 2 && (
                   <div className="mt-10">
                     <div className="mb-3 flex items-baseline justify-between">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                      <span className="text-[11px] font-medium text-slate-500">
                         Lo âu
                       </span>
-                      <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
+                      <span className="text-[11px] text-slate-400 tabular-nums">
                         GAD-7 / 21
                       </span>
                     </div>
@@ -250,12 +246,11 @@ export function ClientScreeningPage() {
 
           {/* Re-take form */}
           <section className="ed-rise mt-16 border-t border-slate-300 pt-8" style={{ animationDelay: '200ms' }}>
-            <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="mb-3 text-[11px] font-medium text-slate-500">
               <span className="text-slate-900">{phqHistory.length >= 2 ? 'Ba' : 'Hai'}.</span> Đánh giá mới
             </div>
             <h2
               className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Làm lại lần nữa,
               <br />
@@ -294,18 +289,17 @@ export function ClientScreeningPage() {
 function SeverityEditorial({ eyebrow, label, score, max, severity }) {
   return (
     <div className="border-t border-slate-200 pt-4">
-      <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+      <div className="text-[11px] font-medium text-slate-400">
         {eyebrow}
       </div>
       <div className="mt-2 flex items-baseline gap-3">
         <span
           className="text-5xl font-medium leading-none text-slate-900 tabular-nums"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {score}
         </span>
         <span className="text-sm text-slate-400 tabular-nums">/ {max}</span>
-        <span className="ml-auto text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+        <span className="ml-auto text-[11px] font-medium text-slate-500">
           {label}
         </span>
       </div>
@@ -328,12 +322,11 @@ function ScoreBlock({ label, fullName, score, max, assessedAt, severity, crisis 
   if (score == null) {
     return (
       <div>
-        <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+        <div className="text-[11px] font-medium text-slate-400">
           {label}
         </div>
         <h3
           className="mt-1 text-[19px] font-medium text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {fullName}
         </h3>
@@ -345,25 +338,23 @@ function ScoreBlock({ label, fullName, score, max, assessedAt, severity, crisis 
   }
   return (
     <div>
-      <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+      <div className="text-[11px] font-medium text-slate-400">
         {label}
       </div>
       <h3
         className="mt-1 text-[19px] font-medium text-slate-900"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         {fullName}
       </h3>
       <div className="mt-3 flex items-baseline gap-3">
         <span
           className="text-5xl font-medium leading-none text-slate-900 tabular-nums"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {score}
         </span>
         <span className="text-sm text-slate-400 tabular-nums">/ {max}</span>
         {crisis && (
-          <span className="ml-auto rounded-sm border border-rose-300 bg-rose-50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-rose-700">
+          <span className="ml-auto rounded-sm border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
             Crisis
           </span>
         )}
@@ -377,7 +368,7 @@ function ScoreBlock({ label, fullName, score, max, assessedAt, severity, crisis 
       </div>
       <p className="mt-1 text-[12px] text-slate-500">{severity?.description}</p>
       {assessedAt && (
-        <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-slate-400">
+        <p className="mt-2 text-[11px] text-slate-400">
           {new Date(assessedAt).toLocaleString('vi-VN')}
         </p>
       )}
@@ -399,17 +390,16 @@ function TrendBars({ rows, max, severityFromScore, formatDate }) {
             className="ed-fade flex items-center gap-4 border-b border-slate-200 py-4 last:border-b-0"
             style={{ animationDelay: `${i * 60}ms` }}
           >
-            <span className="w-20 shrink-0 text-[11px] uppercase tracking-[0.14em] text-slate-400 tabular-nums">
+            <span className="w-20 shrink-0 text-[11px] text-slate-400 tabular-nums">
               {row.assessedAt ? formatDate(row.assessedAt) : '—'}
             </span>
             <div className="flex-1">
               <div className="mb-1 flex items-baseline justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                <span className="text-[11px] font-medium text-slate-500">
                   {sev?.label}
                 </span>
                 <span
                   className="text-[15px] font-medium tabular-nums text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {row.score}
                   <span className="ml-1 text-xs text-slate-400">/ {max}</span>
@@ -492,7 +482,7 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
                 >
                   {t.label}
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                <span className="text-[11px] text-slate-400">
                   {t.desc}
                 </span>
               </div>
@@ -504,7 +494,7 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
             </button>
           )
         })}
-        <div className="ml-auto pb-2 text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
+        <div className="ml-auto pb-2 text-[11px] text-slate-400 tabular-nums">
           {String(answeredCount).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </div>
       </div>
@@ -525,19 +515,18 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
                     className={`text-base font-medium tabular-nums transition ${
                       answered ? 'text-slate-900' : 'text-slate-300'
                     }`}
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <p className="flex-1 text-[16px] leading-relaxed text-slate-900">{q.text}</p>
                   {answered && (
-                    <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                    <span className="text-[11px] text-slate-500">
                       ✓
                     </span>
                   )}
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 pl-10 text-[14px]">
-                  <span className="mr-3 text-xs uppercase tracking-[0.16em] text-slate-400">Tần suất</span>
+                  <span className="mr-3 text-xs text-slate-400">Tần suất</span>
                   {options.map((opt, i) => {
                     const selected = answers[q.id] === opt.value
                     return (
@@ -577,7 +566,7 @@ function ScreeningForm({ onSubmitGad7, onSubmitPhq9, isPending }) {
       </div>
 
       <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
-        <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
+        <span className="text-[11px] text-slate-400">
           {complete ? 'Đã trả lời đủ' : `Còn ${total - answeredCount} câu`}
         </span>
         <Button

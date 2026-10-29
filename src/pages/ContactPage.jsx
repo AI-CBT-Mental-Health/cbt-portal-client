@@ -55,12 +55,11 @@ export function ContactPage() {
       <section className="border-b border-slate-200">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="ed-rise lg:col-span-7">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-[11px] font-medium text-slate-500">
               Liên hệ
             </div>
             <h1
               className="mt-4 text-[56px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[72px]"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Kể chúng tôi
               <br />
@@ -70,7 +69,6 @@ export function ContactPage() {
           <div className="ed-fade lg:col-span-5 lg:pt-12" style={{ animationDelay: '120ms' }}>
             <p
               className="text-[20px] leading-[1.55] text-slate-700"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Một câu hỏi, một lời phàn nàn, hay chỉ muốn nói chuyện — đội ngũ
               MIND phản hồi trong vòng 24 giờ làm việc.
@@ -84,7 +82,7 @@ export function ContactPage() {
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-rose-700">
+              <div className="text-[11px] font-medium text-rose-700">
                 Đang trong khủng hoảng?
               </div>
               <p className="mt-1 text-[15px] text-rose-900">
@@ -98,12 +96,11 @@ export function ContactPage() {
                   href={`tel:${h.phone.replace(/\s/g, '')}`}
                   className="group"
                 >
-                  <div className="text-[11px] uppercase tracking-[0.16em] text-rose-700">
+                  <div className="text-[11px] text-rose-700">
                     {h.name}
                   </div>
                   <div
                     className="text-[28px] font-medium leading-none tracking-[-0.02em] text-rose-900 transition group-hover:text-rose-700"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {h.phone}
                   </div>
@@ -118,12 +115,11 @@ export function ContactPage() {
       <section className="py-20">
         <div className="mx-auto grid max-w-6xl gap-16 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-[11px] font-medium text-slate-500">
               Gửi tin nhắn
             </div>
             <h2
               className="mt-2 mb-10 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Viết cho chúng tôi.
             </h2>
@@ -131,7 +127,7 @@ export function ContactPage() {
               <div className="space-y-2">
                 <Label
                   htmlFor="name"
-                  className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500"
+                  className="text-[11px] font-medium text-slate-500"
                 >
                   Họ tên
                 </Label>
@@ -151,7 +147,7 @@ export function ContactPage() {
               <div className="space-y-2">
                 <Label
                   htmlFor="email"
-                  className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500"
+                  className="text-[11px] font-medium text-slate-500"
                 >
                   Email
                 </Label>
@@ -172,7 +168,7 @@ export function ContactPage() {
               <div className="space-y-2">
                 <Label
                   htmlFor="message"
-                  className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500"
+                  className="text-[11px] font-medium text-slate-500"
                 >
                   Bạn muốn nói gì?
                 </Label>
@@ -212,12 +208,11 @@ export function ContactPage() {
 
           {/* Contact info — 5-col, chỉ list ngắn */}
           <div className="lg:col-span-5">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-[11px] font-medium text-slate-500">
               Hoặc gọi trực tiếp
             </div>
             <h2
               className="mt-2 mb-10 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Nhanh hơn.
             </h2>
@@ -229,12 +224,11 @@ export function ContactPage() {
                     <div className="flex items-start gap-4">
                       <Icon className="h-5 w-5 text-slate-700" />
                       <div>
-                        <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+                        <div className="text-[11px] font-medium text-slate-500">
                           {b.title}
                         </div>
                         <div
                           className="mt-1 text-[22px] font-medium tracking-[-0.01em] text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {b.value}
                         </div>

@@ -99,7 +99,6 @@ export function AdminCoursesMarketingPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <div
                         className="truncate text-[15px] font-medium text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {c.title}
                       </div>

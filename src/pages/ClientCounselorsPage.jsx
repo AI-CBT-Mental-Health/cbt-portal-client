@@ -144,18 +144,17 @@ export function ClientCounselorsPage() {
       <div className="mx-auto max-w-5xl">
         {/* ─── Editorial header ─── */}
         <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
             <span>Xếp hạng · {displayList.length} tham vấn viên</span>
           </div>
 
           <h1
             className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Người phù hợp với
             <br />
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               hồ sơ
             </em>{' '}
             của bạn.
@@ -189,12 +188,11 @@ export function ClientCounselorsPage() {
             className="ed-fade mb-10 border-l-2 border-brand-600/60 pl-5"
             style={{ animationDelay: '220ms' }}
           >
-            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+            <div className="text-[11px] font-medium text-slate-400">
               AI phân tích
             </div>
             <p
               className="mt-2 text-[20px] font-medium leading-snug text-slate-800"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {aiMatching.isPending
                 ? 'Đang phân tích hồ sơ đánh giá ban đầu của bạn…'
@@ -202,7 +200,7 @@ export function ClientCounselorsPage() {
             </p>
             {aiSpecialties.length > 0 && (
               <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                <span className="text-[11px] text-slate-400">
                   Chuyên môn gợi ý
                 </span>
                 {aiSpecialties.map((s) => (
@@ -218,7 +216,7 @@ export function ClientCounselorsPage() {
         {/* ─── Lỗi tải danh sách xếp hạng ─── */}
         {(isRankedError || isFallbackError) && (
           <div className="ed-fade mb-8 border-l-2 border-rose-400/70 bg-rose-50/60 py-3 pl-4 pr-3">
-            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-rose-700">
+            <div className="text-[11px] font-medium text-rose-700">
               {!isFallbackError && isRankedError
                 ? 'Không tải được gợi ý'
                 : 'Không tải được danh sách'}
@@ -286,7 +284,7 @@ export function ClientCounselorsPage() {
               {/* Banner giải thích vì sao danh sách không có điểm xếp hạng */}
               {isFallback && (
                 <div className="mb-6 border-l-2 border-amber-400/70 bg-amber-50/50 py-3 pl-4 pr-3">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-amber-700">
+                  <div className="text-[11px] font-medium text-amber-700">
                     Chưa có gợi ý cá nhân
                   </div>
                   <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
@@ -447,7 +445,6 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
         <div className="sm:col-span-7">
           <h3
             className="text-[20px] font-medium leading-tight text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {c.fullName}
           </h3>
@@ -485,7 +482,7 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
               </span>
             ))}
             {c.crisisCompetent && (
-              <span className="ml-2 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-rose-700">
+              <span className="ml-2 inline-flex items-center gap-1 border border-rose-200 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
                 Khủng hoảng
               </span>
             )}
@@ -496,12 +493,12 @@ function CounselorRow({ counselor, index, isFallback = false, isComparing, onTog
         <div className="sm:col-span-3 sm:text-right">
           <div
             className="text-[40px] font-medium leading-none tabular-nums"
-            style={{ fontFamily: 'var(--font-serif)', color: matchTone }}
+            style={{ color: matchTone }}
           >
             {hasScore ? c.matchScore : '—'}
             {hasScore && <span className="ml-0.5 text-base text-slate-400">%</span>}
           </div>
-          <div className="mt-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
+          <div className="mt-1 text-[11px] text-slate-400">
             {hasScore ? 'Mức phù hợp' : 'Chưa xếp hạng'}
           </div>
           <div className="mt-3 text-[15px] font-medium text-slate-700 tabular-nums">
@@ -550,12 +547,11 @@ function CompareModal({ counselors, onClose }) {
         {/* Header */}
         <div className="flex items-baseline justify-between border-b border-slate-200 px-6 py-5">
           <div>
-            <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+            <div className="text-[11px] font-medium text-slate-400">
               So sánh
             </div>
             <h2
               className="mt-1 text-[24px] font-medium tracking-[-0.01em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {counselors.length} tham vấn viên
             </h2>
@@ -598,7 +594,6 @@ function CompareModal({ counselors, onClose }) {
 
                 <h3
                   className="mt-4 text-[18px] font-medium text-slate-900"
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {c.fullName}
                 </h3>
@@ -606,13 +601,12 @@ function CompareModal({ counselors, onClose }) {
 
                 {/* Match score */}
                 <div className="mt-5 border-t border-slate-200 pt-4">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                  <div className="text-[11px] font-medium text-slate-400">
                     Mức phù hợp
                   </div>
                   <div
                     className="mt-1 text-[36px] font-medium leading-none tabular-nums"
                     style={{
-                      fontFamily: 'var(--font-serif)',
                       color:
                         typeof c.matchScore !== 'number'
                           ? '#94a3b8'
@@ -664,7 +658,7 @@ function CompareModal({ counselors, onClose }) {
 function CompareField({ label, value }) {
   return (
     <div>
-      <dt className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+      <dt className="text-[11px] font-medium text-slate-400">
         {label}
       </dt>
       <dd className="mt-0.5 text-[14px] text-slate-900">

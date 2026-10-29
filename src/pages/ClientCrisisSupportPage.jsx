@@ -214,7 +214,7 @@ function Step1Hotlines({ hotlines, isLoading, plan, updatePlan, onContinue }) {
               <CardContent className="p-5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="text-xs font-semibold uppercase text-[var(--color-muted)]">
+                    <div className="text-xs font-semibold text-[var(--color-muted)]">
                       {h.type === 'crisis' && '🌃 Khủng hoảng'}
                       {h.type === 'emergency' && '🚨 Cấp cứu'}
                       {h.type === 'psychological' && '🧠 Tâm lý'}

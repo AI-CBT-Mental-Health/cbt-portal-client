@@ -250,17 +250,16 @@ function ReviewRow({ request }) {
           <div className="flex flex-wrap items-center gap-2">
             <span
               className="text-[17px] font-medium text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {request.clientName || 'Bệnh nhân'}
             </span>
             <span
-              className={cn('text-[11px] font-medium uppercase tracking-[0.14em]', statusMeta.tone)}
+              className={cn('text-[11px] font-medium', statusMeta.tone)}
             >
               {statusMeta.label}
             </span>
             {request.origin === 'supervisor' && (
-              <span className="text-[11px] uppercase tracking-[0.14em] text-slate-400">
+              <span className="text-[11px] text-slate-400">
                 · đề xuất của giám sát viên
               </span>
             )}
@@ -293,7 +292,7 @@ function ReviewRow({ request }) {
           />
           <IntakeMetric label="GAD-7" value={request.intake.gad7Score} max={21} severity={null} />
           <div>
-            <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+            <div className="text-[11px] font-medium text-slate-400">
               Mức độ
             </div>
             <div
@@ -309,7 +308,7 @@ function ReviewRow({ request }) {
             )}
           </div>
           <div>
-            <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+            <div className="text-[11px] font-medium text-slate-400">
               Nhóm tuổi
             </div>
             <div className="mt-1 text-[15px] text-slate-800">{request.intake.ageGroup || '—'}</div>
@@ -324,7 +323,7 @@ function ReviewRow({ request }) {
       {/* Mục tiêu */}
       {request.intake?.broadGoal && (
         <p className="mt-3 border-l-2 border-slate-200 pl-3 text-[13px] leading-relaxed text-slate-600">
-          <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+          <span className="text-[11px] font-medium text-slate-400">
             Mục tiêu
           </span>
           <br />
@@ -384,7 +383,7 @@ function ReviewRow({ request }) {
 
           {mode !== null && (
             <div className="border border-slate-200 bg-slate-50/70 p-4">
-              <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+              <div className="mb-2 text-[11px] font-medium text-slate-500">
                 {mode === 'suggest' ? 'Đề xuất bác sĩ khác' : 'Lý do từ chối'}
               </div>
 
@@ -401,7 +400,7 @@ function ReviewRow({ request }) {
 
               {mode === 'suggest' && (
                 <div className="mt-3">
-                  <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                  <div className="mb-1.5 text-[11px] font-medium text-slate-500">
                     Bác sĩ đề xuất
                   </div>
                   <Select
@@ -484,7 +483,7 @@ function IntakeMetric({ label, value, max, severity }) {
   const meta = severity ? SEVERITY_META[severity] : null
   return (
     <div>
-      <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400">
+      <div className="text-[11px] font-medium text-slate-400">
         {label}
       </div>
       <div

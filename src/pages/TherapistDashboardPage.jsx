@@ -114,7 +114,6 @@ export function TherapistDashboardPage() {
                       <div className="flex w-16 shrink-0 flex-col items-start">
                         <span
                           className="text-[22px] font-medium leading-tight tabular-nums text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {time}
                         </span>
@@ -125,7 +124,6 @@ export function TherapistDashboardPage() {
                       <div className="flex-1 min-w-0 border-l border-slate-200 pl-4">
                         <div
                           className="truncate text-[16px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {item.clientName || item.title || 'Buổi hẹn'}
                         </div>
@@ -170,7 +168,6 @@ export function TherapistDashboardPage() {
                       <div className="min-w-0 flex-1">
                         <div
                           className="text-[15px] font-medium text-slate-900"
-                          style={{ fontFamily: 'var(--font-serif)' }}
                         >
                           {a.title || 'Cảnh báo'}
                         </div>
@@ -238,7 +235,6 @@ export function TherapistDashboardPage() {
                     <span
                       className="text-[28px] font-medium leading-none tabular-nums"
                       style={{
-                        fontFamily: 'var(--font-serif)',
                         color: severity ? severityColor(severity) : '#0f172a',
                       }}
                     >

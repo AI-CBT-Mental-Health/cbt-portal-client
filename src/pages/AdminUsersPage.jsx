@@ -171,7 +171,6 @@ export function AdminUsersPage() {
                   <div className="min-w-0 flex-1">
                     <div
                       className="truncate text-[15px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {u.fullName}
                     </div>
@@ -184,13 +183,12 @@ export function AdminUsersPage() {
                       <span
                         className="text-[18px] font-medium tabular-nums"
                         style={{
-                          fontFamily: 'var(--font-serif)',
                           color: u.phq9Score >= 15 ? '#ef4444' : u.phq9Score >= 10 ? '#f59e0b' : '#0f172a',
                         }}
                       >
                         {u.phq9Score}
                       </span>
-                      <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                      <div className="text-[11px] text-slate-400">
                         PHQ-9
                       </div>
                     </div>
@@ -199,12 +197,12 @@ export function AdminUsersPage() {
                   {/* Role + status + hard-block stack */}
                   <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                     {u.hardBlock && (
-                      <Badge variant="high" className="text-[10px]">
+                      <Badge variant="high" className="text-[11px]">
                         <ShieldAlert className="mr-1 inline h-3 w-3" />
                         Bị chặn
                       </Badge>
                     )}
-                    <Badge variant="brand" className="text-[10px]">
+                    <Badge variant="brand" className="text-[11px]">
                       {ROLE_LABELS[u.role] || u.role}
                     </Badge>
                     <Badge
@@ -215,7 +213,7 @@ export function AdminUsersPage() {
                             ? 'warning'
                             : 'high'
                       }
-                      className="text-[10px]"
+                      className="text-[11px]"
                     >
                       {u.status}
                     </Badge>

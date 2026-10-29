@@ -578,11 +578,11 @@ function ConfirmStep({ quiz, clients, dueDate, curricula, placementFor }) {
               <span className="font-semibold">{client.fullName || client.name}</span>
               {curriculum ? (
                 <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
-                  <Badge variant="brand" className="text-[10px]">
+                  <Badge variant="brand" className="text-[11px]">
                     {curriculum.shortTitle || curriculum.title}
                   </Badge>
                   {session && (
-                    <Badge variant="info" className="text-[10px]">
+                    <Badge variant="info" className="text-[11px]">
                       {/* curricula.json đã để sẵn "Buổi N —" trong title. */}
                       {/^Buổi\s*\d+/i.test(session.title || '')
                         ? session.title

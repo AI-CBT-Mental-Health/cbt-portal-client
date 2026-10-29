@@ -17,9 +17,9 @@ export const ANIMATION = {
 
   // cubic-bezier easing curves
   easing: {
-    soft: 'cubic-bezier(0.075, 0.82, 0.165, 1)',     // 573 signature
-    snap: 'cubic-bezier(0.4, 0, 0.2, 1)',            // material standard
-    bounce: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+    soft: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+    snap: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    spring: 'cubic-bezier(0.34, 1.2, 0.64, 1)',
   },
 
   // scroll thresholds
@@ -39,58 +39,43 @@ export const BREAKPOINTS = {
 }
 
 export const COLORS = {
-  // Brand palette (mirror of CSS @theme tokens)
-  // Healthcare Teal-Sage-Navy — clinical professional, calming, trustworthy
+  // One accent (brand) on Apple neutral greys.
   brand: {
-    50: '#e6f4f3',
-    100: '#cce8e6',
-    300: '#66b9b4',
-    500: '#2D8B8B',
-    600: '#237171',
-    700: '#1a5a5a',
+    50: '#eef8fa',
+    100: '#d3eef2',
+    300: '#6cc4d1',
+    500: '#0b93a6',
+    600: '#007c8c',
+    700: '#006674',
   },
   secondary: {
-    400: '#8BCFB4',
-    500: '#6db893',
+    400: '#4cc46e',
+    500: '#34c759',
   },
   risk: {
-    low: '#6db893',
-    medium: '#d4a574',
-    high: '#ef4444',
+    low: '#34c759',
+    medium: '#ff9f0a',
+    high: '#ff3b30',
   },
   semantic: {
-    success: '#6db893',
-    warning: '#d4a574',
-    danger: '#dc2626',
-    info: '#0EA5E9',
+    success: '#34c759',
+    warning: '#ff9f0a',
+    danger: '#d70015',
+    info: '#0071e3',
   },
 }
 
 export const SHADOWS = {
-  card: '0 1px 3px rgba(15, 42, 71, 0.04), 0 1px 2px rgba(15, 42, 71, 0.06)',
-  cardHover: '0 12px 28px rgba(15, 42, 71, 0.08), 0 4px 8px rgba(15, 42, 71, 0.04)',
-  glass: '0 4px 24px rgba(15, 42, 71, 0.06)',
-  glowBrand: '0 8px 24px rgba(45, 139, 139, 0.28)',
-  glowBrandHover: '0 12px 32px rgba(45, 139, 139, 0.4)',
-  emergency: '0 8px 28px rgba(239, 68, 68, 0.18)',
+  card: '0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04)',
+  cardHover: '0 2px 8px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08)',
+  glass: '0 8px 32px rgba(0, 0, 0, 0.08)',
+  emergency: '0 4px 16px rgba(215, 0, 21, 0.12)',
 }
 
 export const RADIUS = {
-  card: 16,
+  card: 20,
   pill: 9999,
-  btn: 10,
-}
-
-export const GRADIENTS = {
-  eduwell: 'linear-gradient(135deg, #2D8B8B 0%, #8BCFB4 100%)',
-  brand: 'linear-gradient(-145deg, #2D8B8B 0%, #8BCFB4 100%)',
-  heroWash:
-    'linear-gradient(135deg, rgba(45, 139, 139, 0.06) 0%, rgba(139, 207, 180, 0.06) 100%)',
-  ctaWash:
-    'linear-gradient(135deg, rgba(45, 139, 139, 0.10) 0%, rgba(139, 207, 180, 0.10) 100%)',
-  glass:
-    'linear-gradient(135deg, var(--color-emerald) 0%, var(--color-gold) 100%)',
-  emergency: 'linear-gradient(135deg, #fee2e2 0%, #fef3c7 100%)',
+  btn: 12,
 }
 
 export const DESIGN_TOKENS = {
@@ -99,7 +84,6 @@ export const DESIGN_TOKENS = {
   COLORS,
   SHADOWS,
   RADIUS,
-  GRADIENTS,
 }
 
 export default DESIGN_TOKENS

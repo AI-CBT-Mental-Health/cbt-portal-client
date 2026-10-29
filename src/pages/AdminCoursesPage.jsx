@@ -154,7 +154,7 @@ export function AdminCoursesPage() {
         animationDelay={220}
         meta={
           <div className="flex items-center gap-3">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-slate-400 tabular-nums">
+            <span className="text-[11px] text-slate-400 tabular-nums">
               {curricula.length} bộ
             </span>
             <button
@@ -196,7 +196,6 @@ export function AdminCoursesPage() {
 
                     <div
                       className="line-clamp-2 text-[18px] font-medium leading-tight text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {c.title}
                     </div>
@@ -206,7 +205,7 @@ export function AdminCoursesPage() {
 
                     <div className="flex flex-wrap gap-1.5">
                       {c.targetSpecialty?.slice(0, 3).map((s) => (
-                        <Badge key={s} variant="brand" className="text-[10px]">
+                        <Badge key={s} variant="brand" className="text-[11px]">
                           {s}
                         </Badge>
                       ))}
@@ -234,12 +233,12 @@ export function AdminCoursesPage() {
                     </div>
 
                     <div>
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                      <p className="mb-1 text-[11px] font-bold text-slate-400">
                         Techniques
                       </p>
                       <div className="flex flex-wrap gap-1">
                         {c.techniques?.slice(0, 3).map((t) => (
-                          <Badge key={t} variant="info" className="text-[10px]">
+                          <Badge key={t} variant="info" className="text-[11px]">
                             <Sparkles className="mr-1 inline h-3 w-3" />
                             {t}
                           </Badge>
@@ -247,7 +246,7 @@ export function AdminCoursesPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 text-[10px] italic text-slate-400">
+                    <div className="flex items-center gap-1 text-[11px] italic text-slate-400">
                       <BookOpen className="h-3 w-3" />
                       {c.source}
                     </div>

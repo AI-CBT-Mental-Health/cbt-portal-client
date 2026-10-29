@@ -225,18 +225,18 @@ export function ClientIntakePage() {
         <aside className="lg:col-span-5">
           <div className="sticky top-8">
             {/* Issue / breadcrumb — kiểu tạp chí */}
-            <div className="ed-fade mb-8 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+            <div className="ed-fade mb-8 flex items-center gap-3 text-[11px] font-medium text-slate-500">
               <span className="h-px w-6 bg-slate-400" />
               <span>Số 01 · Intake</span>
             </div>
 
             {/* Câu mở lớn — serif, dùng font hệ thống serif */}
             <h1 className="ed-rise text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)', animationDelay: '80ms' }}>
+                style={{ animationDelay: '80ms' }}>
               Một khởi đầu
               <br />
               <em className="not-italic">
-                <span className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+                <span className="not-italic text-brand-600">
                   nhỏ
                 </span>
               </em>{' '}
@@ -262,11 +262,10 @@ export function ClientIntakePage() {
             >
               <p
                 className="text-[20px] font-medium leading-snug text-slate-800"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {PULL_QUOTES[step - 1]}
               </p>
-              <footer className="mt-3 text-xs uppercase tracking-[0.16em] text-slate-400">
+              <footer className="mt-3 text-xs text-slate-400">
                 — {STEP_LABELS[step - 1]}
               </footer>
             </blockquote>
@@ -275,11 +274,10 @@ export function ClientIntakePage() {
             <div className="ed-fade mt-12 flex items-end gap-4" style={{ animationDelay: '420ms' }}>
               <div
                 className="text-[88px] font-medium leading-none text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {String(step).padStart(2, '0')}
               </div>
-              <div className="pb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+              <div className="pb-3 text-[11px] font-medium text-slate-500">
                 <div>trên</div>
                 <div>{String(totalSteps).padStart(2, '0')} phần</div>
               </div>
@@ -293,7 +291,7 @@ export function ClientIntakePage() {
                   style={{ width: `${(step / totalSteps) * 100}%` }}
                 />
               </div>
-              <div className="mt-2 flex justify-between text-[10px] uppercase tracking-[0.16em] text-slate-400">
+              <div className="mt-2 flex justify-between text-[11px] text-slate-400">
                 <span>Bắt đầu</span>
                 <span>Hoàn thành</span>
               </div>
@@ -325,7 +323,7 @@ export function ClientIntakePage() {
                 className="group inline-flex items-baseline gap-2 text-sm text-slate-500 transition hover:text-slate-900"
               >
                 <span className="text-lg leading-none transition group-hover:-translate-x-0.5">←</span>
-                <span className="uppercase tracking-[0.16em]">Quay lại</span>
+                <span>Quay lại</span>
               </button>
 
               {step < totalSteps ? (
@@ -336,10 +334,10 @@ export function ClientIntakePage() {
                   className="group inline-flex items-baseline gap-3 text-base font-medium text-slate-900 transition disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   {scorePhq9Mutation.isPending ? (
-                    <span className="text-sm uppercase tracking-[0.16em] text-slate-500">Đang lưu…</span>
+                    <span className="text-sm text-slate-500">Đang lưu…</span>
                   ) : (
                     <>
-                      <span className="uppercase tracking-[0.16em]">
+                      <span>
                         {canProceed() ? 'Tiếp tục' : 'Hoàn thành phần này'}
                       </span>
                       <span className="text-xl leading-none transition group-hover:translate-x-1">→</span>
@@ -354,10 +352,10 @@ export function ClientIntakePage() {
                   className="group inline-flex items-baseline gap-3 text-base font-medium text-slate-900 transition disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   {scorePhq9Mutation.isPending ? (
-                    <span className="text-sm uppercase tracking-[0.16em] text-slate-500">Đang hoàn tất…</span>
+                    <span className="text-sm text-slate-500">Đang hoàn tất…</span>
                   ) : (
                     <>
-                      <span className="uppercase tracking-[0.16em]">Hoàn thành & gặp tham vấn viên</span>
+                      <span>Hoàn thành & gặp tham vấn viên</span>
                       <span className="text-xl leading-none transition group-hover:translate-x-1">→</span>
                     </>
                   )}
@@ -393,14 +391,13 @@ function Step1Consent({ data, updateData, canProceed, onBegin }) {
   return (
     <div>
       {/* Eyebrow */}
-      <div className="ed-fade mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+      <div className="ed-fade mb-3 text-[11px] font-medium text-slate-500">
         <span className="text-slate-900">Một.</span> Đồng ý
       </div>
 
       {/* Section title lớn — serif, kiểu chapter */}
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Trước khi ta bắt đầu,
         <br />
@@ -413,12 +410,11 @@ function Step1Consent({ data, updateData, canProceed, onBegin }) {
           <li key={t.n} className="ed-rise flex gap-6" style={{ animationDelay: `${100 + i * 100}ms` }}>
             <span
               className="w-12 shrink-0 text-3xl font-medium leading-none text-slate-300"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               {t.n}
             </span>
             <div className="flex-1 border-t border-slate-200 pt-2">
-              <h3 className="text-lg font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
+              <h3 className="text-lg font-medium text-slate-900">
                 {t.title}
               </h3>
               <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{t.desc}</p>
@@ -549,7 +545,7 @@ function BreathAnchor({ ready, onClick }) {
         >
           <span className="flex flex-col items-center leading-none">
             <Wind className="h-4 w-4 opacity-60" strokeWidth={1.5} />
-            <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.2em] opacity-80">
+            <span className="mt-1 text-[11px] font-medium opacity-80">
               {ready ? 'Sẵn sàng' : 'Chưa'}
             </span>
           </span>
@@ -559,7 +555,6 @@ function BreathAnchor({ ready, onClick }) {
       <div className="text-center">
         <div
           className="text-base font-medium text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {phaseLabel}
         </div>
@@ -582,14 +577,13 @@ function Step2Phq9({ data, updateData }) {
   return (
     <div>
       {/* Eyebrow */}
-      <div className="ed-fade mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+      <div className="ed-fade mb-3 text-[11px] font-medium text-slate-500">
         <span className="text-slate-900">Hai.</span> Lắng nghe
       </div>
 
       {/* Section title — serif */}
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Trong <em className="italic text-brand-700">hai tuần</em> qua,
         <br />
@@ -605,7 +599,6 @@ function Step2Phq9({ data, updateData }) {
       <div className="ed-fade mt-8 flex items-baseline gap-3 border-b border-slate-200 pb-4" style={{ animationDelay: '220ms' }}>
         <span
           className="text-4xl font-medium leading-none text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           {String(answeredCount).padStart(2, '0')}
         </span>
@@ -613,7 +606,7 @@ function Step2Phq9({ data, updateData }) {
           / {String(total).padStart(2, '0')} câu đã trả lời
         </span>
         {answeredCount === total && (
-          <span className="ml-auto text-[11px] font-medium uppercase tracking-[0.18em] text-emerald-700">
+          <span className="ml-auto text-[11px] font-medium text-emerald-700">
             ✓ đủ rồi
           </span>
         )}
@@ -634,7 +627,6 @@ function Step2Phq9({ data, updateData }) {
                   className={`text-base font-medium tabular-nums transition ${
                     answered ? 'text-slate-900' : 'text-slate-300'
                   }`}
-                  style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </span>
@@ -645,7 +637,7 @@ function Step2Phq9({ data, updateData }) {
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-2 pl-10 text-[14px]">
-                <span className="mr-3 text-xs uppercase tracking-[0.16em] text-slate-400">Tần suất</span>
+                <span className="mr-3 text-xs text-slate-400">Tần suất</span>
                 {PHQ9_OPTIONS.map((opt, i) => {
                   const selected = data.phqAnswers[q.id] === opt.value
                   return (
@@ -703,13 +695,12 @@ function Step3IntakeText({ data, updateData }) {
 
   return (
     <div>
-      <div className="ed-fade mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+      <div className="ed-fade mb-3 text-[11px] font-medium text-slate-500">
         <span className="text-slate-900">Ba.</span> Câu chuyện
       </div>
 
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Bạn đang mang
         <br />
@@ -723,7 +714,7 @@ function Step3IntakeText({ data, updateData }) {
 
       {/* Mô tả — full-bleed textarea không border, chỉ underline */}
       <div className="ed-fade mt-10" style={{ animationDelay: '220ms' }}>
-        <label htmlFor="intake-description" className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+        <label htmlFor="intake-description" className="mb-2 block text-[11px] font-medium text-slate-500">
           Mô tả tự do
         </label>
         <textarea
@@ -733,7 +724,6 @@ function Step3IntakeText({ data, updateData }) {
           placeholder="Mình cảm thấy..."
           rows={6}
           className="w-full resize-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-3 text-[19px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-          style={{ fontFamily: 'var(--font-serif)' }}
         />
         <div className="mt-2 flex items-baseline justify-between text-[12px]">
           <span className="text-slate-400">
@@ -789,12 +779,11 @@ function LifestyleGroup({ n, label, helper, options, value, onChange }) {
     <div className="ed-rise">
       <div className="grid gap-2 border-t border-slate-300 pt-4 sm:grid-cols-12 sm:gap-6">
         <div className="sm:col-span-3">
-          <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+          <div className="text-[11px] font-medium text-slate-400">
             {n}
           </div>
           <h3
             className="mt-1 text-xl font-medium text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {label}
           </h3>
@@ -864,13 +853,12 @@ function Step4Goals({ data, updateData }) {
 
   return (
     <div>
-      <div className="ed-fade mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+      <div className="ed-fade mb-3 text-[11px] font-medium text-slate-500">
         <span className="text-slate-900">Bốn.</span> Hướng đi
       </div>
 
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Nếu mọi thứ
         <br />
@@ -881,13 +869,12 @@ function Step4Goals({ data, updateData }) {
 
       {/* Mục tiêu chính — kiểu quote kéo dài */}
       <div className="ed-fade mt-10" style={{ animationDelay: '160ms' }}>
-        <label htmlFor="broad-goal" className="mb-2 block text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+        <label htmlFor="broad-goal" className="mb-2 block text-[11px] font-medium text-slate-500">
           Mục tiêu chính <span className="text-rose-500">*</span>
         </label>
         <div className="relative">
           <span
             className="absolute left-0 top-0 select-none text-5xl leading-none text-slate-200"
-            style={{ fontFamily: 'var(--font-serif)' }}
             aria-hidden="true"
           >
             “
@@ -901,7 +888,6 @@ function Step4Goals({ data, updateData }) {
             placeholder="Mình muốn…"
             rows={3}
             className="w-full resize-none border-0 border-b-2 border-slate-200 bg-transparent px-8 pb-2 pt-1 text-[19px] leading-relaxed text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-            style={{ fontFamily: 'var(--font-serif)' }}
           />
         </div>
         <p className="mt-2 text-[12px] text-slate-500">
@@ -912,7 +898,7 @@ function Step4Goals({ data, updateData }) {
       {/* Mục tiêu phổ biến — list editorial, ngăn bằng rule mỏng */}
       <div className="ed-fade mt-14" style={{ animationDelay: '240ms' }}>
         <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+          <span className="text-[11px] font-medium text-slate-500">
             Hoặc chọn nhanh
           </span>
           {selectedCount > 0 && (
@@ -991,13 +977,12 @@ function Step5Suitability({ data, updateData }) {
 
   return (
     <div>
-      <div className="ed-fade mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+      <div className="ed-fade mb-3 text-[11px] font-medium text-slate-500">
         <span className="text-slate-900">Năm.</span> Khả năng
       </div>
 
       <h2
         className="ed-rise text-[34px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-        style={{ fontFamily: 'var(--font-serif)' }}
       >
         Ba câu cuối —
         <br />
@@ -1037,13 +1022,12 @@ function Step5Suitability({ data, updateData }) {
       <div className="ed-fade mt-16 border-t border-slate-300 pt-6" style={{ animationDelay: '500ms' }}>
         <p
           className="text-[20px] font-medium leading-snug text-slate-900"
-          style={{ fontFamily: 'var(--font-serif)' }}
         >
           Khi bạn sẵn sàng, hệ thống sẽ gợi ý{' '}
           <em className="italic text-brand-700">ba đến năm tham vấn viên</em>{' '}
           phù hợp nhất — dựa trên câu chuyện, mục tiêu và nhịp sống của bạn.
         </p>
-        <p className="mt-3 text-[12px] uppercase tracking-[0.18em] text-slate-400">
+        <p className="mt-3 text-[12px] text-slate-400">
           Bạn luôn có thể quay lại điều chỉnh.
         </p>
       </div>
@@ -1060,12 +1044,11 @@ function EditorialQuestion({ n, question, options, value, onChange }) {
     <div className="ed-rise">
       <div className="grid gap-6 border-t border-slate-300 pt-4 sm:grid-cols-12">
         <div className="sm:col-span-4">
-          <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+          <div className="text-[11px] font-medium text-slate-400">
             {n}
           </div>
           <h3
             className="mt-1 text-xl font-medium leading-snug text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {question}
           </h3>

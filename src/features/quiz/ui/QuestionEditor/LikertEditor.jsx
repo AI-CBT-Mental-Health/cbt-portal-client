@@ -23,7 +23,7 @@ export function LikertEditor({ question, onChange, onRemove, index }) {
         <div className="space-y-1.5">
           {question.scale.map((label, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">
                 {i + 1}
               </span>
               <Input
@@ -59,7 +59,7 @@ export function LikertEditor({ question, onChange, onRemove, index }) {
             <Plus className="mr-1 h-3 w-3" /> Thêm mức
           </Button>
         )}
-        <p className="text-[10px] text-[var(--color-muted)]">
+        <p className="text-[11px] text-[var(--color-muted)]">
           Likert là self-reported — không có đáp án đúng, chỉ ghi nhận phản hồi.
         </p>
       </div>

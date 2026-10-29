@@ -94,18 +94,17 @@ export function ClientDashboardPage() {
       <div className="mx-auto max-w-4xl">
         {/* ─── Welcome ─── */}
         <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
             <span className="h-px w-6 bg-slate-400" />
             <span>Xin chào</span>
           </div>
 
           <h1
             className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Chào {user?.fullName?.split(' ').pop() ?? 'bạn'},
             <br />
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               hành trình
             </em>{' '}
             hôm nay.
@@ -163,7 +162,7 @@ export function ClientDashboardPage() {
             {/* Counselor */}
             {data?.counselor ? (
               <div className="flex-1">
-                <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                <div className="text-[11px] font-medium text-slate-400">
                   Tham vấn viên
                 </div>
                 <div className="mt-3 flex items-center gap-4">
@@ -174,7 +173,7 @@ export function ClientDashboardPage() {
                     </svg>
                   </div>
                   <div>
-                    <div className="text-[17px] font-medium text-slate-900" style={{ fontFamily: 'var(--font-serif)' }}>
+                    <div className="text-[17px] font-medium text-slate-900">
                       {data.counselor.title} {data.counselor.fullName}
                     </div>
                     <div className="mt-0.5 text-[13px] text-slate-500">
@@ -198,7 +197,7 @@ export function ClientDashboardPage() {
               </div>
             ) : (
               <div className="flex-1">
-                <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+                <div className="text-[11px] font-medium text-slate-400">
                   Tham vấn viên
                 </div>
                 <p className="mt-3 text-[15px] leading-relaxed text-slate-500">
@@ -209,20 +208,20 @@ export function ClientDashboardPage() {
 
             {/* PHQ-9 stat */}
             <div className="shrink-0 sm:text-right">
-              <div className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
+              <div className="text-[11px] font-medium text-slate-400">
                 PHQ-9 gần nhất
               </div>
               {isLoading ? (
                 <div className="mt-2 h-10 w-16 animate-pulse rounded bg-slate-100" />
               ) : phq9Score == null ? (
-                <div className="mt-2 text-[28px] font-medium text-slate-300 tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>
+                <div className="mt-2 text-[28px] font-medium text-slate-300 tabular-nums">
                   —
                 </div>
               ) : (
                 <div className="mt-2 text-right">
                   <div
                     className="text-[42px] font-medium leading-none text-slate-900 tabular-nums"
-                    style={{ fontFamily: 'var(--font-serif)', color: severityColor(phq9Severity?.level) }}
+                    style={{ color: severityColor(phq9Severity?.level) }}
                   >
                     {phq9Score}
                     <span className="ml-1 text-base text-slate-400">/ 27</span>
@@ -253,7 +252,6 @@ export function ClientDashboardPage() {
           <div className="mb-5 flex items-baseline justify-between border-b border-slate-200 pb-2">
             <h2
               className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Điều bạn có thể làm
             </h2>
@@ -303,7 +301,6 @@ export function ClientDashboardPage() {
             <div className="mb-5 flex items-baseline justify-between">
               <h2
                 className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Theo dõi
               </h2>
@@ -313,7 +310,7 @@ export function ClientDashboardPage() {
               {data?.safetyPlan && (
                 <div className="ed-rise" style={{ animationDelay: '420ms' }}>
                   <div className="flex items-center justify-between">
-                    <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                    <div className="text-[11px] font-medium text-slate-500">
                       Safety Plan
                     </div>
                     <span
@@ -352,7 +349,7 @@ export function ClientDashboardPage() {
               {(data?.counts?.moodLogs ?? 0) > 0 && (
                 <div className="ed-rise" style={{ animationDelay: '440ms' }}>
                   <div className="flex items-center justify-between">
-                    <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+                    <div className="text-[11px] font-medium text-slate-500">
                       Mood log
                     </div>
                     <span className="text-[12px] font-medium text-brand-600">
@@ -379,7 +376,6 @@ export function ClientDashboardPage() {
           <div className="mb-5 flex items-baseline justify-between border-b border-slate-200 pb-2">
             <h2
               className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Phiên sắp tới
             </h2>
@@ -408,7 +404,6 @@ export function ClientDashboardPage() {
                   <div>
                     <div
                       className="text-[16px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {s.title}
                     </div>
@@ -418,7 +413,7 @@ export function ClientDashboardPage() {
                     </div>
                   </div>
                   <div className="shrink-0">
-                    <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                    <span className="text-[11px] font-medium text-slate-400">
                       {s.duration} phút
                     </span>
                   </div>

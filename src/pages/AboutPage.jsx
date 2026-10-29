@@ -44,24 +44,22 @@ export function AboutPage() {
       {/* Hero — title lớn, drop-cap prose */}
       <section className="border-b border-slate-200">
         <div className="mx-auto max-w-4xl px-4 py-24 sm:px-6 lg:px-8">
-          <div className="ed-rise text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+          <div className="ed-rise text-[11px] font-medium text-slate-500">
             Về chúng tôi
           </div>
           <h1
             className="mt-4 text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[80px]"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Câu chuyện
             <br />
             của{' '}
-            <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
+            <em className="not-italic text-brand-600">
               MIND
             </em>
             .
           </h1>
           <p
             className="mt-8 text-[22px] leading-[1.5] text-slate-700"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             Bắt đầu từ một nhóm bạn trẻ ở Hà Nội, sau một mùa hè mà ai cũng
             biết ai đang cần trợ giúp nhưng không biết gọi cho ai. Sáu năm sau,
@@ -84,17 +82,16 @@ export function AboutPage() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <p className="mt-3 text-[12px] uppercase tracking-[0.18em] text-slate-500">
+            <p className="mt-3 text-[12px] text-slate-500">
               Cộng đồng MIND · 2024
             </p>
           </div>
           <div className="ed-fade flex flex-col justify-center lg:col-span-5" style={{ animationDelay: '140ms' }}>
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-[11px] font-medium text-slate-500">
               Sứ mệnh
             </div>
             <h2
               className="mt-2 text-[36px] font-medium leading-[1.1] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Trị liệu cho mọi người Việt, không phải cho người có điều kiện.
             </h2>
@@ -113,7 +110,6 @@ export function AboutPage() {
                   <span
                     aria-hidden="true"
                     className="font-medium text-slate-400 tabular-nums"
-                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     0{i + 1}
                   </span>
@@ -129,12 +125,11 @@ export function AboutPage() {
       <section className="border-b border-slate-200 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="ed-rise mb-12 max-w-2xl">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-[11px] font-medium text-slate-500">
               Giá trị
             </div>
             <h2
               className="mt-2 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
             >
               Bốn nguyên tắc, không phải slogan.
             </h2>
@@ -148,7 +143,6 @@ export function AboutPage() {
                     <Icon className="col-span-2 h-6 w-6 text-slate-700 sm:col-span-1" />
                     <div
                       className="col-span-10 text-[24px] font-medium tracking-[-0.01em] text-slate-900 sm:col-span-3"
-                      style={{ fontFamily: 'var(--font-serif)' }}
                     >
                       {v.title}
                     </div>
@@ -168,12 +162,11 @@ export function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="ed-rise mb-10 flex items-end justify-between gap-6">
             <div>
-              <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
+              <div className="text-[11px] font-medium text-slate-500">
                 Đội ngũ
               </div>
               <h2
                 className="mt-2 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-                style={{ fontFamily: 'var(--font-serif)' }}
               >
                 Người thật, việc thật.
               </h2>
@@ -206,7 +199,6 @@ export function AboutPage() {
                     <div className="col-span-10 sm:col-span-7">
                       <div
                         className="text-[18px] font-medium text-slate-900"
-                        style={{ fontFamily: 'var(--font-serif)' }}
                       >
                         {c.fullName}
                       </div>

@@ -100,7 +100,8 @@ describe('TherapistAssignmentsPage — editorial style', () => {
 
   it('KHÔNG dùng <Card> bao mỗi stat (4 stat card) — chỉ dùng EditorialStat', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).not.toContain('rounded-xl border')
+    expect(html).not.toContain('rounded-[var(--radius-card)]')
+    expect(html).not.toContain('shadow-[var(--shadow-card)]')
   })
 
   it('assignment row dùng EditorialRowList divide-y', () => {

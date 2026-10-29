@@ -48,7 +48,7 @@ export const ChatMessage = memo(function ChatMessage({
         >
           {isEncrypted && (
             <div
-              className="mb-1 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/80"
+              className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-white/80"
               title="Tin nhắn mã hoá đầu cuối"
             >
               <span className="h-1 w-1 rounded-full bg-white/80" />
@@ -60,7 +60,7 @@ export const ChatMessage = memo(function ChatMessage({
             {bodyText}
           </div>
 
-          <div className="mt-1 flex items-center justify-end gap-1.5 text-[10px] text-white/85">
+          <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/85">
             <span className="tabular-nums">{time}</span>
             <span
               aria-label={read ? 'Đã đọc' : 'Đã gửi'}
@@ -84,7 +84,7 @@ export const ChatMessage = memo(function ChatMessage({
       data-message-own="false"
     >
       <div className="flex w-8 shrink-0 justify-center pt-1">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[10px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[11px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
           {otherInitials}
         </div>
       </div>
@@ -97,17 +97,15 @@ export const ChatMessage = memo(function ChatMessage({
         {message.senderRole === 'counselor' && (
           <div
             className="mb-0.5 text-[11px] font-medium text-slate-500"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
-            {otherAlias} <span className="text-[9px] uppercase tracking-[0.18em] text-slate-400">· TVV</span>
+            {otherAlias} <span className="text-[11px] text-slate-400">· TVV</span>
           </div>
         )}
         {message.senderRole === 'supervisor' && (
           <div
             className="mb-0.5 text-[11px] font-medium text-slate-500"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
-            {otherAlias} <span className="text-[9px] uppercase tracking-[0.18em] text-brand-700">· Giám sát</span>
+            {otherAlias} <span className="text-[11px] text-brand-700">· Giám sát</span>
           </div>
         )}
 
@@ -120,7 +118,7 @@ export const ChatMessage = memo(function ChatMessage({
 
           {isEncrypted && (
             <div
-              className="mb-1 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-emerald-700"
+              className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-700"
               title="Tin nhắn mã hoá đầu cuối"
             >
               <span className="h-1 w-1 rounded-full bg-emerald-500" />
@@ -132,7 +130,7 @@ export const ChatMessage = memo(function ChatMessage({
             {bodyText}
           </div>
 
-          <div className="mt-1 flex items-center gap-1.5 pl-2 text-[10px] text-slate-400 tabular-nums">
+          <div className="mt-1 flex items-center gap-1.5 pl-2 text-[11px] text-slate-400 tabular-nums">
             <span>{time}</span>
           </div>
         </article>
@@ -165,14 +163,14 @@ function SystemMessage({ message }) {
     >
       <Link
         to={linkTarget}
-        className="group flex w-full max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-brand-200 bg-white px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-glow-brand"
+        className="group flex w-full max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-brand-200 bg-white px-4 py-3 shadow-sm transition-all hover:border-brand-400 hover:shadow-glow-brand"
         title={message.body || 'Bấm để mở'}
       >
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-brand-700">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-700">
             <GraduationCap className="h-3 w-3" />
             <span>{label}</span>
             <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-px text-emerald-700">
@@ -182,12 +180,11 @@ function SystemMessage({ message }) {
           </div>
           <div
             className="mt-0.5 truncate text-[15px] font-medium leading-snug text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {linkLabel}
           </div>
         </div>
-        <span className="shrink-0 text-[10px] font-medium tabular-nums text-slate-400">
+        <span className="shrink-0 text-[11px] font-medium tabular-nums text-slate-400">
           {time}
         </span>
         <span
