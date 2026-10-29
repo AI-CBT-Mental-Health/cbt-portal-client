@@ -10,15 +10,41 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useQuizzes: () => ({
     data: {
       assignments: [
-        { id: 'a1', quizTitle: 'Thought Record', clientName: 'Trần A', status: 'assigned', dueDate: '2026-10-20', score: null },
-        { id: 'a2', quizTitle: 'ABC Model', clientName: 'Nguyễn B', status: 'completed', dueDate: '2026-10-10', score: 85 },
-        { id: 'a3', quizTitle: 'SOLVED', clientName: 'Lê C', status: 'overdue', dueDate: '2026-10-08', score: 0 },
+        {
+          id: 'a1',
+          quizTitle: 'Thought Record',
+          clientName: 'Trần A',
+          status: 'assigned',
+          dueDate: '2026-10-20',
+          score: null,
+        },
+        {
+          id: 'a2',
+          quizTitle: 'ABC Model',
+          clientName: 'Nguyễn B',
+          status: 'completed',
+          dueDate: '2026-10-10',
+          score: 85,
+        },
+        {
+          id: 'a3',
+          quizTitle: 'SOLVED',
+          clientName: 'Lê C',
+          status: 'overdue',
+          dueDate: '2026-10-08',
+          score: 0,
+        },
       ],
     },
     isLoading: false,
@@ -40,8 +66,8 @@ vi.mock('@/features/quiz/ui/QuizAssignmentDialog', () => ({
 describe('TherapistAssignmentsPage — editorial style', () => {
   it('render EditorialHero với serif title + em', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('stats dùng EditorialStat (4 stat cells, serif tabular-nums)', () => {
@@ -51,13 +77,14 @@ describe('TherapistAssignmentsPage — editorial style', () => {
     expect(html).toContain('Đã nộp')
     expect(html).toContain('Quá hạn')
     expect(html).toContain('Điểm TB')
-    // Caption uppercase tracking-[0.16em]
-    expect(html).toContain('tracking-[0.16em]')
+    // Số tabular, caption không uppercase
+    expect(html).toContain('tabular-nums')
+    expect(html).not.toContain('tracking-[0.16em]')
   })
 
   it('tab dùng EditorialTabBar underline', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toMatch(/<span[^>]*bg-slate-900/)
     expect(html).toContain('Bài tập đã giao')
     expect(html).toContain('Soạn mới')
   })
@@ -66,7 +93,7 @@ describe('TherapistAssignmentsPage — editorial style', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
     // Status filter editorial dùng border-b-2 underline — không phải pill bg-eduwell
     // (status dot trong row CÓ THỂ dùng rounded-full — chỉ check filter)
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toMatch(/border-b-2[^"]*border-slate-900/)
     // Check filter không có gradient hero
     expect(html).not.toContain('from-brand-50 to-white')
   })

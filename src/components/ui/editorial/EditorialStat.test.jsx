@@ -18,22 +18,21 @@ describe('EditorialStat', () => {
     expect(html).toContain('42')
   })
 
-  it('value rendered serif 42px leading-none tabular-nums', () => {
+  it('value dùng số tabular 36px semibold, leading-none, không serif', () => {
     const html = renderToStaticMarkup(<EditorialStat value={7} />)
-    expect(html).toContain('var(--font-serif)')
-    expect(html).toMatch(/text-\[42px\]/)
+    expect(html).not.toContain('var(--font-serif)')
+    expect(html).toMatch(/text-4xl/)
     expect(html).toMatch(/leading-none/)
     expect(html).toContain('tabular-nums')
-    expect(html).toMatch(/font-medium/)
+    expect(html).toMatch(/font-semibold/)
   })
 
-  it('caption uppercase tracking-[0.16em] text-slate-500', () => {
+  it('caption chữ thường text-slate-500 (đạt tương phản AA)', () => {
     const html = renderToStaticMarkup(
       <EditorialStat value={7} caption="Khách hàng" />,
     )
     expect(html).toContain('Khách hàng')
-    expect(html).toContain('uppercase')
-    expect(html).toContain('tracking-[0.16em]')
+    expect(html).not.toContain('uppercase')
     expect(html).toContain('text-slate-500')
   })
 

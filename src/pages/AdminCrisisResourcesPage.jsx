@@ -80,7 +80,6 @@ export function AdminCrisisResourcesPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách hotline"
         meta={`${items.length} đường dây`}
         animationDelay={120}

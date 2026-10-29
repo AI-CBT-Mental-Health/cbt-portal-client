@@ -114,7 +114,6 @@ export function AdminReportsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-12">
       <EditorialHero
-        eyebrow="Một."
         title="Phân tích"
         em="lâm sàng"
         description="Tăng trưởng người dùng, phân bố PHQ-9, completion rate theo chương trình giảng dạy và chỉ số khủng hoảng."
@@ -122,7 +121,6 @@ export function AdminReportsPage() {
 
       {/* KPIs */}
       <EditorialSection
-        eyebrow="Hai."
         title="Chỉ số tổng quan"
         animationDelay={120}
       >
@@ -148,7 +146,6 @@ export function AdminReportsPage() {
 
       {/* Tăng trưởng 6 tháng */}
       <EditorialSection
-        eyebrow="Ba."
         title="Tăng trưởng người dùng 6 tháng"
         meta={`Tổng: ${totalGrowth} lượt`}
         animationDelay={220}
@@ -195,7 +192,6 @@ export function AdminReportsPage() {
 
       {/* PHQ-9 distribution */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Phân bố PHQ-9"
         meta={totalPhq9 > 0 ? `n=${totalPhq9}` : undefined}
         animationDelay={320}
@@ -248,7 +244,6 @@ export function AdminReportsPage() {
 
       {/* Curriculum Completion */}
       <EditorialSection
-        eyebrow="Năm."
         title="Tỷ lệ hoàn thành chương trình giảng dạy"
         meta={avgRate != null ? `Trung bình: ${avgRate}%` : undefined}
         animationDelay={420}

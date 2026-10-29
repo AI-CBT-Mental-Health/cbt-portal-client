@@ -1,4 +1,4 @@
-import { ArrowRight, Phone, Mail, MapPin } from 'lucide-react'
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -7,253 +7,193 @@ import {
   FaqAccordion,
   HowItWorks,
   MidCta,
-  NewsletterForm,
   ServicesGrid,
+  SmartImage,
+  StatsRow,
   TeamGrid,
   TestimonialsCarousel,
   VideoPlayer,
 } from '@/components/ui'
 import { EditorialKeyframes } from '@/components/ui/editorial'
 
+/**
+ * @file HomePage — public landing page.
+ *
+ * Redesign (Apple-style hierarchy):
+ *  - One h1, one primary action, one quiet secondary link. Press feedback on
+ *    every button (`active:scale-[0.97]`) and a 48px minimum touch target.
+ *  - Removed unsourced figures ("12,847 người dùng", "94% cải thiện PHQ-9",
+ *    "480+ tham vấn viên"). Real figures come from `StatsRow`, which only
+ *    renders when the API returns data and always shows each source.
+ *  - Removed the duplicated section headings: HowItWorks / FaqAccordion own
+ *    their heading, the page no longer adds a second one on top.
+ *  - Removed the newsletter block: there is no backend endpoint for it, so
+ *    the form only pretended to subscribe people. Re-add `NewsletterForm`
+ *    once an API exists.
+ *  - Crisis help is reachable from the first screen via an anchor link.
+ */
+
+const PRIMARY_CTA =
+  'group inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-600 px-6 text-base font-semibold text-white shadow-glow-brand transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-700 active:scale-[0.97]'
+const SECONDARY_CTA =
+  'inline-flex min-h-12 items-center rounded-full px-5 text-base font-semibold text-brand-700 transition-[transform,background-color] duration-150 hover:bg-brand-50 active:scale-[0.97]'
+const PRIMARY_CTA_ON_DARK =
+  'group inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-base font-semibold text-slate-900 transition-[transform,background-color] duration-150 hover:bg-brand-50 active:scale-[0.97]'
+const SECONDARY_CTA_ON_DARK =
+  'inline-flex min-h-12 items-center rounded-full border border-white/40 px-6 text-base font-semibold text-white transition-[transform,background-color,border-color] duration-150 hover:border-white hover:bg-white/10 active:scale-[0.97]'
+
 export function HomePage() {
   return (
     <>
       <EditorialKeyframes />
 
-      {/* Hero — magazine style: rộng hơn, headline 72px, lead prose bên phải.
-          Background: /images/home/atmosphere-plants-2.jpg — ảnh phòng khách nhiều
-          cây xanh, ngang rộng hợp banner + thoáng nên chữ đọc rõ qua scrim. */}
-      <section
-        id="home-editorial-hero"
-        className="relative overflow-hidden border-b border-slate-200"
-        style={{
-          backgroundImage: 'url(/images/home/atmosphere-plants-2.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-
-      >
-        {/* Scrim trắng + gradient trái→phải để giữ contrast cho chữ bên trái (heading)
-            trong khi vẫn show ảnh rõ về phía phải (lead prose) */}
-        <div
-          className="absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0.35) 100%)',
-          }}
-        />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="ed-rise lg:col-span-7">
-            <div className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Đang hoạt động · 12,847 người dùng
-            </div>
+      {/* Hero: one h1, one primary action. Crisis help is one tap away. */}
+      <section aria-labelledby="home-hero-title" className="relative overflow-hidden bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-24 lg:pt-20">
+          <div className="ed-rise lg:col-span-6">
+            <p className="text-sm font-semibold text-brand-700">
+              Trị liệu nhận thức hành vi (CBT) cho người Việt
+            </p>
             <h1
-              className="text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[80px]"
-              style={{ fontFamily: 'var(--font-serif)' }}
+              id="home-hero-title"
+              className="mt-3 text-balance text-[length:clamp(2.5rem,5.5vw,4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-slate-900"
             >
-              Sức khỏe
-              <br />
-              tinh thần —{' '}
-              <em className="bg-gradient-to-r from-brand-700 to-emerald-700 bg-clip-text italic text-transparent">
-                không
-              </em>{' '}
-              xa xôi.
+              Chăm sóc tinh thần,{' '}
+              <em className="not-italic text-brand-600">dễ bắt đầu hơn bạn nghĩ.</em>
             </h1>
-          </div>
-          <div className="ed-fade flex flex-col justify-end lg:col-span-5" style={{ animationDelay: '160ms' }}>
-            <p
-              className="text-[20px] leading-[1.55] text-slate-700"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              MIND đưa trị liệu nhận thức hành vi (CBT) — phương pháp đã qua hàng
-              nghìn thử nghiệm lâm sàng — đến gần hơn với người Việt. Không qua
-              loa, không quảng cáo đường. Chỉ một cú click.
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+              MIND đưa CBT, phương pháp có nhiều bằng chứng nghiên cứu, đến gần hơn với bạn qua bài
+              đánh giá PHQ-9, bài tập hằng ngày và tham vấn viên được kiểm chứng.
             </p>
-            <div className="mt-8 flex items-center gap-3">
-              <Link
-                to="/register"
-                style={{ color: '#ffffff' }}
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-slate-900 px-6 text-[15px] font-bold shadow-sm transition hover:bg-brand-700"
-              >
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/register" className={PRIMARY_CTA}>
                 Bắt đầu miễn phí
-                <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  strokeWidth={2.5}
+                  aria-hidden="true"
+                />
               </Link>
-              <Link
-                to="/about"
-                className="inline-flex h-11 items-center gap-1 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900"
-              >
-                Câu chuyện của chúng tôi
+              <Link to="/about" className={SECONDARY_CTA}>
+                Tìm hiểu về MIND
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Stat strip — full bleed, không border bên dưới, dark background ngắt nhịp */}
-      <section className="bg-slate-900 text-white">
-        <div className="mx-auto grid max-w-6xl gap-y-10 px-4 py-14 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {[
-            { v: '12,847', l: 'Người dùng' },
-            { v: '480+', l: 'Tham vấn viên' },
-            { v: '94%', l: 'Cải thiện PHQ-9' },
-            { v: '24/7', l: 'Hỗ trợ trực tuyến' },
-          ].map((s) => (
-            <div key={s.l} className="text-center">
-              <div
-                className="text-[52px] font-medium leading-none tracking-[-0.02em]"
-                style={{ fontFamily: 'var(--font-serif)' }}
+            <p className="mt-6 text-sm text-slate-600">
+              Đang cần hỗ trợ khẩn cấp?{' '}
+              <a
+                href="#crisis"
+                className="font-semibold text-red-700 underline underline-offset-2 hover:text-red-800"
               >
-                {s.v}
-              </div>
-              <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.18em] text-white/60">
-                {s.l}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works — full-width riêng, 4 cards đủ chỗ */}
-      <section className="border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
-          <div className="ed-rise mb-12 max-w-2xl">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
-              Quy trình
-            </div>
-            <h2
-              className="mt-2 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900 lg:text-[48px]"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              Bốn bước.
-              <br />
-              <em className="italic text-slate-500">Không cần biết gì trước.</em>
-            </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
-              Hầu hết người dùng hoàn tất đánh giá đầu tiên trong 12 phút. Sau
-              đó, hệ thống gợi ý 3 tham vấn viên phù hợp — bạn chọn người mình
-              thấy dễ nói chuyện nhất.
+                Xem đường dây nóng
+              </a>
             </p>
           </div>
-          <HowItWorks />
+
+          <div className="ed-fade relative pb-8 lg:col-span-6" style={{ animationDelay: '120ms' }}>
+            <SmartImage
+              name="hero-counselor"
+              priority
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="rounded-[2rem] shadow-xl ring-1 ring-slate-900/5"
+            />
+            {/* Translucent material floating over the photo. */}
+            <div className="cbt-material absolute inset-x-4 bottom-0 rounded-2xl p-4 sm:inset-x-auto sm:right-6 sm:max-w-xs">
+              <p className="text-sm font-semibold text-slate-900">Luôn có người đồng hành</p>
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                Trợ lý CBT trả lời bất kỳ lúc nào và chuyển bạn tới tham vấn viên khi cần.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Services — component tự render section, không wrap */}
+      {/* Each section below renders its own heading; the page adds none. */}
+      <StatsRow />
+      <HowItWorks />
       <ServicesGrid />
-
-      {/* MidCta full-bleed image */}
       <MidCta />
-
-      {/* Programs — component tự render section */}
       <CoursesTabs />
-
-      {/* Team — component tự render section */}
       <TeamGrid />
-
-      {/* Testimonials — component tự render section */}
       <TestimonialsCarousel />
-
-      {/* Video — component tự render heading + section */}
       <VideoPlayer />
 
-      {/* FAQ — component tự render heading + section */}
-      <section className="border-b border-slate-200 bg-slate-50/40">
-        <div className="py-20 lg:py-28">
-          <FaqAccordion />
-        </div>
+      <section className="bg-slate-50 py-20 lg:py-28" aria-label="Câu hỏi thường gặp">
+        <FaqAccordion />
       </section>
 
-      {/* Crisis — full-width block, no card */}
-      <CrisisBanner />
+      {/* Anchor target for the hero's "Xem đường dây nóng" link. */}
+      <div id="crisis" className="scroll-mt-20">
+        <CrisisBanner />
+      </div>
 
-      {/* Newsletter — single line, prose ngắn */}
-      <section className="border-b border-slate-200">
-        <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 lg:px-8">
-          <h2
-            className="text-[36px] font-medium leading-[1.1] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Một email mỗi thứ Hai.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600">
-            Bài viết chuyên môn, không spam, hủy bất kỳ lúc nào.
-          </p>
-          <div className="mt-8">
-            <NewsletterForm />
-          </div>
-        </div>
-      </section>
-
-      {/* Final — asymmetric 2-col, contact trái, CTA phải */}
-      <section className="border-b border-slate-900 bg-slate-900 py-20 text-white">
+      {/* Closing: one decision, plus direct contact for anyone who prefers a person. */}
+      <section
+        className="bg-slate-900 py-20 text-white lg:py-24"
+        aria-labelledby="home-final-title"
+      >
         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="ed-rise lg:col-span-5">
-            <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/50">
-              Liên hệ trực tiếp
+          <div className="ed-rise lg:col-span-7">
+            <h2
+              id="home-final-title"
+              className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl"
+            >
+              Sẵn sàng bắt đầu?
+            </h2>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-slate-300">
+              Tạo tài khoản, làm bài PHQ-9 và nhận gợi ý tham vấn viên phù hợp. Mất khoảng 5 phút.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/register" className={PRIMARY_CTA_ON_DARK}>
+                Tạo tài khoản
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  strokeWidth={2.5}
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link to="/contact" className={SECONDARY_CTA_ON_DARK}>
+                Nói chuyện với tư vấn
+              </Link>
             </div>
-            <ul className="mt-6 space-y-4 text-[14px]">
+          </div>
+
+          <div className="ed-fade lg:col-span-5" style={{ animationDelay: '120ms' }}>
+            <h3 className="text-sm font-semibold text-slate-300">Liên hệ trực tiếp</h3>
+            <ul className="mt-4 space-y-5 text-base">
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 text-white/60" />
+                <Phone className="mt-1 h-4 w-4 text-slate-400" aria-hidden="true" />
                 <div>
-                  <div className="font-medium">Hotline 24/7</div>
+                  <div className="text-sm text-slate-300">Hotline 24/7</div>
                   <a
                     href="tel:19006868"
-                    className="text-[20px] font-medium text-white transition hover:text-emerald-300"
-                    style={{ fontFamily: 'var(--font-serif)' }}
+                    className="text-xl font-semibold tabular-nums text-white transition-colors hover:text-brand-200"
                   >
                     1900 6868
                   </a>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 text-white/60" />
+                <Mail className="mt-1 h-4 w-4 text-slate-400" aria-hidden="true" />
                 <div>
-                  <div className="font-medium">Email</div>
+                  <div className="text-sm text-slate-300">Email</div>
                   <a
                     href="mailto:hello@mind.vn"
-                    className="text-white transition hover:text-emerald-300"
+                    className="font-medium text-white transition-colors hover:text-brand-200"
                   >
                     hello@mind.vn
                   </a>
                 </div>
               </li>
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 text-white/60" />
+                <MapPin className="mt-1 h-4 w-4 text-slate-400" aria-hidden="true" />
                 <div>
-                  <div className="font-medium">Văn phòng</div>
-                  <div className="text-white/80">Tầng 5, Hapro Building, 11B Cát Linh, Hà Nội</div>
+                  <div className="text-sm text-slate-300">Văn phòng</div>
+                  <div className="text-slate-100">Tầng 5, Hapro Building, 11B Cát Linh, Hà Nội</div>
                 </div>
               </li>
             </ul>
-          </div>
-          <div className="ed-fade flex flex-col justify-center lg:col-span-7" style={{ animationDelay: '120ms' }}>
-            <h2
-              className="text-[56px] font-medium leading-[0.95] tracking-[-0.025em] text-white"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              Sẵn sàng bắt đầu?
-            </h2>
-            <p className="mt-4 max-w-md text-[16px] leading-relaxed text-white/70">
-              Đăng ký — làm bài PHQ-9 — nhận gợi ý tham vấn viên. Mất khoảng 5
-              phút.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/register"
-                style={{ color: '#0f172a' }}
-                className="inline-flex h-12 items-center gap-2 bg-white px-7 text-[14px] font-semibold transition hover:bg-emerald-300"
-              >
-                Tạo tài khoản <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex h-12 items-center gap-2 border border-white/30 px-6 text-[14px] font-medium text-white transition hover:border-white"
-              >
-                Nói chuyện với tư vấn
-              </Link>
-            </div>
           </div>
         </div>
       </section>

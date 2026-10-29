@@ -1,75 +1,70 @@
 import { Star } from 'lucide-react'
 
-import { CardContent, SectionHeading } from '@/components/ui'
+import { SectionHeading } from '@/components/ui'
 import { avatarColor, avatarInitials } from '@/core/format'
 import { useTestimonials } from '@/features/home/data/useHomeData'
 
 /**
- * @file TestimonialsCarousel — Grid 4-up, editorial style.
- * Redesign: bỏ quote.png decoration, bỏ hover-translate + shadow-xl.
- * Card = border-b + spacing, tone amber-50/20.
+ * @file TestimonialsCarousel — responsive grid of client quotes.
+ *
+ * Renders nothing when there are no testimonials (an empty "social proof"
+ * section reads as a bug). Redesign: individual quote cards with generous
+ * padding replace the 1px-gap grid trick; the rating is exposed to assistive
+ * tech as text rather than a run of anonymous star icons; the "2,500 phiên"
+ * claim was removed because it had no source.
  */
 export function TestimonialsCarousel() {
   const { data: testimonials = [] } = useTestimonials()
 
+  if (!testimonials.length) return null
+
   return (
-    <section
-      className="relative overflow-hidden bg-rose-50/20 py-20 lg:py-24"
-      aria-label="Cảm nhận từ thân chủ"
-    >
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="bg-white py-20 lg:py-28" aria-label="Cảm nhận từ thân chủ">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Cảm nhận thực tế"
-          title={'Thân chủ <em>nói gì</em> về chúng tôi'}
-          description="Hơn 2,500 phiên trị liệu đã được thực hiện. Đây là một vài chia sẻ từ những thân chủ đã đồng hành cùng MIND."
+          eyebrow="Cảm nhận"
+          title={'Thân chủ <em>nói gì</em> về MIND'}
+          description="Chia sẻ từ những người đã đồng hành cùng MIND trong hành trình chăm sóc sức khỏe tinh thần."
           align="center"
-          withDivider
         />
 
-        <div className="mt-12 grid gap-px bg-slate-200 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((t) => (
-            <div
-              key={t.id}
-              className="flex h-full flex-col bg-white p-6"
-            >
-              <CardContent className="flex h-full flex-col space-y-4 p-0">
-                {/* Stars */}
-                <div className="flex items-center gap-0.5">
+            <li key={t.id} className="flex">
+              <figure className="flex w-full flex-col rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-900/5">
+                <div className="flex items-center gap-0.5" role="img" aria-label={`${t.rating} trên 5 sao`}>
                   {Array.from({ length: t.rating }).map((_, i) => (
                     <Star
                       key={i}
-                      className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                      className="h-4 w-4 fill-amber-400 text-amber-500"
+                      aria-hidden="true"
                     />
                   ))}
                 </div>
 
-                {/* Text */}
-                <p className="flex-1 text-sm leading-relaxed text-slate-700">
-                  "{t.content}"
-                </p>
+                <blockquote className="mt-4 flex-1 text-base leading-relaxed text-slate-800">
+                  “{t.content}”
+                </blockquote>
 
-                {/* Author */}
-                <div className="flex items-center gap-3 border-t border-slate-200 pt-3">
-                  <div
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white"
+                <figcaption className="mt-5 flex items-center gap-3 border-t border-slate-200 pt-4">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
                     style={{ backgroundColor: avatarColor(t.name) }}
                     aria-hidden="true"
                   >
                     {avatarInitials(t.name)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-semibold text-slate-900">
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-slate-900">
                       {t.name}
-                    </div>
-                    <div className="truncate text-xs text-slate-500">
-                      {t.role}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </div>
+                    </span>
+                    <span className="block truncate text-xs text-slate-600">{t.role}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

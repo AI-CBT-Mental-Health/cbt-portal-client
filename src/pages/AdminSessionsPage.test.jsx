@@ -83,8 +83,8 @@ afterEach(() => {
 describe('AdminSessionsPage — editorial + real data', () => {
   it('render EditorialHero voi serif title + em', () => {
     const html = renderPage()
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
     expect(html).toContain('Phiên trị')
     expect(html).toContain('liệu')
   })
@@ -101,8 +101,9 @@ describe('AdminSessionsPage — editorial + real data', () => {
     expect(html).toContain('10')
     expect(html).toContain('83')
     expect(html).toContain('25')
-    // Caption uppercase tracking
-    expect(html).toContain('tracking-[0.16em]')
+    // Số tabular, caption không uppercase
+    expect(html).toContain('tabular-nums')
+    expect(html).not.toContain('tracking-[0.16em]')
   })
 
   it('render list sessions tu BE (khong con mock cung)', () => {
@@ -173,10 +174,9 @@ describe('AdminSessionsPage — editorial + real data', () => {
     expect(html).not.toContain('rounded-xl border-l-4')
   })
 
-  it('section eyebrow "Bốn." + meta hien thi so luong', () => {
+  it('section không còn eyebrow thứ tự + meta hien thi so luong', () => {
     const html = renderPage()
-    // React chen comment giua text va "." trong markup server-render.
-    expect(html).toMatch(/Bốn(?:<!--[^>]*-->)?\./)
+    expect(html).not.toMatch(/Bốn(?:<!--[^>]*-->)?\./)
     expect(html).toContain('Danh sách phiên')
     // meta `3 / 3` vi 3 sessions khong filter
     expect(html).toContain('3 / 3')

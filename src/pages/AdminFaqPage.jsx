@@ -83,7 +83,6 @@ export function AdminFaqPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách FAQ"
         meta={`${faqs.length} câu hỏi`}
         animationDelay={120}

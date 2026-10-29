@@ -1,33 +1,22 @@
 import { cn } from '@/lib/utils'
 
 /**
- * @file EditorialEmpty — empty state theo editorial pattern.
+ * @file EditorialEmpty — trạng thái trống: một câu rõ ràng + (tuỳ chọn) bước kế tiếp.
  *
- * Thay thế cho `<Card><CardContent className="p-10 text-center">`.
- * Editorial để trống: chỉ một đoạn text-slate-400 vừa đủ, eyebrow + CTA tùy
- * chọn. Không có icon, không có khung.
+ * Chữ dùng slate-500 (4.8:1). slate-400 chỉ đạt 2.6:1 nên không dùng cho nội
+ * dung cần đọc. Luôn nên truyền `cta` khi người dùng có thể làm gì đó tiếp.
  *
  * @example
  *   <EditorialEmpty
- *     eyebrow="Mới."
  *     message="Chưa có yêu cầu kết nối nào."
- *     cta={<Link to="/x">Tìm hiểu thêm</Link>}
+ *     cta={<Link to="/x">Tìm tham vấn viên</Link>}
  *   />
  */
-export function EditorialEmpty({
-  message,
-  eyebrow,
-  cta,
-  className,
-}) {
+export function EditorialEmpty({ message, eyebrow, cta, className }) {
   return (
     <div className={cn('py-10 text-center', className)}>
-      {eyebrow && (
-        <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
-          {eyebrow}
-        </div>
-      )}
-      <p className="text-[15px] leading-relaxed text-slate-400">{message}</p>
+      {eyebrow && <div className="mb-1 text-xs font-semibold text-slate-500">{eyebrow}</div>}
+      <p className="text-sm leading-relaxed text-slate-500">{message}</p>
       {cta && <div className="mt-4">{cta}</div>}
     </div>
   )

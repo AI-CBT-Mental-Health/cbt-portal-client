@@ -10,7 +10,12 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 
 /**
@@ -21,29 +26,127 @@ vi.mock('react-router-dom', async () => {
  * hard-block để verify EditorialCallout tone="rose".
  */
 const FULL_USERS = [
-  { id: 'c1', fullName: 'Nguyễn Văn A', email: 'a@cbt.vn', role: 'client', status: 'active', phq9Score: 12, hardBlock: false },
-  { id: 'c2', fullName: 'Lê Văn C', email: 'c@cbt.vn', role: 'client', status: 'active', phq9Score: 16, hardBlock: true },
-  { id: 'c3', fullName: 'Phạm K.D', email: 'd@cbt.vn', role: 'client', status: 'active', phq9Score: 7, hardBlock: false },
-  { id: 't1', fullName: 'Trần Thị B', email: 'b@cbt.vn', role: 'therapist', status: 'active', phq9Score: null, hardBlock: false },
-  { id: 't2', fullName: 'Hoàng T.E', email: 'e@cbt.vn', role: 'therapist', status: 'pending', phq9Score: null, hardBlock: false },
-  { id: 's1', fullName: 'Đỗ V.F', email: 'f@cbt.vn', role: 'supervisor', status: 'active', phq9Score: null, hardBlock: false },
-  { id: 'a1', fullName: 'Bùi T.G', email: 'g@cbt.vn', role: 'admin', status: 'active', phq9Score: null, hardBlock: false },
+  {
+    id: 'c1',
+    fullName: 'Nguyễn Văn A',
+    email: 'a@cbt.vn',
+    role: 'client',
+    status: 'active',
+    phq9Score: 12,
+    hardBlock: false,
+  },
+  {
+    id: 'c2',
+    fullName: 'Lê Văn C',
+    email: 'c@cbt.vn',
+    role: 'client',
+    status: 'active',
+    phq9Score: 16,
+    hardBlock: true,
+  },
+  {
+    id: 'c3',
+    fullName: 'Phạm K.D',
+    email: 'd@cbt.vn',
+    role: 'client',
+    status: 'active',
+    phq9Score: 7,
+    hardBlock: false,
+  },
+  {
+    id: 't1',
+    fullName: 'Trần Thị B',
+    email: 'b@cbt.vn',
+    role: 'therapist',
+    status: 'active',
+    phq9Score: null,
+    hardBlock: false,
+  },
+  {
+    id: 't2',
+    fullName: 'Hoàng T.E',
+    email: 'e@cbt.vn',
+    role: 'therapist',
+    status: 'pending',
+    phq9Score: null,
+    hardBlock: false,
+  },
+  {
+    id: 's1',
+    fullName: 'Đỗ V.F',
+    email: 'f@cbt.vn',
+    role: 'supervisor',
+    status: 'active',
+    phq9Score: null,
+    hardBlock: false,
+  },
+  {
+    id: 'a1',
+    fullName: 'Bùi T.G',
+    email: 'g@cbt.vn',
+    role: 'admin',
+    status: 'active',
+    phq9Score: null,
+    hardBlock: false,
+  },
 ]
 
 vi.mock('@/features/admin/data/useAdminUsers', () => ({
   useAdminUsers: (filters) => {
     const role = filters?.role
     if (role === 'client') {
-      return { data: { users: [
-        { id: 'c1', fullName: 'Nguyễn Văn A', email: 'a@cbt.vn', role: 'client', status: 'active', phq9Score: 12, hardBlock: false },
-        { id: 'c2', fullName: 'Lê Văn C', email: 'c@cbt.vn', role: 'client', status: 'active', phq9Score: 16, hardBlock: true },
-        { id: 'c3', fullName: 'Phạm K.D', email: 'd@cbt.vn', role: 'client', status: 'active', phq9Score: 7, hardBlock: false },
-      ] }, isLoading: false }
+      return {
+        data: {
+          users: [
+            {
+              id: 'c1',
+              fullName: 'Nguyễn Văn A',
+              email: 'a@cbt.vn',
+              role: 'client',
+              status: 'active',
+              phq9Score: 12,
+              hardBlock: false,
+            },
+            {
+              id: 'c2',
+              fullName: 'Lê Văn C',
+              email: 'c@cbt.vn',
+              role: 'client',
+              status: 'active',
+              phq9Score: 16,
+              hardBlock: true,
+            },
+            {
+              id: 'c3',
+              fullName: 'Phạm K.D',
+              email: 'd@cbt.vn',
+              role: 'client',
+              status: 'active',
+              phq9Score: 7,
+              hardBlock: false,
+            },
+          ],
+        },
+        isLoading: false,
+      }
     }
     if (role === 'therapist') {
-      return { data: { users: [
-        { id: 't1', fullName: 'Trần Thị B', email: 'b@cbt.vn', role: 'therapist', status: 'active', phq9Score: null, hardBlock: false },
-      ] }, isLoading: false }
+      return {
+        data: {
+          users: [
+            {
+              id: 't1',
+              fullName: 'Trần Thị B',
+              email: 'b@cbt.vn',
+              role: 'therapist',
+              status: 'active',
+              phq9Score: null,
+              hardBlock: false,
+            },
+          ],
+        },
+        isLoading: false,
+      }
     }
     return { data: { users: FULL_USERS }, isLoading: false }
   },
@@ -52,8 +155,8 @@ vi.mock('@/features/admin/data/useAdminUsers', () => ({
 describe('AdminUsersPage — admin user list (kết nối API)', () => {
   it('render EditorialHero với serif title + em', () => {
     const html = renderWithRouter(<AdminUsersPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('tabs dùng EditorialTabBar (6 tabs)', () => {

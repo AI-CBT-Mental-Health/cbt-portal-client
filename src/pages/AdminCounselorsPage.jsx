@@ -60,7 +60,6 @@ export function AdminCounselorsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Tham vấn"
         em="viên"
         description="Quản lý tất cả TVV, filter theo tiêu chí lâm sàng (crisis competent, max severity, modalities)."
@@ -68,7 +67,7 @@ export function AdminCounselorsPage() {
       />
 
       {/* Filters */}
-      <EditorialSection eyebrow="Hai." title="Bộ lọc" animationDelay={120} style={{ borderBottom: 'none' }}>
+      <EditorialSection title="Bộ lọc" animationDelay={120} style={{ borderBottom: 'none' }}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-[200px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -111,7 +110,6 @@ export function AdminCounselorsPage() {
 
       {/* Counselors list */}
       <EditorialSection
-        eyebrow="Ba."
         title="Danh sách tham vấn viên"
         meta={`${filtered.length} / ${counselors.length}`}
         animationDelay={220}

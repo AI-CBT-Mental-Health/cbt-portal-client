@@ -68,13 +68,13 @@ vi.mock('@/stores/authStore', () => ({
 describe('TherapistInboxPage — editorial style', () => {
   it('render EditorialHero với eyebrow + serif title có em', () => {
     const html = renderWithRouter(<TherapistInboxPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('tab dùng EditorialTabBar underline + counter', () => {
     const html = renderWithRouter(<TherapistInboxPage />)
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toMatch(/<span[^>]*bg-slate-900/)
     expect(html).toContain('Yêu cầu mới')
     expect(html).toContain('Lịch sử')
   })

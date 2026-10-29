@@ -79,7 +79,6 @@ export function AdminCoursesMarketingPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách chương trình giảng dạy"
         meta={`${items.length} chương trình giảng dạy`}
         animationDelay={120}

@@ -64,7 +64,6 @@ export function AdminStatsPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách số liệu"
         meta={`${items.length} mục`}
         animationDelay={120}

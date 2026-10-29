@@ -3,9 +3,9 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { TherapistProfilePage } from './TherapistProfilePage'
-import { OverviewProfileFields } from './TherapistProfileFields'
 import { sanitizeLegacyList, sanitizeLegacyText } from './therapistProfile.utils'
+import { OverviewProfileFields } from './TherapistProfileFields'
+import { TherapistProfilePage } from './TherapistProfilePage'
 
 const saveMutation = vi.fn((variables, callbacks) => {
   callbacks?.onSuccess?.({ counselor: { ...variables.patch } })
@@ -190,6 +190,30 @@ describe('TherapistProfilePage — editorial style', () => {
     )
   })
 
+  it('preserves education objects when saving a newly added degree', () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bằng cấp & Chứng chỉ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa bằng cấp & chứng chỉ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm bằng cấp' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'degree-1' }), {
+      target: { value: 'Tiến sĩ Tâm lý học' },
+    })
+    fireEvent.change(screen.getByRole('textbox', { name: 'institution-1' }), {
+      target: { value: 'Đại học Y Hà Nội' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu bằng cấp & chứng chỉ' }))
+
+    expect(saveMutation.mock.calls[0][0].patch.education).toEqual([
+      { degree: 'Thạc sĩ Tâm lý lâm sàng', institution: 'ĐH Sư phạm', year: 2018 },
+      { degree: 'Tiến sĩ Tâm lý học', institution: 'Đại học Y Hà Nội', year: 2026 },
+    ])
+  })
+
   it('uses select controls for response time and therapist title', () => {
     render(
       <MemoryRouter>
@@ -206,8 +230,8 @@ describe('TherapistProfilePage — editorial style', () => {
 
   it('render EditorialHero với serif title + em', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('tab dùng EditorialTabBar underline và chỉ có bốn mục hồ sơ', () => {

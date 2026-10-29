@@ -132,8 +132,7 @@ export function TherapistClientsPage() {
     const list = (clientsData || []).map((c) => ({ ...c }))
     // Sắp theo mức độ nặng trước: tham vấn viên cần thấy ca nặng nhất lên đầu.
     return list.sort(
-      (a, b) =>
-        (SEVERITY_RANK[clientSeverity(a)] ?? 9) - (SEVERITY_RANK[clientSeverity(b)] ?? 9),
+      (a, b) => (SEVERITY_RANK[clientSeverity(a)] ?? 9) - (SEVERITY_RANK[clientSeverity(b)] ?? 9),
     )
   }, [clientsData])
 
@@ -145,7 +144,10 @@ export function TherapistClientsPage() {
   }, [chatData])
 
   const unassigned = useMemo(
-    () => (unassignedData || []).slice().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
+    () =>
+      (unassignedData || [])
+        .slice()
+        .sort((a, b) => (a.fullName || '').localeCompare(b.fullName || '')),
     [unassignedData],
   )
 
@@ -161,7 +163,6 @@ export function TherapistClientsPage() {
     <div className="mx-auto max-w-4xl space-y-10">
       {/* Hero */}
       <EditorialHero
-        eyebrow="Một."
         title="Khách hàng"
         em="của tôi"
         description="Bấm vào 1 khách hàng để xem hồ sơ, buổi học, bài tập đã giao và các cảnh báo cần lưu ý."
@@ -180,9 +181,7 @@ export function TherapistClientsPage() {
         />
         {tab === 'mine' && (
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
-              Lọc
-            </span>
+            <span className="text-xs font-medium text-slate-500">Lọc</span>
             {FILTERS.map((f) => {
               const selected = filter === f.id
               return (
@@ -192,15 +191,15 @@ export function TherapistClientsPage() {
                   onClick={() => setFilter(f.id)}
                   aria-pressed={selected}
                   className={cn(
-                    'relative -mb-px border-b-2 pb-1 transition',
+                    'relative -mb-px border-b-2 pb-1 transition-colors active:scale-[0.97]',
                     selected
                       ? 'border-slate-900 text-slate-900'
-                      : 'border-transparent text-slate-400 hover:text-slate-700',
+                      : 'border-transparent text-slate-500 hover:text-slate-800',
                   )}
                 >
                   {f.label}
                   {f.id === 'all' && (
-                    <span className="ml-1.5 text-[11px] uppercase tracking-[0.14em] opacity-80">
+                    <span className="ml-1.5 text-xs tabular-nums opacity-80">
                       ({clients.length})
                     </span>
                   )}
@@ -225,11 +224,7 @@ export function TherapistClientsPage() {
             }
           />
         ) : (
-          <EditorialSection
-            title="Danh sách"
-            animationDelay={120}
-            className="border-b-0"
-          >
+          <EditorialSection title="Danh sách" animationDelay={120} className="border-b-0">
             {/* Khung cuộn cố định: chiều cao section không phình theo số
                 bệnh nhân — danh sách tự cuộn trong 1 khung (ListView). */}
             <EditorialRowList
@@ -240,7 +235,7 @@ export function TherapistClientsPage() {
               hasMore={hasNextClients}
               isLoadingMore={isFetchingNextClients}
             >
-                {visible.map((c) => {
+              {visible.map((c) => {
                 // Mức độ chuẩn hoá, đối chiếu với điểm PHQ-9 — dùng 1 biến cho
                 // viền đỏ, màu điểm, badge và bộ lọc để không lệch nhau.
                 const sev = clientSeverity(c)
@@ -302,9 +297,7 @@ export function TherapistClientsPage() {
                           <span className="inline-flex items-center gap-1">
                             <Briefcase className="h-3 w-3" />
                             {c.totalSessions ?? 0} buổi
-                            {c.lastSessionAt
-                              ? ` · ${c.lastSessionAt.slice(0, 10)}`
-                              : ''}
+                            {c.lastSessionAt ? ` · ${c.lastSessionAt.slice(0, 10)}` : ''}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <Award className="h-3 w-3" />
@@ -395,9 +388,7 @@ function UnassignedTab({
   isLoadingMore,
 }) {
   if (isLoading) {
-    return (
-      <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
-    )
+    return <EditorialEmpty eyebrow="Tải..." message="Đang tìm bệnh nhân chờ." />
   }
   if (clients.length === 0) {
     return (
@@ -411,78 +402,78 @@ function UnassignedTab({
     <EditorialSection title="Bệnh nhân chờ" animationDelay={120} className="border-b-0">
       {/* Khung cuộn cố định: chiều cao section không phình theo số bệnh
           nhân — danh sách tự cuộn trong 1 khung (ListView). */}
-            <EditorialRowList
-              stagger={140}
-              increment={50}
-              scroll="Danh sách bệnh nhân chờ"
-              onLoadMore={onLoadMore}
-              hasMore={hasMore}
-              isLoadingMore={isLoadingMore}
-            >
-          {clients.map((c) => {
-            const sev = clientSeverity(c)
-            return (
-              <EditorialRow key={c.id} interactive>
-                <div className="flex items-center gap-4">
+      <EditorialRowList
+        stagger={140}
+        increment={50}
+        scroll="Danh sách bệnh nhân chờ"
+        onLoadMore={onLoadMore}
+        hasMore={hasMore}
+        isLoadingMore={isLoadingMore}
+      >
+        {clients.map((c) => {
+          const sev = clientSeverity(c)
+          return (
+            <EditorialRow key={c.id} interactive>
+              <div className="flex items-center gap-4">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
+                  style={{ backgroundColor: severityColor(sev) }}
+                >
+                  {c.fullName?.charAt(0)}
+                </div>
+                <div className="min-w-0 flex-1">
                   <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
-                    style={{ backgroundColor: severityColor(sev) }}
+                    className="truncate text-[16px] font-medium text-slate-900"
+                    style={{ fontFamily: 'var(--font-serif)' }}
                   >
-                    {c.fullName?.charAt(0)}
+                    {c.fullName}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div
-                      className="truncate text-[16px] font-medium text-slate-900"
-                      style={{ fontFamily: 'var(--font-serif)' }}
-                    >
-                      {c.fullName}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
-                      {c.anonCode && <span>Mã: {c.anonCode}</span>}
-                      <span className="inline-flex items-center gap-1">
-                        <Award className="h-3 w-3" />
-                        PHQ-9
-                        <span
-                          className="font-medium tabular-nums"
-                          style={{ color: severityColor(sev) }}
-                        >
-                          {c.phq9Score ?? '—'}/27
-                        </span>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+                    {c.anonCode && <span>Mã: {c.anonCode}</span>}
+                    <span className="inline-flex items-center gap-1">
+                      <Award className="h-3 w-3" />
+                      PHQ-9
+                      <span
+                        className="font-medium tabular-nums"
+                        style={{ color: severityColor(sev) }}
+                      >
+                        {c.phq9Score ?? '—'}/27
                       </span>
-                    </div>
+                    </span>
                   </div>
-                  <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
-                    {severityLabel(sev)}
-                  </div>
-                  {/*
+                </div>
+                <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
+                  {severityLabel(sev)}
+                </div>
+                {/*
                     Phase D — bác sĩ KHÔNG tự nhận bệnh nhân. Việc gán bệnh
                     nhân là quyết định của giám sát viên (xem
                     `assertCounselorCannotSelfAccept` ở BE). Chỉ
                     supervisor/admin mới gán được.
                   */}
-                  {canClaim ? (
-                    <button
-                      type="button"
-                      onClick={() => onClaim(c)}
-                      className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-                    >
-                      <UserPlus className="h-3.5 w-3.5" />
-                      Gán
-                    </button>
-                  ) : (
-                    <span
-                      className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
-                      title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
-                    >
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Chờ giám sát duyệt
-                    </span>
-                  )}
-                </div>
-              </EditorialRow>
-            )
-          })}
-        </EditorialRowList>
+                {canClaim ? (
+                  <button
+                    type="button"
+                    onClick={() => onClaim(c)}
+                    className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
+                    Gán
+                  </button>
+                ) : (
+                  <span
+                    className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
+                    title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Chờ giám sát duyệt
+                  </span>
+                )}
+              </div>
+            </EditorialRow>
+          )
+        })}
+      </EditorialRowList>
     </EditorialSection>
   )
 }

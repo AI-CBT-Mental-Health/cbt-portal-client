@@ -38,9 +38,33 @@ vi.mock('@/features/chat/data/useChatSocket', () => ({
 vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useMyClients: () => ({
     clients: [
-      { id: 'c1', fullName: 'Trần Văn A', phq9Score: 17, severity: 'moderately_severe', status: 'active', totalSessions: 5, lastSessionAt: '2026-10-09' },
-      { id: 'c2', fullName: 'Nguyễn Thị B', phq9Score: 7, severity: 'mild', status: 'active', totalSessions: 3, lastSessionAt: '2026-10-08' },
-      { id: 'c3', fullName: 'Lê Văn C', phq9Score: 0, severity: 'none', status: 'inactive', totalSessions: 0, lastSessionAt: null },
+      {
+        id: 'c1',
+        fullName: 'Trần Văn A',
+        phq9Score: 17,
+        severity: 'moderately_severe',
+        status: 'active',
+        totalSessions: 5,
+        lastSessionAt: '2026-10-09',
+      },
+      {
+        id: 'c2',
+        fullName: 'Nguyễn Thị B',
+        phq9Score: 7,
+        severity: 'mild',
+        status: 'active',
+        totalSessions: 3,
+        lastSessionAt: '2026-10-08',
+      },
+      {
+        id: 'c3',
+        fullName: 'Lê Văn C',
+        phq9Score: 0,
+        severity: 'none',
+        status: 'inactive',
+        totalSessions: 0,
+        lastSessionAt: null,
+      },
     ],
     isLoading: false,
   }),
@@ -59,13 +83,13 @@ vi.mock('@/stores/authStore', () => ({
 describe('TherapistClientsPage — editorial style', () => {
   it('render EditorialHero với eyebrow + serif title có em', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
-  it('tab dùng EditorialTabBar underline (border-b-2 + slate-900 active)', () => {
+  it('tab dùng EditorialTabBar underline (span bg-slate-900 cho tab active)', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toMatch(/<span[^>]*bg-slate-900/)
     expect(html).toContain('Của tôi')
   })
 
@@ -102,7 +126,7 @@ describe('TherapistClientsPage — editorial style', () => {
     // (hero gradient) cho filter active.
     expect(html).not.toContain('bg-eduwell')
     // Phải có ít nhất 1 filter button với border-b-2 + slate-900 active
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toMatch(/border-b-2[^"]*border-slate-900/)
   })
 
   it('client row dùng EditorialRowList divide-y (không Card)', () => {

@@ -18,13 +18,13 @@ vi.mock('@/features/treatment/ui/SubmissionInbox', () => ({
 describe('TherapistNotesPage — editorial style', () => {
   it('render EditorialHero với eyebrow + serif title có em', () => {
     const html = renderWithRouter(<TherapistNotesPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('tab dùng EditorialTabBar underline', () => {
     const html = renderWithRouter(<TherapistNotesPage />)
-    expect(html).toMatch(/border-b-2 border-slate-900/)
+    expect(html).toMatch(/<span[^>]*bg-slate-900/)
     expect(html).toContain('Bài nộp')
     expect(html).toContain('Kết quả quiz')
   })

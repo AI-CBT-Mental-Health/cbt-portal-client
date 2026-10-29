@@ -39,12 +39,12 @@ describe('EditorialTabBar', () => {
     expect(html).toContain('text-slate-900')
   })
 
-  it('tab không active có text-slate-400', () => {
+  it('tab không active có text-slate-500 (slate-400 không đạt AA)', () => {
     const html = renderToString(
       <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />,
     )
-    // Phải có ít nhất 1 button với class text-slate-400
-    expect(html).toContain('text-slate-400')
+    expect(html).toContain('text-slate-500')
+    expect(html).not.toContain('text-slate-400')
     expect(html).toContain('Của tôi')
   })
 

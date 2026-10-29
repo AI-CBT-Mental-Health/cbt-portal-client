@@ -14,13 +14,32 @@ vi.mock('@/features/dashboard/data/useDashboard', () => ({
     data: {
       counts: { clients: 12, pendingAlerts: 3, upcomingSessions: 5 },
       upcomingSessions: [
-        { id: 's1', clientName: 'An', scheduledAt: '2026-10-13T09:00:00Z', type: 'chat', durationMin: 50, status: 'scheduled' },
+        {
+          id: 's1',
+          clientName: 'An',
+          scheduledAt: '2026-10-13T09:00:00Z',
+          type: 'chat',
+          durationMin: 50,
+          status: 'scheduled',
+        },
       ],
       clients: [
-        { id: 'c1', anonCode: 'AN-A7F3', phq9Score: 17, severity: 'moderately_severe', totalSessions: 5, lastSessionAt: '2026-10-09' },
+        {
+          id: 'c1',
+          anonCode: 'AN-A7F3',
+          phq9Score: 17,
+          severity: 'moderately_severe',
+          totalSessions: 5,
+          lastSessionAt: '2026-10-09',
+        },
       ],
       pendingAlerts: [
-        { id: 'a1', title: 'Crisis ping', severity: 'high', description: 'Khách A tăng PHQ-9 tuần này.' },
+        {
+          id: 'a1',
+          title: 'Crisis ping',
+          severity: 'high',
+          description: 'Khách A tăng PHQ-9 tuần này.',
+        },
       ],
     },
     isLoading: false,
@@ -44,17 +63,16 @@ describe('TherapistDashboardPage — editorial style', () => {
     // ensure route context nếu cần — nhưng component không dùng Link trực tiếp
   })
 
-  it('render EditorialHero với eyebrow + serif title có italic em', () => {
+  it('render EditorialHero với title sans có em màu thương hiệu', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // Hero eyebrow
-    expect(html).toContain('Một.')
-    // Serif title
-    expect(html).toContain('var(--font-serif)')
-    // Có từ "hôm nay" hoặc "bạn" em
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
+    // Eyebrow thứ tự "Một." đã bỏ
+    expect(html).not.toContain('Một.')
+    expect(html).toContain('tracking-[-0.025em]')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
-  it('stats dùng EditorialStat 3 cột với caption uppercase', () => {
+  it('stats dùng EditorialStat 3 cột với caption chữ thường', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
     // 3 stat values
     expect(html).toContain('12')
@@ -64,8 +82,8 @@ describe('TherapistDashboardPage — editorial style', () => {
     expect(html).toContain('Khách hàng đang theo dõi')
     expect(html).toContain('Phiên sắp tới')
     expect(html).toContain('Cảnh báo chờ xử lý')
-    // caption uppercase tracking-[0.16em]
-    expect(html).toContain('tracking-[0.16em]')
+    expect(html).toContain('tabular-nums')
+    expect(html).not.toContain('tracking-[0.16em]')
   })
 
   it('editorial sections dùng border-b border-slate-200 thay vì <Card>', () => {
@@ -86,28 +104,26 @@ describe('TherapistDashboardPage — editorial style', () => {
     expect(html).toContain('An')
   })
 
-  it('clients table cell dùng serif tabular-nums (chứ không phải <table>)', () => {
+  it('clients cell dùng tabular-nums (chứ không phải <table>)', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
     // KHÔNG render <table> — chuyển sang row list
     expect(html).not.toContain('<table')
     // PHQ-9 score still visible
     expect(html).toContain('17')
-    // serif font featured
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toContain('tabular-nums')
   })
 
-  it('CTA inline-link underline stroke-only SVG arrow', () => {
+  it('CTA là nút pill đặc với SVG arrow', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // underline border-b-2 on link
-    expect(html).toContain('border-b-2')
+    expect(html).toContain('bg-brand-600')
     // SVG arrow exists
     expect(html).toMatch(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/)
   })
 
-  it('eyebrow uppercase tracking-[0.18em] cho hero + sections', () => {
+  it('không dùng eyebrow uppercase tracking rộng (khó đọc với tiếng Việt có dấu)', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // tracking-[0.18em] hoặc tracking-[0.2em] đều editorial
-    expect(html).toMatch(/tracking-\[0\.(?:18|2)em\]/)
+    expect(html).not.toMatch(/tracking-\[0\.(?:16|18|2)em\]/)
+    expect(html).not.toContain('uppercase')
   })
 
   it('pending alerts row có severity-tinted dot (không badge đỏ đặc)', () => {

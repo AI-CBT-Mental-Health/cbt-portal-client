@@ -59,7 +59,6 @@ export function TherapistDashboardPage() {
     <div className="mx-auto max-w-4xl space-y-12">
       {/* Hero — Editorial */}
       <EditorialHero
-        eyebrow="Một."
         title={`Chào ${firstName}, đây là`}
         em={isLoading ? '... ' : 'hôm nay'}
         description="Tổng quan hoạt động trị liệu của bạn."
@@ -67,27 +66,17 @@ export function TherapistDashboardPage() {
       />
 
       {/* Stats — 3 EditorialStat */}
-      <section
-        className="ed-rise grid gap-8 md:grid-cols-3"
-        style={{ animationDelay: '120ms' }}
-      >
+      <section className="ed-rise grid gap-8 md:grid-cols-3" style={{ animationDelay: '120ms' }}>
         <EditorialStat
           value={isLoading ? null : counts.clients}
           caption="Khách hàng đang theo dõi"
         />
-        <EditorialStat
-          value={isLoading ? null : counts.upcomingSessions}
-          caption="Phiên sắp tới"
-        />
+        <EditorialStat value={isLoading ? null : counts.upcomingSessions} caption="Phiên sắp tới" />
         <EditorialStat
           value={isLoading ? null : counts.pendingAlerts}
           caption="Cảnh báo chờ xử lý"
           severity={
-            counts.pendingAlerts > 0
-              ? counts.pendingAlerts > 3
-                ? 'severe'
-                : 'moderate'
-              : null
+            counts.pendingAlerts > 0 ? (counts.pendingAlerts > 3 ? 'severe' : 'moderate') : null
           }
         />
       </section>
@@ -95,7 +84,6 @@ export function TherapistDashboardPage() {
       {/* Upcoming sessions + alerts — 2-up */}
       <div className="grid gap-12 lg:grid-cols-5">
         <EditorialSection
-          eyebrow="Hai."
           title="Buổi hẹn sắp tới"
           meta={`${upcoming.length} buổi`}
           animationDelay={200}
@@ -105,7 +93,14 @@ export function TherapistDashboardPage() {
             <EditorialEmpty
               eyebrow="Mới."
               message="Chưa có buổi hẹn nào. Tạo lịch ở trang Lịch."
-              cta={<Link to="/therapist/schedule" className="text-[14px] font-medium text-brand-700 hover:underline">Mở lịch →</Link>}
+              cta={
+                <Link
+                  to="/therapist/schedule"
+                  className="text-[14px] font-medium text-brand-700 hover:underline"
+                >
+                  Mở lịch →
+                </Link>
+              }
             />
           ) : (
             <EditorialRowList stagger={300} increment={60} scroll="Danh sách buổi hẹn sắp tới">
@@ -123,7 +118,7 @@ export function TherapistDashboardPage() {
                         >
                           {time}
                         </span>
-                        <span className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-slate-400">
+                        <span className="mt-0.5 text-xs text-slate-500">
                           {item.durationMin ? `${item.durationMin}p` : '—'}
                         </span>
                       </div>
@@ -134,24 +129,16 @@ export function TherapistDashboardPage() {
                         >
                           {item.clientName || item.title || 'Buổi hẹn'}
                         </div>
-                        <div className="mt-1 truncate text-[12px] text-slate-500">
-                          {typeLabel}
-                        </div>
+                        <div className="mt-1 truncate text-[12px] text-slate-500">{typeLabel}</div>
                       </div>
                       {item.status === 'completed' && (
-                        <span className="text-[11px] uppercase tracking-[0.14em] text-emerald-600">
-                          Hoàn thành
-                        </span>
+                        <span className="text-xs font-semibold text-emerald-700">Hoàn thành</span>
                       )}
                       {item.status === 'cancelled' && (
-                        <span className="text-[11px] uppercase tracking-[0.14em] text-rose-600">
-                          Đã huỷ
-                        </span>
+                        <span className="text-xs font-semibold text-rose-700">Đã huỷ</span>
                       )}
                       {!['completed', 'cancelled'].includes(item.status) && (
-                        <span className="text-[11px] uppercase tracking-[0.14em] text-brand-700">
-                          Sắp tới
-                        </span>
+                        <span className="text-xs font-semibold text-brand-700">Sắp tới</span>
                       )}
                     </div>
                   </EditorialRow>
@@ -162,24 +149,17 @@ export function TherapistDashboardPage() {
         </EditorialSection>
 
         <EditorialSection
-          eyebrow="Ba."
           title="Cảnh báo cần xử lý"
           meta={`${pendingAlerts.length} mục`}
           animationDelay={300}
           className="lg:col-span-2"
         >
           {pendingAlerts.length === 0 ? (
-            <EditorialEmpty
-              eyebrow="Yên."
-              message="Không có cảnh báo nào đang chờ."
-            />
+            <EditorialEmpty eyebrow="Yên." message="Không có cảnh báo nào đang chờ." />
           ) : (
             <EditorialRowList stagger={400} increment={50} scroll="Danh sách cảnh báo cần xử lý">
               {pendingAlerts.map((a) => {
-                const severity =
-                  a.severity === 'high' || a.severity === 'severe'
-                    ? 'rose'
-                    : 'amber'
+                const severity = a.severity === 'high' || a.severity === 'severe' ? 'rose' : 'amber'
                 return (
                   <EditorialRow key={a.id} interactive>
                     <div className="flex items-start gap-3">
@@ -217,15 +197,21 @@ export function TherapistDashboardPage() {
 
       {/* Clients by severity */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Bệnh nhân theo mức độ"
         meta={
           <Link
             to="/therapist/clients"
-            className="group inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.16em] text-slate-500 hover:text-brand-700"
+            className="group inline-flex min-h-8 items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
           >
             Xem tất cả
-            <svg className="h-3 w-3 transition group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg
+              className="h-3 w-3 transition group-hover:translate-x-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
@@ -234,16 +220,12 @@ export function TherapistDashboardPage() {
         animationDelay={400}
       >
         {clients.length === 0 ? (
-          <EditorialEmpty
-            eyebrow="Trống."
-            message="Chưa có bệnh nhân nào được giao cho bạn."
-          />
+          <EditorialEmpty eyebrow="Trống." message="Chưa có bệnh nhân nào được giao cho bạn." />
         ) : (
           <EditorialRowList stagger={500} increment={50} scroll="Danh sách bệnh nhân theo mức độ">
             {clients.map((c) => {
               const phq = c.phq9Score
-              const severity =
-                c.severity || (phq != null ? phq9LevelFromScore(phq) : null)
+              const severity = c.severity || (phq != null ? phq9LevelFromScore(phq) : null)
               return (
                 <EditorialRow key={c.id} interactive>
                   <div className="flex items-center gap-4">
@@ -264,11 +246,9 @@ export function TherapistDashboardPage() {
                       <span className="ml-1 text-sm text-slate-400">/27</span>
                     </span>
                     <span className="flex-1 text-[14px] text-slate-600">
-                      {severity
-                        ? severityLabel(severity)
-                        : c.severityLabel || '—'}
+                      {severity ? severityLabel(severity) : c.severityLabel || '—'}
                     </span>
-                    <span className="w-20 text-right text-[12px] uppercase tracking-[0.14em] text-slate-400 tabular-nums">
+                    <span className="w-20 text-right text-xs text-slate-500 tabular-nums">
                       {c.totalSessions ?? 0} buổi
                     </span>
                     <span className="w-24 text-right text-[12px] text-slate-500 tabular-nums">

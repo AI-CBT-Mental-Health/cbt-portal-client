@@ -32,8 +32,14 @@ const HOTLINES = [
 export function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Bỏ qua điều hướng
+      </a>
       <TopNav />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Outlet />
       </main>
       <PublicFooter />
@@ -43,94 +49,76 @@ export function PublicLayout() {
 
 function PublicFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-        {/* Lead prose — magazine kicker */}
-        <div className="ed-fade mb-16 max-w-2xl">
-          <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">
-            Liên lạc
-          </div>
-          <h2
-            className="mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            style={{ fontFamily: 'var(--font-serif)' }}
-          >
-            Một cú click cũng là một bước.
-          </h2>
-        </div>
-
-        <div className="grid gap-12 md:grid-cols-3">
+    <footer className="border-t border-slate-200 bg-slate-50">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr_1.4fr]">
           <div>
-            <div
-              className="text-[28px] font-medium tracking-[-0.01em] text-slate-900"
-              style={{ fontFamily: 'var(--font-serif)' }}
-            >
-              MIND
-            </div>
-            <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-slate-600">
-              Trị liệu nhận thức hành vi cho người Việt — phi lợi nhuận, từ 2019.
+            <div className="text-xl font-bold tracking-tight text-slate-900">MIND</div>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
+              Trị liệu nhận thức hành vi cho người Việt, phi lợi nhuận, từ 2019.
             </p>
-            <div className="mt-5 space-y-2 text-[13px] text-slate-600">
-              <div className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-slate-400" />
+            <ul className="mt-5 space-y-2 text-sm text-slate-600">
+              <li className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-slate-400" aria-hidden="true" />
                 hello@mind.vn
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-slate-400" />
+              </li>
+              <li className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
                 Hà Nội
-              </div>
-            </div>
+              </li>
+            </ul>
           </div>
 
-          <div>
-            <div className="mb-4 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
-              Liên kết
-            </div>
-            <ul className="space-y-2 text-[14px]">
+          <nav aria-label="Liên kết chân trang">
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Khám phá</h2>
+            <ul className="space-y-1">
               {QUICK_LINKS.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="inline-block text-slate-700 transition hover:text-slate-900"
+                    className="inline-flex min-h-9 items-center text-sm text-slate-600 transition-colors hover:text-brand-700"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <div className="mb-4 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
-              <Phone className="h-3.5 w-3.5" />
-              Khẩn cấp
-            </div>
-            <ul className="space-y-4 text-[14px]">
+          <section aria-labelledby="footer-crisis-heading">
+            <h2
+              id="footer-crisis-heading"
+              className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900"
+            >
+              <Phone className="h-4 w-4 text-red-600" aria-hidden="true" />
+              Cần hỗ trợ ngay?
+            </h2>
+            <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               {HOTLINES.map((h) => (
                 <li key={h.phone}>
-                  <div className="text-slate-700">{h.name}</div>
                   <a
                     href={`tel:${h.phone.replace(/\s/g, '')}`}
-                    className="mt-0.5 inline-block text-[26px] font-medium leading-none tracking-[-0.02em] text-slate-900 transition hover:text-brand-700"
-                    style={{ fontFamily: 'var(--font-serif)' }}
+                    className="flex min-h-14 items-center justify-between gap-4 px-4 py-2.5 transition-colors hover:bg-slate-50 active:bg-slate-100"
                   >
-                    {h.phone}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-slate-800">
+                        {h.name}
+                      </span>
+                      <span className="block text-xs text-slate-500">{h.desc}</span>
+                    </span>
+                    <span className="shrink-0 text-lg font-bold tabular-nums tracking-tight text-brand-700">
+                      {h.phone}
+                    </span>
                   </a>
-                  <div className="mt-0.5 text-[12px] text-slate-500">{h.desc}</div>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-6 text-[12px] text-slate-500">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500">
           <div>© 2026 MIND · Phi lợi nhuận</div>
-          <div className="flex items-center gap-2 uppercase tracking-[0.16em]">
-            <span>E2E encrypted</span>
-            <span aria-hidden="true" className="h-px w-3 bg-slate-300" />
-            <span>ND 13/2023</span>
-            <span aria-hidden="true" className="h-px w-3 bg-slate-300" />
-            <span>ISO 27001</span>
-          </div>
+          <div>Dữ liệu được mã hóa · Tuân thủ NĐ 13/2023</div>
         </div>
       </div>
     </footer>

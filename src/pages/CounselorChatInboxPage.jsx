@@ -53,8 +53,8 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
       >
         {/* Sidebar header — editorial hairline */}
         <div className="border-b border-slate-200 px-5 pb-4 pt-5">
-          <div className="mb-2 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
-            <ShieldCheck className="h-3 w-3" />
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-brand-700">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mã hoá đầu cuối E2E</span>
           </div>
           <h1
@@ -108,7 +108,6 @@ function EmptyInboxState() {
     <div className="flex h-full items-center justify-center overflow-y-auto p-6">
       <div className="mx-auto w-full max-w-2xl" data-testid="chat-empty-state">
         <EditorialHero
-          eyebrow="Một."
           title="Chọn một cuộc"
           em="trò chuyện"
           description="Bấm vào một bệnh nhân ở danh sách bên trái để mở khung chat. Toàn bộ tin nhắn được mã hoá đầu cuối — chỉ bạn và bệnh nhân mới đọc được."

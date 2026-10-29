@@ -101,7 +101,6 @@ export function AdminHomeVideosPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Video đang hiển thị"
         meta={video ? 'Đang xuất bản' : 'Chưa cấu hình'}
         animationDelay={120}

@@ -10,13 +10,8 @@ import {
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  SectionHeading,
-} from '@/components/ui'
+import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import { EditorialHero } from '@/components/ui/editorial'
 import {
   generateQuiz,
   getQuestionCategories,
@@ -65,22 +60,32 @@ export function ClientQuizPage() {
 
   return (
     <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Ôn tập</h6>
-        <h4>Quiz <em>CBT</em></h4>
-        <p>AI tạo câu hỏi từ nội dung các tài liệu và chương trình giảng dạy của bạn.</p>
-      </div>
+      <EditorialHero
+        title="Quiz"
+        em="CBT"
+        description="AI tạo câu hỏi từ nội dung các tài liệu và chương trình giảng dạy của bạn."
+      />
 
       {!quiz && (
         <Card>
           <CardContent className="space-y-4 p-6">
-            <SectionHeading eyebrow="Bắt đầu" title="Chọn chế độ quiz" icon={Sparkles} />
+            <SectionHeading size="sm" eyebrow="Bắt đầu" title="Chọn chế độ quiz" />
 
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                { id: 'random', label: 'Ngẫu nhiên', icon: Sparkles, desc: '5 câu từ tất cả chủ đề' },
+                {
+                  id: 'random',
+                  label: 'Ngẫu nhiên',
+                  icon: Sparkles,
+                  desc: '5 câu từ tất cả chủ đề',
+                },
                 { id: 'category', label: 'Theo chủ đề', icon: Target, desc: '5 câu tập trung' },
-                { id: 'handouts', label: 'Theo bài tập đã làm', icon: Brain, desc: 'Từ handout của bạn' },
+                {
+                  id: 'handouts',
+                  label: 'Theo bài tập đã làm',
+                  icon: Brain,
+                  desc: 'Từ handout của bạn',
+                },
               ].map((m) => {
                 const Icon = m.icon
                 return (
@@ -103,7 +108,9 @@ export function ClientQuizPage() {
 
             {mode === 'category' && (
               <div className="space-y-2">
-                <span id="quiz-category-label" className="text-sm font-medium">Chủ đề</span>
+                <span id="quiz-category-label" className="text-sm font-medium">
+                  Chủ đề
+                </span>
                 <div
                   className="flex flex-wrap gap-2"
                   role="group"
@@ -141,7 +148,12 @@ export function ClientQuizPage() {
               <span>
                 Câu {Object.keys(answers).length}/{quiz.length}
               </span>
-              <Button variant="brand" size="sm" onClick={submit} disabled={Object.keys(answers).length < quiz.length}>
+              <Button
+                variant="brand"
+                size="sm"
+                onClick={submit}
+                disabled={Object.keys(answers).length < quiz.length}
+              >
                 Nộp bài
               </Button>
             </CardContent>
@@ -180,7 +192,9 @@ export function ClientQuizPage() {
         <Card>
           <CardContent className="space-y-4 p-6 text-center">
             <div className="text-5xl font-black text-brand-700">{result.percentage}%</div>
-            <h2 className="text-xl font-bold">{result.score}/{result.maxScore} câu đúng</h2>
+            <h2 className="text-xl font-bold">
+              {result.score}/{result.maxScore} câu đúng
+            </h2>
             <p className="text-[var(--color-muted)]">{quizFeedback(result.percentage)}</p>
 
             <div className="space-y-2 text-left">

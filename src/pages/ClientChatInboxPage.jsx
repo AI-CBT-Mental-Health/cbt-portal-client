@@ -98,7 +98,6 @@ function EmptyInboxState() {
     <div className="flex h-full items-center justify-center overflow-y-auto p-6">
       <div className="mx-auto w-full max-w-2xl" data-testid="client-chat-empty-state">
         <EditorialHero
-          eyebrow="Một."
           title="Chọn một cuộc"
           em="trò chuyện"
           description="Bấm vào một bác sĩ ở danh sách bên trái để mở khung chat. Hoặc vào AI chat để bắt đầu cuộc trò chuyện mới."

@@ -90,7 +90,6 @@ export function SupervisorDashboardPage() {
 
       {/* Hero */}
       <EditorialHero
-        eyebrow="Một."
         title="Tổng quan"
         em="điều trị"
         description="Phát hiện khủng hoảng sớm, theo dõi hiệu quả trị liệu và phân bố mức độ toàn hệ thống."
@@ -98,7 +97,7 @@ export function SupervisorDashboardPage() {
       />
 
       {/* Quy mô */}
-      <EditorialSection eyebrow="Hai." title="Quy mô hệ thống" animationDelay={120}>
+      <EditorialSection title="Quy mô hệ thống" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-3">
           {scaleStats.map((s) => {
             const Icon = s.Icon
@@ -120,7 +119,6 @@ export function SupervisorDashboardPage() {
 
       {/* Rủi ro */}
       <EditorialSection
-        eyebrow="Ba."
         title="Cảnh báo cần xử lý"
         description={`${data?.counselorsNeedingSupervision ?? 0} tham vấn viên đang hoạt động dưới giám sát.`}
         animationDelay={220}
@@ -169,7 +167,6 @@ export function SupervisorDashboardPage() {
 
       {/* Phân bố mức độ */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Mức độ trầm cảm toàn hệ thống"
         meta={`${severityTotal} lượt đánh giá`}
         animationDelay={320}
@@ -213,7 +210,7 @@ export function SupervisorDashboardPage() {
       </EditorialSection>
 
       {/* Trạng thái phiên */}
-      <EditorialSection eyebrow="Năm." title="Trạng thái phiên trị liệu" animationDelay={420}>
+      <EditorialSection title="Trạng thái phiên trị liệu" animationDelay={420}>
         {sessions.inRange === 0 ? (
           <EditorialEmpty eyebrow="Yên." message="Chưa có phiên nào trong kỳ này." />
         ) : (
@@ -243,7 +240,7 @@ export function SupervisorDashboardPage() {
       </EditorialSection>
 
       {/* Quick links */}
-      <EditorialSection eyebrow="Sáu." title="Lối tắt giám sát" animationDelay={520}>
+      <EditorialSection title="Lối tắt giám sát" animationDelay={520}>
         <EditorialRowList stagger={540} increment={50} scroll="Danh sách lối tắt giám sát">
           <EditorialRow interactive>
             <Link to="/supervisor/threads" className="flex items-center gap-4 focus:outline-none">

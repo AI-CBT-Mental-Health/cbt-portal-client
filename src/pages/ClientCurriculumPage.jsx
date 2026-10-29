@@ -1,24 +1,9 @@
-import {
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Circle,
-  Clock,
-  Loader2,
-  Sparkles,
-  Target,
-} from 'lucide-react'
+import { Award, BookOpen, CheckCircle2, Circle, Clock, Loader2, Target } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  Progress,
-  SectionHeading,
-} from '@/components/ui'
+import { Badge, Button, Card, CardContent, Progress, SectionHeading } from '@/components/ui'
+import { EditorialHero } from '@/components/ui/editorial'
 import { useClientEnrollments } from '@/features/curricula/data/useClientEnrollments'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
 import { calculateCurriculumProgress } from '@/features/treatment/domain/curriculum'
@@ -63,14 +48,10 @@ export function ClientCurriculumPage() {
         continue
       }
       // Ưu tiên enrollment active hơn completed, completed hơn archived.
-      const priority = (s) =>
-        s === 'active' ? 2 : s === 'completed' ? 1 : 0
+      const priority = (s) => (s === 'active' ? 2 : s === 'completed' ? 1 : 0)
       const next = priority(e.status) >= priority(prev.status) ? e : prev
       // Cùng status → lấy row mới hơn.
-      byCurriculum.set(
-        key,
-        new Date(e.createdAt || 0) > new Date(prev.createdAt || 0) ? e : next,
-      )
+      byCurriculum.set(key, new Date(e.createdAt || 0) > new Date(prev.createdAt || 0) ? e : next)
     }
     return Array.from(byCurriculum.values()).sort(
       (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
@@ -88,23 +69,18 @@ export function ClientCurriculumPage() {
   if (enrollments.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="cbt-section-heading" data-divider="true">
-          <h6>Chương trình</h6>
-          <h4>
-            Chương trình <em>trị liệu</em>
-          </h4>
-          <p>
-            Chưa có chương trình giảng dạy nào được tham vấn viên giao. Chương trình giảng dạy sẽ xuất hiện
-            ở đây khi tham vấn viên giao trong phiên chat.
-          </p>
-        </div>
+        <EditorialHero
+          title="Chương trình"
+          em="trị liệu"
+          description="Chưa có chương trình giảng dạy nào được tham vấn viên giao. Chương trình sẽ xuất hiện ở đây khi tham vấn viên giao trong phiên chat."
+        />
         <Card>
           <CardContent className="space-y-3 p-12 text-center">
             <BookOpen className="mx-auto h-10 w-10 text-[var(--color-muted)]" />
             <h3 className="font-bold">Chưa có chương trình</h3>
             <p className="text-sm text-[var(--color-muted)]">
-              Khi tham vấn viên giao chương trình giảng dạy trong chat, bạn sẽ thấy nó ở đây
-              và có thể xem trước tài liệu.
+              Khi tham vấn viên giao chương trình giảng dạy trong chat, bạn sẽ thấy nó ở đây và có
+              thể xem trước tài liệu.
             </p>
           </CardContent>
         </Card>
@@ -114,13 +90,11 @@ export function ClientCurriculumPage() {
 
   return (
     <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Chương trình</h6>
-        <h4>
-          Chương trình <em>trị liệu</em>
-        </h4>
-        <p>{enrollments.length} chương trình giảng dạy được tham vấn viên giao.</p>
-      </div>
+      <EditorialHero
+        title="Chương trình"
+        em="trị liệu"
+        description={`${enrollments.length} chương trình giảng dạy được tham vấn viên giao.`}
+      />
 
       <div className="space-y-6">
         {enrollments.map((enrollment) => (
@@ -157,9 +131,10 @@ function EnrolledCurriculumCard({ enrollment }) {
   // session submissions cho client). Phase 5B+ sẽ wire. Tạm tính progress
   // theo enrollment.progress (BE ghi khi enroll).
   const completedSessions = []
-  const progress = typeof enrollment.progress === 'number'
-    ? enrollment.progress
-    : calculateCurriculumProgress(curriculum, completedSessions)
+  const progress =
+    typeof enrollment.progress === 'number'
+      ? enrollment.progress
+      : calculateCurriculumProgress(curriculum, completedSessions)
   const sessions = curriculum.sessions || []
   const completedCount = Math.round((progress / 100) * sessions.length)
 
@@ -187,7 +162,8 @@ function EnrolledCurriculumCard({ enrollment }) {
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
           <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3" /> {curriculum.sessionCount} buổi × {curriculum.sessionDurationMin} phút
+            <Clock className="h-3 w-3" /> {curriculum.sessionCount} buổi ×{' '}
+            {curriculum.sessionDurationMin} phút
           </span>
           {curriculum.maxSeverity && (
             <span className="flex items-center gap-1">
@@ -203,7 +179,11 @@ function EnrolledCurriculumCard({ enrollment }) {
 
         {/* Sessions list */}
         <div className="space-y-2 border-t pt-3">
-          <SectionHeading eyebrow="Buổi trị liệu" title={`Lộ trình ${sessions.length} buổi`} />
+          <SectionHeading
+            size="sm"
+            eyebrow="Buổi trị liệu"
+            title={`Lộ trình ${sessions.length} buổi`}
+          />
           {sessions.map((s) => {
             const isDone = s.number <= completedCount
             const isCurrent = s.number === completedCount + 1
@@ -253,7 +233,7 @@ function EnrolledCurriculumCard({ enrollment }) {
         {/* Techniques */}
         {curriculum.techniques?.length > 0 && (
           <div className="space-y-2 border-t pt-3">
-            <SectionHeading eyebrow="Kỹ thuật" title="Các kỹ thuật sẽ học" icon={Sparkles} />
+            <SectionHeading size="sm" eyebrow="Kỹ thuật" title="Các kỹ thuật sẽ học" />
             <div className="mt-3 flex flex-wrap gap-2">
               {curriculum.techniques.map((t) => (
                 <Badge key={t} variant="info" className="px-3 py-1.5">

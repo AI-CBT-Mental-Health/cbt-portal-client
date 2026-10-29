@@ -18,14 +18,31 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 
 vi.mock('@/features/schedule/data/useSchedule', () => ({
   useScheduleSessions: () => ({
     sessions: [
-      { id: 's1', scheduledAt: '2026-10-12T09:00:00Z', durationMin: 50, status: 'scheduled', clientId: 'c1' },
-      { id: 's2', scheduledAt: '2026-10-12T14:00:00Z', durationMin: 50, status: 'completed', clientId: 'c2' },
+      {
+        id: 's1',
+        scheduledAt: '2026-10-12T09:00:00Z',
+        durationMin: 50,
+        status: 'scheduled',
+        clientId: 'c1',
+      },
+      {
+        id: 's2',
+        scheduledAt: '2026-10-12T14:00:00Z',
+        durationMin: 50,
+        status: 'completed',
+        clientId: 'c2',
+      },
     ],
     isLoading: false,
   }),
@@ -57,8 +74,8 @@ vi.mock('@/features/schedule/domain/conflictDetector', () => ({
 describe('SchedulePage — editorial chrome (calendar grid giữ nguyên)', () => {
   it('render EditorialHero với serif title + em', () => {
     const html = renderWithRouter(<SchedulePage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('toolbar date range dùng serif tabular-nums', () => {

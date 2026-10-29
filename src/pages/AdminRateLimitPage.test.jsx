@@ -29,9 +29,27 @@ vi.mock('react-router-dom', async () => {
 
 /** Mock hook data. Có thể override trong mỗi test bằng vi.doMock. */
 const MOCK_STATE_DEFAULT = {
-  general: { isDisabled: false, disabledReason: null, disabledBy: null, expiresAt: null, updatedAt: null },
-  auth: { isDisabled: false, disabledReason: null, disabledBy: null, expiresAt: null, updatedAt: null },
-  clinical: { isDisabled: false, disabledReason: null, disabledBy: null, expiresAt: null, updatedAt: null },
+  general: {
+    isDisabled: false,
+    disabledReason: null,
+    disabledBy: null,
+    expiresAt: null,
+    updatedAt: null,
+  },
+  auth: {
+    isDisabled: false,
+    disabledReason: null,
+    disabledBy: null,
+    expiresAt: null,
+    updatedAt: null,
+  },
+  clinical: {
+    isDisabled: false,
+    disabledReason: null,
+    disabledBy: null,
+    expiresAt: null,
+    updatedAt: null,
+  },
 }
 
 const MOCK_STATE_AUTH_TATTED = {
@@ -70,8 +88,8 @@ function renderWithRouter(element) {
 describe('AdminRateLimitPage — render', () => {
   it('render EditorialHero với title serif + em', () => {
     const html = renderWithRouter(<AdminRateLimitPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('render 3 section cho 3 limiter (general / auth / clinical)', () => {

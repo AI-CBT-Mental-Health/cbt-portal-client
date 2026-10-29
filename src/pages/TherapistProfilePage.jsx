@@ -1,12 +1,14 @@
 import { Award, Briefcase, GraduationCap, Shield, Sparkles, Star, Users, Video } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
 import {
   parseCurrencyInput,
   sanitizeLegacyList,
   sanitizeLegacyText,
 } from './therapistProfile.utils'
+import { ModalitiesProfileFields, OverviewProfileFields } from './TherapistProfileFields'
+
+import { useToastStore } from '@/app/providers/toastStore'
 import {
   Button,
   EditorialHero,
@@ -24,7 +26,6 @@ import {
 } from '@/features/counselors/data/useCounselors'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
-import { ModalitiesProfileFields, OverviewProfileFields } from './TherapistProfileFields'
 
 /**
  * @file TherapistProfilePage — therapist profile với bốn tabs clinical (editorial).
@@ -124,20 +125,22 @@ export function TherapistProfilePage() {
             const normalizedValue =
               field === 'pricePerSession'
                 ? parseCurrencyInput(rawValue)
-                : Array.isArray(rawValue)
-                  ? sanitizeLegacyList(rawValue)
-                  : [
-                        'responseTime',
-                        'title',
-                        'fullName',
-                        'email',
-                        'phone',
-                        'location',
-                        'approach',
-                        'bio',
-                      ].includes(field)
-                    ? sanitizeLegacyText(rawValue)
-                    : rawValue
+                : field === 'education'
+                  ? rawValue
+                  : Array.isArray(rawValue)
+                    ? sanitizeLegacyList(rawValue)
+                    : [
+                          'responseTime',
+                          'title',
+                          'fullName',
+                          'email',
+                          'phone',
+                          'location',
+                          'approach',
+                          'bio',
+                        ].includes(field)
+                      ? sanitizeLegacyText(rawValue)
+                      : rawValue
             return [field, { rawValue, normalizedValue }]
           })
           .filter(

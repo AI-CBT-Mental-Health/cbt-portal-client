@@ -75,7 +75,6 @@ export function AdminDashboardPage() {
     <div className="mx-auto max-w-4xl space-y-12">
       {/* Hero */}
       <EditorialHero
-        eyebrow="Một."
         title="Tổng quan"
         em="vận hành"
         description="Quy mô người dùng, phân bố mức độ trầm cảm và thống kê đào tạo trên toàn hệ thống MIND."
@@ -83,7 +82,6 @@ export function AdminDashboardPage() {
 
       {/* Stats — 4 EditorialStat */}
       <EditorialSection
-        eyebrow="Hai."
         title="Số liệu nền tảng"
         animationDelay={120}
       >
@@ -108,7 +106,6 @@ export function AdminDashboardPage() {
 
       {/* Phân bố mức độ */}
       <EditorialSection
-        eyebrow="Ba."
         title="Mức độ trầm cảm"
         meta={`${severityTotal} lượt đánh giá`}
         animationDelay={220}
@@ -152,7 +149,6 @@ export function AdminDashboardPage() {
 
       {/* Thống kê quiz */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Đào tạo & quiz"
         animationDelay={320}
       >

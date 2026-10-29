@@ -79,7 +79,6 @@ export function AdminPartnersPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách đối tác"
         meta={`${items.length} đối tác`}
         animationDelay={120}

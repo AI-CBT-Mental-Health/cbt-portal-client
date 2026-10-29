@@ -10,7 +10,12 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 
 vi.mock('@/features/chat/ui/ChatInboxList', () => ({
@@ -18,12 +23,11 @@ vi.mock('@/features/chat/ui/ChatInboxList', () => ({
 }))
 
 describe('CounselorChatInboxPage — editorial style', () => {
-  it('empty state dùng EditorialHero (serif + em) thay vì glassmorphism card', () => {
+  it('empty state dùng EditorialHero (sans + em màu thương hiệu) thay vì glassmorphism card', () => {
     const html = renderWithRouter(<CounselorChatInboxPage />)
     // Khi không có threadId → render EmptyInboxState
-    // EditorialHero: có var(--font-serif) + bg-clip-text em
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
   })
 
   it('KHÔNG dùng gradient bg-eduwell + decorative blobs (đã bỏ glassmorphism)', () => {
@@ -39,10 +43,10 @@ describe('CounselorChatInboxPage — editorial style', () => {
     expect(html).toContain('data-testid="chat-list"')
   })
 
-  it('sidebar header là editorial (eyebrow uppercase + serif title)', () => {
+  it('sidebar header có eyebrow chữ thường màu thương hiệu (không uppercase)', () => {
     const html = renderWithRouter(<CounselorChatInboxPage />)
-    // Editorial sidebar header có tracking-[0.18em] hoặc tracking-[0.2em]
-    expect(html).toMatch(/tracking-\[0\.(?:18|2)em\]/)
+    expect(html).toContain('text-brand-700')
+    expect(html).not.toContain('uppercase tracking-[0.18em]')
   })
 
   it('feature chip (Mã hoá E2E / Ẩn danh / Giao bài inline) dùng editorial hairline', () => {
@@ -53,9 +57,8 @@ describe('CounselorChatInboxPage — editorial style', () => {
 
   it('quick stat row (Hôm nay / Chờ phản hồi / Đã giao) là EditorialStat 3-up', () => {
     const html = renderWithRouter(<CounselorChatInboxPage />)
-    // EditorialStat: text-[42px] font-medium tabular-nums
-    expect(html).toMatch(/text-\[42px\]/)
-    // Caption uppercase tracking-[0.16em]
-    expect(html).toContain('tracking-[0.16em]')
+    // EditorialStat: text-4xl font-semibold tabular-nums
+    expect(html).toMatch(/text-4xl/)
+    expect(html).toContain('tabular-nums')
   })
 })

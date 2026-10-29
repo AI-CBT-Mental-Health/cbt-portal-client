@@ -171,7 +171,7 @@ export function NotificationSettingsPage() {
         </div>
       )}
 
-      <EditorialSection eyebrow="Một." title="Kênh nhận tin" animationDelay={100}>
+      <EditorialSection title="Kênh nhận tin" animationDelay={100}>
         <ul className="divide-y divide-slate-200">
           {CHANNEL_INFO.map((channel) => {
             const enabled = !!prefs[channel.key]
@@ -208,7 +208,7 @@ export function NotificationSettingsPage() {
         </ul>
       </EditorialSection>
 
-      <EditorialSection eyebrow="Hai." title="Giờ yên lặng" animationDelay={160}>
+      <EditorialSection title="Giờ yên lặng" animationDelay={160}>
         <div className="flex items-start gap-4">
           <Clock3 className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
           <div className="min-w-0 flex-1">
@@ -243,7 +243,7 @@ export function NotificationSettingsPage() {
         </div>
       </EditorialSection>
 
-      <EditorialSection eyebrow="Ba." title="Ngôn ngữ" animationDelay={220}>
+      <EditorialSection title="Ngôn ngữ" animationDelay={220}>
         <div className="flex items-start gap-4">
           <Globe2 className="mt-1 h-4 w-4 shrink-0 text-slate-500" />
           <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -264,7 +264,6 @@ export function NotificationSettingsPage() {
       </EditorialSection>
 
       <EditorialSection
-        eyebrow="Bốn."
         title="Hoạt động gần đây"
         animationDelay={280}
         className="border-b-0"

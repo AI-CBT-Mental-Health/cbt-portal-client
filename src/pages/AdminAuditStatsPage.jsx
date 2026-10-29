@@ -142,14 +142,13 @@ export function AdminAuditStatsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Audit"
         em="analytics"
         description="Tổng quan hoạt động 30 ngày gần nhất — theo hành động, đối tượng và người thực hiện."
       />
 
       {/* Stats — editorial 4-up */}
-      <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" divider={false} animationDelay={120}>
+      <EditorialSection title="Chỉ số tổng quan" divider={false} animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
             <ScrollText className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
@@ -197,7 +196,6 @@ export function AdminAuditStatsPage() {
 
       {/* Charts */}
       <EditorialSection
-        eyebrow="Ba."
         title="Hoạt động theo thời gian và người thực hiện"
         divider={false}
         animationDelay={220}
@@ -224,7 +222,6 @@ export function AdminAuditStatsPage() {
 
       <BreakdownChips eyebrow="Tư." title="Phân bố theo hành động" items={s.byAction} />
       <BreakdownChips
-        eyebrow="Năm."
         title="Phân bố theo đối tượng"
         items={s.byEntity}
         accent="brand"

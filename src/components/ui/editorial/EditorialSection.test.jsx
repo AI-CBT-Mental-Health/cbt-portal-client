@@ -19,22 +19,25 @@ describe('EditorialSection', () => {
     expect(attrs.class).toContain('border-b')
   })
 
-  it('render eyebrow uppercase tracking-[0.2em] nếu có', () => {
+  it('render eyebrow chữ thường màu thương hiệu nếu có', () => {
     const html = renderToStaticMarkup(
-      <EditorialSection eyebrow="Hai." title="Theo dõi" />,
+      <EditorialSection eyebrow="Tuần này" title="Theo dõi" />,
     )
-    expect(html).toContain('Hai.')
-    expect(html).toContain('uppercase')
-    expect(html).toContain('tracking-[0.2em]')
+    expect(html).toContain('Tuần này')
+    expect(html).toContain('text-brand-700')
+    expect(html).not.toContain('uppercase')
   })
 
-  it('render h2 serif 28px tracking-[-0.015em]', () => {
+  it('render h2 sans semibold, không dùng serif', () => {
     const html = renderToStaticMarkup(<EditorialSection title="Theo dõi" />)
-    expect(html).toContain('<h2')
-    expect(html).toMatch(/text-\[28px\]/)
-    expect(html).toContain('var(--font-serif)')
-    expect(html).toMatch(/tracking-\[-0\.015em\]/)
+    expect(html).toMatch(/<h2[^>]*text-xl[^>]*font-semibold/)
+    expect(html).not.toContain('var(--font-serif)')
     expect(html).toContain('Theo dõi')
+  })
+
+  it('divider={false} bỏ đường kẻ dưới section', () => {
+    const attrs = renderAttrs(<EditorialSection title="t" divider={false} />)
+    expect(attrs.class).not.toContain('border-b')
   })
 
   it('render description text-slate-600 dưới title', () => {

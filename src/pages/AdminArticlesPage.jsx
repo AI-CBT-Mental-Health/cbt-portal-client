@@ -102,7 +102,6 @@ export function AdminArticlesPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách bài viết"
         meta={`${articles.length} bài`}
         animationDelay={120}

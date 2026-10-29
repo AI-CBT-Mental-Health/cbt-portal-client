@@ -1,14 +1,8 @@
-import {
-  Calendar,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Sparkles,
-  Video,
-} from 'lucide-react'
+import { Calendar, CheckCircle2, Clock, FileText, Video } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { Badge, Button, Card, CardContent, SectionHeading } from '@/components/ui'
+import { EditorialHero } from '@/components/ui/editorial'
 import { formatDateTime } from '@/core/format'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { useClientSessions } from '@/features/schedule/data/useClientSessions'
@@ -24,9 +18,8 @@ import { useClientSessions } from '@/features/schedule/data/useClientSessions'
  *  2. Không thể cover flow client mới (chưa có buổi nào, chỉ có homework,
  *     hoặc chỉ có completed).
  *
- * Style giữ nguyên: page này dùng `cbt-section-heading` + `Card` (khác
- * với các trang đã refactor sang EditorialHero) — không redesign, chỉ
- * thay data.
+ * Header dùng `EditorialHero` như mọi trang role khác; heading trong từng
+ * card dùng `SectionHeading size="sm"` (h3) để thứ bậc h1 → h3 không nhảy cấp.
  */
 
 function resolveCounselorName(counselorId, counselors) {
@@ -43,12 +36,12 @@ export function ClientSessionsPage() {
   if (isError) {
     return (
       <div className="space-y-6">
-        <div className="cbt-section-heading" data-divider="true">
-          <h6>Buổi trị liệu</h6>
-          <h4>Buổi trị liệu <em>của tôi</em></h4>
-          <p>Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập.</p>
-        </div>
-        <p className="text-[14px] text-rose-700">
+        <EditorialHero
+          title="Buổi trị liệu"
+          em="của tôi"
+          description="Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập."
+        />
+        <p className="text-sm text-rose-700" role="alert">
           Không tải được dữ liệu buổi hẹn. Vui lòng thử lại sau ít phút.
         </p>
       </div>
@@ -57,17 +50,16 @@ export function ClientSessionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Buổi trị liệu</h6>
-        <h4>Buổi trị liệu <em>của tôi</em></h4>
-        <p>Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập.</p>
-      </div>
+      <EditorialHero
+        title="Buổi trị liệu"
+        em="của tôi"
+        description="Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập."
+      />
 
       {/* Upcoming */}
-      <Card variant="gradient-border">
-        <div className="h-1.5 rounded-t-[var(--radius-card)] bg-eduwell" />
+      <Card>
         <CardContent className="p-6">
-          <SectionHeading eyebrow="Sắp tới" title="Buổi tiếp theo" icon={Calendar} />
+          <SectionHeading size="sm" eyebrow="Sắp tới" title="Buổi tiếp theo" />
           {isLoading ? (
             <p className="mt-3 text-[14px] text-[var(--color-muted)]">Đang tải buổi hẹn…</p>
           ) : upcoming.length === 0 ? (
@@ -77,7 +69,10 @@ export function ClientSessionsPage() {
           ) : (
             <div className="mt-3 space-y-3">
               {upcoming.map((s) => (
-                <div key={s.id} className="flex flex-wrap items-center gap-4 rounded-lg bg-brand-50 p-4">
+                <div
+                  key={s.id}
+                  className="flex flex-wrap items-center gap-4 rounded-lg bg-brand-50 p-4"
+                >
                   <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-eduwell text-white shadow-glow-brand">
                     <Calendar className="h-4 w-4" />
                     <span className="text-xs font-bold">
@@ -109,7 +104,7 @@ export function ClientSessionsPage() {
       {/* Homework */}
       <Card>
         <CardContent className="p-6">
-          <SectionHeading eyebrow="Bài tập" title="Bài tập cần hoàn thành" icon={Sparkles} />
+          <SectionHeading size="sm" eyebrow="Bài tập" title="Bài tập cần hoàn thành" />
           {isLoading ? (
             <p className="mt-3 text-[14px] text-[var(--color-muted)]">Đang tải bài tập…</p>
           ) : homework.length === 0 ? (
@@ -142,7 +137,7 @@ export function ClientSessionsPage() {
       {/* History */}
       <Card>
         <CardContent className="p-6">
-          <SectionHeading eyebrow="Lịch sử" title="Các buổi đã hoàn thành" />
+          <SectionHeading size="sm" eyebrow="Lịch sử" title="Các buổi đã hoàn thành" />
           {isLoading ? (
             <p className="mt-3 text-[14px] text-[var(--color-muted)]">Đang tải lịch sử…</p>
           ) : history.length === 0 ? (
@@ -157,7 +152,8 @@ export function ClientSessionsPage() {
                   <div className="flex-1">
                     <div className="font-medium">Buổi {s.sessionNumber ?? '?'}</div>
                     <div className="text-xs text-[var(--color-muted)]">
-                      {formatDateTime(s.scheduledAt)} • với {resolveCounselorName(s.counselorId, counselors)}
+                      {formatDateTime(s.scheduledAt)} • với{' '}
+                      {resolveCounselorName(s.counselorId, counselors)}
                     </div>
                   </div>
                   <Link to="/client/exercises">

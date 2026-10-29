@@ -86,7 +86,6 @@ export function AdminUsersPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Người dùng"
         em="hệ thống"
         description="Quản lý tài khoản client, therapist, supervisor và admin. Lọc theo role hoặc PHQ-9."
@@ -101,7 +100,7 @@ export function AdminUsersPage() {
       )}
 
       {/* Tab + search */}
-      <EditorialSection eyebrow="Hai." title="Bộ lọc" animationDelay={120}>
+      <EditorialSection title="Bộ lọc" animationDelay={120}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <EditorialTabBar
             tabs={ROLE_TABS}
@@ -122,7 +121,6 @@ export function AdminUsersPage() {
 
       {/* Users list */}
       <EditorialSection
-        eyebrow="Ba."
         title="Danh sách"
         meta={`${filtered.length} / ${users.length}`}
         animationDelay={220}

@@ -111,14 +111,13 @@ export function AdminAlertsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Cảnh báo"
         em="hệ thống"
         description="Theo dõi các sự kiện quan trọng: khủng hoảng, phát hiện ngôn ngữ trong chat, PHQ-9 tăng cao."
       />
 
       {/* Stats — editorial 4-up */}
-      <EditorialSection eyebrow="Hai." title="Phân bố trạng thái" animationDelay={120}>
+      <EditorialSection title="Phân bố trạng thái" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s) => {
             const Icon = s.Icon
@@ -139,7 +138,7 @@ export function AdminAlertsPage() {
       </EditorialSection>
 
       {/* Tabs + list */}
-      <EditorialSection eyebrow="Ba." title="Danh sách" animationDelay={220}>
+      <EditorialSection title="Danh sách" animationDelay={220}>
         <EditorialTabBar
           tabs={[
             { id: 'pending', label: 'Chờ xử lý' },

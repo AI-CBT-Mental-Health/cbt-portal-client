@@ -138,7 +138,7 @@ export function AdminCoursesPage() {
         description="Thư viện mẫu treatment outline — tham vấn viên sẽ clone về khoá của mình."
       />
 
-      <EditorialSection eyebrow="Một." title="Lưu ý dành cho chủ sở hữu" animationDelay={120}>
+      <EditorialSection title="Lưu ý dành cho chủ sở hữu" animationDelay={120}>
         <Alert variant="info">
           <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện mẫu</p>
           <p>
@@ -150,7 +150,6 @@ export function AdminCoursesPage() {
       </EditorialSection>
 
       <EditorialSection
-        eyebrow="Hai."
         title="Chương trình giảng dạy mẫu"
         animationDelay={220}
         meta={

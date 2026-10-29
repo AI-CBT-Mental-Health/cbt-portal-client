@@ -122,11 +122,11 @@ const EMPTY_ANALYTICS = {
 }
 
 describe('SupervisorReportsPage — editorial style + analytics thật', () => {
-  it('render EditorialHero với serif title + em (gradient italic)', () => {
+  it('render EditorialHero với title sans + em màu thương hiệu', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
     expect(html).toContain('lâm sàng')
     expect(html).toContain('Báo cáo')
   })
@@ -139,8 +139,9 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Thời lượng TB')
     expect(html).toContain('Hoàn thành bài tập')
     expect(html).toContain('PHQ-9 cải thiện TB')
-    // EditorialStat caption có tracking-[0.16em]
-    expect(html).toContain('tracking-[0.16em]')
+    // EditorialStat: số tabular, caption không uppercase
+    expect(html).toContain('tabular-nums')
+    expect(html).not.toContain('tracking-[0.16em]')
   })
 
   it('KPI hiển thị value thật + suffix " phút" / "%"', () => {
@@ -159,8 +160,8 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
   it('section "Sessions tuần" render 7 ngày T2-CN với value thật + meta tổng', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    // Eyebrow "Hai."
-    expect(html).toMatch(/Hai<!-- -->\.|Hai\./)
+    // Eyebrow thứ tự "Hai." đã bỏ
+    expect(html).not.toMatch(/Hai<!-- -->\.|Hai\./)
     // Tổng 7 ngày: 60+80+45+70+90+55+30 = 430
     expect(html).toContain('Tổng: 430 phiên')
     // 7 day labels
@@ -171,7 +172,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
   it('section "PHQ-9 Distribution" render 5 bucket với count + percent', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    expect(html).toMatch(/Ba<!-- -->\.|Ba\./)
+    expect(html).not.toMatch(/Ba<!-- -->\.|Ba\./)
     // Tổng client: 8+14+12+7+3 = 44
     expect(html).toContain('Phân bố PHQ-9 (44 KH)')
     // 5 bucket labels — match bucket string + count liền sau
@@ -188,7 +189,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
   it('section "Hiệu quả theo curriculum" render đủ 3 curriculum + avgImprovement', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    expect(html).toMatch(/Bốn<!-- -->\.|Bốn\./)
+    expect(html).not.toMatch(/Bốn<!-- -->\.|Bốn\./)
     // 3 curriculum names
     expect(html).toContain('Brief CBT — Trầm cảm')
     expect(html).toContain('Brief CBT — Lo âu')

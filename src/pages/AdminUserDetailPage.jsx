@@ -175,7 +175,6 @@ export function AdminUserDetailPage() {
 
       {/* Hero */}
       <EditorialHero
-        eyebrow="Một."
         title={user.fullName}
         em={`#${user.id}`}
         description={`${user.email} · ${user.role} · ${user.status}`}
@@ -215,7 +214,7 @@ export function AdminUserDetailPage() {
       </div>
 
       {/* Quick stats */}
-      <EditorialSection eyebrow="Hai." title="Tổng quan" animationDelay={120}>
+      <EditorialSection title="Tổng quan" animationDelay={120}>
         <EditorialRowList stagger={140} increment={50}>
           <EditorialRow>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
@@ -251,7 +250,7 @@ export function AdminUserDetailPage() {
       </EditorialSection>
 
       {/* Tabs */}
-      <EditorialSection eyebrow="Ba." title="Hồ sơ & hành vi" animationDelay={220}>
+      <EditorialSection title="Hồ sơ & hành vi" animationDelay={220}>
         <EditorialTabBar
           tabs={TABS}
           active={tab}

@@ -43,13 +43,13 @@ describe('EditorialCallout', () => {
     expect(attrs.class).toContain('bg-slate-50')
   })
 
-  it('label="Lý do từ chối" hiển thị uppercase tracking-[0.16em]', () => {
+  it('label="Lý do từ chối" hiển thị chữ thường semibold (dấu tiếng Việt dễ đọc)', () => {
     const html = renderToString(
       <EditorialCallout tone="rose" message="x" label="Lý do từ chối" />,
     )
     expect(html).toContain('Lý do từ chối')
-    expect(html).toContain('uppercase')
-    expect(html).toContain('tracking-[0.16em]')
+    expect(html).toContain('font-semibold')
+    expect(html).not.toContain('uppercase')
   })
 
   it('chấp nhận className từ caller', () => {

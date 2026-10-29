@@ -68,7 +68,6 @@ export function AdminTestimonialsPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách cảm nhận"
         meta={`${items.length} cảm nhận`}
         animationDelay={120}

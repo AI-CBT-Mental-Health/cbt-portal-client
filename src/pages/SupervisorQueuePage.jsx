@@ -103,14 +103,13 @@ export function SupervisorQueuePage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Hàng đợi"
         em="yêu cầu"
         description="Đọc hồ sơ đánh giá, trao đổi với bệnh nhân qua kênh giám sát, rồi quyết định bác sĩ nào phù hợp. Bệnh nhân chỉ được kết nối sau khi bạn duyệt."
       />
 
       {/* Stats */}
-      <EditorialSection eyebrow="Hai." title="Tình hình" animationDelay={120}>
+      <EditorialSection title="Tình hình" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2">
           <EditorialStat value={pendingCount} caption="Chờ duyệt" />
           <EditorialStat
@@ -122,7 +121,7 @@ export function SupervisorQueuePage() {
       </EditorialSection>
 
       {/* Tabs */}
-      <EditorialSection eyebrow="Ba." title="Hàng đợi" animationDelay={220}>
+      <EditorialSection title="Hàng đợi" animationDelay={220}>
         <EditorialTabBar
           tabs={TABS.map((t) => ({
             id: t.id,

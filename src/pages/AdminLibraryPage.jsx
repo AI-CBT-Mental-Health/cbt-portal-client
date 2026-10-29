@@ -107,7 +107,7 @@ export function AdminLibraryPage() {
         </Button>
       </div>
 
-      <EditorialSection eyebrow="Một." title="Lưu ý" animationDelay={120}>
+      <EditorialSection title="Lưu ý" animationDelay={120}>
         <Alert variant="info">
           <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện handout</p>
           <p>
@@ -117,7 +117,7 @@ export function AdminLibraryPage() {
         </Alert>
       </EditorialSection>
 
-      <EditorialSection eyebrow="Hai." title="Danh mục" animationDelay={220}>
+      <EditorialSection title="Danh mục" animationDelay={220}>
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => {
             const meta = CATEGORY_META[cat] || CATEGORY_META.general
@@ -134,7 +134,6 @@ export function AdminLibraryPage() {
       </EditorialSection>
 
       <EditorialSection
-        eyebrow="Ba."
         title="Danh sách handout"
         meta={`${handouts.length} tài liệu`}
         animationDelay={320}

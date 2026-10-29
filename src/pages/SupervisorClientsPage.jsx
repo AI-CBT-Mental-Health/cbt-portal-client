@@ -125,7 +125,6 @@ export function SupervisorClientsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Phân công"
         em="counselor"
         description="Xem tất cả bệnh nhân, chuyển counselor hoặc gỡ counselor. Mọi hành động đều ghi audit log và huỷ các yêu cầu kết nối đang chờ."

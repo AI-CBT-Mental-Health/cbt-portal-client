@@ -24,10 +24,8 @@ import {
   SectionHeading,
   Textarea,
 } from '@/components/ui'
-import {
-  useSaveSafetyPlan,
-  useSafetyPlan,
-} from '@/features/clinical/data/useClinical'
+import { EditorialHero } from '@/components/ui/editorial'
+import { useSaveSafetyPlan, useSafetyPlan } from '@/features/clinical/data/useClinical'
 import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
 import {
   buildSafetyPlan,
@@ -64,18 +62,20 @@ export function ClientCrisisSupportPage() {
   // Khởi tạo từ plan đã lưu nếu có — bệnh nhân quay lại sau lần khủng hoảng
   // trước không phải soạn lại 6 bước từ đầu.
   const [plan, setPlan] = useState(() =>
-    buildSafetyPlan(savedPlanData?.plan || {
-      clientId: 'current',
-      warningSigns: [],
-      internalCoping: [],
-      socialDistractions: [],
-      supportContacts: [],
-      professionalContacts: [],
-      lethalMeans: [],
-      reasonsToLive: [],
-      location: '',
-      emergencyContact: '',
-    }),
+    buildSafetyPlan(
+      savedPlanData?.plan || {
+        clientId: 'current',
+        warningSigns: [],
+        internalCoping: [],
+        socialDistractions: [],
+        supportContacts: [],
+        professionalContacts: [],
+        lethalMeans: [],
+        reasonsToLive: [],
+        location: '',
+        emergencyContact: '',
+      },
+    ),
   )
   const [confirmSafe, setConfirmSafe] = useState(false)
 
@@ -124,8 +124,8 @@ export function ClientCrisisSupportPage() {
               <strong className="text-base">Phát hiện ý nghĩ tự hại.</strong>{' '}
               {phqResult.severity?.description}
               <p className="mt-2 text-sm">
-                Vui lòng <strong>gọi 115</strong> hoặc liên hệ người thân ngay lập tức.
-                Brief CBT không phù hợp trong tình huống này.
+                Vui lòng <strong>gọi 115</strong> hoặc liên hệ người thân ngay lập tức. Brief CBT
+                không phù hợp trong tình huống này.
               </p>
             </div>
           </div>
@@ -147,13 +147,12 @@ export function ClientCrisisSupportPage() {
         </Alert>
       )}
 
-      <div className="cbt-section-heading" data-divider="true">
-        <h6>Hỗ trợ khẩn cấp</h6>
-        <h4>
-          Bạn <em>không</em> một mình
-        </h4>
-        <p>Những đường dây dưới đây hoạt động 24/7, miễn phí và bảo mật.</p>
-      </div>
+      <EditorialHero
+        eyebrow="Hỗ trợ khẩn cấp"
+        title="Bạn"
+        em="không một mình"
+        description="Những đường dây dưới đây hoạt động 24/7, miễn phí và bảo mật."
+      />
 
       {step === 1 && (
         <Step1Hotlines
@@ -211,61 +210,60 @@ function Step1Hotlines({ hotlines, isLoading, plan, updatePlan, onContinue }) {
           .sort((a, b) => hotlinePriority(a) - hotlinePriority(b))
           .slice(0, 6)
           .map((h) => (
-          <Card key={h.id} className="border-2 border-red-200">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="text-xs font-semibold uppercase text-[var(--color-muted)]">
-                    {h.type === 'crisis' && '🌃 Khủng hoảng'}
-                    {h.type === 'emergency' && '🚨 Cấp cứu'}
-                    {h.type === 'psychological' && '🧠 Tâm lý'}
-                    {h.type === 'facility' && '🏥 Bệnh viện'}
-                    {h.type === 'text' && '💬 Tin nhắn'}
+            <Card key={h.id} className="border-2 border-red-200">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="text-xs font-semibold uppercase text-[var(--color-muted)]">
+                      {h.type === 'crisis' && '🌃 Khủng hoảng'}
+                      {h.type === 'emergency' && '🚨 Cấp cứu'}
+                      {h.type === 'psychological' && '🧠 Tâm lý'}
+                      {h.type === 'facility' && '🏥 Bệnh viện'}
+                      {h.type === 'text' && '💬 Tin nhắn'}
+                    </div>
+                    <h3 className="mt-1 font-bold">{h.name}</h3>
                   </div>
-                  <h3 className="mt-1 font-bold">{h.name}</h3>
+                  {h.type === 'emergency' && (
+                    <Siren className="h-5 w-5 animate-pulse text-red-500" />
+                  )}
                 </div>
-                {h.type === 'emergency' && (
-                  <Siren className="h-5 w-5 animate-pulse text-red-500" />
-                )}
-              </div>
 
-              <a
-                href={`tel:${h.phone}`}
-                className="mt-3 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-lg font-bold text-red-700 hover:bg-red-100"
-              >
-                <Phone className="h-5 w-5" />
-                {h.phone}
-              </a>
+                <a
+                  href={`tel:${h.phone}`}
+                  className="mt-3 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-lg font-bold text-red-700 hover:bg-red-100"
+                >
+                  <Phone className="h-5 w-5" />
+                  {h.phone}
+                </a>
 
-              <div className="mt-3 space-y-1 text-xs text-[var(--color-muted)]">
-                <div className="flex items-center gap-1">
-                  <Shield className="h-3 w-3" />
-                  {h.availability}
-                </div>
-                <div className="flex items-center gap-1">
-                  <MapPin className="h-3 w-3" />
-                  {h.region}
-                </div>
-                {h.address && (
-                  <div className="flex items-start gap-1">
-                    <Building2 className="mt-0.5 h-3 w-3 shrink-0" />
-                    {h.address}
+                <div className="mt-3 space-y-1 text-xs text-[var(--color-muted)]">
+                  <div className="flex items-center gap-1">
+                    <Shield className="h-3 w-3" />
+                    {h.availability}
                   </div>
-                )}
-              </div>
+                  <div className="flex items-center gap-1">
+                    <MapPin className="h-3 w-3" />
+                    {h.region}
+                  </div>
+                  {h.address && (
+                    <div className="flex items-start gap-1">
+                      <Building2 className="mt-0.5 h-3 w-3 shrink-0" />
+                      {h.address}
+                    </div>
+                  )}
+                </div>
 
-              {h.description && (
-                <p className="mt-2 text-xs">{h.description}</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+                {h.description && <p className="mt-2 text-xs">{h.description}</p>}
+              </CardContent>
+            </Card>
+          ))}
       </div>
 
       {/* Location & emergency contact */}
       <Card>
         <CardContent className="space-y-4 p-6">
           <SectionHeading
+            size="sm"
             eyebrow="Bước tiếp theo"
             title="Thông tin khẩn cấp của bạn"
             description="Để chúng tôi có thể hỗ trợ routing nếu cần."
@@ -360,8 +358,14 @@ function Step2SafetyPlan({ plan, addItem, removeItem, completion, onBack, onSave
       <Card>
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
-            <SectionHeading eyebrow="Stanley-Brown Safety Plan" title="Tiến độ hoàn thành" />
-            <Badge variant="info" className="text-base">{completion}%</Badge>
+            <SectionHeading
+              size="sm"
+              eyebrow="Stanley-Brown Safety Plan"
+              title="Tiến độ hoàn thành"
+            />
+            <Badge variant="info" className="text-base">
+              {completion}%
+            </Badge>
           </div>
           <div className="mt-3 h-3 overflow-hidden rounded-full bg-brand-50">
             <div
@@ -384,7 +388,10 @@ function Step2SafetyPlan({ plan, addItem, removeItem, completion, onBack, onSave
 
               <ul className="space-y-2">
                 {(plan[s.key] || []).map((item, i) => (
-                  <li key={i} className="flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-sm">
+                  <li
+                    key={i}
+                    className="flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-sm"
+                  >
                     <span className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                       {item}
@@ -436,7 +443,10 @@ function Step2SafetyPlan({ plan, addItem, removeItem, completion, onBack, onSave
             </div>
             <ul className="space-y-2">
               {(plan.reasonsToLive || []).map((item, i) => (
-                <li key={i} className="flex items-center justify-between rounded-lg bg-pink-50 px-3 py-2 text-sm">
+                <li
+                  key={i}
+                  className="flex items-center justify-between rounded-lg bg-pink-50 px-3 py-2 text-sm"
+                >
                   <span className="flex items-center gap-2">
                     <Heart className="h-4 w-4 text-pink-600" />
                     {item}
@@ -495,13 +505,14 @@ function Step3Done({ confirmSafe, setConfirmSafe, onContinue }) {
         <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-500" />
         <h2 className="text-2xl font-bold">Đã lưu Safety Plan thành công</h2>
         <p className="text-[var(--color-muted)]">
-          Safety Plan đã được lưu vào tài khoản của bạn. Trong trường hợp khẩn cấp, làm theo 6 bước theo thứ tự.
+          Safety Plan đã được lưu vào tài khoản của bạn. Trong trường hợp khẩn cấp, làm theo 6 bước
+          theo thứ tự.
         </p>
         <Alert variant="warning">
           <div className="text-left text-sm">
-            <strong>Quan trọng:</strong> Brief CBT không phù hợp khi bạn đang trong tình trạng
-            khủng hoảng cấp. Vui lòng liên hệ hotline trước. Sau khi ổn định, bạn có thể quay lại
-            hệ thống để tiếp tục trị liệu.
+            <strong>Quan trọng:</strong> Brief CBT không phù hợp khi bạn đang trong tình trạng khủng
+            hoảng cấp. Vui lòng liên hệ hotline trước. Sau khi ổn định, bạn có thể quay lại hệ thống
+            để tiếp tục trị liệu.
           </div>
         </Alert>
 

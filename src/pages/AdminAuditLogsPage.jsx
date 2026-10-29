@@ -121,7 +121,6 @@ export function AdminAuditLogsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Audit"
         em="logs"
         description="Ai làm gì, khi nào, từ đâu — toàn bộ hoạt động ghi vào hệ thống."
@@ -166,7 +165,7 @@ export function AdminAuditLogsPage() {
 
       {/* Filter bar — không kẻ ngang đáy: filter là thẻ hình thang ngữ cảnh,
           kẻ dưới nó chỉ tạo vạch thừa giữa 2 section. */}
-      <EditorialSection eyebrow="Hai." title="Bộ lọc" divider={false} animationDelay={120}>
+      <EditorialSection title="Bộ lọc" divider={false} animationDelay={120}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
           <div className="flex flex-col gap-1">
             <span
@@ -266,7 +265,6 @@ export function AdminAuditLogsPage() {
 
       {/* List — cuộn trong khung cố định, không kéo dài trang */}
       <EditorialSection
-        eyebrow="Ba."
         title="Danh sách"
         divider={false}
         meta={

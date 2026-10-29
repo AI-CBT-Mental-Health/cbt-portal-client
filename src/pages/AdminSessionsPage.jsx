@@ -115,14 +115,13 @@ export function AdminSessionsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Phiên trị"
         em="liệu"
         description="Tổng quan tất cả phiên trị liệu với filter lâm sàng theo trạng thái và chương trình giảng dạy."
       />
 
       {/* KPIs */}
-      <EditorialSection eyebrow="Hai." title="Chỉ số tổng quan" animationDelay={120}>
+      <EditorialSection title="Chỉ số tổng quan" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((k) => {
             const Icon = k.Icon
@@ -144,7 +143,7 @@ export function AdminSessionsPage() {
       </EditorialSection>
 
       {/* Filters */}
-      <EditorialSection eyebrow="Ba." title="Bộ lọc" divider={false} animationDelay={220}>
+      <EditorialSection title="Bộ lọc" divider={false} animationDelay={220}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-[200px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -187,7 +186,6 @@ export function AdminSessionsPage() {
 
       {/* Sessions list */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Danh sách phiên"
         meta={`${filtered.length} / ${sessions.length}`}
         animationDelay={320}

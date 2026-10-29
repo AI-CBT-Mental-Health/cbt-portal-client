@@ -79,7 +79,6 @@ export function AdminHowItWorksPage() {
       </div>
 
       <EditorialSection
-        eyebrow="Một."
         title="Danh sách bước"
         meta={`${steps.length} bước`}
         animationDelay={120}

@@ -114,7 +114,7 @@ export function SupervisorReportsPage() {
       />
 
       {/* KPIs */}
-      <EditorialSection eyebrow="Một." title="Chỉ số tổng quan" animationDelay={120}>
+      <EditorialSection title="Chỉ số tổng quan" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {kpiCards.map((k) => {
             const Icon = k.Icon
@@ -141,7 +141,6 @@ export function SupervisorReportsPage() {
 
       {/* Sessions tuần */}
       <EditorialSection
-        eyebrow="Hai."
         title="Phiên trong tuần"
         meta={`Tổng: ${totalWeekly} phiên`}
         animationDelay={220}
@@ -185,7 +184,6 @@ export function SupervisorReportsPage() {
 
       {/* PHQ-9 distribution */}
       <EditorialSection
-        eyebrow="Ba."
         title={`Phân bố PHQ-9 (${totalPhq9} KH)`}
         animationDelay={320}
       >
@@ -225,7 +223,6 @@ export function SupervisorReportsPage() {
 
       {/* Curriculum outcomes */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Hiệu quả theo chương trình giảng dạy"
         animationDelay={420}
       >

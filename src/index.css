@@ -105,8 +105,9 @@
   --shadow-card: 0 1px 3px rgba(15, 42, 71, 0.04), 0 1px 2px rgba(15, 42, 71, 0.06);
   --shadow-card-hover: 0 12px 28px rgba(15, 42, 71, 0.08), 0 4px 8px rgba(15, 42, 71, 0.04);
   --shadow-glass: 0 4px 24px rgba(15, 42, 71, 0.06);
-  --shadow-glow-brand: 0 8px 24px rgba(45, 139, 139, 0.28);
-  --shadow-glow-brand-hover: 0 12px 32px rgba(45, 139, 139, 0.4);
+  /* Calmer than the original neon glow: a tight contact shadow + a soft tint. */
+  --shadow-glow-brand: 0 1px 2px rgba(15, 42, 71, 0.1), 0 4px 12px rgba(45, 139, 139, 0.18);
+  --shadow-glow-brand-hover: 0 2px 4px rgba(15, 42, 71, 0.1), 0 8px 20px rgba(45, 139, 139, 0.24);
   --shadow-glow-emerald: 0 0 20px rgba(52, 211, 153, 0.25);
   --shadow-emergency: 0 8px 28px rgba(239, 68, 68, 0.18);
 
@@ -206,36 +207,68 @@
 /* ---------------------------------------------------------------------
    2. BASE
    --------------------------------------------------------------------- */
-html,
-body,
-#root {
-  height: 100%;
-}
+/* IMPORTANT: these rules MUST live in `@layer base`.
+   Tailwind v4 puts utilities in `@layer utilities`, and un-layered CSS always
+   beats layered CSS regardless of specificity. A bare `a { color: inherit }`
+   therefore silently overrode every `text-*` / `underline` utility on links
+   (e.g. `text-teal-700` rendered navy), which is why several components had to
+   patch colours with inline styles. Keep resets inside the base layer. */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-body {
-  margin: 0;
-  font-family:
-    'Geist Variable',
-    'Inter',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  background: var(--color-bg);
-  color: var(--color-text);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  body {
+    margin: 0;
+    font-family:
+      'Geist Variable',
+      'Inter',
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-::selection {
-  background: rgba(45, 139, 139, 0.25);
-  color: var(--color-text);
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Size-specific tracking: large type reads too loose, so tighten it. */
+  h1 {
+    letter-spacing: -0.025em;
+  }
+  h2 {
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    letter-spacing: -0.01em;
+  }
+
+  /* One consistent, visible keyboard focus ring for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgba(45, 139, 139, 0.25);
+    color: var(--color-text);
+  }
 }
 
 /* Reduce motion respect for accessibility */
@@ -387,55 +420,86 @@ a {
     color: transparent;
   }
 
-  /* === Section heading pattern (h6 + h4 with <em> + p) === */
+  /* === Section heading: eyebrow (p) + title (h2 with <em>) + lead (p) ===
+     Sentence-case eyebrow (uppercase wide tracking breaks Vietnamese
+     diacritics), tight-tracked display title, 4.5:1+ lead text. */
   .cbt-section-heading {
-    margin-bottom: 2.5rem;
+    margin-bottom: 3rem;
   }
-  .cbt-section-heading h6 {
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 13px;
+  .cbt-section-heading .cbt-section-eyebrow {
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-muted);
+    line-height: 1.25rem;
+    color: var(--color-brand-700);
     margin-bottom: 0.5rem;
   }
-  .cbt-section-heading h4 {
-    font-size: clamp(1.5rem, 2.5vw, 2rem);
-    font-weight: 900;
-    line-height: 1.2;
+  .cbt-section-heading h2 {
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     color: var(--color-text);
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    text-wrap: balance;
   }
-  .cbt-section-heading h4 em {
+  /* Emphasis is a solid brand colour: gradient text on sage fails contrast. */
+  .cbt-section-heading h2 em,
+  .cbt-section-heading h3 em {
     font-style: normal;
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-brand-600);
   }
-  .cbt-section-heading p {
-    color: var(--color-muted);
+  /* In-card variant: a compact h3, no big bottom gap. */
+  .cbt-section-heading[data-size='sm'] {
+    margin-bottom: 1rem;
+  }
+  .cbt-section-heading[data-size='sm'] h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+    margin-bottom: 0.25rem;
+  }
+  .cbt-section-heading[data-size='sm'] .cbt-section-lead {
+    font-size: 0.9375rem;
+  }
+
+  /* === Material: translucent floating surface over photography ===
+     Used where text sits on an image. 78% white keeps body copy above 4.5:1
+     on any photo; the bright top edge reads as light catching the glass. */
+  .cbt-material {
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 24px 60px -24px rgba(15, 42, 71, 0.35);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .cbt-material {
+      background: #ffffff;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .cbt-material {
+      background: #ffffff;
+      border-color: var(--color-brand-700);
+    }
+  }
+  .cbt-section-heading .cbt-section-lead {
+    color: #475569;
+    font-size: 1.0625rem;
     line-height: 1.6;
-    max-width: 640px;
+    max-width: 40rem;
+    text-wrap: pretty;
   }
   .cbt-section-heading[data-align='center'] {
     text-align: center;
   }
-  .cbt-section-heading[data-align='center'] p {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .cbt-section-heading[data-divider='true']::after {
-    content: '';
-    display: block;
-    width: 60px;
-    height: 4px;
-    margin-top: 1rem;
-    background: var(--gradient-brand);
-    border-radius: var(--radius-pill);
-  }
-  .cbt-section-heading[data-align='center'][data-divider='true']::after {
+  .cbt-section-heading[data-align='center'] .cbt-section-lead {
     margin-left: auto;
     margin-right: auto;
   }
@@ -592,28 +656,30 @@ a {
     justify-content: center;
     gap: 0.5rem;
     border-radius: var(--radius-pill);
-    padding: 0.75rem 2rem;
+    min-height: 2.75rem;
+    padding: 0.75rem 1.75rem;
     font-weight: 600;
     font-size: 0.9375rem;
-    letter-spacing: 0.01em;
-    background: var(--gradient-brand);
+    /* Solid brand-600: white text on it is 5.7:1 (the old gradient ended on
+       light sage, ~1.9:1 at the right edge). */
+    background: var(--color-brand-600);
     color: white;
     box-shadow: var(--shadow-glow-brand);
     transition:
-      transform 200ms var(--ease-snap),
+      transform 120ms var(--ease-snap),
       box-shadow 200ms var(--ease-snap),
-      filter 200ms var(--ease-snap);
+      background-color 200ms var(--ease-snap);
     cursor: pointer;
     border: 0;
     text-decoration: none;
   }
   .cbt-btn-pill:hover {
-    transform: translateY(-2px);
+    background: var(--color-brand-700);
     box-shadow: var(--shadow-glow-brand-hover);
-    filter: brightness(1.05);
   }
+  /* Respond on press, not on release: feedback must be instant. */
   .cbt-btn-pill:active {
-    transform: translateY(0);
+    transform: scale(0.97);
   }
   .cbt-btn-pill:disabled {
     opacity: 0.5;

@@ -134,10 +134,7 @@ export function TherapistAssignmentsPage() {
         className="ed-rise grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
         style={{ animationDelay: '120ms' }}
       >
-        <EditorialStat
-          value={isLoading ? null : stats.total}
-          caption="Đã giao"
-        />
+        <EditorialStat value={isLoading ? null : stats.total} caption="Đã giao" />
         <EditorialStat
           value={isLoading ? null : `${stats.completed}/${stats.total}`}
           caption="Đã nộp"
@@ -213,9 +210,7 @@ function AssignmentsBody({
       {/* Filter + search row */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-400">
-            Trạng thái
-          </span>
+          <span className="text-xs font-medium text-slate-500">Trạng thái</span>
           {STATUS_TABS.map((s) => {
             const selected = status === s.id
             return (
@@ -225,14 +220,14 @@ function AssignmentsBody({
                 onClick={() => setStatus(s.id)}
                 aria-pressed={selected}
                 className={cn(
-                  'relative -mb-px border-b-2 pb-1 transition',
+                  'relative -mb-px border-b-2 pb-1 transition-colors active:scale-[0.97]',
                   selected
                     ? 'border-slate-900 text-slate-900'
-                    : 'border-transparent text-slate-400 hover:text-slate-700',
+                    : 'border-transparent text-slate-500 hover:text-slate-800',
                 )}
               >
                 {s.label}
-                <span className="ml-1.5 text-[11px] uppercase tracking-[0.14em] opacity-80">
+                <span className="ml-1.5 text-xs tabular-nums opacity-80">
                   ({counts[s.id] ?? 0})
                 </span>
               </button>
@@ -284,11 +279,7 @@ function AssignmentsBody({
       ) : visible.length === 0 ? (
         <EmptyState onCreate={onOpenDialog} hasAny={all.length > 0} />
       ) : (
-        <EditorialSection
-          title="Danh sách bài tập"
-          animationDelay={200}
-          className="border-b-0"
-        >
+        <EditorialSection title="Danh sách bài tập" animationDelay={200} className="border-b-0">
           <EditorialRowList stagger={240} increment={50} scroll="Danh sách bài tập">
             {visible.map((a) => (
               <AssignmentRow key={a.id} assignment={a} />
@@ -310,8 +301,7 @@ function ComposeTab({ onOpenWizard }) {
           <Bot className="h-3 w-3" /> Giao nhiều người
         </div>
         <p>
-          Wizard 3 bước: dựng bài → tick bệnh nhân → xác nhận. Có hạn nộp và
-          buổi học tương ứng.{' '}
+          Wizard 3 bước: dựng bài → tick bệnh nhân → xác nhận. Có hạn nộp và buổi học tương ứng.{' '}
           <button
             type="button"
             onClick={onOpenWizard}
@@ -352,10 +342,7 @@ function AssignmentRow({ assignment }) {
             >
               {assignment.quizTitle || assignment.title || 'Bài tập'}
             </span>
-            <span
-              className="text-[11px] uppercase tracking-[0.14em]"
-              style={{ color: dot }}
-            >
+            <span className="text-[11px] uppercase tracking-[0.14em]" style={{ color: dot }}>
               {meta.label}
             </span>
           </div>

@@ -4,10 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { EditorialEmpty } from './EditorialEmpty'
 
 describe('EditorialEmpty', () => {
-  it('render <p> text-slate-400 text-center', () => {
+  it('render <p> text-slate-500 text-center (slate-400 không đạt AA)', () => {
     const html = renderToStaticMarkup(<EditorialEmpty message="Chưa có dữ liệu." />)
     expect(html).toMatch(/<p[^>]*>/)
-    expect(html).toContain('text-slate-400')
+    expect(html).toContain('text-slate-500')
+    expect(html).not.toContain('text-slate-400')
     expect(html).toContain('text-center')
     expect(html).toContain('py-10')
   })
@@ -17,13 +18,13 @@ describe('EditorialEmpty', () => {
     expect(html).toContain('Không có kết quả.')
   })
 
-  it('optional eyebrow rendering uppercase tracking-[0.18em]', () => {
+  it('optional eyebrow render chữ thường semibold', () => {
     const html = renderToStaticMarkup(
-      <EditorialEmpty eyebrow="Mới." message="t" />,
+      <EditorialEmpty eyebrow="Mới" message="t" />,
     )
-    expect(html).toContain('Mới.')
-    expect(html).toContain('uppercase')
-    expect(html).toContain('tracking-[0.18em]')
+    expect(html).toContain('Mới')
+    expect(html).toContain('font-semibold')
+    expect(html).not.toContain('uppercase')
   })
 
   it('cta slot render khi có', () => {

@@ -79,14 +79,13 @@ export function AdminMonitoringPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Sức khoẻ"
         em="hệ thống"
         description="Tình trạng kết nối database, cache và API. Tự động kiểm tra mỗi 30 giây."
       />
 
       {/* Status callout */}
-      <EditorialSection eyebrow="Hai." title="Trạng thái hiện tại" animationDelay={120}>
+      <EditorialSection title="Trạng thái hiện tại" animationDelay={120}>
         {error ? (
           <EditorialCallout
             tone="rose"
@@ -121,7 +120,7 @@ export function AdminMonitoringPage() {
       </EditorialSection>
 
       {/* Stats — editorial 4-up */}
-      <EditorialSection eyebrow="Ba." title="Chỉ số" animationDelay={220}>
+      <EditorialSection title="Chỉ số" animationDelay={220}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((k) => {
             const Icon = k.Icon
@@ -167,7 +166,6 @@ export function AdminMonitoringPage() {
 
       {/* Endpoint map */}
       <EditorialSection
-        eyebrow="Bốn."
         title="Endpoint theo dõi"
         description="Cả ba mở ở mức public — có thể trỏ Datadog hoặc Uptime Kuma vào thẳng."
         animationDelay={320}

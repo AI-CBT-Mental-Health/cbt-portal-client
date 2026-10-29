@@ -124,14 +124,13 @@ export function SupervisorThreadsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <EditorialHero
-        eyebrow="Một."
         title="Triage"
         em="cảnh báo"
         description="Cảnh báo khủng hoảng từ phát hiện ngôn ngữ trong chat và do tham vấn viên tạo khi gặp bệnh nhân."
       />
 
       {/* Stats — editorial 3-up */}
-      <EditorialSection eyebrow="Hai." title="Phân bố theo mức độ" animationDelay={120}>
+      <EditorialSection title="Phân bố theo mức độ" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-3">
           {[
             {
@@ -171,7 +170,7 @@ export function SupervisorThreadsPage() {
       </EditorialSection>
 
       {/* Tab + search */}
-      <EditorialSection eyebrow="Ba." title="Danh sách cảnh báo" animationDelay={220}>
+      <EditorialSection title="Danh sách cảnh báo" animationDelay={220}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <EditorialTabBar
             tabs={[

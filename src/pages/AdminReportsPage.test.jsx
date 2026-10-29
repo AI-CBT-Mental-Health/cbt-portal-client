@@ -22,7 +22,12 @@ function renderWithRouter(element) {
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
-  return { ...actual, MemoryRouter: actual.MemoryRouter, useNavigate: () => () => {}, useParams: () => ({}) }
+  return {
+    ...actual,
+    MemoryRouter: actual.MemoryRouter,
+    useNavigate: () => () => {},
+    useParams: () => ({}),
+  }
 })
 
 // Mock phổ biến — mỗi test sẽ override trước khi import AdminReportsPage.
@@ -55,9 +60,27 @@ const FULL_ANALYTICS = {
     { bucket: '20–27 (nặng)', count: 40, percent: 4 },
   ],
   curriculumCompletion: [
-    { curriculumId: 'cur-1', curriculumName: 'Depression 8-session', enrolled: 340, completed: 180, rate: 53 },
-    { curriculumId: 'cur-2', curriculumName: 'Anxiety 8-session', enrolled: 290, completed: 165, rate: 57 },
-    { curriculumId: 'cur-3', curriculumName: 'Panic/PTSD 8-session', enrolled: 145, completed: 62, rate: 43 },
+    {
+      curriculumId: 'cur-1',
+      curriculumName: 'Depression 8-session',
+      enrolled: 340,
+      completed: 180,
+      rate: 53,
+    },
+    {
+      curriculumId: 'cur-2',
+      curriculumName: 'Anxiety 8-session',
+      enrolled: 290,
+      completed: 165,
+      rate: 57,
+    },
+    {
+      curriculumId: 'cur-3',
+      curriculumName: 'Panic/PTSD 8-session',
+      enrolled: 145,
+      completed: 62,
+      rate: 43,
+    },
   ],
 }
 
@@ -74,20 +97,18 @@ const EMPTY_ANALYTICS = {
 }
 
 describe('AdminReportsPage — editorial style + analytics thật', () => {
-  it('render EditorialHero với serif title + em (gradient italic)', () => {
+  it('render EditorialHero với title sans + em màu thương hiệu', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
-    // Hero gradient italic em
-    expect(html).toMatch(/<em[^>]*bg-clip-text/)
-    // Serif font feature
-    expect(html).toContain('var(--font-serif)')
+    expect(html).toMatch(/<em[^>]*text-brand-600/)
+    expect(html).not.toContain('bg-clip-text')
     // Title chính
     expect(html).toContain('lâm sàng')
-    // Eyebrow
-    expect(html).toContain('Một.')
+    // Eyebrow thứ tự "Một." đã bỏ vì không giúp định hướng
+    expect(html).not.toContain('Một.')
   })
 
-  it('KPI grid 4-up dùng EditorialStat với caption uppercase tracking-[0.16em]', () => {
+  it('KPI grid 4-up dùng EditorialStat với caption chữ thường', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
     // 4 KPI captions
@@ -95,15 +116,15 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Tăng trưởng 6 tháng')
     expect(html).toContain('Crisis alerts 30 ngày')
     expect(html).toContain('PHQ-9 cải thiện TB')
-    // EditorialStat caption có tracking-[0.16em]
-    expect(html).toContain('tracking-[0.16em]')
+    // EditorialStat: số tabular, caption không uppercase
+    expect(html).toContain('tabular-nums')
+    expect(html).not.toContain('tracking-[0.16em]')
   })
 
   it('section "Tăng trưởng người dùng 6 tháng" dùng editorial row list có value thật', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
-    // Section eyebrow (React render "Ba<!-- -->." trong HTML — ta match regex)
-    expect(html).toMatch(/Ba<!-- -->\.|Ba\./)
+    expect(html).not.toMatch(/Ba<!-- -->\.|Ba\./)
     expect(html).toContain('Tăng trưởng người dùng 6 tháng')
     // Meta tổng (40+65+55+80+95+100 = 435)
     expect(html).toContain('Tổng: 435 lượt')
@@ -115,8 +136,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
   it('section "PHQ-9 Distribution" render 5 bucket, tính high-risk = mod-severe + severe', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
-    // Eyebrow + title
-    expect(html).toMatch(/Bốn<!-- -->\.|Bốn\./)
+    expect(html).not.toMatch(/Bốn<!-- -->\.|Bốn\./)
     expect(html).toContain('Phân bố PHQ-9')
     // 5 bucket labels
     expect(html).toContain('0–4 (không đáng kể)')
@@ -161,8 +181,20 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     const safeAnalytics = {
       ...FULL_ANALYTICS,
       curriculumCompletion: [
-        { curriculumId: 'cur-1', curriculumName: 'Depression 8-session', enrolled: 340, completed: 280, rate: 82 },
-        { curriculumId: 'cur-2', curriculumName: 'Anxiety 8-session', enrolled: 290, completed: 200, rate: 69 },
+        {
+          curriculumId: 'cur-1',
+          curriculumName: 'Depression 8-session',
+          enrolled: 340,
+          completed: 280,
+          rate: 82,
+        },
+        {
+          curriculumId: 'cur-2',
+          curriculumName: 'Anxiety 8-session',
+          enrolled: 290,
+          completed: 200,
+          rate: 69,
+        },
       ],
     }
     useAdminAnalytics.mockReturnValue({ data: safeAnalytics, isLoading: false })
