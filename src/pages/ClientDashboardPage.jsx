@@ -1,55 +1,294 @@
-import { useNavigate } from 'react-router-dom'
-import { Link } from 'react-router-dom'
-
 import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-} from '@/components/ui'
-import { formatDateTime, severityColor, severityLabel } from '@/core/format'
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  ListChecks,
+  Newspaper,
+  Phone,
+  UserRound,
+} from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { Button } from '@/components/ui'
+import { formatDateTime } from '@/core/format'
 import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
+import { DashboardHero } from '@/features/dashboard/ui/DashboardHero'
+import { FeaturedTiles } from '@/features/dashboard/ui/FeaturedTiles'
+import { Phq9Tile } from '@/features/dashboard/ui/Phq9Tile'
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
- * @file ClientDashboardPage — entry point của client.
+ * Secondary destinations. The four primary ones (AI chat, mood, screening,
+ * exercises) are photo tiles in `FeaturedTiles`; these stay as an iOS-Settings
+ * style list with a colour chip per row.
+ */
+const SHORTCUTS = [
+  {
+    to: '/client/articles',
+    label: 'Bài viết',
+    sub: 'Giáo dục tâm lý',
+    icon: Newspaper,
+    tint: 'bg-pink-600',
+  },
+  {
+    to: '/client/quizzes',
+    label: 'Quiz của tôi',
+    sub: 'Kiểm tra hiểu biết',
+    icon: ListChecks,
+    tint: 'bg-amber-600',
+  },
+  {
+    to: '/client/curriculum',
+    label: 'Chương trình CBT',
+    sub: 'Bài tập hàng tuần',
+    icon: BookOpen,
+    tint: 'bg-emerald-600',
+  },
+]
+
+function greetingFor(date) {
+  const hour = date.getHours()
+  if (hour < 11) return 'Chào buổi sáng'
+  if (hour < 14) return 'Chào buổi trưa'
+  if (hour < 18) return 'Chào buổi chiều'
+  return 'Chào buổi tối'
+}
+
+/** Small uppercase-free label that sits above a figure inside a tile. */
+function TileLabel({ children }) {
+  return <div className="text-xs font-semibold text-slate-500">{children}</div>
+}
+
+function CrisisNotice() {
+  return (
+    <aside
+      role="note"
+      className="ed-fade flex items-start gap-3 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200"
+    >
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
+        <Phone className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <p className="text-sm leading-relaxed text-rose-900">
+        Điểm PHQ-9 của bạn ở mức cần được hỗ trợ thêm. Nếu bạn đang gặp khó khăn, hãy gọi{' '}
+        <a href="tel:111" className="font-semibold underline underline-offset-2">
+          111
+        </a>{' '}
+        (khủng hoảng tâm lý, 24/7) hoặc{' '}
+        <a href="tel:115" className="font-semibold underline underline-offset-2">
+          115
+        </a>{' '}
+        (cấp cứu).
+      </p>
+    </aside>
+  )
+}
+
+function CounselorTile({ counselor, myThread, pending, onOpenChat }) {
+  if (!counselor) {
+    return (
+      <div className="cbt-surface flex flex-col justify-center p-6 sm:col-span-2">
+        <TileLabel>Tham vấn viên</TileLabel>
+        <p className="mt-3 max-w-md text-base leading-relaxed text-slate-600">
+          Bạn chưa được kết nối với tham vấn viên. Chọn một người phù hợp để bắt đầu.
+        </p>
+        <Link to="/client/counselors" className="cbt-action mt-5 self-start">
+          Tìm tham vấn viên
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="cbt-surface flex flex-col justify-between gap-6 p-6 sm:col-span-2">
+      <div>
+        <TileLabel>Tham vấn viên</TileLabel>
+        <div className="mt-4 flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+            <UserRound className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="truncate text-xl font-semibold leading-tight text-slate-900">
+              {counselor.title} {counselor.fullName}
+            </div>
+            <div className="mt-1 truncate text-sm text-slate-600">
+              {counselor.specialty || 'Đang đồng hành cùng bạn'}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="brand" onClick={onOpenChat} disabled={pending}>
+          {myThread ? 'Mở chat' : pending ? 'Đang mở…' : 'Bắt đầu chat'}
+        </Button>
+        <span className="flex items-center gap-1.5 text-xs text-slate-600">
+          <span className="ed-pulse h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+          Đã kết nối
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function ShortcutList() {
+  return (
+    <ul className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
+      {SHORTCUTS.map(({ to, label, sub, icon: Icon, tint }) => (
+        <li key={to}>
+          <Link
+            to={to}
+            className="group flex min-h-14 items-center gap-3.5 px-4 py-2.5 transition-colors duration-150 hover:bg-slate-900/[0.035] active:bg-slate-900/[0.06] sm:px-5"
+          >
+            <span
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-white ${tint}`}
+              aria-hidden="true"
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-medium text-slate-900">{label}</span>
+              <span className="block truncate text-xs text-slate-500">{sub}</span>
+            </span>
+            <ChevronRight
+              className="h-4 w-4 shrink-0 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function SafetyPlanTile({ plan }) {
+  const done = plan.completionPercent >= 100
+  return (
+    <div className="cbt-surface flex flex-col gap-4 p-6">
+      <div className="flex items-center justify-between">
+        <TileLabel>Kế hoạch an toàn</TileLabel>
+        <span className={`text-xs font-semibold ${done ? 'text-emerald-700' : 'text-amber-700'}`}>
+          {plan.completionPercent}%
+        </span>
+      </div>
+      <div
+        className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+        role="progressbar"
+        aria-label="Mức hoàn thành kế hoạch an toàn"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={plan.completionPercent}
+      >
+        <div
+          className="h-full rounded-full bg-brand-600 transition-[width] duration-700"
+          style={{ width: `${plan.completionPercent}%` }}
+        />
+      </div>
+      <p className="text-sm leading-relaxed text-slate-600">
+        {done ? 'Đã hoàn thành.' : `Cập nhật lần cuối ${formatDateTime(plan.updatedAt)}`}
+      </p>
+      {!done && (
+        <Link to="/client/crisis-support" className="cbt-action self-start">
+          Hoàn thiện kế hoạch
+          <ChevronRight aria-hidden="true" />
+        </Link>
+      )}
+    </div>
+  )
+}
+
+function MoodTile({ days }) {
+  return (
+    <div className="cbt-surface flex flex-col gap-4 p-6">
+      <TileLabel>Nhật ký tâm trạng</TileLabel>
+      <div className="flex items-baseline gap-1 text-5xl font-semibold leading-none tracking-[-0.03em] text-slate-900 tabular-nums">
+        {days}
+        <span className="text-lg font-medium tracking-normal text-slate-400">ngày</span>
+      </div>
+      <p className="text-sm leading-relaxed text-slate-600">
+        Ghi đều đặn giúp tham vấn viên hiểu bạn hơn.
+      </p>
+      <Link to="/client/mood" className="cbt-action self-start">
+        Mở nhật ký
+        <ChevronRight aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
+function UpcomingSessions({ sessions }) {
+  return (
+    <section aria-labelledby="upcoming-heading">
+      <div className="mb-3 flex items-end justify-between px-1">
+        <h2 id="upcoming-heading" className="text-xl font-semibold text-slate-900 sm:text-2xl">
+          Phiên sắp tới
+        </h2>
+        {sessions.length > 0 && (
+          <Link to="/client/sessions" className="cbt-action">
+            Xem tất cả
+          </Link>
+        )}
+      </div>
+      {sessions.length === 0 ? (
+        <div className="cbt-surface px-6 py-8 text-center text-sm text-slate-600">
+          Chưa có buổi hẹn nào sắp tới.
+        </div>
+      ) : (
+        <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
+          {sessions.map((s) => (
+            <li key={s.id} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
+              <div className="min-w-0">
+                <div className="truncate text-[15px] font-medium text-slate-900">{s.title}</div>
+                <div className="mt-0.5 text-xs text-slate-600">{formatDateTime(s.scheduledAt)}</div>
+              </div>
+              {(s.duration ?? s.durationMin) ? (
+                <span className="shrink-0 rounded-full bg-slate-900/[0.05] px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums">
+                  {s.duration ?? s.durationMin} phút
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+/**
+ * @file ClientDashboardPage — entry point of the client area.
  *
- * Single-column editorial flow: mỗi section là 1 block typography với divider
- * thay vì Card wrapper. Mục tiêu: landing page cảm thấy như "cuốn sổ tay cá nhân"
- * chứ không phải dashboard AI-generated.
+ * Apple-style layout: a greeting, then a bento of grouped surfaces (counselor,
+ * PHQ-9, tracking tiles) and inset lists (shortcuts, upcoming sessions). Every
+ * surface is `.cbt-surface` on the grey canvas; feedback is on press.
  *
- * Dữ liệu từ: `GET /dashboard/client`, `GET /schedule/sessions`,
- * `GET /chat/threads`.
+ * Data: `GET /dashboard/client`, `GET /schedule/sessions`, `GET /chat/threads`.
  */
 export function ClientDashboardPage() {
   const user = getCurrentUser()
   const navigate = useNavigate()
-  const { data, isLoading, isError } = useClientDashboard()
+  const { data, isLoading } = useClientDashboard()
   const { sessions } = useScheduleSessions()
   const { threads: chatData } = useChatThreads()
   const createThread = useCreateThread()
 
-  // PHQ-9 mới nhất. BE trả `phq9History` mới nhất trước.
+  // `phq9History` is newest first.
   const latestPhq9 = data?.phq9History?.[0]
   const phq9Score = latestPhq9?.score ?? null
   const phq9Severity = phq9Score != null ? phq9SeverityFromScore(phq9Score) : null
 
-  // Phiên sắp tới — lọc tương lai, sort ASC, giới hạn 3.
+  const now = new Date()
   const upcomingSessions = (sessions || [])
-    .filter((s) => new Date(s.scheduledAt) >= new Date() && s.status !== 'cancelled')
+    .filter((s) => new Date(s.scheduledAt) >= now && s.status !== 'cancelled')
     .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
     .slice(0, 3)
 
-  // Crisis: câu 9 ưu tiên hơn tổng điểm.
-  const isCrisis =
-    latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
+  // Question 9 outranks the total score.
+  const isCrisis = latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
 
-  // Thread chat — Phase 11: AI chat ở /client/chat/ai, inbox ở /client/chat.
-  // handleOpenChat mở THREAD cụ thể với TVV (deep-link vào inbox).
+  // Opens the 1:1 thread with the counselor (deep-link into the inbox).
   const myThread = (chatData || [])[0] || null
   const handleOpenChat = () => {
     if (myThread) {
@@ -64,364 +303,64 @@ export function ClientDashboardPage() {
     }
   }
 
+  const moodDays = data?.counts?.moodLogs ?? 0
+  const firstName = user?.fullName?.split(' ').pop() ?? 'bạn'
+
   return (
-    <div className="relative">
-      {/* Shared animations */}
-      <style>{`
-        @keyframes ed-rise {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes ed-fade {
-          from { opacity: 0; } to { opacity: 1; }
-        }
-        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-        .ed-fade { animation: ed-fade 0.6s ease-out both; }
-        .ed-divider {
-          background: linear-gradient(to bottom,
-            transparent 0,
-            rgba(15,23,42,0.08) 12%,
-            rgba(15,23,42,0.08) 88%,
-            transparent 100%);
-        }
-        @keyframes ed-pulse {
-          0%, 100% { opacity: 0.7; }
-          50%       { opacity: 1; }
-        }
-        .ed-pulse { animation: ed-pulse 2s ease-in-out infinite; }
-      `}</style>
+    <div className="mx-auto w-full max-w-6xl space-y-10 py-6 sm:py-8">
+      <DashboardHero
+        dateLabel={now.toLocaleDateString('vi-VN', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}
+        greeting={`${greetingFor(now)}, ${firstName}`}
+        nextSession={upcomingSessions[0] ?? null}
+      />
 
-      <div className="mx-auto max-w-4xl">
-        {/* ─── Welcome ─── */}
-        <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
-            <span className="h-px w-6 bg-slate-400" />
-            <span>Xin chào</span>
-          </div>
+      {isCrisis && <CrisisNotice />}
 
-          <h1
-            className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-          >
-            Chào {user?.fullName?.split(' ').pop() ?? 'bạn'},
-            <br />
-            <em className="not-italic text-brand-600">
-              hành trình
-            </em>{' '}
-            hôm nay.
-          </h1>
+      <ConnectionRequestsBanner />
 
-          <div className="mt-5 flex flex-wrap items-center gap-4">
-            <Link
-              to="/client/mood"
-              className="group inline-flex items-center gap-2 border-b-2 border-slate-900 pb-0.5 text-[15px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-            >
-              Ghi mood hôm nay
-              <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
-            </Link>
-            <span className="text-slate-300" aria-hidden="true">·</span>
-            <Link
-              to="/client/screening"
-              className="text-[15px] text-slate-500 transition hover:text-slate-900"
-            >
-              Xem điểm sàng lọc
-            </Link>
-            <span className="text-slate-300" aria-hidden="true">·</span>
-            <Link
-              to="/client/chat/ai"
-              className="text-[15px] text-slate-500 transition hover:text-slate-900"
-            >
-              Bắt đầu trò chuyện
-            </Link>
-          </div>
+      <section aria-label="Tổng quan" className="cbt-reveal grid gap-4 sm:grid-cols-3">
+        <CounselorTile
+          counselor={data?.counselor}
+          myThread={myThread}
+          pending={createThread.isPending}
+          onOpenChat={handleOpenChat}
+        />
+        <Phq9Tile isLoading={isLoading} score={phq9Score} severity={phq9Severity} />
+      </section>
+
+      <section aria-labelledby="featured-heading">
+        <h2
+          id="featured-heading"
+          className="mb-4 px-1 text-2xl font-bold text-slate-900 sm:text-3xl"
+        >
+          Điều bạn có thể làm
+        </h2>
+        <FeaturedTiles />
+      </section>
+
+      {(data?.safetyPlan || moodDays > 0) && (
+        <section aria-label="Theo dõi" className="cbt-reveal grid gap-4 sm:grid-cols-2">
+          {data?.safetyPlan && <SafetyPlanTile plan={data.safetyPlan} />}
+          {moodDays > 0 && <MoodTile days={moodDays} />}
         </section>
+      )}
 
-        {/* ─── Crisis banner ─── */}
-        {isCrisis && (
-          <section className="ed-fade mt-6 border-l-4 border-rose-500 bg-rose-50/70 px-5 py-4" style={{ animationDelay: '100ms' }}>
-            <p className="text-[13px] font-medium text-rose-800">
-              Điểm PHQ-9 của bạn ở mức cần được hỗ trợ thêm.{' '}
-              Nếu bạn đang gặp khó khăn, hãy gọi{' '}
-              <a href="tel:111" className="font-bold underline underline-offset-2">111</a>{' '}
-              (khủng hoảng tâm lý, 24/7) hoặc{' '}
-              <a href="tel:115" className="font-bold underline underline-offset-2">115</a>{' '}
-              (cấp cứu).
-            </p>
-          </section>
-        )}
+      <section aria-labelledby="more-heading" className="cbt-reveal">
+        <h2
+          id="more-heading"
+          className="mb-3 px-1 text-xl font-semibold text-slate-900 sm:text-2xl"
+        >
+          Khám phá thêm
+        </h2>
+        <ShortcutList />
+      </section>
 
-        {/* ─── Connection requests ─── */}
-        <section className="ed-fade mt-8" style={{ animationDelay: '150ms' }}>
-          <ConnectionRequestsBanner />
-        </section>
-
-        {/* ─── Counselor + PHQ-9 ─── */}
-        <section className="ed-fade mt-10 border-y border-slate-200 py-8" style={{ animationDelay: '200ms' }}>
-          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-            {/* Counselor */}
-            {data?.counselor ? (
-              <div className="flex-1">
-                <div className="text-[11px] font-medium text-slate-400">
-                  Tham vấn viên
-                </div>
-                <div className="mt-3 flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div className="text-[17px] font-medium text-slate-900">
-                      {data.counselor.title} {data.counselor.fullName}
-                    </div>
-                    <div className="mt-0.5 text-[13px] text-slate-500">
-                      {data.counselor.specialty || 'Đang đồng hành cùng bạn'}
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <Button
-                    variant="brand"
-                    onClick={handleOpenChat}
-                    disabled={createThread.isPending}
-                  >
-                    {myThread ? 'Mở chat' : createThread.isPending ? 'Đang mở…' : 'Bắt đầu chat'}
-                  </Button>
-                  <span className="flex items-center gap-1.5 text-[12px] text-slate-500">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 ed-pulse" />
-                    Đã kết nối
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="flex-1">
-                <div className="text-[11px] font-medium text-slate-400">
-                  Tham vấn viên
-                </div>
-                <p className="mt-3 text-[15px] leading-relaxed text-slate-500">
-                  Bạn chưa được kết nối với tham vấn viên. Hệ thống sẽ tự động ghép khi có vị trí phù hợp.
-                </p>
-              </div>
-            )}
-
-            {/* PHQ-9 stat */}
-            <div className="shrink-0 sm:text-right">
-              <div className="text-[11px] font-medium text-slate-400">
-                PHQ-9 gần nhất
-              </div>
-              {isLoading ? (
-                <div className="mt-2 h-10 w-16 animate-pulse rounded bg-slate-100" />
-              ) : phq9Score == null ? (
-                <div className="mt-2 text-[28px] font-medium text-slate-300 tabular-nums">
-                  —
-                </div>
-              ) : (
-                <div className="mt-2 text-right">
-                  <div
-                    className="text-[42px] font-medium leading-none text-slate-900 tabular-nums"
-                    style={{ color: severityColor(phq9Severity?.level) }}
-                  >
-                    {phq9Score}
-                    <span className="ml-1 text-base text-slate-400">/ 27</span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-end gap-2">
-                    <span
-                      className="inline-block h-2 w-2 rounded-full"
-                      style={{ backgroundColor: severityColor(phq9Severity?.level) }}
-                    />
-                    <span className="text-[13px] font-medium text-slate-700">
-                      {severityLabel(phq9Severity?.level)}
-                    </span>
-                  </div>
-                </div>
-              )}
-              <Link
-                to="/client/screening"
-                className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-brand-600 transition hover:text-brand-800"
-              >
-                Xem chi tiết →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ─── Quick nav ─── */}
-        <section className="ed-fade mt-10" style={{ animationDelay: '300ms' }}>
-          <div className="mb-5 flex items-baseline justify-between border-b border-slate-200 pb-2">
-            <h2
-              className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-            >
-              Điều bạn có thể làm
-            </h2>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              { to: '/client/screening', label: 'Làm lại sàng lọc', sub: 'GAD-7 · PHQ-9', accent: '#0d9488' },
-              { to: '/client/mood', label: 'Ghi mood hôm nay', sub: 'Nhật ký cảm xúc', accent: '#0891b2' },
-              { to: '/client/chat/ai', label: 'Trò chuyện với AI', sub: 'Tự động, 24/7', accent: '#7c3aed' },
-              { to: '/client/articles', label: 'Đọc bài viết', sub: 'Giáo dục tâm lý', accent: '#db2777' },
-              { to: '/client/quizzes', label: 'Quiz của tôi', sub: 'Kiểm tra hiểu biết', accent: '#d97706' },
-              { to: '/client/curriculum', label: 'Chương trình CBT', sub: 'Bài tập hàng tuần', accent: '#059669' },
-            ].map((item, i) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="ed-rise group flex items-center gap-4 border-b border-slate-200 pb-4 transition hover:border-brand-400"
-                style={{ animationDelay: `${300 + i * 50}ms` }}
-              >
-                {/* Accent dot */}
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full transition-transform group-hover:scale-150"
-                  style={{ backgroundColor: item.accent }}
-                  aria-hidden="true"
-                />
-                <div>
-                  <div className="text-[15px] font-medium text-slate-900 transition group-hover:text-brand-700">
-                    {item.label}
-                  </div>
-                  <div className="text-[12px] text-slate-400">{item.sub}</div>
-                </div>
-                <svg
-                  className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
-                  viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* ─── Safety plan + Mood ─── */}
-        {(data?.safetyPlan || (data?.counts?.moodLogs ?? 0) > 0) && (
-          <section className="ed-fade mt-10 border-y border-slate-200 py-8" style={{ animationDelay: '400ms' }}>
-            <div className="mb-5 flex items-baseline justify-between">
-              <h2
-                className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-              >
-                Theo dõi
-              </h2>
-            </div>
-
-            <div className="grid gap-6 sm:grid-cols-2">
-              {data?.safetyPlan && (
-                <div className="ed-rise" style={{ animationDelay: '420ms' }}>
-                  <div className="flex items-center justify-between">
-                    <div className="text-[11px] font-medium text-slate-500">
-                      Safety Plan
-                    </div>
-                    <span
-                      className={`text-[12px] font-medium ${
-                        data.safetyPlan.completionPercent >= 100
-                          ? 'text-emerald-600'
-                          : 'text-amber-600'
-                      }`}
-                    >
-                      {data.safetyPlan.completionPercent}%
-                    </span>
-                  </div>
-                  {/* Progress bar */}
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-brand-600 transition-all duration-700"
-                      style={{ width: `${data.safetyPlan.completionPercent}%` }}
-                    />
-                  </div>
-                  <p className="mt-3 text-[13px] text-slate-500">
-                    {data.safetyPlan.completionPercent >= 100
-                      ? 'Đã hoàn thành.'
-                      : `Cập nhật lần cuối ${formatDateTime(data.safetyPlan.updatedAt)}`}
-                  </p>
-                  {data.safetyPlan.completionPercent < 100 && (
-                    <Link
-                      to="/client/crisis-support"
-                      className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 hover:text-brand-800"
-                    >
-                      Hoàn thiện kế hoạch →
-                    </Link>
-                  )}
-                </div>
-              )}
-
-              {(data?.counts?.moodLogs ?? 0) > 0 && (
-                <div className="ed-rise" style={{ animationDelay: '440ms' }}>
-                  <div className="flex items-center justify-between">
-                    <div className="text-[11px] font-medium text-slate-500">
-                      Mood log
-                    </div>
-                    <span className="text-[12px] font-medium text-brand-600">
-                      {data.counts.moodLogs} ngày
-                    </span>
-                  </div>
-                  <p className="mt-3 text-[13px] leading-relaxed text-slate-500">
-                    Bạn đã ghi {data.counts.moodLogs} ngày. Ghi thường xuyên giúp tham vấn viên hiểu bạn hơn.
-                  </p>
-                  <Link
-                    to="/client/mood"
-                    className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 hover:text-brand-800"
-                  >
-                    Mở nhật ký →
-                  </Link>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* ─── Upcoming sessions ─── */}
-        <section className="ed-fade mt-10" style={{ animationDelay: '480ms' }}>
-          <div className="mb-5 flex items-baseline justify-between border-b border-slate-200 pb-2">
-            <h2
-              className="text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-            >
-              Phiên sắp tới
-            </h2>
-            {upcomingSessions.length > 0 && (
-              <Link
-                to="/client/sessions"
-                className="text-[12px] font-medium text-slate-500 transition hover:text-slate-900"
-              >
-                Xem tất cả →
-              </Link>
-            )}
-          </div>
-
-          {upcomingSessions.length === 0 ? (
-            <p className="py-6 text-[15px] text-slate-400">
-              Chưa có buổi hẹn nào sắp tới.
-            </p>
-          ) : (
-            <ol className="divide-y divide-slate-200">
-              {upcomingSessions.map((s, i) => (
-                <li
-                  key={s.id}
-                  className="ed-rise flex items-center justify-between py-5"
-                  style={{ animationDelay: `${500 + i * 60}ms` }}
-                >
-                  <div>
-                    <div
-                      className="text-[16px] font-medium text-slate-900"
-                    >
-                      {s.title}
-                    </div>
-                    <div className="mt-1 text-[13px] text-slate-500">
-                      {formatDateTime(s.scheduledAt)}
-                      {s.duration ? ` · ${s.duration} phút` : ''}
-                    </div>
-                  </div>
-                  <div className="shrink-0">
-                    <span className="text-[11px] font-medium text-slate-400">
-                      {s.duration} phút
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+      <div className="cbt-reveal">
+        <UpcomingSessions sessions={upcomingSessions} />
       </div>
     </div>
   )
