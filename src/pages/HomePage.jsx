@@ -93,7 +93,7 @@ export function HomePage() {
 
           <div className="ed-fade relative pb-8 lg:col-span-6" style={{ animationDelay: '120ms' }}>
             <SmartImage
-              name="hero-counselor"
+              name="atmosphere-cozy"
               priority
               sizes="(min-width: 1024px) 560px, 100vw"
               className="rounded-[2rem] shadow-xl ring-1 ring-slate-900/5"

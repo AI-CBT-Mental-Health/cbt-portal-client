@@ -1,18 +1,15 @@
-import { ArrowRight, Briefcase, Award, Star } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { SectionHeading } from '@/components/ui'
-import { formatVND } from '@/core/format'
+import { CounselorCard } from '@/components/ui/counselor-card'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 /**
  * @file TeamGrid — counselor cards (compact).
  *
  * Counselor avatars are masked for non-staff (the API returns `avatar=null`),
- * so cards are text-led: name, title, two specialties, one line of credentials,
- * price. Redesign: flat card (hairline ring instead of border + shadow + hover
- * shadow-xl), numerals set tabular, the price is the only brand-coloured
- * figure, and the card CTA is a plain link so the section has a single pill
+ * so cards are text-led (see `CounselorCard`). The section has a single pill
  * button ("Xem tất cả") instead of seven.
  */
 export function TeamGrid() {
@@ -37,56 +34,7 @@ export function TeamGrid() {
           <ul className="cbt-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {counselors.map((c) => (
               <li key={c.id} className="flex">
-                <Link
-                  to={`/counselors/${c.id}`}
-                  className="group flex w-full flex-col rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-900/5 transition-[transform,box-shadow,background-color] duration-150 hover:bg-white hover:shadow-lg active:scale-[0.985]"
-                >
-                  <h3 className="text-lg font-semibold leading-snug text-slate-900">
-                    {c.fullName}
-                  </h3>
-                  <p className="mt-0.5 text-sm text-slate-600">{c.title}</p>
-
-                  {c.specialty?.length > 0 && (
-                    <p className="mt-3 text-sm font-medium text-brand-700">
-                      {c.specialty.slice(0, 2).join(' · ')}
-                    </p>
-                  )}
-
-                  <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
-                    <span className="flex items-center gap-1">
-                      <Star
-                        className="h-3.5 w-3.5 fill-amber-400 text-amber-500"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">Đánh giá </span>
-                      <span className="font-semibold tabular-nums text-slate-800">{c.rating}</span>
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span className="tabular-nums">{c.experience}</span> năm
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span className="tabular-nums">{c.totalSessions}+</span> phiên
-                    </span>
-                  </p>
-
-                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-slate-200 pt-4">
-                    <div className="mt-4">
-                      <p className="text-xs text-slate-600">Từ</p>
-                      <p className="text-2xl font-bold tabular-nums tracking-[-0.02em] text-brand-700">
-                        {formatVND(c.pricePerSession)}
-                        <span className="ml-1 text-xs font-medium tracking-normal text-slate-600">
-                          / buổi 50 phút
-                        </span>
-                      </p>
-                    </div>
-                    <span className="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 transition-[gap] duration-150 group-hover:gap-2">
-                      Xem hồ sơ
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
+                <CounselorCard counselor={c} />
               </li>
             ))}
           </ul>

@@ -49,7 +49,7 @@ export function TopNav({ variant = 'editorial' }) {
         overHero
           ? 'border-transparent bg-transparent text-white'
           : 'border-slate-200/70 bg-white/80 text-slate-900 backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-white',
-        isScrolled && !overHero && 'shadow-[0_1px_0_rgba(15,42,71,0.04)]',
+        isScrolled && !overHero && 'shadow-[0_1px_0_rgba(0,0,0,0.06)]',
       )}
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8">

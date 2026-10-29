@@ -24,18 +24,14 @@ import { Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import {
-  EditorialEmpty,
-  EditorialHero,
-  EditorialSection,
-} from '@/components/ui'
+import { EditorialEmpty, EditorialHero, EditorialSection } from '@/components/ui'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
-import { useAuditLogs, useExportAuditLog, usePurgeAuditLog } from '@/features/admin/data/useAuditLogs'
+  useAuditLogs,
+  useExportAuditLog,
+  usePurgeAuditLog,
+} from '@/features/admin/data/useAuditLogs'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 
@@ -168,10 +164,7 @@ export function AdminAuditLogsPage() {
       <EditorialSection title="Bộ lọc" divider={false} animationDelay={120}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
           <div className="flex flex-col gap-1">
-            <span
-              htmlFor="audit-filter-actor"
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <span htmlFor="audit-filter-actor" className="text-[11px] font-medium text-slate-500">
               Người thực hiện
             </span>
             <div className="relative">
@@ -188,10 +181,7 @@ export function AdminAuditLogsPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label
-              htmlFor="audit-filter-action"
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor="audit-filter-action" className="text-[11px] font-medium text-slate-500">
               Hành động
             </label>
             <select
@@ -210,10 +200,7 @@ export function AdminAuditLogsPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label
-              htmlFor="audit-filter-entity"
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor="audit-filter-entity" className="text-[11px] font-medium text-slate-500">
               Đối tượng
             </label>
             <select
@@ -232,10 +219,7 @@ export function AdminAuditLogsPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label
-              htmlFor="audit-filter-from"
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor="audit-filter-from" className="text-[11px] font-medium text-slate-500">
               Từ ngày
             </label>
             <Input
@@ -247,10 +231,7 @@ export function AdminAuditLogsPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label
-              htmlFor="audit-filter-to"
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor="audit-filter-to" className="text-[11px] font-medium text-slate-500">
               Đến ngày
             </label>
             <Input
@@ -311,11 +292,7 @@ export function AdminAuditLogsPage() {
       {showPurgeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <h3
-              className="mb-3 text-[20px] font-medium text-slate-900"
-            >
-              Xoá log cũ
-            </h3>
+            <h3 className="mb-3 text-[20px] font-medium text-slate-900">Xoá log cũ</h3>
             <p className="mb-4 text-[14px] leading-relaxed text-slate-600">
               Toàn bộ bản ghi audit log cũ hơn ngày chọn sẽ bị xoá. Thao tác này
               <strong className="text-slate-900"> không thể hoàn tác</strong>.
@@ -414,16 +391,11 @@ function MetadataPopover({ metadata }) {
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 p-0">
-        <div className="px-3 pt-2.5 text-[11px] font-medium text-slate-500">
-          Metadata
-        </div>
+        <div className="px-3 pt-2.5 text-[11px] font-medium text-slate-500">Metadata</div>
         <dl className="max-h-64 divide-y divide-slate-100 overflow-y-auto overscroll-contain">
           {entries.map(([key, value]) => (
             <div key={key} className="grid grid-cols-[minmax(0,7rem)_1fr] gap-2 px-3 py-1.5">
-              <dt
-                className="truncate text-[11px] text-slate-500"
-                title={key}
-              >
+              <dt className="truncate text-[11px] text-slate-500" title={key}>
                 {key}
               </dt>
               <dd
@@ -473,7 +445,7 @@ function AuditLogCard({ log }) {
   const tone = ACTION_TONES[toneForAction(log.action)]
 
   return (
-    <li className="group rounded-lg border border-slate-200 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-slate-300 hover:shadow-[0_2px_8px_rgba(15,23,42,0.07)]">
+    <li className="group rounded-lg border border-slate-200 bg-white px-4 py-3.5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-card-hover)]">
       <div className="flex items-start gap-3">
         {/* Avatar actor */}
         <div
@@ -487,10 +459,7 @@ function AuditLogCard({ log }) {
           {/* Dòng 1 — action + entity + actor */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
             <span
-              className={cn(
-                'rounded-md border px-2 py-0.5 text-[12px] font-medium',
-                tone,
-              )}
+              className={cn('rounded-md border px-2 py-0.5 text-[12px] font-medium', tone)}
               style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
             >
               {log.action}
@@ -509,8 +478,7 @@ function AuditLogCard({ log }) {
             </span>
 
             <span className="text-[12px] text-slate-400">
-              bởi{' '}
-              <span className="font-medium text-slate-700">{log.actorId || 'hệ thống'}</span>
+              bởi <span className="font-medium text-slate-700">{log.actorId || 'hệ thống'}</span>
             </span>
 
             <time

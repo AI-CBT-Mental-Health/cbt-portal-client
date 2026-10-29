@@ -22,7 +22,7 @@ export function AuthLayout() {
       <main id="main-content" className="relative flex flex-1 items-stretch overflow-hidden">
         <div className="grid w-full lg:grid-cols-2">
           <div className="flex items-center justify-center bg-slate-50 px-4 py-10 sm:px-6 lg:px-12 lg:py-16">
-            <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_rgba(15,42,71,0.06)] sm:p-8">
+            <div className="w-full max-w-md rounded-[var(--radius-card)] border border-[var(--color-border)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
               <Outlet />
             </div>
           </div>

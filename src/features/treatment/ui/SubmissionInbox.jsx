@@ -9,8 +9,9 @@
  *   `key`, nên React tái sử dụng đúng instance cũ và `useState(submission.score)`
  *   chỉ chạy 1 lần → điểm đã chấm của người A hiện sang người B.
  *   Nay dùng `key={selected.id}` để remount component khi đổi người.
- * - `SUBMISSIONS` nằm trong `useState` và nút "Gửi điểm" thực sự cập nhật
- *   state (trước đây chỉ `toast`, không lưu gì cả).
+ * - Danh sách bài nộp lấy từ API (`useSubmissions`) và nút "Gửi điểm" gọi
+ *   `POST /exercises/:id/grade` (trước đây là dữ liệu hard code + chỉ `toast`).
+ *   API không có trạng thái nháp nên không còn nút "Lưu nháp".
  */
 
 import {
@@ -29,61 +30,9 @@ import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { useAiThoughtCoach } from '@/features/ai/data/useAi'
+import { useGradeSubmission, useSubmissions } from '@/features/treatment/data/useSubmissions'
 import { generateRubric } from '@/features/treatment/domain/handoutEngine'
 import { cn } from '@/lib/utils'
-
-const SEED_SUBMISSIONS = [
-  {
-    id: 's-1',
-    client: 'Nguyễn Văn A',
-    clientId: 'c-001',
-    handoutId: 'thought-record-7col',
-    title: 'Thought Record 7-cột (Buổi 3)',
-    submittedAt: '2026-10-02',
-    status: 'pending',
-    formData: {
-      situation: 'Bị sếp phê bình trước nhóm',
-      automaticThought: 'Mình vô dụng, không ai tôn trọng mình',
-      emotion: 'Buồn (80), Tức giận (60)',
-      evidenceFor: 'Hay bị phê bình, nhiều sai sót gần đây',
-      evidenceAgainst: 'Được khen thưởng 3 lần trong năm, đồng nghiệp hay hỏi ý kiến',
-      alternativeThought: 'Mình có thể học hỏi từ feedback để phát triển, đây không phải dấu hiệu vô dụng',
-      rateMoodNow: 50,
-    },
-  },
-  {
-    id: 's-2',
-    client: 'Trần Thị B',
-    clientId: 'c-002',
-    handoutId: 'mood-monitoring-chart',
-    title: 'Mood Monitoring Chart tuần 1',
-    submittedAt: '2026-10-01',
-    status: 'pending',
-    formData: { week: 'CN-T7' },
-  },
-  {
-    id: 's-3',
-    client: 'Lê Văn C',
-    clientId: 'c-003',
-    handoutId: 'solved-problem-solving',
-    title: 'SOLVED Problem-Solving',
-    submittedAt: '2026-09-30',
-    status: 'graded',
-    score: 85,
-    feedback: 'Hoàn thành tốt 6 bước',
-  },
-  {
-    id: 's-4',
-    client: 'Phạm K.D',
-    clientId: 'c-004',
-    handoutId: 'abc-functional',
-    title: 'ABC Functional Analysis',
-    submittedAt: '2026-09-29',
-    status: 'graded',
-    score: 90,
-    feedback: 'Phân tích rõ ràng, nhận diện được short vs long-term consequences',
-  },
-]
 
 /**
  * @returns {import('react').ReactElement}
@@ -92,8 +41,9 @@ export function SubmissionInbox() {
   const [tab, setTab] = useState('pending')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
-  // BUG P0: submissions giờ là state thật để điểm đã chấm không bị mất/ghi đè.
-  const [submissions, setSubmissions] = useState(SEED_SUBMISSIONS)
+  const { submissions, isLoading, isError, refetch } = useSubmissions()
+  const gradeMutation = useGradeSubmission()
+  const push = useToastStore((s) => s.push)
 
   const filtered = submissions.filter((s) => {
     if (tab === 'pending' && s.status !== 'pending') return false
@@ -104,23 +54,37 @@ export function SubmissionInbox() {
 
   const selected = filtered.find((s) => s.id === selectedId) || filtered[0]
 
-  /**
-   * Lưu điểm + nhận xét. `commit` = true thì chuyển sang trạng thái 'graded'.
-   * Immutability: luôn trả mảng mới, không mutate object cũ.
-   */
-  const saveGrade = (id, score, feedback, commit) => {
-    setSubmissions((prev) =>
-      prev.map((s) =>
-        s.id === id
-          ? {
-              ...s,
-              score,
-              feedback,
-              status: commit ? 'graded' : s.status,
-              gradedAt: commit ? new Date().toISOString() : s.gradedAt,
-            }
-          : s,
-      ),
+  /** Gửi điểm + nhận xét lên API; danh sách tự làm mới khi thành công. */
+  const saveGrade = (submission, score, feedback) => {
+    gradeMutation.mutate(
+      { id: submission.id, score, feedback },
+      {
+        onSuccess: () => push('success', `Đã chấm ${score}/100 cho ${submission.client}`),
+        onError: () => push('error', 'Không lưu được điểm. Vui lòng thử lại.'),
+      },
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center text-[var(--color-muted)]">
+          Đang tải bài nộp...
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="space-y-3 p-8 text-center text-[var(--color-muted)]">
+          <p>Không tải được danh sách bài nộp.</p>
+          <Button variant="outline" onClick={() => refetch()}>
+            Thử lại
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
@@ -131,8 +95,16 @@ export function SubmissionInbox() {
         <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
           <div className="flex gap-2" role="tablist" aria-label="Lọc bài nộp">
             {[
-              { id: 'pending', label: 'Cần chấm', count: submissions.filter((s) => s.status === 'pending').length },
-              { id: 'graded', label: 'Đã chấm', count: submissions.filter((s) => s.status === 'graded').length },
+              {
+                id: 'pending',
+                label: 'Cần chấm',
+                count: submissions.filter((s) => s.status === 'pending').length,
+              },
+              {
+                id: 'graded',
+                label: 'Đã chấm',
+                count: submissions.filter((s) => s.status === 'graded').length,
+              },
               { id: 'all', label: 'Tất cả', count: submissions.length },
             ].map((t) => (
               <button
@@ -208,7 +180,7 @@ export function SubmissionInbox() {
                 </div>
                 <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
                   <Clock className="h-3 w-3" />
-                  {s.submittedAt}
+                  {s.submittedAt ? formatDate(s.submittedAt) : '—'}
                 </div>
               </button>
             ))
@@ -218,7 +190,12 @@ export function SubmissionInbox() {
         {/* Detail — key bắt buộc để reset state khi đổi người (bug P0) */}
         <div className="lg:col-span-2">
           {selected ? (
-            <SubmissionDetail key={selected.id} submission={selected} onSave={saveGrade} />
+            <SubmissionDetail
+              key={selected.id}
+              submission={selected}
+              onSave={saveGrade}
+              isSaving={gradeMutation.isPending}
+            />
           ) : (
             <Card>
               <CardContent className="p-12 text-center text-[var(--color-muted)]">
@@ -235,17 +212,20 @@ export function SubmissionInbox() {
 /**
  * @param {object} props
  * @param {object} props.submission
- * @param {function} props.onSave - (id, score, feedback, commit) => void
+ * @param {function} props.onSave - (submission, score, feedback) => void
+ * @param {boolean} [props.isSaving]
  */
-function SubmissionDetail({ submission, onSave }) {
+function SubmissionDetail({ submission, onSave, isSaving = false }) {
   const push = useToastStore((s) => s.push)
   const [score, setScore] = useState(submission.score ?? 0)
   const [feedback, setFeedback] = useState(submission.feedback ?? '')
   const aiThoughtCoach = useAiThoughtCoach()
 
-  const suggested = submission.formData
-    ? generateRubric(submission.handoutId, submission.formData)
-    : null
+  // Rubric chỉ có nghĩa khi bài nộp gắn với 1 handout cụ thể.
+  const suggested =
+    submission.formData && submission.handoutId
+      ? generateRubric(submission.handoutId, submission.formData)
+      : null
 
   /**
    * Dùng AI (kimi-k3) để draft nhận xét cá nhân hoá cho thân chủ từ formData.
@@ -308,7 +288,9 @@ function SubmissionDetail({ submission, onSave }) {
                 <Sparkles className="h-4 w-4" />
                 AI-suggested rubric
               </h3>
-              <Badge variant="info">{suggested.score}/{suggested.maxScore}</Badge>
+              <Badge variant="info">
+                {suggested.score}/{suggested.maxScore}
+              </Badge>
             </div>
             <p className="mt-2 text-sm text-purple-800">{suggested.feedback}</p>
             <div className="mt-2 space-y-1 text-xs">
@@ -319,9 +301,7 @@ function SubmissionDetail({ submission, onSave }) {
                   ) : (
                     <AlertTriangle className="h-3 w-3 text-amber-500" />
                   )}
-                  <span className={c.filled ? '' : 'text-[var(--color-muted)]'}>
-                    {c.label}
-                  </span>
+                  <span className={c.filled ? '' : 'text-[var(--color-muted)]'}>{c.label}</span>
                 </div>
               ))}
             </div>
@@ -359,9 +339,7 @@ function SubmissionDetail({ submission, onSave }) {
                   onChange={(e) => setScore(Number(e.target.value))}
                   className="flex-1"
                 />
-                <span className="w-12 text-right text-2xl font-bold text-brand-700">
-                  {score}
-                </span>
+                <span className="w-12 text-right text-2xl font-bold text-brand-700">{score}</span>
               </div>
             </div>
           </div>
@@ -390,22 +368,11 @@ function SubmissionDetail({ submission, onSave }) {
 
         <div className="flex justify-end gap-2 border-t pt-3">
           <Button
-            variant="outline"
-            onClick={() => {
-              onSave?.(submission.id, score, feedback, false)
-              push('info', `Đã lưu nháp ${score}/100 cho ${submission.client}`)
-            }}
-          >
-            Lưu nháp
-          </Button>
-          <Button
             variant="brand"
-            onClick={() => {
-              onSave?.(submission.id, score, feedback, true)
-              push('success', `Đã chấm ${score}/100 cho ${submission.client}`)
-            }}
+            disabled={isSaving}
+            onClick={() => onSave?.(submission, score, feedback)}
           >
-            <Save className="h-4 w-4" /> Gửi điểm & phản hồi
+            <Save className="h-4 w-4" /> {isSaving ? 'Đang lưu...' : 'Gửi điểm & phản hồi'}
           </Button>
         </div>
       </CardContent>

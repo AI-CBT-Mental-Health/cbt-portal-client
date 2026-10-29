@@ -103,9 +103,9 @@ export const homeImages = {
   },
   'atmosphere-cozy': {
     src: '/images/home/atmosphere-cozy.jpg',
-    width: 960,
-    height: 720,
-    alt: 'Phòng khách cozy với sofa và bàn cà phê — bầu không khí chữa lành',
+    width: 2048,
+    height: 1144,
+    alt: 'Góc bếp gỗ ấm áp với ánh nắng chiều chiếu qua cửa sổ',
     bytes: 426767,
   },
 }

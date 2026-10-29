@@ -1,23 +1,31 @@
-import { Clock, User as UserIcon } from 'lucide-react'
+import { ArrowRight, Clock, User as UserIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { SmartImage } from '@/components/ui'
-import {
-  EditorialKeyframes,
-  EditorialRow,
-  EditorialRowList,
-  EditorialTabBar,
-} from '@/components/ui/editorial'
+import { EditorialKeyframes, EditorialTabBar } from '@/components/ui/editorial'
+import { PageHero, PageHeroStat } from '@/components/ui/page-hero'
 import { initials } from '@/core/format/initials'
+import { SmartImage } from '@/core/uploads/SmartImage'
 import { useArticles } from '@/features/articles/data/useArticles'
 
 /**
- * KHÔNG có fallback ảnh local cứng. Mọi bài viết đều có `image` do admin
- * upload qua Cloudinary; nếu thiếu thì `<SmartImage>` tự hiển thị initials
- * (xem `fallbackInitials`). Trước đây mình gán fallback `portrait-warm-1.jpg`
- * vô tình trỏ cùng 1 ảnh cho nhiều bài → gây trùng ảnh, sai semantic.
+ * Không có fallback ảnh local cứng. Mọi bài viết đều có `image` do admin upload
+ * qua Cloudinary; nếu thiếu thì `<SmartImage>` tự hiển thị initials.
  */
+
+function ArticleMeta({ article }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+      <span className="inline-flex items-center gap-1.5">
+        <UserIcon className="h-3.5 w-3.5" aria-hidden="true" /> {article.author}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="tabular-nums">{article.readTime}</span> phút đọc
+      </span>
+    </p>
+  )
+}
 
 export function ArticlesPage() {
   const { data: articles = [], isLoading } = useArticles()
@@ -42,39 +50,16 @@ export function ArticlesPage() {
     <>
       <EditorialKeyframes />
 
-      {/* Hero — magazine title */}
-      <section className="border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
-          <div className="ed-rise flex items-end justify-between gap-6">
-            <div>
-              <div className="text-[11px] font-medium text-slate-500">
-                Thư viện
-              </div>
-              <h1
-                className="mt-4 text-[64px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[96px]"
-              >
-                Đọc &{' '}
-                <em className="not-italic text-brand-600">
-                  áp dụng.
-                </em>
-              </h1>
-            </div>
-            <div className="hidden text-right sm:block">
-              <div
-                className="text-[64px] font-medium leading-none tracking-[-0.025em] text-slate-900"
-              >
-                {articles.length}
-              </div>
-              <div className="mt-2 text-[11px] font-medium text-slate-500">
-                Bài viết
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        id="articles-title"
+        eyebrow="Thư viện"
+        title="Đọc và"
+        em="áp dụng."
+        description="Bài viết ngắn về CBT, giấc ngủ, lo âu và các kỹ năng bạn có thể thử ngay hôm nay."
+        aside={<PageHeroStat value={articles.length} label="Bài viết" />}
+      />
 
-      {/* Tab filter */}
-      <section className="border-b border-slate-200">
+      <section className="bg-white pb-20 lg:pb-28" aria-label="Danh sách bài viết">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <EditorialTabBar
             tabs={tabs}
@@ -82,126 +67,85 @@ export function ArticlesPage() {
             onChange={setCategory}
             counter={{ count: filtered.length, suffix: `/ ${articles.length}` }}
           />
-        </div>
-      </section>
 
-      {isLoading ? (
-        <div className="py-20 text-center text-[14px] text-slate-400">Đang tải…</div>
-      ) : filtered.length === 0 ? (
-        <div className="py-20 text-center text-[14px] text-slate-400">
-          Chưa có bài viết trong chủ đề này.
-        </div>
-      ) : (
-        <>
-          {/* Featured — bài đầu to, image trái, copy phải */}
-          {featured && (
-            <section className="border-b border-slate-200">
-              <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-8">
-                <Link to={`/articles/${featured.id}`} className="ed-rise group lg:col-span-7">
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                    <SmartImage
-                      src={featured.image}
-                      alt={featured.title}
-                      fallbackInitials={initials(featured.title)}
-                      w={800}
-                      h={600}
-                      crop="fill"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                    />
-                  </div>
-                </Link>
-                <div
-                  className="ed-fade flex flex-col justify-center lg:col-span-5"
-                  style={{ animationDelay: '120ms' }}
+          {isLoading ? (
+            <p className="py-16 text-center text-slate-600" role="status">
+              Đang tải…
+            </p>
+          ) : filtered.length === 0 ? (
+            <p className="py-16 text-center text-slate-600">Chưa có bài viết trong chủ đề này.</p>
+          ) : (
+            <>
+              {featured && (
+                <Link
+                  to={`/articles/${featured.id}`}
+                  className="ed-rise group mt-8 grid overflow-hidden rounded-3xl bg-slate-50 ring-1 ring-slate-900/5 transition-[transform,box-shadow,background-color] duration-150 hover:bg-white hover:shadow-lg active:scale-[0.99] lg:grid-cols-12"
                 >
-                  <div className="text-[11px] font-medium text-slate-500">
-                    Mới nhất · {featured.category}
-                  </div>
-                  <Link to={`/articles/${featured.id}`} className="group">
-                    <h2
-                      className="mt-3 text-[36px] font-medium leading-[1.1] tracking-[-0.02em] text-slate-900 transition group-hover:text-brand-700 lg:text-[44px]"
-                    >
+                  <SmartImage
+                    src={featured.image}
+                    alt={featured.title}
+                    fallbackInitials={initials(featured.title)}
+                    w={1000}
+                    h={750}
+                    crop="fill"
+                    className="aspect-[4/3] w-full object-cover lg:col-span-7 lg:h-full"
+                  />
+                  <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-5 lg:p-10">
+                    <p className="text-sm font-semibold text-brand-700">
+                      Mới nhất · {featured.category}
+                    </p>
+                    <h2 className="mt-2 text-balance text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-slate-900">
                       {featured.title}
                     </h2>
-                  </Link>
-                  <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
-                    {featured.excerpt}
-                  </p>
-                  <div className="mt-6 flex items-center gap-3 text-[12px] text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <UserIcon className="h-3 w-3" /> {featured.author}
-                    </span>
-                    <span aria-hidden="true" className="h-px w-2 bg-slate-300" />
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3" /> {featured.readTime} phút
+                    <p className="mt-4 text-base leading-relaxed text-slate-600">
+                      {featured.excerpt}
+                    </p>
+                    <div className="mt-5">
+                      <ArticleMeta article={featured} />
+                    </div>
+                    <span className="mt-6 inline-flex items-center gap-1.5 text-base font-semibold text-brand-700 transition-[gap] duration-150 group-hover:gap-2.5">
+                      Đọc tiếp
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <Link
-                    to={`/articles/${featured.id}`}
-                    className="mt-6 inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-                  >
-                    Đọc tiếp →
-                  </Link>
-                </div>
-              </div>
-            </section>
-          )}
+                </Link>
+              )}
 
-          {/* Rest — row list nhỏ gọn */}
-          <section className="py-12">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-              <EditorialRowList
-                scroll="Danh sách bài viết"
-                stagger={60}
-                increment={40}
-                className="border-t border-slate-200"
-              >
-                {rest.map((a) => (
-                  <EditorialRow key={a.id} interactive>
-                    <Link to={`/articles/${a.id}`} className="grid grid-cols-12 items-center gap-4">
-                      <div className="col-span-2 sm:col-span-1">
-                        <div className="aspect-square w-full overflow-hidden bg-slate-100">
-                          <SmartImage
-                            src={a.image}
-                            alt={a.title}
-                            fallbackInitials={initials(a.title)}
-                            w={200}
-                            h={200}
-                            crop="fill"
-                            className="h-full w-full object-cover"
-                          />
+              {rest.length > 0 && (
+                <ul className="cbt-stagger mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {rest.map((a) => (
+                    <li key={a.id} className="flex">
+                      <Link
+                        to={`/articles/${a.id}`}
+                        className="group flex w-full flex-col overflow-hidden rounded-3xl bg-slate-50 ring-1 ring-slate-900/5 transition-[transform,box-shadow,background-color] duration-150 hover:bg-white hover:shadow-lg active:scale-[0.985]"
+                      >
+                        <SmartImage
+                          src={a.image}
+                          alt={a.title}
+                          fallbackInitials={initials(a.title)}
+                          w={600}
+                          h={400}
+                          crop="fill"
+                          className="aspect-[3/2] w-full object-cover"
+                        />
+                        <div className="flex flex-1 flex-col p-6">
+                          <p className="text-sm font-semibold text-brand-700">{a.category}</p>
+                          <h3 className="mt-1 line-clamp-2 text-lg font-semibold leading-snug text-slate-900">
+                            {a.title}
+                          </h3>
+                          <div className="mt-auto pt-4">
+                            <ArticleMeta article={a} />
+                          </div>
                         </div>
-                      </div>
-                      <div className="col-span-10 sm:col-span-7">
-                        <div className="text-[11px] font-medium text-slate-500">
-                          {a.category}
-                        </div>
-                        <div
-                          className="mt-1 line-clamp-1 text-[18px] font-medium text-slate-900"
-                        >
-                          {a.title}
-                        </div>
-                        <div className="mt-1.5 flex items-center gap-3 text-[12px] text-slate-500">
-                          <span className="inline-flex items-center gap-1">
-                            <UserIcon className="h-3 w-3" /> {a.author}
-                          </span>
-                          <span aria-hidden="true" className="h-px w-2 bg-slate-300" />
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> {a.readTime} phút
-                          </span>
-                        </div>
-                      </div>
-                      <div className="col-span-12 flex items-center justify-end text-[14px] font-medium text-slate-700 sm:col-span-4">
-                        Đọc <span className="ml-2 transition group-hover:translate-x-1">→</span>
-                      </div>
-                    </Link>
-                  </EditorialRow>
-                ))}
-              </EditorialRowList>
-            </div>
-          </section>
-        </>
-      )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      </section>
     </>
   )
 }

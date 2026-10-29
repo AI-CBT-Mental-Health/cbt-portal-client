@@ -91,9 +91,7 @@ export function ClientChatPage() {
         onSuccess: (serverResult) => {
           if (!serverResult) return
           setMessages((m) =>
-            m.map((msg) =>
-              msg.id === aiMsg.id ? { ...msg, crisis: serverResult } : msg,
-            ),
+            m.map((msg) => (msg.id === aiMsg.id ? { ...msg, crisis: serverResult } : msg)),
           )
         },
       },
@@ -147,9 +145,7 @@ export function ClientChatPage() {
             // dấu failed để Message component hiển thị "AI chưa phản hồi".
             setMessages((m) =>
               m.map((msg) =>
-                msg.id === aiMsg.id
-                  ? { ...msg, pending: false, failed: true }
-                  : msg,
+                msg.id === aiMsg.id ? { ...msg, pending: false, failed: true } : msg,
               ),
             )
             return
@@ -165,12 +161,15 @@ export function ClientChatPage() {
                     analysis: {
                       ...msg.analysis,
                       distortions: Array.from(
-                        new Set([...(msg.analysis?.distortions ?? []), ...(aiResult.distortions ?? [])]),
+                        new Set([
+                          ...(msg.analysis?.distortions ?? []),
+                          ...(aiResult.distortions ?? []),
+                        ]),
                       ),
                       suggestedFrameworks:
                         aiResult.suggestedFrameworks?.length > 0
                           ? aiResult.suggestedFrameworks
-                          : msg.analysis?.suggestedFrameworks ?? [],
+                          : (msg.analysis?.suggestedFrameworks ?? []),
                     },
                   }
                 : msg,
@@ -179,11 +178,7 @@ export function ClientChatPage() {
         },
         onError: () => {
           setMessages((m) =>
-            m.map((msg) =>
-              msg.id === aiMsg.id
-                ? { ...msg, pending: false, failed: true }
-                : msg,
-            ),
+            m.map((msg) => (msg.id === aiMsg.id ? { ...msg, pending: false, failed: true } : msg)),
           )
         },
       },
@@ -230,9 +225,7 @@ export function ClientChatPage() {
                 <span className="h-px w-6 bg-slate-400" />
                 <span>Trợ lý AI · CBT</span>
               </div>
-              <h1
-                className="text-brand-600 pb-1 text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-transparent"
-              >
+              <h1 className="pb-1 text-[28px] font-semibold leading-[1.2] tracking-[-0.02em] text-slate-900">
                 Trò chuyện với AI.
               </h1>
               <p className="mt-1 text-[13px] text-slate-500">
@@ -263,17 +256,11 @@ export function ClientChatPage() {
 
         {/* ─── Crisis banner: high (hard block) ─── */}
         {isHighCrisis && (
-          <section
-            className="ed-fade mb-6 border-l-4 border-rose-600 bg-rose-50/70 p-5"
-          >
-            <div className="text-[11px] font-medium text-rose-700">
-              Hotline
-            </div>
-            <p
-              className="mt-2 text-[20px] font-medium leading-snug text-rose-900"
-            >
-              Mình nhận thấy bạn đang gặp khó khăn nghiêm trọng. Vui lòng liên hệ
-              đường dây khẩn cấp.
+          <section className="ed-fade mb-6 border-l-4 border-rose-600 bg-rose-50/70 p-5">
+            <div className="text-[11px] font-medium text-rose-700">Hotline</div>
+            <p className="mt-2 text-[20px] font-medium leading-snug text-rose-900">
+              Mình nhận thấy bạn đang gặp khó khăn nghiêm trọng. Vui lòng liên hệ đường dây khẩn
+              cấp.
             </p>
             <pre className="mt-3 whitespace-pre-wrap border-l-2 border-rose-300 bg-white/60 px-4 py-3 font-mono text-[12px] leading-relaxed text-rose-800">
               {formatHotlineMessage(crisis?.hotlines || crisisData?.hotlines || [])}
@@ -290,15 +277,18 @@ export function ClientChatPage() {
 
         {/* ─── Crisis banner: medium (gentle) ─── */}
         {isMediumCrisis && !isHighCrisis && (
-          <section
-            className="ed-fade mb-6 border-l-4 border-amber-500 bg-amber-50/70 p-4"
-          >
+          <section className="ed-fade mb-6 border-l-4 border-amber-500 bg-amber-50/70 p-4">
             <p className="text-[14px] leading-relaxed text-amber-900">
-              <strong>Mình nhận thấy bạn đang trong giai đoạn khó khăn.</strong>{' '}
-              Nếu không an toàn, hãy gọi{' '}
-              <a href="tel:1900" className="font-bold underline underline-offset-2">1900 1533</a>{' '}
+              <strong>Mình nhận thấy bạn đang trong giai đoạn khó khăn.</strong> Nếu không an toàn,
+              hãy gọi{' '}
+              <a href="tel:1900" className="font-bold underline underline-offset-2">
+                1900 1533
+              </a>{' '}
               (tâm lý).{' '}
-              <Link to="/client/crisis-support" className="ml-1 font-semibold underline underline-offset-2">
+              <Link
+                to="/client/crisis-support"
+                className="ml-1 font-semibold underline underline-offset-2"
+              >
                 Safety Plan
               </Link>
             </p>
@@ -356,7 +346,15 @@ export function ClientChatPage() {
                 className="group flex h-10 w-10 shrink-0 items-center justify-center border border-slate-900 text-slate-900 transition hover:bg-slate-900 hover:text-white disabled:border-slate-200 disabled:text-slate-200"
                 aria-label="Gửi"
               >
-                <svg viewBox="0 0 16 16" className="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  viewBox="0 0 16 16"
+                  className="h-4 w-4 transition group-hover:translate-x-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M3 8h10M9 4l4 4-4 4" />
                 </svg>
               </button>
@@ -403,9 +401,13 @@ function Message({ message }) {
             data-testid="ai-pending"
           >
             <span className="flex items-center gap-1">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: '0ms' }} />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: '150ms' }} />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: '300ms' }} />
+              {[0, 150, 300].map((delay) => (
+                <span
+                  key={delay}
+                  className="h-1.5 w-1.5 rounded-full bg-slate-400"
+                  style={{ animation: `chat-dot 1.2s ease-in-out ${delay}ms infinite` }}
+                />
+              ))}
             </span>
             <span className="text-slate-500">Đang phân tích…</span>
           </div>
@@ -415,12 +417,10 @@ function Message({ message }) {
             className="inline-block border-l-2 border-amber-500 bg-amber-50/40 px-4 py-2.5 text-[15px] leading-relaxed text-amber-900"
             data-testid="ai-failed"
           >
-            <span className="text-[12px] text-amber-700">
-              Chưa nhận phản hồi
-            </span>
+            <span className="text-[12px] text-amber-700">Chưa nhận phản hồi</span>
             <p className="mt-1">
-              AI trợ lý hiện không khả dụng. Bạn có thể thử lại bằng cách gửi
-              tin nhắn mới hoặc liên hệ tham vấn viên để được hỗ trợ trực tiếp.
+              AI trợ lý hiện không khả dụng. Bạn có thể thử lại bằng cách gửi tin nhắn mới hoặc liên
+              hệ tham vấn viên để được hỗ trợ trực tiếp.
             </p>
           </div>
         ) : (

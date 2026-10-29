@@ -5,11 +5,8 @@ import { z } from 'zod'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, Input, Label, Textarea } from '@/components/ui'
-import {
-  EditorialKeyframes,
-  EditorialRow,
-  EditorialRowList,
-} from '@/components/ui/editorial'
+import { EditorialKeyframes } from '@/components/ui/editorial'
+import { PageHero } from '@/components/ui/page-hero'
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Họ tên tối thiểu 2 ký tự'),
@@ -24,10 +21,23 @@ const HOTLINES = [
 ]
 
 const CONTACT_INFO = [
-  { icon: Mail, title: 'Email', value: 'hello@mind.vn' },
-  { icon: Phone, title: 'Hotline', value: '1900 6868 · 24/7' },
-  { icon: MapPin, title: 'Văn phòng', value: 'Hà Nội, Việt Nam' },
+  { icon: Mail, title: 'Email', value: 'hello@mind.vn', href: 'mailto:hello@mind.vn' },
+  { icon: Phone, title: 'Hotline 24/7', value: '1900 6868', href: 'tel:19006868' },
+  {
+    icon: MapPin,
+    title: 'Văn phòng',
+    value: 'Tầng 5, Hapro Building, 11B Cát Linh, Hà Nội',
+  },
 ]
+
+function FieldError({ error }) {
+  if (!error) return null
+  return (
+    <p className="text-sm text-red-700" role="alert">
+      {error.message}
+    </p>
+  )
+}
 
 export function ContactPage() {
   const push = useToastStore((s) => s.push)
@@ -51,154 +61,106 @@ export function ContactPage() {
     <>
       <EditorialKeyframes />
 
-      {/* Hero — prose intro, 2-cột title+lead */}
-      <section className="border-b border-slate-200">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="ed-rise lg:col-span-7">
-            <div className="text-[11px] font-medium text-slate-500">
-              Liên hệ
-            </div>
-            <h1
-              className="mt-4 text-[56px] font-medium leading-[0.95] tracking-[-0.025em] text-slate-900 lg:text-[72px]"
+      <PageHero
+        id="contact-title"
+        eyebrow="Liên hệ"
+        title="Kể chúng tôi"
+        em="nghe."
+        description="Một câu hỏi, một lời góp ý, hay chỉ muốn nói chuyện. Đội ngũ MIND phản hồi trong vòng 24 giờ làm việc."
+      />
+
+      <section className="bg-red-50 py-10 sm:py-12" aria-labelledby="contact-crisis-title">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="max-w-xl">
+            <h2
+              id="contact-crisis-title"
+              className="text-xl font-semibold leading-snug tracking-[-0.01em] text-red-950 sm:text-2xl"
             >
-              Kể chúng tôi
-              <br />
-              nghe.
-            </h1>
-          </div>
-          <div className="ed-fade lg:col-span-5 lg:pt-12" style={{ animationDelay: '120ms' }}>
-            <p
-              className="text-[20px] leading-[1.55] text-slate-700"
-            >
-              Một câu hỏi, một lời phàn nàn, hay chỉ muốn nói chuyện — đội ngũ
-              MIND phản hồi trong vòng 24 giờ làm việc.
+              Đang trong khủng hoảng? Bạn không đơn độc.
+            </h2>
+            <p className="mt-2 text-base leading-relaxed text-red-900">
+              Gọi ngay một trong các đường dây dưới đây. MIND không thay thế dịch vụ cấp cứu y tế.
             </p>
           </div>
-        </div>
-      </section>
-
-      {/* Crisis strip — dark band, ngắt nhịp */}
-      <section className="border-b border-slate-900 bg-rose-50">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <div>
-              <div className="text-[11px] font-medium text-rose-700">
-                Đang trong khủng hoảng?
-              </div>
-              <p className="mt-1 text-[15px] text-rose-900">
-                Gọi ngay một trong các đường dây dưới đây.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-6">
-              {HOTLINES.map((h) => (
+          <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {HOTLINES.map((h) => (
+              <li key={h.phone}>
                 <a
-                  key={h.phone}
                   href={`tel:${h.phone.replace(/\s/g, '')}`}
-                  className="group"
+                  className="flex min-h-14 flex-col justify-center rounded-2xl bg-white px-5 py-2 ring-1 ring-red-200 transition-[transform,background-color] duration-150 hover:bg-red-100 active:scale-[0.97]"
                 >
-                  <div className="text-[11px] text-rose-700">
-                    {h.name}
-                  </div>
-                  <div
-                    className="text-[28px] font-medium leading-none tracking-[-0.02em] text-rose-900 transition group-hover:text-rose-700"
-                  >
+                  <span className="text-sm text-red-900">{h.name}</span>
+                  <span className="text-xl font-bold tabular-nums tracking-[-0.02em] text-red-800">
                     {h.phone}
-                  </div>
+                  </span>
                 </a>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Form + contact info — asymmetric 7/5 */}
-      <section className="py-20">
-        <div className="mx-auto grid max-w-6xl gap-16 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="bg-white py-20 lg:py-28" aria-label="Gửi tin nhắn">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
           <div className="lg:col-span-7">
-            <div className="text-[11px] font-medium text-slate-500">
-              Gửi tin nhắn
-            </div>
-            <h2
-              className="mt-2 mb-10 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            >
-              Viết cho chúng tôi.
+            <p className="text-sm font-semibold text-brand-700">Gửi tin nhắn</p>
+            <h2 className="mt-2 text-balance text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-slate-900 lg:text-4xl">
+              Viết cho chúng tôi
             </h2>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8" noValidate>
+
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="mt-8 space-y-6 rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-900/5 sm:p-8"
+              noValidate
+            >
               <div className="space-y-2">
-                <Label
-                  htmlFor="name"
-                  className="text-[11px] font-medium text-slate-500"
-                >
-                  Họ tên
-                </Label>
+                <Label htmlFor="name">Họ tên</Label>
                 <Input
                   id="name"
+                  autoComplete="name"
                   aria-invalid={!!errors.name}
                   placeholder="Nguyễn Văn A"
                   {...register('name')}
-                  className="border-0 border-b border-slate-300 px-0 text-[16px] focus-visible:border-slate-900 focus-visible:ring-0"
                 />
-                {errors.name && (
-                  <p className="text-[12px] text-rose-600" role="alert">
-                    {errors.name.message}
-                  </p>
-                )}
+                <FieldError error={errors.name} />
               </div>
               <div className="space-y-2">
-                <Label
-                  htmlFor="email"
-                  className="text-[11px] font-medium text-slate-500"
-                >
-                  Email
-                </Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   aria-invalid={!!errors.email}
                   placeholder="email@example.com"
                   {...register('email')}
-                  className="border-0 border-b border-slate-300 px-0 text-[16px] focus-visible:border-slate-900 focus-visible:ring-0"
                 />
-                {errors.email && (
-                  <p className="text-[12px] text-rose-600" role="alert">
-                    {errors.email.message}
-                  </p>
-                )}
+                <FieldError error={errors.email} />
               </div>
               <div className="space-y-2">
-                <Label
-                  htmlFor="message"
-                  className="text-[11px] font-medium text-slate-500"
-                >
-                  Bạn muốn nói gì?
-                </Label>
+                <Label htmlFor="message">Bạn muốn nói gì?</Label>
                 <Textarea
                   id="message"
                   rows={6}
                   aria-invalid={!!errors.message}
                   placeholder="Câu hỏi, góp ý, hoặc bất cứ điều gì bạn muốn chia sẻ..."
                   {...register('message')}
-                  className="border border-slate-200 focus-visible:border-slate-900 focus-visible:ring-0"
                 />
-                {errors.message && (
-                  <p className="text-[12px] text-rose-600" role="alert">
-                    {errors.message.message}
-                  </p>
-                )}
+                <FieldError error={errors.message} />
               </div>
-              <div className="flex items-center justify-between pt-2">
-                <p className="text-[12px] text-slate-500">
-                  Chúng tôi phản hồi trong 24 giờ làm việc.
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <p className="text-sm text-slate-600">Chúng tôi phản hồi trong 24 giờ làm việc.</p>
                 <Button
                   type="submit"
-                  variant="brand"
+                  variant="pill"
+                  size="lg"
                   disabled={isSubmitting}
-                  className="rounded-none"
+                  className="min-h-12"
                 >
-                  {isSubmitting ? 'Đang gửi...' : (
+                  {isSubmitting ? (
+                    'Đang gửi...'
+                  ) : (
                     <>
-                      <Send className="h-4 w-4" /> Gửi
+                      <Send aria-hidden="true" /> Gửi tin nhắn
                     </>
                   )}
                 </Button>
@@ -206,38 +168,34 @@ export function ContactPage() {
             </form>
           </div>
 
-          {/* Contact info — 5-col, chỉ list ngắn */}
           <div className="lg:col-span-5">
-            <div className="text-[11px] font-medium text-slate-500">
-              Hoặc gọi trực tiếp
-            </div>
-            <h2
-              className="mt-2 mb-10 text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-            >
-              Nhanh hơn.
+            <p className="text-sm font-semibold text-brand-700">Hoặc liên hệ trực tiếp</p>
+            <h2 className="mt-2 text-balance text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-slate-900 lg:text-4xl">
+              Nhanh hơn
             </h2>
-            <EditorialRowList stagger={80} increment={60} className="border-t border-slate-200">
-              {CONTACT_INFO.map((b) => {
-                const Icon = b.icon
-                return (
-                  <EditorialRow key={b.title} interactive size="lg">
-                    <div className="flex items-start gap-4">
-                      <Icon className="h-5 w-5 text-slate-700" />
-                      <div>
-                        <div className="text-[11px] font-medium text-slate-500">
-                          {b.title}
-                        </div>
-                        <div
-                          className="mt-1 text-[22px] font-medium tracking-[-0.01em] text-slate-900"
-                        >
-                          {b.value}
-                        </div>
-                      </div>
-                    </div>
-                  </EditorialRow>
-                )
-              })}
-            </EditorialRowList>
+            <ul className="mt-8 space-y-4">
+              {CONTACT_INFO.map(({ icon: Icon, title, value, href }) => (
+                <li
+                  key={title}
+                  className="flex items-start gap-4 rounded-3xl bg-slate-50 p-5 ring-1 ring-slate-900/5"
+                >
+                  <Icon className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm text-slate-600">{title}</p>
+                    {href ? (
+                      <a
+                        href={href}
+                        className="text-lg font-semibold text-slate-900 transition-colors hover:text-brand-700"
+                      >
+                        {value}
+                      </a>
+                    ) : (
+                      <p className="text-lg font-semibold text-slate-900">{value}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

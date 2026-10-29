@@ -12,9 +12,10 @@ test.describe.serial('SubmissionInbox — AI Thought Coach', () => {
     await loginAs(page, 'therapist')
     await page.goto('/therapist/notes')
 
-    // Tab "Bài nộp" mặc định active. SEED_SUBMISSIONS[0] là Nguyễn Văn A
-    // với automaticThought có sẵn → AI có input để draft.
-    const card = page.locator('button[aria-current]', { hasText: 'Nguyễn Văn A' })
+    // Tab "Bài nộp" mặc định active. Danh sách lấy từ API: cần có ít nhất 1 bài
+    // đã nộp (answer có automaticThought) của bệnh nhân được gán cho therapist
+    // → AI có input để draft.
+    const card = page.locator('button[aria-current]').first()
     await expect(card).toBeVisible({ timeout: 10_000 })
     await card.click()
 
