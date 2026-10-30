@@ -41,11 +41,22 @@ const UPCOMING = [
 ]
 
 const HISTORY = [
-  { id: 's-h-unique', scheduledAt: '2030-01-10T15:00:00Z', sessionNumber: 99, status: 'completed', counselorId: 't-001' },
+  {
+    id: 's-h-unique',
+    scheduledAt: '2030-01-10T15:00:00Z',
+    sessionNumber: 99,
+    status: 'completed',
+    counselorId: 't-001',
+  },
 ]
 
 const HOMEWORK = [
-  { id: 'a-unique', quizTitle: 'Custom Homework 2031', dueDate: '2031-01-01', status: 'in_progress' },
+  {
+    id: 'a-unique',
+    quizTitle: 'Custom Homework 2031',
+    dueDate: '2031-01-01',
+    status: 'in_progress',
+  },
 ]
 
 vi.mock('@/features/schedule/data/useClientSessions', () => ({
@@ -61,9 +72,7 @@ vi.mock('@/features/schedule/data/useClientSessions', () => ({
 vi.mock('@/features/counselors/data/useCounselors', () => ({
   useCounselors: () => ({
     data: {
-      counselors: [
-        { id: 't-001', fullName: 'Phạm Thu Hà' },
-      ],
+      counselors: [{ id: 't-001', fullName: 'Phạm Thu Hà' }],
     },
   }),
 }))
@@ -75,7 +84,6 @@ vi.mock('@/stores/authStore', () => ({
 describe('ClientSessionsPage — render từ hook useClientSessions', () => {
   it('3 section heading hiển thị đầy đủ', () => {
     const html = renderWithRouter(<ClientSessionsPage />)
-    expect(html).toContain('Sắp tới')
     expect(html).toContain('Buổi tiếp theo')
     expect(html).toContain('Bài tập')
     expect(html).toContain('Bài tập cần hoàn thành')
@@ -86,8 +94,17 @@ describe('ClientSessionsPage — render từ hook useClientSessions', () => {
   it('upcoming hiển thị sessionNumber + title từ hook (không phải hard-code)', () => {
     const html = stripHtml(renderWithRouter(<ClientSessionsPage />))
     // sessionNumber 17 chỉ có trong hook mock, không có trong const cứng
-    expect(html).toMatch(/Buổi 17: ABC Model Analysis Custom/)
-    expect(html).toMatch(/Tham gia/)
+    expect(html).toMatch(/Buổi tiếp theo · Buổi 17/)
+    expect(html).toContain('ABC Model Analysis Custom')
+  })
+
+  it('hero buổi tiếp theo là nhân vật chính: có con số đếm ngược và lối vào chat', () => {
+    const html = stripHtml(renderWithRouter(<ClientSessionsPage />))
+    expect(html).toMatch(/text-7xl/)
+    expect(html).toContain('ngày nữa')
+    expect(html).toContain('href="/client/chat"')
+    // Không còn nút "Tham gia" giả: buổi hẹn chỉ có hình thức chat ẩn danh.
+    expect(html).not.toContain('Tham gia')
   })
 
   it('upcoming counselor name resolve từ useCounselors (Phạm Thu Hà — không có trong mock cứng)', () => {

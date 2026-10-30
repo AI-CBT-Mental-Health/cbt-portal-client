@@ -1,21 +1,23 @@
-import { CheckCircle2, ChevronRight, Clock, FileText, Video } from 'lucide-react'
+import { CheckCircle2, ChevronRight, FileText } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { Badge, Button } from '@/components/ui'
-import { EditorialHero } from '@/components/ui/editorial'
+import { Badge } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { useClientSessions } from '@/features/schedule/data/useClientSessions'
+import { useNow } from '@/features/schedule/data/useNow'
+import { NextSessionHero } from '@/features/schedule/ui/NextSessionHero'
+import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 
 /**
- * @file ClientSessionsPage — client xem sessions sắp tới + lịch sử + homework.
+ * @file ClientSessionsPage — client xem buổi sắp tới, bài tập và lịch sử.
  *
- * Dữ liệu lấy từ hook `useClientSessions` (gom `/schedule/sessions` và
- * `/quizzes/assignments`), không còn mảng hard-code.
+ * Nhân vật chính: buổi hẹn gần nhất, với thời gian còn lại là con số lớn nhất
+ * trang (`NextSessionHero`). Bài tập và lịch sử là hai danh sách inset phụ,
+ * chia bằng hairline, icon là glyph trần một màu thương hiệu.
  *
- * Layout theo Apple: mỗi nhóm là một `.cbt-surface` chứa danh sách chia bằng
- * hairline, icon là glyph trần một màu thương hiệu (không ô màu từng dòng).
- * Nhãn nhóm là `h2` nên thứ bậc h1 → h2 không nhảy cấp.
+ * Dữ liệu lấy từ `useClientSessions` (gom `/schedule/sessions` và
+ * `/quizzes/assignments`).
  */
 
 function resolveCounselorName(counselorId, counselors) {
@@ -35,60 +37,6 @@ function GroupHeading({ eyebrow, title }) {
 
 function GroupMessage({ children }) {
   return <div className="cbt-surface px-6 py-8 text-center text-sm text-slate-600">{children}</div>
-}
-
-/** Apple Calendar style date tile: month on top, day number below. */
-function DateTile({ iso }) {
-  const date = new Date(iso)
-  return (
-    <div
-      className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-slate-100"
-      aria-hidden="true"
-    >
-      <span className="text-[11px] font-semibold leading-none text-brand-700">
-        {date.toLocaleDateString('vi-VN', { month: 'short' })}
-      </span>
-      <span className="mt-0.5 text-xl font-semibold leading-none text-slate-900 tabular-nums">
-        {date.toLocaleDateString('vi-VN', { day: '2-digit' })}
-      </span>
-    </div>
-  )
-}
-
-function UpcomingGroup({ isLoading, upcoming, counselors }) {
-  return (
-    <section aria-label="Buổi tiếp theo" className="cbt-reveal">
-      <GroupHeading eyebrow="Sắp tới" title="Buổi tiếp theo" />
-      {isLoading ? (
-        <GroupMessage>Đang tải buổi hẹn…</GroupMessage>
-      ) : upcoming.length === 0 ? (
-        <GroupMessage>Bạn chưa có buổi hẹn sắp tới.</GroupMessage>
-      ) : (
-        <ul className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
-          {upcoming.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
-              <DateTile iso={s.scheduledAt} />
-              <div className="min-w-0 flex-1">
-                <h3 className="truncate text-[15px] font-semibold text-slate-900">
-                  Buổi {s.sessionNumber ?? '?'}: {s.title || 'Buổi trị liệu'}
-                </h3>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600">
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    {formatDateTime(s.scheduledAt)}
-                  </span>
-                  <span>với {resolveCounselorName(s.counselorId, counselors)}</span>
-                </div>
-              </div>
-              <Button variant="brand">
-                <Video className="h-4 w-4" aria-hidden="true" /> Tham gia
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
 }
 
 function HomeworkGroup({ isLoading, homework }) {
@@ -175,13 +123,14 @@ export function ClientSessionsPage() {
   const { upcoming, history, homework, isLoading, isError } = useClientSessions()
   const { data: counselorsData } = useCounselors()
   const counselors = counselorsData?.counselors || []
+  const now = useNow()
+  const next = upcoming[0] ?? null
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-10 py-6 sm:py-8">
-      <EditorialHero
+      <ClientPageHeader
         title="Buổi trị liệu"
-        em="của tôi"
-        description="Quản lý lịch buổi hẹn, xem lịch sử và hoàn thành bài tập."
+        description="Lịch buổi hẹn, bài tập và những buổi bạn đã đi qua."
       />
 
       {isError ? (
@@ -190,7 +139,15 @@ export function ClientSessionsPage() {
         </p>
       ) : (
         <>
-          <UpcomingGroup isLoading={isLoading} upcoming={upcoming} counselors={counselors} />
+          {isLoading ? (
+            <GroupMessage>Đang tải buổi hẹn…</GroupMessage>
+          ) : (
+            <NextSessionHero
+              session={next}
+              counselorName={resolveCounselorName(next?.counselorId, counselors)}
+              now={now}
+            />
+          )}
           <HomeworkGroup isLoading={isLoading} homework={homework} />
           <HistoryGroup isLoading={isLoading} history={history} counselors={counselors} />
         </>

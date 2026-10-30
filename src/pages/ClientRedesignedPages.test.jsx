@@ -116,7 +116,8 @@ describe('ClientCurriculumPage', () => {
     const html = render(<ClientCurriculumPage />)
     expect(html).toContain('Chương trình lo âu')
     expect(html).toContain('34%')
-    expect(html).toContain('Lộ trình 3 buổi')
+    expect(html).toContain('aria-label="Lộ trình các buổi"')
+    expect(html).toContain('Buổi 3: Thực hành')
     expect(html).toContain('Ghi nhật ký suy nghĩ')
   })
 
@@ -125,11 +126,13 @@ describe('ClientCurriculumPage', () => {
     expect(html.match(/aria-current="step"/g)).toHaveLength(1)
   })
 
-  it('thứ bậc heading không nhảy cấp (h1 → h2 → h3 → h4)', () => {
+  it('thứ bậc heading không nhảy cấp (h1 → h2 → h3)', () => {
     const html = render(<ClientCurriculumPage />)
-    expect(html).toContain('<h1')
+    expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toContain('<h2')
     expect(html).toContain('<h3')
-    expect(html).toContain('<h4')
+    expect(html).not.toContain('<h4')
+    expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('<h2'))
+    expect(html.indexOf('<h2')).toBeLessThan(html.indexOf('<h3'))
   })
 })

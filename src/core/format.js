@@ -23,7 +23,11 @@ export function formatVND(value) {
 export function formatDate(input, opts) {
   if (!input) return '—'
   const d = typeof input === 'string' || typeof input === 'number' ? new Date(input) : input
-  return new Intl.DateTimeFormat('vi-VN', opts || { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d)
+  if (Number.isNaN(d.getTime())) return '—'
+  return new Intl.DateTimeFormat(
+    'vi-VN',
+    opts || { day: '2-digit', month: '2-digit', year: 'numeric' },
+  ).format(d)
 }
 
 export function formatDateTime(input) {

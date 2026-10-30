@@ -9,18 +9,14 @@ import {
 } from '@/components/ui/select'
 import { formatDate } from '@/core/format'
 import { useMyExercisesList } from '@/features/clinical/data/useMyExercises'
+import { daysUntilDue, dueTone, isActive, isDone } from '@/features/exercises/domain/exercises'
+import { NextExerciseHero } from '@/features/exercises/ui/NextExerciseHero'
+import { StatusPill } from '@/features/exercises/ui/StatusPill'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { SegmentedControl } from '@/shared/components/SegmentedControl'
 
 const ID_PREFIX = 'exercises'
-
-const STATUS = {
-  assigned: { label: 'Mới', className: 'bg-brand-50 text-brand-700' },
-  in_progress: { label: 'Đang làm', className: 'bg-amber-50 text-amber-800' },
-  submitted: { label: 'Đã nộp', className: 'bg-slate-900/[0.06] text-slate-700' },
-  graded: { label: 'Đã chấm', className: 'bg-emerald-50 text-emerald-800' },
-}
 
 /** Nhãn tiếng Việt cho slug danh mục; slug lạ giữ nguyên để không mất thông tin. */
 const CATEGORY_LABELS = {
@@ -37,25 +33,6 @@ const CATEGORY_LABELS = {
 }
 const categoryLabel = (slug) => CATEGORY_LABELS[slug] ?? slug
 
-const isActive = (ex) => ex.status === 'assigned' || ex.status === 'in_progress'
-const isDone = (ex) => ex.status === 'submitted' || ex.status === 'graded'
-
-function todayIso() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-function StatusPill({ status }) {
-  const meta = STATUS[status] ?? { label: status, className: 'bg-slate-900/[0.06] text-slate-700' }
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ${meta.className}`}
-    >
-      {meta.label}
-    </span>
-  )
-}
-
 function EmptyState({ title, children }) {
   return (
     <div className="cbt-surface px-6 py-12 text-center">
@@ -66,43 +43,66 @@ function EmptyState({ title, children }) {
 }
 
 /* ──────────── Của tôi ──────────── */
-function MyExercises({ exercises, isLoading }) {
+function MyExercises({ active, total, done, isLoading }) {
   if (isLoading) {
     return <EmptyState title="Đang tải bài tập của bạn…" />
   }
-  if (exercises.length === 0) {
+  if (total === 0) {
     return (
       <EmptyState title="Bạn chưa có bài tập nào cần làm.">
         Bài tập mới sẽ xuất hiện ở đây sau buổi trị liệu tiếp theo.
       </EmptyState>
     )
   }
-  const today = todayIso()
+  const [next, ...rest] = active
   return (
-    <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
-      {exercises.map((hw) => {
-        const overdue = hw.dueDate && hw.dueDate.slice(0, 10) < today
-        return (
-          <li key={hw.id} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
-            <div className="min-w-0">
-              <h3 className="truncate text-[15px] font-semibold text-slate-900">{hw.title}</h3>
-              <p className="mt-0.5 text-sm text-slate-600">
-                {typeof hw.sessionNumber === 'number' ? `Buổi ${hw.sessionNumber} · ` : ''}
-                {hw.dueDate ? (
-                  <span className={overdue ? 'font-medium text-rose-700' : undefined}>
-                    {overdue ? 'Quá hạn ' : 'Hạn '}
-                    {formatDate(hw.dueDate)}
-                  </span>
-                ) : (
-                  'Không có hạn'
-                )}
-              </p>
-            </div>
-            <StatusPill status={hw.status} />
-          </li>
-        )
-      })}
-    </ol>
+    <div className="space-y-8">
+      <NextExerciseHero next={next ?? null} done={done} total={total} />
+      {rest.length > 0 && (
+        <section aria-labelledby="exercises-rest">
+          <h2
+            id="exercises-rest"
+            className="mb-3 px-1 text-xl font-semibold text-slate-900 sm:text-2xl"
+          >
+            Sau đó
+          </h2>
+          <ol
+            aria-labelledby="exercises-rest"
+            className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden"
+            role="list"
+          >
+            {rest.map((hw) => {
+              const days = daysUntilDue(hw.dueDate)
+              const overdue = dueTone(days) === 'overdue'
+              return (
+                <li
+                  key={hw.id}
+                  className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5"
+                >
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[15px] font-semibold text-slate-900">
+                      {hw.title}
+                    </h3>
+                    <p className="mt-0.5 text-sm text-slate-600">
+                      {typeof hw.sessionNumber === 'number' ? `Buổi ${hw.sessionNumber} · ` : ''}
+                      {hw.dueDate ? (
+                        <span className={overdue ? 'font-medium text-rose-700' : undefined}>
+                          {overdue ? 'Quá hạn ' : 'Hạn '}
+                          {formatDate(hw.dueDate)}
+                        </span>
+                      ) : (
+                        'Không có hạn'
+                      )}
+                    </p>
+                  </div>
+                  <StatusPill status={hw.status} />
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      )}
+    </div>
   )
 }
 
@@ -218,6 +218,10 @@ function Submitted({ exercises, isLoading }) {
 /**
  * @file ClientExercisesPage — bài tập CBT của client.
  *
+ * Nhân vật chính là bài cần làm tiếp theo (`NextExerciseHero`): số ngày còn
+ * lại là con số lớn nhất, kèm thanh tiến độ cả liệu trình. Các bài còn lại chỉ
+ * là danh sách phụ bên dưới.
+ *
  * Ba phần trong một segmented control: "Của tôi" (bài đang cần làm), "Thư viện"
  * (worksheet mẫu có tìm kiếm + lọc), "Đã nộp" (bài đã nộp kèm điểm và nhận xét
  * thật từ tham vấn viên). Dữ liệu: `GET /exercises` và `GET /handouts`.
@@ -286,7 +290,14 @@ export function ClientExercisesPage() {
         className="ed-fade"
         key={view}
       >
-        {view === 'mine' && <MyExercises exercises={active} isLoading={isLoading} />}
+        {view === 'mine' && (
+          <MyExercises
+            active={active}
+            total={exercises.length}
+            done={done.length}
+            isLoading={isLoading}
+          />
+        )}
         {view === 'library' && (
           <Library
             filtered={filtered}

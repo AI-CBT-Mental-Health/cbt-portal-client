@@ -77,10 +77,54 @@ describe('ClientExercisesPage', () => {
     expect(screen.getByRole('tab', { name: /Thư viện/ })).toHaveTextContent('2')
     expect(screen.getByRole('tab', { name: /Đã nộp/ })).toHaveTextContent('2')
 
-    const list = screen.getByRole('list')
-    expect(within(list).getByText('Thought Record')).toBeInTheDocument()
+    const hero = screen.getByRole('region', { name: 'Thought Record' })
+    expect(hero).toBeInTheDocument()
+    const list = screen.getByRole('list', { name: 'Sau đó' })
     expect(within(list).getByText('Activity Log')).toBeInTheDocument()
-    expect(within(list).queryByText('Cognitive Model')).not.toBeInTheDocument()
+    expect(within(list).queryByText('Thought Record')).not.toBeInTheDocument()
+    expect(screen.queryByText('Cognitive Model')).not.toBeInTheDocument()
+  })
+
+  it('hero là bài đang làm trước, kèm tiến độ cả liệu trình', () => {
+    render(<ClientExercisesPage />)
+    const hero = screen.getByRole('region', { name: 'Thought Record' })
+    expect(within(hero).getByText(/Bài tiếp theo · Buổi 3/)).toBeInTheDocument()
+    expect(
+      within(hero).getByRole('img', { name: 'Đã hoàn thành 2 trên 4 bài' }),
+    ).toBeInTheDocument()
+  })
+
+  it('hạn gần hiện số ngày còn lại như con số lớn', () => {
+    const d = new Date()
+    d.setDate(d.getDate() + 2)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    exerciseState.exercises = [
+      { ...base, id: 'x', title: 'Sắp đến hạn', status: 'assigned', dueDate: iso },
+    ]
+    render(<ClientExercisesPage />)
+    const hero = screen.getByRole('region', { name: 'Sắp đến hạn' })
+    expect(within(hero).getByText('ngày còn lại').previousSibling).toHaveTextContent('2')
+  })
+
+  it('bài quá hạn gần hiện số ngày quá hạn', () => {
+    const d = new Date()
+    d.setDate(d.getDate() - 3)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    exerciseState.exercises = [
+      { ...base, id: 'x', title: 'Trễ rồi', status: 'assigned', dueDate: iso },
+    ]
+    render(<ClientExercisesPage />)
+    const hero = screen.getByRole('region', { name: 'Trễ rồi' })
+    expect(within(hero).getByText('ngày quá hạn').previousSibling).toHaveTextContent('3')
+  })
+
+  it('hết bài cần làm thì hero chúc mừng thay vì để trống', () => {
+    exerciseState.exercises = exerciseState.exercises.filter(
+      (e) => e.status !== 'assigned' && e.status !== 'in_progress',
+    )
+    render(<ClientExercisesPage />)
+    expect(screen.getByRole('region', { name: 'Bạn đã làm xong mọi bài tập' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Sau đó' })).not.toBeInTheDocument()
   })
 
   it('đánh dấu quá hạn và hiện số buổi', () => {
