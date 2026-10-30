@@ -50,7 +50,6 @@ import { ClientProfilePage } from '@/pages/ClientProfilePage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientQuizPage } from '@/pages/ClientQuizPage'
 import { ClientQuizzesPage } from '@/pages/ClientQuizzesPage'
-import { ClientRaceDetailPage, ClientRaceListPage } from '@/pages/ClientRacePage'
 import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
 import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
@@ -148,9 +147,6 @@ export const router = createBrowserRouter([
       { path: 'notifications', element: <NotificationSettingsPage /> },
       // Right-to-delete (Phase 10)
       { path: 'delete-account', element: <AccountDeletionPage /> },
-      // Race (Q1 D+) — Phase 7
-      { path: 'race', element: <ClientRaceListPage /> },
-      { path: 'race/:raceGroupId', element: <ClientRaceDetailPage /> },
     ],
   },
 

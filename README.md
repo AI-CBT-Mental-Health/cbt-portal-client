@@ -136,7 +136,7 @@ cbt-portal-client/
 │   │   ├── session/                 # FEATURE MẪU — đầy đủ pattern
 │   │   ├── matching/                # EPIC 1 — AI therapist matching + onboarding (PHQ-9)
 │   │   ├── chat/                    # Realtime chat (Socket.IO client) + E2E crypto
-│   │   ├── connection-requests/     # Race request flow (Phase 7)
+│   │   ├── connection-requests/     # Connection request flow (client ↔ counselor ↔ supervisor)
 │   │   ├── crypto-setup/            # E2E key wizard + recovery (Phase 8)
 │   │   ├── account-deletion/        # Right-to-delete (Phase 10)
 │   │   ├── notification-preferences/# Notification settings (Phase 9)
@@ -149,7 +149,7 @@ cbt-portal-client/
 │   │
 │   ├── pages/                       # 68 route-level pages (compose features)
 │   │   ├── HomePage.jsx, AboutPage.jsx, ContactPage.jsx, ...
-│   │   ├── client/  (Dashboard, Intake, Mood, Exercises, Quizzes, Articles, Counselors, Chat, Race, ...)
+│   │   ├── client/  (Dashboard, Intake, Mood, Exercises, Quizzes, Articles, Counselors, Chat, ...)
 │   │   ├── therapist/  (Dashboard, Notes, Inbox, Clients, Assignments, Schedule, Profile, Chat, ...)
 │   │   ├── supervisor/  (Dashboard, Reports, Threads, Clients)
 │   │   ├── admin/  (Dashboard, Users, Counselors, Courses, QuestionBank, Articles, FAQ, HowItWorks,
@@ -355,8 +355,6 @@ sàng, một số feature vẫn có `useMock*Repository` fallback trong
 `curriculum` `sessions` `chat` `chat/ai` `chat/:threadId` `mood`
 `screening` `exercises` `quiz` `quizzes` `quizzes/:assignmentId`
 `articles` `articles/:id` `my-requests` `notifications` `delete-account`
-`race` `race/:raceGroupId`
-
 ### Therapist (`/therapist/*`)
 
 `dashboard` `inbox` `clients` `schedule` `assignments` `quiz-bank`
@@ -599,7 +597,7 @@ Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, F
 - **EPIC 2-6** (xem admin/therapist/client pages ở trên): chat realtime,
   handouts, quizzes, AI suggestions, schedule, treatments, exercises,
   crisis resources, audit, dashboard metrics.
-- **Phase 7**: Race-request flow (connection-requests) + chat inbox riêng
+- **Phase 7**: Connection-requests flow + chat inbox riêng
   cho client/therapist.
 - **Phase 8**: E2E chat encryption (crypto-setup wizard + recovery).
 - **Phase 9**: Notification preferences + in-app/email/web-push.

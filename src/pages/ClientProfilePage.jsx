@@ -45,7 +45,12 @@ export function ClientProfilePage() {
     }
   }
 
-  if (isLoading) return <p className="py-10 text-center text-sm text-slate-500">Đang tải hồ sơ…</p>
+  if (isLoading)
+    return (
+      <p className="py-10 text-center text-sm text-slate-500" role="status">
+        Đang tải hồ sơ…
+      </p>
+    )
   if (isError || !profile)
     return (
       <p role="alert" className="py-10 text-center text-sm text-rose-700">
@@ -54,17 +59,17 @@ export function ClientProfilePage() {
     )
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto w-full max-w-3xl space-y-8 py-6 sm:py-8">
       <EditorialHero
-        eyebrow="Tài khoản."
+        eyebrow="Tài khoản"
         title="Hồ sơ"
         em="cá nhân"
         description="Cập nhật thông tin liên hệ và thông tin cá nhân của bạn."
       />
-      <form onSubmit={submit} className="space-y-8">
-        <section className="space-y-5 border-y border-slate-200 py-6">
-          <h2 className="flex items-center gap-2 text-lg font-medium text-slate-900">
-            <UserRound className="h-4 w-4" />
+      <form onSubmit={submit} className="space-y-6">
+        <section className="cbt-surface cbt-reveal space-y-5 p-6 sm:p-8">
+          <h2 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em] text-slate-900">
+            <UserRound className="h-5 w-5 text-brand-700" strokeWidth={1.75} aria-hidden="true" />
             Thông tin cá nhân
           </h2>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -110,7 +115,7 @@ export function ClientProfilePage() {
               <Label htmlFor="profile-gender">Giới tính</Label>
               <select
                 id="profile-gender"
-                className="h-10 w-full border border-[var(--color-border)] bg-white px-3 text-sm"
+                className="flex h-11 w-full rounded-xl border border-slate-300 bg-[var(--color-surface)] px-3.5 text-base transition-[border-color,box-shadow] duration-150 focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20 sm:text-sm"
                 value={form.gender}
                 onChange={(e) => update('gender', e.target.value)}
               >
@@ -132,7 +137,7 @@ export function ClientProfilePage() {
             </div>
           </div>
         </section>
-        <div className="flex justify-end border-t border-slate-200 pt-5">
+        <div className="flex justify-end">
           <Button
             type="submit"
             variant="brand"

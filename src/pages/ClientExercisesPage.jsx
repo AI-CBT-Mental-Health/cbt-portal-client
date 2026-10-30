@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 
-import { Badge } from '@/components/ui'
 import {
   Select,
   SelectContent,
@@ -8,41 +7,249 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { formatDate } from '@/core/format'
 import { useMyExercisesList } from '@/features/clinical/data/useMyExercises'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
+import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
+import { SegmentedControl } from '@/shared/components/SegmentedControl'
+
+const ID_PREFIX = 'exercises'
+
+const STATUS = {
+  assigned: { label: 'Mới', className: 'bg-brand-50 text-brand-700' },
+  in_progress: { label: 'Đang làm', className: 'bg-amber-50 text-amber-800' },
+  submitted: { label: 'Đã nộp', className: 'bg-slate-900/[0.06] text-slate-700' },
+  graded: { label: 'Đã chấm', className: 'bg-emerald-50 text-emerald-800' },
+}
+
+/** Nhãn tiếng Việt cho slug danh mục; slug lạ giữ nguyên để không mất thông tin. */
+const CATEGORY_LABELS = {
+  behavioral: 'Hành vi',
+  cognitive: 'Nhận thức',
+  exposure: 'Đối mặt dần',
+  general: 'Chung',
+  monitoring: 'Theo dõi',
+  orientation: 'Làm quen',
+  'problem-solving': 'Giải quyết vấn đề',
+  'relapse-prevention': 'Phòng ngừa tái phát',
+  relaxation: 'Thư giãn',
+  'session-prep': 'Chuẩn bị buổi trị liệu',
+}
+const categoryLabel = (slug) => CATEGORY_LABELS[slug] ?? slug
+
+const isActive = (ex) => ex.status === 'assigned' || ex.status === 'in_progress'
+const isDone = (ex) => ex.status === 'submitted' || ex.status === 'graded'
+
+function todayIso() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function StatusPill({ status }) {
+  const meta = STATUS[status] ?? { label: status, className: 'bg-slate-900/[0.06] text-slate-700' }
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ${meta.className}`}
+    >
+      {meta.label}
+    </span>
+  )
+}
+
+function EmptyState({ title, children }) {
+  return (
+    <div className="cbt-surface px-6 py-12 text-center">
+      <p className="text-base font-medium text-slate-900">{title}</p>
+      {children ? <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">{children}</p> : null}
+    </div>
+  )
+}
+
+/* ──────────── Của tôi ──────────── */
+function MyExercises({ exercises, isLoading }) {
+  if (isLoading) {
+    return <EmptyState title="Đang tải bài tập của bạn…" />
+  }
+  if (exercises.length === 0) {
+    return (
+      <EmptyState title="Bạn chưa có bài tập nào cần làm.">
+        Bài tập mới sẽ xuất hiện ở đây sau buổi trị liệu tiếp theo.
+      </EmptyState>
+    )
+  }
+  const today = todayIso()
+  return (
+    <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
+      {exercises.map((hw) => {
+        const overdue = hw.dueDate && hw.dueDate.slice(0, 10) < today
+        return (
+          <li key={hw.id} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5">
+            <div className="min-w-0">
+              <h3 className="truncate text-[15px] font-semibold text-slate-900">{hw.title}</h3>
+              <p className="mt-0.5 text-sm text-slate-600">
+                {typeof hw.sessionNumber === 'number' ? `Buổi ${hw.sessionNumber} · ` : ''}
+                {hw.dueDate ? (
+                  <span className={overdue ? 'font-medium text-rose-700' : undefined}>
+                    {overdue ? 'Quá hạn ' : 'Hạn '}
+                    {formatDate(hw.dueDate)}
+                  </span>
+                ) : (
+                  'Không có hạn'
+                )}
+              </p>
+            </div>
+            <StatusPill status={hw.status} />
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/* ──────────── Thư viện ──────────── */
+function Library({ filtered, search, setSearch, category, setCategory, categories }) {
+  return (
+    <div>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Tìm worksheet"
+          aria-label="Tìm worksheet"
+          className="h-11 min-w-0 flex-1 rounded-xl border-0 bg-slate-900/[0.06] px-4 text-base text-slate-900 transition-colors placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
+        />
+        <Select value={category} onValueChange={setCategory}>
+          <SelectTrigger
+            aria-label="Danh mục"
+            className="h-11 rounded-xl border-0 bg-slate-900/[0.06] px-4 text-base text-slate-900 focus:ring-2 focus:ring-brand-600 sm:w-60"
+          >
+            <SelectValue placeholder="Tất cả danh mục" />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((c) => (
+              <SelectItem key={c} value={c}>
+                {c === 'all' ? 'Tất cả danh mục' : categoryLabel(c)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState title="Không tìm thấy worksheet phù hợp.">
+          Thử từ khoá khác hoặc chọn lại danh mục.
+        </EmptyState>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2" role="list">
+          {filtered.map((h) => (
+            <li key={h.id} className="cbt-surface flex flex-col p-5">
+              <span className="text-xs font-semibold text-brand-700">
+                {categoryLabel(h.category)}
+              </span>
+              <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em] text-slate-900">
+                {h.title}
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{h.description}</p>
+              {h.duration ? <p className="mt-4 text-xs text-slate-500">{h.duration}</p> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/* ──────────── Đã nộp ──────────── */
+function gradeTone(score) {
+  if (score >= 90) return 'text-emerald-700'
+  if (score >= 80) return 'text-brand-700'
+  return 'text-amber-700'
+}
+
+function Submitted({ exercises, isLoading }) {
+  if (isLoading) {
+    return <EmptyState title="Đang tải…" />
+  }
+  if (exercises.length === 0) {
+    return (
+      <EmptyState title="Chưa có bài nào được nộp.">
+        Bài đã nộp và nhận xét của tham vấn viên sẽ xuất hiện ở đây.
+      </EmptyState>
+    )
+  }
+  return (
+    <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
+      {exercises.map((ex) => {
+        const hasScore = ex.status === 'graded' && typeof ex.gradeScore === 'number'
+        return (
+          <li key={ex.id} className="flex items-start gap-4 px-4 py-4 sm:px-5">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="text-[15px] font-semibold text-slate-900">{ex.title}</h3>
+                {!hasScore && <StatusPill status={ex.status} />}
+              </div>
+              <p className="mt-0.5 text-sm text-slate-600">
+                {ex.submittedAt ? `Nộp ngày ${formatDate(ex.submittedAt)}` : 'Đã nộp'}
+              </p>
+              {ex.gradeFeedback ? (
+                <p className="mt-3 rounded-2xl bg-slate-900/[0.04] px-4 py-3 text-[15px] leading-relaxed text-slate-700">
+                  {ex.gradeFeedback}
+                </p>
+              ) : null}
+            </div>
+            {hasScore ? (
+              <div className="shrink-0 text-right">
+                <div
+                  className={`text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums ${gradeTone(ex.gradeScore)}`}
+                >
+                  {ex.gradeScore}
+                </div>
+                <div className="mt-1 text-xs text-slate-500">/ 100</div>
+              </div>
+            ) : null}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
 /**
- * @file ClientExercisesPage — editorial library với tabs as filters.
+ * @file ClientExercisesPage — bài tập CBT của client.
  *
- * Design: 3 sections (Mine / Library / Submitted) như 3 chương của 1 cuốn sổ
- * tay. Tabs dùng underline thay cho card. Library là 1 grid editorial
- * 2-cột (không phải 3-cột dashboard). Submitted hiển thị như 1 bảng điểm
- * có feedback serif.
+ * Ba phần trong một segmented control: "Của tôi" (bài đang cần làm), "Thư viện"
+ * (worksheet mẫu có tìm kiếm + lọc), "Đã nộp" (bài đã nộp kèm điểm và nhận xét
+ * thật từ tham vấn viên). Dữ liệu: `GET /exercises` và `GET /handouts`.
  */
 export function ClientExercisesPage() {
   const [view, setView] = useState('mine')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { data } = useHandouts()
-  const { exercises: myExercises } = useMyExercisesList()
-  // useMemo riêng để `allHandouts` có identity ổn định giữa các render —
-  // nếu không, dependency của các useMemo bên dưới đổi mỗi lần render
-  // (cảnh báo react-hooks/exhaustive-deps).
+  const { exercises, isLoading } = useMyExercisesList()
+
+  // Identity ổn định cho các useMemo bên dưới (react-hooks/exhaustive-deps).
   const allHandouts = useMemo(() => data?.handouts || [], [data])
 
+  const active = useMemo(() => exercises.filter(isActive), [exercises])
+  const done = useMemo(
+    () =>
+      exercises
+        .filter(isDone)
+        .sort(
+          (a, b) => new Date(b.submittedAt ?? 0).getTime() - new Date(a.submittedAt ?? 0).getTime(),
+        ),
+    [exercises],
+  )
+
   const filtered = useMemo(() => {
-    let list = allHandouts
-    if (search) {
-      list = list.filter(
-        (h) =>
-          h.title.toLowerCase().includes(search.toLowerCase()) ||
-          h.description?.toLowerCase().includes(search.toLowerCase()),
-      )
-    }
-    if (category !== 'all') {
-      list = list.filter((h) => h.category === category)
-    }
-    return list
+    const q = search.trim().toLowerCase()
+    return allHandouts.filter(
+      (h) =>
+        (category === 'all' || h.category === category) &&
+        (!q || h.title.toLowerCase().includes(q) || h.description?.toLowerCase().includes(q)),
+    )
   }, [allHandouts, search, category])
 
   const categories = useMemo(
@@ -50,82 +257,36 @@ export function ClientExercisesPage() {
     [allHandouts],
   )
 
-  const TABS = [
-    // Tab "Của tôi" lấy count từ API — trước đây hardcode 3 (mock data).
-    { id: 'mine', label: 'Của tôi', count: myExercises.length },
+  const options = [
+    { id: 'mine', label: 'Của tôi', count: active.length },
     { id: 'library', label: 'Thư viện', count: allHandouts.length },
-    { id: 'submitted', label: 'Đã nộp', count: 5 },
+    { id: 'submitted', label: 'Đã nộp', count: done.length },
   ]
 
   return (
-    <div className="relative">
-      <style>{`
-        @keyframes ed-rise {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes ed-fade {
-          from { opacity: 0; } to { opacity: 1; }
-        }
-        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-        .ed-fade { animation: ed-fade 0.6s ease-out both; }
-      `}</style>
+    <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
+      <ClientPageHeader
+        title="Bài tập CBT"
+        description="Luyện tập đều đặn giúp những điều học trong buổi trị liệu thành thói quen."
+      >
+        <SegmentedControl
+          options={options}
+          value={view}
+          onChange={setView}
+          ariaLabel="Nhóm bài tập"
+          idPrefix={ID_PREFIX}
+          className="max-w-md"
+        />
+      </ClientPageHeader>
 
-      <div className="mx-auto max-w-5xl">
-        {/* ─── Editorial header ─── */}
-        <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
-            <span className="h-px w-6 bg-slate-400" />
-            <span>Thực hành · {allHandouts.length} worksheet</span>
-          </div>
-
-          <h1
-            className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-          >
-            Bài tập
-            <em className="not-italic text-brand-600">
-              {' '}
-              CBT
-            </em>.
-          </h1>
-
-          <p
-            className="ed-fade mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-600"
-            style={{ animationDelay: '180ms' }}
-          >
-            Worksheets, audio hướng dẫn và templates để bạn luyện tập hàng ngày.
-          </p>
-        </section>
-
-        {/* ─── Tabs (editorial underline) ─── */}
-        <nav className="ed-fade mb-8 flex gap-6 border-b border-slate-200" style={{ animationDelay: '220ms' }}>
-          {TABS.map((t) => {
-            const active = view === t.id
-            return (
-              <button
-                key={t.id}
-                onClick={() => setView(t.id)}
-                className={`relative -mb-px flex items-center gap-2 border-b-2 px-1 py-3 text-[14px] font-medium transition ${
-                  active
-                    ? 'border-slate-900 text-slate-900'
-                    : 'border-transparent text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                {t.label}
-                <span
-                  className={`tabular-nums text-[11px] ${
-                    active ? 'text-slate-900' : 'text-slate-400'
-                  }`}
-                >
-                  {t.count}
-                </span>
-              </button>
-            )
-          })}
-        </nav>
-
-        {/* ─── Content theo view ─── */}
-        {view === 'mine' && <MyHandouts />}
+      <div
+        role="tabpanel"
+        id={`${ID_PREFIX}-panel-${view}`}
+        aria-labelledby={`${ID_PREFIX}-tab-${view}`}
+        className="ed-fade"
+        key={view}
+      >
+        {view === 'mine' && <MyExercises exercises={active} isLoading={isLoading} />}
         {view === 'library' && (
           <Library
             filtered={filtered}
@@ -136,296 +297,8 @@ export function ClientExercisesPage() {
             categories={categories}
           />
         )}
-        {view === 'submitted' && <Submitted />}
+        {view === 'submitted' && <Submitted exercises={done} isLoading={isLoading} />}
       </div>
     </div>
-  )
-}
-
-/* ──────────── Mine ──────────── */
-function MyHandouts() {
-  // Trước đây tab này render 3 bài tập hardcode (mock data) — đã chuyển sang
-  // lấy từ BE qua `useMyExercisesList()`. Server tự ép `clientId = req.user.id`
-  // cho role client và gắn `sessionNumber` (số buổi) từ bảng
-  // `curriculum_sessions`.
-  const { exercises, isLoading } = useMyExercisesList()
-
-  if (isLoading) {
-    return (
-      <div className="ed-fade py-12 text-center text-[14px] text-slate-500">
-        Đang tải bài tập của bạn…
-      </div>
-    )
-  }
-
-  if (exercises.length === 0) {
-    return (
-      <div className="ed-fade border-t border-slate-200 py-16 text-center">
-        <div className="text-[11px] font-medium text-slate-400">
-          Trống
-        </div>
-        <p className="mt-3 text-[15px] text-slate-600">
-          Bạn chưa có bài tập nào được giao. Hãy quay lại sau buổi trị liệu tiếp theo.
-        </p>
-      </div>
-    )
-  }
-
-  return (
-    <ol className="ed-fade border-t border-slate-200" style={{ animationDelay: '260ms' }}>
-      {exercises.map((hw, i) => {
-        const isInProgress = hw.status === 'in_progress'
-        const isAssigned = hw.status === 'assigned'
-        const statusLabel =
-          hw.status === 'in_progress'
-            ? 'Đang làm'
-            : hw.status === 'assigned'
-              ? 'Mới'
-              : hw.status === 'submitted'
-                ? 'Đã nộp'
-                : hw.status === 'graded'
-                  ? 'Đã chấm'
-                  : hw.status
-        // Format dueDate: BE trả về 'YYYY-MM-DD' (date column) hoặc ISO datetime.
-        // Cắt lấy phần date nếu là datetime.
-        const dueDisplay = hw.dueDate
-          ? hw.dueDate.length >= 10
-            ? hw.dueDate.slice(0, 10)
-            : hw.dueDate
-          : '—'
-        return (
-          <li
-            key={hw.id}
-            className="ed-rise border-b border-slate-200"
-            style={{ animationDelay: `${i * 60}ms` }}
-          >
-            <div className="grid gap-4 py-6 sm:grid-cols-12 sm:items-center sm:gap-6">
-              {/* Status bar */}
-              <div className="flex items-center gap-3 sm:col-span-2">
-                <div
-                  className="hidden h-12 w-1 sm:block"
-                  style={{ backgroundColor: isInProgress ? '#0891b2' : isAssigned ? '#059669' : '#94a3b8' }}
-                  aria-hidden="true"
-                />
-                <div>
-                  <div
-                    className="text-[11px] font-medium"
-                    style={{ color: isInProgress ? '#0891b2' : isAssigned ? '#059669' : '#64748b' }}
-                  >
-                    {statusLabel}
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    {typeof hw.sessionNumber === 'number'
-                      ? `Buổi ${hw.sessionNumber}`
-                      : '—'}
-                  </div>
-                </div>
-              </div>
-
-              {/* Title + due */}
-              <div className="sm:col-span-7">
-                <h3
-                  className="text-[20px] font-medium leading-tight text-slate-900"
-                >
-                  {hw.title}
-                </h3>
-                <p className="mt-1 text-[13px] text-slate-500">
-                  Hạn: <span className="text-slate-700">{dueDisplay}</span>
-                </p>
-              </div>
-
-              {/* CTA */}
-              <div className="sm:col-span-3 sm:text-right">
-                <button
-                  type="button"
-                  className="group inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-                >
-                  Mở bài tập
-                  <svg
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                    viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  >
-                    <path d="M3 8h10M9 4l4 4-4 4" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-/* ──────────── Library ──────────── */
-function Library({ filtered, search, setSearch, category, setCategory, categories }) {
-  return (
-    <section>
-      {/* Search + filter bar (editorial underline) */}
-      <div
-        className="ed-fade mb-6 flex flex-wrap items-baseline gap-4 border-b border-slate-200 pb-4"
-        style={{ animationDelay: '260ms' }}
-      >
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm worksheet…"
-          className="min-w-[240px] flex-1 border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[15px] text-slate-900 placeholder:text-slate-300 focus:border-slate-900 focus:outline-none focus:ring-0"
-        />
-        <Select
-          value={category}
-          onValueChange={setCategory}
-        >
-          <SelectTrigger
-            className="h-auto w-auto min-w-[180px] rounded-none border-0 border-b-2 border-slate-200 bg-transparent px-0 py-1.5 text-[14px] text-slate-700 focus:border-slate-900 focus:ring-0 data-[placeholder]:text-slate-400"
-          >
-            <SelectValue placeholder="Tất cả danh mục" />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map((c) => (
-              <SelectItem key={c} value={c}>
-                {c === 'all' ? 'Tất cả danh mục' : c}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      {filtered.length === 0 ? (
-        <p className="py-12 text-center text-[14px] text-slate-500">
-          Không tìm thấy worksheet phù hợp.
-        </p>
-      ) : (
-        <ol className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
-          {filtered.map((h, i) => (
-            <li
-              key={h.id}
-              className="ed-rise border-b border-slate-100 pb-6"
-              style={{ animationDelay: `${i * 50}ms` }}
-            >
-              <div className="text-[11px] font-medium text-slate-400">
-                {h.category}
-              </div>
-              <h3
-                className="mt-2 text-[20px] font-medium leading-tight text-slate-900"
-              >
-                {h.title}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
-                {h.description}
-              </p>
-              <div className="mt-4 flex items-center justify-between">
-                <span className="text-[12px] text-slate-400">{h.duration}</span>
-                <button
-                  type="button"
-                  className="group inline-flex items-center gap-1 text-[13px] font-medium text-slate-900 transition hover:gap-2 hover:text-brand-700"
-                >
-                  Mở worksheet
-                  <svg
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                    viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  >
-                    <path d="M3 8h10M9 4l4 4-4 4" />
-                  </svg>
-                </button>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  )
-}
-
-/* ──────────── Submitted ──────────── */
-function Submitted() {
-  const SUBMITTED = [
-    {
-      id: 1,
-      title: 'Thought Record 3-cột (Buổi 3)',
-      submittedAt: '2026-10-01',
-      score: 85,
-      feedback:
-        'Hoàn thành tốt, đã nhận diện được Hot Thought. Cố gắng dùng Socratic questions sâu hơn.',
-    },
-    {
-      id: 2,
-      title: 'Activities Checklist',
-      submittedAt: '2026-09-30',
-      score: 90,
-      feedback: 'Đã chọn 12 hoạt động đa dạng. Tốt!',
-    },
-    {
-      id: 3,
-      title: 'Cognitive Model Worksheet',
-      submittedAt: '2026-09-25',
-      score: 80,
-      feedback: 'Hiểu đúng mô hình CBT cơ bản.',
-    },
-    {
-      id: 4,
-      title: 'Bridging Sessions Buổi 1',
-      submittedAt: '2026-09-17',
-      score: 95,
-      feedback: 'Xuất sắc!',
-    },
-    {
-      id: 5,
-      title: 'Rating Moods Tuần 1',
-      submittedAt: '2026-09-20',
-      score: 75,
-      feedback: 'Cần thường xuyên đánh giá hơn để theo dõi trend.',
-    },
-  ]
-
-  return (
-    <ol className="ed-fade border-t border-slate-200" style={{ animationDelay: '260ms' }}>
-      {SUBMITTED.map((s, i) => {
-        const scoreTone = s.score >= 90 ? '#059669' : s.score >= 80 ? '#0891b2' : '#d97706'
-        return (
-          <li
-            key={s.id}
-            className="ed-rise border-b border-slate-200"
-            style={{ animationDelay: `${i * 60}ms` }}
-          >
-            <div className="grid gap-6 py-6 sm:grid-cols-12 sm:items-start sm:gap-8">
-              {/* Score */}
-              <div className="sm:col-span-2">
-                <div
-                  className="text-[36px] font-medium leading-none tabular-nums"
-                  style={{ color: scoreTone }}
-                >
-                  {s.score}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">
-                  / 100
-                </div>
-              </div>
-
-              {/* Title + feedback */}
-              <div className="sm:col-span-10">
-                <h3
-                  className="text-[20px] font-medium leading-tight text-slate-900"
-                >
-                  {s.title}
-                </h3>
-                <p className="mt-1 text-[12px] text-slate-500">
-                  Nộp ngày {s.submittedAt}
-                </p>
-                {s.feedback && (
-                  <blockquote
-                    className="mt-4 border-l-2 border-slate-200 pl-4 text-[15px] leading-relaxed text-slate-700"
-                    style={{ fontStyle: 'italic' }}
-                  >
-                    "{s.feedback}"
-                  </blockquote>
-                )}
-              </div>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
   )
 }

@@ -286,6 +286,29 @@
   }
 }
 
+/* Step transitions keep spatial consistency: forward enters from the right,
+   going back enters from the left. */
+@keyframes ed-step-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes ed-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes ed-fade {
   from {
     opacity: 0;
@@ -1035,6 +1058,12 @@
   }
   .ed-rise {
     animation: ed-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ed-step-next {
+    animation: ed-step-next 0.4s var(--ease-soft) both;
+  }
+  .ed-step-back {
+    animation: ed-step-back 0.4s var(--ease-soft) both;
   }
   .ed-fade {
     animation: ed-fade 0.5s ease-out both;

@@ -2,7 +2,7 @@ import { Award, BookOpen, CheckCircle2, Circle, Clock, Loader2, Target } from 'l
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
-import { Badge, Button, Card, CardContent, Progress, SectionHeading } from '@/components/ui'
+import { Badge, Progress } from '@/components/ui'
 import { EditorialHero } from '@/components/ui/editorial'
 import { useClientEnrollments } from '@/features/curricula/data/useClientEnrollments'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
@@ -60,43 +60,49 @@ export function ClientCurriculumPage() {
 
   if (loadingEnrollments) {
     return (
-      <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--color-muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải chương trình giảng dạy của bạn...
+      <div
+        className="flex items-center justify-center gap-2 py-12 text-sm text-slate-600"
+        role="status"
+      >
+        <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{' '}
+        Đang tải chương trình giảng dạy của bạn...
       </div>
     )
   }
 
   if (enrollments.length === 0) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
         <EditorialHero
           title="Chương trình"
           em="trị liệu"
           description="Chưa có chương trình giảng dạy nào được tham vấn viên giao. Chương trình sẽ xuất hiện ở đây khi tham vấn viên giao trong phiên chat."
         />
-        <Card>
-          <CardContent className="space-y-3 p-12 text-center">
-            <BookOpen className="mx-auto h-10 w-10 text-[var(--color-muted)]" />
-            <h3 className="font-bold">Chưa có chương trình</h3>
-            <p className="text-sm text-[var(--color-muted)]">
-              Khi tham vấn viên giao chương trình giảng dạy trong chat, bạn sẽ thấy nó ở đây và có
-              thể xem trước tài liệu.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="cbt-surface space-y-3 px-6 py-14 text-center">
+          <BookOpen
+            className="mx-auto h-9 w-9 text-brand-700"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          <h2 className="text-lg font-semibold text-slate-900">Chưa có chương trình</h2>
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600">
+            Khi tham vấn viên giao chương trình giảng dạy trong chat, bạn sẽ thấy nó ở đây và có thể
+            xem trước tài liệu.
+          </p>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
       <EditorialHero
         title="Chương trình"
         em="trị liệu"
         description={`${enrollments.length} chương trình giảng dạy được tham vấn viên giao.`}
       />
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         {enrollments.map((enrollment) => (
           <EnrolledCurriculumCard key={enrollment.id} enrollment={enrollment} />
         ))}
@@ -117,13 +123,11 @@ function EnrolledCurriculumCard({ enrollment }) {
   // Chưa load xong → skeleton nhẹ để không nhảy layout.
   if (isLoading || !curriculum) {
     return (
-      <Card>
-        <CardContent className="space-y-2 p-6">
-          <div className="cbt-skeleton h-5 w-1/3 rounded" />
-          <div className="cbt-skeleton h-4 w-2/3 rounded" />
-          <div className="cbt-skeleton h-32 rounded-2xl" />
-        </CardContent>
-      </Card>
+      <div className="cbt-surface space-y-2 p-6" aria-busy="true">
+        <div className="cbt-skeleton h-5 w-1/3 rounded" />
+        <div className="cbt-skeleton h-4 w-2/3 rounded" />
+        <div className="cbt-skeleton h-32 rounded-2xl" />
+      </div>
     )
   }
 
@@ -139,119 +143,134 @@ function EnrolledCurriculumCard({ enrollment }) {
   const completedCount = Math.round((progress / 100) * sessions.length)
 
   return (
-    <Card variant="gradient-border" className="overflow-hidden">
-      <div className="h-1.5 bg-eduwell" />
-      <CardContent className="space-y-4 p-6">
-        <div className="flex items-start justify-between">
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="info">{curriculum.shortTitle || curriculum.title}</Badge>
-              {enrollment.status === 'active' && <Badge variant="success">Đang học</Badge>}
-              {enrollment.status === 'completed' && <Badge variant="success">Hoàn thành</Badge>}
-            </div>
-            <h2 className="mt-2 text-xl font-bold leading-tight">{curriculum.title}</h2>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">{curriculum.summary}</p>
+    <article className="cbt-surface cbt-reveal space-y-5 p-6 sm:p-8">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="brand">{curriculum.shortTitle || curriculum.title}</Badge>
+            {enrollment.status === 'active' && <Badge variant="success">Đang học</Badge>}
+            {enrollment.status === 'completed' && <Badge variant="success">Hoàn thành</Badge>}
           </div>
-          <div className="text-right">
-            <div className="text-3xl font-black text-brand-700">{progress}%</div>
-            <div className="text-xs text-[var(--color-muted)]">Hoàn thành</div>
-          </div>
+          <h2 className="mt-3 text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] text-slate-900">
+            {curriculum.title}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{curriculum.summary}</p>
         </div>
+        <div className="shrink-0 text-right">
+          <div className="text-4xl font-semibold leading-none tracking-[-0.03em] text-slate-900 tabular-nums">
+            {progress}%
+          </div>
+          <div className="mt-1 text-xs font-medium text-slate-500">Hoàn thành</div>
+        </div>
+      </div>
 
-        <Progress value={progress} />
+      <Progress value={progress} />
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
-          <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3" /> {curriculum.sessionCount} buổi ×{' '}
-            {curriculum.sessionDurationMin} phút
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+        <span className="flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {curriculum.sessionCount} buổi ×{' '}
+          {curriculum.sessionDurationMin} phút
+        </span>
+        {curriculum.maxSeverity && (
+          <span className="flex items-center gap-1.5">
+            <Award className="h-3.5 w-3.5" aria-hidden="true" /> {curriculum.maxSeverity}
           </span>
-          {curriculum.maxSeverity && (
-            <span className="flex items-center gap-1">
-              <Award className="h-3 w-3" /> {curriculum.maxSeverity}
-            </span>
-          )}
-          {curriculum.targetSpecialty?.length > 0 && (
-            <span className="flex items-center gap-1">
-              <Target className="h-3 w-3" /> {curriculum.targetSpecialty.join(', ')}
-            </span>
-          )}
-        </div>
+        )}
+        {curriculum.targetSpecialty?.length > 0 && (
+          <span className="flex items-center gap-1.5">
+            <Target className="h-3.5 w-3.5" aria-hidden="true" />{' '}
+            {curriculum.targetSpecialty.join(', ')}
+          </span>
+        )}
+      </div>
 
-        {/* Sessions list */}
-        <div className="space-y-2 border-t pt-3">
-          <SectionHeading
-            size="sm"
-            eyebrow="Buổi trị liệu"
-            title={`Lộ trình ${sessions.length} buổi`}
-          />
+      {/* Sessions list */}
+      <div className="border-t border-slate-900/[0.06] pt-5">
+        <p className="text-sm font-semibold text-brand-700">Buổi trị liệu</p>
+        <h3 className="mb-3 text-lg font-semibold tracking-[-0.01em] text-slate-900">
+          Lộ trình {sessions.length} buổi
+        </h3>
+        <ol
+          className="divide-y divide-slate-900/[0.06] overflow-hidden rounded-2xl bg-slate-50"
+          role="list"
+        >
           {sessions.map((s) => {
             const isDone = s.number <= completedCount
             const isCurrent = s.number === completedCount + 1
             return (
-              <div
+              <li
                 key={s.number}
-                className={`flex items-start gap-3 rounded-lg border p-3 ${
-                  isCurrent ? 'border-brand-300 bg-brand-50' : ''
-                }`}
+                className={`flex items-start gap-3.5 px-4 py-3.5 ${isCurrent ? 'bg-brand-50' : ''}`}
+                aria-current={isCurrent ? 'step' : undefined}
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center">
                   {isDone ? (
-                    <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                    <CheckCircle2
+                      className="h-6 w-6 text-secondary-600"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   ) : isCurrent ? (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white tabular-nums">
                       {s.number}
-                    </div>
+                    </span>
                   ) : (
-                    <Circle className="h-6 w-6 text-[var(--color-muted)]" />
+                    <Circle
+                      className="h-6 w-6 text-slate-300"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                   )}
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold">
-                      Buổi {s.number}
-                      {/^Buổi\s*\d+/i.test(s.title || '') ? `: ${s.title}` : `: ${s.title}`}
-                    </h3>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-[15px] font-medium text-slate-900">
+                      Buổi {s.number}: {s.title}
+                    </h4>
                     {isCurrent && <Badge variant="brand">Hiện tại</Badge>}
                     {isDone && <Badge variant="success">Đã hoàn thành</Badge>}
                   </div>
                   {s.objectives?.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-sm text-[var(--color-muted)]">
+                    <ul className="mt-1.5 space-y-1 text-sm leading-relaxed text-slate-600">
                       {s.objectives.map((o, i) => (
-                        <li key={i} className="flex items-start gap-1">
-                          <span className="text-brand-500">•</span>
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-brand-600" aria-hidden="true">
+                            •
+                          </span>
                           {o}
                         </li>
                       ))}
                     </ul>
                   )}
                 </div>
-              </div>
+              </li>
             )
           })}
-        </div>
+        </ol>
+      </div>
 
-        {/* Techniques */}
-        {curriculum.techniques?.length > 0 && (
-          <div className="space-y-2 border-t pt-3">
-            <SectionHeading size="sm" eyebrow="Kỹ thuật" title="Các kỹ thuật sẽ học" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              {curriculum.techniques.map((t) => (
-                <Badge key={t} variant="info" className="px-3 py-1.5">
-                  {t}
-                </Badge>
-              ))}
-            </div>
+      {/* Techniques */}
+      {curriculum.techniques?.length > 0 && (
+        <div className="border-t border-slate-900/[0.06] pt-5">
+          <p className="text-sm font-semibold text-brand-700">Kỹ thuật</p>
+          <h3 className="mb-3 text-lg font-semibold tracking-[-0.01em] text-slate-900">
+            Các kỹ thuật sẽ học
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {curriculum.techniques.map((t) => (
+              <Badge key={t} variant="brand" className="px-3 py-1.5">
+                {t}
+              </Badge>
+            ))}
           </div>
-        )}
-
-        <div className="flex justify-end border-t pt-2">
-          <Link to="/client/chat/ai">
-            <Button variant="outline" size="sm">
-              Quay lại chat với TVV
-            </Button>
-          </Link>
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      <div className="flex justify-end border-t border-slate-900/[0.06] pt-4">
+        <Link to="/client/chat/ai" className="cbt-action">
+          Quay lại chat với TVV
+        </Link>
+      </div>
+    </article>
   )
 }

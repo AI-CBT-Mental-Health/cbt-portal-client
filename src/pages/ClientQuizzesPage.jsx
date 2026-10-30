@@ -1,21 +1,25 @@
+import { ChevronRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
+import { Badge } from '@/components/ui'
+import { EditorialHero } from '@/components/ui/editorial'
 import { formatDate } from '@/core/format'
 import { useMyAssignments } from '@/features/quiz/data/useQuizzes'
 
 /**
- * @file ClientQuizzesPage — Danh sách bài tập quiz được therapist giao.
+ * @file ClientQuizzesPage — danh sách bài tập quiz được therapist giao.
  *
- * Design: editorial tracker — 1 header serif ngắn gọn, 3 sections (Chưa
- * làm / Đang làm / Hoàn thành) là 3 chương trong sổ tay, mỗi assignment là
- * 1 row typography. Không hero gradient, không DecorativeBlob.
+ * Apple layout: header chuẩn (`EditorialHero`), một hàng số liệu trong một
+ * surface, rồi ba nhóm (Chưa làm / Đang làm / Hoàn thành), mỗi nhóm là một
+ * danh sách chia bằng hairline. Trạng thái dùng `Badge` tint thay cho vạch
+ * màu; keyframes `ed-*` đã có trong index.css nên không inject <style> nữa.
  */
-const STATUS_LABEL = {
-  assigned: { label: 'Chưa làm', tone: '#d97706' },
-  in_progress: { label: 'Đang làm', tone: '#0891b2' },
-  completed: { label: 'Hoàn thành', tone: '#059669' },
-  overdue: { label: 'Quá hạn', tone: '#dc2626' },
+const STATUS_BADGE = {
+  assigned: { label: 'Chưa làm', variant: 'warning' },
+  in_progress: { label: 'Đang làm', variant: 'info' },
+  completed: { label: 'Hoàn thành', variant: 'success' },
+  overdue: { label: 'Quá hạn', variant: 'danger' },
 }
 
 function isOverdue(dueDate, status) {
@@ -45,222 +49,142 @@ export function ClientQuizzesPage() {
   }
 
   return (
-    <div className="relative">
-      <style>{`
-        @keyframes ed-rise {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes ed-fade {
-          from { opacity: 0; } to { opacity: 1; }
-        }
-        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-        .ed-fade { animation: ed-fade 0.6s ease-out both; }
-      `}</style>
+    <div className="mx-auto w-full max-w-4xl space-y-10 py-6 sm:py-8">
+      <EditorialHero
+        eyebrow={`Quiz · ${stats.total} bài tập`}
+        title="Quiz & bài tập"
+        em="CBT"
+        description="Hoàn thành các bài quiz do tham vấn viên giao để củng cố kiến thức CBT."
+      />
 
-      <div className="mx-auto max-w-4xl">
-        {/* ─── Editorial header ─── */}
-        <section className="ed-rise pb-8">
-          <div className="mb-3 flex items-center gap-3 text-[11px] font-medium text-slate-500">
-            <span className="h-px w-6 bg-slate-400" />
-            <span>Quiz · {stats.total} bài tập</span>
-          </div>
+      <section
+        aria-label="Tổng quan bài tập"
+        className="cbt-surface cbt-reveal grid grid-cols-2 divide-slate-900/[0.06] sm:grid-cols-4 sm:divide-x"
+      >
+        <Stat label="Tổng" value={stats.total} />
+        <Stat label="Chưa làm" value={stats.pending} />
+        <Stat label="Đang làm" value={stats.inProgress} />
+        <Stat label="Hoàn thành" value={stats.completed} />
+      </section>
 
-          <h1
-            className="text-[44px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900"
-          >
-            Quiz &amp; bài tập
-            <em className="not-italic text-brand-600">
-              {' '}
-              CBT
-            </em>.
-          </h1>
+      {isLoading && (
+        <div className="cbt-surface space-y-px overflow-hidden" aria-busy="true">
+          <div className="cbt-skeleton h-20" />
+          <div className="cbt-skeleton h-20" />
+        </div>
+      )}
 
-          <p
-            className="ed-fade mt-5 max-w-2xl text-[15px] leading-relaxed text-slate-600"
-            style={{ animationDelay: '180ms' }}
-          >
-            Hoàn thành các bài quiz do tham vấn viên giao để củng cố kiến thức CBT.
-          </p>
-        </section>
+      {!isLoading && assignments.length === 0 && <EmptyState />}
 
-        {/* ─── Stats row ─── */}
-        <section
-          className="ed-fade mb-10 grid grid-cols-4 gap-px border-y border-slate-200"
-          style={{ animationDelay: '240ms' }}
-        >
-          <Stat label="Tổng" value={stats.total} />
-          <Stat label="Chưa làm" value={stats.pending} />
-          <Stat label="Đang làm" value={stats.inProgress} />
-          <Stat label="Hoàn thành" value={stats.completed} />
-        </section>
+      {!isLoading && buckets.pending.length > 0 && (
+        <Group
+          eyebrow="Ưu tiên"
+          title="Chưa làm"
+          description="Hoàn thành trước hạn để được tham vấn viên theo dõi tiến trình."
+          items={buckets.pending}
+          ctaLabel="Làm bài"
+        />
+      )}
 
-        {isLoading && (
-          <div className="space-y-3">
-            <div className="h-24 animate-pulse border-b border-slate-200" />
-            <div className="h-24 animate-pulse border-b border-slate-200" />
-          </div>
-        )}
+      {!isLoading && buckets.in_progress.length > 0 && (
+        <Group
+          eyebrow="Tiếp tục"
+          title="Đang làm"
+          description="Bạn đã bắt đầu, tiếp tục để hoàn thành."
+          items={buckets.in_progress}
+          ctaLabel="Tiếp tục"
+        />
+      )}
 
-        {!isLoading && assignments.length === 0 && <EmptyState />}
-
-        {!isLoading && buckets.pending.length > 0 && (
-          <Section
-            eyebrow="Ưu tiên"
-            title="Chưa làm"
-            description="Hoàn thành trước hạn để được tham vấn viên theo dõi tiến trình."
-            items={buckets.pending}
-            ctaLabel="Làm bài"
-          />
-        )}
-
-        {!isLoading && buckets.in_progress.length > 0 && (
-          <Section
-            eyebrow="Tiếp tục"
-            title="Đang làm"
-            description="Bạn đã bắt đầu — tiếp tục để hoàn thành."
-            items={buckets.in_progress}
-            ctaLabel="Tiếp tục"
-          />
-        )}
-
-        {!isLoading && buckets.completed.length > 0 && (
-          <Section
-            eyebrow="Lịch sử"
-            title="Đã hoàn thành"
-            description="Xem lại đáp án và phản hồi từ tham vấn viên."
-            items={buckets.completed}
-            ctaLabel="Xem lại"
-          />
-        )}
-      </div>
+      {!isLoading && buckets.completed.length > 0 && (
+        <Group
+          eyebrow="Lịch sử"
+          title="Đã hoàn thành"
+          description="Xem lại đáp án và phản hồi từ tham vấn viên."
+          items={buckets.completed}
+          ctaLabel="Xem lại"
+        />
+      )}
     </div>
   )
 }
 
-/* ──────────── Stat (1 ô trong row) ──────────── */
 function Stat({ label, value }) {
   return (
-    <div className="py-5 pr-4 first:pl-0 last:pr-0">
-      <div
-        className="text-3xl font-medium leading-none text-slate-900 tabular-nums"
-      >
+    <div className="px-5 py-4">
+      <div className="text-3xl font-semibold leading-none tracking-[-0.02em] text-slate-900 tabular-nums">
         {value}
       </div>
-      <div className="mt-1.5 text-[11px] text-slate-400">
-        {label}
-      </div>
+      <div className="mt-1.5 text-xs font-medium text-slate-500">{label}</div>
     </div>
   )
 }
 
-/* ──────────── Empty state ──────────── */
 function EmptyState() {
   return (
-    <div className="ed-fade border-y border-slate-200 py-16 text-center">
-      <p
-        className="text-[22px] font-medium text-slate-400"
-      >
-        Chưa có bài tập nào.
-      </p>
-      <p className="mt-2 text-[14px] text-slate-500">
+    <div className="cbt-surface px-6 py-14 text-center">
+      <p className="text-lg font-semibold text-slate-900">Chưa có bài tập nào.</p>
+      <p className="mt-2 text-sm text-slate-600">
         Khi tham vấn viên giao bài tập quiz, chúng sẽ xuất hiện ở đây.
       </p>
     </div>
   )
 }
 
-/* ──────────── Section (1 chương) ──────────── */
-function Section({ eyebrow, title, description, items, ctaLabel }) {
+function Group({ eyebrow, title, description, items, ctaLabel }) {
   return (
-    <section className="ed-fade mb-10">
-      <header className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2">
-        <div>
-          <div className="text-[11px] font-medium text-slate-400">
-            {eyebrow}
-          </div>
-          <h2
-            className="mt-1 text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-slate-900"
-          >
-            {title}
-          </h2>
-        </div>
-        {description && (
-          <p className="max-w-md text-right text-[13px] text-slate-500">{description}</p>
-        )}
-      </header>
-
-      <ol>
-        {items.map((a, i) => (
-          <AssignmentRow key={a.id} assignment={a} ctaLabel={ctaLabel} index={i} />
+    <section aria-label={title} className="cbt-reveal">
+      <div className="mb-3 px-1">
+        <p className="text-sm font-semibold text-brand-700">{eyebrow}</p>
+        <h2 className="text-xl font-semibold tracking-[-0.01em] text-slate-900">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-slate-600">{description}</p>}
+      </div>
+      <ul className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
+        {items.map((a) => (
+          <AssignmentRow key={a.id} assignment={a} ctaLabel={ctaLabel} />
         ))}
-      </ol>
+      </ul>
     </section>
   )
 }
 
-/* ──────────── Assignment row ──────────── */
-function AssignmentRow({ assignment, ctaLabel, index }) {
+function AssignmentRow({ assignment, ctaLabel }) {
   const status = isOverdue(assignment.dueDate, assignment.status)
-    ? STATUS_LABEL.overdue
-    : STATUS_LABEL[assignment.status] || STATUS_LABEL.assigned
+    ? STATUS_BADGE.overdue
+    : STATUS_BADGE[assignment.status] || STATUS_BADGE.assigned
 
   return (
-    <li
-      className="ed-rise border-b border-slate-200"
-      style={{ animationDelay: `${index * 50}ms` }}
-    >
-      <div className="grid gap-4 py-5 sm:grid-cols-12 sm:items-center sm:gap-6">
-        {/* Status indicator */}
-        <div className="flex items-center gap-3 sm:col-span-2">
-          <div className="hidden h-12 w-1 sm:block" style={{ backgroundColor: status.tone }} aria-hidden="true" />
-          <div>
-            <div
-              className="text-[11px] font-medium"
-              style={{ color: status.tone }}
-            >
-              {status.label}
-            </div>
-          </div>
-        </div>
-
-        {/* Title + meta */}
-        <div className="sm:col-span-7">
-          <h3
-            className="text-[18px] font-medium leading-tight text-slate-900"
-          >
+    <li>
+      <Link
+        to={`/client/quizzes/${assignment.id}`}
+        className="group flex min-h-16 items-center gap-4 px-4 py-3.5 transition-colors duration-150 hover:bg-slate-900/[0.035] active:bg-slate-900/[0.06] sm:px-5"
+      >
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[15px] font-medium text-slate-900">
             {assignment.quizTitle}
           </h3>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600">
             <span>
-              Hạn: <span className="text-slate-700">{formatDate(assignment.dueDate)}</span>
+              Hạn: <span className="text-slate-800">{formatDate(assignment.dueDate)}</span>
             </span>
             {assignment.courseId && <span>Khóa: {assignment.courseId}</span>}
             {assignment.sessionId && <span>Buổi {assignment.sessionId}</span>}
             {assignment.score != null && (
-              <span className="font-semibold text-emerald-600">
-                Điểm: {assignment.score}%
-              </span>
+              <span className="font-semibold text-secondary-700">Điểm: {assignment.score}%</span>
             )}
           </div>
         </div>
-
-        {/* CTA */}
-        <div className="sm:col-span-3 sm:text-right">
-          <Link
-            to={`/client/quizzes/${assignment.id}`}
-            className="group inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-          >
-            {ctaLabel}
-            <svg
-              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-              viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-            >
-              <path d="M3 8h10M9 4l4 4-4 4" />
-            </svg>
-          </Link>
-        </div>
-      </div>
+        <Badge variant={status.variant} className="shrink-0">
+          {status.label}
+        </Badge>
+        <span className="hidden shrink-0 text-sm font-medium text-brand-700 sm:inline">
+          {ctaLabel}
+        </span>
+        <ChevronRight
+          className="h-4 w-4 shrink-0 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </Link>
     </li>
   )
 }

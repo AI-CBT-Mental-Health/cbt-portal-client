@@ -33,6 +33,7 @@ import {
   ChevronDown,
   Activity,
   ScrollText,
+  Zap,
 } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
@@ -53,7 +54,8 @@ import { useAuthStore } from '@/stores/authStore'
    shell/items phụ → SECONDARY (avatar dropdown, không làm nhiễu nav chính).
    ===================================================================== */
 
-// Client top-nav: Dashboard + 3 mega-group (Đánh giá, Tư vấn, Học tập).
+// Client top-nav: Dashboard + 5 mega-group, mỗi nhóm tối đa 4 mục
+// (Đánh giá, Tham vấn viên, Hỗ trợ, Học tập, Kiểm tra).
 // Hồ sơ, thông báo và xoá tài khoản thuộc nhóm thiết lập trong avatar dropdown.
 const CLIENT_TOP_LEVEL_NAV = [
   { to: '/client/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
@@ -85,32 +87,60 @@ const ASSESSMENT_GROUP = {
   ],
 }
 
-/** Group "Tư vấn" — tìm TVV, gửi yêu cầu kết nối, chat E2E. */
-const COUNSELING_GROUP = {
-  id: 'counseling',
-  label: 'Tư vấn',
+/** Group "Tham vấn viên" — tìm người phù hợp, yêu cầu, tin nhắn, lịch buổi. */
+const COUNSELORS_GROUP = {
+  id: 'counselors',
+  label: 'Tham vấn viên',
   icon: Users,
   children: [
-    { to: '/client/counselors', label: 'Tham vấn viên', icon: Users },
+    { to: '/client/counselors', label: 'Tìm tham vấn viên', icon: Users },
     { to: '/client/my-requests', label: 'Yêu cầu kết nối', icon: UserPlus },
-    { to: '/client/chat/ai', label: 'Tin nhắn với TVV', icon: MessageCircle },
+    { to: '/client/chat', label: 'Tin nhắn với TVV', icon: MessageCircle },
+    { to: '/client/sessions', label: 'Buổi trị liệu', icon: Calendar },
   ],
 }
 
-/** Group "Học tập" — bài tập CBT, quiz, bài viết. */
+/** Group "Hỗ trợ" — những lối cần ngay: chat AI 24/7, khẩn cấp. */
+const SUPPORT_GROUP = {
+  id: 'support',
+  label: 'Hỗ trợ',
+  icon: Zap,
+  children: [
+    { to: '/client/chat/ai', label: 'Trò chuyện với AI', icon: Brain },
+    { to: '/client/crisis-support', label: 'Hỗ trợ khẩn cấp', icon: Phone },
+  ],
+}
+
+/** Group "Học tập" — chương trình CBT, bài tập, bài viết. */
 const LEARNING_GROUP = {
   id: 'learning',
   label: 'Học tập',
   icon: BookOpen,
   children: [
+    { to: '/client/curriculum', label: 'Chương trình CBT', icon: GraduationCap },
     { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
-    { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
+  ],
+}
+
+/** Group "Kiểm tra" — quiz được giao và ôn tập với AI. */
+const QUIZ_GROUP = {
+  id: 'quiz',
+  label: 'Kiểm tra',
+  icon: ListChecks,
+  children: [
+    { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
     { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
   ],
 }
 
-const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELING_GROUP, LEARNING_GROUP]
+const CLIENT_NAV_GROUPS = [
+  ASSESSMENT_GROUP,
+  COUNSELORS_GROUP,
+  SUPPORT_GROUP,
+  LEARNING_GROUP,
+  QUIZ_GROUP,
+]
 
 const CLIENT_SECONDARY_NAV = [
   { to: '/client/profile', label: 'Hồ sơ cá nhân', icon: UserIcon },
@@ -434,10 +464,10 @@ function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, 
               height="32"
             />
           </NavLink>
-          {/* Sau khi gom vào 3 mega-group, top-nav chỉ còn ~4 items: Dashboard
-              + 3 MegaMenu. Không còn horizontal scroll — render phẳng. */}
+          {/* Dashboard + 5 MegaMenu cần ~800px; dưới lg dùng menu mobile để
+              nav không đè lên avatar ở màn hình tablet. */}
           <nav
-            className="hidden min-w-0 flex-1 items-center gap-0.5 md:flex"
+            className="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex"
             aria-label="Điều hướng chính"
           >
             {topLevelItems.map((item) => (
@@ -526,7 +556,7 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
 
 function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }) {
   return (
-    <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
+    <details className="lg:hidden [&_summary::-webkit-details-marker]:hidden">
       <summary
         aria-label="Mở menu"
         className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-700 transition-[background-color,transform] duration-150 hover:bg-slate-900/5 active:scale-[0.94]"
