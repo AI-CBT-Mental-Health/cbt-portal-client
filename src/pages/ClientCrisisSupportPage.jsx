@@ -1,6 +1,5 @@
 import {
   AlertTriangle,
-  Building2,
   CheckCircle2,
   Heart,
   MapPin,
@@ -29,11 +28,12 @@ import { useSaveSafetyPlan, useSafetyPlan } from '@/features/clinical/data/useCl
 import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
 import {
   buildSafetyPlan,
-  hotlinePriority,
+  sortHotlines,
   toHotlineCard,
   validateSafetyPlan,
   calculateSafetyPlanCompletion,
 } from '@/features/crisis/domain/safetyPlan'
+import { HotlineList, PrimaryHotline } from '@/features/crisis/ui/PrimaryHotline'
 
 /**
  * @file ClientCrisisSupportPage — Hard-block destination khi PHQ-9 Q9 ≥ 1 hoặc score ≥ 15.
@@ -192,72 +192,14 @@ export function ClientCrisisSupportPage() {
 function Step1Hotlines({ hotlines, isLoading, plan, updatePlan, onContinue }) {
   const [location, setLocation] = useState(plan.location)
   const [emergencyContact, setEmergencyContact] = useState(plan.emergencyContact)
+  const sorted = sortHotlines(hotlines)
 
   return (
     <>
-      {/* Emergency call cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {isLoading && (
-          <p className="text-sm text-[var(--color-muted)] md:col-span-2 lg:col-span-3">
-            Đang tải đường dây khẩn cấp…
-          </p>
-        )}
-        {/* Sắp xếp lại: đường dây cứu người (115) và khủng hoảng (111) luôn
-            lên đầu. Trước đây lấy `slice(0, 6)` theo thứ tự file JSON — nếu DB
-            xếp khác thì số cứu người có thể không xuất hiện, mà đây là màn
-            hình khủng hoảng, thiếu số là thiếu an toàn. */}
-        {[...hotlines]
-          .sort((a, b) => hotlinePriority(a) - hotlinePriority(b))
-          .slice(0, 6)
-          .map((h) => (
-            <Card key={h.id} className="border-2 border-red-200">
-              <CardContent className="p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="text-xs font-semibold text-[var(--color-muted)]">
-                      {h.type === 'crisis' && '🌃 Khủng hoảng'}
-                      {h.type === 'emergency' && '🚨 Cấp cứu'}
-                      {h.type === 'psychological' && '🧠 Tâm lý'}
-                      {h.type === 'facility' && '🏥 Bệnh viện'}
-                      {h.type === 'text' && '💬 Tin nhắn'}
-                    </div>
-                    <h3 className="mt-1 font-bold">{h.name}</h3>
-                  </div>
-                  {h.type === 'emergency' && (
-                    <Siren className="h-5 w-5 animate-pulse text-red-500" />
-                  )}
-                </div>
-
-                <a
-                  href={`tel:${h.phone}`}
-                  className="mt-3 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-lg font-bold text-red-700 hover:bg-red-100"
-                >
-                  <Phone className="h-5 w-5" />
-                  {h.phone}
-                </a>
-
-                <div className="mt-3 space-y-1 text-xs text-[var(--color-muted)]">
-                  <div className="flex items-center gap-1">
-                    <Shield className="h-3 w-3" />
-                    {h.availability}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {h.region}
-                  </div>
-                  {h.address && (
-                    <div className="flex items-start gap-1">
-                      <Building2 className="mt-0.5 h-3 w-3 shrink-0" />
-                      {h.address}
-                    </div>
-                  )}
-                </div>
-
-                {h.description && <p className="mt-2 text-xs">{h.description}</p>}
-              </CardContent>
-            </Card>
-          ))}
-      </div>
+      {/* `sortHotlines` đưa 115 và 111 lên đầu rồi mới cắt: đây là màn hình
+          khủng hoảng, thiếu số cứu người là thiếu an toàn. */}
+      <PrimaryHotline hotline={sorted[0] ?? null} isLoading={isLoading} />
+      <HotlineList hotlines={sorted.slice(1)} />
 
       {/* Location & emergency contact */}
       <Card>

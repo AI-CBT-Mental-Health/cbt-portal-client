@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Save, UserRound } from 'lucide-react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Button, EditorialHero, Input, Label } from '@/components/ui'
+import { Button, Input, Label } from '@/components/ui'
 import {
   useAccountProfile,
   useUpdateAccountProfile,
 } from '@/features/account/data/useAccountProfile'
+import { ProfileHero } from '@/features/account/ui/ProfileHero'
 
 const EMPTY_FORM = { fullName: '', phone: '', age: '', gender: '', occupation: '' }
 
@@ -60,12 +61,7 @@ export function ClientProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6 sm:py-8">
-      <EditorialHero
-        eyebrow="Tài khoản"
-        title="Hồ sơ"
-        em="cá nhân"
-        description="Cập nhật thông tin liên hệ và thông tin cá nhân của bạn."
-      />
+      <ProfileHero profile={profile} />
       <form onSubmit={submit} className="space-y-6">
         <section className="cbt-surface cbt-reveal space-y-5 p-6 sm:p-8">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em] text-slate-900">

@@ -216,6 +216,37 @@ export function hotlinePriority(h) {
   return 3
 }
 
+/** Số hotline hiện tối đa trên màn hình khủng hoảng. */
+export const MAX_HOTLINES = 6
+
+/**
+ * Xếp hotline theo mức ưu tiên (115, 111 trước) và cắt còn `MAX_HOTLINES`.
+ * Không đổi mảng đầu vào.
+ *
+ * @param {object[] | undefined} hotlines
+ * @returns {object[]}
+ */
+export function sortHotlines(hotlines) {
+  return [...(hotlines || [])]
+    .sort((a, b) => hotlinePriority(a) - hotlinePriority(b))
+    .slice(0, MAX_HOTLINES)
+}
+
+/**
+ * Chuẩn hoá số điện thoại cho `href="tel:"`: bỏ khoảng trắng, dấu chấm, gạch
+ * nối; giữ dấu `+` đầu số. Trả chuỗi rỗng khi không có chữ số nào, để caller
+ * không render link gọi vào số rác.
+ *
+ * @param {string | null | undefined} phone
+ * @returns {string}
+ */
+export function toTelHref(phone) {
+  const raw = String(phone ?? '').trim()
+  const digits = raw.replace(/\D/g, '')
+  if (!digits) return ''
+  return `tel:${raw.startsWith('+') ? '+' : ''}${digits}`
+}
+
 /**
  * Lấy hotlines theo region từ danh sách đã tải.
  *
