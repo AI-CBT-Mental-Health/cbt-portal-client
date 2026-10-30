@@ -29,7 +29,6 @@
 import { ChevronLeft, ChevronRight, Loader2, Send, Timer as TimerIcon } from 'lucide-react'
 import { useState } from 'react'
 
-
 import { CircularTimer } from './CircularTimer'
 import {
   AudioPromptPlayer,
@@ -51,7 +50,7 @@ import { QuizModal } from './QuizModal'
 import { QuizResults } from './QuizResults'
 import { QuizSidebar } from './QuizSidebar'
 
-import { Badge, Button, Card, CardContent } from '@/components/ui'
+import { Button, Card, CardContent } from '@/components/ui'
 import { useQuizTimer } from '@/features/quiz/domain/useQuizTimer'
 import { cn } from '@/lib/utils'
 
@@ -95,8 +94,7 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
   const answeredCount = quiz.questions.filter(
     (q) => answers[q.id] !== undefined && answers[q.id] !== null,
   ).length
-  const isAnswered = (qId) =>
-    answers[qId] !== undefined && answers[qId] !== null
+  const isAnswered = (qId) => answers[qId] !== undefined && answers[qId] !== null
   const totalTime = quiz.timeLimitSec || 0
   const timerEnabled = totalTime > 0
   // Template: sidebar luôn hiển thị trên desktop, dù có timer hay không.
@@ -158,141 +156,101 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
 
   const activeContent = (
     <>
-      {/* Mobile + tablet-only: timer card (chỉ khi có timeLimitSec) */}
+      {/* Mobile + tablet: timer (chỉ khi có timeLimitSec) */}
       {timerEnabled && (
-        <Card className="lg:hidden">
-          <CardContent className="flex flex-col items-center gap-3 py-4">
-            <CircularTimer
-              progress={totalTime > 0 ? ((totalTime - timer) / totalTime) * 100 : 0}
-              timeLeft={timer}
-              content={`${String(currentIdx + 1).padStart(2, '0')}/${String(quiz.questions.length).padStart(2, '0')}`}
-            />
-            <p className="text-xs font-medium text-[var(--color-muted)]">
-              Thời gian còn lại
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Mobile + tablet: progress card khi KHÔNG có timer */}
-      {!timerEnabled && (
-        <Card className="lg:hidden">
-          <CardContent className="flex items-center justify-between py-3">
-            <div>
-              <p className="text-[11px] font-semibold text-[var(--color-muted)]">
-                Tiến độ
-              </p>
-              <p className="font-mono text-xl font-bold tabular-nums text-brand-700">
-                {String(currentIdx + 1).padStart(2, '0')}/{String(quiz.questions.length).padStart(2, '0')}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-[11px] font-semibold text-[var(--color-muted)]">
-                Đã trả lời
-              </p>
-              <p className="font-mono text-xl font-bold tabular-nums text-emerald-600">
-                {answeredCount}/{quiz.questions.length}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Mobile + tablet: compact question-jump strip (grid buttons) */}
-      <div className="lg:hidden">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="shrink-0 text-xs font-semibold text-[var(--color-muted)]">
-            Câu:
-          </span>
-          <div className="flex flex-wrap gap-1">
-            {quiz.questions.map((q, idx) => {
-              const isActive = idx === currentIdx
-              const answered = isAnswered(q.id)
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => goToQuestion(idx)}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={cn(
-                    'flex h-8 min-w-[2rem] shrink-0 items-center justify-center rounded-md px-2 text-xs font-bold transition',
-                    isActive
-                      ? 'bg-brand-500 text-white shadow-glow-brand'
-                      : answered
-                        ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500'
-                        : 'bg-[var(--color-surface-2)] text-[var(--color-muted)] hover:bg-brand-50',
-                  )}
-                >
-                  {idx + 1}
-                </button>
-              )
-            })}
-          </div>
+        <div className="cbt-surface flex flex-col items-center gap-2 py-4 lg:hidden">
+          <CircularTimer
+            progress={totalTime > 0 ? ((totalTime - timer) / totalTime) * 100 : 0}
+            timeLeft={timer}
+            content={`${String(currentIdx + 1).padStart(2, '0')}/${String(quiz.questions.length).padStart(2, '0')}`}
+          />
+          <p className="text-xs font-medium text-slate-600">Thời gian còn lại</p>
         </div>
-      </div>
+      )}
 
-      {/* Header card: quiz title + progress badge */}
-      <Card>
-        <CardContent className="space-y-2 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-bold lg:hidden">{quiz.title}</span>
-            <Badge variant="info">
-              Câu {currentIdx + 1}/{quiz.questions.length}
-            </Badge>
-            <Badge variant="brand">
-              {answeredCount}/{quiz.questions.length} đã trả lời
-            </Badge>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-brand-100">
-            <div
-              className="h-full bg-brand-500 transition-all"
-              style={{ width: `${(answeredCount / quiz.questions.length) * 100}%` }}
+      {/* Segmented progress: pill per question on mobile (tap to jump), bar on desktop */}
+      <nav aria-label="Điều hướng câu hỏi" className="space-y-2">
+        <div className="flex items-baseline justify-between gap-3 px-1">
+          <h2 className="text-sm font-semibold text-slate-900 lg:hidden">{quiz.title}</h2>
+          <p className="ml-auto text-xs tabular-nums text-slate-600">
+            Câu {currentIdx + 1}/{quiz.questions.length} · {answeredCount} đã trả lời
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5 lg:hidden">
+          {quiz.questions.map((q, idx) => {
+            const isActive = idx === currentIdx
+            const answered = isAnswered(q.id)
+            return (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => goToQuestion(idx)}
+                aria-label={`Câu ${idx + 1}${answered ? ' đã trả lời' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+                className={cn(
+                  'flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums transition-colors duration-100 active:scale-95',
+                  isActive
+                    ? 'bg-brand-600 text-white'
+                    : answered
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'bg-slate-100 text-slate-600',
+                )}
+              >
+                {idx + 1}
+              </button>
+            )
+          })}
+        </div>
+        <div
+          className="hidden gap-1 lg:flex"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={quiz.questions.length}
+          aria-valuenow={answeredCount}
+          aria-label="Tiến độ trả lời"
+        >
+          {quiz.questions.map((q) => (
+            <span
+              key={q.id}
+              className={cn(
+                'h-1.5 flex-1 rounded-full transition-colors duration-200',
+                isAnswered(q.id) ? 'bg-brand-600' : 'bg-slate-200',
+              )}
             />
-          </div>
-        </CardContent>
-      </Card>
+          ))}
+        </div>
+      </nav>
 
-      {/* Current question */}
-      <Card>
-        <CardContent className="p-4 lg:p-6">
-          {Player ? (
-            <Player
-              question={currentQ}
-              index={currentIdx}
-              userAnswer={answers[currentQ.id]}
-              onAnswer={updateAnswer}
-              showFeedback={quiz.showFeedback === 'immediate'}
-            />
-          ) : (
-            <p className="text-sm text-[var(--color-muted)]">
-              Loại câu hỏi chưa được hỗ trợ: {currentQ.type}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      {/* Current question: the protagonist */}
+      <section className="cbt-surface p-5 lg:p-8" aria-live="polite">
+        {Player ? (
+          <Player
+            question={currentQ}
+            index={currentIdx}
+            userAnswer={answers[currentQ.id]}
+            onAnswer={updateAnswer}
+            showFeedback={quiz.showFeedback === 'immediate'}
+          />
+        ) : (
+          <p className="text-sm text-slate-600">Loại câu hỏi chưa được hỗ trợ: {currentQ.type}</p>
+        )}
+      </section>
 
       {/* Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <Button
           variant="outline"
           onClick={() => goToQuestion(currentIdx - 1)}
           disabled={currentIdx === 0}
         >
-          <ChevronLeft className="mr-1 h-4 w-4" /> Trước
+          <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" /> Trước
         </Button>
-        <span className="text-xs text-[var(--color-muted)] lg:hidden">
-          {currentIdx + 1} / {quiz.questions.length}
-        </span>
         {currentIdx < quiz.questions.length - 1 ? (
           <Button variant="brand" onClick={() => goToQuestion(currentIdx + 1)}>
             Sau <ChevronRight className="ml-1 h-4 w-4" />
           </Button>
         ) : (
-          <Button
-            variant="brand"
-            onClick={handleSubmit}
-            data-testid="submit-quiz-btn"
-          >
+          <Button variant="brand" onClick={handleSubmit} data-testid="submit-quiz-btn">
             <Send className="mr-1.5 h-4 w-4" /> Nộp bài
           </Button>
         )}
@@ -313,9 +271,7 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
         isAnswered={isAnswered}
       />
 
-      <div className="space-y-4 px-4 py-6 lg:px-8">
-        {activeContent}
-      </div>
+      <div className="space-y-4 px-4 py-6 lg:px-8">{activeContent}</div>
 
       {/* Done modal */}
       <QuizModal

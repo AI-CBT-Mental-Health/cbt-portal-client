@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from '@/core/http/httpClient'
+import { toBackendMood } from '@/features/mood/domain/moods'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
@@ -173,8 +174,8 @@ export function useCreateMoodLog() {
         method: 'POST',
         body: {
           loggedOn: input.date || new Date().toISOString().slice(0, 10),
-          // Thang 1-5 → thang 0-10 của BE.
-          mood: (Number(input.mood) - 1) * 2.5,
+          // Thang 1-5 → số nguyên 0-10 của BE (cột `int`).
+          mood: toBackendMood(input.mood),
           note: input.note ?? null,
         },
       })
@@ -233,18 +234,34 @@ export function useSaveSafetyPlan() {
       // `POST` chỉ nhận 7 bước + location + emergencyContact; `id`/`createdAt` là
       // field của FE nên không gửi lên (BE khai báo `.object()` nên field lạ bị
       // bỏ qua, nhưng gửi rõ ràng hơn).
-      const { warningSigns, internalCoping, socialDistractions, supportContacts,
-        professionalContacts, lethalMeans, reasonsToLive, location, emergencyContact } =
-        input.plan
+      const {
+        warningSigns,
+        internalCoping,
+        socialDistractions,
+        supportContacts,
+        professionalContacts,
+        lethalMeans,
+        reasonsToLive,
+        location,
+        emergencyContact,
+      } = input.plan
       const body = {
         clientId,
-        warningSigns, internalCoping, socialDistractions, supportContacts,
-        professionalContacts, lethalMeans, reasonsToLive,
+        warningSigns,
+        internalCoping,
+        socialDistractions,
+        supportContacts,
+        professionalContacts,
+        lethalMeans,
+        reasonsToLive,
         location: location ?? '',
         emergencyContact: emergencyContact ?? '',
       }
       return input.planId
-        ? apiFetch(`crisis/safety-plan/${encodeURIComponent(input.planId)}`, { method: 'PUT', body })
+        ? apiFetch(`crisis/safety-plan/${encodeURIComponent(input.planId)}`, {
+            method: 'PUT',
+            body,
+          })
         : apiFetch('crisis/safety-plan', { method: 'POST', body })
     },
     onSuccess: () => {

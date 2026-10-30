@@ -34,7 +34,6 @@ import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
-
 /**
  * Smart time format: "vừa xong" (< 1m), "5 phút", "2 giờ", "hôm nay HH:MM",
  * "15/10" (cùng năm), "15/10/2025" (khác năm).
@@ -131,12 +130,8 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
         className="flex h-full flex-col items-center justify-center p-8 text-center"
         data-testid="chat-inbox-empty"
       >
-        <p className="text-[15px] font-medium text-slate-900">
-          {emptyTitle}
-        </p>
-        <p className="mt-2 max-w-[260px] text-[12px] leading-relaxed text-slate-500">
-          {emptyDesc}
-        </p>
+        <p className="text-[15px] font-medium text-slate-900">{emptyTitle}</p>
+        <p className="mt-2 max-w-[260px] text-[12px] leading-relaxed text-slate-500">{emptyDesc}</p>
       </div>
     )
   }
@@ -242,17 +237,20 @@ function FilterChip({ active, onClick, label, count }) {
 function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
   const isClient = viewpoint === 'client'
   const isSupervisor = viewpoint === 'supervisor'
-  // Counselor/Supervisor: hiển thị clientAlias; Client: hiển thị counselor name
-  const displayName = isClient
-    ? (thread.counselorName || 'Bác sĩ')
-    : formatAlias(thread.clientAlias)
+  /** Thread giám sát — badge khác màu để không lẫn với thread chăm sóc. */
+  const isSupervision = thread.kind === 'supervision'
+  // Counselor/Supervisor: hiển thị clientAlias; Client: hiển thị counselor name.
+  // Thread giám sát không có bác sĩ nên client thấy "Giám sát viên".
+  const clientSideName = isSupervision ? 'Giám sát viên' : thread.counselorName || 'Bác sĩ'
+  const clientSideInitials = isSupervision
+    ? 'GS'
+    : (thread.counselorName || 'BS').slice(0, 2).toUpperCase()
+  const displayName = isClient ? clientSideName : formatAlias(thread.clientAlias)
   const initials = isClient
-    ? (thread.counselorName || 'BS').slice(0, 2).toUpperCase()
+    ? clientSideInitials
     : (thread.clientAlias || '?').slice(0, 2).toUpperCase()
   const unread = unreadCountFor(thread, viewpoint)
   const hasUnread = unread > 0
-  /** Thread giám sát — badge khác màu để không lẫn với thread chăm sóc. */
-  const isSupervision = thread.kind === 'supervision'
 
   return (
     <li>
@@ -272,11 +270,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             <div
               className={cn(
                 'flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-medium text-white',
-                isActive
-                  ? 'bg-slate-900'
-                  : hasUnread
-                    ? 'bg-rose-500'
-                    : 'bg-slate-400',
+                isActive ? 'bg-slate-900' : hasUnread ? 'bg-rose-500' : 'bg-slate-400',
               )}
             >
               {initials}
@@ -326,9 +320,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             )}
 
             {!isClient && thread.hasAssignedResource && (
-              <span className="mt-1 inline-block text-[11px] text-brand-700">
-                · Đã giao bài
-              </span>
+              <span className="mt-1 inline-block text-[11px] text-brand-700">· Đã giao bài</span>
             )}
 
             {/* Badge kênh giám sát — chỉ thread `kind='supervision'` */}

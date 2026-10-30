@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { EditorialHero } from '@/components/ui/editorial'
 import { initials } from '@/core/format/initials'
 import { SmartImage } from '@/core/uploads/SmartImage'
 import { useArticles } from '@/features/articles/data/useArticles'
+import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 
 /**
  * @file ClientArticlesPage — bài viết gợi ý cho client.
@@ -103,10 +103,8 @@ export function ClientArticlesPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
-      <EditorialHero
-        eyebrow={`Thư viện · ${articles.length} bài viết`}
-        title="Bài viết"
-        em="gợi ý cho bạn"
+      <ClientPageHeader
+        title="Bài viết dành cho bạn"
         description="Tuyển chọn dựa trên nhu cầu và mục tiêu trị liệu của bạn."
       />
 

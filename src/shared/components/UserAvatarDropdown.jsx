@@ -98,8 +98,8 @@ export function UserAvatarDropdown({ user, items = [], role, onLogout, variant =
 
       <div
         className={cn(
-          'absolute z-50 overflow-hidden rounded-2xl bg-white/90 ring-1 ring-black/5',
-          'shadow-[0_16px_48px_rgba(0,0,0,0.16)] backdrop-blur-2xl backdrop-saturate-150',
+          'absolute z-50 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5',
+          'shadow-[0_16px_48px_rgba(0,0,0,0.16)]',
           'animate-slide-down-fade',
           variant === 'header' ? 'right-0 top-full mt-2 w-64' : 'bottom-full left-0 right-0 mb-2',
         )}

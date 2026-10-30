@@ -126,10 +126,13 @@ export function useMarkThreadRead() {
 export function useCreateSupervisionThread() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (/** @type {{clientId?: string}} */ options) => {
+    mutationFn: async (/** @type {{clientId?: string}} | undefined */ options) => {
+      // Client gọi không tham số: `JSON.stringify(undefined)` ra `undefined` nên
+      // request không có body, Express 5 để `req.body` là undefined và Zod
+      // `z.object()` từ chối. Luôn gửi object (rỗng nếu không có clientId).
       const data = await apiFetch('/chat/threads/supervision', {
         method: 'POST',
-        body: JSON.stringify(options),
+        body: options ?? {},
       })
       return /** @type {{thread: ChatThread}} */ (data).thread
     },

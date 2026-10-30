@@ -2,13 +2,9 @@
  * @file ClientCounselorsPage — POM cho `/client/counselors` (danh sách + match).
  *
  * Source: `src/pages/ClientCounselorsPage.jsx`.
- * Layout: editorial rows — mỗi counselor là 1 row với:
- *   - Avatar (initials trong circle).
- *   - Tên + title.
- *   - Match score (%).
- *   - Nút "Xem chi tiết" → `/client/counselors/:id`.
- *
- * Mỗi row là 1 `<li>` trong `<ol className="border-t border-slate-200">`.
+ * Layout: thẻ nổi bật cho người phù hợp nhất + danh sách inset grouped.
+ * Mỗi counselor (cả thẻ nổi bật lẫn row) là 1 phần tử `data-testid="counselor-row"`
+ * chứa link tới `/client/counselors/:id`.
  */
 
 import { BasePage } from './base.page.js'
@@ -22,7 +18,7 @@ export class ClientCounselorsPage extends BasePage {
 
   /** Tất cả counselor rows trong danh sách. */
   get counselorRows() {
-    return this.page.locator('ol.border-t > li')
+    return this.page.getByTestId('counselor-row')
   }
 
   /**

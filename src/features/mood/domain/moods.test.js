@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { computeStreak, countLoggedDays, formatShortDate, recentDays, toMoodValue } from './moods'
+import {
+  computeStreak,
+  countLoggedDays,
+  formatShortDate,
+  recentDays,
+  toBackendMood,
+  toMoodValue,
+} from './moods'
 
 // Thứ Sáu 30/10/2026, giữa trưa để không dính ranh giới múi giờ.
 const NOW = new Date(2026, 9, 30, 12, 0, 0)
@@ -9,7 +16,7 @@ const log = (loggedOn, mood = 6) => ({ id: loggedOn, loggedOn, mood })
 describe('toMoodValue', () => {
   it('đổi thang 0-10 về 1-5 và chặn biên', () => {
     expect(toMoodValue(0)).toBe(1)
-    expect(toMoodValue(5)).toBe(4)
+    expect(toMoodValue(5)).toBe(3)
     expect(toMoodValue(10)).toBe(5)
     expect(toMoodValue(99)).toBe(5)
     expect(toMoodValue(-4)).toBe(1)
@@ -18,6 +25,24 @@ describe('toMoodValue', () => {
   it('giá trị không hợp lệ rơi về mức giữa', () => {
     expect(toMoodValue('abc')).toBe(3)
     expect(toMoodValue(undefined)).toBe(3)
+  })
+})
+
+describe('toBackendMood', () => {
+  it('đổi 1-5 sang số nguyên 0-10', () => {
+    expect([1, 2, 3, 4, 5].map(toBackendMood)).toEqual([0, 3, 5, 8, 10])
+    expect(Number.isInteger(toBackendMood(2))).toBe(true)
+  })
+
+  it('lưu rồi đọc lại ra đúng mức đã chọn', () => {
+    for (const value of [1, 2, 3, 4, 5]) {
+      expect(toMoodValue(toBackendMood(value))).toBe(value)
+    }
+  })
+
+  it('đọc được cả giá trị nguyên BE có thể đã làm tròn xuống', () => {
+    expect(toMoodValue(2)).toBe(2)
+    expect(toMoodValue(7)).toBe(4)
   })
 })
 

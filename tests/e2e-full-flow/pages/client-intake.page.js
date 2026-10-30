@@ -129,8 +129,14 @@ export class ClientIntakePage extends BasePage {
       await heading.waitFor({ state: 'visible', timeout: 10_000 })
       // Group container là ancestor div gần nhất chứa cả heading + buttons.
       // Dùng :has() với heading làm anchor.
-      const group = this.page.locator('div').filter({ has: this.page.locator(`h3:text-is("${headingText}")`) }).first()
-      await group.getByRole('button', { name: new RegExp(buttonLabel) }).first().click()
+      const group = this.page
+        .locator('div')
+        .filter({ has: this.page.locator(`h3:text-is("${headingText}")`) })
+        .first()
+      await group
+        .getByRole('button', { name: new RegExp(buttonLabel) })
+        .first()
+        .click()
     }
 
     await clickInGroup.call(this, 'Giấc ngủ', sleepLabel)
@@ -154,7 +160,7 @@ export class ClientIntakePage extends BasePage {
     for (let i = 0; i < count; i++) {
       // Mỗi button có cùng cấu trúc → chọn theo vị trí trong <ul>.
       // An toàn nhất: button có class "flex w-full items-baseline gap-4 py-4".
-      await this.page.locator('ul.border-y button').nth(i).click()
+      await this.page.getByTestId('goal-options').getByRole('button').nth(i).click()
     }
   }
 
@@ -168,10 +174,16 @@ export class ClientIntakePage extends BasePage {
   async _clickInQuestion(questionText, optionLabel) {
     const heading = this.page.locator(`h3:text-is("${questionText}")`).first()
     await heading.waitFor({ state: 'visible', timeout: 10_000 })
-    const group = this.page.locator('div').filter({
-      has: this.page.locator(`h3:text-is("${questionText}")`),
-    }).first()
-    await group.getByRole('button', { name: new RegExp(optionLabel) }).first().click()
+    const group = this.page
+      .locator('div')
+      .filter({
+        has: this.page.locator(`h3:text-is("${questionText}")`),
+      })
+      .first()
+    await group
+      .getByRole('button', { name: new RegExp(optionLabel) })
+      .first()
+      .click()
   }
 
   async pickMotivation(level) {

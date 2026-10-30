@@ -21,11 +21,19 @@ export const NEUTRAL_TONE = Object.freeze({ light: '#f1f5f9', deep: '#94a3b8' })
 const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 const WEEKDAY_LONG = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
 
-/** 0-10 của BE → 1-5 của UI (làm tròn về mức gần nhất). */
+/**
+ * 1-5 của UI → số nguyên 0-10 của BE (cột `int`, nên không gửi 2.5/7.5).
+ * Kết quả: 0, 3, 5, 8, 10 — `toMoodValue` đọc ngược lại đúng từng mức.
+ */
+export function toBackendMood(value) {
+  return Math.round((Number(value) - 1) * 2.5)
+}
+
+/** 0-10 của BE → 1-5 của UI (làm tròn về mức gần nhất, đối ngược `toBackendMood`). */
 export function toMoodValue(raw) {
   const n = Number(raw)
   if (!Number.isFinite(n)) return 3
-  return Math.min(5, Math.max(1, Math.round(n / 2) + 1))
+  return Math.min(5, Math.max(1, Math.round(n / 2.5) + 1))
 }
 
 export function moodOf(value) {

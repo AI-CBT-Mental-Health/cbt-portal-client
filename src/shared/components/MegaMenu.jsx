@@ -113,7 +113,7 @@ export function MegaMenu({ group, parentPath }) {
         <div
           role="menu"
           aria-label={group.label}
-          className="absolute left-0 top-full z-50 mt-2 min-w-[280px] origin-top-left animate-slide-down-fade overflow-hidden rounded-2xl bg-white/90 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150"
+          className="absolute left-0 top-full z-50 mt-2 min-w-[280px] origin-top-left animate-slide-down-fade overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/5"
         >
           <nav className="flex flex-col">
             {group.children.map((child) => {

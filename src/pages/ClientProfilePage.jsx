@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { Save, UserRound } from 'lucide-react'
+import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, Input, Label } from '@/components/ui'
