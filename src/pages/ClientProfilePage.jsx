@@ -2,7 +2,16 @@ import { Save, UserRound } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Button, Input, Label } from '@/components/ui'
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui'
 import {
   useAccountProfile,
   useUpdateAccountProfile,
@@ -10,6 +19,111 @@ import {
 import { ProfileHero } from '@/features/account/ui/ProfileHero'
 
 const EMPTY_FORM = { fullName: '', phone: '', age: '', gender: '', occupation: '' }
+
+/** Radix Select không cho `value=""`, nên "chưa cung cấp" dùng sentinel này. */
+const NONE = 'none'
+/** Chọn "Khác" để tự nhập nghề nghiệp không có trong danh sách. */
+const OTHER = 'other'
+
+const MIN_AGE = 10
+const MAX_AGE = 100
+const AGE_OPTIONS = Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => String(MIN_AGE + i))
+
+const GENDER_OPTIONS = [
+  { value: 'female', label: 'Nữ' },
+  { value: 'male', label: 'Nam' },
+  { value: 'other', label: 'Khác' },
+  { value: 'prefer_not_to_say', label: 'Không muốn trả lời' },
+]
+
+const OCCUPATION_OPTIONS = [
+  'Học sinh',
+  'Sinh viên',
+  'Nhân viên văn phòng',
+  'Kỹ sư / Công nghệ thông tin',
+  'Giáo viên / Giảng viên',
+  'Nhân viên y tế',
+  'Kinh doanh / Buôn bán',
+  'Lao động tự do',
+  'Nội trợ',
+  'Đã nghỉ hưu',
+  'Chưa có việc làm',
+]
+
+const SELECT_TRIGGER_CLASS =
+  'h-11 rounded-xl border-slate-300 px-3.5 text-base focus:ring-4 focus:ring-brand-600/20 sm:text-sm'
+
+/** Tuổi: danh sách 10–100. Giá trị đã lưu nằm ngoài khoảng này vẫn được giữ lại trong danh sách. */
+function AgeSelect({ id, value, onChange }) {
+  const current = value === '' || value == null ? '' : String(value)
+  const options =
+    current && !AGE_OPTIONS.includes(current)
+      ? [...AGE_OPTIONS, current].sort((a, b) => Number(a) - Number(b))
+      : AGE_OPTIONS
+  return (
+    <Select value={current || NONE} onValueChange={(next) => onChange(next === NONE ? '' : next)}>
+      <SelectTrigger id={id} className={SELECT_TRIGGER_CLASS}>
+        <SelectValue placeholder="Chưa cung cấp" />
+      </SelectTrigger>
+      <SelectContent className="max-h-72">
+        <SelectItem value={NONE}>Chưa cung cấp</SelectItem>
+        {options.map((age) => (
+          <SelectItem key={age} value={age}>
+            {age}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+/**
+ * Nghề nghiệp: chọn từ danh sách gợi ý, hoặc "Khác" để tự nhập. Backend lưu
+ * chuỗi tự do (tối đa 255 ký tự) nên giá trị cũ không nằm trong danh sách sẽ
+ * tự mở sẵn ô nhập, không bị mất.
+ */
+function OccupationField({ id, value, onChange }) {
+  const [customMode, setCustomMode] = useState(!!value && !OCCUPATION_OPTIONS.includes(value))
+  const selectValue = customMode ? OTHER : value || NONE
+
+  function handleSelect(next) {
+    if (next === OTHER) {
+      setCustomMode(true)
+      if (OCCUPATION_OPTIONS.includes(value)) onChange('')
+      return
+    }
+    setCustomMode(false)
+    onChange(next === NONE ? '' : next)
+  }
+
+  return (
+    <div className="space-y-2">
+      <Select value={selectValue} onValueChange={handleSelect}>
+        <SelectTrigger id={id} className={SELECT_TRIGGER_CLASS}>
+          <SelectValue placeholder="Chưa cung cấp" />
+        </SelectTrigger>
+        <SelectContent className="max-h-72">
+          <SelectItem value={NONE}>Chưa cung cấp</SelectItem>
+          {OCCUPATION_OPTIONS.map((job) => (
+            <SelectItem key={job} value={job}>
+              {job}
+            </SelectItem>
+          ))}
+          <SelectItem value={OTHER}>Khác…</SelectItem>
+        </SelectContent>
+      </Select>
+      {customMode ? (
+        <Input
+          aria-label="Nghề nghiệp khác"
+          placeholder="Nhập nghề nghiệp của bạn"
+          maxLength={255}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : null}
+    </div>
+  )
+}
 
 export function ClientProfilePage() {
   const { data: profile, isLoading, isError } = useAccountProfile()
@@ -98,37 +212,33 @@ export function ClientProfilePage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="profile-age">Tuổi</Label>
-              <Input
-                id="profile-age"
-                type="number"
-                min="1"
-                max="120"
-                value={form.age}
-                onChange={(e) => update('age', e.target.value)}
-              />
+              <AgeSelect id="profile-age" value={form.age} onChange={(age) => update('age', age)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="profile-gender">Giới tính</Label>
-              <select
-                id="profile-gender"
-                className="flex h-11 w-full rounded-xl border border-slate-300 bg-[var(--color-surface)] px-3.5 text-base transition-[border-color,box-shadow] duration-150 focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20 sm:text-sm"
-                value={form.gender}
-                onChange={(e) => update('gender', e.target.value)}
+              <Select
+                value={form.gender || NONE}
+                onValueChange={(next) => update('gender', next === NONE ? '' : next)}
               >
-                <option value="">Chưa cung cấp</option>
-                <option value="female">Nữ</option>
-                <option value="male">Nam</option>
-                <option value="other">Khác</option>
-                <option value="prefer_not_to_say">Không muốn trả lời</option>
-              </select>
+                <SelectTrigger id="profile-gender" className={SELECT_TRIGGER_CLASS}>
+                  <SelectValue placeholder="Chưa cung cấp" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>Chưa cung cấp</SelectItem>
+                  {GENDER_OPTIONS.map((g) => (
+                    <SelectItem key={g.value} value={g.value}>
+                      {g.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="profile-occupation">Nghề nghiệp</Label>
-              <Input
+              <OccupationField
                 id="profile-occupation"
-                maxLength={255}
                 value={form.occupation}
-                onChange={(e) => update('occupation', e.target.value)}
+                onChange={(job) => update('occupation', job)}
               />
             </div>
           </div>
