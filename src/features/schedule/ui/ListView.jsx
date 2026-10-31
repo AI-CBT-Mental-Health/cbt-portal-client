@@ -6,6 +6,8 @@ import { useMemo } from 'react'
 
 import { SessionEvent } from './SessionEvent'
 
+import { EditorialEmpty } from '@/components/ui/editorial/EditorialEmpty'
+
 export function ListView({ sessions, conflicts, onSessionClick }) {
   const conflictingIds = useMemo(() => {
     const set = new Set()
@@ -35,9 +37,7 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-lg bg-white p-12 text-center text-[var(--color-muted)]">
-        Chưa có buổi học nào trong khoảng thời gian này.
-      </div>
+      <EditorialEmpty message="Chưa có buổi học nào trong khoảng thời gian này." />
     )
   }
 
@@ -45,9 +45,9 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
     <div className="space-y-4">
       {groups.map((group) => (
         <div key={group.key} className="space-y-2">
-          <h4 className="text-sm font-bold text-brand-700">
+          <h4 className="text-[15px] font-semibold capitalize text-slate-900">
             {group.date.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-            <span className="ml-2 text-xs text-[var(--color-muted)]">
+            <span className="ml-2 text-xs font-normal text-slate-500">
               · {group.items.length} buổi
             </span>
           </h4>

@@ -24,9 +24,7 @@ describe('ScrollRegion — editorial style', () => {
   })
 
   it('bỏ ẩn thanh cuộn khi hideScrollbar=false', () => {
-    const attrs = renderAttrs(
-      <ScrollRegion hideScrollbar={false}>Nội dung</ScrollRegion>,
-    )
+    const attrs = renderAttrs(<ScrollRegion hideScrollbar={false}>Nội dung</ScrollRegion>)
     expect(attrs.class).not.toContain('scrollbar-hide')
     expect(attrs.class).toContain('overflow-auto')
   })
@@ -49,9 +47,7 @@ describe('ScrollRegion — editorial style', () => {
   })
 
   it('nhận maxHeight tùy chỉnh', () => {
-    const attrs = renderAttrs(
-      <ScrollRegion maxHeight="max-h-[calc(100vh-21rem)]">x</ScrollRegion>,
-    )
+    const attrs = renderAttrs(<ScrollRegion maxHeight="max-h-[calc(100vh-21rem)]">x</ScrollRegion>)
     expect(attrs.class).toContain('max-h-[calc(100vh-21rem)]')
     expect(attrs.class).not.toContain('max-h-[calc(100vh-20rem)]')
   })
@@ -77,13 +73,8 @@ describe('ScrollRegion — editorial style', () => {
     expect(attrs.class).not.toContain('bg-[var(--color-surface)]')
   })
 
-  it('EDITORIAL: chỉ giữ hairline dọc (border-x slate-200), không border-y', () => {
+  it('không tự vẽ viền: bề mặt bao ngoài (cbt-surface) lo phần ranh giới', () => {
     const attrs = renderAttrs(<ScrollRegion>x</ScrollRegion>)
-    // Hairline dọc — ranh giới visual khi cuộn ngang/dọc
-    expect(attrs.class).toMatch(/border-x\s+border-slate-200/)
-    // Không border đầy đủ 4 cạnh
-    expect(attrs.class).not.toMatch(/border\s+border-\[var\(--color-border\)\]/)
-    // Không border-y
-    expect(attrs.class).not.toMatch(/border-y/)
+    expect(attrs.class).not.toMatch(/\bborder/)
   })
 })

@@ -1,66 +1,58 @@
 /**
- * @file DateNavigator — toolbar prev/next/today + view switcher.
+ * @file DateNavigator — Apple Calendar–style toolbar.
  *
- * EDITORIAL REDESIGN (Phase 4.5):
- *  - View switcher: `rounded-md border bg-white` + `bg-brand-500 text-white`
- *    (heavy pill active) → editorial underline tab strip (giống EditorialTabBar).
- *  - Label: text-base font-bold → serif font (font-medium tracking-[-0.015em]).
- *
- * Vì sao: lịch là nơi user chuyển view thường xuyên (Tháng/Tuần/Ngày/Danh
- * sách). Box nặng với active background brand-500 "đập" vào mắt. Editorial
- * dùng underline 2px slate-900 — tone-on-tone, scan nhanh hơn.
+ * Left: prev / "Hôm nay" / next as quiet tinted capsules (shadcn `Button`).
+ * Right: the view switcher as an iOS segmented control (`EditorialTabBar`),
+ * because Month/Week/Day/List are "one of these" choices over the same data,
+ * not page navigation. The range label lives in the page header, so it is not
+ * repeated here. Prev/next are hidden in list view (it is not date-paged).
  */
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-import { Button } from '@/components/ui'
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { EditorialTabBar } from '@/components/ui/editorial/EditorialTabBar'
 
-const VIEW_LABELS = {
-  month: 'Tháng',
-  week: 'Tuần',
-  day: 'Ngày',
-  list: 'Danh sách',
-}
+const VIEW_TABS = [
+  { id: 'month', label: 'Tháng' },
+  { id: 'week', label: 'Tuần' },
+  { id: 'day', label: 'Ngày' },
+  { id: 'list', label: 'Danh sách' },
+]
 
-export function DateNavigator({ label, onPrev, onNext, onToday, view, onViewChange }) {
+export function DateNavigator({ onPrev, onNext, onToday, view, onViewChange }) {
+  const paged = view !== 'list'
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" onClick={onPrev} aria-label="Trước">
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <Button variant="outline" size="sm" onClick={onToday}>
+      <div className="flex items-center gap-1.5">
+        {paged && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="rounded-full text-slate-700 hover:bg-slate-900/[0.05]"
+            onClick={onPrev}
+            aria-label="Trước"
+          >
+            <ChevronLeft />
+          </Button>
+        )}
+        <Button variant="tinted" size="sm" onClick={onToday}>
           Hôm nay
         </Button>
-        <Button variant="outline" size="icon" onClick={onNext} aria-label="Sau">
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-        <h3
-          className="ml-2 text-[18px] font-medium tracking-[-0.015em] text-slate-900"
-        >
-          {label}
-        </h3>
-      </div>
-      <div role="tablist" aria-label="Chuyển view lịch" className="flex items-baseline gap-4">
-        {['month', 'week', 'day', 'list'].map((v) => (
-          <button
-            key={v}
-            type="button"
-            role="tab"
-            aria-selected={view === v}
-            onClick={() => onViewChange?.(v)}
-            className={cn(
-              'relative -mb-px border-b-2 pb-1 text-[12px] font-medium transition',
-              view === v
-                ? 'border-slate-900 text-slate-900'
-                : 'border-transparent text-slate-400 hover:text-slate-700',
-            )}
+        {paged && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="rounded-full text-slate-700 hover:bg-slate-900/[0.05]"
+            onClick={onNext}
+            aria-label="Sau"
           >
-            {VIEW_LABELS[v]}
-          </button>
-        ))}
+            <ChevronRight />
+          </Button>
+        )}
       </div>
+      <EditorialTabBar tabs={VIEW_TABS} active={view} onChange={onViewChange} />
     </div>
   )
 }

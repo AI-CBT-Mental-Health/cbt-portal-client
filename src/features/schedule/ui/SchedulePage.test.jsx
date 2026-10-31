@@ -71,51 +71,40 @@ vi.mock('@/features/schedule/domain/conflictDetector', () => ({
   detectConflicts: () => [],
 }))
 
-describe('SchedulePage — editorial chrome (calendar grid giữ nguyên)', () => {
-  it('render EditorialHero với serif title + em', () => {
+describe('SchedulePage — Apple Calendar layout (lịch là nhân vật chính)', () => {
+  it('tiêu đề large title "Lịch hẹn" + dòng tóm tắt thay cho hàng 4 số liệu', () => {
     const html = renderWithRouter(<SchedulePage />)
-    expect(html).toMatch(/<em[^>]*text-brand-600/)
-    expect(html).not.toContain('bg-clip-text')
+    expect(html).toContain('Lịch hẹn')
+    expect(html).toContain('1 sắp tới · 1 đã hoàn thành')
+    expect(html).not.toContain('Premium')
   })
 
-  it('toolbar date range dùng serif tabular-nums', () => {
+  it('khoảng thời gian hiện là tiêu đề lớn của lịch', () => {
     const html = renderWithRouter(<SchedulePage />)
-    // Date label formatted bằng calendarUtils — chỉ cần check có hiển thị
-    // (range có thể khác nhau theo timezone test)
-    expect(html).toMatch(/tháng|tuần|ngày|buổi/i)
+    expect(html).toMatch(/<h2[^>]*tabular-nums/)
   })
 
-  it('view switcher (Month/Week/Day/List) là EditorialTabBar-style', () => {
+  it('chuyển view bằng segmented control, đang ở "Tuần"', () => {
     const html = renderWithRouter(<SchedulePage />)
-    // DateNavigator render các button view — kiểm tra có text view
-    expect(html).toMatch(/Tháng|Tuần|Ngày|Danh sách/)
+    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Tuần</)
   })
 
-  it('calendar grid giữ nguyên (MonthView/WeekView/DayView)', () => {
-    // Vì là functional UI (grid + cells), KHÔNG redesign editorial.
-    // Chỉ cần check không vỡ khi render.
+  it('lưới lịch nằm trên một bề mặt cbt-surface, có vùng cuộn', () => {
     const html = renderWithRouter(<SchedulePage />)
-    expect(html).toContain('SchedulePage'.replace('SchedulePage', '')) // dummy
+    expect(html).toContain('cbt-surface')
+    expect(html).toMatch(/scrollbar-hide/)
   })
 
-  it('stats inline (số buổi) hiển thị trong chrome', () => {
+  it('xuất ICS là nút tinted của shadcn Button', () => {
     const html = renderWithRouter(<SchedulePage />)
-    expect(html).toMatch(/2 buổi|hoàn thành|sắp tới/i)
+    expect(html).toContain('Xuất ICS')
+    expect(html).toContain('bg-brand-600/10')
   })
 
-  it('không dùng gradient bg-eduwell cho hero', () => {
+  it('không còn dấu vết thiết kế cũ (gradient, viền kẻ slate-200)', () => {
     const html = renderWithRouter(<SchedulePage />)
     expect(html).not.toContain('bg-eduwell')
-  })
-
-  it('CTA "Export ICS" là Button outline (giữ nguyên — outside editorial scope)', () => {
-    const html = renderWithRouter(<SchedulePage />)
-    expect(html).toContain('Export ICS')
-  })
-
-  it('có scroll region cho vùng calendar', () => {
-    const html = renderWithRouter(<SchedulePage />)
-    // ScrollRegion class = scrollbar-hide + overflow-auto
-    expect(html).toMatch(/scrollbar-hide/)
+    expect(html).not.toContain('border-slate-200')
   })
 })

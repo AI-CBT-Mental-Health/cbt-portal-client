@@ -3,13 +3,14 @@
  */
 
 import { Plus, X } from 'lucide-react'
+import { useId } from 'react'
 
 import { QuestionShell } from './QuestionShell'
 
-import { Button, Input } from '@/components/ui'
-
+import { Button, Checkbox, Input } from '@/components/ui'
 
 export function MatchingEditor({ question, onChange, onRemove, index }) {
+  const shuffleId = `${useId()}-shuffle`
   return (
     <QuestionShell
       question={question}
@@ -48,9 +49,7 @@ export function MatchingEditor({ question, onChange, onRemove, index }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() =>
-                    onChange({ pairs: question.pairs.filter((_, j) => j !== i) })
-                  }
+                  onClick={() => onChange({ pairs: question.pairs.filter((_, j) => j !== i) })}
                   className="h-7 w-7 text-red-500"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -80,12 +79,14 @@ export function MatchingEditor({ question, onChange, onRemove, index }) {
             <Plus className="mr-1 h-3 w-3" /> Thêm cặp
           </Button>
         )}
-        <label className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
-          <input
-            type="checkbox"
+        <label
+          htmlFor={shuffleId}
+          className="flex items-center gap-2 text-xs text-[var(--color-muted)]"
+        >
+          <Checkbox
+            id={shuffleId}
             checked={question.shuffleRight}
-            onChange={(e) => onChange({ shuffleRight: e.target.checked })}
-            className="accent-brand-500"
+            onCheckedChange={(v) => onChange({ shuffleRight: v === true })}
           />
           Xáo trộn cột phải khi hiển thị
         </label>

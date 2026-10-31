@@ -36,16 +36,17 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
 
   return (
     <div className="space-y-2">
-      <button
-        type="button"
+      <Button
+        variant="tinted"
+        className="w-full justify-start"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-2 rounded-md bg-brand-50 px-3 py-2 text-left text-sm font-semibold text-brand-700 hover:bg-brand-100"
+        aria-expanded={open}
       >
-        <Repeat className="h-4 w-4" />
-        {open ? '− Thu gọn' : '+ Thêm recurring rule'}
-      </button>
+        <Repeat aria-hidden="true" />
+        {open ? 'Thu gọn lịch lặp' : 'Thêm lịch lặp'}
+      </Button>
       {open && (
-        <div className="space-y-2 rounded-md border bg-brand-50/30 p-3">
+        <div className="space-y-3 rounded-2xl bg-slate-900/[0.03] p-4">
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="space-y-1">
               <label htmlFor="rr-frequency" className="text-xs font-semibold">Tần suất</label>
@@ -68,7 +69,7 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
               </Select>
             </div>
             <div className="space-y-1">
-              <label htmlFor="rr-interval" className="text-xs font-semibold">Mỗi (interval)</label>
+              <label htmlFor="rr-interval" className="text-xs font-semibold">Lặp mỗi</label>
               <Input
                 id="rr-interval"
                 type="number"
@@ -79,7 +80,7 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="rr-count" className="text-xs font-semibold">Số lần (count)</label>
+              <label htmlFor="rr-count" className="text-xs font-semibold">Số lần</label>
               <Input
                 id="rr-count"
                 type="number"
@@ -98,18 +99,16 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
               <legend className="text-xs font-semibold">Lặp vào các ngày</legend>
               <div className="flex flex-wrap gap-1">
                 {DAYS.map((d) => (
-                  <button
+                  <Button
                     key={d.code}
-                    type="button"
+                    size="sm"
+                    variant={byDay.includes(d.code) ? 'brand' : 'tinted'}
+                    className="min-w-11 px-3 text-xs"
                     onClick={() => toggleDay(d.code)}
-                    className={`rounded-full border-2 px-3 py-1 text-xs font-bold transition ${
-                      byDay.includes(d.code)
-                        ? 'border-brand-500 bg-brand-500 text-white'
-                        : 'border-[var(--color-border)] hover:border-brand-300'
-                    }`}
+                    aria-pressed={byDay.includes(d.code)}
                   >
                     {d.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </fieldset>
@@ -139,8 +138,8 @@ export function RecurringRuleEditor({ rule, onChange, onRemove }) {
           </div>
 
           {onRemove && (
-            <Button variant="ghost" size="sm" onClick={onRemove} className="text-red-500">
-              Xóa recurring
+            <Button variant="destructive-tinted" size="sm" onClick={onRemove}>
+              Xóa lịch lặp
             </Button>
           )}
         </div>

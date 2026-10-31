@@ -55,7 +55,7 @@ export function ScrollRegion({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        'overflow-auto overscroll-contain border-x border-slate-200/70 bg-transparent',
+        'overflow-auto overscroll-contain',
         hideScrollbar && 'scrollbar-hide',
         maxHeight,
         className,

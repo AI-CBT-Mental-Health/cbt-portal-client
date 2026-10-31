@@ -8,8 +8,16 @@ import { QuestionShell } from './QuestionShell'
 
 import { Button, Input } from '@/components/ui'
 
-
-const PALETTE = ['#dc8cdb', '#f6bf9f', '#a3d9ff', '#b8e6c1', '#ffd6a5', '#ffadad', '#caffbf', '#9bf6ff']
+const PALETTE = [
+  '#dc8cdb',
+  '#f6bf9f',
+  '#a3d9ff',
+  '#b8e6c1',
+  '#ffd6a5',
+  '#ffadad',
+  '#caffbf',
+  '#9bf6ff',
+]
 
 export function WheelEditor({ question, onChange, onRemove, index }) {
   return (
@@ -21,19 +29,22 @@ export function WheelEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-[var(--color-muted)]">Các phân đoạn (segments)</span>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">
+          Các phân đoạn (segments)
+        </span>
         <div className="space-y-1.5">
           {question.segments.map((seg, i) => (
             <div key={seg.id} className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-2">
-              <input
+              <Input
                 type="color"
+                aria-label={`Màu phân đoạn ${i + 1}`}
                 value={seg.color}
                 onChange={(e) => {
                   const next = [...question.segments]
                   next[i] = { ...next[i], color: e.target.value }
                   onChange({ segments: next })
                 }}
-                className="h-8 w-8 cursor-pointer rounded"
+                className="h-8 w-8 cursor-pointer rounded-lg p-0.5"
               />
               <Input
                 value={seg.text}

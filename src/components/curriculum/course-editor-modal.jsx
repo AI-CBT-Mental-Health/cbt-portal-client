@@ -33,19 +33,18 @@
  * mất cùng nội dung đã nhập.
  */
 
-import {
-  AlertCircle,
-  Clock,
-  GripVertical,
-  ListChecks,
-  Plus,
-  Target,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { AlertCircle, Clock, GripVertical, ListChecks, Plus, Target, Trash2, X } from 'lucide-react'
 import { useId, useState } from 'react'
 
-import { Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  Input,
+  Textarea,
+} from '@/components/ui'
 import {
   Select,
   SelectContent,
@@ -96,11 +95,7 @@ function blankSession(number, durationMin) {
  */
 function normalizeSession(s, index, defaultDuration) {
   const base = s || blankSession(index + 1, defaultDuration)
-  const {
-    homework: _staleHomework,
-    description: _staleDescription,
-    ...rest
-  } = base
+  const { homework: _staleHomework, description: _staleDescription, ...rest } = base
   return {
     ...blankSession(index + 1, defaultDuration),
     ...rest,
@@ -133,9 +128,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
    * so sánh với giá trị đã lưu, nếu lệch thì set ngay trong render.
    */
   const courseKey = open && course ? `${course.id}|${course.updatedAt || ''}` : null
-  const [lastCourseKey, setLastCourseKey] = useState(
-    /** @type {string|null} */ (null),
-  )
+  const [lastCourseKey, setLastCourseKey] = useState(/** @type {string|null} */ (null))
   if (lastCourseKey !== courseKey) {
     setLastCourseKey(courseKey)
     if (!courseKey) {
@@ -246,48 +239,46 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
     }
   }
 
-  const titleId = `${baseId}-title`
+  const descId = `${baseId}-desc`
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4">
-      {/* Lớp phủ nền bắt click để đóng — dùng <button> native để có sẵn
-          keyboard/role accessibility. */}
-      <button
-        type="button"
-        aria-label="Đóng"
-        onClick={onClose}
-        className="absolute inset-0 -z-10 cursor-default"
-      />
-      <Card
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="my-8 w-full max-w-3xl"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose()
-        }}
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Block dismissal mid-save so a pending 422/403 still has a form to land on.
+        if (!next && !isSaving) onClose()
+      }}
+    >
+      <DialogContent
+        hideClose
+        aria-describedby={descId}
+        className="flex max-w-3xl flex-col gap-0 overflow-hidden p-0"
       >
-        <div className="flex items-start justify-between border-b bg-white p-4">
+        <div className="flex items-start justify-between border-b border-slate-900/[0.06] p-4">
           <div>
-            <h3 id={titleId} className="text-lg font-bold">
+            <DialogTitle className="text-lg font-semibold tracking-[-0.01em]">
               {isNew ? 'Soạn chương trình giảng dạy mới' : 'Chỉnh sửa chương trình giảng dạy'}
-            </h3>
-            <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-              Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các buổi học.
-              Bài tập giao riêng cho từng bệnh nhân ở từng buổi.
-            </p>
+            </DialogTitle>
+            <DialogDescription id={descId} className="mt-1 text-xs">
+              Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các buổi học. Bài tập giao riêng
+              cho từng bệnh nhân ở từng buổi.
+            </DialogDescription>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Đóng">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            disabled={isSaving}
+            aria-label="Đóng"
+          >
             <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <CardContent className="max-h-[65vh] space-y-6 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
           {/* 1. Tên + 2. Mục tiêu lâm sàng */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold text-[var(--color-muted)]">
-              Chương trình giảng dạy
-            </h4>
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">Chương trình giảng dạy</h4>
             <div className="space-y-1.5">
               <label htmlFor={`${baseId}-name`} className="text-sm font-medium">
                 Tên chương trình giảng dạy
@@ -336,9 +327,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                   max={180}
                   step={5}
                   value={draft.sessionDurationMin}
-                  onChange={(e) =>
-                    update({ sessionDurationMin: Number(e.target.value) || 50 })
-                  }
+                  onChange={(e) => update({ sessionDurationMin: Number(e.target.value) || 50 })}
                 />
               </div>
             </div>
@@ -346,9 +335,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 
           {/* 3. Mức độ PHQ-9 */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold text-[var(--color-muted)]">
-              Mức độ PHQ-9 phù hợp
-            </h4>
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">Mức độ PHQ-9 phù hợp</h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor={`${baseId}-min-sev`} className="text-sm font-medium">
@@ -403,29 +390,28 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
 
           {/* 4. Chuyên môn mục tiêu */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold text-[var(--color-muted)]">
-              Chuyên môn mục tiêu
-            </h4>
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">Chuyên môn mục tiêu</h4>
             <fieldset className="space-y-1.5">
               <legend className="sr-only">Chuyên môn mục tiêu</legend>
               <div className="flex flex-wrap gap-1.5">
                 {SPECIALTY_OPTIONS.map((s) => {
                   const on = draft.targetSpecialty.includes(s)
                   return (
-                    <button
+                    <Button
                       key={s}
-                      type="button"
+                      variant="ghost"
+                      size="sm"
                       aria-pressed={on}
                       onClick={() => toggleSpecialty(s)}
                       className={cn(
-                        'rounded-full border px-3 py-1 text-xs font-medium transition',
+                        'h-7 rounded-full border px-3 text-xs font-medium',
                         on
-                          ? 'border-brand-500 bg-eduwell text-white'
-                          : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:text-brand-700',
+                          ? 'border-brand-600 bg-brand-600 text-white hover:bg-brand-700'
+                          : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:bg-white hover:text-brand-700',
                       )}
                     >
                       {s}
-                    </button>
+                    </Button>
                   )
                 })}
               </div>
@@ -438,9 +424,9 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               Danh sách buổi ({draft.sessions.length})
             </h4>
             <p className="rounded bg-blue-50 px-3 py-2 text-xs text-blue-800">
-              Mỗi buổi ghi <strong>mục tiêu</strong> và <strong>chương trình</strong>.
-              Bài tập không soạn sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân
-              sau khi đánh giá tình trạng họ ở buổi đó.
+              Mỗi buổi ghi <strong>mục tiêu</strong> và <strong>chương trình</strong>. Bài tập không
+              soạn sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân sau khi đánh giá tình trạng họ ở
+              buổi đó.
             </p>
             <div className="flex justify-end">
               <Button
@@ -467,9 +453,9 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               ))}
             </div>
           </section>
-        </CardContent>
+        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-brand-50/30 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-slate-50/80 p-4">
           <div className="min-w-0 flex-1 text-xs">
             {error ? (
               <span className="flex items-center gap-1.5 rounded bg-red-50 px-2 py-1.5 text-red-700">
@@ -491,31 +477,21 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             </Button>
           </div>
         </div>
-      </Card>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 
 /** Một buổi học có sẵn để sửa nhanh trong modal. */
-function SessionEditCard({
-  session,
-  isOpen,
-  onToggle,
-  onChange,
-  onRemove,
-  canRemove,
-}) {
+function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRemove }) {
   const objectives = session.objectives || []
   const agenda = session.agenda || []
 
   return (
     <div className="rounded-lg border border-[var(--color-border)]">
       <div className="flex items-center gap-2 p-2.5">
-        <GripVertical
-          className="h-4 w-4 shrink-0 text-[var(--color-muted)]"
-          aria-hidden="true"
-        />
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-eduwell text-sm font-bold text-white">
+        <GripVertical className="h-4 w-4 shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
           {session.number}
         </div>
         <Input

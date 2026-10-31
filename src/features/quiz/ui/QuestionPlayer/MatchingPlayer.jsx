@@ -23,6 +23,7 @@ import { colorForPair } from './matchingColors'
 import { MatchingConnector } from './MatchingConnector'
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
+import { Button } from '@/components/ui/button'
 import {
   countMatchingProgress,
   findLeftByRight,
@@ -32,7 +33,6 @@ import {
   unlinkPair,
 } from '@/features/quiz/domain/matchingAnswer'
 import { cn } from '@/lib/utils'
-
 
 export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [selectedLeft, setSelectedLeft] = useState(null)
@@ -82,7 +82,8 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
    * @param {string} leftId
    * @returns {{ number: number, color: {stroke:string,fill:string,text:string} }}
    */
-  const identityOfLeft = useCallback(    (leftId) => {
+  const identityOfLeft = useCallback(
+    (leftId) => {
       const index = question.pairs.findIndex((p) => p.id === leftId)
       return { number: index + 1, color: colorForPair(index) }
     },
@@ -174,13 +175,14 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
               : `${progress.correct}/${progress.total} cặp`}
           </span>
           {!showFeedback && progress.correct > 0 && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 text-[11px] text-[var(--color-muted)] hover:text-brand-600"
+              className="h-7 gap-1 px-2 text-[11px] font-normal text-[var(--color-muted)] hover:text-brand-600 [&_svg]:size-3"
             >
-              <RotateCcw className="h-3 w-3" /> Làm lại
-            </button>
+              <RotateCcw /> Làm lại
+            </Button>
           )}
         </div>
       </div>
@@ -203,21 +205,24 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
               const { number, color } = identityOfLeft(pair.id)
 
               return (
-                <button
+                <Button
                   key={pair.id}
                   ref={attachNode}
                   data-node-key={`L:${pair.id}`}
-                  type="button"
+                  variant="ghost"
+                  aria-pressed={isSelected}
                   onClick={() => handleLeftClick(pair)}
                   disabled={showFeedback}
                   className={cn(
-                    'group flex w-full items-center gap-2 rounded-lg border-2 p-2.5 text-sm transition-all',
+                    'group h-auto w-full justify-start gap-2 whitespace-normal rounded-lg border-2 p-2.5 text-sm font-normal hover:bg-transparent disabled:opacity-100',
                     // Cặp đã nối: tô đậm bằng màu riêng của cặp.
                     linked && !showFeedback && 'shadow-sm',
                     showFeedback && correctPair && 'border-emerald-500 bg-emerald-50',
                     showFeedback && linked && !correctPair && 'border-red-500 bg-red-50',
                     !showFeedback && linked && 'border-2',
-                    !showFeedback && !linked && 'border-[var(--color-border)] hover:border-brand-300',
+                    !showFeedback &&
+                      !linked &&
+                      'border-[var(--color-border)] hover:border-brand-300',
                     isSelected && 'ring-2 ring-offset-1',
                     showFeedback && 'cursor-default',
                   )}
@@ -239,13 +244,13 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
                     {linked || isSelected ? number : '·'}
                   </span>
                   <span className="flex-1 text-left font-medium">{pair.left}</span>
-                  {showFeedback && linked && (
-                    correctPair ? (
+                  {showFeedback &&
+                    linked &&
+                    (correctPair ? (
                       <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                     ) : (
                       <X className="h-4 w-4 shrink-0 text-red-600" />
-                    )
-                  )}
+                    ))}
                   {!showFeedback && linked && (
                     <Unlink
                       className="h-3.5 w-3.5 shrink-0 opacity-0 transition group-hover:opacity-60"
@@ -255,7 +260,7 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
                       }}
                     />
                   )}
-                </button>
+                </Button>
               )
             })}
           </div>
@@ -275,21 +280,23 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
               const { number, color } = identityOfLeft(thisPair?.id ?? pair.id)
 
               return (
-                <button
+                <Button
                   key={pair.id}
                   ref={attachNode}
                   data-node-key={`R:${myRightId}`}
-                  type="button"
+                  variant="ghost"
                   onClick={() => handleRightClick(pair)}
                   disabled={!canPick}
                   className={cn(
-                    'flex w-full items-center gap-2 rounded-lg border-2 p-2.5 text-sm transition-all',
+                    'h-auto w-full justify-start gap-2 whitespace-normal rounded-lg border-2 p-2.5 text-sm font-normal hover:bg-transparent disabled:opacity-100',
                     showFeedback && isLinked && correctRight && 'border-emerald-500 bg-emerald-50',
                     showFeedback && isLinked && !correctRight && 'border-red-500 bg-red-50',
                     !showFeedback && isLinked && 'border-2 shadow-sm',
-                    !showFeedback && !isLinked && 'border-[var(--color-border)] hover:border-brand-300',
+                    !showFeedback &&
+                      !isLinked &&
+                      'border-[var(--color-border)] hover:border-brand-300',
                     canPick && 'cursor-pointer hover:shadow-sm',
-                    !canPick && !showFeedback && !isLinked && 'opacity-60',
+                    !canPick && !showFeedback && !isLinked && 'disabled:opacity-60',
                   )}
                   style={
                     isLinked && !showFeedback
@@ -309,7 +316,7 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
                   >
                     {isLinked ? number : '·'}
                   </span>
-                </button>
+                </Button>
               )
             })}
           </div>

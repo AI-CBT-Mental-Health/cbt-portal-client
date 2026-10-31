@@ -35,7 +35,6 @@ import { Badge, Button, Card, CardContent } from '@/components/ui'
 import { TYPE_LABELS } from '@/features/quiz/domain/quizSchema'
 import { cn } from '@/lib/utils'
 
-
 const PLAYERS = {
   mcq: McqPlayer,
   multi: MultiSelectPlayer,
@@ -91,7 +90,9 @@ export function QuizResults({ result, quiz, answers, onRetake }) {
           <p className="text-sm text-[var(--color-muted)]">{feedback}</p>
           <div className="flex flex-wrap justify-center gap-2">
             <Badge variant={result.passed ? 'success' : 'danger'}>
-              {result.passed ? `✓ Đạt (≥ ${quiz.passingScore}%)` : `✗ Chưa đạt (< ${quiz.passingScore}%)`}
+              {result.passed
+                ? `✓ Đạt (≥ ${quiz.passingScore}%)`
+                : `✗ Chưa đạt (< ${quiz.passingScore}%)`}
             </Badge>
             <Badge variant="info">
               {correctCount}/{quiz.questions.length} câu đúng
@@ -117,10 +118,11 @@ export function QuizResults({ result, quiz, answers, onRetake }) {
             const Player = PLAYERS[question.type]
             return (
               <Card key={pq.id} className="overflow-hidden">
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
                   onClick={() => setExpandedIdx(isExpanded ? null : i)}
-                  className="flex w-full items-center gap-2 p-3 text-left"
+                  aria-expanded={isExpanded}
+                  className="h-auto w-full justify-start gap-2 rounded-none p-3 text-left font-normal active:scale-100"
                 >
                   {pq.isCorrect ? (
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
@@ -139,7 +141,7 @@ export function QuizResults({ result, quiz, answers, onRetake }) {
                   ) : (
                     <ChevronDown className="h-4 w-4" />
                   )}
-                </button>
+                </Button>
                 {isExpanded && Player && (
                   <CardContent className="border-t bg-brand-50/30 p-4">
                     <Player
@@ -166,8 +168,8 @@ export function QuizResults({ result, quiz, answers, onRetake }) {
       {!hasDetail && (
         <Card>
           <CardContent className="p-4 text-sm text-[var(--color-muted)]">
-            Bài này không hiển thị chi tiết từng câu — tham vấn viên sẽ trao đổi
-            với bạn khi xem lại.
+            Bài này không hiển thị chi tiết từng câu — tham vấn viên sẽ trao đổi với bạn khi xem
+            lại.
           </CardContent>
         </Card>
       )}

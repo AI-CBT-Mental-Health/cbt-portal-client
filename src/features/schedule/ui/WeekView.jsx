@@ -45,24 +45,26 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
     <div>
       {/* Day headers — `sticky` vì vùng này nằm trong `ScrollRegion`: không có nó
           thì cuộn xuống giữa tuần sẽ không biết cột nào là thứ tư. */}
-      <div className="sticky top-0 z-20 grid grid-cols-[64px_repeat(7,1fr)] border-b border-slate-200 bg-white">
-        <div className="border-r border-slate-200 p-2" />
+      <div className="sticky top-0 z-20 grid grid-cols-[64px_repeat(7,1fr)] border-b border-slate-900/[0.06] bg-white/85 backdrop-blur-xl">
+        <div className="p-2" />
         {days.map((day) => {
           const isToday = isSameDay(day, new Date())
           return (
-            <div
-              key={day.toISOString()}
-              className={cn('border-r border-slate-200 p-2 text-center text-xs last:border-r-0')}
-            >
-              <div className="text-[11px] text-slate-500">
+            <div key={day.toISOString()} className="p-2 text-center">
+              <div
+                className={cn(
+                  'text-[11px] font-medium',
+                  isToday ? 'text-brand-700' : 'text-slate-500',
+                )}
+              >
                 {DAYS_VN[day.getDay() === 0 ? 6 : day.getDay() - 1]}
               </div>
               <div
                 className={cn(
-                  'mt-0.5 text-[18px] font-medium tabular-nums',
-                  isToday ? 'text-brand-700' : 'text-slate-700',
-                  isToday && 'underline decoration-2 decoration-brand-500 underline-offset-4',
+                  'mx-auto mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-[17px] font-semibold tabular-nums',
+                  isToday ? 'bg-brand-600 text-white' : 'text-slate-800',
                 )}
+                aria-current={isToday ? 'date' : undefined}
               >
                 {day.getDate()}
               </div>
@@ -78,7 +80,7 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
           {HOURS.map((h) => (
             <div
               key={h}
-              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[11px] text-[var(--color-muted)]"
+              className="flex items-start justify-end px-2 pt-1 text-[11px] text-slate-500 tabular-nums"
               style={{ height: `${HOUR_HEIGHT}px` }}
             >
               {String(h).padStart(2, '0')}:00
@@ -106,7 +108,7 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
 
 function DayColumn({ day, sessions, conflictingIds, onSessionClick }) {
   return (
-    <div className="relative border-r last:border-r-0">
+    <div className="relative border-l border-slate-900/[0.06]">
       {HOURS.map((h) => (
         <TimeSlot key={h} day={day} hour={h} />
       ))}
@@ -142,8 +144,8 @@ function TimeSlot({ day, hour }) {
     <div
       ref={setNodeRef}
       className={cn(
-        'border-b border-slate-200/60 transition',
-        isOver && 'bg-brand-50/70',
+        'border-t border-slate-900/[0.06] transition-colors',
+        isOver && 'bg-brand-600/[0.08]',
       )}
       style={{ height: `${HOUR_HEIGHT}px` }}
     />
@@ -167,6 +169,7 @@ function DraggableSession({ session, isConflicting, onClick, style }) {
       <SessionEvent
         session={session}
         variant="compact"
+        className="h-full"
         isConflicting={isConflicting}
         isDragging={isDragging}
         onClick={(e) => {

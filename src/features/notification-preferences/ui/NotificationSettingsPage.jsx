@@ -216,9 +216,13 @@ export function NotificationSettingsPage() {
         <ClientPageHeader title="Thông báo" description="Không tải được tuỳ chọn thông báo." />
         <div className="cbt-surface bg-rose-50 px-5 py-4 text-sm text-rose-700" role="alert">
           {error ?? 'Lỗi tải tuỳ chọn.'}{' '}
-          <button type="button" onClick={() => void load()} className="font-semibold underline">
+          <Button
+            variant="link"
+            onClick={() => void load()}
+            className="h-auto p-0 font-semibold text-rose-700 underline"
+          >
             Thử tải lại
-          </button>
+          </Button>
         </div>
       </div>
     )

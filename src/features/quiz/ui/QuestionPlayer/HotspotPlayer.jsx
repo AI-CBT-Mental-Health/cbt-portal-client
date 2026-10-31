@@ -6,9 +6,9 @@ import { useState } from 'react'
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
+import { Button } from '@/components/ui/button'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
-
 
 export function HotspotPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [hover, setHover] = useState(null)
@@ -49,25 +49,28 @@ export function HotspotPlayer({ question, index, userAnswer, onAnswer, showFeedb
           const isCorrectSpot = showFeedback && question.correctHotspotIds.includes(hs.id)
           const isWrong = showFeedback && isClicked && !question.correctHotspotIds.includes(hs.id)
           return (
-            <button
+            <Button
               key={hs.id}
-              type="button"
+              variant="ghost"
+              aria-pressed={isClicked}
               onClick={() => handleClick(hs.id)}
               onMouseEnter={() => setHover(hs.id)}
               disabled={showFeedback}
               className={cn(
-                'absolute flex items-center justify-center rounded border-2 text-xs font-bold text-white transition',
+                'absolute h-auto rounded border-2 p-0 text-xs font-bold text-white disabled:opacity-100',
                 isCorrectSpot && 'border-emerald-500 bg-emerald-500/40',
                 isWrong && 'border-red-500 bg-red-500/40',
                 !showFeedback && isClicked && 'border-brand-500 bg-brand-500/40',
-                !showFeedback && !isClicked && 'border-amber-400/40 bg-amber-300/10 hover:border-amber-500 hover:bg-amber-300/20',
+                !showFeedback &&
+                  !isClicked &&
+                  'border-amber-400/40 bg-amber-300/10 hover:border-amber-500 hover:bg-amber-300/20',
                 showFeedback && 'cursor-default',
               )}
               style={{ left: `${hs.x}%`, top: `${hs.y}%`, width: `${hs.w}%`, height: `${hs.h}%` }}
               aria-label={hs.label}
             >
               {hover === hs.id && hs.label}
-            </button>
+            </Button>
           )
         })}
       </div>

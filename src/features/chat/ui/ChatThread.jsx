@@ -16,7 +16,7 @@
  *  - Typing indicator: 3 chấm brand color, italic serif label.
  */
 import { format, isToday, isYesterday } from 'date-fns'
-import { AlertCircle, ChevronUp, Lock, Paperclip, Send, Smile } from 'lucide-react'
+import { AlertCircle, ChevronUp, Lock, Send } from 'lucide-react'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
 import { useChatHistory, useChatSocket, useMarkThreadRead } from '../data/useChatSocket.js'
@@ -32,9 +32,7 @@ import {
 
 import { ChatMessage } from './ChatMessage.jsx'
 
-import { Button } from '@/components/ui'
-import { cn } from '@/lib/utils'
-
+import { Button, Textarea } from '@/components/ui'
 function groupMessagesByDay(messages) {
   const groups = []
   let currentDay = null
@@ -263,23 +261,24 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
 
         {/* Jump-to-latest pill — brand teal */}
         {showJumpButton && (
-          <button
-            type="button"
+          <Button
+            variant="tinted"
+            size="sm"
             onClick={() =>
               listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
             }
-            className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 shadow-glow-brand transition hover:border-brand-400 hover:shadow-glow-brand-hover"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 shadow-md backdrop-blur-xl hover:bg-white"
             data-testid="chat-jump-latest"
           >
-            <ChevronUp className="h-3 w-3" />
+            <ChevronUp aria-hidden="true" />
             Tin nhắn mới
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Input area — white with hairline, brand send button */}
       <div
-        className="border-t border-slate-200 bg-white px-3 py-2.5 sm:px-6 sm:py-3"
+        className="cbt-bar border-t border-slate-900/[0.06] px-3 py-2.5 sm:px-6 sm:py-3"
         data-testid="chat-input-area"
       >
         <div className="mx-auto max-w-2xl">
@@ -310,57 +309,34 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
             </div>
           </div>
 
-          {/* Composer — compact rounded-xl */}
-          <div
-            className={cn(
-              'group flex items-end gap-1.5 rounded-xl border bg-surface-2 p-1.5 transition-all',
-              'hover:bg-white',
-              'focus-within:bg-white focus-within:border-brand-400 focus-within:shadow-glow-brand',
-              'border-slate-200',
-            )}
-          >
-            <button
-              type="button"
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-brand-700 sm:flex"
-              title="Đính kèm (sắp ra mắt)"
-              aria-label="Đính kèm"
-            >
-              <Paperclip className="h-4 w-4" />
-            </button>
-
-            <textarea
+          {/* iOS-style pill composer: the field and the round send button share
+              one capsule; send only lights up once there is something to send. */}
+          <div className="flex items-end gap-2 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
+            <Textarea
               ref={inputRef}
               value={input}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onBlur={() => emitTyping('stop')}
               placeholder="Nhập tin nhắn… (Enter để gửi)"
+              aria-label="Tin nhắn"
               disabled={!connected}
               maxLength={MAX_MESSAGE_BODY_LENGTH}
-              className="min-h-[36px] max-h-28 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
+              className="max-h-28 min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent px-0 py-1.5 leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
               rows={1}
               data-testid="chat-input"
             />
-
-            <button
-              type="button"
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-amber-500 sm:flex"
-              title="Emoji (sắp ra mắt)"
-              aria-label="Emoji"
-            >
-              <Smile className="h-4 w-4" />
-            </button>
-
             <Button
               onClick={handleSend}
               disabled={!canSend}
               variant="brand"
               size="icon"
-              className={cn('h-8 w-8 shrink-0 rounded-lg', !canSend && 'opacity-50')}
+              className="h-9 w-9 shrink-0 rounded-full disabled:bg-slate-300 disabled:opacity-100"
               title="Gửi (Enter)"
+              aria-label="Gửi"
               data-testid="chat-send-button"
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send aria-hidden="true" />
             </Button>
           </div>
         </div>

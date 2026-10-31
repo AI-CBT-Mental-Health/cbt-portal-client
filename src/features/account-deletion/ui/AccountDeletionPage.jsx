@@ -12,6 +12,9 @@
  */
 import { useEffect, useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label, Textarea } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -128,15 +131,17 @@ export function AccountDeletionPage() {
 
       {/* Status banner */}
       {status && status.status !== 'none' && (
-        <div className={`mt-6 rounded-lg border p-4 ${
-          status.status === 'confirmed'
-            ? 'border-amber-200 bg-amber-50'
-            : status.status === 'completed'
-              ? 'border-gray-200 bg-gray-50'
-              : status.status === 'cancelled'
-                ? 'border-blue-200 bg-blue-50'
-                : 'border-blue-200 bg-blue-50'
-        }`}>
+        <div
+          className={`mt-6 rounded-lg border p-4 ${
+            status.status === 'confirmed'
+              ? 'border-amber-200 bg-amber-50'
+              : status.status === 'completed'
+                ? 'border-gray-200 bg-gray-50'
+                : status.status === 'cancelled'
+                  ? 'border-blue-200 bg-blue-50'
+                  : 'border-blue-200 bg-blue-50'
+          }`}
+        >
           <h2 className="font-medium text-gray-900">
             {status.status === 'pending' && 'Yêu cầu đang chờ xác nhận'}
             {status.status === 'confirmed' && 'Yêu cầu đã xác nhận — chờ 7 ngày cooling-off'}
@@ -145,18 +150,20 @@ export function AccountDeletionPage() {
           </h2>
           {status.scheduledDeletionAt && (
             <p className="mt-1 text-sm text-gray-700">
-              Thời điểm xóa: <strong>{new Date(status.scheduledDeletionAt).toLocaleString('vi-VN')}</strong>
+              Thời điểm xóa:{' '}
+              <strong>{new Date(status.scheduledDeletionAt).toLocaleString('vi-VN')}</strong>
             </p>
           )}
           {status.status === 'confirmed' && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={handleCancel}
               disabled={submitting}
-              className="mt-3 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="mt-3"
             >
               Hủy yêu cầu xóa
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -166,21 +173,17 @@ export function AccountDeletionPage() {
         <section className="mt-6 rounded-lg border border-gray-200 bg-white p-4">
           <h2 className="text-lg font-medium text-gray-900">Yêu cầu xóa tài khoản</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Bạn sẽ có 7 ngày để hủy. Sau 7 ngày, thông tin cá nhân (tên, email, số điện thoại) sẽ được ẩn danh hóa.
-            Audit log và dữ liệu y tế vẫn được lưu theo quy định (7-10 năm).
+            Bạn sẽ có 7 ngày để hủy. Sau 7 ngày, thông tin cá nhân (tên, email, số điện thoại) sẽ
+            được ẩn danh hóa. Audit log và dữ liệu y tế vẫn được lưu theo quy định (7-10 năm).
           </p>
 
           <div className="mt-4 space-y-3">
             <div>
-              <label htmlFor="deletion-reason" className="block text-sm font-medium text-gray-700">Lý do</label>
-              <Select
-                value={reason}
-                onValueChange={setReason}
-              >
-                <SelectTrigger
-                  id="deletion-reason"
-                  className="mt-1 w-full"
-                >
+              <label htmlFor="deletion-reason" className="block text-sm font-medium text-gray-700">
+                Lý do
+              </label>
+              <Select value={reason} onValueChange={setReason}>
+                <SelectTrigger id="deletion-reason" className="mt-1 w-full">
                   <SelectValue placeholder="Chọn lý do" />
                 </SelectTrigger>
                 <SelectContent>
@@ -195,38 +198,43 @@ export function AccountDeletionPage() {
 
             {reason === 'other' && (
               <div>
-                <label htmlFor="deletion-custom-reason" className="block text-sm font-medium text-gray-700">Lý do cụ thể</label>
-                <textarea
+                <Label
+                  htmlFor="deletion-custom-reason"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Lý do cụ thể
+                </Label>
+                <Textarea
                   id="deletion-custom-reason"
                   value={customReason}
                   onChange={(e) => setCustomReason(e.target.value)}
                   maxLength={1000}
                   rows={3}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  className="mt-1"
                 />
               </div>
             )}
 
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
+            <label htmlFor="deletion-confirm" className="flex items-start gap-2">
+              <Checkbox
+                id="deletion-confirm"
                 checked={confirmChecked}
-                onChange={(e) => setConfirmChecked(e.target.checked)}
+                onCheckedChange={(v) => setConfirmChecked(v === true)}
                 className="mt-1"
               />
               <span className="text-sm text-gray-700">
-                Tôi hiểu rằng dữ liệu y tế (audit log, lịch sử session) vẫn sẽ được lưu theo quy định, và tài khoản sẽ bị khóa sau 7 ngày nếu không hủy.
+                Tôi hiểu rằng dữ liệu y tế (audit log, lịch sử session) vẫn sẽ được lưu theo quy
+                định, và tài khoản sẽ bị khóa sau 7 ngày nếu không hủy.
               </span>
             </label>
 
-            <button
-              type="button"
+            <Button
+              variant="destructive"
               onClick={handleRequest}
               disabled={!confirmChecked || submitting}
-              className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
             >
               {submitting ? 'Đang gửi...' : 'Gửi yêu cầu xóa'}
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -236,19 +244,20 @@ export function AccountDeletionPage() {
         <section className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
           <h2 className="text-lg font-medium text-gray-900">Xác nhận yêu cầu</h2>
           <p className="mt-1 text-sm text-gray-700">
-            Trong production, chúng tôi sẽ gửi link xác nhận qua email. Trong dev, sử dụng token bên dưới:
+            Trong production, chúng tôi sẽ gửi link xác nhận qua email. Trong dev, sử dụng token bên
+            dưới:
           </p>
           <code className="mt-2 block break-all rounded bg-white p-2 font-mono text-xs text-gray-900">
             {pendingToken}
           </code>
-          <button
-            type="button"
+          <Button
+            variant="destructive"
             onClick={handleConfirm}
             disabled={submitting}
-            className="mt-3 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700"
+            className="mt-3"
           >
             {submitting ? 'Đang xác nhận...' : 'Xác nhận xóa tài khoản'}
-          </button>
+          </Button>
         </section>
       )}
     </div>

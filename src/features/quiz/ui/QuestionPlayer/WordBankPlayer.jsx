@@ -4,9 +4,8 @@
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
-import { Input } from '@/components/ui'
+import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
-
 
 export function WordBankPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const sequence = userAnswer || Array(question.correctSequence.length).fill(null)
@@ -40,19 +39,24 @@ export function WordBankPlayer({ question, index, userAnswer, onAnswer, showFeed
           <span key={i}>
             {part}
             {i < sequence.length && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 onClick={() => sequence[i] && clearSlot(i)}
                 disabled={showFeedback}
-                className={cn(
-                  'mx-1 inline-flex h-8 min-w-24 items-center justify-center rounded border-2 px-2 align-middle text-sm transition',
+                aria-label={
                   sequence[i]
-                    ? 'border-brand-500 bg-white text-brand-700'
-                    : 'border-dashed border-[var(--color-border)] text-[var(--color-muted)]',
+                    ? `Chỗ trống ${i + 1}: ${sequence[i]} — bấm để bỏ`
+                    : `Chỗ trống ${i + 1}`
+                }
+                className={cn(
+                  'mx-1 h-8 min-w-24 rounded-lg border-2 px-2 align-middle text-sm font-normal disabled:opacity-100',
+                  sequence[i]
+                    ? 'border-brand-500 bg-white text-brand-700 hover:bg-white'
+                    : 'border-dashed border-[var(--color-border)] text-[var(--color-muted)] hover:bg-transparent',
                 )}
               >
                 {sequence[i] || '___'}
-              </button>
+              </Button>
             )}
           </span>
         ))}
@@ -61,9 +65,9 @@ export function WordBankPlayer({ question, index, userAnswer, onAnswer, showFeed
         {question.wordPool.map((word) => {
           const used = usedSet.has(word)
           return (
-            <button
+            <Button
               key={word}
-              type="button"
+              variant="ghost"
               onClick={() => {
                 // Find first empty slot
                 const slotIdx = sequence.findIndex((s) => !s)
@@ -71,7 +75,7 @@ export function WordBankPlayer({ question, index, userAnswer, onAnswer, showFeed
               }}
               disabled={used || showFeedback}
               className={cn(
-                'rounded-full border-2 px-3 py-1 text-xs font-semibold transition',
+                'h-auto rounded-full border-2 px-3 py-1 text-xs font-semibold',
                 used
                   ? 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] opacity-50'
                   : 'border-brand-300 bg-white text-brand-700 hover:bg-brand-100',
@@ -79,7 +83,7 @@ export function WordBankPlayer({ question, index, userAnswer, onAnswer, showFeed
               )}
             >
               {word}
-            </button>
+            </Button>
           )
         })}
       </div>

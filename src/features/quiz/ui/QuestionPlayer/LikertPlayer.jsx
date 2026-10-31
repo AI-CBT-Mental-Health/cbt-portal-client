@@ -4,8 +4,8 @@
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-
 
 export function LikertPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   return (
@@ -17,25 +17,31 @@ export function LikertPlayer({ question, index, userAnswer, onAnswer, showFeedba
       showFeedback={showFeedback}
       isCorrect={isCorrect}
     >
-      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${question.scale.length}, 1fr)` }}>
+      <div
+        className="grid gap-1.5"
+        style={{ gridTemplateColumns: `repeat(${question.scale.length}, 1fr)` }}
+      >
         {question.scale.map((label, i) => {
           const isSelected = userAnswer === i || userAnswer === label
           return (
-            <button
+            <Button
               key={i}
-              type="button"
+              variant="ghost"
+              aria-pressed={isSelected}
               onClick={() => onAnswer(i)}
               disabled={showFeedback}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-md border-2 p-2 text-xs transition',
-                isSelected && !showFeedback && 'border-brand-500 bg-brand-50',
-                !isSelected && !showFeedback && 'border-[var(--color-border)] hover:border-brand-300',
+                'h-auto flex-col gap-1 whitespace-normal rounded-xl border-2 p-2 text-xs font-normal hover:bg-transparent disabled:opacity-100',
+                isSelected && !showFeedback && 'border-brand-500 bg-brand-50 hover:bg-brand-50',
+                !isSelected &&
+                  !showFeedback &&
+                  'border-[var(--color-border)] hover:border-brand-300',
                 showFeedback && 'cursor-default',
               )}
             >
               <span className="text-lg font-bold">{i + 1}</span>
               <span className="text-center leading-tight">{label}</span>
-            </button>
+            </Button>
           )
         })}
       </div>

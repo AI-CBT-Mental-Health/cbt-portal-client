@@ -26,7 +26,7 @@
  */
 
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
-import { Download, Sparkles } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { ConflictWarning } from './ConflictWarning'
@@ -39,7 +39,7 @@ import { SessionDetailModal } from './SessionDetailModal'
 import { WeekView } from './WeekView'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Button, EditorialHero, EditorialSection, EditorialStat } from '@/components/ui'
+import { Button, EditorialHero, Skeleton } from '@/components/ui'
 import {
   useDeleteSession,
   useRecurringRules,
@@ -194,80 +194,46 @@ export function SchedulePage() {
     return `${visibleSessions.length} buổi trong khoảng thời gian`
   }
 
-  // Stats cho chrome
-  const totalCount = allSessions.length
-  const completedCount = allSessions.filter((s) => s.status === 'completed').length
+  // Summary line under the title (replaces the old 4-up stat row).
   const scheduledCount = allSessions.filter((s) => s.status === 'scheduled').length
+  const completedCount = allSessions.filter((s) => s.status === 'completed').length
   const recurringCount = rulesData?.recurringRules?.length ?? 0
+  const summary = [
+    `${scheduledCount} sắp tới`,
+    `${completedCount} đã hoàn thành`,
+    recurringCount > 0 ? `${recurringCount} lịch lặp` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  const title = (
+    <EditorialHero
+      className="max-w-none"
+      title="Lịch hẹn"
+      description={isLoading ? 'Đang tải lịch…' : summary}
+      actions={
+        <Button variant="tinted" size="sm" onClick={handleExportIcs} disabled={isLoading}>
+          <Download aria-hidden="true" /> Xuất ICS
+        </Button>
+      }
+    />
+  )
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-10">
-        <EditorialHero
-          eyebrow="Lịch học."
-          title="Premium"
-          em="Calendar"
-          description="Đang tải lịch…"
-        />
-        <EditorialSection title="Đang tải" className="border-b-0" animationDelay={120}>
-          <div className="h-96 animate-pulse rounded bg-slate-50" />
-        </EditorialSection>
+      <div className="mx-auto max-w-6xl space-y-6">
+        {title}
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     )
   }
 
+  const gridClass = 'cbt-surface overflow-hidden'
+
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
-      <EditorialHero
-        eyebrow="Lịch học."
-        title="Premium"
-        em="Calendar"
-        description="Quản lý buổi học với Month/Week/Day view, kéo thả reschedule, click-to-edit và ICS export."
-        cta={{ label: 'Hôm nay', href: '/therapist/dashboard' }}
-      />
+    <div className="mx-auto max-w-6xl space-y-6">
+      {title}
 
-      {/* Stats — 4 EditorialStat */}
-      <section
-        className="ed-rise grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
-        style={{ animationDelay: '120ms' }}
-      >
-        <EditorialStat value={totalCount} caption="Buổi tổng" />
-        <EditorialStat value={completedCount} caption="Hoàn thành" severity="mild" />
-        <EditorialStat value={scheduledCount} caption="Sắp tới" severity="moderate" />
-        <EditorialStat value={recurringCount} caption="Recurring rules" />
-      </section>
-
-      {/* Toolbar — DateNavigator + Export */}
-      <EditorialSection
-        eyebrow="Điều hướng."
-        title={getLabel()}
-        meta={
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] text-slate-400">
-              {visibleConflicts.length > 0
-                ? `⚠ ${visibleConflicts.length} xung đột`
-                : 'Không có xung đột'}
-            </span>
-            <Button variant="outline" size="sm" onClick={handleExportIcs} className="gap-1.5">
-              <Download className="h-3.5 w-3.5" /> Export ICS
-            </Button>
-          </div>
-        }
-        animationDelay={200}
-      >
-        <div className="pt-2">
-          <DateNavigator
-            label={getLabel()}
-            view={view}
-            onPrev={handlePrev}
-            onNext={handleNext}
-            onToday={handleToday}
-            onViewChange={setView}
-          />
-        </div>
-      </EditorialSection>
-
-      {/* Conflict warning — modal pattern giữ nguyên */}
       {visibleConflicts.length > 0 && (
         <ConflictWarning
           conflicts={visibleConflicts}
@@ -275,51 +241,63 @@ export function SchedulePage() {
         />
       )}
 
-      {/* Calendar views — GIỮ NGUYÊN (functional grid UI)
-          Xem docs/followups/audit-result-schedule-questionbank.md */}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        {view === 'month' && (
-          <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tháng">
-            <MonthView
-              date={date}
-              sessions={visibleSessions}
-              conflicts={visibleConflicts}
-              onSessionClick={handleSessionClick}
-            />
-          </ScrollRegion>
-        )}
-        {view === 'week' && (
-          <ScrollRegion maxHeight="max-h-[calc(100vh-21rem)]" ariaLabel="Lịch tuần">
-            <WeekView
-              date={date}
-              sessions={visibleSessions}
-              conflicts={visibleConflicts}
-              onSessionClick={handleSessionClick}
-            />
-          </ScrollRegion>
-        )}
-        {view === 'day' && (
-          <ScrollRegion maxHeight="max-h-[calc(100vh-22rem)]" ariaLabel="Lịch ngày">
-            <DayView
-              date={date}
-              sessions={visibleSessions}
-              conflicts={visibleConflicts}
-              onSessionClick={handleSessionClick}
-            />
-          </ScrollRegion>
-        )}
-        {view === 'list' && (
-          <ScrollRegion maxHeight="max-h-[calc(100vh-20rem)]" ariaLabel="Danh sách buổi học">
-            <ListView
-              sessions={visibleSessions}
-              conflicts={visibleConflicts}
-              onSessionClick={handleSessionClick}
-            />
-          </ScrollRegion>
-        )}
-      </DndContext>
+      {/* The calendar is the protagonist: range label as a large title, one
+          toolbar, then the grid on a single surface. */}
+      <section className="ed-rise space-y-3" aria-label="Lịch">
+        <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900 tabular-nums">
+          {getLabel()}
+        </h2>
+        <DateNavigator
+          view={view}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onToday={handleToday}
+          onViewChange={setView}
+        />
 
-      {/* Modal — giữ nguyên (out of editorial scope) */}
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          {view === 'month' && (
+            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tháng" className={gridClass}>
+              <MonthView
+                date={date}
+                sessions={visibleSessions}
+                conflicts={visibleConflicts}
+                onSessionClick={handleSessionClick}
+              />
+            </ScrollRegion>
+          )}
+          {view === 'week' && (
+            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tuần" className={gridClass}>
+              <WeekView
+                date={date}
+                sessions={visibleSessions}
+                conflicts={visibleConflicts}
+                onSessionClick={handleSessionClick}
+              />
+            </ScrollRegion>
+          )}
+          {view === 'day' && (
+            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch ngày" className={gridClass}>
+              <DayView
+                date={date}
+                sessions={visibleSessions}
+                conflicts={visibleConflicts}
+                onSessionClick={handleSessionClick}
+              />
+            </ScrollRegion>
+          )}
+          {view === 'list' && (
+            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Danh sách buổi học">
+              <ListView
+                sessions={visibleSessions}
+                conflicts={visibleConflicts}
+                onSessionClick={handleSessionClick}
+              />
+            </ScrollRegion>
+          )}
+        </DndContext>
+      </section>
+
       <SessionDetailModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

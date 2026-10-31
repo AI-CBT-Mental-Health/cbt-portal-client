@@ -41,7 +41,7 @@ import { useMemo, useState } from 'react'
 
 import { QuizBuilder } from './QuizBuilder'
 
-import { Badge, Button, Card, Input } from '@/components/ui'
+import { Badge, Button, Checkbox, Dialog, DialogContent, DialogTitle, Input } from '@/components/ui'
 import {
   Select,
   SelectContent,
@@ -248,50 +248,53 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
 
   if (!open) return null
 
+  // shadcn Dialog (Radix): focus trap, Escape, click-outside and scroll lock.
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong `Card` bên dưới.
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
-    >
-      <Card
-        className="max-h-[90vh] w-full max-w-5xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose?.()
-        }}
+    <Dialog open={open} onOpenChange={(next) => !next && onClose?.()}>
+      <DialogContent
+        hideClose
+        aria-describedby={undefined}
+        className="max-w-5xl gap-0 overflow-hidden rounded-3xl border-0 p-0"
       >
-        <div className="flex items-center justify-between border-b bg-white p-4">
-          <div>
-            <h3 className="text-lg font-bold">{title}</h3>
+        <div className="flex items-center justify-between gap-4 border-b border-slate-900/[0.06] px-5 py-4">
+          <div className="min-w-0">
+            <DialogTitle className="truncate text-[17px] font-semibold leading-tight text-slate-900">
+              {title}
+            </DialogTitle>
             {/* Thanh tiến trình 3 bước */}
             <ol className="mt-1.5 flex items-center gap-2 text-xs">
               {STEPS.map((s, i) => (
                 <li key={s.key} className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'flex items-center gap-1 rounded-full px-2 py-0.5',
+                      'flex items-center gap-1 rounded-full px-2.5 py-1',
                       i === stepIndex
                         ? 'bg-brand-600 font-semibold text-white'
                         : i < stepIndex
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-gray-100 text-[var(--color-muted)]',
+                          ? 'bg-emerald-600/10 font-medium text-emerald-700'
+                          : 'bg-slate-900/[0.05] text-slate-600',
                     )}
                   >
                     {i < stepIndex ? <Check className="h-3 w-3" /> : <span>{i + 1}</span>}
                     {s.label}
                   </span>
-                  {i < STEPS.length - 1 && <span className="text-[var(--color-muted)]">›</span>}
+                  {i < STEPS.length - 1 && <span className="text-slate-400" aria-hidden="true">›</span>}
                 </li>
               ))}
             </ol>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Đóng">
-            <X className="h-4 w-4" />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="shrink-0 rounded-full bg-slate-900/[0.05] text-slate-600 hover:bg-slate-900/[0.08]"
+            onClick={onClose}
+            aria-label="Đóng"
+          >
+            <X />
           </Button>
         </div>
 
-        <div className="max-h-[70vh] overflow-y-auto p-4">
+        <div className="max-h-[70vh] overflow-y-auto p-5">
           {step === 'builder' && (
             <QuizBuilder
               initialQuiz={{ title: title ? `${title} — Quiz` : '' }}
@@ -306,7 +309,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
               {/* Ngữ cảnh buổi hẹn: bác sĩ mở từ lịch thì thấy ngay đang giao
                   cho ai, khoá nào, buổi nào — không phải suy ra. */}
               {courseContext?.enrollment?.courseId && (
-                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/60 p-3 text-xs">
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-brand-600/[0.06] p-3 text-xs">
                   <Calendar className="h-4 w-4 shrink-0 text-brand-600" />
                   <span className="font-semibold">Buổi hẹn này đã gắn sẵn:</span>
                   <Badge variant="brand">{curricula.find((x) => x.id === courseContext.enrollment.courseId)?.shortTitle || curricula.find((x) => x.id === courseContext.enrollment.courseId)?.title || 'Chương trình'}</Badge>
@@ -320,7 +323,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                   Giao cho bệnh nhân nào? ({selected.length} đã chọn)
                 </div>
                 {myClients.length === 0 ? (
-                  <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
                     Chưa có bệnh nhân nào trong danh sách của bạn.
                   </p>
                 ) : (
@@ -337,18 +340,17 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                           key={c.id}
                           htmlFor={inputId}
                           className={cn(
-                            'flex cursor-pointer items-start gap-2 rounded-lg border p-3 transition',
+                            'flex cursor-pointer items-start gap-2.5 rounded-2xl p-3.5 transition-colors',
                             checked
-                              ? 'border-brand-500 bg-brand-50'
-                              : 'border-[var(--color-border)] hover:border-brand-300',
+                              ? 'bg-brand-600/[0.08] ring-1 ring-brand-600/30'
+                              : 'bg-slate-900/[0.03] hover:bg-slate-900/[0.05]',
                           )}
                         >
-                          <input
+                          <Checkbox
                             id={inputId}
-                            type="checkbox"
                             checked={checked}
-                            onChange={() => toggleClient(c.id)}
-                            className="mt-0.5 accent-brand-500"
+                            onCheckedChange={() => toggleClient(c.id)}
+                            className="mt-0.5 border-slate-300 data-[state=checked]:border-brand-600 data-[state=checked]:bg-brand-600 data-[state=checked]:text-white"
                           />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">
@@ -393,7 +395,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
               </div>
 
               {error && (
-                <p className="rounded bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{error}</p>
               )}
             </div>
           )}
@@ -412,23 +414,23 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
         {/* Chân modal: điều hướng bước, chỉ hiện ở 2 bước sau vì bước 1 do
             QuizBuilder tự quản lý nút của nó. */}
         {step !== 'builder' && (
-          <div className="flex items-center justify-between gap-2 border-t bg-brand-50/30 p-4">
-            <Button variant="outline" onClick={() => setStep(stepIndex === 2 ? 'clients' : 'builder')}>
-              <ArrowLeft className="mr-1 h-4 w-4" /> Quay lại
+          <div className="flex items-center justify-between gap-2 border-t border-slate-900/[0.06] bg-slate-50/80 px-5 py-4">
+            <Button variant="tinted" onClick={() => setStep(stepIndex === 2 ? 'clients' : 'builder')}>
+              <ArrowLeft aria-hidden="true" /> Quay lại
             </Button>
             {step === 'clients' ? (
-              <Button variant="brand" onClick={goConfirm}>
-                Tiếp tục <ArrowRight className="mr-1 h-4 w-4" />
+              <Button variant="brand" className="rounded-full" onClick={goConfirm}>
+                Tiếp tục <ArrowRight aria-hidden="true" />
               </Button>
             ) : (
-              <Button variant="brand" onClick={handleAssign}>
-                <Send className="mr-1 h-4 w-4" /> Giao bài tập
+              <Button variant="brand" className="rounded-full" onClick={handleAssign}>
+                <Send aria-hidden="true" /> Giao bài tập
               </Button>
             )}
           </div>
         )}
-      </Card>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 

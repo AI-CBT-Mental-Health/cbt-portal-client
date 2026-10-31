@@ -9,6 +9,7 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Upload,
 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -216,9 +217,28 @@ export function AdminLibraryPage() {
                         )}
                       </div>
                     </div>
-                    <Button variant="tinted" size="sm">
-                      <Download aria-hidden="true" /> Tải xuống
-                    </Button>
+                    {h.fileUrl ? (
+                      <Button asChild variant="tinted" size="sm">
+                        <a
+                          href={h.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={h.fileName || undefined}
+                          aria-label={`Tải xuống ${h.fileName || h.title}`}
+                        >
+                          <Download aria-hidden="true" /> Tải xuống
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="tinted"
+                        size="sm"
+                        onClick={() => openEdit(h)}
+                        title="Handout này chưa có tệp — bấm để tải tệp lên"
+                      >
+                        <Upload aria-hidden="true" /> Tải tệp lên
+                      </Button>
+                    )}
                   </div>
                 )
               })}

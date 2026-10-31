@@ -10,7 +10,6 @@ import { Button, Input } from '@/components/ui'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
 
-
 export function HotspotEditor({ question, onChange, onRemove, index }) {
   return (
     <QuestionShell
@@ -21,7 +20,12 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
       index={index}
     >
       <div className="space-y-1.5">
-        <label htmlFor={`hs-${index}-image`} className="text-xs font-semibold text-[var(--color-muted)]">URL hình ảnh *</label>
+        <label
+          htmlFor={`hs-${index}-image`}
+          className="text-xs font-semibold text-[var(--color-muted)]"
+        >
+          URL hình ảnh *
+        </label>
         <Input
           id={`hs-${index}-image`}
           value={question.image}
@@ -33,7 +37,9 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
 
       {question.image && (
         <div className="space-y-1.5">
-          <span className="text-xs font-semibold text-[var(--color-muted)]">Xem trước + Điểm nóng</span>
+          <span className="text-xs font-semibold text-[var(--color-muted)]">
+            Xem trước + Điểm nóng
+          </span>
           <div className="relative inline-block max-w-full rounded border bg-brand-50/30">
             <img
               src={toCdnUrl(question.image, { w: 800, c: 'limit' })}
@@ -54,7 +60,12 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
                       ? 'border-emerald-500 bg-emerald-500/40'
                       : 'border-amber-500 bg-amber-500/40',
                   )}
-                  style={{ left: `${hs.x}%`, top: `${hs.y}%`, width: `${hs.w}%`, height: `${hs.h}%` }}
+                  style={{
+                    left: `${hs.x}%`,
+                    top: `${hs.y}%`,
+                    width: `${hs.w}%`,
+                    height: `${hs.h}%`,
+                  }}
                 >
                   {hs.label}
                 </div>
@@ -84,8 +95,9 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
                 className="h-8 text-sm"
               />
               <div className="grid grid-cols-4 gap-1">
-                <input
+                <Input
                   type="number"
+                  aria-label="Toạ độ x (%)"
                   value={hs.x}
                   onChange={(e) => {
                     const next = [...question.hotspots]
@@ -95,8 +107,9 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
                   placeholder="x"
                   className="h-8 rounded border px-1 text-center text-xs"
                 />
-                <input
+                <Input
                   type="number"
+                  aria-label="Toạ độ y (%)"
                   value={hs.y}
                   onChange={(e) => {
                     const next = [...question.hotspots]
@@ -106,8 +119,9 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
                   placeholder="y"
                   className="h-8 rounded border px-1 text-center text-xs"
                 />
-                <input
+                <Input
                   type="number"
+                  aria-label="Chiều rộng (%)"
                   value={hs.w}
                   onChange={(e) => {
                     const next = [...question.hotspots]
@@ -117,8 +131,9 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
                   placeholder="w"
                   className="h-8 rounded border px-1 text-center text-xs"
                 />
-                <input
+                <Input
                   type="number"
+                  aria-label="Chiều cao (%)"
                   value={hs.h}
                   onChange={(e) => {
                     const next = [...question.hotspots]
@@ -170,7 +185,14 @@ export function HotspotEditor({ question, onChange, onRemove, index }) {
             onChange({
               hotspots: [
                 ...question.hotspots,
-                { id: `${question.id}-h${question.hotspots.length + 1}-${Date.now()}`, label: '', x: 0, y: 0, w: 20, h: 20 },
+                {
+                  id: `${question.id}-h${question.hotspots.length + 1}-${Date.now()}`,
+                  label: '',
+                  x: 0,
+                  y: 0,
+                  w: 20,
+                  h: 20,
+                },
               ],
             })
           }

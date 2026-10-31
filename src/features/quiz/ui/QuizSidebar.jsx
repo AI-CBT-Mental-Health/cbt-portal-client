@@ -13,8 +13,8 @@ import { Brain, Check } from 'lucide-react'
 
 import { CircularTimer } from './CircularTimer'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-
 
 /**
  * @param {object} props
@@ -46,9 +46,7 @@ export function QuizSidebar({
           <Brain className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] text-[var(--color-muted)]">
-            CBT Quiz
-          </p>
+          <p className="text-[11px] text-[var(--color-muted)]">CBT Quiz</p>
           <p className="truncate text-sm font-bold">{quizTitle}</p>
         </div>
       </div>
@@ -61,24 +59,18 @@ export function QuizSidebar({
             timeLeft={timer}
             content={`${String(activeNumber).padStart(2, '0')}/${String(questions.length).padStart(2, '0')}`}
           />
-          <p className="text-xs font-medium text-[var(--color-muted)]">
-            Thời gian còn lại
-          </p>
+          <p className="text-xs font-medium text-[var(--color-muted)]">Thời gian còn lại</p>
         </div>
       )}
 
       {/* Progress summary khi không có timer */}
       {totalTime === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-lg bg-brand-50 px-4 py-3">
-          <p className="text-[11px] font-semibold text-brand-700">
-            Tiến độ
-          </p>
+          <p className="text-[11px] font-semibold text-brand-700">Tiến độ</p>
           <p className="font-mono text-2xl font-bold tabular-nums text-brand-700">
             {String(activeNumber).padStart(2, '0')}/{String(questions.length).padStart(2, '0')}
           </p>
-          <p className="text-xs text-[var(--color-muted)]">
-            Không giới hạn thời gian
-          </p>
+          <p className="text-xs text-[var(--color-muted)]">Không giới hạn thời gian</p>
         </div>
       )}
 
@@ -89,14 +81,14 @@ export function QuizSidebar({
           const answered = isAnswered(q.id)
           return (
             <li key={q.id}>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 onClick={() => onSelectQuestion(idx)}
                 aria-current={isActive ? 'true' : undefined}
                 className={cn(
-                  'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition',
+                  'h-auto w-full justify-start gap-2 rounded-lg px-3 py-2 text-left text-sm font-normal [&_svg]:size-3',
                   isActive
-                    ? 'bg-brand-50 font-semibold text-brand-700'
+                    ? 'bg-brand-50 font-semibold text-brand-700 hover:bg-brand-50'
                     : 'hover:bg-[var(--color-surface-2)]',
                 )}
               >
@@ -110,14 +102,10 @@ export function QuizSidebar({
                         : 'bg-[var(--color-surface-2)] text-[var(--color-muted)]',
                   )}
                 >
-                  {answered && !isActive ? (
-                    <Check className="h-3 w-3" />
-                  ) : (
-                    idx + 1
-                  )}
+                  {answered && !isActive ? <Check className="h-3 w-3" /> : idx + 1}
                 </span>
                 <span className="flex-1 truncate text-xs">{q.prompt}</span>
-              </button>
+              </Button>
             </li>
           )
         })}

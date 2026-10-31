@@ -26,7 +26,19 @@ import { useState } from 'react'
 
 import { RecurringRuleEditor } from './RecurringRuleEditor'
 
-import { Badge, Button, Card, CardContent, Input, Textarea } from '@/components/ui'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Input,
+  Textarea,
+} from '@/components/ui'
 import {
   Select,
   SelectContent,
@@ -55,6 +67,13 @@ import { formatConflictReason } from '@/features/schedule/domain/conflictMessage
  * @param {{ curricula?: object[] }} curriculaData
  * @returns {object|null}
  */
+const STATUS_LABELS = {
+  scheduled: 'Sắp tới',
+  in_progress: 'Đang diễn ra',
+  completed: 'Hoàn thành',
+  cancelled: 'Đã hủy',
+}
+
 function findCurriculumForSession(session, curriculaData) {
   if (!session?.courseId) return null
   return (curriculaData?.curricula || []).find((c) => c.id === session.courseId) || null
@@ -99,9 +118,7 @@ export function SessionDetailModal({
    * BUG P0 đã sửa: mở modal "Tạo buổi mới" phải vào thẳng chế độ edit, nếu
    * không sẽ thấy form trống ở read mode và bấm Lưu không được.
    */
-  const [lastSessionKey, setLastSessionKey] = useState(
-    /** @type {string|null} */ (null),
-  )
+  const [lastSessionKey, setLastSessionKey] = useState(/** @type {string|null} */ (null))
   const sessionKey = `${session?.id ?? ''}|${isCreating ? 'new' : 'edit'}`
   if (lastSessionKey !== sessionKey) {
     // Cả lần đầu mount lẫn khi đổi buổi đều reset như nhau.
@@ -143,9 +160,7 @@ export function SessionDetailModal({
     //     giây trước khi BE rollback.
     if (conflicts.length > 0) {
       const reason = conflicts.map(formatConflictReason).join(' ')
-      setSaveError(
-        `Không thể ${isCreating ? 'tạo' : 'lưu'} buổi học vì trùng lịch. ${reason}`,
-      )
+      setSaveError(`Không thể ${isCreating ? 'tạo' : 'lưu'} buổi học vì trùng lịch. ${reason}`)
       return
     }
 
@@ -197,473 +212,472 @@ export function SessionDetailModal({
     ? new Date(draft.scheduledAt).toTimeString().slice(0, 5)
     : '09:00'
 
+  // shadcn Dialog (Radix): focus trap, Escape, click-outside and scroll lock
+  // come from the primitive instead of a hand-rolled overlay.
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- lớp phủ nền chỉ bắt click để đóng modal; phần tương tác thật nằm trong `Card` bên dưới.
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
-    >
-      <Card
-        className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] shadow-[var(--shadow-card)]"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose?.()
-        }}
-      >
-        <div className="flex items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface-2)] px-5 py-4">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-brand-500" />
-            <h3
-              className="text-[18px] font-medium text-slate-900"
+    <>
+      <Dialog open={open} onOpenChange={(next) => !next && onClose?.()}>
+        <DialogContent
+          hideClose
+          aria-describedby={undefined}
+          className="max-w-2xl gap-0 overflow-hidden rounded-3xl border-0 p-0"
+        >
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-5 py-4">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-brand-600" aria-hidden="true" />
+              <DialogTitle className="text-[17px] font-semibold leading-tight text-slate-900">
+                {mode === 'read'
+                  ? 'Chi tiết buổi học'
+                  : isCreating
+                    ? 'Tạo buổi học mới'
+                    : 'Chỉnh sửa buổi học'}
+              </DialogTitle>
+              <Badge
+                variant={
+                  session.status === 'completed'
+                    ? 'success'
+                    : session.status === 'cancelled'
+                      ? 'danger'
+                      : 'info'
+                }
+              >
+                {STATUS_LABELS[session.status] || session.status}
+              </Badge>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full bg-slate-900/[0.05] text-slate-600 hover:bg-slate-900/[0.08]"
+              onClick={onClose}
+              aria-label="Đóng"
             >
-              {mode === 'read'
-                ? 'Chi tiết buổi học'
-                : isCreating
-                  ? 'Tạo buổi học mới'
-                  : 'Chỉnh sửa buổi học'}
-            </h3>
-            <Badge variant={session.status === 'completed' ? 'success' : session.status === 'cancelled' ? 'danger' : 'info'}>
-              {session.status}
-            </Badge>
+              <X />
+            </Button>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Đóng">
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
 
-        <CardContent className="max-h-[70vh] space-y-3 overflow-y-auto p-4">
-          {mode === 'read' ? (
-            <>
-              <div>
-                <h2
-                  className="text-[20px] font-medium text-slate-900"
-                >
-                  {session.title}
-                </h2>
-                {session.description && (
-                  <p className="mt-1 text-sm text-[var(--color-muted)]">{session.description}</p>
-                )}
-              </div>
+          <div className="max-h-[70vh] space-y-3 overflow-y-auto p-5">
+            {mode === 'read' ? (
+              <>
+                <div>
+                  <h2 className="text-[20px] font-medium text-slate-900">{session.title}</h2>
+                  {session.description && (
+                    <p className="mt-1 text-sm text-[var(--color-muted)]">{session.description}</p>
+                  )}
+                </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <InfoRow icon={<Clock className="h-4 w-4" />} label="Thời gian">
-                  {formatVietnamese(session.scheduledAt)} ·{' '}
-                  {formatTime(session.scheduledAt)} ({session.duration} phút)
-                </InfoRow>
-                {session.clientName && (
-                  <InfoRow icon={<Users className="h-4 w-4" />} label="Khách hàng">
-                    {session.clientName}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InfoRow icon={<Clock className="h-4 w-4" />} label="Thời gian">
+                    {formatVietnamese(session.scheduledAt)} · {formatTime(session.scheduledAt)} (
+                    {session.duration} phút)
                   </InfoRow>
-                )}
-                {session.location && (
-                  <InfoRow icon={<MapPin className="h-4 w-4" />} label="Địa điểm">
-                    {session.location}
-                  </InfoRow>
-                )}
-                {/* Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất: Chat ẩn danh
+                  {session.clientName && (
+                    <InfoRow icon={<Users className="h-4 w-4" />} label="Khách hàng">
+                      {session.clientName}
+                    </InfoRow>
+                  )}
+                  {session.location && (
+                    <InfoRow icon={<MapPin className="h-4 w-4" />} label="Địa điểm">
+                      {session.location}
+                    </InfoRow>
+                  )}
+                  {/* Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất: Chat ẩn danh
                     (xem `sessionTypes.js`). Field cố định, không cho chọn. */}
-                <InfoRow icon={<Calendar className="h-4 w-4" />} label="Hình thức">
-                  Chat ẩn danh
-                </InfoRow>
-              </div>
+                  <InfoRow icon={<Calendar className="h-4 w-4" />} label="Hình thức">
+                    Chat ẩn danh
+                  </InfoRow>
+                </div>
 
-              {/* Buổi học đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
-              {readPreview && <SessionPreview session={readPreview} />}
+                {/* Buổi học đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
+                {readPreview && <SessionPreview session={readPreview} />}
 
-              {/* Ghi chú lâm sàng: bài tập KHÔNG nằm trong giáo trình. Bác sĩ giao
+                {/* Ghi chú lâm sàng: bài tập KHÔNG nằm trong giáo trình. Bác sĩ giao
                   riêng cho bệnh nhân này ở buổi này, tuỳ tình trạng họ — xem
                   `src/features/treatment/domain/homeworkPolicy.js`. */}
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
-                <div className="text-xs font-semibold text-blue-800">Bài tập buổi này</div>
-                <p className="mt-0.5 text-[11px] text-blue-700">
-                  Chưa gán bài tập sẵn. Soạn và giao riêng cho {session.clientName || 'bệnh nhân'} dựa trên
-                  đánh giá tình trạng họ.
-                </p>
-                <Button
-                  variant="brand"
-                  size="sm"
-                  className="mt-2"
-                  onClick={() => setQuizDialogOpen(true)}
-                >
-                  <FileQuestion className="mr-1.5 h-4 w-4" /> Soạn &amp; giao bài tập
-                </Button>
-              </div>
-
-              {session.notes && (
-                <div>
-                  <div className="text-xs font-semibold text-[var(--color-muted)]">Ghi chú</div>
-                  <p className="mt-1 rounded bg-brand-50/50 p-2 text-sm">{session.notes}</p>
-                </div>
-              )}
-
-              {session.recurringRuleId && (
-                <div className="flex items-center gap-2 rounded bg-blue-50 p-2 text-xs">
-                  <Badge variant="info">Lặp lại</Badge>
-                  Mã quy tắc: <code>{session.recurringRuleId}</code>
-                </div>
-              )}
-
-              {conflicts.length > 0 && (
-                <div className="rounded-md border-2 border-red-300 bg-red-50 p-2 text-xs text-red-900">
-                  <strong>⚠ {conflicts.length} xung đột:</strong>
-                  <ul className="mt-1 list-disc pl-4">
-                    {conflicts.map((c, i) => (
-                      <li key={i}>
-                        {formatConflictReason(c)} (severity: {detectSeverity(c.overlapMin)})
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="space-y-6">
-              {/* ── 1. Hero — title + meta ── */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="sd-title"
-                  className="text-[11px] font-medium text-slate-500"
-                >
-                  Tiêu đề <span className="text-rose-500">*</span>
-                </label>
-                <Input
-                  id="sd-title"
-                  value={draft.title}
-                  onChange={(e) => {
-                    setTitleError('')
-                    update({ title: e.target.value })
-                  }}
-                  placeholder="VD: Buổi 3 — Nhận diện suy nghĩ tự động"
-                  className={`h-10 text-[16px] ${
-                    titleError ? 'border-rose-400 focus:border-rose-500' : ''
-                  }`}
-                />
-                {titleError && (
-                  <p className="flex items-center gap-1 text-xs text-rose-600">
-                    <AlertCircle className="h-3 w-3" /> {titleError}
+                <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                  <div className="text-xs font-semibold text-blue-800">Bài tập buổi này</div>
+                  <p className="mt-0.5 text-[11px] text-blue-700">
+                    Chưa gán bài tập sẵn. Soạn và giao riêng cho {session.clientName || 'bệnh nhân'}{' '}
+                    dựa trên đánh giá tình trạng họ.
                   </p>
-                )}
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Chat ẩn danh
-                  </span>
-                  {draft.clientName && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>Khách hàng: {draft.clientName}</span>
-                    </>
-                  )}
-                  {draft.courseId && linkedSession && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>Đã gắn: {linkedSession.shortTitle || linkedSession.title}</span>
-                    </>
-                  )}
-                </p>
-              </div>
-
-              {/* ── 2. Schedule — date | time | duration (chip) + conflict inline ── */}
-              <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4">
-                <div className="mb-3 text-[11px] font-medium text-slate-500">
-                  Thời gian
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => setQuizDialogOpen(true)}
+                  >
+                    <FileQuestion className="mr-1.5 h-4 w-4" /> Soạn &amp; giao bài tập
+                  </Button>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
-                  <div className="space-y-1.5">
-                    <label htmlFor="sd-date" className="text-[11px] font-medium text-slate-500">
-                      Ngày
-                    </label>
-                    <Input
-                      id="sd-date"
-                      type="date"
-                      value={dateValue}
-                      onChange={(e) => {
-                        const newDate = new Date(draft.scheduledAt)
-                        const [y, m, d2] = e.target.value.split('-')
-                        newDate.setFullYear(Number(y), Number(m) - 1, Number(d2))
-                        update({ scheduledAt: newDate.toISOString() })
-                      }}
-                      className="h-10 text-sm"
-                    />
+
+                {session.notes && (
+                  <div>
+                    <div className="text-xs font-semibold text-[var(--color-muted)]">Ghi chú</div>
+                    <p className="mt-1 rounded bg-brand-50/50 p-2 text-sm">{session.notes}</p>
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="sd-time" className="text-[11px] font-medium text-slate-500">
-                      Giờ
-                    </label>
-                    <Input
-                      id="sd-time"
-                      type="time"
-                      value={timeValue}
-                      onChange={(e) => {
-                        const [h, m] = e.target.value.split(':')
-                        const newDate = new Date(draft.scheduledAt)
-                        newDate.setHours(Number(h), Number(m), 0, 0)
-                        update({ scheduledAt: newDate.toISOString() })
-                      }}
-                      className="h-10 text-sm"
-                    />
+                )}
+
+                {session.recurringRuleId && (
+                  <div className="flex items-center gap-2 rounded bg-blue-50 p-2 text-xs">
+                    <Badge variant="info">Lặp lại</Badge>
+                    Mã quy tắc: <code>{session.recurringRuleId}</code>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-medium text-slate-500">
-                      Thời lượng
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {[30, 45, 50, 60, 90].map((preset) => {
-                        const isActive = draft.duration === preset
-                        return (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => update({ duration: preset })}
-                            className={`h-10 min-w-[3rem] rounded-md border px-2 text-sm font-medium transition ${
-                              isActive
-                                ? 'border-brand-500 bg-brand-500 text-white'
-                                : 'border-slate-300 bg-white text-slate-700 hover:border-brand-400 hover:text-brand-700'
-                            }`}
-                            aria-pressed={isActive}
-                          >
-                            {preset}
-                          </button>
-                        )
-                      })}
+                )}
+
+                {conflicts.length > 0 && (
+                  <div className="rounded-md border-2 border-red-300 bg-red-50 p-2 text-xs text-red-900">
+                    <strong>⚠ {conflicts.length} xung đột:</strong>
+                    <ul className="mt-1 list-disc pl-4">
+                      {conflicts.map((c, i) => (
+                        <li key={i}>
+                          {formatConflictReason(c)} (severity: {detectSeverity(c.overlapMin)})
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="space-y-6">
+                {/* ── 1. Hero — title + meta ── */}
+                <div className="space-y-2">
+                  <label htmlFor="sd-title" className="text-[11px] font-medium text-slate-500">
+                    Tiêu đề <span className="text-rose-500">*</span>
+                  </label>
+                  <Input
+                    id="sd-title"
+                    value={draft.title}
+                    onChange={(e) => {
+                      setTitleError('')
+                      update({ title: e.target.value })
+                    }}
+                    placeholder="VD: Buổi 3 — Nhận diện suy nghĩ tự động"
+                    className={`h-10 text-[16px] ${
+                      titleError ? 'border-rose-400 focus:border-rose-500' : ''
+                    }`}
+                  />
+                  {titleError && (
+                    <p className="flex items-center gap-1 text-xs text-rose-600">
+                      <AlertCircle className="h-3 w-3" /> {titleError}
+                    </p>
+                  )}
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Chat ẩn danh
+                    </span>
+                    {draft.clientName && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>Khách hàng: {draft.clientName}</span>
+                      </>
+                    )}
+                    {draft.courseId && linkedSession && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>Đã gắn: {linkedSession.shortTitle || linkedSession.title}</span>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                {/* ── 2. Schedule — date | time | duration (chip) + conflict inline ── */}
+                <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4">
+                  <div className="mb-3 text-[11px] font-medium text-slate-500">Thời gian</div>
+                  <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
+                    <div className="space-y-1.5">
+                      <label htmlFor="sd-date" className="text-[11px] font-medium text-slate-500">
+                        Ngày
+                      </label>
                       <Input
-                        type="number"
-                        value={draft.duration}
-                        onChange={(e) => update({ duration: Number(e.target.value) })}
-                        min="15"
-                        max="240"
-                        step="5"
-                        className="h-10 w-16 text-center text-sm"
-                        title="Tự đặt (phút)"
-                        aria-label="Thời lượng tuỳ chỉnh"
+                        id="sd-date"
+                        type="date"
+                        value={dateValue}
+                        onChange={(e) => {
+                          const newDate = new Date(draft.scheduledAt)
+                          const [y, m, d2] = e.target.value.split('-')
+                          newDate.setFullYear(Number(y), Number(m) - 1, Number(d2))
+                          update({ scheduledAt: newDate.toISOString() })
+                        }}
+                        className="h-10 text-sm"
                       />
                     </div>
-                  </div>
-                </div>
-
-                {/* Conflict inline — compact 1 dòng + expand details. Trước đây là
-                    banner đỏ full-width chiếm nhiều chỗ; nay gom vào dưới datetime
-                    vì conflict phụ thuộc trực tiếp vào 3 trường này. */}
-                {conflicts.length > 0 && (
-                  <div
-                    className="mt-3 flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs text-rose-900"
-                    data-testid="session-conflict-banner"
-                    role="alert"
-                  >
-                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">
-                        Trùng với {conflicts.length} buổi đã có
-                        {conflicts[0]?.existing?.title
-                          ? ` — “${conflicts[0].existing.title}”`
-                          : ''}
-                        {conflicts.length > 1 ? ` (+${conflicts.length - 1})` : ''}
-                      </p>
-                      <ul className="mt-0.5 space-y-0.5 text-[11px] text-rose-800">
-                        {conflicts.slice(0, 2).map((c, i) => (
-                          <li key={i}>• {formatConflictReason(c)}</li>
-                        ))}
-                        {conflicts.length > 2 && (
-                          <li className="italic text-rose-700">
-                            + {conflicts.length - 2} xung đột khác…
-                          </li>
-                        )}
-                      </ul>
+                    <div className="space-y-1.5">
+                      <label htmlFor="sd-time" className="text-[11px] font-medium text-slate-500">
+                        Giờ
+                      </label>
+                      <Input
+                        id="sd-time"
+                        type="time"
+                        value={timeValue}
+                        onChange={(e) => {
+                          const [h, m] = e.target.value.split(':')
+                          const newDate = new Date(draft.scheduledAt)
+                          newDate.setHours(Number(h), Number(m), 0, 0)
+                          update({ scheduledAt: newDate.toISOString() })
+                        }}
+                        className="h-10 text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="text-[11px] font-medium text-slate-500">Thời lượng</div>
+                      <div className="flex flex-wrap gap-1">
+                        {[30, 45, 50, 60, 90].map((preset) => {
+                          const isActive = draft.duration === preset
+                          return (
+                            <Button
+                              key={preset}
+                              variant={isActive ? 'brand' : 'tinted'}
+                              size="sm"
+                              className="min-w-12"
+                              onClick={() => update({ duration: preset })}
+                              aria-pressed={isActive}
+                            >
+                              {preset}
+                            </Button>
+                          )
+                        })}
+                        <Input
+                          type="number"
+                          value={draft.duration}
+                          onChange={(e) => update({ duration: Number(e.target.value) })}
+                          min="15"
+                          max="240"
+                          step="5"
+                          className="h-10 w-16 text-center text-sm"
+                          title="Tự đặt (phút)"
+                          aria-label="Thời lượng tuỳ chỉnh"
+                        />
+                      </div>
                     </div>
                   </div>
-                )}
-              </div>
 
-              {/* ── 3. Content — client + location (2-col) + curriculum (full) ── */}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="sd-client"
-                    className="text-[11px] font-medium text-slate-500"
-                  >
-                    Khách hàng
-                  </label>
-                  <Input
-                    id="sd-client"
-                    value={draft.clientName || ''}
-                    onChange={(e) => update({ clientName: e.target.value })}
-                    className="h-9 text-sm"
-                  />
+                  {/* Conflict inline — compact 1 dòng + expand details. Trước đây là
+                    banner đỏ full-width chiếm nhiều chỗ; nay gom vào dưới datetime
+                    vì conflict phụ thuộc trực tiếp vào 3 trường này. */}
+                  {conflicts.length > 0 && (
+                    <div
+                      className="mt-3 flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs text-rose-900"
+                      data-testid="session-conflict-banner"
+                      role="alert"
+                    >
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">
+                          Trùng với {conflicts.length} buổi đã có
+                          {conflicts[0]?.existing?.title
+                            ? ` — “${conflicts[0].existing.title}”`
+                            : ''}
+                          {conflicts.length > 1 ? ` (+${conflicts.length - 1})` : ''}
+                        </p>
+                        <ul className="mt-0.5 space-y-0.5 text-[11px] text-rose-800">
+                          {conflicts.slice(0, 2).map((c, i) => (
+                            <li key={i}>• {formatConflictReason(c)}</li>
+                          ))}
+                          {conflicts.length > 2 && (
+                            <li className="italic text-rose-700">
+                              + {conflicts.length - 2} xung đột khác…
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="sd-location"
-                    className="text-[11px] font-medium text-slate-500"
-                  >
-                    Địa điểm <span className="font-normal normal-case text-slate-400">(tuỳ chọn)</span>
-                  </label>
-                  <Input
-                    id="sd-location"
-                    value={draft.location || ''}
-                    onChange={(e) => update({ location: e.target.value })}
-                    placeholder="Bỏ trống nếu chat online"
-                    className="h-9 text-sm"
-                  />
-                </div>
-              </div>
+                {/* ── 3. Content — client + location (2-col) + curriculum (full) ── */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="sd-client" className="text-[11px] font-medium text-slate-500">
+                      Khách hàng
+                    </label>
+                    <Input
+                      id="sd-client"
+                      value={draft.clientName || ''}
+                      onChange={(e) => update({ clientName: e.target.value })}
+                      className="h-9 text-sm"
+                    />
+                  </div>
 
-              {/* Gắn buổi hẹn vào 1 buổi học trong curriculum để kiểm soát
+                  <div className="space-y-1.5">
+                    <label htmlFor="sd-location" className="text-[11px] font-medium text-slate-500">
+                      Địa điểm{' '}
+                      <span className="font-normal normal-case text-slate-400">(tuỳ chọn)</span>
+                    </label>
+                    <Input
+                      id="sd-location"
+                      value={draft.location || ''}
+                      onChange={(e) => update({ location: e.target.value })}
+                      placeholder="Bỏ trống nếu chat online"
+                      className="h-9 text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Gắn buổi hẹn vào 1 buổi học trong curriculum để kiểm soát
                   nội dung dạy và cho người dùng xem trước tài liệu. */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="sd-course"
-                  className="text-[11px] font-medium text-slate-500"
-                >
-                  Gắn buổi học <span className="font-normal normal-case text-slate-400">(tuỳ chọn — để xem trước tài liệu)</span>
-                </label>
-                <Select
-                  id="sd-course"
-                  value={draft.courseId || ''}
-                  onValueChange={(courseId) => {
-                    update({ courseId, sessionNumber: courseId ? draft.sessionNumber || 1 : undefined })
-                  }}
-                >
-                  <SelectTrigger
-                    id="sd-course"
-                    className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                  >
-                    <SelectValue placeholder="— Chưa gắn —" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">— Chưa gắn —</SelectItem>
-                    {(curriculaData?.curricula || []).map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.shortTitle || c.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {draft.courseId && linkedSession && (
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="sd-session-num"
-                    className="text-[11px] font-medium text-slate-500"
-                  >
-                    Buổi thứ mấy
+                  <label htmlFor="sd-course" className="text-[11px] font-medium text-slate-500">
+                    Gắn buổi học{' '}
+                    <span className="font-normal normal-case text-slate-400">
+                      (tuỳ chọn — để xem trước tài liệu)
+                    </span>
                   </label>
                   <Select
-                    id="sd-session-num"
-                    value={String(draft.sessionNumber || 1)}
-                    onValueChange={(v) => update({ sessionNumber: Number(v) })}
+                    id="sd-course"
+                    value={draft.courseId || ''}
+                    onValueChange={(courseId) => {
+                      update({
+                        courseId,
+                        sessionNumber: courseId ? draft.sessionNumber || 1 : undefined,
+                      })
+                    }}
                   >
                     <SelectTrigger
-                      id="sd-session-num"
+                      id="sd-course"
                       className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
-                      <SelectValue />
+                      <SelectValue placeholder="— Chưa gắn —" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(linkedSession.sessions || []).map((s) => (
-                        <SelectItem key={s.number} value={String(s.number)}>
-                          Buổi {s.number} — {s.title}
+                      <SelectItem value="">— Chưa gắn —</SelectItem>
+                      {(curriculaData?.curricula || []).map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.shortTitle || c.title}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-              )}
 
-              {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
-
-              {/* Notes + Recurring — gom vào 'Thêm' section, gọn nhất có thể. */}
-              <details className="group rounded-[var(--radius-card)] border border-[var(--color-border)] bg-white">
-                <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium text-slate-700 transition hover:text-brand-700">
-                  <span className="flex items-center gap-2">
-                    <Edit className="h-3.5 w-3.5 text-slate-400 group-open:text-brand-500" />
-                    Thêm ghi chú &amp; lặp lại
-                  </span>
-                  <span className="text-[11px] text-slate-400 group-open:hidden">
-                    Mở
-                  </span>
-                  <span className="hidden text-[11px] text-slate-400 group-open:inline">
-                    Đóng
-                  </span>
-                </summary>
-                <div className="space-y-3 border-t border-[var(--color-border)] p-4">
+                {draft.courseId && linkedSession && (
                   <div className="space-y-1.5">
                     <label
-                      htmlFor="sd-notes"
+                      htmlFor="sd-session-num"
                       className="text-[11px] font-medium text-slate-500"
                     >
-                      Ghi chú lâm sàng
+                      Buổi thứ mấy
                     </label>
-                    <Textarea
-                      id="sd-notes"
-                      value={draft.notes || ''}
-                      onChange={(e) => update({ notes: e.target.value })}
-                      rows={3}
-                      placeholder="Mục tiêu buổi học, dặn dò đặc biệt, hoặc context cần nhớ…"
-                      className="text-sm"
-                    />
+                    <Select
+                      id="sd-session-num"
+                      value={String(draft.sessionNumber || 1)}
+                      onValueChange={(v) => update({ sessionNumber: Number(v) })}
+                    >
+                      <SelectTrigger
+                        id="sd-session-num"
+                        className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(linkedSession.sessions || []).map((s) => (
+                          <SelectItem key={s.number} value={String(s.number)}>
+                            Buổi {s.number} — {s.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <RecurringRuleEditor
-                    rule={draft.recurringRule}
-                    onChange={(rule) => update({ recurringRule: rule })}
-                  />
-                </div>
-              </details>
-            </div>
-          )}
-        </CardContent>
+                )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface-2)] px-5 py-4">
-          {mode === 'read' ? (
-            <>
-              {/* BUG P0: buổi đang soạn chưa lưu thì không có nút Xoá. */}
-              {!isCreating && (
-                <Button variant="ghost" onClick={handleDelete} className="text-red-500" disabled={isSaving}>
-                  <Trash2 className="mr-1 h-4 w-4" /> Xóa
-                </Button>
-              )}
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={onClose}>
-                  Đóng
-                </Button>
-                <Button variant="brand" onClick={() => setMode('edit')}>
-                  <Edit className="mr-1 h-4 w-4" /> Chỉnh sửa
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
-              {saveError ? (
-                <p className="flex items-center gap-1.5 text-xs text-red-600" role="alert">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                  {saveError}
-                </p>
-              ) : (
-                <span />
-              )}
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => (isCreating ? onClose() : setMode('read'))}
-                  disabled={isSaving}
+                {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
+
+                {/* Notes + Recurring — gom vào 'Thêm' section, gọn nhất có thể. */}
+                <Accordion
+                  type="single"
+                  collapsible
+                  className="rounded-2xl bg-slate-900/[0.03] px-4"
                 >
-                  Hủy
-                </Button>
-                <Button
-                  variant="brand"
-                  onClick={handleSave}
-                  disabled={isSaving || conflicts.length > 0}
-                  title={conflicts.length > 0 ? 'Buổi học đang trùng lịch với buổi khác' : undefined}
-                >
-                  <Save className="mr-1 h-4 w-4" />{' '}
-                  {isSaving ? 'Đang lưu…' : isCreating ? 'Tạo buổi học' : 'Lưu'}
-                </Button>
+                  <AccordionItem value="more" className="border-b-0">
+                    <AccordionTrigger className="items-center text-slate-700 hover:no-underline">
+                      <span className="flex items-center gap-2">
+                        <Edit className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        Thêm ghi chú &amp; lặp lại
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="space-y-3 pb-2">
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="sd-notes"
+                            className="text-[11px] font-medium text-slate-500"
+                          >
+                            Ghi chú lâm sàng
+                          </label>
+                          <Textarea
+                            id="sd-notes"
+                            value={draft.notes || ''}
+                            onChange={(e) => update({ notes: e.target.value })}
+                            rows={3}
+                            placeholder="Mục tiêu buổi học, dặn dò đặc biệt, hoặc context cần nhớ…"
+                            className="text-sm"
+                          />
+                        </div>
+                        <RecurringRuleEditor
+                          rule={draft.recurringRule}
+                          onChange={(rule) => update({ recurringRule: rule })}
+                        />
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
               </div>
-            </>
-          )}
-        </div>
-      </Card>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/[0.06] bg-slate-50/80 px-5 py-4">
+            {mode === 'read' ? (
+              <>
+                {/* BUG P0: buổi đang soạn chưa lưu thì không có nút Xoá. */}
+                {!isCreating && (
+                  <Button variant="destructive-tinted" onClick={handleDelete} disabled={isSaving}>
+                    <Trash2 aria-hidden="true" /> Xóa
+                  </Button>
+                )}
+                <div className="flex gap-2">
+                  <Button variant="tinted" onClick={onClose}>
+                    Đóng
+                  </Button>
+                  <Button variant="brand" className="rounded-full" onClick={() => setMode('edit')}>
+                    <Edit aria-hidden="true" /> Chỉnh sửa
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                {saveError ? (
+                  <p className="flex items-center gap-1.5 text-xs text-red-600" role="alert">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    {saveError}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <div className="flex gap-2">
+                  <Button
+                    variant="tinted"
+                    onClick={() => (isCreating ? onClose() : setMode('read'))}
+                    disabled={isSaving}
+                  >
+                    Hủy
+                  </Button>
+                  <Button
+                    variant="brand"
+                    className="rounded-full"
+                    onClick={handleSave}
+                    disabled={isSaving || conflicts.length > 0}
+                    title={
+                      conflicts.length > 0 ? 'Buổi học đang trùng lịch với buổi khác' : undefined
+                    }
+                  >
+                    <Save aria-hidden="true" />{' '}
+                    {isSaving ? 'Đang lưu…' : isCreating ? 'Tạo buổi học' : 'Lưu'}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Giao bài tập riêng cho buổi hẹn này — bài tập phụ thuộc tình trạng
           bệnh nhân nên không bao giờ soạn sẵn trong curriculum.
@@ -690,7 +704,7 @@ export function SessionDetailModal({
         }}
         onSubmit={handleQuizSubmit}
       />
-    </div>
+    </>
   )
 }
 
@@ -699,9 +713,7 @@ function InfoRow({ icon, label, children }) {
     <div className="flex items-start gap-2 border-b border-dashed border-[var(--color-border)] py-1.5 text-sm">
       <span className="mt-0.5 shrink-0 text-brand-500">{icon}</span>
       <div className="flex-1 min-w-0">
-        <div className="text-[11px] font-medium text-[var(--color-muted)]">
-          {label}
-        </div>
+        <div className="text-[11px] font-medium text-[var(--color-muted)]">{label}</div>
         <div className="mt-0.5 break-words text-[var(--color-text)]">{children}</div>
       </div>
     </div>

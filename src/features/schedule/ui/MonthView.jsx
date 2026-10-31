@@ -7,9 +7,14 @@ import { useMemo } from 'react'
 
 import { SessionEvent } from './SessionEvent'
 
-import { monthGrid, isSameDay, isSameMonth, formatTime } from '@/features/schedule/domain/calendarUtils'
+import { Button } from '@/components/ui/button'
+import {
+  monthGrid,
+  isSameDay,
+  isSameMonth,
+  formatTime,
+} from '@/features/schedule/domain/calendarUtils'
 import { cn } from '@/lib/utils'
-
 
 const MAX_VISIBLE = 3
 
@@ -40,9 +45,9 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
   return (
     <div>
       {/* Day headers — `sticky` vì vùng này cuộn trong `ScrollRegion`. */}
-      <div className="sticky top-0 z-20 grid grid-cols-7 border-b border-slate-200 bg-white">
+      <div className="sticky top-0 z-20 grid grid-cols-7 border-b border-slate-900/[0.06] bg-white/85 backdrop-blur-xl">
         {DAYS_VN.map((d) => (
-          <div key={d} className="border-r border-slate-200 p-2 text-center text-[11px] text-slate-500 last:border-r-0">
+          <div key={d} className="p-2 text-center text-[11px] font-medium text-slate-500">
             {d}
           </div>
         ))}
@@ -63,8 +68,8 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
             <div
               key={key}
               className={cn(
-                'min-h-24 border-b border-r p-1 last:border-r-0',
-                !inMonth && 'bg-gray-50/50',
+                'min-h-24 border-b border-r border-slate-900/[0.06] p-1 [&:nth-child(7n)]:border-r-0',
+                !inMonth && 'bg-slate-900/[0.02]',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500',
               )}
               onClick={() => onDayClick?.(day)}
@@ -83,11 +88,12 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
             >
               <div
                 className={cn(
-                  'mb-1 flex h-6 w-6 items-center justify-center text-[13px] tabular-nums',
-                  isToday && 'text-brand-700 underline decoration-2 decoration-brand-500 underline-offset-2',
-                  !isToday && inMonth && 'text-slate-700',
-                  !inMonth && 'text-slate-300',
+                  'mb-1 flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-medium tabular-nums',
+                  isToday && 'bg-brand-600 font-semibold text-white',
+                  !isToday && inMonth && 'text-slate-800',
+                  !inMonth && 'text-slate-400',
                 )}
+                aria-current={isToday ? 'date' : undefined}
               >
                 {day.getDate()}
               </div>
@@ -104,16 +110,16 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
                   />
                 ))}
                 {hidden > 0 && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation()
                       onDayClick?.(day)
                     }}
-                    className="block w-full rounded px-1 text-left text-[11px] text-brand-700 hover:bg-brand-50"
+                    className="h-auto w-full justify-start rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-600/[0.08]"
                   >
-                    +{hidden} more
-                  </button>
+                    +{hidden} buổi nữa
+                  </Button>
                 )}
               </div>
             </div>

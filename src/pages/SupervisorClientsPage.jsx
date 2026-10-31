@@ -19,6 +19,9 @@ import {
   EditorialSection,
   EditorialStat,
   EditorialTabBar,
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
   Skeleton,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
@@ -348,28 +351,33 @@ function SupervisorClientChatButton({ client, navigate }) {
     }
   }
 
+  // The row list is wrapped in `cbt-surface overflow-hidden` (rounded inset
+  // group), so an absolutely positioned error gets clipped. Radix Popover
+  // portals the message to <body>, which escapes every overflow ancestor.
   return (
-    <span className="relative">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onClick={handleOpen}
-        disabled={createThread.isPending}
-        aria-label={`Nhắn tin với ${client.fullName}`}
-        title="Chủ động nhắn tin"
-        className="rounded-full text-brand-700 hover:bg-brand-600/10"
-      >
-        <MessageCircle aria-hidden="true" />
-      </Button>
-      {error && (
-        <span
-          role="alert"
-          className="cbt-surface absolute right-0 top-full z-10 mt-1 w-56 p-2.5 text-xs text-rose-700"
+    <Popover open={Boolean(error)} onOpenChange={(open) => !open && setError('')}>
+      <PopoverAnchor asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={handleOpen}
+          disabled={createThread.isPending}
+          aria-label={`Nhắn tin với ${client.fullName}`}
+          title="Chủ động nhắn tin"
+          className="rounded-full text-brand-700 hover:bg-brand-600/10"
         >
-          {error}
-        </span>
-      )}
-    </span>
+          <MessageCircle aria-hidden="true" />
+        </Button>
+      </PopoverAnchor>
+      <PopoverContent
+        role="alert"
+        align="end"
+        className="w-64 text-xs text-rose-700"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
+        {error}
+      </PopoverContent>
+    </Popover>
   )
 }
 

@@ -10,7 +10,6 @@ import { SessionEvent } from './SessionEvent'
 import { getHour, getMinute, formatVietnamese } from '@/features/schedule/domain/calendarUtils'
 import { cn } from '@/lib/utils'
 
-
 const HOUR_HEIGHT = 80 // px per hour (taller for detail)
 const START_HOUR = 6
 const END_HOUR = 22
@@ -37,10 +36,8 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
     <div>
       {/* Header dính: vùng này cuộn trong `ScrollRegion`, không có nó thì cuộn
           xuống 10 giờ sẽ mất luôn ngày đang xem. */}
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white p-3">
-        <h3
-          className="text-[18px] font-medium tracking-[-0.015em] text-slate-900"
-        >
+      <div className="sticky top-0 z-20 border-b border-slate-900/[0.06] bg-white/85 p-3 backdrop-blur-xl">
+        <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-slate-900">
           {formatVietnamese(date)}
         </h3>
         <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
@@ -54,7 +51,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
           {HOURS.map((h) => (
             <div
               key={h}
-              className="flex items-start justify-end border-b border-r px-2 pt-1 text-[11px] text-[var(--color-muted)]"
+              className="flex items-start justify-end px-2 pt-1 text-[11px] text-slate-500 tabular-nums"
               style={{ height: `${HOUR_HEIGHT}px` }}
             >
               {String(h).padStart(2, '0')}:00
@@ -63,7 +60,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
         </div>
 
         {/* Day column */}
-        <div className="relative">
+        <div className="relative border-l border-slate-900/[0.06]">
           {HOURS.map((h) => (
             <TimeSlot key={h} day={date} hour={h} />
           ))}
@@ -99,8 +96,8 @@ function TimeSlot({ day, hour }) {
     <div
       ref={setNodeRef}
       className={cn(
-        'border-b border-slate-200/60 transition',
-        isOver && 'bg-brand-50/70',
+        'border-t border-slate-900/[0.06] transition-colors',
+        isOver && 'bg-brand-600/[0.08]',
       )}
       style={{ height: `${HOUR_HEIGHT}px` }}
     />
@@ -124,6 +121,7 @@ function DraggableSession({ session, isConflicting, onClick, style }) {
       <SessionEvent
         session={session}
         variant="compact"
+        className="h-full"
         isConflicting={isConflicting}
         isDragging={isDragging}
         onClick={(e) => {

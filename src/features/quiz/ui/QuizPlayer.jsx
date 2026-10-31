@@ -181,23 +181,23 @@ export function QuizPlayer({ quiz, onComplete, result: serverResult }) {
             const isActive = idx === currentIdx
             const answered = isAnswered(q.id)
             return (
-              <button
+              <Button
                 key={q.id}
-                type="button"
+                variant="ghost"
                 onClick={() => goToQuestion(idx)}
                 aria-label={`Câu ${idx + 1}${answered ? ' đã trả lời' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
                 className={cn(
-                  'flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums transition-colors duration-100 active:scale-95',
+                  'h-9 min-w-9 rounded-full px-2 text-xs font-semibold tabular-nums active:scale-95',
                   isActive
-                    ? 'bg-brand-600 text-white'
+                    ? 'bg-brand-600 text-white hover:bg-brand-700'
                     : answered
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'bg-slate-100 text-slate-600',
+                      ? 'bg-brand-50 text-brand-700 hover:bg-brand-100'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
                 )}
               >
                 {idx + 1}
-              </button>
+              </Button>
             )
           })}
         </div>

@@ -19,8 +19,8 @@
  *   │ ADVANCED (2-col grid)                                        │
  *   │   [Giải thích]   [Media: ảnh / audio / video]                │
  *   │   [Hình ảnh]     [Theme: màu chính / phụ]                    │
- *   │   [Audio]                                                    
- *   │   [Video]                                                    
+ *   │   [Audio]  
+ *   │   [Video]  
  *   └──────────────────────────────────────────────────────────────┘
  *
  * Khác biệt vs. version cũ:
@@ -39,7 +39,7 @@
 import { Image as ImageIcon, Music, Trash2, Video } from 'lucide-react'
 import { useId } from 'react'
 
-import { Input, Textarea } from '@/components/ui'
+import { Button, Input, Textarea } from '@/components/ui'
 import { TYPE_LABELS } from '@/features/quiz/domain/quizSchema'
 import { cn } from '@/lib/utils'
 
@@ -75,21 +75,12 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           <span aria-hidden="true" className="text-[16px]">
             {label.icon}
           </span>
-          <span
-            className="text-[15px] font-medium text-slate-900"
-          >
-            {label.label}
-          </span>
-          <span className="text-[11px] text-slate-500">
-            · Câu {index + 1}
-          </span>
+          <span className="text-[15px] font-medium text-slate-900">{label.label}</span>
+          <span className="text-[11px] text-slate-500">· Câu {index + 1}</span>
         </div>
 
         <div className="ml-auto flex items-center gap-4 text-[12px]">
-          <label
-            htmlFor={pointsId}
-            className="flex items-center gap-2 text-slate-500"
-          >
+          <label htmlFor={pointsId} className="flex items-center gap-2 text-slate-500">
             <span>Điểm</span>
             <Input
               id={pointsId}
@@ -102,14 +93,15 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
             />
           </label>
           {onRemove && (
-            <button
-              type="button"
+            <Button
+              variant="destructive-tinted"
+              size="sm"
               onClick={onRemove}
               aria-label="Xóa câu hỏi"
-              className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 text-[13px] font-medium text-rose-700 transition hover:border-rose-700"
+              className="h-7 gap-1.5 px-3 text-[12px]"
             >
               <Trash2 className="h-3.5 w-3.5" /> Xoá
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -118,10 +110,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
       <div className="space-y-4 p-4">
         {/* Prompt — full width */}
         <div className="space-y-1.5">
-          <label
-            htmlFor={promptId}
-            className="text-[11px] font-medium text-slate-500"
-          >
+          <label htmlFor={promptId} className="text-[11px] font-medium text-slate-500">
             Câu hỏi <span className="text-rose-500">*</span>
           </label>
           <Textarea
@@ -141,10 +130,7 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
         <div className="grid gap-6 border-t border-dashed border-[var(--color-border)] pt-4 sm:grid-cols-2">
           {/* Col 1: Giải thích (câu trả lời cho client) */}
           <div className="space-y-1.5">
-            <label
-              htmlFor={explanationId}
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor={explanationId} className="text-[11px] font-medium text-slate-500">
               Giải thích
             </label>
             <Textarea
@@ -160,60 +146,46 @@ export function QuestionShell({ question, type, onChange, onRemove, index, child
           {/* Col 2: Media + Theme */}
           <div className="space-y-4">
             <div>
-              <div className="mb-1.5 text-[11px] font-medium text-slate-500">
-                Media đính kèm
-              </div>
+              <div className="mb-1.5 text-[11px] font-medium text-slate-500">Media đính kèm</div>
               <div className="grid gap-2 sm:grid-cols-3">
                 <MediaField
                   id={mediaImageId}
                   label="Hình ảnh"
                   icon={<ImageIcon className="h-3 w-3" />}
                   value={question.media?.image}
-                  onChange={(v) =>
-                    onChange({ media: { ...(question.media || {}), image: v } })
-                  }
+                  onChange={(v) => onChange({ media: { ...(question.media || {}), image: v } })}
                 />
                 <MediaField
                   id={mediaAudioId}
                   label="Audio"
                   icon={<Music className="h-3 w-3" />}
                   value={question.media?.audio}
-                  onChange={(v) =>
-                    onChange({ media: { ...(question.media || {}), audio: v } })
-                  }
+                  onChange={(v) => onChange({ media: { ...(question.media || {}), audio: v } })}
                 />
                 <MediaField
                   id={mediaVideoId}
                   label="Video"
                   icon={<Video className="h-3 w-3" />}
                   value={question.media?.video}
-                  onChange={(v) =>
-                    onChange({ media: { ...(question.media || {}), video: v } })
-                  }
+                  onChange={(v) => onChange({ media: { ...(question.media || {}), video: v } })}
                 />
               </div>
             </div>
 
             <div>
-              <div className="mb-1.5 text-[11px] font-medium text-slate-500">
-                Tông màu
-              </div>
+              <div className="mb-1.5 text-[11px] font-medium text-slate-500">Tông màu</div>
               <div className="grid grid-cols-2 gap-2">
                 <ColorField
                   id={themePrimaryId}
                   label="Chính"
                   value={question.theme?.primary || '#dc8cdb'}
-                  onChange={(v) =>
-                    onChange({ theme: { ...(question.theme || {}), primary: v } })
-                  }
+                  onChange={(v) => onChange({ theme: { ...(question.theme || {}), primary: v } })}
                 />
                 <ColorField
                   id={themeAccentId}
                   label="Phụ"
                   value={question.theme?.accent || '#f6bf9f'}
-                  onChange={(v) =>
-                    onChange({ theme: { ...(question.theme || {}), accent: v } })
-                  }
+                  onChange={(v) => onChange({ theme: { ...(question.theme || {}), accent: v } })}
                 />
               </div>
             </div>
@@ -247,19 +219,16 @@ function MediaField({ id, label, icon, value, onChange }) {
 function ColorField({ id, label, value, onChange }) {
   return (
     <div className="space-y-1">
-      <label
-        htmlFor={id}
-        className="text-[11px] font-medium text-slate-500"
-      >
+      <label htmlFor={id} className="text-[11px] font-medium text-slate-500">
         {label}
       </label>
       <div className="flex items-center gap-2">
-        <input
+        <Input
           id={id}
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-10 cursor-pointer rounded border border-slate-300 bg-transparent p-0.5"
+          className="h-8 w-10 cursor-pointer rounded-lg bg-transparent p-0.5"
         />
         <span className="font-mono text-[11px] text-slate-500">{value}</span>
       </div>
@@ -274,13 +243,13 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
         Đáp án {allowMultiple ? '— tick nhiều đáp án đúng' : '— chọn 1 đáp án đúng'}
       </div>
       {options.map((opt, i) => {
-        const isCorrect = allowMultiple
-          ? correctId?.includes(opt.id)
-          : correctId === opt.id
+        const isCorrect = allowMultiple ? correctId?.includes(opt.id) : correctId === opt.id
         return (
           <div key={opt.id} className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-pressed={isCorrect}
               onClick={() => {
                 if (allowMultiple) {
                   const current = correctId || []
@@ -294,15 +263,15 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
                 }
               }}
               className={cn(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-bold transition',
+                'h-7 w-7 shrink-0 rounded-full border-2 text-[12px] font-bold',
                 isCorrect
-                  ? 'border-brand-500 bg-brand-500 text-white'
-                  : 'border-slate-300 text-slate-400 hover:border-brand-400 hover:text-brand-600',
+                  ? 'border-brand-500 bg-brand-500 text-white hover:bg-brand-600'
+                  : 'border-slate-300 text-slate-400 hover:border-brand-400 hover:bg-transparent hover:text-brand-600',
               )}
               aria-label={isCorrect ? 'Bỏ chọn đáp án đúng' : 'Đặt làm đáp án đúng'}
             >
               {String.fromCharCode(65 + i)}
-            </button>
+            </Button>
             <Input
               value={opt.text}
               onChange={(e) => {
@@ -314,21 +283,23 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
               className="h-9 flex-1 text-sm"
             />
             {options.length > 2 && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => onChange({ options: options.filter((_, j) => j !== i) })}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                className="h-7 w-7 shrink-0 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                 aria-label="Xóa đáp án"
               >
                 ×
-              </button>
+              </Button>
             )}
           </div>
         )
       })}
       {options.length < 8 && (
-        <button
-          type="button"
+        <Button
+          variant="tinted"
+          size="sm"
           onClick={() =>
             onChange({
               options: [
@@ -337,10 +308,10 @@ export function OptionList({ options, correctId, onChange, allowMultiple = false
               ],
             })
           }
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[12px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          className="h-8 text-[12px]"
         >
           + Thêm đáp án
-        </button>
+        </Button>
       )}
     </div>
   )

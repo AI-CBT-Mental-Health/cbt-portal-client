@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/feedback'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/input'
@@ -109,7 +110,11 @@ export function KeySetupWizard() {
       const salt = base64ToBytes(challenge)
       // 2. Re-derive keypair từ mnemonic + passphrase đã lưu.
       //    (Đã sinh ở step 1 nhưng không giữ trong memory để tránh rò rỉ.)
-      const { generateKeypair: regen, postSetup: post, savePrivateKey: save } = await import('@/features/chat/domain/cryptoClient')
+      const {
+        generateKeypair: regen,
+        postSetup: post,
+        savePrivateKey: save,
+      } = await import('@/features/chat/domain/cryptoClient')
       const { mnemonic: m, recoveryHash, keys } = await regen(passphrase, salt)
       if (m !== mnemonic) {
         throw new Error('Mnemonic đã thay đổi — không thể tiếp tục. Vui lòng load lại trang.')
@@ -178,8 +183,8 @@ export function KeySetupWizard() {
           <CardHeader>
             <CardTitle>Bước 1 — Tạo passphrase</CardTitle>
             <CardDescription>
-              Passphrase dùng để mã hoá private key trong trình duyệt. Khác với mật khẩu
-              đăng nhập. Hãy dùng mật khẩu bảo vệ mạnh (ít nhất {MIN_PASSPHRASE_LENGTH} ký tự).
+              Passphrase dùng để mã hoá private key trong trình duyệt. Khác với mật khẩu đăng nhập.
+              Hãy dùng mật khẩu bảo vệ mạnh (ít nhất {MIN_PASSPHRASE_LENGTH} ký tự).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -194,14 +199,15 @@ export function KeySetupWizard() {
                   autoComplete="new-password"
                   placeholder="Ít nhất 8 ký tự"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setShowPassphrase(!showPassphrase)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-gray-500"
                   aria-label={showPassphrase ? 'Ẩn' : 'Hiện'}
                 >
                   {showPassphrase ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                </Button>
               </div>
             </div>
             <div>
@@ -217,8 +223,8 @@ export function KeySetupWizard() {
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                Server <strong>không bao giờ</strong> thấy passphrase này. Nếu quên, bạn sẽ
-                cần dùng mã dự phòng 12 từ ở bước tiếp theo.
+                Server <strong>không bao giờ</strong> thấy passphrase này. Nếu quên, bạn sẽ cần dùng
+                mã dự phòng 12 từ ở bước tiếp theo.
               </AlertDescription>
             </Alert>
             <Button onClick={handleStep1Next} disabled={submitting} className="w-full">
@@ -233,8 +239,8 @@ export function KeySetupWizard() {
           <CardHeader>
             <CardTitle>Bước 2 — Lưu mã dự phòng 12 từ</CardTitle>
             <CardDescription>
-              Đây là cách duy nhất để khôi phục key nếu mất thiết bị hoặc quên passphrase.
-              Ghi ra giấy và cất ở nơi an toàn.
+              Đây là cách duy nhất để khôi phục key nếu mất thiết bị hoặc quên passphrase. Ghi ra
+              giấy và cất ở nơi an toàn.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -255,15 +261,15 @@ export function KeySetupWizard() {
             <Alert variant="warning">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                Sau khi bấm "Hoàn tất" bạn <strong>KHÔNG THỂ</strong> xem lại 12 từ này.
-                Hãy chắc chắn đã ghi lại trước khi tiếp tục.
+                Sau khi bấm "Hoàn tất" bạn <strong>KHÔNG THỂ</strong> xem lại 12 từ này. Hãy chắc
+                chắn đã ghi lại trước khi tiếp tục.
               </AlertDescription>
             </Alert>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+            <label htmlFor="mnemonic-saved" className="flex items-center gap-2 text-sm">
+              <Checkbox
+                id="mnemonic-saved"
                 checked={confirmSaved}
-                onChange={(e) => setConfirmSaved(e.target.checked)}
+                onCheckedChange={(v) => setConfirmSaved(v === true)}
               />
               Tôi đã lưu 12 từ vào nơi an toàn
             </label>
@@ -283,16 +289,15 @@ export function KeySetupWizard() {
           <CardHeader>
             <CardTitle>Hoàn tất</CardTitle>
             <CardDescription>
-              Key E2E đã được lưu trong trình duyệt này. Bạn có thể bắt đầu chat với
-              bệnh nhân.
+              Key E2E đã được lưu trong trình duyệt này. Bạn có thể bắt đầu chat với bệnh nhân.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Alert>
               <CheckCircle2 className="h-4 w-4" />
               <AlertDescription>
-                Private key đã lưu vào IndexedDB (browser sandbox). Lần tới truy cập
-                chat sẽ tự động dùng key này.
+                Private key đã lưu vào IndexedDB (browser sandbox). Lần tới truy cập chat sẽ tự động
+                dùng key này.
               </AlertDescription>
             </Alert>
             <Button onClick={() => navigate('/therapist/chat')} className="w-full">

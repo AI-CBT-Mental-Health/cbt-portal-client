@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 
 import { PUBLIC_NAV_ITEMS } from './top-nav.constants'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
@@ -16,8 +17,15 @@ import { cn } from '@/lib/utils'
 export function TopNav({ variant = 'editorial' }) {
   const isGlass = variant === 'glass'
   const [isScrolled, setIsScrolled] = useState(false)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  // The menu is open only for the path it was opened on, so navigating always
+  // dismisses it (the user got where they wanted) without a state-sync effect.
+  const [menuOpenOn, setMenuOpenOn] = useState(null)
+  const isMenuOpen = menuOpenOn === pathname
+  const setIsMenuOpen = (next) => {
+    const open = typeof next === 'function' ? next(isMenuOpen) : next
+    setMenuOpenOn(open ? pathname : null)
+  }
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 8)
@@ -26,15 +34,10 @@ export function TopNav({ variant = 'editorial' }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Navigating always dismisses the mobile menu (the user got where they wanted).
-  useEffect(() => {
-    setIsMenuOpen(false)
-  }, [pathname])
-
   useEffect(() => {
     if (!isMenuOpen) return undefined
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setIsMenuOpen(false)
+      if (event.key === 'Escape') setMenuOpenOn(null)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -104,10 +107,11 @@ export function TopNav({ variant = 'editorial' }) {
           </Link>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           className={cn(
-            'ml-auto flex h-10 w-10 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95 md:hidden',
+            'ml-auto h-10 w-10 rounded-full active:scale-95 md:hidden [&_svg]:size-5',
             overHero ? 'text-white hover:bg-white/10' : 'text-slate-900 hover:bg-slate-900/5',
           )}
           aria-expanded={isMenuOpen}
@@ -116,7 +120,7 @@ export function TopNav({ variant = 'editorial' }) {
           onClick={() => setIsMenuOpen((open) => !open)}
         >
           {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        </Button>
       </div>
 
       {isMenuOpen && <MobileMenu />}

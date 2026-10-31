@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
@@ -65,12 +66,12 @@ export function SegmentedControl({ options, value, onChange, ariaLabel, idPrefix
       {options.map((option) => {
         const selected = option.id === value
         return (
-          <button
+          <Button
             key={option.id}
             ref={(node) => {
               refs.current[option.id] = node
             }}
-            type="button"
+            variant="ghost"
             role="tab"
             id={`${idPrefix}-tab-${option.id}`}
             aria-selected={selected}
@@ -79,8 +80,7 @@ export function SegmentedControl({ options, value, onChange, ariaLabel, idPrefix
             onClick={() => onChange(option.id)}
             onKeyDown={onKeyDown}
             className={cn(
-              'relative z-10 flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-[color,transform] duration-100 active:scale-[0.97]',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600',
+              'relative z-10 h-auto min-h-9 gap-1.5 rounded-lg px-3 text-sm font-semibold hover:bg-transparent',
               selected ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900',
             )}
           >
@@ -90,7 +90,7 @@ export function SegmentedControl({ options, value, onChange, ariaLabel, idPrefix
                 {option.count}
               </span>
             ) : null}
-          </button>
+          </Button>
         )
       })}
     </div>

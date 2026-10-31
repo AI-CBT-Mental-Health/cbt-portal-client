@@ -6,11 +6,9 @@
 import { Plus, X } from 'lucide-react'
 import { useId } from 'react'
 
-
 import { QuestionShell } from './QuestionShell'
 
-import { Button, Input, Textarea } from '@/components/ui'
-
+import { Button, Checkbox, Input, Textarea } from '@/components/ui'
 
 export function FillBlankEditor({ question, onChange, onRemove, index }) {
   const uid = useId()
@@ -41,7 +39,9 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold text-[var(--color-muted)]">Đáp án cho từng blank</span>
+        <span className="text-xs font-semibold text-[var(--color-muted)]">
+          Đáp án cho từng blank
+        </span>
         {question.blanks.map((blank, i) => (
           <div key={blank.id} className="flex items-center gap-2">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">
@@ -53,23 +53,28 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
                 const next = [...question.blanks]
                 next[i] = {
                   ...next[i],
-                  correctAnswers: e.target.value.split('/').map((s) => s.trim()).filter(Boolean),
+                  correctAnswers: e.target.value
+                    .split('/')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
                 }
                 onChange({ blanks: next })
               }}
               placeholder="đáp án 1 / đáp án 2 (cách nhau bằng /)"
               className="h-8 text-sm"
             />
-            <label className="flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
-              <input
-                type="checkbox"
+            <label
+              htmlFor={`${uid}-case-${blank.id}`}
+              className="flex items-center gap-1 text-[11px] text-[var(--color-muted)]"
+            >
+              <Checkbox
+                id={`${uid}-case-${blank.id}`}
                 checked={blank.caseSensitive}
-                onChange={(e) => {
+                onCheckedChange={(v) => {
                   const next = [...question.blanks]
-                  next[i] = { ...next[i], caseSensitive: e.target.checked }
+                  next[i] = { ...next[i], caseSensitive: v === true }
                   onChange({ blanks: next })
                 }}
-                className="accent-brand-500"
               />
               Case
             </label>
@@ -77,9 +82,7 @@ export function FillBlankEditor({ question, onChange, onRemove, index }) {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() =>
-                  onChange({ blanks: question.blanks.filter((_, j) => j !== i) })
-                }
+                onClick={() => onChange({ blanks: question.blanks.filter((_, j) => j !== i) })}
                 className="h-7 w-7 text-red-500"
               >
                 <X className="h-3.5 w-3.5" />

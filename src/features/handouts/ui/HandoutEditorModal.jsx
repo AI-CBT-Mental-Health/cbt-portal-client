@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { FileUpload } from '@/components/ui/file-upload'
 import { Input, Label, Textarea } from '@/components/ui/input'
 import { notify } from '@/components/ui/notify'
 import {
@@ -29,6 +30,39 @@ const CATEGORY_OPTIONS = [
   { value: 'psychoeducation', label: 'Psychoeducation' },
   { value: 'general', label: 'Khác' },
 ]
+
+/**
+ * Map the stored attachment columns to the item shape `FileUpload` expects.
+ * Returns an empty list when the handout has no attachment.
+ */
+export function attachmentFromHandout(handout) {
+  if (!handout?.fileUrl) return []
+  return [
+    {
+      id: handout.filePublicId || handout.fileUrl,
+      name: handout.fileName || 'Tài liệu đính kèm',
+      url: handout.fileUrl,
+      publicId: handout.filePublicId || undefined,
+      mime: handout.fileMime || '',
+      size: handout.fileSize ?? 0,
+    },
+  ]
+}
+
+/** Map the (single) uploaded item back to the API's flat file columns. */
+export function attachmentToPayload(items) {
+  const file = items[0]
+  if (!file) {
+    return { fileUrl: null, filePublicId: null, fileName: null, fileSize: null, fileMime: null }
+  }
+  return {
+    fileUrl: file.url,
+    filePublicId: file.publicId || null,
+    fileName: file.name,
+    fileSize: Number.isFinite(file.size) ? Math.round(file.size) : null,
+    fileMime: file.mime || null,
+  }
+}
 
 const FIELD_TYPES = [
   { value: 'text', label: 'Text ngắn' },
@@ -65,6 +99,7 @@ export function HandoutEditorModal({
     duration: initial?.duration || '',
     source: initial?.source || '',
     description: initial?.description || '',
+    attachments: attachmentFromHandout(initial),
     fields: Array.isArray(initial?.fields) && initial.fields.length > 0
       ? initial.fields
       : [
@@ -114,6 +149,7 @@ export function HandoutEditorModal({
       source: form.source.trim() || null,
       description: form.description.trim() || null,
       fields,
+      ...attachmentToPayload(form.attachments),
     }
     try {
       if (isNew) {
@@ -200,6 +236,18 @@ export function HandoutEditorModal({
               placeholder="Tóm tắt ngắn về handout này"
             />
           </div>
+
+          <FileUpload
+            label="Tệp handout (PDF / Word / Excel)"
+            hint="Bản in cho bệnh nhân: PDF, Word, Excel hoặc PowerPoint. Tối đa 50MB."
+            scope="handouts"
+            kind="file"
+            multiple={false}
+            editableName
+            value={form.attachments}
+            // Single attachment: a new upload replaces the previous one.
+            onChange={(items) => update({ attachments: items.slice(-1) })}
+          />
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">

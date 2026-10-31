@@ -4,9 +4,9 @@
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
+import { Button } from '@/components/ui/button'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
 import { cn } from '@/lib/utils'
-
 
 export function McqPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   return (
@@ -24,13 +24,14 @@ export function McqPlayer({ question, index, userAnswer, onAnswer, showFeedback,
           const isThisCorrect = showFeedback && opt.id === question.correctOptionId
           const isThisWrong = showFeedback && selected && opt.id !== question.correctOptionId
           return (
-            <button
+            <Button
               key={opt.id}
-              type="button"
+              variant="ghost"
+              aria-pressed={selected}
               onClick={() => onAnswer(opt.id)}
               disabled={showFeedback}
               className={cn(
-                'flex w-full items-center gap-3 rounded-md border-2 p-3 text-left text-sm transition',
+                'h-auto w-full justify-start gap-3 whitespace-normal rounded-xl border-2 p-3 text-left text-sm font-normal hover:bg-transparent disabled:opacity-100',
                 selected && !showFeedback && 'border-brand-500 bg-brand-50',
                 isThisCorrect && 'border-emerald-500 bg-emerald-50',
                 isThisWrong && 'border-red-500 bg-red-50',
@@ -56,7 +57,7 @@ export function McqPlayer({ question, index, userAnswer, onAnswer, showFeedback,
                 />
               )}
               <span className="flex-1">{opt.text}</span>
-            </button>
+            </Button>
           )
         })}
       </div>

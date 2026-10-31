@@ -19,7 +19,7 @@
  * expand 1 câu) giữ nguyên pattern cũ vì là component chuyên biệt.
  */
 
-import { FileSpreadsheet, Save, Send, Trash2, Wand2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, FileSpreadsheet, Save, Send, Trash2, Wand2 } from 'lucide-react'
 import { useCallback, useId, useState } from 'react'
 
 import {
@@ -61,7 +61,6 @@ import { BankPicker } from '@/features/questionBank/ui/BankPicker'
 import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
 import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
 import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
-
 
 const EDITORS = {
   mcq: McqEditor,
@@ -157,13 +156,16 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
   const totalPoints = quiz.questions.reduce((s, q) => s + (q.points || 1), 0)
 
   /* ---- Excel import ---- */
-  const handleExcelFile = useCallback(async (file) => {
-    const result = await parseQuizFile(file)
-    if (result.questions.length) {
-      updateQuiz({ questions: [...quiz.questions, ...result.questions] })
-    }
-    setExcelErrors(result.errors)
-  }, [quiz.questions])
+  const handleExcelFile = useCallback(
+    async (file) => {
+      const result = await parseQuizFile(file)
+      if (result.questions.length) {
+        updateQuiz({ questions: [...quiz.questions, ...result.questions] })
+      }
+      setExcelErrors(result.errors)
+    },
+    [quiz.questions],
+  )
 
   const downloadCsvTemplate = () => {
     const csv = getCsvTemplate()
@@ -224,10 +226,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
       <section>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label
-              htmlFor={titleId}
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor={titleId} className="text-[11px] font-medium text-slate-500">
               Tiêu đề quiz <span className="text-red-500">*</span>
             </label>
             <Input
@@ -239,10 +238,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label
-              htmlFor={descId}
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor={descId} className="text-[11px] font-medium text-slate-500">
               Mô tả
             </label>
             <Input
@@ -256,10 +252,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <label
-              htmlFor={passingId}
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor={passingId} className="text-[11px] font-medium text-slate-500">
               Điểm đạt (%)
             </label>
             <Input
@@ -273,10 +266,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label
-              htmlFor={feedbackId}
-              className="text-[11px] font-medium text-slate-500"
-            >
+            <label htmlFor={feedbackId} className="text-[11px] font-medium text-slate-500">
               Hiển thị đáp án
             </label>
             <Select
@@ -294,10 +284,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             </Select>
           </div>
           <div className="flex items-end justify-end">
-            <span
-              className="text-[12px] text-slate-500"
-              data-testid="quiz-meta"
-            >
+            <span className="text-[12px] text-slate-500" data-testid="quiz-meta">
               {quiz.questions.length} câu · {totalPoints} điểm
             </span>
           </div>
@@ -317,9 +304,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
       />
 
       {/* Bank tab — kéo câu có sẵn từ kho chung (admin) hoặc kho riêng. */}
-      {mode === 'bank' && (
-        <BankPicker onPick={addQuestionFromBank} />
-      )}
+      {mode === 'bank' && <BankPicker onPick={addQuestionFromBank} />}
 
       {/* Manual tab — Add question picker (inline-link editorial)
        *
@@ -344,22 +329,18 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
               const meta = TYPE_LABELS[type]
               return (
                 <li key={type}>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     onClick={() => addQuestion(type)}
                     data-testid={`add-question-${type}`}
-                    className="group flex w-full items-baseline gap-3 py-3 text-left transition"
+                    className="h-auto w-full justify-start gap-3 rounded-xl px-2 py-3 text-left font-normal whitespace-normal hover:bg-slate-900/[0.04]"
                   >
                     <span aria-hidden="true" className="text-[15px]">
                       {meta.icon}
                     </span>
-                    <span
-                      className="border-b border-transparent pb-0.5 text-[15px] font-medium text-slate-900 transition group-hover:border-brand-600 group-hover:text-brand-700"
-                    >
-                      {meta.label}
-                    </span>
+                    <span className="text-[15px] font-medium text-slate-900">{meta.label}</span>
                     <span className="text-[12px] text-slate-500">· {meta.description}</span>
-                  </button>
+                  </Button>
                 </li>
               )
             })}
@@ -377,26 +358,24 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={downloadCsvTemplate}
-                className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-              >
-                <FileSpreadsheet className="h-3.5 w-3.5" /> Tải template CSV
-              </button>
-              <label className="cursor-pointer">
-                <input
+              <Button variant="tinted" size="sm" onClick={downloadCsvTemplate}>
+                <FileSpreadsheet aria-hidden="true" /> Tải template CSV
+              </Button>
+              <label htmlFor="quiz-import-file" className="cursor-pointer">
+                <Input
+                  id="quiz-import-file"
                   type="file"
                   accept=".csv,.xlsx,.xls"
                   className="hidden"
                   onChange={(e) => e.target.files?.[0] && handleExcelFile(e.target.files[0])}
                 />
-                <span className="group inline-flex items-center gap-1.5 border-b border-brand-600 pb-0.5 text-[13px] font-medium text-brand-700 transition hover:border-brand-700">
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-600/10 px-3.5 text-[13px] font-medium text-brand-700 transition-colors hover:bg-brand-600/[0.16] active:scale-[0.97]">
                   <FileSpreadsheet className="h-3.5 w-3.5" /> Upload file
                 </span>
               </label>
               <span className="text-[12px] text-slate-500">
-                Hỗ trợ .csv và .xlsx (tối đa 14 dạng — hiện tại template hỗ trợ MCQ, multi, T/F, fillblank)
+                Hỗ trợ .csv và .xlsx (tối đa 14 dạng — hiện tại template hỗ trợ MCQ, multi, T/F,
+                fillblank)
               </span>
             </div>
             {excelErrors.length > 0 && (
@@ -437,10 +416,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           <div className="space-y-6">
             {/* Hero — prompt textarea lớn, serif, làm điểm nhấn */}
             <div className="space-y-2">
-              <label
-                htmlFor={aiPromptId}
-                className="text-[11px] font-medium text-slate-500"
-              >
+              <label htmlFor={aiPromptId} className="text-[11px] font-medium text-slate-500">
                 Prompt · Ngữ cảnh buổi học
               </label>
               <Textarea
@@ -453,24 +429,39 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
               />
               {/* Chips — 4 ví dụ prompt preset, click là fill vào textarea */}
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
-                <span className="text-[11px] text-slate-400">
-                  Hoặc thử
-                </span>
+                <span className="text-[11px] text-slate-400">Hoặc thử</span>
                 {[
-                  { label: 'Buổi 1 — CBT intro', prompt: 'Buổi 1: Giới thiệu CBT. Mục tiêu: hiểu mối liên hệ suy nghĩ - cảm xúc - hành vi. 5 câu trắc nghiệm cơ bản về cognitive triad.' },
-                  { label: 'Buổi 4 — Thinking styles', prompt: 'Buổi 4: 7 unhelpful thinking styles (Beck). Tạo câu hỏi giúp bệnh nhân nhận diện distortion trong tình huống thực tế của họ.' },
-                  { label: 'Buổi 7 — Behavioral activation', prompt: 'Buổi 7: Behavioral activation. Hoạt động → mood. Tạo câu hỏi về activity scheduling và pleasure/mastery rating.' },
-                  { label: 'Ôn tập cuối khóa', prompt: 'Ôn tập toàn bộ 12 buổi CBT. 10 câu hỏi hỗn hợp (MCQ + multi + T/F) kiểm tra kiến thức cốt lõi.' },
+                  {
+                    label: 'Buổi 1 — CBT intro',
+                    prompt:
+                      'Buổi 1: Giới thiệu CBT. Mục tiêu: hiểu mối liên hệ suy nghĩ - cảm xúc - hành vi. 5 câu trắc nghiệm cơ bản về cognitive triad.',
+                  },
+                  {
+                    label: 'Buổi 4 — Thinking styles',
+                    prompt:
+                      'Buổi 4: 7 unhelpful thinking styles (Beck). Tạo câu hỏi giúp bệnh nhân nhận diện distortion trong tình huống thực tế của họ.',
+                  },
+                  {
+                    label: 'Buổi 7 — Behavioral activation',
+                    prompt:
+                      'Buổi 7: Behavioral activation. Hoạt động → mood. Tạo câu hỏi về activity scheduling và pleasure/mastery rating.',
+                  },
+                  {
+                    label: 'Ôn tập cuối khóa',
+                    prompt:
+                      'Ôn tập toàn bộ 12 buổi CBT. 10 câu hỏi hỗn hợp (MCQ + multi + T/F) kiểm tra kiến thức cốt lõi.',
+                  },
                 ].map((preset) => (
-                  <button
+                  <Button
                     key={preset.label}
-                    type="button"
+                    variant="tinted"
+                    size="sm"
+                    className="h-7 px-3 text-xs"
                     onClick={() => setAiPrompt(preset.prompt)}
-                    className="group inline-flex items-center gap-1 border-b border-transparent pb-0.5 text-[12px] text-slate-500 transition hover:border-brand-600 hover:text-brand-700"
                   >
-                    <Wand2 className="h-3 w-3" />
+                    <Wand2 aria-hidden="true" />
                     <span>{preset.label}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -479,10 +470,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             <div className="flex flex-wrap items-end justify-between gap-4 border-t border-dashed border-[var(--color-border)] pt-4">
               <div className="flex flex-wrap items-end gap-6">
                 <div className="space-y-1">
-                  <label
-                    htmlFor={aiCountId}
-                    className="text-[11px] font-medium text-slate-500"
-                  >
+                  <label htmlFor={aiCountId} className="text-[11px] font-medium text-slate-500">
                     Số câu
                   </label>
                   <Input
@@ -496,10 +484,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                   />
                 </div>
                 <div className="min-w-[280px] flex-1 space-y-1">
-                  <label
-                    htmlFor={aiTypesId}
-                    className="text-[11px] font-medium text-slate-500"
-                  >
+                  <label htmlFor={aiTypesId} className="text-[11px] font-medium text-slate-500">
                     Dạng câu hỏi · đã chọn {aiTypes.length}
                   </label>
                   <MultiSelect
@@ -557,9 +542,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                       {TYPE_LABELS[q.type]?.icon}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p
-                        className="truncate text-[16px] font-medium text-slate-900"
-                      >
+                      <p className="truncate text-[16px] font-medium text-slate-900">
                         {q.prompt || '(câu hỏi trống)'}
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
@@ -567,38 +550,41 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 text-[12px]">
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="rounded-full text-slate-500"
                         onClick={() => moveQuestion(i, -1)}
                         disabled={i === 0}
-                        className="border-b border-transparent pb-0.5 text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
                         aria-label="Di chuyển lên"
                       >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
+                        <ArrowUp />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="rounded-full text-slate-500"
                         onClick={() => moveQuestion(i, 1)}
                         disabled={i === quiz.questions.length - 1}
-                        className="border-b border-transparent pb-0.5 text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
                         aria-label="Di chuyển xuống"
                       >
-                        ↓
-                      </button>
-                      <button
-                        type="button"
+                        <ArrowDown />
+                      </Button>
+                      <Button
+                        variant="tinted"
+                        size="sm"
                         onClick={() => setExpandedIdx(isExpanded ? null : i)}
-                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                        aria-expanded={isExpanded}
                       >
                         {isExpanded ? 'Thu gọn' : 'Sửa'}
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="destructive-tinted"
+                        size="sm"
                         onClick={() => removeQuestion(i)}
-                        className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 text-[13px] font-medium text-rose-700 transition hover:border-rose-700"
                       >
-                        <Trash2 className="h-3.5 w-3.5" /> Xoá
-                      </button>
+                        <Trash2 aria-hidden="true" /> Xoá
+                      </Button>
                     </div>
                   </div>
                   {isExpanded && Editor && (
@@ -624,14 +610,13 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           {quiz.questions.length} câu · {totalPoints} điểm
         </p>
         <div className="flex items-center gap-4">
-          <button
-            type="button"
+          <Button
+            variant="tinted"
             onClick={() => onSave?.(quiz)}
             disabled={!quiz.title || !quiz.questions.length}
-            className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Save className="h-3.5 w-3.5" /> Lưu nháp
-          </button>
+            <Save aria-hidden="true" /> Lưu nháp
+          </Button>
           <Button
             variant="brand"
             onClick={() => onAssign?.(quiz)}

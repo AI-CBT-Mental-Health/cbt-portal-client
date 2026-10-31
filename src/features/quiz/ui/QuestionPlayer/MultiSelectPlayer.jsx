@@ -6,10 +6,17 @@ import { Check } from 'lucide-react'
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-
-export function MultiSelectPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
+export function MultiSelectPlayer({
+  question,
+  index,
+  userAnswer,
+  onAnswer,
+  showFeedback,
+  isCorrect,
+}) {
   const selected = Array.isArray(userAnswer) ? userAnswer : []
 
   const toggle = (id) => {
@@ -35,19 +42,23 @@ export function MultiSelectPlayer({ question, index, userAnswer, onAnswer, showF
         {question.options.map((opt, i) => {
           const isSelected = selected.includes(opt.id)
           const isThisCorrect = showFeedback && question.correctOptionIds.includes(opt.id)
-          const isThisWrong = showFeedback && isSelected && !question.correctOptionIds.includes(opt.id)
+          const isThisWrong =
+            showFeedback && isSelected && !question.correctOptionIds.includes(opt.id)
           return (
-            <button
+            <Button
               key={opt.id}
-              type="button"
+              variant="ghost"
+              aria-pressed={isSelected}
               onClick={() => toggle(opt.id)}
               disabled={showFeedback}
               className={cn(
-                'flex w-full items-center gap-3 rounded-md border-2 p-3 text-left text-sm transition',
+                'h-auto w-full justify-start gap-3 whitespace-normal rounded-xl border-2 p-3 text-left text-sm font-normal hover:bg-transparent disabled:opacity-100',
                 isSelected && !showFeedback && 'border-brand-500 bg-brand-50',
                 isThisCorrect && 'border-emerald-500 bg-emerald-50',
                 isThisWrong && 'border-red-500 bg-red-50',
-                !isSelected && !showFeedback && 'border-[var(--color-border)] hover:border-brand-300',
+                !isSelected &&
+                  !showFeedback &&
+                  'border-[var(--color-border)] hover:border-brand-300',
                 showFeedback && 'cursor-default',
               )}
             >
@@ -62,7 +73,7 @@ export function MultiSelectPlayer({ question, index, userAnswer, onAnswer, showF
                 {isSelected && <Check className="h-3.5 w-3.5" />}
               </span>
               <span className="flex-1">{opt.text}</span>
-            </button>
+            </Button>
           )
         })}
       </div>

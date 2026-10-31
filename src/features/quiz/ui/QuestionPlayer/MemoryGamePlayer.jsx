@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 
 import { QuestionPlayerShell } from './QuestionPlayerShell'
 
+import { Button } from '@/components/ui/button'
 import {
   countMemoryProgress,
   memoryCardIdOf,
@@ -14,13 +15,29 @@ import {
 } from '@/features/quiz/domain/matchingAnswer'
 import { cn } from '@/lib/utils'
 
-
-export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
+export function MemoryGamePlayer({
+  question,
+  index,
+  userAnswer,
+  onAnswer,
+  showFeedback,
+  isCorrect,
+}) {
   const allCards = useMemo(() => {
     const cards = []
     for (const pair of question.pairs) {
-      cards.push({ id: memoryCardIdOf(pair, 'FIRST'), pairId: pair.id, face: pair.face1, key: `${pair.id}1` })
-      cards.push({ id: memoryCardIdOf(pair, 'SECOND'), pairId: pair.id, face: pair.face2, key: `${pair.id}2` })
+      cards.push({
+        id: memoryCardIdOf(pair, 'FIRST'),
+        pairId: pair.id,
+        face: pair.face1,
+        key: `${pair.id}1`,
+      })
+      cards.push({
+        id: memoryCardIdOf(pair, 'SECOND'),
+        pairId: pair.id,
+        face: pair.face2,
+        key: `${pair.id}2`,
+      })
     }
     return shuffleArray(cards)
   }, [question.pairs])
@@ -63,28 +80,31 @@ export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFe
       </p>
       <div
         className="grid gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${parseInt(question.gridSize.split('x')[0])}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: `repeat(${parseInt(question.gridSize.split('x')[0])}, minmax(0, 1fr))`,
+        }}
       >
         {allCards.map((card) => {
           const isFlipped = mapping[card.id]
           return (
-            <button
+            <Button
               key={card.key}
-              type="button"
+              variant="ghost"
               onClick={() => flip(card)}
-              disabled={showFeedback || isFlipped}
+              disabled={showFeedback || Boolean(isFlipped)}
+              aria-label={isFlipped ? card.face : 'Thẻ úp'}
               className={cn(
-                'flex h-16 items-center justify-center rounded border-2 p-1 text-center text-xs font-semibold transition',
+                'h-16 whitespace-normal rounded-lg border-2 p-1 text-center text-xs font-semibold disabled:opacity-100',
                 isFlipped === 'matched'
                   ? 'border-emerald-300 bg-emerald-100 text-emerald-700'
                   : isFlipped === 'flipped'
                     ? 'border-brand-500 bg-brand-50 text-brand-700'
-                    : 'border-[var(--color-border)] bg-white hover:border-brand-300',
+                    : 'border-[var(--color-border)] bg-white hover:border-brand-300 hover:bg-white',
                 showFeedback && 'cursor-default',
               )}
             >
               {isFlipped ? card.face : '?'}
-            </button>
+            </Button>
           )
         })}
       </div>
@@ -96,12 +116,7 @@ export function MemoryGamePlayer({ question, index, userAnswer, onAnswer, showFe
           <span className="font-semibold text-emerald-600">Hoàn thành!</span>
         )}
         {showFeedback && (
-          <span
-            className={cn(
-              'font-semibold',
-              isCorrect ? 'text-emerald-600' : 'text-red-600',
-            )}
-          >
+          <span className={cn('font-semibold', isCorrect ? 'text-emerald-600' : 'text-red-600')}>
             {isCorrect ? (
               <span className="inline-flex items-center gap-1">
                 <Check className="h-3 w-3" /> Ghép đúng hết

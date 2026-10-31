@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
@@ -88,13 +89,13 @@ export function MegaMenu({ group, parentPath }) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={handleClick}
         aria-haspopup="menu"
         aria-expanded={open}
         className={cn(
-          'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97]',
+          'h-auto gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium [&_svg]:size-auto',
           groupHighlighted
             ? 'bg-slate-900/[0.06] text-slate-900'
             : open
@@ -107,7 +108,7 @@ export function MegaMenu({ group, parentPath }) {
         <ChevronDown
           className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')}
         />
-      </button>
+      </Button>
 
       {open && (
         <div

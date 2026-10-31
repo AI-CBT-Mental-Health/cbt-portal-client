@@ -17,8 +17,14 @@ import { QuestionPlayerShell } from './QuestionPlayerShell'
 import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
-
-export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
+export function FlashcardPlayer({
+  question,
+  index,
+  userAnswer,
+  onAnswer,
+  showFeedback,
+  isCorrect,
+}) {
   const [flipped, setFlipped] = useState(false)
   // `pop` chỉ đặt lại về false sau khi animation kết thúc để chạy lại được
   // mỗi lần người học bấm, thay vì chỉ nháy một lần.
@@ -48,12 +54,12 @@ export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFee
       showFeedback={showFeedback}
       isCorrect={isCorrect}
     >
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={handleFlip}
         aria-label={flipped ? 'Lật về mặt trước' : 'Lật sang mặt sau'}
         aria-pressed={flipped}
-        className="cbt-flip-card block h-40 w-full"
+        className="cbt-flip-card block h-40 w-full whitespace-normal rounded-xl p-0 text-left font-normal hover:bg-transparent [&_svg]:size-3.5"
       >
         {/* data-flipped điều khiển .cbt-flip-inner[data-flipped='true'] trong
             index.css. Phải set trực tiếp trên inner chứ không phải class động. */}
@@ -63,10 +69,7 @@ export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFee
         >
           {/* Mặt trước */}
           <span
-            className={cn(
-              'cbt-flip-face rounded-xl border-2 border-brand-300 p-4',
-              'bg-white',
-            )}
+            className={cn('cbt-flip-face rounded-xl border-2 border-brand-300 p-4', 'bg-white')}
           >
             <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
               <Brain className="h-3.5 w-3.5" />
@@ -97,7 +100,7 @@ export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFee
             </span>
           </span>
         </span>
-      </button>
+      </Button>
 
       {!showFeedback && (
         <div className="flex gap-2">
@@ -110,10 +113,7 @@ export function FlashcardPlayer({ question, index, userAnswer, onAnswer, showFee
           </Button>
           <Button
             variant="brand"
-            className={cn(
-              'flex-1 transition-transform',
-              remembered && 'scale-[1.02] font-bold',
-            )}
+            className={cn('flex-1 transition-transform', remembered && 'scale-[1.02] font-bold')}
             onClick={() => handleRecall(true)}
           >
             {remembered ? (

@@ -1,31 +1,25 @@
 /**
- * @file SessionEvent — card hiển thị 1 session (dùng chung các view).
+ * @file SessionEvent — one session block, shared by every calendar view.
  *
- * EDITORIAL REDESIGN (Phase 4.5):
- *  - Compact card: `rounded` + `bg-brand-50/80` (gradient nhẹ) + `hover:shadow-md`
- *    → `border-l-2` hairline editorial + `bg-white` + tone-on-tone. Mỗi trạng
- *    thái (scheduled / in_progress / completed / cancelled) giờ chỉ là **color
- *    of the left bar** + **text-700 tone** — không bg nặng.
- *  - Detailed card: `border-2` nặng → `border-l-2` hairline + `bg-white` +
- *    hairline `border-y` cho 2k cạnh còn lại.
- *  - Status pill ở detailed: giữ `rounded-full` (đây là badge, không phải card).
- *
- * Vì sao: session calendar trong tuần có 5-15 card cùng lúc, gradient nền
- * làm grid rối mắt — editorial để "khối nào đang được chú ý" hiện rõ qua
- * left bar 2px thay vì nguyên 1 ô màu.
+ * Apple Calendar style: a softly tinted block in the status colour with a
+ * solid 3px bar on the leading edge. The tint carries status at a glance in a
+ * dense week grid; the text stays dark enough to read (700 tone on 50 tint).
+ * Built on the shadcn `Button` so press feedback, focus ring and keyboard
+ * behaviour match every other control in the app.
  */
 
-import { Clock, AlertTriangle, Users } from 'lucide-react'
+import { AlertTriangle, Clock, Users } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
 import { cn } from '@/lib/utils'
 
-/** Hairline left bar + text tone theo trạng thái. */
+/** Leading bar + tinted fill + text tone per status. */
 const STATUS_STYLES = {
-  scheduled: 'border-l-brand-500 text-brand-700',
-  in_progress: 'border-l-amber-500 text-amber-700',
-  completed: 'border-l-emerald-500 text-emerald-700',
-  cancelled: 'border-l-red-500 text-red-700 line-through',
+  scheduled: 'border-l-brand-500 bg-brand-50 text-brand-800 hover:bg-brand-100',
+  in_progress: 'border-l-amber-500 bg-amber-50 text-amber-800 hover:bg-amber-100',
+  completed: 'border-l-emerald-500 bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+  cancelled: 'border-l-slate-400 bg-slate-100 text-slate-500 line-through hover:bg-slate-200',
 }
 
 const STATUS_LABELS = {
@@ -35,93 +29,88 @@ const STATUS_LABELS = {
   cancelled: 'Đã hủy',
 }
 
+// Resets the Button's fixed height / centring so the block can fill its slot.
+const BLOCK_BASE =
+  'h-auto w-full items-start justify-start whitespace-normal rounded-md border-l-[3px] text-left font-normal'
+
+function timeLabel(date) {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}
+
 export function SessionEvent({
   session,
   variant = 'compact',
   onClick,
   isDragging = false,
   isConflicting = false,
+  className,
   ...props
 }) {
   const startTime = new Date(session.scheduledAt)
   const endTime = new Date(startTime.getTime() + (session.duration || 60) * 60000)
-  const startLabel = `${String(startTime.getHours()).padStart(2, '0')}:${String(startTime.getMinutes()).padStart(2, '0')}`
-  const endLabel = `${String(endTime.getHours()).padStart(2, '0')}:${String(endTime.getMinutes()).padStart(2, '0')}`
-  // Icon theo loại buổi (video / tại phòng / chat ẩn danh).
+  const startLabel = timeLabel(startTime)
+  const endLabel = timeLabel(endTime)
   const TypeIcon = SESSION_TYPES.find((t) => t.value === session.type)?.Icon
+  const tone = STATUS_STYLES[session.status] || STATUS_STYLES.scheduled
+  const stateClasses = cn(
+    tone,
+    isConflicting && 'ring-2 ring-red-500 ring-offset-1',
+    isDragging && 'opacity-50',
+    className,
+  )
 
   if (variant === 'compact') {
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={onClick}
-        className={cn(
-          'flex w-full items-start gap-1 border-l-2 bg-white px-1.5 py-0.5 text-left text-[11px] text-slate-700 transition',
-          STATUS_STYLES[session.status] || STATUS_STYLES.scheduled,
-          isConflicting && 'ring-2 ring-red-500',
-          isDragging && 'opacity-50',
-          onClick && 'cursor-pointer hover:bg-slate-50',
-        )}
-        title={`${session.title} (${startLabel}-${endLabel})`}
+        className={cn(BLOCK_BASE, 'gap-1 px-1.5 py-1 text-[11px] [&_svg]:size-2.5', stateClasses)}
+        title={`${session.title} (${startLabel}–${endLabel})`}
         {...props}
       >
-        {isConflicting && <AlertTriangle className="h-3 w-3 shrink-0 text-red-500" />}
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold tabular-nums">{session.title}</div>
-          <div className="flex items-center gap-1 text-[11px] text-slate-500 tabular-nums">
-            <Clock className="h-2.5 w-2.5" />
+        {isConflicting && <AlertTriangle className="mt-0.5 text-red-600" aria-label="Xung đột" />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">{session.title}</span>
+          <span className="flex items-center gap-1 opacity-80 tabular-nums">
+            <Clock aria-hidden="true" />
             {startLabel}
-            {TypeIcon && <TypeIcon className="h-2.5 w-2.5" />}
-          </div>
-        </div>
-      </button>
+            {TypeIcon && <TypeIcon aria-hidden="true" />}
+          </span>
+        </span>
+      </Button>
     )
   }
 
-  // Detailed variant (for ListView and Modal)
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       onClick={onClick}
       className={cn(
-        'flex w-full flex-col gap-1 border-l-2 border-y border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 transition',
-        STATUS_STYLES[session.status] || STATUS_STYLES.scheduled,
-        isConflicting && 'ring-2 ring-red-500',
-        isDragging && 'opacity-50',
-        onClick && 'cursor-pointer hover:bg-slate-50',
+        BLOCK_BASE,
+        'flex-col gap-1 rounded-xl px-3 py-2.5 text-sm [&_svg]:size-3',
+        stateClasses,
       )}
       {...props}
     >
-      <div className="flex items-center justify-between gap-2">
+      <span className="flex w-full items-center justify-between gap-2">
         <span className="truncate font-semibold">{session.title}</span>
-        {isConflicting && <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />}
-      </div>
-      <div className="flex items-center gap-2 text-xs text-slate-500 tabular-nums">
-        <Clock className="h-3 w-3" />
+        {isConflicting && <AlertTriangle className="text-red-600" aria-label="Xung đột" />}
+      </span>
+      <span className="flex items-center gap-1.5 text-xs opacity-80 tabular-nums">
+        <Clock aria-hidden="true" />
         {startLabel}–{endLabel}
-        {TypeIcon && <TypeIcon className="h-3 w-3" />}
+        {TypeIcon && <TypeIcon aria-hidden="true" />}
         {session.location && <span className="truncate">{session.location}</span>}
-      </div>
+      </span>
       {session.clientName && (
-        <div className="flex items-center gap-1 text-xs text-slate-500">
-          <Users className="h-3 w-3" />
+        <span className="flex items-center gap-1 text-xs opacity-80">
+          <Users aria-hidden="true" />
           <span className="truncate">{session.clientName}</span>
-        </div>
-      )}
-      <div className="mt-1 flex items-center gap-1 text-[11px]">
-        <span
-          className={cn(
-            'rounded-full bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600',
-            // Text tone theo trạng thái
-            session.status === 'scheduled' && 'bg-brand-50 text-brand-700',
-            session.status === 'in_progress' && 'bg-amber-50 text-amber-700',
-            session.status === 'completed' && 'bg-emerald-50 text-emerald-700',
-            session.status === 'cancelled' && 'bg-red-50 text-red-700',
-          )}
-        >
-          {STATUS_LABELS[session.status] || session.status}
         </span>
-      </div>
-    </button>
+      )}
+      <span className="mt-0.5 rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold no-underline">
+        {STATUS_LABELS[session.status] || session.status}
+      </span>
+    </Button>
   )
 }

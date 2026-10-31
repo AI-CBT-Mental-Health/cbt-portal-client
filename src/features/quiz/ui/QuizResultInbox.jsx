@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { Badge, Card, CardContent, Input } from '@/components/ui'
+import { Badge, Button, EditorialEmpty, EditorialTabBar, Input } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { getCurrentUser } from '@/data/mockAuth'
 import { useAssignmentResult, useQuizzes } from '@/features/quiz/data/useQuizzes'
@@ -101,59 +101,33 @@ export function QuizResultInbox() {
 
   return (
     <div className="space-y-4">
-      {/* Tabs + search */}
-      <Card>
-        <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Lọc kết quả quiz">
-            {TABS.map((t) => {
-              const count =
-                t.id === 'all' ? mine.length : filterByTab(mine, t.id).length
-              const isActive = tab === t.id
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setTab(t.id)}
-                  className={cn(
-                    'flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm transition',
-                    isActive
-                      ? 'bg-brand-500 text-white'
-                      : 'text-[var(--color-muted)] hover:bg-brand-50',
-                  )}
-                >
-                  {t.label}
-                  <Badge variant={isActive ? 'brand' : 'info'} className="ml-1">
-                    {count}
-                  </Badge>
-                </button>
-              )
-            })}
-          </div>
-          <div className="relative min-w-[200px] max-w-xs flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
-            <Input
-              placeholder="Tìm theo tên hoặc bài..."
-              aria-label="Tìm kết quả quiz"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </CardContent>
-      </Card>
+      {/* Segmented filter + search, no card around them */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <EditorialTabBar
+          tabs={TABS.map((t) => ({
+            id: t.id,
+            label: `${t.label} · ${t.id === 'all' ? mine.length : filterByTab(mine, t.id).length}`,
+          }))}
+          active={tab}
+          onChange={setTab}
+        />
+        <div className="relative min-w-[200px] max-w-xs flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Input
+            placeholder="Tìm theo tên hoặc bài..."
+            aria-label="Tìm kết quả quiz"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="cbt-input-pill pl-10"
+          />
+        </div>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Danh sách */}
         <div className="cbt-stagger space-y-2 lg:col-span-1">
           {filtered.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-[var(--color-muted)]">
-                <Inbox className="mx-auto h-12 w-12 opacity-30" />
-                <p className="mt-2">Không có kết quả quiz nào</p>
-              </CardContent>
-            </Card>
+            <EditorialEmpty icon={Inbox} message="Không có kết quả quiz nào." />
           ) : (
             filtered.map((a) => (
               <QuizResultRow
@@ -175,11 +149,7 @@ export function QuizResultInbox() {
               questions={selectedQuestions}
             />
           ) : (
-            <Card>
-              <CardContent className="p-12 text-center text-[var(--color-muted)]">
-                Chọn một bài để xem kết quả
-              </CardContent>
-            </Card>
+            <EditorialEmpty message="Chọn một bài bên trái để xem kết quả." className="py-16" />
           )}
         </div>
       </div>
@@ -199,15 +169,15 @@ function QuizResultRow({ assignment: a, isSelected, onSelect }) {
   const score = displayedScore(a, result)
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       onClick={onSelect}
       aria-current={isSelected}
       className={cn(
-        'w-full rounded-lg border p-3 text-left transition',
+        'h-auto w-full flex-col items-stretch gap-0 rounded-2xl p-3 text-left font-normal whitespace-normal',
         isSelected
-          ? 'border-brand-500 bg-brand-50'
-          : 'border-[var(--color-border)] hover:border-brand-300',
+          ? 'bg-brand-600/[0.08] ring-1 ring-brand-600/30 hover:bg-brand-600/[0.1]'
+          : 'bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05)] hover:bg-slate-50',
       )}
     >
       <div className="flex items-center gap-2">
@@ -232,7 +202,7 @@ function QuizResultRow({ assignment: a, isSelected, onSelect }) {
           ? `Nộp ${formatDate(a.completedAt)}`
           : `Hạn ${formatDate(a.dueDate)}`}
       </div>
-    </button>
+    </Button>
   )
 }
 
@@ -250,8 +220,7 @@ function QuizResultDetail({ assignment: a, questions }) {
   const score = displayedScore(a, result)
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-6">
+    <section className="cbt-surface space-y-4 p-6">
         {/* Header */}
         <div className="flex items-center gap-3 rounded-lg bg-brand-50 p-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white">
@@ -322,8 +291,7 @@ function QuizResultDetail({ assignment: a, questions }) {
               </div>
             )
         )}
-      </CardContent>
-    </Card>
+    </section>
   )
 }
 
@@ -347,12 +315,12 @@ function PerQuestionList({ result, questions }) {
         const isOpen = expandedId === pq.id
         const labels = describeAnswer(pq, question)
         return (
-          <div key={pq.id} className="overflow-hidden rounded-lg border border-[var(--color-border)]">
-            <button
-              type="button"
+          <div key={pq.id} className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
+            <Button
+              variant="ghost"
               aria-expanded={isOpen}
               onClick={() => setExpandedId(isOpen ? null : pq.id)}
-              className="flex w-full items-center gap-2 p-3 text-left"
+              className="h-auto w-full justify-start gap-2 rounded-none p-3 text-left font-normal whitespace-normal active:scale-100"
             >
               {pq.isCorrect ? (
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
@@ -376,9 +344,9 @@ function PerQuestionList({ result, questions }) {
               ) : (
                 <ChevronDown className="h-4 w-4" />
               )}
-            </button>
+            </Button>
             {isOpen && (
-              <div className="space-y-2 border-t bg-brand-50/30 p-3 text-xs">
+              <div className="space-y-2 border-t border-slate-900/[0.06] bg-slate-50/70 p-3 text-xs">
                 <div>
                   <strong className="text-[var(--color-muted)]">Trả lời: </strong>
                   <span className="break-words">{labels.answer}</span>
