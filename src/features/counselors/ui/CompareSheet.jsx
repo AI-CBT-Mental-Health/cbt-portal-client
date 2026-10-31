@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { counselorInitials, matchTone } from '../domain/matchTone'
 
 import { formatVND } from '@/core/format'
+import { useSheetGesture } from '@/shared/motion/useSheetGesture'
 
 function CompareField({ label, value }) {
   return (
@@ -17,40 +18,57 @@ function CompareField({ label, value }) {
   )
 }
 
-/** Modal sheet comparing 2-3 counselors side by side. Closes on Escape or scrim tap. */
+/**
+ * Bottom sheet comparing 2-3 counselors. Drag the header down (or flick) to
+ * dismiss; Escape, the close button and a scrim tap animate out the same way.
+ */
 export function CompareSheet({ counselors, onClose }) {
+  const { sheetRef, scrimRef, requestClose, handleProps } = useSheetGesture({ onClose })
+
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose?.()
+    const onKey = (e) => e.key === 'Escape' && requestClose()
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [requestClose])
 
   const columns = counselors.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'
 
   return (
     <div
       role="presentation"
-      className="ed-overlay-in fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose?.()}
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden sm:p-4 sm:pb-0"
+      onClick={(e) => e.target === e.currentTarget && requestClose()}
     >
       <div
+        ref={scrimRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-slate-900/40"
+      />
+      <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label="So sánh tham vấn viên"
-        className="ed-scale-in flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl sm:rounded-[1.75rem]"
+        className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl will-change-transform"
       >
-        <div className="flex items-center justify-between px-6 pb-3 pt-5">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">
-            So sánh {counselors.length} tham vấn viên
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-transform duration-100 active:scale-90"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+        <div
+          {...handleProps}
+          className="cursor-grab select-none px-6 pb-3 pt-2 active:cursor-grabbing"
+        >
+          <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">
+              So sánh {counselors.length} tham vấn viên
+            </h2>
+            <button
+              type="button"
+              onClick={requestClose}
+              aria-label="Đóng"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-transform duration-100 active:scale-90"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="ed-scroll-sm min-h-0 flex-1 overflow-y-auto overscroll-contain">

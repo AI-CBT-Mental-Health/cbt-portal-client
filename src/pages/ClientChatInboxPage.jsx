@@ -37,17 +37,14 @@ export function ClientChatInboxPage() {
           activeThreadId ? 'hidden md:flex' : 'flex',
         ].join(' ')}
       >
-        {/* Sidebar header — editorial hairline */}
-        <div className="border-b border-slate-200 px-5 pb-4 pt-5">
-          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-slate-500">
-            <ShieldCheck className="h-3 w-3" />
-            <span>Mã hoá đầu cuối E2E</span>
-          </div>
-          <h1 className="text-[24px] font-medium leading-tight tracking-[-0.015em] text-slate-900">
-            Cuộc trò chuyện
+        {/* Large-title header, as in iOS Messages */}
+        <div className="px-5 pb-3 pt-6">
+          <h1 className="text-[34px] font-bold leading-[1.1] tracking-[-0.025em] text-slate-900">
+            Tin nhắn
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Trò chuyện với tham vấn viên · bảo mật đầu cuối
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            Mã hoá đầu cuối, chỉ bạn và tham vấn viên đọc được
           </p>
         </div>
         <div className="min-h-0 flex-1 overflow-hidden">
@@ -84,8 +81,13 @@ function EmptyInboxState() {
         className="mx-auto flex w-full max-w-md flex-col items-center text-center"
         data-testid="client-chat-empty-state"
       >
-        <MessageCircle className="h-12 w-12 text-slate-300" strokeWidth={1.2} aria-hidden="true" />
-        <h2 className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] text-slate-900">
+        <span
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600"
+          aria-hidden="true"
+        >
+          <MessageCircle className="h-8 w-8" strokeWidth={1.75} />
+        </span>
+        <h2 className="mt-5 text-balance text-2xl font-bold tracking-[-0.02em] text-slate-900">
           Chọn một cuộc trò chuyện
         </h2>
         <p className="mt-2 text-pretty text-[15px] leading-relaxed text-slate-600">

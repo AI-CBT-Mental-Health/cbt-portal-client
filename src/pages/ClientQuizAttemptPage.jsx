@@ -9,14 +9,38 @@
  * DevTools là thấy đáp án và tự chấm 100%. Nay BE chấm và tự quyết định
  * `passed`, client chỉ nhận kết quả.
  */
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Loader2, SearchX } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 
 import { toast } from '@/app/providers/toastStore'
-import { Card, CardContent, Button } from '@/components/ui'
 import { useAssignmentDetail, useQuizDetail, useSubmitQuiz } from '@/features/quiz/data/useQuizzes'
 import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
+
+/** Centered status surface for the error and not-found states. */
+function QuizStatusCard({ icon: Icon, tone, title, message, onBack }) {
+  return (
+    <section className="cbt-surface ed-rise mx-auto max-w-md p-8 text-center">
+      <span
+        className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${tone}`}
+        aria-hidden="true"
+      >
+        <Icon className="h-8 w-8" strokeWidth={1.75} />
+      </span>
+      <h1 className="mt-5 text-balance text-2xl font-bold tracking-[-0.02em] text-slate-900">
+        {title}
+      </h1>
+      <p className="mt-2 text-pretty text-[15px] leading-relaxed text-slate-600">{message}</p>
+      <button
+        type="button"
+        onClick={onBack}
+        className="mt-6 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-600 px-6 text-[17px] font-semibold text-white transition-transform duration-100 active:scale-[0.97]"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Về danh sách
+      </button>
+    </section>
+  )
+}
 
 export function ClientQuizAttemptPage() {
   const { assignmentId } = useParams()
@@ -60,39 +84,39 @@ export function ClientQuizAttemptPage() {
 
   if (isLoading || quizLoading) {
     return (
-      <div className="flex items-center justify-center py-12 text-[var(--color-muted)]">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Đang tải bài tập...
+      <div
+        role="status"
+        className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-[15px] text-slate-600"
+      >
+        <Loader2 className="h-7 w-7 animate-spin text-brand-600" aria-hidden="true" />
+        Đang tải bài tập…
       </div>
     )
   }
 
+  const backToList = () => navigate('/client/quizzes')
+
   if (error) {
     return (
-      <Card>
-        <CardContent className="space-y-3 p-8 text-center">
-          <h3 className="text-lg font-bold text-red-600">Không thể tải bài tập</h3>
-          <p className="text-sm text-[var(--color-muted)]">{error.message}</p>
-          <Button variant="outline" onClick={() => navigate('/client/quizzes')}>
-            <ArrowLeft className="mr-1 h-4 w-4" /> Về danh sách
-          </Button>
-        </CardContent>
-      </Card>
+      <QuizStatusCard
+        icon={AlertCircle}
+        tone="bg-rose-50 text-rose-600"
+        title="Không thể tải bài tập"
+        message={error.message || 'Có lỗi khi kết nối. Vui lòng thử lại sau ít phút.'}
+        onBack={backToList}
+      />
     )
   }
 
   if (!assignment || !quiz || quiz.questions.length === 0) {
     return (
-      <Card>
-        <CardContent className="space-y-3 p-8 text-center">
-          <h3 className="text-lg font-bold">Không tìm thấy bài tập</h3>
-          <p className="text-sm text-[var(--color-muted)]">
-            Bài tập <code>{assignmentId}</code> không tồn tại hoặc đã bị xoá.
-          </p>
-          <Button variant="outline" onClick={() => navigate('/client/quizzes')}>
-            <ArrowLeft className="mr-1 h-4 w-4" /> Về danh sách
-          </Button>
-        </CardContent>
-      </Card>
+      <QuizStatusCard
+        icon={SearchX}
+        tone="bg-slate-100 text-slate-500"
+        title="Không tìm thấy bài tập"
+        message="Bài tập này không tồn tại hoặc đã bị xoá. Bạn có thể chọn bài khác trong danh sách."
+        onBack={backToList}
+      />
     )
   }
 
