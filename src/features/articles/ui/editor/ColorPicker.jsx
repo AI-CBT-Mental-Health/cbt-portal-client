@@ -7,14 +7,34 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 
 /** Word-like palette: dark text tones + accent colours. */
 const TEXT_COLORS = [
-  '#0f172a', '#475569', '#94a3b8', '#dc2626', '#ea580c', '#ca8a04',
-  '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#db2777', '#92400e',
+  '#0f172a',
+  '#475569',
+  '#94a3b8',
+  '#dc2626',
+  '#ea580c',
+  '#ca8a04',
+  '#16a34a',
+  '#0d9488',
+  '#2563eb',
+  '#7c3aed',
+  '#db2777',
+  '#92400e',
 ]
 
 /** Light tones so highlighted text stays readable (AA contrast on dark text). */
 const HIGHLIGHT_COLORS = [
-  '#fef08a', '#fde68a', '#fed7aa', '#fecaca', '#fbcfe8', '#e9d5ff',
-  '#c7d2fe', '#bfdbfe', '#a5f3fc', '#bbf7d0', '#d9f99d', '#e2e8f0',
+  '#fef08a',
+  '#fde68a',
+  '#fed7aa',
+  '#fecaca',
+  '#fbcfe8',
+  '#e9d5ff',
+  '#c7d2fe',
+  '#bfdbfe',
+  '#a5f3fc',
+  '#bbf7d0',
+  '#d9f99d',
+  '#e2e8f0',
 ]
 
 const MODES = {

@@ -20,6 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  attachmentFromHandout,
+  attachmentToPayload,
+} from '@/features/handouts/domain/handoutAttachment'
 
 const CATEGORY_OPTIONS = [
   { value: 'foundation', label: 'Foundation' },
@@ -30,39 +34,6 @@ const CATEGORY_OPTIONS = [
   { value: 'psychoeducation', label: 'Psychoeducation' },
   { value: 'general', label: 'Khác' },
 ]
-
-/**
- * Map the stored attachment columns to the item shape `FileUpload` expects.
- * Returns an empty list when the handout has no attachment.
- */
-export function attachmentFromHandout(handout) {
-  if (!handout?.fileUrl) return []
-  return [
-    {
-      id: handout.filePublicId || handout.fileUrl,
-      name: handout.fileName || 'Tài liệu đính kèm',
-      url: handout.fileUrl,
-      publicId: handout.filePublicId || undefined,
-      mime: handout.fileMime || '',
-      size: handout.fileSize ?? 0,
-    },
-  ]
-}
-
-/** Map the (single) uploaded item back to the API's flat file columns. */
-export function attachmentToPayload(items) {
-  const file = items[0]
-  if (!file) {
-    return { fileUrl: null, filePublicId: null, fileName: null, fileSize: null, fileMime: null }
-  }
-  return {
-    fileUrl: file.url,
-    filePublicId: file.publicId || null,
-    fileName: file.name,
-    fileSize: Number.isFinite(file.size) ? Math.round(file.size) : null,
-    fileMime: file.mime || null,
-  }
-}
 
 const FIELD_TYPES = [
   { value: 'text', label: 'Text ngắn' },
@@ -85,13 +56,7 @@ const FIELD_TYPES = [
  * @param {{mutateAsync: Function, isPending: boolean}} props.createMut
  * @param {{mutateAsync: Function, isPending: boolean}} props.updateMut
  */
-export function HandoutEditorModal({
-  initial,
-  onClose,
-  onSaved,
-  createMut,
-  updateMut,
-}) {
+export function HandoutEditorModal({ initial, onClose, onSaved, createMut, updateMut }) {
   const isNew = !initial
   const [form, setForm] = useState(() => ({
     title: initial?.title || '',
@@ -100,11 +65,10 @@ export function HandoutEditorModal({
     source: initial?.source || '',
     description: initial?.description || '',
     attachments: attachmentFromHandout(initial),
-    fields: Array.isArray(initial?.fields) && initial.fields.length > 0
-      ? initial.fields
-      : [
-          { key: 'response1', label: '', type: 'text', required: true },
-        ],
+    fields:
+      Array.isArray(initial?.fields) && initial.fields.length > 0
+        ? initial.fields
+        : [{ key: 'response1', label: '', type: 'text', required: true }],
   }))
   const [error, setError] = useState('')
 
@@ -189,10 +153,7 @@ export function HandoutEditorModal({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="handout-category">Danh mục</Label>
-              <Select
-                value={form.category}
-                onValueChange={(value) => update({ category: value })}
-              >
+              <Select value={form.category} onValueChange={(value) => update({ category: value })}>
                 <SelectTrigger id="handout-category">
                   <SelectValue placeholder="Chọn danh mục" />
                 </SelectTrigger>
@@ -251,9 +212,7 @@ export function HandoutEditorModal({
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <Label className="text-[12px]">
-                Câu hỏi trong handout ({form.fields.length})
-              </Label>
+              <Label className="text-[12px]">Câu hỏi trong handout ({form.fields.length})</Label>
               <Button
                 type="button"
                 size="sm"

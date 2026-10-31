@@ -12,7 +12,7 @@ import { ArticleView } from '@/features/articles/ui/ArticleView'
  */
 export function ArticleDetailPage() {
   const { id } = useParams()
-  const { data: article, isLoading, error } = useArticle(id)
+  const { data: article, isLoading, isError } = useArticle(id)
 
   // Tính trực tiếp từ window.location — giá trị không đổi trong phiên.
   const isClient = window.location.pathname.startsWith('/client')
@@ -26,11 +26,14 @@ export function ArticleDetailPage() {
     )
   }
 
-  if (error || !article) {
+  if (isError || !article) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
         <p className="text-[22px] font-medium text-slate-400">Không tìm thấy bài viết.</p>
-        <Link to={backTo} className="mt-4 inline-flex items-center gap-1 text-[14px] text-brand-700 hover:underline">
+        <Link
+          to={backTo}
+          className="mt-4 inline-flex items-center gap-1 text-[14px] text-brand-700 hover:underline"
+        >
           ← Quay lại
         </Link>
       </div>

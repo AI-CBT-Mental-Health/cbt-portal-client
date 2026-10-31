@@ -94,10 +94,18 @@ export function EditorToolbar({ editor }) {
       aria-label="Định dạng nội dung"
       className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-slate-50/95 px-1.5 py-1 backdrop-blur"
     >
-      <ToolbarButton label="Hoàn tác (Ctrl+Z)" disabled={!state.canUndo} onClick={run((c) => c.undo())}>
+      <ToolbarButton
+        label="Hoàn tác (Ctrl+Z)"
+        disabled={!state.canUndo}
+        onClick={run((c) => c.undo())}
+      >
         <Undo2 />
       </ToolbarButton>
-      <ToolbarButton label="Làm lại (Ctrl+Y)" disabled={!state.canRedo} onClick={run((c) => c.redo())}>
+      <ToolbarButton
+        label="Làm lại (Ctrl+Y)"
+        disabled={!state.canRedo}
+        onClick={run((c) => c.redo())}
+      >
         <Redo2 />
       </ToolbarButton>
       <ToolbarDivider />
@@ -119,19 +127,39 @@ export function EditorToolbar({ editor }) {
       <ToolbarButton label="Đậm (Ctrl+B)" active={state.bold} onClick={run((c) => c.toggleBold())}>
         <Bold />
       </ToolbarButton>
-      <ToolbarButton label="Nghiêng (Ctrl+I)" active={state.italic} onClick={run((c) => c.toggleItalic())}>
+      <ToolbarButton
+        label="Nghiêng (Ctrl+I)"
+        active={state.italic}
+        onClick={run((c) => c.toggleItalic())}
+      >
         <Italic />
       </ToolbarButton>
-      <ToolbarButton label="Gạch chân (Ctrl+U)" active={state.underline} onClick={run((c) => c.toggleUnderline())}>
+      <ToolbarButton
+        label="Gạch chân (Ctrl+U)"
+        active={state.underline}
+        onClick={run((c) => c.toggleUnderline())}
+      >
         <Underline />
       </ToolbarButton>
-      <ToolbarButton label="Gạch ngang" active={state.strike} onClick={run((c) => c.toggleStrike())}>
+      <ToolbarButton
+        label="Gạch ngang"
+        active={state.strike}
+        onClick={run((c) => c.toggleStrike())}
+      >
         <Strikethrough />
       </ToolbarButton>
-      <ToolbarButton label="Chỉ số dưới" active={state.subscript} onClick={run((c) => c.toggleSubscript())}>
+      <ToolbarButton
+        label="Chỉ số dưới"
+        active={state.subscript}
+        onClick={run((c) => c.toggleSubscript())}
+      >
         <Subscript />
       </ToolbarButton>
-      <ToolbarButton label="Chỉ số trên" active={state.superscript} onClick={run((c) => c.toggleSuperscript())}>
+      <ToolbarButton
+        label="Chỉ số trên"
+        active={state.superscript}
+        onClick={run((c) => c.toggleSuperscript())}
+      >
         <Superscript />
       </ToolbarButton>
       <ColorPicker editor={editor} mode="text" value={state.color} />
@@ -150,13 +178,25 @@ export function EditorToolbar({ editor }) {
       ))}
       <ToolbarDivider />
 
-      <ToolbarButton label="Danh sách dấu chấm" active={state.bulletList} onClick={run((c) => c.toggleBulletList())}>
+      <ToolbarButton
+        label="Danh sách dấu chấm"
+        active={state.bulletList}
+        onClick={run((c) => c.toggleBulletList())}
+      >
         <List />
       </ToolbarButton>
-      <ToolbarButton label="Danh sách đánh số" active={state.orderedList} onClick={run((c) => c.toggleOrderedList())}>
+      <ToolbarButton
+        label="Danh sách đánh số"
+        active={state.orderedList}
+        onClick={run((c) => c.toggleOrderedList())}
+      >
         <ListOrdered />
       </ToolbarButton>
-      <ToolbarButton label="Trích dẫn" active={state.blockquote} onClick={run((c) => c.toggleBlockquote())}>
+      <ToolbarButton
+        label="Trích dẫn"
+        active={state.blockquote}
+        onClick={run((c) => c.toggleBlockquote())}
+      >
         <TextQuote />
       </ToolbarButton>
       <ToolbarButton label="Đường kẻ ngang" onClick={run((c) => c.setHorizontalRule())}>
@@ -169,10 +209,7 @@ export function EditorToolbar({ editor }) {
       <TableMenu editor={editor} inTable={state.table} />
       <ToolbarDivider />
 
-      <ToolbarButton
-        label="Xoá định dạng"
-        onClick={run((c) => c.unsetAllMarks().clearNodes())}
-      >
+      <ToolbarButton label="Xoá định dạng" onClick={run((c) => c.unsetAllMarks().clearNodes())}>
         <RemoveFormatting />
       </ToolbarButton>
     </div>

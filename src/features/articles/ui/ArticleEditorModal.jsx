@@ -2,6 +2,7 @@ import { Eye, Loader2, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import {
+  ARTICLE_CATEGORIES,
   buildReadTimeOptions,
   buildSlugOptions,
   estimateReadTime,
@@ -33,11 +34,6 @@ import {
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
 import { notify } from '@/components/ui/notify'
-
-export const ARTICLE_CATEGORIES = [
-  'CBT', 'Trầm cảm', 'Lo âu', 'Mất ngủ', 'Căng thẳng', 'Mindfulness',
-  'Tuổi teen', 'Sau sinh', 'Hỗ trợ gia đình', 'Cộng đồng', 'Khủng hoảng',
-]
 
 /** Radix Select cannot use '' as an item value. */
 const NO_AUTHOR = '__none__'
@@ -109,8 +105,7 @@ export function ArticleEditorModal({
   const update = (patch) => setForm((f) => ({ ...f, ...patch }))
   const busy = createMut.isPending || updateMut.isPending
 
-  const handleTitle = (title) =>
-    update(slugTouched ? { title } : { title, slug: slugify(title) })
+  const handleTitle = (title) => update(slugTouched ? { title } : { title, slug: slugify(title) })
 
   const taken = useMemo(() => new Set(takenSlugs), [takenSlugs])
   const slugOptions = buildSlugOptions({
@@ -130,8 +125,22 @@ export function ArticleEditorModal({
     const it = items[0]
     update(
       it
-        ? { image: it.url, imagePublicId: it.publicId || '', imageName: it.name, imageSize: it.size, imageWidth: it.width, imageHeight: it.height }
-        : { image: '', imagePublicId: '', imageName: '', imageSize: 0, imageWidth: null, imageHeight: null },
+        ? {
+            image: it.url,
+            imagePublicId: it.publicId || '',
+            imageName: it.name,
+            imageSize: it.size,
+            imageWidth: it.width,
+            imageHeight: it.height,
+          }
+        : {
+            image: '',
+            imagePublicId: '',
+            imageName: '',
+            imageSize: 0,
+            imageWidth: null,
+            imageHeight: null,
+          },
     )
   }
 
@@ -187,16 +196,26 @@ export function ArticleEditorModal({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="title">Tiêu đề *</Label>
-              <Input id="title" value={form.title} onChange={(e) => handleTitle(e.target.value)} maxLength={500} required />
+              <Input
+                id="title"
+                value={form.title}
+                onChange={(e) => handleTitle(e.target.value)}
+                maxLength={500}
+                required
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="category">Danh mục</Label>
               <Select value={form.category} onValueChange={(v) => update({ category: v })}>
-                <SelectTrigger id="category"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="category">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {ARTICLE_CATEGORIES.map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -210,14 +229,22 @@ export function ArticleEditorModal({
                   onClick={() => update({ readTime: suggestedReadTime })}
                   className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline"
                 >
-                  <Wand2 className="h-3 w-3" aria-hidden="true" /> Ước tính: {suggestedReadTime} phút
+                  <Wand2 className="h-3 w-3" aria-hidden="true" /> Ước tính: {suggestedReadTime}{' '}
+                  phút
                 </button>
               </div>
-              <Select value={String(form.readTime)} onValueChange={(v) => update({ readTime: Number(v) })}>
-                <SelectTrigger id="readTime"><SelectValue /></SelectTrigger>
+              <Select
+                value={String(form.readTime)}
+                onValueChange={(v) => update({ readTime: Number(v) })}
+              >
+                <SelectTrigger id="readTime">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {readTimeOptions.map((m) => (
-                    <SelectItem key={m} value={String(m)}>{m} phút</SelectItem>
+                    <SelectItem key={m} value={String(m)}>
+                      {m} phút
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -229,14 +256,18 @@ export function ArticleEditorModal({
                 value={form.author || NO_AUTHOR}
                 onValueChange={(v) => update({ author: v === NO_AUTHOR ? '' : v })}
               >
-                <SelectTrigger id="author"><SelectValue placeholder="Chọn tác giả" /></SelectTrigger>
+                <SelectTrigger id="author">
+                  <SelectValue placeholder="Chọn tác giả" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NO_AUTHOR}>Không ghi tác giả</SelectItem>
                   {counselorAuthors.length > 0 && (
                     <SelectGroup>
                       <SelectLabel>Tham vấn viên</SelectLabel>
                       {counselorAuthors.map((a) => (
-                        <SelectItem key={a} value={a}>{a}</SelectItem>
+                        <SelectItem key={a} value={a}>
+                          {a}
+                        </SelectItem>
                       ))}
                     </SelectGroup>
                   )}
@@ -244,7 +275,9 @@ export function ArticleEditorModal({
                     <SelectGroup>
                       <SelectLabel>Tác giả bài viết trước</SelectLabel>
                       {otherAuthors.map((a) => (
-                        <SelectItem key={a} value={a}>{a}</SelectItem>
+                        <SelectItem key={a} value={a}>
+                          {a}
+                        </SelectItem>
                       ))}
                     </SelectGroup>
                   )}
@@ -268,7 +301,8 @@ export function ArticleEditorModal({
                 <SelectContent>
                   {slugOptions.map((s) => (
                     <SelectItem key={s} value={s} disabled={taken.has(s)}>
-                      /{s}{taken.has(s) ? ' (đã dùng)' : ''}
+                      /{s}
+                      {taken.has(s) ? ' (đã dùng)' : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -277,7 +311,14 @@ export function ArticleEditorModal({
 
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="excerpt">Tóm tắt</Label>
-              <Textarea id="excerpt" value={form.excerpt} onChange={(e) => update({ excerpt: e.target.value })} maxLength={2000} rows={2} placeholder="Mô tả ngắn hiển thị trong danh sách" />
+              <Textarea
+                id="excerpt"
+                value={form.excerpt}
+                onChange={(e) => update({ excerpt: e.target.value })}
+                maxLength={2000}
+                rows={2}
+                placeholder="Mô tả ngắn hiển thị trong danh sách"
+              />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
@@ -309,16 +350,27 @@ export function ArticleEditorModal({
               <Label htmlFor="article-published" className="text-sm font-normal">
                 Đã xuất bản (hiển thị trên trang công khai)
               </Label>
-              <Switch id="article-published" checked={form.published} onCheckedChange={(v) => update({ published: v })} />
+              <Switch
+                id="article-published"
+                checked={form.published}
+                onCheckedChange={(v) => update({ published: v })}
+              />
             </div>
           </div>
 
           <DialogFooter className="gap-2 sm:justify-between">
-            <Button type="button" variant="tinted" onClick={() => setPreviewOpen(true)} disabled={!form.title.trim()}>
+            <Button
+              type="button"
+              variant="tinted"
+              onClick={() => setPreviewOpen(true)}
+              disabled={!form.title.trim()}
+            >
               <Eye className="h-4 w-4" /> Xem trước
             </Button>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
+              <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+                Huỷ
+              </Button>
               <Button type="submit" disabled={busy}>
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isNew ? 'Tạo bài viết' : 'Lưu thay đổi'}

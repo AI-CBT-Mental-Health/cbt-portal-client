@@ -5,9 +5,28 @@ import {
   buildSlugOptions,
   estimateReadTime,
   htmlToPlainText,
+  normalizeLinkHref,
   sanitizeArticleHtml,
   slugify,
 } from './articleContent'
+
+describe('normalizeLinkHref', () => {
+  it('keeps http(s), mailto and tel links', () => {
+    expect(normalizeLinkHref(' https://a.vn ')).toBe('https://a.vn')
+    expect(normalizeLinkHref('mailto:a@b.vn')).toBe('mailto:a@b.vn')
+    expect(normalizeLinkHref('tel:1900')).toBe('tel:1900')
+  })
+
+  it('prefixes bare domains with https', () => {
+    expect(normalizeLinkHref('example.com/x')).toBe('https://example.com/x')
+  })
+
+  it('rejects dangerous or empty schemes', () => {
+    expect(normalizeLinkHref('javascript:alert(1)')).toBe('')
+    expect(normalizeLinkHref('data:text/html,x')).toBe('')
+    expect(normalizeLinkHref('   ')).toBe('')
+  })
+})
 
 describe('slugify', () => {
   it('strips Vietnamese diacritics and maps đ to d', () => {
@@ -34,9 +53,11 @@ describe('slugify', () => {
 
 describe('buildSlugOptions', () => {
   it('suggests title, category-title and title-year', () => {
-    expect(
-      buildSlugOptions({ title: 'Giấc ngủ tốt', category: 'Mất ngủ', year: 2026 }),
-    ).toEqual(['giac-ngu-tot', 'mat-ngu-giac-ngu-tot', 'giac-ngu-tot-2026'])
+    expect(buildSlugOptions({ title: 'Giấc ngủ tốt', category: 'Mất ngủ', year: 2026 })).toEqual([
+      'giac-ngu-tot',
+      'mat-ngu-giac-ngu-tot',
+      'giac-ngu-tot-2026',
+    ])
   })
 
   it('keeps the current slug first and de-duplicates', () => {

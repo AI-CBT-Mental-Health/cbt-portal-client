@@ -8,6 +8,29 @@ import DOMPurify from 'dompurify'
 /** Preset reading times (minutes) offered in the admin select. */
 export const READ_TIME_OPTIONS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 45, 60]
 
+export const ARTICLE_CATEGORIES = [
+  'CBT',
+  'Trầm cảm',
+  'Lo âu',
+  'Mất ngủ',
+  'Căng thẳng',
+  'Mindfulness',
+  'Tuổi teen',
+  'Sau sinh',
+  'Hỗ trợ gia đình',
+  'Cộng đồng',
+  'Khủng hoảng',
+]
+
+/** Only web/mail/phone links are accepted (blocks `javascript:` and `data:`). */
+export function normalizeLinkHref(raw) {
+  const value = String(raw ?? '').trim()
+  if (!value) return ''
+  if (/^(https?:|mailto:|tel:)/i.test(value)) return value
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return ''
+  return `https://${value.replace(/^\/+/, '')}`
+}
+
 /** Server-side limit for `readTime` (see contentAdmin.routes.ts). */
 const READ_TIME_MAX = 120
 const WORDS_PER_MINUTE = 200

@@ -46,7 +46,16 @@ export function ArticleView({ article, backTo }) {
             to={backTo}
             className="mb-4 inline-flex items-center gap-1 text-[12px] text-white/80 transition hover:text-white"
           >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 16 16"
+              className="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M13 8H3M7 4l-4 4 4 4" />
             </svg>
             Quay lại

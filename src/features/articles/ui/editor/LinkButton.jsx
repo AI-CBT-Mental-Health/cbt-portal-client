@@ -1,20 +1,13 @@
 import { Link as LinkIcon, Unlink } from 'lucide-react'
 import { useState } from 'react'
 
+import { normalizeLinkHref } from '../../domain/articleContent'
+
 import { ToolbarButton } from './ToolbarButton'
 
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-
-/** Only web/mail/phone links are accepted (blocks `javascript:` and `data:`). */
-export function normalizeLinkHref(raw) {
-  const value = String(raw ?? '').trim()
-  if (!value) return ''
-  if (/^(https?:|mailto:|tel:)/i.test(value)) return value
-  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return ''
-  return `https://${value.replace(/^\/+/, '')}`
-}
 
 /**
  * Insert / edit / remove a hyperlink on the current selection.
@@ -44,7 +37,9 @@ export function LinkButton({ editor, active, href }) {
     const chain = editor.chain().focus().extendMarkRange('link')
     if (editor.state.selection.empty && !active) {
       // No selection: insert the URL itself as linked text.
-      chain.insertContent({ type: 'text', text: url, marks: [{ type: 'link', attrs: { href: url } }] }).run()
+      chain
+        .insertContent({ type: 'text', text: url, marks: [{ type: 'link', attrs: { href: url } }] })
+        .run()
     } else {
       chain.setLink({ href: url }).run()
     }
@@ -65,7 +60,7 @@ export function LinkButton({ editor, active, href }) {
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80">
         {/* Not a <form>: this popover is portaled but still logically inside the article form. */}
-        <div className="space-y-2" onKeyDown={(e) => e.key === 'Enter' && apply(e)}>
+        <div className="space-y-2">
           <Label htmlFor="editor-link-url" className="text-xs">
             Địa chỉ liên kết
           </Label>
@@ -73,6 +68,7 @@ export function LinkButton({ editor, active, href }) {
             id="editor-link-url"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && apply(e)}
             placeholder="https://..."
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'editor-link-error' : undefined}
