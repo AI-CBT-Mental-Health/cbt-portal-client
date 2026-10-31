@@ -4,12 +4,12 @@
  *  - `useRateLimitConfig()`     GET  /admin/rate-limit/config
  *  - `useToggleRateLimit()`     PATCH /admin/rate-limit/toggle
  *
- * 3 key hiện tại: `general`, `auth`, `clinical`.
+ * Key: `general`, `auth`, `clinical`, `chat`. Tất cả mặc định TẮT.
  *
  * @example
  *   const { data } = useRateLimitConfig()
  *   const mut = useToggleRateLimit()
- *   mut.mutate({ key: 'auth', enabled: true, reason: 'incident deploy' })
+ *   mut.mutate({ key: 'auth', enabled: true, reason: 'đang bị brute-force' })
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -19,27 +19,26 @@ import { apiFetch } from '@/core/http/httpClient'
 const RESOURCE = 'admin/rate-limit'
 
 /**
- * @typedef {'general'|'auth'|'clinical'} RateLimitKey
+ * @typedef {'general'|'auth'|'clinical'|'chat'} RateLimitKey
  */
 
 /**
+ * Mọi limiter mặc định TẮT; `isEnabled=true` chỉ khi admin đã bật.
+ *
  * @typedef {object} RateLimitLimiterState
- * @property {boolean} isDisabled
- * @property {string|null} disabledReason
- * @property {string|null} disabledBy
- * @property {number|null} expiresAt   — epoch ms
+ * @property {boolean} isEnabled
+ * @property {string|null} reason
+ * @property {string|null} changedBy
+ * @property {number|null} expiresAt   — epoch ms, lúc tự tắt
  * @property {number|null} updatedAt   — epoch ms
  */
 
 /**
- * @typedef {object} RateLimitConfigResponse
- * @property {RateLimitLimiterState} general
- * @property {RateLimitLimiterState} auth
- * @property {RateLimitLimiterState} clinical
+ * @typedef {Record<RateLimitKey, RateLimitLimiterState>} RateLimitConfigResponse
  */
 
 /**
- * Lấy state hiện tại của cả 3 rate-limit.
+ * Lấy state hiện tại của mọi rate-limit.
  * Admin only. staleTime 15s — admin vào trang này ít hơn dashboard chính.
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<RateLimitConfigResponse}
@@ -55,13 +54,13 @@ export function useRateLimitConfig() {
 /**
  * @typedef {object} ToggleRateLimitInput
  * @property {RateLimitKey} key
- * @property {boolean} enabled
+ * @property {boolean} enabled          — true = BẬT limiter
  * @property {string} reason            — bắt buộc, >= 5 ký tự (BE validate)
- * @property {string} [expiresAt]       — ISO 8601, optional
+ * @property {string} [expiresAt]       — ISO 8601, chỉ khi bật: lúc tự tắt
  */
 
 /**
- * Toggle 1 rate-limit on/off.
+ * Bật / tắt 1 rate-limit.
  * On success → invalidate `admin/rate-limit` query (FE + BE + Redis + DB
  * đã đồng bộ, nhưng staleTime 15s → re-fetch ngay để UI phản hồi).
  *
