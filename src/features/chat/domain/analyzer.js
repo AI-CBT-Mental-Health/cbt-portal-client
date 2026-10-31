@@ -3,14 +3,54 @@
  * Phân tích sentiment + gợi ý CBT framework cho thân chủ trong phiên trò chuyện.
  */
 
-const POSITIVE = ['vui', 'tốt', 'hạnh phúc', 'thoải mái', 'yêu đời', 'tuyệt', 'tốt lành', 'bình yên']
-const NEGATIVE = ['buồn', 'tệ', 'mệt', 'chán', 'lo lắng', 'sợ', 'cô đơn', 'căng thẳng', 'áp lực', 'khóc', 'tức giận']
-const ANXIETY = ['lo lắng', 'sợ', 'hồi hộp', 'tim đập nhanh', 'run rẩy', 'hoảng', 'panic', 'khó thở']
-const DEPRESSION = ['buồn', 'trống rỗng', 'vô vọng', 'tuyệt vọng', 'mất hứng thú', 'không muốn làm gì']
+const POSITIVE = [
+  'vui',
+  'tốt',
+  'hạnh phúc',
+  'thoải mái',
+  'yêu đời',
+  'tuyệt',
+  'tốt lành',
+  'bình yên',
+]
+const NEGATIVE = [
+  'buồn',
+  'tệ',
+  'mệt',
+  'chán',
+  'lo lắng',
+  'sợ',
+  'cô đơn',
+  'căng thẳng',
+  'áp lực',
+  'khóc',
+  'tức giận',
+]
+const ANXIETY = [
+  'lo lắng',
+  'sợ',
+  'hồi hộp',
+  'tim đập nhanh',
+  'run rẩy',
+  'hoảng',
+  'panic',
+  'khó thở',
+]
+const DEPRESSION = [
+  'buồn',
+  'trống rỗng',
+  'vô vọng',
+  'tuyệt vọng',
+  'mất hứng thú',
+  'không muốn làm gì',
+]
 const COGNITIVE_DISTORTIONS = [
   { pattern: /mọi người đều (ghét|không thích|chê|coi thường)/i, name: 'Mind reading' },
   { pattern: /(chắc chắn|nhất định) (sẽ|phải) (tệ|xấu|thất bại)/i, name: 'Fortune telling' },
-  { pattern: /(luôn luôn|bao giờ cũng|không bao giờ) (thất bại|tệ|sai)/i, name: 'Overgeneralization' },
+  {
+    pattern: /(luôn luôn|bao giờ cũng|không bao giờ) (thất bại|tệ|sai)/i,
+    name: 'Overgeneralization',
+  },
   { pattern: /toàn bộ|hoàn toàn|tất cả (đều|đều là)/i, name: 'All-or-nothing thinking' },
   { pattern: /(chỉ vì|vì) (một|mọi) (lỗi|sai|thất bại)/i, name: 'Personalization' },
   { pattern: /(thảm họa|tận thế|không chịu nổi|cuối cùng)/i, name: 'Catastrophizing' },
@@ -23,11 +63,22 @@ const COGNITIVE_DISTORTIONS = [
 export function analyzeChatMessage(text) {
   const t = (text || '').toLowerCase()
 
-  let pos = 0, neg = 0, anx = 0, dep = 0
-  POSITIVE.forEach((w) => { if (t.includes(w)) pos++ })
-  NEGATIVE.forEach((w) => { if (t.includes(w)) neg++ })
-  ANXIETY.forEach((w) => { if (t.includes(w)) anx++ })
-  DEPRESSION.forEach((w) => { if (t.includes(w)) dep++ })
+  let pos = 0,
+    neg = 0,
+    anx = 0,
+    dep = 0
+  POSITIVE.forEach((w) => {
+    if (t.includes(w)) pos++
+  })
+  NEGATIVE.forEach((w) => {
+    if (t.includes(w)) neg++
+  })
+  ANXIETY.forEach((w) => {
+    if (t.includes(w)) anx++
+  })
+  DEPRESSION.forEach((w) => {
+    if (t.includes(w)) dep++
+  })
 
   let sentiment = 'neutral'
   if (pos > neg) sentiment = 'positive'
@@ -44,10 +95,13 @@ export function analyzeChatMessage(text) {
   })
 
   const frameworks = []
-  if (dominant === 'anxiety') frameworks.push('Grounding 5-4-3-2-1', 'Hơi thở 4-7-8', 'Decatastrophizing')
-  if (dominant === 'depression') frameworks.push('Behavioral activation', 'ABC model', 'Thought record')
+  if (dominant === 'anxiety')
+    frameworks.push('Grounding 5-4-3-2-1', 'Hơi thở 4-7-8', 'Decatastrophizing')
+  if (dominant === 'depression')
+    frameworks.push('Behavioral activation', 'ABC model', 'Thought record')
   if (distortions.length > 0) frameworks.push('Cognitive restructuring')
-  if (dominant === 'distress' && frameworks.length === 0) frameworks.push('Active listening', 'Validation')
+  if (dominant === 'distress' && frameworks.length === 0)
+    frameworks.push('Active listening', 'Validation')
 
   const aiReply = buildAIReply(sentiment, dominant, distortions)
 

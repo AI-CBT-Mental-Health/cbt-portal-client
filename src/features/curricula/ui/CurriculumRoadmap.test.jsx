@@ -82,6 +82,32 @@ describe('CurriculumRoadmap', () => {
     expect(html).not.toContain('text-7xl')
   })
 
+  it('không truyền onOpenSession thì không có nút học/ôn', () => {
+    const html = render(50)
+    expect(html).not.toContain('Ôn lại')
+    expect(html).not.toMatch(/<button/)
+  })
+
+  it('có onOpenSession: buổi đã học có "Ôn lại" + badge, buổi hiện tại có "Học", buổi sau thì không', () => {
+    const reviews = [
+      { sessionNumber: 1, dueAt: '2000-01-01T00:00:00Z', retrievability: 0.6, isDue: true },
+    ]
+    const html = renderToString(
+      <CurriculumRoadmap
+        curriculum={curriculum}
+        progress={50}
+        reviews={reviews}
+        onOpenSession={() => {}}
+      />,
+    ).replace(/<!--.*?-->/g, '')
+    expect((html.match(/>Ôn lại</g) ?? []).length).toBe(2)
+    expect((html.match(/>Học</g) ?? []).length).toBe(1)
+    expect(html).toContain('Đến lúc ôn lại')
+    expect(html).toContain('nhớ 60%')
+    expect(html).toContain('Chưa ôn')
+    expect(html).not.toContain(' buổi 4</span>')
+  })
+
   it('tiêu đề article trỏ đúng bằng aria-labelledby', () => {
     const html = render(25)
     const labelledby = html.match(/aria-labelledby="([^"]+)"/)?.[1]

@@ -132,6 +132,23 @@ function toAgendaStrings(agenda) {
 }
 
 /**
+ * Item của `FileUpload` (`{ id, name, url, publicId, mime, size, width, height }`)
+ * → shape `materialSchema` của BE. Bỏ field chỉ dùng cho UI.
+ */
+function toMaterialsBody(materials) {
+  if (!Array.isArray(materials)) return []
+  return materials
+    .filter((m) => m?.url && m?.name)
+    .map((m) => ({
+      url: m.url,
+      name: m.name,
+      mime: m.mime ?? null,
+      size: Number.isFinite(m.size) ? m.size : null,
+      publicId: m.publicId ?? null,
+    }))
+}
+
+/**
  * Chuyển curriculum ở dạng UI sang body của BE (`createSchema` / `updateSchema`).
  *
  * Chỉ gửi field có mặt thật trong object đầu vào — `PATCH` dùng Zod
@@ -153,6 +170,8 @@ export function toCurriculumApiBody(curriculum) {
       durationMin: s.durationMin ?? curriculum.sessionDurationMin ?? 50,
       objectives: s.objectives || [],
       agenda: toAgendaStrings(s.agenda),
+      lessonPlan: s.lessonPlan || null,
+      materials: toMaterialsBody(s.materials),
     }
   })
 
@@ -230,6 +249,8 @@ export function fromCurriculumApi(curriculum) {
       agenda: toArray(s.agenda).map((a) =>
         typeof a === 'string' ? { item: a, minutes: 0 } : { minutes: 0, ...a },
       ),
+      lessonPlan: s.lessonPlan || '',
+      materials: toArray(s.materials),
     })),
   }
 }

@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import { BreathAnchor } from './BreathAnchor'
 import { StepHeading } from './StepHeading'
 
-import { cn } from '@/lib/utils'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const TERMS = [
   {
@@ -57,21 +57,15 @@ export function ConsentStep({ consent, onConsentChange, onBegin }) {
         (bảo vệ trẻ em) ngay lập tức. Hệ thống này không dành cho tình huống nguy hiểm.
       </p>
 
-      <label className="flex cursor-pointer items-center gap-3 text-[15px] text-slate-700">
-        <span
-          className={cn(
-            'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-100',
-            consent ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white',
-          )}
-          aria-hidden="true"
-        >
-          {consent ? <Check className="h-4 w-4" strokeWidth={3} /> : null}
-        </span>
-        <input
-          type="checkbox"
+      <label
+        htmlFor="intake-consent"
+        className="flex cursor-pointer items-center gap-3 text-[15px] text-slate-700"
+      >
+        <Checkbox
+          id="intake-consent"
           checked={consent}
-          onChange={(e) => onConsentChange(e.target.checked)}
-          className="sr-only"
+          onCheckedChange={(v) => onConsentChange(v === true)}
+          className="size-6 rounded-full"
         />
         <span>
           Tôi đã đọc và <span className="font-semibold text-slate-900">đồng ý</span> với ba điều

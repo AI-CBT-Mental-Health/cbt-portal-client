@@ -10,7 +10,8 @@
  * @file features/connection-requests/ui/RequestConnectionModal.jsx
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Check, Loader2, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
 import { avatarColor, avatarInitials } from '@/core/format'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
@@ -21,6 +22,16 @@ import {
   filterPending,
 } from '@/features/connection-requests/data/useConnectionRequests'
 import { getCurrentUser } from '@/stores/authStore'
+
+import { Button } from '@/components/ui/button'
+import { Input, Label, Textarea } from '@/components/ui/input'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 
 /** Số yêu cầu pending tối đa. */
 const MAX_PENDING = 3
@@ -35,84 +46,74 @@ export function RequestConnectionModal({ open, onClose, counselor }) {
   const user = getCurrentUser()
   const isClient = user?.role === 'client'
 
-  // Escape key closes drawer
-  useEffect(() => {
-    if (!open) return undefined
-    const handler = (e) => { if (e.key === 'Escape') onClose?.() }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [open, onClose])
-
   if (!counselor) return null
   if (!open) return null
 
   if (!isClient) {
     return (
-      <div className="fixed inset-0 z-50 flex justify-end">
-        <button type="button" onClick={onClose} className="absolute inset-0 bg-black/40" aria-label="Đóng" />
-        <aside className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl animate-drawer-in">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-            <h2 className="text-[15px] font-medium text-slate-900">
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose?.()
+        }}
+      >
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          className="w-full max-w-md gap-0 bg-white p-0 sm:max-w-md"
+        >
+          <SheetHeader className="flex-row items-center justify-between border-b border-slate-200 px-5 py-4">
+            <SheetTitle className="text-[15px] font-medium text-slate-900">
               Yêu cầu kết nối
-            </h2>
-            <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-900" aria-label="Đóng">
-              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 4L4 12M4 4l8 8" />
-              </svg>
-            </button>
-          </div>
+            </SheetTitle>
+            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Đóng">
+              <X aria-hidden="true" />
+            </Button>
+          </SheetHeader>
           <div className="flex-1 overflow-y-auto p-5">
-            <p className="text-[13px] text-slate-500">Tính năng này chỉ dành cho tài khoản bệnh nhân.</p>
+            <p className="text-[13px] text-slate-500">
+              Tính năng này chỉ dành cho tài khoản bệnh nhân.
+            </p>
           </div>
-        </aside>
-      </div>
+        </SheetContent>
+      </Sheet>
     )
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Đóng overlay"
-        className="absolute inset-0 z-0 cursor-default bg-black/40 backdrop-blur-[2px]"
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl animate-drawer-in"
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose?.()
+      }}
+    >
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="w-full max-w-md gap-0 bg-white p-0 sm:max-w-md"
       >
         {/* ─── Header ─── */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <SheetHeader className="flex-row items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <div className="min-w-0 flex-1">
-            <h2
-              className="text-[16px] font-medium text-slate-900"
-            >
+            <SheetTitle className="text-[16px] font-medium text-slate-900">
               Yêu cầu kết nối
-            </h2>
-            <p className="mt-0.5 text-[12px] text-slate-500">
+            </SheetTitle>
+            <SheetDescription className="mt-0.5 text-[12px]">
               Gửi đến {counselor.fullName}
               {counselor.title ? ` — ${counselor.title}` : ''}
-            </p>
+            </SheetDescription>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center text-slate-400 transition hover:text-slate-900"
-            aria-label="Đóng"
-          >
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 4L4 12M4 4l8 8" />
-            </svg>
-          </button>
-        </div>
+          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Đóng">
+            <X aria-hidden="true" />
+          </Button>
+        </SheetHeader>
 
         {/* ─── Content ─── */}
         <div className="flex-1 overflow-y-auto">
           <RequestConnectionForm counselor={counselor} onClose={onClose} />
         </div>
-      </aside>
-    </div>
+      </SheetContent>
+    </Sheet>
   )
 }
 
@@ -135,7 +136,9 @@ function RequestConnectionForm({ counselor, onClose }) {
     e.preventDefault()
     setErrorMsg('')
     if (remaining <= 0) {
-      setErrorMsg(`Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Vui lòng huỷ bớt hoặc chờ phản hồi trước khi gửi thêm.`)
+      setErrorMsg(
+        `Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Vui lòng huỷ bớt hoặc chờ phản hồi trước khi gửi thêm.`,
+      )
       return
     }
     try {
@@ -154,66 +157,26 @@ function RequestConnectionForm({ counselor, onClose }) {
     return (
       <div className="flex flex-col px-5 py-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center border border-slate-200 text-slate-500">
-          <svg viewBox="0 0 24 24" className="h-7 w-7 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 6L9 17l-5-5" />
-          </svg>
+          <Check className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
         </div>
-        <h3
-          className="mt-5 text-[20px] font-medium text-slate-900"
-        >
-          Đã gửi yêu cầu
-        </h3>
+        <h3 className="mt-5 text-[20px] font-medium text-slate-900">Đã gửi yêu cầu</h3>
         <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-          Yêu cầu kết nối đã được gửi đến <strong>{counselor.fullName}</strong>.
-          Tham vấn viên sẽ phản hồi trong thời gian sớm nhất.
+          Yêu cầu kết nối đã được gửi đến <strong>{counselor.fullName}</strong>. Tham vấn viên sẽ
+          phản hồi trong thời gian sớm nhất.
         </p>
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={onClose}
-          className="mt-8 inline-flex h-10 items-center justify-center border border-slate-900 text-[13px] font-medium text-slate-900 transition hover:bg-slate-900 hover:text-white"
+          className="mt-8 h-10 w-full border-slate-900 text-[13px] text-slate-900 hover:bg-slate-900 hover:text-white"
         >
           Đóng
-        </button>
+        </Button>
       </div>
     )
   }
 
   return (
     <form onSubmit={handleSubmit} className="px-5 py-5">
-      <style>{`
-        .conn-input {
-          display: block;
-          width: 100%;
-          border: 1px solid #cbd5e1;
-          padding: 8px 12px;
-          font-size: 14px;
-          color: #1e293b;
-          background: white;
-          outline: none;
-          transition: border-color 0.15s;
-          border-radius: 0;
-          -webkit-appearance: none;
-        }
-        .conn-input:focus {
-          border-color: #475569;
-        }
-        .conn-input::placeholder {
-          color: #94a3b8;
-        }
-        textarea.conn-input {
-          resize: vertical;
-          min-height: 96px;
-          line-height: 1.6;
-        }
-        .conn-label {
-          display: block;
-          font-size: 11px;
-          font-weight: 500;
-          color: #64748b;
-          margin-bottom: 6px;
-        }
-      `}</style>
-
       {/* ─── Counselor avatar + name ─── */}
       <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
         {counselor.avatar ? (
@@ -231,11 +194,7 @@ function RequestConnectionForm({ counselor, onClose }) {
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <div
-            className="text-[16px] font-medium text-slate-900"
-          >
-            {counselor.fullName}
-          </div>
+          <div className="text-[16px] font-medium text-slate-900">{counselor.fullName}</div>
           {counselor.specialty?.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1.5">
               {counselor.specialty.slice(0, 3).map((s) => (
@@ -262,15 +221,14 @@ function RequestConnectionForm({ counselor, onClose }) {
         >
           {remaining <= 0 ? (
             <>
-              Bạn đã gửi tối đa {MAX_PENDING} yêu cầu đang chờ. Vui lòng vào
-              mục <em>Yêu cầu của tôi</em> để huỷ bớt trước khi gửi yêu cầu mới.
+              Bạn đã gửi tối đa {MAX_PENDING} yêu cầu đang chờ. Vui lòng vào mục{' '}
+              <em>Yêu cầu của tôi</em> để huỷ bớt trước khi gửi yêu cầu mới.
             </>
           ) : (
             <>
-              Bạn có thể gửi thêm <strong>{remaining}</strong> yêu cầu nữa
-              (tối đa {MAX_PENDING} yêu cầu đang chờ cùng lúc). Yêu cầu nào
-              được chấp nhận trước sẽ là tham vấn viên chính; các yêu cầu
-              còn lại tự động được huỷ.
+              Bạn có thể gửi thêm <strong>{remaining}</strong> yêu cầu nữa (tối đa {MAX_PENDING} yêu
+              cầu đang chờ cùng lúc). Yêu cầu nào được chấp nhận trước sẽ là tham vấn viên chính;
+              các yêu cầu còn lại tự động được huỷ.
             </>
           )}
         </div>
@@ -278,13 +236,13 @@ function RequestConnectionForm({ counselor, onClose }) {
 
       {/* ─── Message ─── */}
       <div className="mt-5">
-        <label htmlFor="conn-message" className="conn-label">
+        <Label htmlFor="conn-message" className="text-[11px] font-medium text-slate-500">
           Lời nhắn cho tham vấn viên
-          <span className="ml-1 normal-case tracking-normal text-slate-400">(tuỳ chọn)</span>
-        </label>
-        <textarea
+          <span className="ml-1 text-slate-400">(tuỳ chọn)</span>
+        </Label>
+        <Textarea
           id="conn-message"
-          className="conn-input"
+          className="mt-1.5 min-h-[96px] resize-y rounded-none text-[14px] leading-relaxed"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           maxLength={1000}
@@ -295,14 +253,14 @@ function RequestConnectionForm({ counselor, onClose }) {
 
       {/* ─── Proposed time ─── */}
       <div className="mt-4">
-        <label htmlFor="conn-proposed" className="conn-label">
+        <Label htmlFor="conn-proposed" className="text-[11px] font-medium text-slate-500">
           Khung giờ mong muốn
-          <span className="ml-1 normal-case tracking-normal text-slate-400">(tuỳ chọn)</span>
-        </label>
-        <input
+          <span className="ml-1 text-slate-400">(tuỳ chọn)</span>
+        </Label>
+        <Input
           id="conn-proposed"
           type="datetime-local"
-          className="conn-input"
+          className="mt-1.5 h-10 rounded-none text-[14px]"
           value={proposedAt}
           onChange={(e) => setProposedAt(e.target.value)}
         />
@@ -313,43 +271,37 @@ function RequestConnectionForm({ counselor, onClose }) {
 
       {/* ─── Error ─── */}
       {errorMsg && (
-        <div className="mt-4 border border-rose-200 p-3 text-[13px] text-rose-700">
-          {errorMsg}
-        </div>
+        <div className="mt-4 border border-rose-200 p-3 text-[13px] text-rose-700">{errorMsg}</div>
       )}
 
       {/* ─── Actions ─── */}
       <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-5">
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={onClose}
           disabled={createMutation.isPending}
-          className="inline-flex h-10 items-center border border-slate-300 px-5 text-[13px] font-medium text-slate-600 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-40"
+          className="h-10 border-slate-300 px-5 text-[13px] font-medium text-slate-600 hover:border-slate-900 hover:text-slate-900 disabled:opacity-40"
         >
           Huỷ bỏ
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
           disabled={createMutation.isPending || remaining <= 0}
-          className="inline-flex h-10 items-center gap-2 border-2 border-slate-900 bg-slate-900 px-6 text-[13px] font-medium text-white transition hover:bg-brand-700 hover:border-brand-700 disabled:opacity-40"
+          className="h-10 gap-2 border-2 border-slate-900 bg-slate-900 px-6 text-[13px] font-medium text-white hover:border-brand-700 hover:bg-brand-700 disabled:opacity-40"
         >
           {createMutation.isPending ? (
             <>
-              <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" strokeOpacity="0.25" />
-                <path d="M12 3a9 9 0 019 9" />
-              </svg>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               Đang gửi…
             </>
           ) : (
             <>
               Gửi yêu cầu
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </>
           )}
-        </button>
+        </Button>
       </div>
     </form>
   )

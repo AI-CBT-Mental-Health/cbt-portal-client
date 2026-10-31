@@ -18,13 +18,21 @@
  * @param {object} props
  * @param {object} props.thread
  * @param {string} props.currentUserRole
+ * @param {string} [props.currentUserId] — để xác định người nhận cuộc gọi
  * @param {function} [props.onAssigned]
  * @param {string} [props.clientFullName]
  */
-import { FileText, Inbox, Phone, Video } from 'lucide-react'
+import { Eye, FileText, Inbox, Phone } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { formatAlias } from '../domain/aliasFormat.js'
+import { useVoiceCall } from '../data/voiceCallContext.js'
+import { isCallBusy } from '../domain/callState.js'
+import {
+  callPeerOf,
+  clientDisplayName,
+  isObserverThread,
+  peerDisplayName,
+} from '../domain/threadParticipants.js'
 
 import { AssignDialog } from './AssignDialog.jsx'
 
@@ -38,18 +46,34 @@ function avatarInitials(alias) {
   return alias.replace(/^#/, '').slice(0, 2).toUpperCase()
 }
 
-export function ChatThreadHeader({ thread, currentUserRole, onAssigned, clientFullName }) {
-  const showAlias = currentUserRole === 'therapist' || currentUserRole === 'supervisor'
-  const isCounselor = currentUserRole === 'therapist'
+export function ChatThreadHeader({
+  thread,
+  currentUserRole,
+  currentUserId,
+  onAssigned,
+  clientFullName,
+}) {
+  const isStaff = currentUserRole !== 'client'
+  const isObserver = isObserverThread(thread)
+  // Observer không phải bác sĩ của thread → không giao bài / mở hồ sơ từ đây.
+  const isCounselor = currentUserRole === 'therapist' && !isObserver
   /** Thread giám sát — client ↔ supervisor, không có bác sĩ. */
   const isSupervision = thread?.kind === 'supervision'
   const navigate = useNavigate()
   const setOpenClient = useDossierStore((s) => s.setOpenClient)
-  const displayName = showAlias
-    ? formatAlias(thread.clientAlias)
-    : clientFullName || (isSupervision ? 'Giám sát viên' : 'Tham vấn viên')
-  const initials = avatarInitials(thread.clientAlias || displayName)
+  const displayName = isStaff
+    ? clientDisplayName(thread)
+    : clientFullName || peerDisplayName(thread, currentUserId)
+  const initials = avatarInitials(isStaff ? thread.clientName || thread.clientAlias : displayName)
   const clearActiveThread = useActiveThreadStore((s) => s.clear)
+
+  const voice = useVoiceCall()
+  const callPeerId = callPeerOf(thread, currentUserId)
+  const canCall = voice.available && callPeerId != null
+  const callBusy = isCallBusy(voice.state)
+  const handleCall = () => {
+    voice.startCall({ threadId: thread.id, peerId: callPeerId, peerName: displayName })
+  }
 
   /**
    * Mở hồ sơ bệnh nhân: set clientId vào dossier store, navigate về
@@ -72,8 +96,8 @@ export function ChatThreadHeader({ thread, currentUserRole, onAssigned, clientFu
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         {/* LEFT: avatar + identity stack */}
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          {/* Back chevron (counselor only) */}
-          {showAlias && (
+          {/* Back chevron (staff only) */}
+          {isStaff && (
             <Button
               variant="ghost"
               size="icon-sm"
@@ -116,9 +140,19 @@ export function ChatThreadHeader({ thread, currentUserRole, onAssigned, clientFu
                 <span>Đang hoạt động</span>
               </span>
               <span className="text-slate-300">·</span>
-              <span className="truncate">
-                {showAlias ? 'Bệnh nhân ẩn danh' : 'Hỗ trợ trị liệu'}
-              </span>
+              <span className="truncate">{isStaff ? 'Bệnh nhân' : 'Hỗ trợ trị liệu'}</span>
+              {isObserver && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <span
+                    className="inline-flex items-center gap-1 font-medium text-slate-700"
+                    data-testid="chat-header-observer-badge"
+                  >
+                    <Eye className="h-3 w-3" aria-hidden="true" />
+                    Quan sát hội thoại với {thread.counselorName || 'tham vấn viên'}
+                  </span>
+                </>
+              )}
               {isCounselor && (
                 <>
                   <span className="text-slate-300">·</span>
@@ -141,26 +175,41 @@ export function ChatThreadHeader({ thread, currentUserRole, onAssigned, clientFu
         </div>
 
         {/* RIGHT: action group — compact icon buttons + brand CTA */}
-        {isCounselor && (
-          <div className="flex shrink-0 items-center gap-1">
-            <IconAction icon={Phone} label="Gọi thoại (sắp ra mắt)" disabled />
-            <IconAction icon={Video} label="Gọi video (sắp ra mắt)" disabled />
-            <IconAction icon={FileText} label="Mở hồ sơ bệnh nhân" onClick={handleOpenDossier} />
-            <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
-            <AssignDialog
-              threadId={thread.id}
-              clientId={thread.clientId}
-              counselorId={thread.counselorId}
-              onAssigned={onAssigned}
+        <div className="flex shrink-0 items-center gap-1">
+          {canCall && (
+            <IconAction
+              icon={Phone}
+              label="Gọi thoại"
+              title={callBusy ? 'Đang trong một cuộc gọi khác' : 'Gọi thoại'}
+              onClick={handleCall}
+              disabled={callBusy}
+              testId="chat-voice-call-button"
             />
-          </div>
-        )}
+          )}
+          {isCounselor && (
+            <>
+              <IconAction
+                icon={FileText}
+                label="Mở hồ sơ bệnh nhân"
+                onClick={handleOpenDossier}
+                testId="open-dossier-button"
+              />
+              <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
+              <AssignDialog
+                threadId={thread.id}
+                clientId={thread.clientId}
+                counselorId={thread.counselorId}
+                onAssigned={onAssigned}
+              />
+            </>
+          )}
+        </div>
       </div>
     </header>
   )
 }
 
-function IconAction({ icon: Icon, label, to, onClick, disabled }) {
+function IconAction({ icon: Icon, label, title, to, onClick, disabled, testId }) {
   const className =
     'h-8 w-8 rounded-full text-slate-500 hover:bg-slate-900/[0.05] hover:text-brand-700'
   const content = <Icon aria-hidden="true" />
@@ -178,11 +227,11 @@ function IconAction({ icon: Icon, label, to, onClick, disabled }) {
       variant="ghost"
       size="icon-sm"
       className={className}
-      title={label}
+      title={title ?? label}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      data-testid={onClick && !disabled ? 'open-dossier-button' : undefined}
+      data-testid={testId}
     >
       {content}
     </Button>

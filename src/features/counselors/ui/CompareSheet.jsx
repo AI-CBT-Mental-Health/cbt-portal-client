@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { counselorInitials, matchTone } from '../domain/matchTone'
 
 import { formatVND } from '@/core/format'
+import { Button } from '@/components/ui/button'
 import { useSheetGesture } from '@/shared/motion/useSheetGesture'
 
 function CompareField({ label, value }) {
@@ -60,14 +61,14 @@ export function CompareSheet({ counselors, onClose }) {
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">
               So sánh {counselors.length} tham vấn viên
             </h2>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={requestClose}
               aria-label="Đóng"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-transform duration-100 active:scale-90"
+              className="h-9 w-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         </div>
 

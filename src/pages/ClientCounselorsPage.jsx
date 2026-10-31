@@ -286,13 +286,13 @@ export function ClientCounselorsPage() {
             <span className="text-sm font-medium tabular-nums text-slate-700">
               Đã chọn {compareIds.length}/{MAX_COMPARE}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={() => setCompareIds([])}
-              className="text-sm text-slate-500 transition-colors hover:text-slate-900"
+              className="h-auto p-0 text-sm font-normal text-slate-500 hover:text-slate-900 hover:bg-transparent"
             >
               Xoá hết
-            </button>
+            </Button>
             <Button
               size="sm"
               variant="brand"

@@ -6,6 +6,8 @@
  */
 import { Component } from 'react'
 
+import { Button } from '@/components/ui/button'
+
 export class ErrorBoundary extends Component {
   constructor(props) {
     super(props)
@@ -34,13 +36,9 @@ export class ErrorBoundary extends Component {
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
           <h1 className="text-2xl font-semibold">Đã xảy ra lỗi</h1>
           <p className="text-[var(--color-muted)]">{this.state.error?.message}</p>
-          <button
-            type="button"
-            onClick={this.handleReset}
-            className="rounded-md border px-4 py-2 hover:bg-[var(--color-surface-2)]"
-          >
+          <Button variant="outline" onClick={this.handleReset} className="rounded-md">
             Thử lại
-          </button>
+          </Button>
         </div>
       )
     }

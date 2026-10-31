@@ -16,19 +16,24 @@
  *  - Typing indicator: 3 chấm brand color, italic serif label.
  */
 import { format, isToday, isYesterday } from 'date-fns'
-import { AlertCircle, ChevronUp, Lock, Send } from 'lucide-react'
+import { AlertCircle, ChevronUp, Eye, Lock, Send } from 'lucide-react'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
 import { useChatHistory, useChatSocket, useMarkThreadRead } from '../data/useChatSocket.js'
 import { useChatThread } from '../data/useChatSocket.js'
 import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
 import { useSystemEvents } from '../data/useSystemEvents.js'
-import { formatAlias } from '../domain/aliasFormat.js'
 import {
   validateMessageBody,
   MAX_MESSAGE_BODY_LENGTH,
   MESSAGE_LENGTH_WARN_THRESHOLD,
 } from '../domain/messageValidator.js'
+import {
+  clientDisplayName,
+  isObserverThread,
+  peerDisplayName,
+  senderDisplayName,
+} from '../domain/threadParticipants.js'
 
 import { ChatMessage } from './ChatMessage.jsx'
 
@@ -66,6 +71,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
 
   const { data: thread } = useChatThread(threadId)
+  const readOnly = isObserverThread(thread)
   const { data: history, isLoading: historyLoading } = useChatHistory(threadId)
   const { data: systemEvents } = useSystemEvents(threadId)
   const {
@@ -130,12 +136,13 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     } else {
       setShowJumpButton(true)
     }
-    if (connected && allMessages.length > 0) {
+    // Observer chỉ xem: không đánh dấu đã đọc thay cho người trong cuộc.
+    if (connected && allMessages.length > 0 && !readOnly) {
       markRead()
       markReadMut.mutate({ threadId })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allMessages.length, connected, threadId])
+  }, [allMessages.length, connected, threadId, readOnly])
 
   // Track scroll để toggle jump button
   const handleScroll = useCallback(() => {
@@ -186,7 +193,9 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   }
 
   const messageGroups = useMemo(() => groupMessagesByDay(allMessages), [allMessages])
-  const otherAlias = thread?.clientAlias ? formatAlias(thread.clientAlias) : 'Bệnh nhân'
+  // Tên phía bên kia: client thấy bác sĩ/giám sát viên, nhân viên thấy tên
+  // bệnh nhân (tên thật nếu BE cho phép, không thì alias).
+  const otherAlias = thread ? peerDisplayName(thread, currentUserId) : 'Bệnh nhân'
   const encryptionBadge = strategy.kind === 'encrypted'
   const canSend = connected && input.trim().length > 0
   const inputExceedsWarn = input.length > MESSAGE_LENGTH_WARN_THRESHOLD
@@ -240,13 +249,15 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                   const isOwn = m.senderId === currentUserId
                   const showAlias =
                     !isOwn && (!prev || prev.senderId !== m.senderId || m.kind === 'system')
+                  // Observer xem hội thoại của 2 người khác → đặt tên theo người gửi.
+                  const senderName = readOnly ? senderDisplayName(m, thread) : otherAlias
                   return (
                     <div key={m.id} className="space-y-2">
                       <ChatMessage
                         message={m}
                         isOwn={isOwn}
                         decryptedBody={decryptedBodies.get(m.id)}
-                        otherAlias={showAlias ? otherAlias : undefined}
+                        otherAlias={showAlias ? senderName : undefined}
                       />
                     </div>
                   )
@@ -276,70 +287,97 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
         )}
       </div>
 
-      {/* Input area — white with hairline, brand send button */}
-      <div
-        className="cbt-bar border-t border-slate-900/[0.06] px-3 py-2.5 sm:px-6 sm:py-3"
-        data-testid="chat-input-area"
-      >
-        <div className="mx-auto max-w-2xl">
-          {/* Status row — encryption badge only (Phase 11: ẩn ConnectionPill
+      {readOnly ? (
+        <ObserverBanner thread={thread} />
+      ) : (
+        /* Input area — white with hairline, brand send button */
+        <div
+          className="cbt-bar border-t border-slate-900/[0.06] px-3 py-2.5 sm:px-6 sm:py-3"
+          data-testid="chat-input-area"
+        >
+          <div className="mx-auto max-w-2xl">
+            {/* Status row — encryption badge only (Phase 11: ẩn ConnectionPill
               vì nhiễu UX; vẫn log connected state trong console nếu debug). */}
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium">
-            <div className="flex items-center gap-2.5 text-slate-500">
-              {encryptionBadge && (
-                <span
-                  className="hidden items-center gap-1 text-emerald-700 sm:inline-flex"
-                  data-testid="chat-encryption-badge"
-                >
-                  <Lock className="h-2.5 w-2.5" />
-                  E2E
-                </span>
-              )}
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium">
+              <div className="flex items-center gap-2.5 text-slate-500">
+                {encryptionBadge && (
+                  <span
+                    className="hidden items-center gap-1 text-emerald-700 sm:inline-flex"
+                    data-testid="chat-encryption-badge"
+                  >
+                    <Lock className="h-2.5 w-2.5" />
+                    E2E
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2.5">
+                {inputExceedsWarn && (
+                  <span
+                    className="inline-flex items-center gap-1 text-amber-700"
+                    data-testid="chat-length-warn"
+                  >
+                    <AlertCircle className="h-2.5 w-2.5" />
+                    {input.length}/{MAX_MESSAGE_BODY_LENGTH}
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-2.5">
-              {inputExceedsWarn && (
-                <span
-                  className="inline-flex items-center gap-1 text-amber-700"
-                  data-testid="chat-length-warn"
-                >
-                  <AlertCircle className="h-2.5 w-2.5" />
-                  {input.length}/{MAX_MESSAGE_BODY_LENGTH}
-                </span>
-              )}
-            </div>
-          </div>
 
-          {/* iOS-style pill composer: the field and the round send button share
+            {/* iOS-style pill composer: the field and the round send button share
               one capsule; send only lights up once there is something to send. */}
-          <div className="flex items-end gap-2 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
-            <Textarea
-              ref={inputRef}
-              value={input}
-              onChange={handleInputChange}
-              onKeyDown={handleKeyDown}
-              onBlur={() => emitTyping('stop')}
-              placeholder="Nhập tin nhắn… (Enter để gửi)"
-              aria-label="Tin nhắn"
-              disabled={!connected}
-              maxLength={MAX_MESSAGE_BODY_LENGTH}
-              className="max-h-28 min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent px-0 py-1.5 leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
-              rows={1}
-              data-testid="chat-input"
-            />
-            <Button
-              onClick={handleSend}
-              disabled={!canSend}
-              variant="brand"
-              size="icon"
-              className="h-9 w-9 shrink-0 rounded-full disabled:bg-slate-300 disabled:opacity-100"
-              title="Gửi (Enter)"
-              aria-label="Gửi"
-              data-testid="chat-send-button"
-            >
-              <Send aria-hidden="true" />
-            </Button>
+            <div className="flex items-end gap-2 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
+              <Textarea
+                ref={inputRef}
+                value={input}
+                onChange={handleInputChange}
+                onKeyDown={handleKeyDown}
+                onBlur={() => emitTyping('stop')}
+                placeholder="Nhập tin nhắn… (Enter để gửi)"
+                aria-label="Tin nhắn"
+                disabled={!connected}
+                maxLength={MAX_MESSAGE_BODY_LENGTH}
+                className="max-h-28 min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent px-0 py-1.5 leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
+                rows={1}
+                data-testid="chat-input"
+              />
+              <Button
+                onClick={handleSend}
+                disabled={!canSend}
+                variant="brand"
+                size="icon"
+                className="h-9 w-9 shrink-0 rounded-full disabled:bg-slate-300 disabled:opacity-100"
+                title="Gửi (Enter)"
+                aria-label="Gửi"
+                data-testid="chat-send-button"
+              >
+                <Send aria-hidden="true" />
+              </Button>
+            </div>
           </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** Thay composer khi supervisor/admin chỉ quan sát hội thoại client ↔ bác sĩ. */
+function ObserverBanner({ thread }) {
+  return (
+    <div
+      className="cbt-bar border-t border-slate-900/[0.06] px-3 py-3 sm:px-6"
+      data-testid="chat-observer-banner"
+      role="note"
+    >
+      <div className="mx-auto flex max-w-2xl items-center gap-2 text-[13px] text-slate-600">
+        <Eye className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+        <span>
+          Bạn đang quan sát hội thoại giữa{' '}
+          <strong className="font-semibold text-slate-900">{clientDisplayName(thread)}</strong> và{' '}
+          <strong className="font-semibold text-slate-900">
+            {thread?.counselorName || 'tham vấn viên'}
+          </strong>
+          . Chế độ chỉ đọc — mở kênh giám sát để nhắn trực tiếp với bệnh nhân.
+        </span>
       </div>
     </div>
   )

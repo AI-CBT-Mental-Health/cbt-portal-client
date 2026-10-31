@@ -47,15 +47,15 @@ function ProgressSegments({ total, current }) {
 
 function OptionRow({ option, selected, onSelect }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       role="radio"
       aria-checked={selected}
       onClick={() => onSelect(option.value)}
       className={cn(
-        'flex min-h-14 w-full items-center justify-between gap-4 px-5 text-left text-[17px] transition-[background-color,transform] duration-100 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600',
+        'h-auto min-h-14 w-full justify-between gap-4 px-5 text-left text-[17px] font-normal hover:bg-transparent',
         selected
-          ? 'bg-brand-50 font-semibold text-brand-800'
+          ? 'bg-brand-50 font-semibold text-brand-800 hover:bg-brand-50'
           : 'text-slate-900 hover:bg-slate-900/[0.03] active:bg-slate-900/[0.06]',
       )}
     >
@@ -71,7 +71,7 @@ function OptionRow({ option, selected, onSelect }) {
       >
         {selected ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
       </span>
-    </button>
+    </Button>
   )
 }
 

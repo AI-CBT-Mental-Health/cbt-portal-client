@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "@file-viewer/vite-plugin",
+  "rendererIds": [
+    "pdf",
+    "office-word-openxml",
+    "office-word-binary",
+    "open-document",
+    "spreadsheet-openxml",
+    "spreadsheet-dbf",
+    "office-presentation-binary",
+    "office-presentation",
+    "ofd",
+    "apple-pages",
+    "apple-numbers",
+    "apple-keynote",
+    "office-wordperfect",
+    "office-hangul"
+  ],
+  "assets": [
+    {
+      "rendererId": "pdf",
+      "id": "pdf-worker",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\pdf\\pdf.worker.mjs",
+      "copied": true,
+      "sourcePackage": "pdfjs-dist",
+      "sourceVersion": "5.4.624"
+    },
+    {
+      "rendererId": "pdf",
+      "id": "pdf-cmaps",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\pdf\\cmaps",
+      "copied": true,
+      "sourcePackage": "pdfjs-dist",
+      "sourceVersion": "5.4.624"
+    },
+    {
+      "rendererId": "pdf",
+      "id": "pdf-wasm",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\pdf\\wasm",
+      "copied": true,
+      "sourcePackage": "pdfjs-dist",
+      "sourceVersion": "5.4.624"
+    },
+    {
+      "rendererId": "pdf",
+      "id": "pdf-standard-fonts",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\pdf\\standard_fonts",
+      "copied": true,
+      "sourcePackage": "pdfjs-dist",
+      "sourceVersion": "5.4.624"
+    },
+    {
+      "rendererId": "pdf",
+      "id": "pdf-cjk-font-fallback",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\pdf\\fonts",
+      "copied": true,
+      "required": true
+    },
+    {
+      "rendererId": "office-presentation",
+      "id": "pptx-worker",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\pptx\\pptx.worker.js",
+      "copied": true
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-module",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\dist\\pptjs.mjs",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-worker",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\dist\\pptjs.worker.js",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-runtime-dist",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\dist",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-runtime-manifest",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\dist\\manifest.json",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-runtime-package",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\package.json",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-runtime-license",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\LICENSE",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-runtime-notice",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\NOTICE.md",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-presentation-binary",
+      "id": "ppt-runtime-readme",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\ppt\\README.md",
+      "copied": true,
+      "sourcePackage": "@file-viewer/ppt",
+      "sourceVersion": "1.0.2"
+    },
+    {
+      "rendererId": "office-word-openxml",
+      "id": "docx-worker",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\docx\\docx.worker.js",
+      "copied": true
+    },
+    {
+      "rendererId": "office-word-openxml",
+      "id": "docx-worker-jszip",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\docx\\jszip.min.js",
+      "copied": true
+    },
+    {
+      "rendererId": "spreadsheet-openxml",
+      "id": "spreadsheet-worker",
+      "to": "D:\\Sources\\ai-cbt-mental-health\\cbt-portal-client\\public\\vendor\\xlsx\\sheet.worker.js",
+      "copied": true,
+      "sourcePackage": "@file-viewer/renderer-spreadsheet",
+      "sourceVersion": "3.3.3"
+    }
+  ]
+}

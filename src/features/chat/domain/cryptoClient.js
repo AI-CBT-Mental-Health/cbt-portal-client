@@ -31,7 +31,12 @@ import { xchacha20poly1305 } from '@noble/ciphers/chacha.js'
 import { ed25519, x25519 } from '@noble/curves/ed25519.js'
 import { hkdf } from '@noble/hashes/hkdf.js'
 import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex, hexToBytes, randomBytes as nobleRandomBytes, utf8ToBytes } from '@noble/hashes/utils.js'
+import {
+  bytesToHex,
+  hexToBytes,
+  randomBytes as nobleRandomBytes,
+  utf8ToBytes,
+} from '@noble/hashes/utils.js'
 import { generateMnemonic, mnemonicToSeedSync, validateMnemonic } from '@scure/bip39'
 import { wordlist as englishWordlist } from '@scure/bip39/wordlists/english.js'
 
@@ -101,13 +106,9 @@ export function bytesToUtf8(bytes) {
 async function deriveSeed(passphrase, salt) {
   const enc = new TextEncoder()
   const passBytes = enc.encode(passphrase)
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    passBytes,
-    'PBKDF2',
-    false,
-    ['deriveBits'],
-  )
+  const keyMaterial = await crypto.subtle.importKey('raw', passBytes, 'PBKDF2', false, [
+    'deriveBits',
+  ])
   const bits = await crypto.subtle.deriveBits(
     {
       name: 'PBKDF2',
@@ -229,7 +230,13 @@ export async function recoverKeypair(mnemonic, passphrase, salt) {
  * @param {string} args.plaintext — message body
  * @returns {MessageEnvelope} { ciphertext, nonce, signature, senderPubkeyId }
  */
-export function encryptMessage({ myPrivateKey, mySigningPrivateKey, theirPublicKey, threadId, plaintext }) {
+export function encryptMessage({
+  myPrivateKey,
+  mySigningPrivateKey,
+  theirPublicKey,
+  threadId,
+  plaintext,
+}) {
   if (myPrivateKey.length !== X25519_KEY_BYTES) {
     throw new Error(`X25519 private key phải đúng ${X25519_KEY_BYTES} bytes`)
   }
@@ -281,7 +288,14 @@ export function encryptMessage({ myPrivateKey, mySigningPrivateKey, theirPublicK
  * @returns {string} plaintext
  * @throws nếu signature không hợp lệ (tamper) hoặc decrypt fail
  */
-export function decryptMessage({ myPrivateKey, theirPublicKey, threadId, ciphertext, nonce, signature }) {
+export function decryptMessage({
+  myPrivateKey,
+  theirPublicKey,
+  threadId,
+  ciphertext,
+  nonce,
+  signature,
+}) {
   if (myPrivateKey.length !== X25519_KEY_BYTES) {
     throw new Error(`X25519 private key phải đúng ${X25519_KEY_BYTES} bytes`)
   }
@@ -348,7 +362,10 @@ export async function getSetupChallenge(apiFetch) {
  * @param {string} args.recoveryHash — base64 SHA256(mnemonic) (32 bytes -> 44 chars)
  * @param {boolean} [args.isRotation=false]
  */
-export async function postSetup(apiFetch, { publicKey, signingPublicKey, recoveryHash, isRotation = false }) {
+export async function postSetup(
+  apiFetch,
+  { publicKey, signingPublicKey, recoveryHash, isRotation = false },
+) {
   return apiFetch('/crypto/setup', {
     method: 'POST',
     body: { publicKey, signingPublicKey, recoveryHash, isRotation },
@@ -378,7 +395,9 @@ export async function postRecovery(apiFetch, { publicKey, recoveryHash }) {
  */
 export async function getCounselorPubKey(apiFetch, counselorId) {
   try {
-    const data = await apiFetch(`/crypto/pubkey/${encodeURIComponent(counselorId)}`, { method: 'GET' })
+    const data = await apiFetch(`/crypto/pubkey/${encodeURIComponent(counselorId)}`, {
+      method: 'GET',
+    })
     return {
       x25519PublicKey: base64ToBytes(data.publicKey),
       ed25519PublicKey: base64ToBytes(data.signingPublicKey),

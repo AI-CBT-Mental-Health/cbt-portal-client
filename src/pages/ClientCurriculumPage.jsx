@@ -1,10 +1,12 @@
 import { BookOpen, Loader2 } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useClientEnrollments } from '@/features/curricula/data/useClientEnrollments'
 import { useCurriculum } from '@/features/curricula/data/useCurricula'
+import { useSessionReviews } from '@/features/curricula/data/useSessionStudy'
 import { CurriculumRoadmap } from '@/features/curricula/ui/CurriculumRoadmap'
+import { SessionStudyModal } from '@/features/curricula/ui/SessionStudyModal'
 import { calculateCurriculumProgress } from '@/features/treatment/domain/curriculum'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { useAuthStore } from '@/stores/authStore'
@@ -14,7 +16,8 @@ import { useAuthStore } from '@/stores/authStore'
  *
  * Nhân vật chính của mỗi chương trình là buổi hiện tại trong lộ trình
  * (`CurriculumRoadmap`): số buổi lớn nhất trang, mục tiêu của buổi và thanh
- * tiến độ chia theo từng buổi.
+ * tiến độ chia theo từng buổi. Buổi đã học/đang học mở `SessionStudyModal`
+ * để đọc giáo án, xem tài liệu và tự đánh giá mức nhớ (lịch ôn FSRS).
  *
  * Dữ liệu: enrollments thật của client từ
  * `GET /api/v1/curricula/enrollments/client/:clientId`, rồi mỗi enrollment
@@ -53,6 +56,8 @@ function dedupeEnrollments(raw) {
 /** Một enrollment → một roadmap. Hook `useCurriculum` tự fetch detail kèm sessions. */
 function EnrolledCurriculum({ enrollment }) {
   const { data: curriculum, isLoading } = useCurriculum(enrollment.curriculumId)
+  const { data: reviews } = useSessionReviews(enrollment.curriculumId)
+  const [studying, setStudying] = useState(null)
 
   if (isLoading || !curriculum) {
     return (
@@ -70,7 +75,22 @@ function EnrolledCurriculum({ enrollment }) {
       ? enrollment.progress
       : calculateCurriculumProgress(curriculum, [])
 
-  return <CurriculumRoadmap curriculum={curriculum} progress={progress} />
+  return (
+    <>
+      <CurriculumRoadmap
+        curriculum={curriculum}
+        progress={progress}
+        reviews={reviews}
+        onOpenSession={setStudying}
+      />
+      <SessionStudyModal
+        curriculumId={enrollment.curriculumId}
+        session={studying}
+        review={reviews?.find((r) => r.sessionNumber === studying?.number)}
+        onClose={() => setStudying(null)}
+      />
+    </>
+  )
 }
 
 export function ClientCurriculumPage() {

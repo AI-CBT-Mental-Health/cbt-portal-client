@@ -224,14 +224,14 @@ export function ArticleEditorModal({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="readTime">Thời gian đọc</Label>
-                <button
-                  type="button"
+                <Button
+                  variant="link"
                   onClick={() => update({ readTime: suggestedReadTime })}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-700 hover:underline"
+                  className="h-auto gap-1 p-0 text-[11px] font-medium text-brand-700 hover:underline"
                 >
                   <Wand2 className="h-3 w-3" aria-hidden="true" /> Ước tính: {suggestedReadTime}{' '}
                   phút
-                </button>
+                </Button>
               </div>
               <Select
                 value={String(form.readTime)}

@@ -17,6 +17,12 @@ import {
   Alert,
   Badge,
   Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -149,9 +155,9 @@ export function AdminLibraryPage() {
                 const meta = CATEGORY_META[h.category] || CATEGORY_META.general
                 const Icon = h.format === 'interactive' ? ClipboardList : FileText
                 return (
-                  <div
+                  <Card
                     key={h.id}
-                    className="ed-rise relative space-y-3 border border-slate-200 p-5"
+                    className="ed-rise relative flex flex-col gap-3 p-5"
                     style={{ animationDelay: `${340 + (offset + i) * 50}ms` }}
                   >
                     {/* Action menu: chen absolute goc phai tren, khong pha layout card */}
@@ -182,64 +188,73 @@ export function AdminLibraryPage() {
                       </DropdownMenu>
                     </div>
 
-                    <div className="flex items-start gap-3">
+                    <CardHeader className="flex-row items-start gap-3 space-y-0 p-0 pr-8">
                       <div
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.color}`}
+                        aria-hidden="true"
                       >
                         <Icon className="h-5 w-5" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="line-clamp-2 text-[14px] font-medium text-slate-900">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <CardTitle className="line-clamp-2 text-[14px] font-medium leading-snug text-slate-900">
                           {h.title}
-                        </div>
-                        <p className="mt-0.5 text-[11px] text-slate-400">{h.source}</p>
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          <Badge variant="brand" className="text-[11px]">
-                            {meta.label}
+                        </CardTitle>
+                        <CardDescription className="text-[11px] text-slate-500">
+                          {h.source}
+                        </CardDescription>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="flex-1 space-y-1 p-0">
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant="brand" className="text-[11px]">
+                          {meta.label}
+                        </Badge>
+                        <Badge variant="info" className="text-[11px]">
+                          {h.format || 'worksheet'}
+                        </Badge>
+                        {h.estimatedMinutes && (
+                          <Badge variant="success" className="text-[11px]">
+                            {h.estimatedMinutes}p
                           </Badge>
-                          <Badge variant="info" className="text-[11px]">
-                            {h.format || 'worksheet'}
-                          </Badge>
-                          {h.estimatedMinutes && (
-                            <Badge variant="success" className="text-[11px]">
-                              {h.estimatedMinutes}p
-                            </Badge>
-                          )}
-                        </div>
-                        {h.curricula?.length > 0 && (
-                          <div className="mt-1 flex flex-wrap gap-1">
-                            {h.curricula.slice(0, 2).map((c) => (
-                              <Badge key={c} variant="brand" className="text-[11px]">
-                                📚 {c}
-                              </Badge>
-                            ))}
-                          </div>
                         )}
                       </div>
-                    </div>
-                    {h.fileUrl ? (
-                      <Button asChild variant="tinted" size="sm">
-                        <a
-                          href={h.fileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download={h.fileName || undefined}
-                          aria-label={`Tải xuống ${h.fileName || h.title}`}
+                      {h.curricula?.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {h.curricula.slice(0, 2).map((c) => (
+                            <Badge key={c} variant="brand" className="text-[11px]">
+                              📚 {c}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </CardContent>
+
+                    <CardFooter className="p-0">
+                      {h.fileUrl ? (
+                        <Button asChild variant="tinted" size="sm">
+                          <a
+                            href={h.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            download={h.fileName || undefined}
+                            aria-label={`Tải xuống ${h.fileName || h.title}`}
+                          >
+                            <Download aria-hidden="true" /> Tải xuống
+                          </a>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="tinted"
+                          size="sm"
+                          onClick={() => openEdit(h)}
+                          title="Handout này chưa có tệp — bấm để tải tệp lên"
                         >
-                          <Download aria-hidden="true" /> Tải xuống
-                        </a>
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="tinted"
-                        size="sm"
-                        onClick={() => openEdit(h)}
-                        title="Handout này chưa có tệp — bấm để tải tệp lên"
-                      >
-                        <Upload aria-hidden="true" /> Tải tệp lên
-                      </Button>
-                    )}
-                  </div>
+                          <Upload aria-hidden="true" /> Tải tệp lên
+                        </Button>
+                      )}
+                    </CardFooter>
+                  </Card>
                 )
               })}
             </div>

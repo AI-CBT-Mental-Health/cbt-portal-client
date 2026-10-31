@@ -1,7 +1,8 @@
 import { Heart, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 /** Stanley-Brown sections, in the order the plan is meant to be followed. */
 const SAFETY_PLAN_SECTIONS = [
@@ -85,21 +86,22 @@ function PlanSection({ index, section, items, onAdd, onRemove, optional }) {
                 <span className="min-w-0 flex-1 break-words text-[17px] text-slate-900">
                   {item}
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => onRemove(section.key, i)}
                   aria-label={`Xóa: ${item}`}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 active:bg-slate-100"
+                  className="shrink-0 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
         ) : null}
 
         <div className="flex items-center gap-2 px-5 py-2">
-          <input
+          <Input
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -111,20 +113,18 @@ function PlanSection({ index, section, items, onAdd, onRemove, optional }) {
             }}
             aria-label={`Thêm vào: ${section.title}`}
             placeholder={section.example}
-            className="min-h-11 flex-1 bg-transparent text-[17px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            className="min-h-11 flex-1 rounded-none border-0 bg-transparent px-0 text-[17px] text-slate-900 shadow-none placeholder:text-slate-400 focus-visible:border-0 focus-visible:ring-0"
           />
-          <button
-            type="button"
+          <Button
+            variant="brand"
+            size="icon-sm"
             onClick={submit}
             disabled={!draft.trim()}
             aria-label={`Thêm vào: ${section.title}`}
-            className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition-opacity duration-100 active:scale-95',
-              !draft.trim() && 'opacity-30',
-            )}
+            className="shrink-0 rounded-full disabled:opacity-30"
           >
             <Plus className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       </div>
     </section>
@@ -187,22 +187,22 @@ export function SafetyPlanEditor({ plan, completion, isSaving, onAdd, onRemove, 
         aria-label="Điều hướng Safety Plan"
         className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/85 px-4 py-3 backdrop-blur-xl"
       >
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={onBack}
           disabled={isSaving}
-          className="inline-flex min-h-11 items-center rounded-full px-5 text-[17px] font-semibold text-brand-700 active:bg-slate-100 disabled:opacity-40"
+          className="min-h-11 rounded-full px-5 text-[17px] font-semibold text-brand-700 hover:bg-slate-100 disabled:opacity-40"
         >
           Quay lại
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="brand"
           onClick={onSave}
           disabled={isSaving}
-          className="inline-flex min-h-11 items-center rounded-full bg-brand-600 px-6 text-[17px] font-semibold text-white transition-transform duration-100 active:scale-[0.98] disabled:opacity-40"
+          className="min-h-11 rounded-full px-6 text-[17px] font-semibold disabled:opacity-40"
         >
           {isSaving ? 'Đang lưu…' : 'Lưu Safety Plan'}
-        </button>
+        </Button>
       </nav>
     </div>
   )

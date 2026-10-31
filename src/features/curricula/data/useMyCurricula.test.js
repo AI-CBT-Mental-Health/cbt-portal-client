@@ -79,11 +79,24 @@ describe('fromCurriculumApi — normalize field JSON', () => {
   it('agenda dạng object → giữ minutes', () => {
     const result = fromCurriculumApi({
       id: 'cur-1',
-      sessions: [
-        { number: 1, title: 'Buổi 1', agenda: [{ item: 'Chào hỏi', minutes: 10 }] },
-      ],
+      sessions: [{ number: 1, title: 'Buổi 1', agenda: [{ item: 'Chào hỏi', minutes: 10 }] }],
     })
     expect(result.sessions[0].agenda).toEqual([{ item: 'Chào hỏi', minutes: 10 }])
+  })
+
+  it('session có giáo án + tài liệu → giữ nguyên; thiếu → mặc định rỗng', () => {
+    const material = { url: 'https://cdn.test/a.pdf', name: 'a.pdf', mime: 'application/pdf' }
+    const result = fromCurriculumApi({
+      id: 'cur-1',
+      sessions: [
+        { number: 1, title: 'B1', lessonPlan: '<p>Bài</p>', materials: [material] },
+        { number: 2, title: 'B2', materials: '[{"url":"https://cdn.test/b.mp4","name":"b.mp4"}]' },
+      ],
+    })
+    expect(result.sessions[0].lessonPlan).toBe('<p>Bài</p>')
+    expect(result.sessions[0].materials).toEqual([material])
+    expect(result.sessions[1].lessonPlan).toBe('')
+    expect(result.sessions[1].materials).toEqual([{ url: 'https://cdn.test/b.mp4', name: 'b.mp4' }])
   })
 
   it('curriculum null → trả null', () => {

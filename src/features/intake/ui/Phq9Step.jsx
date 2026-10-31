@@ -4,6 +4,7 @@ import { StepHeading } from './StepHeading'
 
 import { PHQ9_OPTIONS, PHQ9_QUESTIONS } from '@/features/phq9/domain/scoring'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 /**
  * Step 2: PHQ-9. Each question is a card with a four-way segmented control.
@@ -52,20 +53,20 @@ export function Phq9Step({ answers, onAnswer }) {
                 {PHQ9_OPTIONS.map((opt) => {
                   const selected = current === opt.value
                   return (
-                    <button
+                    <Button
                       key={opt.value}
-                      type="button"
+                      variant="ghost"
                       aria-pressed={selected}
                       onClick={() => onAnswer(q.id, opt.value)}
                       className={cn(
-                        'min-h-11 rounded-xl px-2 py-2 text-sm leading-tight transition-[background-color,box-shadow] duration-100 active:scale-[0.98]',
+                        'h-auto min-h-11 rounded-xl px-2 py-2 text-sm font-normal leading-tight hover:bg-transparent',
                         selected
-                          ? 'bg-white font-semibold text-slate-900 shadow-sm ring-1 ring-black/5'
+                          ? 'bg-white font-semibold text-slate-900 shadow-sm ring-1 ring-black/5 hover:bg-white'
                           : 'text-slate-600',
                       )}
                     >
                       {opt.label}
-                    </button>
+                    </Button>
                   )
                 })}
               </div>

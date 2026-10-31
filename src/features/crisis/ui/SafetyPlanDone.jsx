@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 
 /** Step 3 of the crisis page: saved confirmation and the "I am safe" gate. */
 export function SafetyPlanDone({ confirmSafe, onConfirmChange, onContinue }) {
@@ -25,35 +26,30 @@ export function SafetyPlanDone({ confirmSafe, onConfirmChange, onContinue }) {
         tiếp tục trị liệu.
       </p>
 
-      <label className="cbt-surface flex cursor-pointer items-start gap-3 p-5">
-        <span
-          className={cn(
-            'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-100',
-            confirmSafe ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white',
-          )}
-          aria-hidden="true"
-        >
-          {confirmSafe ? <Check className="h-4 w-4" strokeWidth={3} /> : null}
-        </span>
-        <input
-          type="checkbox"
+      <label
+        htmlFor="confirm-safe"
+        className="cbt-surface flex cursor-pointer items-start gap-3 p-5"
+      >
+        <Checkbox
+          id="confirm-safe"
           checked={confirmSafe}
-          onChange={(e) => onConfirmChange(e.target.checked)}
-          className="sr-only"
+          onCheckedChange={(v) => onConfirmChange(v === true)}
+          className="mt-0.5 size-6 rounded-full"
         />
         <span className="text-[17px] leading-snug text-slate-900">
           Tôi xác nhận đã nhận hỗ trợ từ đường dây nóng hoặc người thân và đang an toàn.
         </span>
       </label>
 
-      <button
-        type="button"
+      <Button
+        variant="brand"
+        size="lg"
         onClick={onContinue}
         disabled={!confirmSafe}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-6 text-[17px] font-semibold text-white transition-transform duration-100 active:scale-[0.98] disabled:opacity-40"
+        className="w-full rounded-full text-[17px]"
       >
         Tiếp tục sử dụng portal
-      </button>
+      </Button>
     </div>
   )
 }

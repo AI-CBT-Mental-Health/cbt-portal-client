@@ -33,7 +33,17 @@
  * mất cùng nội dung đã nhập.
  */
 
-import { AlertCircle, Clock, GripVertical, ListChecks, Plus, Target, Trash2, X } from 'lucide-react'
+import {
+  AlertCircle,
+  BookOpenText,
+  Clock,
+  GripVertical,
+  ListChecks,
+  Plus,
+  Target,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { useId, useState } from 'react'
 
 import {
@@ -43,6 +53,10 @@ import {
   DialogDescription,
   DialogTitle,
   Input,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
 } from '@/components/ui'
 import {
@@ -52,6 +66,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { SessionContentEditor } from '@/features/curricula/ui/SessionContentEditor'
 import { cn } from '@/lib/utils'
 
 /**
@@ -81,7 +96,15 @@ const SPECIALTY_OPTIONS = [
 
 /** Một buổi học trống. KHÔNG có `homework` — xem header file. */
 function blankSession(number, durationMin) {
-  return { number, title: '', durationMin, objectives: [], agenda: [] }
+  return {
+    number,
+    title: '',
+    durationMin,
+    objectives: [],
+    agenda: [],
+    lessonPlan: '',
+    materials: [],
+  }
 }
 
 /**
@@ -103,6 +126,8 @@ function normalizeSession(s, index, defaultDuration) {
     durationMin: base.durationMin || defaultDuration,
     objectives: Array.isArray(base.objectives) ? base.objectives : [],
     agenda: Array.isArray(base.agenda) ? base.agenda : [],
+    lessonPlan: typeof base.lessonPlan === 'string' ? base.lessonPlan : '',
+    materials: Array.isArray(base.materials) ? base.materials : [],
   }
 }
 
@@ -228,6 +253,8 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
           agenda: s.agenda
             .filter((a) => a && a.item && a.item.trim())
             .map((a) => ({ item: a.item.trim(), minutes: Number(a.minutes) || 0 })),
+          lessonPlan: s.lessonPlan,
+          materials: s.materials,
         })),
       })
       onClose()
@@ -424,9 +451,10 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               Danh sách buổi ({draft.sessions.length})
             </h4>
             <p className="rounded bg-blue-50 px-3 py-2 text-xs text-blue-800">
-              Mỗi buổi ghi <strong>mục tiêu</strong> và <strong>chương trình</strong>. Bài tập không
-              soạn sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân sau khi đánh giá tình trạng họ ở
-              buổi đó.
+              Mỗi buổi ghi <strong>mục tiêu</strong>, <strong>chương trình</strong> và (tuỳ chọn){' '}
+              <strong>giáo án + tài liệu</strong> để bệnh nhân tự học, ôn lại. Bài tập không soạn
+              sẵn ở đây — bác sĩ giao riêng cho từng bệnh nhân sau khi đánh giá tình trạng họ ở buổi
+              đó.
             </p>
             <div className="flex justify-end">
               <Button
@@ -537,123 +565,144 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
       </div>
 
       {isOpen && (
-        <div className="space-y-4 border-t bg-brand-50/20 p-3">
-          <fieldset className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
-                <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                Mục tiêu buổi học
-              </legend>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onChange({ objectives: [...objectives, ''] })}
-                className="h-6 text-xs"
-              >
-                <Plus className="mr-1 h-3 w-3" /> Thêm
-              </Button>
-            </div>
-            {objectives.length === 0 && (
-              <p className="text-xs italic text-[var(--color-muted)]">
-                Chưa có mục tiêu — bệnh nhân sẽ không biết buổi học nhằm mục đích gì.
-              </p>
-            )}
-            <div className="space-y-1.5">
-              {objectives.map((o, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="text-brand-500" aria-hidden="true">
-                    •
-                  </span>
-                  <Input
-                    value={o}
-                    onChange={(e) => {
-                      const next = [...objectives]
-                      next[i] = e.target.value
-                      onChange({ objectives: next })
-                    }}
-                    placeholder={`Mục tiêu ${i + 1}...`}
-                    className="h-8 text-sm"
-                    aria-label={`Mục tiêu ${i + 1} buổi ${session.number}`}
-                  />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onChange({ objectives: objectives.filter((_, j) => j !== i) })}
-                    className="h-7 w-7 text-[var(--color-muted)] hover:text-red-500"
-                    aria-label={`Xoá mục tiêu ${i + 1} buổi ${session.number}`}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </fieldset>
+        <Tabs defaultValue="plan" className="border-t bg-brand-50/20 p-3">
+          <TabsList className="mb-3">
+            <TabsTrigger value="plan" className="gap-1.5 text-xs">
+              <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+              Mục tiêu & agenda
+            </TabsTrigger>
+            <TabsTrigger value="content" className="gap-1.5 text-xs">
+              <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
+              Giáo án & tài liệu
+              {session.lessonPlan || session.materials?.length ? (
+                <>
+                  <span className="ml-1 h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true" />
+                  <span className="sr-only">(đã có nội dung)</span>
+                </>
+              ) : null}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="content" className="mt-0">
+            <SessionContentEditor session={session} onChange={onChange} />
+          </TabsContent>
+          <TabsContent value="plan" className="mt-0 space-y-4">
+            <fieldset className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+                  <Target className="h-3.5 w-3.5" aria-hidden="true" />
+                  Mục tiêu buổi học
+                </legend>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onChange({ objectives: [...objectives, ''] })}
+                  className="h-6 text-xs"
+                >
+                  <Plus className="mr-1 h-3 w-3" /> Thêm
+                </Button>
+              </div>
+              {objectives.length === 0 && (
+                <p className="text-xs italic text-[var(--color-muted)]">
+                  Chưa có mục tiêu — bệnh nhân sẽ không biết buổi học nhằm mục đích gì.
+                </p>
+              )}
+              <div className="space-y-1.5">
+                {objectives.map((o, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="text-brand-500" aria-hidden="true">
+                      •
+                    </span>
+                    <Input
+                      value={o}
+                      onChange={(e) => {
+                        const next = [...objectives]
+                        next[i] = e.target.value
+                        onChange({ objectives: next })
+                      }}
+                      placeholder={`Mục tiêu ${i + 1}...`}
+                      className="h-8 text-sm"
+                      aria-label={`Mục tiêu ${i + 1} buổi ${session.number}`}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onChange({ objectives: objectives.filter((_, j) => j !== i) })}
+                      className="h-7 w-7 text-[var(--color-muted)] hover:text-red-500"
+                      aria-label={`Xoá mục tiêu ${i + 1} buổi ${session.number}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
 
-          <fieldset className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
-                <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                Chương trình buổi học (agenda)
-              </legend>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onChange({ agenda: [...agenda, { item: '', minutes: 10 }] })}
-                className="h-6 text-xs"
-              >
-                <Plus className="mr-1 h-3 w-3" /> Thêm
-              </Button>
-            </div>
-            {agenda.length === 0 && (
-              <p className="text-xs italic text-[var(--color-muted)]">
-                Chưa có agenda — bác sĩ và bệnh nhân không biết phân bổ thời gian.
-              </p>
-            )}
-            <div className="space-y-1.5">
-              {agenda.map((a, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="w-6 shrink-0 text-center text-xs text-[var(--color-muted)]">
-                    {i + 1}.
-                  </span>
-                  <Input
-                    value={a.item}
-                    onChange={(e) => {
-                      const next = [...agenda]
-                      next[i] = { ...next[i], item: e.target.value }
-                      onChange({ agenda: next })
-                    }}
-                    placeholder="Hoạt động..."
-                    className="h-8 flex-1 text-sm"
-                    aria-label={`Hoạt động ${i + 1} buổi ${session.number}`}
-                  />
-                  <Input
-                    type="number"
-                    min={1}
-                    max={120}
-                    value={a.minutes}
-                    onChange={(e) => {
-                      const next = [...agenda]
-                      next[i] = { ...next[i], minutes: Number(e.target.value) }
-                      onChange({ agenda: next })
-                    }}
-                    className="h-8 w-16 text-center text-sm"
-                    aria-label={`Số phút hoạt động ${i + 1} buổi ${session.number}`}
-                  />
-                  <span className="text-xs text-[var(--color-muted)]">phút</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => onChange({ agenda: agenda.filter((_, j) => j !== i) })}
-                    className="h-7 w-7 text-[var(--color-muted)] hover:text-red-500"
-                    aria-label={`Xoá hoạt động ${i + 1} buổi ${session.number}`}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </fieldset>
-        </div>
+            <fieldset className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
+                  <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                  Chương trình buổi học (agenda)
+                </legend>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onChange({ agenda: [...agenda, { item: '', minutes: 10 }] })}
+                  className="h-6 text-xs"
+                >
+                  <Plus className="mr-1 h-3 w-3" /> Thêm
+                </Button>
+              </div>
+              {agenda.length === 0 && (
+                <p className="text-xs italic text-[var(--color-muted)]">
+                  Chưa có agenda — bác sĩ và bệnh nhân không biết phân bổ thời gian.
+                </p>
+              )}
+              <div className="space-y-1.5">
+                {agenda.map((a, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="w-6 shrink-0 text-center text-xs text-[var(--color-muted)]">
+                      {i + 1}.
+                    </span>
+                    <Input
+                      value={a.item}
+                      onChange={(e) => {
+                        const next = [...agenda]
+                        next[i] = { ...next[i], item: e.target.value }
+                        onChange({ agenda: next })
+                      }}
+                      placeholder="Hoạt động..."
+                      className="h-8 flex-1 text-sm"
+                      aria-label={`Hoạt động ${i + 1} buổi ${session.number}`}
+                    />
+                    <Input
+                      type="number"
+                      min={1}
+                      max={120}
+                      value={a.minutes}
+                      onChange={(e) => {
+                        const next = [...agenda]
+                        next[i] = { ...next[i], minutes: Number(e.target.value) }
+                        onChange({ agenda: next })
+                      }}
+                      className="h-8 w-16 text-center text-sm"
+                      aria-label={`Số phút hoạt động ${i + 1} buổi ${session.number}`}
+                    />
+                    <span className="text-xs text-[var(--color-muted)]">phút</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onChange({ agenda: agenda.filter((_, j) => j !== i) })}
+                      className="h-7 w-7 text-[var(--color-muted)] hover:text-red-500"
+                      aria-label={`Xoá hoạt động ${i + 1} buổi ${session.number}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   )

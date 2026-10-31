@@ -64,9 +64,7 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-medium text-brand-700">
-              Cần tư vấn thêm?
-            </div>
+            <div className="text-[11px] font-medium text-brand-700">Cần tư vấn thêm?</div>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
               Trao đổi với giám sát viên trước khi chốt bác sĩ.
             </p>
@@ -103,14 +101,12 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
             <UserCheck className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h3
-              className="text-[19px] font-medium leading-tight text-slate-900"
-            >
+            <h3 className="text-[19px] font-medium leading-tight text-slate-900">
               Nói chuyện với giám sát viên trước khi chọn
             </h3>
             <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-slate-600">
-              Giám sát viên sẽ đọc hồ sơ đánh giá của bạn và cùng bạn chọn
-              bác sĩ phù hợp — trước khi yêu cầu kết nối được gửi đi.
+              Giám sát viên sẽ đọc hồ sơ đánh giá của bạn và cùng bạn chọn bác sĩ phù hợp — trước
+              khi yêu cầu kết nối được gửi đi.
             </p>
           </div>
         </div>

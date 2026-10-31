@@ -5,8 +5,11 @@ import { sortHotlines } from '../domain/safetyPlan'
 
 import { HotlineList, PrimaryHotline } from './PrimaryHotline'
 
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
 const FIELD_CLASS =
-  'min-h-12 w-full bg-transparent px-1 text-[17px] text-slate-900 placeholder:text-slate-400 focus:outline-none'
+  'min-h-12 w-full rounded-none border-0 bg-transparent px-1 text-[17px] text-slate-900 shadow-none placeholder:text-slate-400 focus-visible:border-0 focus-visible:ring-0'
 
 /** Step 1 of the crisis page: the primary hotline is the only hero. */
 export function HotlineStep({ hotlines, isLoading, plan, onPlanChange, onContinue }) {
@@ -36,7 +39,7 @@ export function HotlineStep({ hotlines, isLoading, plan, onPlanChange, onContinu
           <label htmlFor="location" className="flex items-center gap-3 px-5">
             <MapPin className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
             <span className="sr-only">Vị trí hiện tại</span>
-            <input
+            <Input
               id="location"
               placeholder="Vị trí hiện tại, ví dụ: Quận 1, TP.HCM"
               value={location}
@@ -50,7 +53,7 @@ export function HotlineStep({ hotlines, isLoading, plan, onPlanChange, onContinu
           <label htmlFor="emergency" className="flex items-center gap-3 px-5">
             <Phone className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
             <span className="sr-only">Số khẩn cấp của người thân</span>
-            <input
+            <Input
               id="emergency"
               inputMode="tel"
               placeholder="Số điện thoại người thân: 09xx xxx xxx"
@@ -65,13 +68,14 @@ export function HotlineStep({ hotlines, isLoading, plan, onPlanChange, onContinu
         </div>
       </section>
 
-      <button
-        type="button"
+      <Button
+        variant="brand"
+        size="lg"
         onClick={onContinue}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-600 px-6 text-[17px] font-semibold text-white transition-transform duration-100 active:scale-[0.98]"
+        className="w-full rounded-full text-[17px]"
       >
         Tiếp tục: tạo Safety Plan
-      </button>
+      </Button>
     </div>
   )
 }

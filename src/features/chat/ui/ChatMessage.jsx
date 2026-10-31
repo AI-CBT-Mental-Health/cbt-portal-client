@@ -30,9 +30,7 @@ export const ChatMessage = memo(function ChatMessage({
     return <SystemMessage message={message} />
   }
   const isEncrypted = !!(message.ciphertext && message.nonce)
-  const bodyText = isEncrypted
-    ? (decryptedBody ?? '[Không giải mã được]')
-    : message.body
+  const bodyText = isEncrypted ? (decryptedBody ?? '[Không giải mã được]') : message.body
   const time = formatSmart(message.createdAt)
   const read = !!message.readAt
 
@@ -43,9 +41,7 @@ export const ChatMessage = memo(function ChatMessage({
         data-testid="chat-message"
         data-message-own="true"
       >
-        <article
-          className="relative max-w-[78%] rounded-2xl rounded-br-md bg-eduwell px-4 py-2.5 text-white shadow-glow-brand"
-        >
+        <article className="relative max-w-[78%] rounded-2xl rounded-br-md bg-eduwell px-4 py-2.5 text-white shadow-glow-brand">
           {isEncrypted && (
             <div
               className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-white/80"
@@ -56,16 +52,17 @@ export const ChatMessage = memo(function ChatMessage({
             </div>
           )}
 
-          <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed">
-            {bodyText}
-          </div>
+          <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed">{bodyText}</div>
 
           <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/85">
             <span className="tabular-nums">{time}</span>
             <span
               aria-label={read ? 'Đã đọc' : 'Đã gửi'}
               title={read ? 'Đã đọc' : 'Đã gửi'}
-              className={cn('inline-flex transition-colors', read ? 'text-emerald-200' : 'text-white/70')}
+              className={cn(
+                'inline-flex transition-colors',
+                read ? 'text-emerald-200' : 'text-white/70',
+              )}
             >
               {read ? <CheckCheck className="h-3 w-3" /> : <Check className="h-3 w-3" />}
             </span>
@@ -95,16 +92,12 @@ export const ChatMessage = memo(function ChatMessage({
             `CK_cm_sender_role`). Bản cũ so với `'therapist'` — giá trị không
             tồn tại nên nhãn không bao giờ hiện. */}
         {message.senderRole === 'counselor' && (
-          <div
-            className="mb-0.5 text-[11px] font-medium text-slate-500"
-          >
+          <div className="mb-0.5 text-[11px] font-medium text-slate-500">
             {otherAlias} <span className="text-[11px] text-slate-400">· TVV</span>
           </div>
         )}
         {message.senderRole === 'supervisor' && (
-          <div
-            className="mb-0.5 text-[11px] font-medium text-slate-500"
-          >
+          <div className="mb-0.5 text-[11px] font-medium text-slate-500">
             {otherAlias} <span className="text-[11px] text-brand-700">· Giám sát</span>
           </div>
         )}
@@ -151,16 +144,11 @@ function SystemMessage({ message }) {
   const Icon = isQuiz ? FileQuestion : BookOpen
   const label = isQuiz ? 'Quiz đã giao' : 'Chương trình giảng dạy đã giao'
   const time = format(new Date(message.createdAt), 'HH:mm')
-  const linkTarget =
-    message.linkTarget ||
-    (isQuiz ? '/client/quizzes' : '/client/curriculum')
+  const linkTarget = message.linkTarget || (isQuiz ? '/client/quizzes' : '/client/curriculum')
   const linkLabel = message.body || (isQuiz ? 'Mở quiz' : 'Mở chương trình giảng dạy')
 
   return (
-    <div
-      className="my-5 flex animate-fade-in-up justify-center"
-      data-testid="chat-system-message"
-    >
+    <div className="my-5 flex animate-fade-in-up justify-center" data-testid="chat-system-message">
       <Link
         to={linkTarget}
         className="group flex w-full max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-brand-200 bg-white px-4 py-3 shadow-sm transition-all hover:border-brand-400 hover:shadow-glow-brand"
@@ -178,15 +166,11 @@ function SystemMessage({ message }) {
               MỚI
             </span>
           </div>
-          <div
-            className="mt-0.5 truncate text-[15px] font-medium leading-snug text-slate-900"
-          >
+          <div className="mt-0.5 truncate text-[15px] font-medium leading-snug text-slate-900">
             {linkLabel}
           </div>
         </div>
-        <span className="shrink-0 text-[11px] font-medium tabular-nums text-slate-400">
-          {time}
-        </span>
+        <span className="shrink-0 text-[11px] font-medium tabular-nums text-slate-400">{time}</span>
         <span
           className="shrink-0 text-[11px] font-semibold text-brand-700 transition-transform group-hover:translate-x-0.5"
           aria-hidden

@@ -200,10 +200,5 @@ export function decryptIncomingMessage(message, strategy, myUserId) {
  */
 export function verifyMessageSignature(message, plaintext, senderEd25519Pub) {
   if (!message.signature) return true // plaintext → skip
-  return verifySignature(
-    senderEd25519Pub,
-    message.threadId,
-    message.ciphertext,
-    message.signature,
-  )
+  return verifySignature(senderEd25519Pub, message.threadId, message.ciphertext, message.signature)
 }

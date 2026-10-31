@@ -14,6 +14,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 
 import { toast } from '@/app/providers/toastStore'
+import { Button } from '@/components/ui/button'
 import { useAssignmentDetail, useQuizDetail, useSubmitQuiz } from '@/features/quiz/data/useQuizzes'
 import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
 
@@ -31,13 +32,13 @@ function QuizStatusCard({ icon: Icon, tone, title, message, onBack }) {
         {title}
       </h1>
       <p className="mt-2 text-pretty text-[15px] leading-relaxed text-slate-600">{message}</p>
-      <button
-        type="button"
+      <Button
+        variant="brand"
         onClick={onBack}
-        className="mt-6 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-600 px-6 text-[17px] font-semibold text-white transition-transform duration-100 active:scale-[0.97]"
+        className="mt-6 min-h-11 gap-1.5 rounded-full px-6 text-[17px] font-semibold"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Về danh sách
-      </button>
+      </Button>
     </section>
   )
 }

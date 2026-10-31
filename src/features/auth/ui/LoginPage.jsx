@@ -19,7 +19,6 @@ import {
 import { getCurrentUser } from '@/data/mockAuth'
 import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
-
 const DEMO_ACCOUNTS = [
   // Phai khop voi BE seed: api-cbt-portal-client/src/database/seeds/run-seeds.ts
   // (4 tai khoan demo namespace `demo.` de tranh xung dot UNIQUE email
@@ -63,9 +62,7 @@ export function LoginPage() {
         <div className="flex h-9 w-9 items-center justify-center rounded-md bg-slate-900 text-white">
           <LogIn className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
         </div>
-        <CardTitle
-          className="text-[28px] font-medium leading-tight tracking-[-0.01em]"
-        >
+        <CardTitle className="text-[28px] font-medium leading-tight tracking-[-0.01em]">
           Đăng nhập
         </CardTitle>
         <CardDescription>Chào mừng bạn quay lại với MIND</CardDescription>
@@ -146,25 +143,25 @@ export function LoginPage() {
 
         {/* Demo accounts — editorial list */}
         <div className="border-t border-slate-200 pt-5">
-          <div className="text-[11px] font-medium text-slate-500">
-            Tài khoản demo
-          </div>
+          <div className="text-[11px] font-medium text-slate-500">Tài khoản demo</div>
           <div className="mt-1 text-xs text-slate-500">
             Mật khẩu: <span className="font-mono text-slate-700">123456</span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-px bg-slate-200">
             {DEMO_ACCOUNTS.map((acc) => (
-              <button
+              <Button
                 key={acc.email}
-                type="button"
+                variant="ghost"
                 onClick={() => setValue('email', acc.email)}
-                className="group bg-white p-3 text-left transition-colors hover:bg-slate-50"
+                className="group h-auto w-full justify-start rounded-none bg-white p-3 text-left hover:bg-slate-50"
               >
-                <div className="text-xs font-semibold text-slate-900">{acc.role}</div>
-                <div className="mt-0.5 truncate font-mono text-[11px] text-slate-500 group-hover:text-slate-700">
-                  {acc.email}
-                </div>
-              </button>
+                <span className="block w-full">
+                  <span className="block text-xs font-semibold text-slate-900">{acc.role}</span>
+                  <span className="mt-0.5 block truncate font-mono text-[11px] text-slate-500 group-hover:text-slate-700">
+                    {acc.email}
+                  </span>
+                </span>
+              </Button>
             ))}
           </div>
         </div>

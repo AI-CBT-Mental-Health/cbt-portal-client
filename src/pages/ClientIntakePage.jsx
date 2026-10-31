@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
+import { Button } from '@/components/ui/button'
 import { useScorePhq9 } from '@/features/clinical/data/useClinical'
 import { useSubmitIntake } from '@/features/intake/data/useIntake'
 import {
@@ -20,9 +21,6 @@ import { Phq9Step } from '@/features/intake/ui/Phq9Step'
 import { StoryStep } from '@/features/intake/ui/StoryStep'
 import { SuitabilityStep } from '@/features/intake/ui/SuitabilityStep'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
-
-const NAV_BUTTON =
-  'inline-flex min-h-11 items-center justify-center rounded-full px-6 text-[17px] font-semibold transition-[transform,opacity] duration-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40'
 
 /**
  * @file ClientIntakePage - 5-step intake wizard with a PHQ-9 hard block.
@@ -153,37 +151,37 @@ export function ClientIntakePage() {
           aria-label="Điều hướng các phần"
           className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/85 px-4 py-3 backdrop-blur-xl"
         >
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={prev}
             disabled={isBusy}
-            className={`${NAV_BUTTON} text-brand-700 active:bg-slate-100`}
+            className="min-h-11 rounded-full px-6 text-[17px] font-semibold text-brand-700 hover:bg-slate-100"
           >
             Quay lại
-          </button>
+          </Button>
 
           {step < TOTAL_STEPS ? (
-            <button
-              type="button"
+            <Button
+              variant="brand"
               onClick={next}
               disabled={!proceedable || isBusy}
-              className={`${NAV_BUTTON} bg-brand-600 text-white`}
+              className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
             >
               {scorePhq9Mutation.isPending
                 ? 'Đang lưu…'
                 : proceedable
                   ? 'Tiếp tục'
                   : 'Hoàn thành phần này'}
-            </button>
+            </Button>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="brand"
               onClick={finish}
               disabled={!proceedable || isBusy}
-              className={`${NAV_BUTTON} bg-brand-600 text-white`}
+              className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
             >
               {isBusy ? 'Đang hoàn tất…' : 'Hoàn thành & gặp tham vấn viên'}
-            </button>
+            </Button>
           )}
         </nav>
       )}

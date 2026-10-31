@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ToolbarButton } from './ToolbarButton'
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Button } from '@/components/ui/button'
 
 /** Word-like palette: dark text tones + accent colours. */
 const TEXT_COLORS = [
@@ -94,24 +95,24 @@ export function ColorPicker({ editor, mode, value }) {
       >
         <div role="group" aria-label={config.label} className="grid grid-cols-6 gap-1.5">
           {config.colors.map((color) => (
-            <button
+            <Button
               key={color}
-              type="button"
+              variant="ghost"
               aria-label={`${config.label} ${color}`}
               aria-pressed={value === color}
               onClick={() => pick(color)}
-              className="h-6 w-6 rounded-md border border-slate-300 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-pressed:ring-2 aria-pressed:ring-brand-600"
+              className="h-6 w-6 rounded-md border border-slate-300 hover:scale-110 hover:bg-transparent aria-pressed:ring-2 aria-pressed:ring-brand-600"
               style={{ backgroundColor: color }}
             />
           ))}
         </div>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={() => pick('')}
-          className="mt-1 flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+          className="mt-1 h-auto w-full justify-start gap-1.5 rounded-md px-2 py-1.5 text-xs font-normal text-slate-700 hover:bg-slate-100"
         >
           <X className="h-3.5 w-3.5" /> {config.clearLabel}
-        </button>
+        </Button>
       </PopoverContent>
     </Popover>
   )

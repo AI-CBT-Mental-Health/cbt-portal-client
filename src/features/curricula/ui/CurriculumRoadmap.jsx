@@ -1,7 +1,9 @@
-import { CheckCircle2, Circle } from 'lucide-react'
+import { BookOpenText, CheckCircle2, Circle } from 'lucide-react'
 import { useId } from 'react'
 
 import { roadmapState } from '../domain/roadmap'
+
+import { ReviewBadge } from './ReviewBadge'
 
 function SegmentedRoadmap({ completedCount, total, percent }) {
   return (
@@ -43,8 +45,10 @@ function Objectives({ items }) {
   )
 }
 
-function SessionRow({ session, state }) {
+function SessionRow({ session, state, review, onOpen }) {
   const Icon = state === 'done' ? CheckCircle2 : Circle
+  // Chỉ buổi đã học / đang học mới mở được — buổi tương lai chưa tới lượt.
+  const canOpen = typeof onOpen === 'function' && state !== 'todo'
   return (
     <li
       className="flex items-center gap-3.5 px-4 py-3 sm:px-5"
@@ -63,6 +67,20 @@ function SessionRow({ session, state }) {
       {state === 'current' ? (
         <span className="shrink-0 text-xs font-semibold text-brand-700">Hiện tại</span>
       ) : null}
+      {canOpen && state === 'done' ? (
+        <ReviewBadge review={review} className="hidden sm:inline-flex" />
+      ) : null}
+      {canOpen ? (
+        <button
+          type="button"
+          onClick={() => onOpen(session)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
+          {state === 'done' ? 'Ôn lại' : 'Học'}
+          <span className="sr-only"> buổi {session.number}</span>
+        </button>
+      ) : null}
     </li>
   )
 }
@@ -71,9 +89,17 @@ function SessionRow({ session, state }) {
  * Hero của một chương trình: buổi hiện tại là con số lớn nhất, kèm mục tiêu và
  * thanh tiến độ chia theo từng buổi. Danh sách đầy đủ nằm dưới dạng inset list.
  *
- * @param {{ curriculum: object, progress: number }} props
+ * Khi truyền `onOpenSession`, buổi đã học có nút "Ôn lại" (kèm badge ghi nhớ
+ * từ `reviews`) và buổi hiện tại có nút "Học".
+ *
+ * @param {{
+ *   curriculum: object,
+ *   progress: number,
+ *   reviews?: Array<{ sessionNumber: number }>,
+ *   onOpenSession?: (session: object) => void,
+ * }} props
  */
-export function CurriculumRoadmap({ curriculum, progress }) {
+export function CurriculumRoadmap({ curriculum, progress, reviews, onOpenSession }) {
   const sessions = curriculum.sessions || []
   const { total, percent, completedCount, current, isComplete } = roadmapState(sessions, progress)
   const heading = curriculum.shortTitle || curriculum.title
@@ -130,6 +156,8 @@ export function CurriculumRoadmap({ curriculum, progress }) {
               key={s.number ?? i}
               session={s}
               state={i < completedCount ? 'done' : s === current ? 'current' : 'todo'}
+              review={reviews?.find((r) => r.sessionNumber === s.number)}
+              onOpen={onOpenSession}
             />
           ))}
         </ol>

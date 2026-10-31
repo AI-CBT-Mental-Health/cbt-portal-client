@@ -21,23 +21,45 @@
 import { escalateToEmergency, suggestHotlines } from '@/features/crisis/domain/safetyPlan'
 
 const HIGH_RISK_KEYWORDS = [
-  'tự tử', 'tự sát', 'kết thúc', 'chết', 'không muốn sống',
-  'giết mình', 'tự làm hại', 'tự hại', 'tự gây thương',
-  'cắt tay', 'nhảy lầu', 'uống thuốc', 'treo cổ',
-  'tự đốt', 'đâm mình', 'nhảy cầu', 'nhảy sông',
-  'không đáng sống', 'thà chết', 'muốn chết',
+  'tự tử',
+  'tự sát',
+  'kết thúc',
+  'chết',
+  'không muốn sống',
+  'giết mình',
+  'tự làm hại',
+  'tự hại',
+  'tự gây thương',
+  'cắt tay',
+  'nhảy lầu',
+  'uống thuốc',
+  'treo cổ',
+  'tự đốt',
+  'đâm mình',
+  'nhảy cầu',
+  'nhảy sông',
+  'không đáng sống',
+  'thà chết',
+  'muốn chết',
 ]
 
 const MEDIUM_RISK_KEYWORDS = [
-  'không còn ý nghĩa', 'vô vọng', 'tuyệt vọng', 'chán đời',
-  'mệt mỏi với mọi thứ', 'muốn biến mất', 'không ai hiểu mình',
-  'cô đơn quá', 'tại sao phải sống', 'buông bỏ',
-  'đầu hàng', 'bất lực', 'không còn đường',
+  'không còn ý nghĩa',
+  'vô vọng',
+  'tuyệt vọng',
+  'chán đời',
+  'mệt mỏi với mọi thứ',
+  'muốn biến mất',
+  'không ai hiểu mình',
+  'cô đơn quá',
+  'tại sao phải sống',
+  'buông bỏ',
+  'đầu hàng',
+  'bất lực',
+  'không còn đường',
 ]
 
-const LOW_RISK_KEYWORDS = [
-  'buồn', 'lo lắng', 'căng thẳng', 'mất ngủ', 'mệt', 'áp lực',
-]
+const LOW_RISK_KEYWORDS = ['buồn', 'lo lắng', 'căng thẳng', 'mất ngủ', 'mệt', 'áp lực']
 
 /**
  * @typedef {'none'|'low'|'medium'|'high'} CrisisSeverity

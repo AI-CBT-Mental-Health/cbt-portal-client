@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { ToolbarButton } from './ToolbarButton'
 
 import { notify } from '@/components/ui/notify'
+import { Input } from '@/components/ui/input'
 import { useFileUpload } from '@/core/uploads/useFileUpload'
 
 const MAX_IMAGE_MB = 10
@@ -50,7 +51,7 @@ export function ImageButton({ editor }) {
       >
         {uploading ? <Loader2 className="animate-spin" /> : <ImagePlus />}
       </ToolbarButton>
-      <input
+      <Input
         ref={inputRef}
         type="file"
         accept="image/*"

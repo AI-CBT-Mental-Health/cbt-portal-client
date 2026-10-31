@@ -43,13 +43,16 @@ export function useSystemEvents(threadId) {
 export function useAddSystemEvent(threadId) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (/** @type {{ kind: 'curriculum'|'quiz', title: string, linkTarget?: string }} */ body) => {
+    mutationFn: async (
+      /** @type {{ kind: 'curriculum'|'quiz', title: string, linkTarget?: string }} */ body,
+    ) => {
       const data = await apiFetch(`${RESOURCE}/threads/${threadId}/system-events`, {
         method: 'POST',
         body: JSON.stringify({
           kind: body.kind,
           title: body.title,
-          linkTarget: body.linkTarget || (body.kind === 'quiz' ? '/client/quizzes' : '/client/curriculum'),
+          linkTarget:
+            body.linkTarget || (body.kind === 'quiz' ? '/client/quizzes' : '/client/curriculum'),
         }),
       })
       return /** @type {{ event: SystemEvent }} */ (data).event

@@ -39,20 +39,18 @@ export function CounselorChatThreadPanel({ threadId }) {
           <span className="text-2xl">⚠️</span>
         </div>
         <h3 className="text-base font-bold text-[var(--color-text)]">Thread không tồn tại</h3>
-        <p className="text-sm text-slate-500">Thread có thể đã bị archive hoặc bạn không có quyền truy cập.</p>
+        <p className="text-sm text-slate-500">
+          Thread có thể đã bị archive hoặc bạn không có quyền truy cập.
+        </p>
       </div>
     )
   }
 
   return (
     <div className="flex h-full flex-col" data-testid="counselor-chat-thread">
-      <ChatThreadHeader thread={thread} currentUserRole={user?.role} />
+      <ChatThreadHeader thread={thread} currentUserRole={user?.role} currentUserId={user?.id} />
       <div className="min-h-0 flex-1">
-        <ChatThread
-          threadId={threadId}
-          currentUserId={user?.id}
-          authToken={null}
-        />
+        <ChatThread threadId={threadId} currentUserId={user?.id} authToken={null} />
       </div>
     </div>
   )

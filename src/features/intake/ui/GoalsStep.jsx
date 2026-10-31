@@ -1,6 +1,8 @@
 import { OptionList } from './OptionList'
 import { StepHeading } from './StepHeading'
 
+import { Textarea } from '@/components/ui/input'
+
 const CANDIDATES = [
   {
     value: 'Giảm lo lắng hằng ngày',
@@ -64,13 +66,13 @@ export function GoalsStep({ goals, onChange }) {
         >
           Mục tiêu chính <span className="text-rose-600">*</span>
         </label>
-        <textarea
+        <Textarea
           id="broad-goal"
           value={goals.broadGoal}
           onChange={(e) => onChange({ ...goals, broadGoal: e.target.value })}
           placeholder="Mình muốn…"
           rows={3}
-          className="cbt-surface w-full resize-none px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
+          className="cbt-surface w-full resize-none px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400"
         />
         <p className="mt-2 px-1 text-sm text-slate-600">
           Gợi ý: dùng mẫu{' '}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Button } from '@/components/ui'
+import { Button } from '@/components/ui/button'
+import { Input, Textarea } from '@/components/ui/input'
 import { useCreateMoodLog, useMoodLogs } from '@/features/clinical/data/useClinical'
 import { computeStreak, countLoggedDays, MOODS, recentDays } from '@/features/mood/domain/moods'
 import { MoodBloom } from '@/features/mood/ui/MoodBloom'
@@ -112,13 +113,13 @@ export function ClientMoodPage() {
             <label htmlFor="mood-note" className="block text-sm font-semibold text-slate-900">
               Ghi chú <span className="font-normal text-slate-500">(không bắt buộc)</span>
             </label>
-            <textarea
+            <Textarea
               id="mood-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Chuyện gì đang xảy ra hôm nay?"
               rows={3}
-              className="mt-2 w-full resize-none rounded-2xl border-0 bg-slate-900/[0.04] px-4 py-3 text-base leading-relaxed text-slate-900 transition-colors placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
+              className="mt-2 w-full resize-none rounded-2xl border-0 bg-slate-900/[0.04] px-4 py-3 text-base leading-relaxed text-slate-900 placeholder:text-slate-500 focus:bg-white"
             />
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-slate-600">

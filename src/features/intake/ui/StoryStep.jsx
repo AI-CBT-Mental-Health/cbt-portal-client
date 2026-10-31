@@ -1,6 +1,8 @@
 import { OptionList } from './OptionList'
 import { StepHeading } from './StepHeading'
 
+import { Textarea } from '@/components/ui/input'
+
 const SLEEP = [
   { value: 'good', label: 'Tốt', desc: '7-9 giờ mỗi đêm' },
   { value: 'fair', label: 'Trung bình', desc: '5-7 giờ, hoặc không đều' },
@@ -56,13 +58,13 @@ export function StoryStep({ intakeText, lifestyle, onIntakeTextChange, onLifesty
         >
           Mô tả tự do
         </label>
-        <textarea
+        <Textarea
           id="intake-description"
           value={intakeText}
           onChange={(e) => onIntakeTextChange(e.target.value)}
           placeholder="Mình cảm thấy..."
           rows={6}
-          className="cbt-surface w-full resize-none px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
+          className="cbt-surface w-full resize-none px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400"
         />
         <div className="mt-2 flex items-baseline justify-between px-1 text-sm text-slate-600">
           <span>Càng cụ thể càng tốt: thời gian, tình huống, cảm xúc.</span>

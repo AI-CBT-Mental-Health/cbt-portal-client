@@ -1,6 +1,7 @@
 import { forwardRef } from 'react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 /**
  * Icon button used in the editor toolbar.
@@ -14,9 +15,9 @@ export const ToolbarButton = forwardRef(function ToolbarButton(
   ref,
 ) {
   return (
-    <button
+    <Button
       ref={ref}
-      type="button"
+      variant="ghost"
       title={label}
       aria-label={label}
       aria-pressed={active}
@@ -24,16 +25,14 @@ export const ToolbarButton = forwardRef(function ToolbarButton(
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        'inline-flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-md px-1.5 text-slate-700 transition-colors',
-        'hover:bg-slate-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600',
-        'disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4',
-        active && 'bg-brand-600/12 text-brand-800',
+        'h-8 min-w-8 gap-0.5 rounded-md px-1.5 text-slate-700 hover:bg-slate-200/70 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4',
+        active && 'bg-brand-600/12 text-brand-800 hover:bg-brand-600/12',
         className,
       )}
       {...props}
     >
       {children}
-    </button>
+    </Button>
   )
 })
 

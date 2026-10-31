@@ -25,10 +25,11 @@
  *   - 'client': hiển thị counselor name + clientUnreadCount, không có "Đã giao"
  *   - 'supervisor': hiển thị client alias + counselorUnreadCount, badge "Giám sát"
  */
+import { Eye } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { useChatThreads } from '../data/useChatSocket.js'
-import { formatAlias } from '../domain/aliasFormat.js'
+import { clientDisplayName, isObserverThread } from '../domain/threadParticipants.js'
 
 import { Alert, Button, Skeleton } from '@/components/ui'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
@@ -56,8 +57,12 @@ function formatThreadTime(iso) {
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`
 }
 
-/** Tính số unread tương ứng với viewpoint. */
+/**
+ * Tính số unread tương ứng với viewpoint. Thread quan sát không có unread
+ * của người xem — `counselorUnreadCount` ở đó là của bác sĩ phụ trách.
+ */
 function unreadCountFor(thread, viewpoint) {
+  if (isObserverThread(thread)) return 0
   return viewpoint === 'client' ? thread.clientUnreadCount : thread.counselorUnreadCount
 }
 
@@ -238,19 +243,21 @@ function FilterChip({ active, onClick, label, count }) {
 
 function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
   const isClient = viewpoint === 'client'
-  const isSupervisor = viewpoint === 'supervisor'
   /** Thread giám sát — badge khác màu để không lẫn với thread chăm sóc. */
   const isSupervision = thread.kind === 'supervision'
-  // Counselor/Supervisor: hiển thị clientAlias; Client: hiển thị counselor name.
+  /** Supervisor đang xem hội thoại client ↔ bác sĩ (chỉ đọc). */
+  const isObserved = isObserverThread(thread)
+  // Nhân viên: tên thật của client (fallback alias); Client: tên bác sĩ.
   // Thread giám sát không có bác sĩ nên client thấy "Giám sát viên".
   const clientSideName = isSupervision ? 'Giám sát viên' : thread.counselorName || 'Bác sĩ'
   const clientSideInitials = isSupervision
     ? 'GS'
     : (thread.counselorName || 'BS').slice(0, 2).toUpperCase()
-  const displayName = isClient ? clientSideName : formatAlias(thread.clientAlias)
+  const staffSideName = clientDisplayName(thread)
+  const displayName = isClient ? clientSideName : staffSideName
   const initials = isClient
     ? clientSideInitials
-    : (thread.clientAlias || '?').slice(0, 2).toUpperCase()
+    : (thread.clientName || thread.clientAlias || '?').slice(0, 2).toUpperCase()
   const unread = unreadCountFor(thread, viewpoint)
   const hasUnread = unread > 0
 
@@ -332,6 +339,19 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
                 data-testid="chat-supervision-badge"
               >
                 Kênh giám sát
+              </span>
+            )}
+
+            {/* Thread chăm sóc đang được quan sát — kèm tên bác sĩ phụ trách */}
+            {isObserved && (
+              <span
+                className="mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-full bg-slate-900/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                data-testid="chat-observer-badge"
+              >
+                <Eye className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  Quan sát · {thread.counselorName || 'Tham vấn viên'}
+                </span>
               </span>
             )}
           </div>

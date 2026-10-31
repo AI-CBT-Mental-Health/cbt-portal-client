@@ -25,21 +25,23 @@ function ModePicker({ mode, onChange }) {
         const Icon = m.icon
         const selected = mode === m.id
         return (
-          <button
+          <Button
             key={m.id}
-            type="button"
+            variant="ghost"
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(m.id)}
             className={cn(
-              'rounded-3xl p-5 text-left transition-[transform,box-shadow,background-color] duration-100 active:scale-[0.98]',
+              'h-auto w-full justify-start rounded-3xl p-5 text-left font-normal hover:bg-transparent active:scale-[0.98]',
               selected ? 'bg-brand-50 ring-2 ring-brand-600' : 'bg-slate-50 ring-1 ring-black/5',
             )}
           >
-            <Icon className="h-6 w-6 text-brand-600" aria-hidden="true" />
-            <h3 className="mt-3 text-[17px] font-semibold text-slate-900">{m.label}</h3>
-            <p className="mt-0.5 text-sm text-slate-600">{m.desc}</p>
-          </button>
+            <span className="w-full">
+              <Icon className="h-6 w-6 text-brand-600" aria-hidden="true" />
+              <h3 className="mt-3 text-[17px] font-semibold text-slate-900">{m.label}</h3>
+              <p className="mt-0.5 text-sm text-slate-600">{m.desc}</p>
+            </span>
+          </Button>
         )
       })}
     </div>
@@ -59,16 +61,16 @@ function QuestionCard({ question, index, answer, onAnswer }) {
         {question.options.map((opt, i) => {
           const selected = answer === i
           return (
-            <button
+            <Button
               key={opt}
-              type="button"
+              variant="ghost"
               role="radio"
               aria-checked={selected}
               onClick={() => onAnswer(question.id, i)}
               className={cn(
-                'flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-[15px] transition-colors duration-100 active:scale-[0.99]',
+                'h-auto w-full justify-start gap-3 rounded-2xl px-4 py-3 text-left text-[15px] font-normal hover:bg-transparent active:scale-[0.99]',
                 selected
-                  ? 'bg-brand-50 font-medium text-brand-800 ring-2 ring-brand-600'
+                  ? 'bg-brand-50 font-medium text-brand-800 ring-2 ring-brand-600 hover:bg-brand-50'
                   : 'bg-slate-50 text-slate-800 ring-1 ring-black/5 hover:bg-slate-100',
               )}
             >
@@ -84,7 +86,7 @@ function QuestionCard({ question, index, answer, onAnswer }) {
                 {selected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
               </span>
               {opt}
-            </button>
+            </Button>
           )
         })}
       </div>
@@ -221,15 +223,15 @@ export function ClientQuizPage() {
                 aria-labelledby="quiz-category-label"
               >
                 {categories.map((c) => (
-                  <button
+                  <Button
                     key={c}
-                    type="button"
+                    variant="ghost"
                     aria-pressed={category === c}
                     onClick={() => setCategory(c)}
                     className={`cbt-filter-pill ${category === c ? 'active' : ''}`}
                   >
                     {c}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>

@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 
 import {
+  Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { useMyExercisesList } from '@/features/clinical/data/useMyExercises'
 import { daysUntilDue, dueTone, isActive, isDone } from '@/features/exercises/domain/exercises'
@@ -111,13 +112,13 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-        <input
+        <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Tìm worksheet"
           aria-label="Tìm worksheet"
-          className="h-11 min-w-0 flex-1 rounded-xl border-0 bg-slate-900/[0.06] px-4 text-base text-slate-900 transition-colors placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
+          className="h-11 min-w-0 flex-1 rounded-xl border-0 bg-slate-900/[0.06] px-4 text-base text-slate-900 placeholder:text-slate-500 focus:bg-white"
         />
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger

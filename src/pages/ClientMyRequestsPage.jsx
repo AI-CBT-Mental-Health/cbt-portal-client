@@ -159,9 +159,13 @@ export function ClientMyRequestsPage() {
         ) : isError ? (
           <div className="cbt-surface bg-rose-50 px-5 py-4 text-sm text-rose-700" role="alert">
             Không tải được danh sách yêu cầu.{' '}
-            <button type="button" onClick={() => refetch()} className="font-semibold underline">
+            <Button
+              variant="link"
+              onClick={() => refetch()}
+              className="h-auto p-0 font-semibold text-rose-700 underline"
+            >
               Thử lại
-            </button>
+            </Button>
           </div>
         ) : sorted.length === 0 ? (
           <div className="cbt-surface ed-fade px-6 py-14 text-center">

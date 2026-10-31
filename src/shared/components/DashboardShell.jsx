@@ -48,6 +48,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { useLogout } from '@/features/auth/data/useAuth'
+import { VoiceCallProvider } from '@/features/chat/ui/VoiceCallProvider'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
 import { cn } from '@/lib/utils'
 import { MegaMenu } from '@/shared/components/MegaMenu'
@@ -306,27 +307,29 @@ export function DashboardShell({ role }) {
     navigate('/login', { replace: true })
   }
 
-  if (!isStaff) {
-    return (
-      <ClientDashboardShell
-        role={role}
-        topLevelItems={nav.topLevel || []}
-        navGroups={nav.groups || []}
-        secondaryItems={nav.secondary}
-        user={user}
-        onLogout={handleLogout}
-      />
-    )
-  }
+  // Gọi thoại gắn ở cấp shell để chuông gọi đến hiện ở mọi trang.
   return (
-    <StaffDashboardShell
-      role={role}
-      coreItems={filteredCore}
-      navGroups={nav.groups}
-      secondaryItems={nav.secondary}
-      user={user}
-      onLogout={handleLogout}
-    />
+    <VoiceCallProvider enabled={!!user}>
+      {isStaff ? (
+        <StaffDashboardShell
+          role={role}
+          coreItems={filteredCore}
+          navGroups={nav.groups}
+          secondaryItems={nav.secondary}
+          user={user}
+          onLogout={handleLogout}
+        />
+      ) : (
+        <ClientDashboardShell
+          role={role}
+          topLevelItems={nav.topLevel || []}
+          navGroups={nav.groups || []}
+          secondaryItems={nav.secondary}
+          user={user}
+          onLogout={handleLogout}
+        />
+      )}
+    </VoiceCallProvider>
   )
 }
 

@@ -2,6 +2,7 @@ import { Wind } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 /** 4-7-8 breathing: the label cycles, the CSS animation does the movement. */
 const PHASES = [
@@ -27,12 +28,12 @@ export function BreathAnchor({ ready, onClick }) {
 
   return (
     <div className="flex flex-col items-center gap-4 py-4">
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={onClick}
         disabled={!ready}
         aria-label="Bắt đầu — khi bạn sẵn sàng"
-        className="group relative flex h-44 w-44 items-center justify-center disabled:cursor-not-allowed"
+        className="group relative h-44 w-44 rounded-full disabled:cursor-not-allowed"
       >
         <span
           className="ed-breathe-outer absolute inset-0 rounded-full bg-brand-600/15"
@@ -51,7 +52,7 @@ export function BreathAnchor({ ready, onClick }) {
           <Wind className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           <span className="text-xs font-semibold">{ready ? 'Sẵn sàng' : 'Chưa'}</span>
         </span>
-      </button>
+      </Button>
 
       <div className="text-center" aria-hidden="true">
         <p className="text-lg font-semibold text-slate-900">{phase.label}</p>

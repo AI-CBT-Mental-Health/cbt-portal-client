@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 /**
  * Inset grouped list of choices (the iOS Settings pattern). Each row is a
@@ -26,13 +27,13 @@ export function OptionList({ options, isSelected, onSelect, testId, label }) {
         const selected = isSelected(opt)
         return (
           <li key={String(opt.value)} role="listitem">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               aria-pressed={selected}
               onClick={() => onSelect(opt)}
               className={cn(
-                'flex min-h-14 w-full items-center gap-3 px-5 py-3 text-left transition-colors duration-100 active:bg-slate-100',
-                selected && 'bg-brand-50/70',
+                'h-auto min-h-14 w-full justify-start gap-3 px-5 py-3 text-left font-normal hover:bg-transparent active:bg-slate-100',
+                selected && 'bg-brand-50/70 hover:bg-brand-50/70',
               )}
             >
               <span className="min-w-0 flex-1">
@@ -58,7 +59,7 @@ export function OptionList({ options, isSelected, onSelect, testId, label }) {
                 strokeWidth={2.5}
                 aria-hidden="true"
               />
-            </button>
+            </Button>
           </li>
         )
       })}

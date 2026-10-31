@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { fileViewerRenderers } from '@file-viewer/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -9,7 +10,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [tailwindcss(), react()],
+  // `copyAssets` phát Worker/WASM/font của @file-viewer (xem mục xem trước tài liệu buổi học).
+  plugins: [tailwindcss(), react(), fileViewerRenderers({ copyAssets: true })],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

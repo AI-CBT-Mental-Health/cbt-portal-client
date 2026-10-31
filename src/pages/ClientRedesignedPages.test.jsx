@@ -69,6 +69,12 @@ vi.mock('@/features/curricula/data/useCurricula', () => ({
   useCurriculum: () => ({ data: CURRICULUM, isLoading: false }),
 }))
 
+vi.mock('@/features/curricula/data/useSessionStudy', () => ({
+  useSessionReviews: () => ({ data: [], isLoading: false }),
+  useSessionStudyContent: () => ({ data: undefined, isLoading: false }),
+  useSubmitSessionReview: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: (selector) => selector({ user: { id: 'u1' } }),
 }))
