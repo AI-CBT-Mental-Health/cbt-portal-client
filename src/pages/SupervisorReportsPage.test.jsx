@@ -226,7 +226,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
   it('section dùng EditorialSection + nhóm inset (hairline giữa các hàng, không <Card>)', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
     expect(html).not.toContain('rounded-2xl bg-card')
   })
 

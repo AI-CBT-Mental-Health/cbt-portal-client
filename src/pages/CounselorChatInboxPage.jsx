@@ -28,9 +28,9 @@
  *    URL (giống Messenger / Gmail). Route cũ /therapist/chat/:threadId vẫn
  *    tồn tại nhưng chỉ dùng để set store rồi redirect về /therapist/chat.
  */
-import { MessageCircle, Search, ShieldCheck } from 'lucide-react'
+import { MessageCircle, ShieldCheck } from 'lucide-react'
 
-import { EditorialCallout, EditorialHero, EditorialStat } from '@/components/ui'
+import { EditorialCallout, EditorialHero } from '@/components/ui'
 import { useActiveThreadId } from '@/features/chat/data/useActiveThreadId'
 import { ChatInboxList } from '@/features/chat/ui/ChatInboxList'
 import { CounselorChatThreadPanel } from '@/features/chat/ui/CounselorChatThreadPanel'
@@ -40,37 +40,26 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
 
   return (
     <div
-      className="-mx-4 flex h-full min-h-0 overflow-hidden border border-slate-200 border-x-0 bg-white sm:-mx-6 lg:-mx-8"
+      className="-mx-4 flex h-full min-h-0 overflow-hidden border-y border-slate-900/[0.06] bg-white sm:-mx-6 lg:-mx-8"
       data-testid="counselor-chat-inbox"
     >
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
       <aside
         className={[
-          'flex min-h-0 w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px] lg:w-[380px]',
+          'flex min-h-0 w-full shrink-0 flex-col border-r border-slate-900/[0.06] bg-white md:w-[340px] lg:w-[380px]',
           // Mobile: nếu đang mở 1 thread → ẩn list để thread chiếm full
           activeThreadId ? 'hidden md:flex' : 'flex',
         ].join(' ')}
       >
         {/* Sidebar header — editorial hairline */}
-        <div className="border-b border-slate-200 px-5 pb-4 pt-5">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-brand-700">
+        <div className="px-4 pb-1 pt-5">
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-brand-700">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Mã hoá đầu cuối E2E</span>
+            <span>Mã hoá đầu cuối</span>
           </div>
-          <h1
-            className="text-[24px] font-medium leading-tight tracking-[-0.015em] text-slate-900"
-          >
-            Hộp thư chat
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-slate-900">
+            Tin nhắn
           </h1>
-          <p className="mt-1 text-xs text-slate-500">Bệnh nhân ẩn danh · bảo mật đầu cuối</p>
-          {/* Search affordance (decorative — list tự filter khi user gõ) */}
-          <div className="mt-3 flex items-center gap-2 border-b border-slate-300 px-1 py-1.5 text-xs text-slate-400">
-            <Search className="h-3.5 w-3.5" />
-            <span className="truncate">Tìm bệnh nhân hoặc tin nhắn…</span>
-            <span className="ml-auto rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[11px] text-slate-500">
-              Ctrl K
-            </span>
-          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-hidden" data-testid="chat-inbox-scroll-region">
           <ChatInboxList viewpoint={viewpoint} />
@@ -104,44 +93,23 @@ export function CounselorChatInboxPage({ viewpoint = 'counselor' }) {
  */
 function EmptyInboxState() {
   return (
-    <div className="flex h-full items-center justify-center overflow-y-auto p-6">
-      <div className="mx-auto w-full max-w-2xl" data-testid="chat-empty-state">
+    <div className="flex h-full items-center justify-center overflow-y-auto bg-slate-50/60 p-6">
+      <div className="mx-auto w-full max-w-md text-center" data-testid="chat-empty-state">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-600/10 text-brand-700">
+          <MessageCircle className="h-8 w-8" aria-hidden="true" />
+        </div>
         <EditorialHero
+          className="[&_h1]:text-3xl [&_h1]:sm:text-4xl [&_p]:mx-auto [&_p]:text-base"
           title="Chọn một cuộc"
           em="trò chuyện"
-          description="Bấm vào một bệnh nhân ở danh sách bên trái để mở khung chat. Toàn bộ tin nhắn được mã hoá đầu cuối — chỉ bạn và bệnh nhân mới đọc được."
+          description="Bấm vào một khách hàng ở danh sách bên trái để mở khung chat. Tin nhắn được mã hoá đầu cuối."
         />
-
-        {/* Feature tags — inline hairline underline */}
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px]">
-          <span className="border-b border-emerald-300 pb-0.5 text-emerald-700">Mã hoá E2E</span>
-          <span className="border-b border-brand-300 pb-0.5 text-brand-700">Ẩn danh</span>
-          <span className="border-b border-slate-300 pb-0.5 text-slate-700">Giao bài inline</span>
-        </div>
-
-        {/* Quick stat row — EditorialStat 3-up */}
-        <section
-          className="ed-rise mt-10 grid gap-8 sm:grid-cols-3"
-          style={{ animationDelay: '200ms' }}
-        >
-          <EditorialStat value={0} caption="Hôm nay" />
-          <EditorialStat value={0} caption="Chờ phản hồi" />
-          <EditorialStat value={0} caption="Đã giao" />
-        </section>
-
-        <div className="mt-8">
-          <EditorialCallout
-            tone="slate"
-            label="Lưu ý"
-            message="Bạn có thể giao bài tập inline ngay trong khung chat — bệnh nhân nhận trực tiếp mà không cần chuyển trang."
-          />
-        </div>
-
-        {/* Decorative glyph nhỏ — không blur, không gradient, chỉ text icon
-            tone-on-tone để cân đối visual mà không nhiễu. */}
-        <div className="mt-8 flex justify-center text-slate-300">
-          <MessageCircle className="h-10 w-10" strokeWidth={1.2} />
-        </div>
+        <EditorialCallout
+          className="mt-8 text-left"
+          tone="slate"
+          label="Mẹo"
+          message="Giao bài tập ngay trong khung chat bằng nút “Giao bài” — khách hàng nhận trực tiếp mà không cần chuyển trang."
+        />
       </div>
     </div>
   )

@@ -54,7 +54,7 @@ describe('ChatInboxList — editorial style', () => {
   it('thread row dùng EditorialRowList divide-y (không rounded-2xl gradient)', () => {
     const html = renderList()
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
     // Không card rounded-2xl hover-lift
     expect(html).not.toContain('rounded-2xl')
     expect(html).not.toContain('hover:-translate-y-0.5')

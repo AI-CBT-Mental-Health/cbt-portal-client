@@ -7,9 +7,9 @@ import {
   Save,
   Search,
   ShieldAlert,
-  TrendingDown,
+  ShieldCheck,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import {
@@ -25,6 +25,8 @@ import {
   EditorialStat,
   EditorialTabBar,
   Input,
+  Label,
+  Skeleton,
   Textarea,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
@@ -55,10 +57,32 @@ import { cn } from '@/lib/utils'
  * bằng `scope=clinical` (xem `alerts/domain/alertScope.ts`), FE không tự lọc
  * để cursor phân trang không bị lệch.
  */
+/**
+ * Nhân vật chính: cảnh báo đang được chọn — khung chi tiết (2/3 bên phải)
+ * là nơi giám sát viên ra quyết định; danh sách bên trái chỉ để chọn.
+ */
 const severityMeta = {
-  high: { label: 'Khủng hoảng', color: 'destructive', icon: ShieldAlert },
-  medium: { label: 'Cảnh báo', color: 'warning', icon: AlertTriangle },
-  low: { label: 'Theo dõi', color: 'info', icon: Eye },
+  high: {
+    label: 'Khủng hoảng',
+    color: 'danger',
+    icon: ShieldAlert,
+    tone: 'text-rose-600',
+    chip: 'bg-rose-600/10 text-rose-700',
+  },
+  medium: {
+    label: 'Cảnh báo',
+    color: 'warning',
+    icon: AlertTriangle,
+    tone: 'text-amber-600',
+    chip: 'bg-amber-500/15 text-amber-700',
+  },
+  low: {
+    label: 'Theo dõi',
+    color: 'info',
+    icon: Eye,
+    tone: 'text-sky-600',
+    chip: 'bg-sky-500/10 text-sky-700',
+  },
 }
 
 const STATUS_LABEL = {
@@ -122,55 +146,35 @@ export function SupervisorThreadsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8">
       <EditorialHero
+        className="max-w-none"
         title="Triage"
         em="cảnh báo"
         description="Cảnh báo khủng hoảng từ phát hiện ngôn ngữ trong chat và do tham vấn viên tạo khi gặp bệnh nhân."
       />
 
-      {/* Stats — editorial 3-up */}
-      <EditorialSection title="Phân bố theo mức độ" animationDelay={120}>
-        <div className="grid gap-8 sm:grid-cols-3">
-          {[
-            {
-              value: crisisCount,
-              caption: 'Khủng hoảng',
-              severity: crisisCount > 0 ? 'severe' : null,
-              Icon: ShieldAlert,
-            },
-            {
-              value: mediumCount,
-              caption: 'Cảnh báo',
-              severity: mediumCount > 0 ? 'moderate' : null,
-              Icon: AlertTriangle,
-            },
-            {
-              value: lowCount,
-              caption: 'Theo dõi',
-              Icon: CheckCircle2,
-              severity: null,
-            },
-          ].map((s) => {
-            const Icon = s.Icon
-            return (
-              <div
-                key={s.caption}
-                className="ed-rise text-center"
-                style={{ animationDelay: '140ms' }}
-              >
-                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
-                <div className="mt-3">
-                  <EditorialStat value={s.value} caption={s.caption} severity={s.severity} />
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </EditorialSection>
+      <section
+        className="ed-rise grid grid-cols-3 gap-3 sm:gap-4"
+        style={{ animationDelay: '80ms' }}
+        aria-label="Phân bố theo mức độ"
+      >
+        <EditorialStat
+          icon={ShieldAlert}
+          value={crisisCount}
+          caption="Khủng hoảng"
+          severity={crisisCount > 0 ? 'severe' : null}
+        />
+        <EditorialStat
+          icon={AlertTriangle}
+          value={mediumCount}
+          caption="Cảnh báo"
+          severity={mediumCount > 0 ? 'moderate' : null}
+        />
+        <EditorialStat icon={CheckCircle2} value={lowCount} caption="Theo dõi" />
+      </section>
 
-      {/* Tab + search */}
-      <EditorialSection title="Danh sách cảnh báo" animationDelay={220}>
+      <EditorialSection title="Danh sách cảnh báo" animationDelay={160}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <EditorialTabBar
             tabs={[
@@ -182,24 +186,40 @@ export function SupervisorThreadsPage() {
             active={tab}
             onChange={setTab}
           />
-          <div className="relative min-w-[200px] flex-1 max-w-xs">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
             <Input
-              placeholder="Tìm theo nội dung..."
+              type="search"
+              aria-label="Tìm cảnh báo"
+              placeholder="Tìm theo nội dung"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 pl-10 text-[13px]"
+              className="h-9 rounded-full border-0 bg-slate-900/[0.05] pl-9 text-[13px]"
             />
           </div>
         </div>
 
         <div className="mt-6">
           {isLoading ? (
-            <EditorialEmpty eyebrow="Tải..." message="Đang lấy cảnh báo." />
+            <div
+              className="grid gap-4 lg:grid-cols-5"
+              aria-busy="true"
+              aria-label="Đang lấy cảnh báo"
+            >
+              <Skeleton className="h-72 rounded-2xl lg:col-span-2" />
+              <Skeleton className="h-72 rounded-2xl lg:col-span-3" />
+            </div>
           ) : filtered.length === 0 ? (
-            <EditorialEmpty eyebrow="Yên." message="Không có cảnh báo nào ở trạng thái này." />
+            <EditorialEmpty
+              icon={ShieldCheck}
+              eyebrow="Không có cảnh báo"
+              message="Không có cảnh báo nào ở trạng thái này."
+            />
           ) : (
-            <div className="grid gap-4 lg:grid-cols-5">
+            <div className="grid items-start gap-4 lg:grid-cols-5">
               <div className="lg:col-span-2">
                 <EditorialRowList
                   stagger={240}
@@ -214,40 +234,25 @@ export function SupervisorThreadsPage() {
                     const Icon = meta.icon
                     const isSelected = selected?.id === a.id
                     return (
-                      <EditorialRow
-                        key={a.id}
-                        interactive
-                        onClick={() => {
-                          setSelectedId(a.id)
-                          setDraft(a.resolutionNotes ?? '')
-                        }}
-                        className={cn(
-                          'cursor-pointer',
-                          isSelected
-                            ? 'border-brand-400 bg-brand-50/40 hover:border-brand-500'
-                            : a.severity === 'high'
-                              ? 'hover:border-rose-300'
-                              : a.severity === 'medium'
-                                ? 'hover:border-amber-300'
-                                : '',
-                        )}
-                      >
-                        <div className="flex items-start gap-3">
-                          <Icon
-                            className={cn(
-                              'mt-0.5 h-4 w-4 shrink-0',
-                              a.severity === 'high'
-                                ? 'text-rose-600'
-                                : a.severity === 'medium'
-                                  ? 'text-amber-600'
-                                  : 'text-sky-600',
-                            )}
-                          />
+                      <EditorialRow key={a.id} className="!p-0">
+                        <Button
+                          variant="ghost"
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setSelectedId(a.id)
+                            setDraft(a.resolutionNotes ?? '')
+                          }}
+                          className={cn(
+                            'h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-none px-4 py-3.5 text-left font-normal active:scale-100 sm:px-5',
+                            isSelected
+                              ? 'bg-brand-600/[0.07] hover:bg-brand-600/10'
+                              : 'hover:bg-slate-900/[0.035]',
+                          )}
+                        >
+                          <Icon className={cn('mt-0.5 shrink-0', meta.tone)} aria-hidden="true" />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span
-                                className="truncate text-[14px] font-medium text-slate-900"
-                              >
+                              <span className="truncate text-[15px] font-semibold text-slate-900">
                                 {a.title || 'Cảnh báo'}
                               </span>
                               {a.status === 'pending' && (
@@ -258,21 +263,19 @@ export function SupervisorThreadsPage() {
                               )}
                             </div>
                             {a.clientId && (
-                              <div className="truncate text-[11px] text-slate-400">
-                                {a.clientId}
-                              </div>
+                              <div className="truncate text-xs text-slate-400">{a.clientId}</div>
                             )}
                             {a.description && (
-                              <p className="mt-1 line-clamp-2 text-[12px] text-slate-600">
+                              <p className="mt-1 line-clamp-2 text-[13px] text-slate-600">
                                 {a.description}
                               </p>
                             )}
-                            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
-                              <Clock className="h-3 w-3" />
+                            <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-400">
+                              <Clock className="!size-3" aria-hidden="true" />
                               <span>{formatDateTime(a.triggeredAt ?? a.createdAt)}</span>
                             </div>
                           </div>
-                        </div>
+                        </Button>
                       </EditorialRow>
                     )
                   })}
@@ -291,10 +294,7 @@ export function SupervisorThreadsPage() {
                     busy={triage.isPending}
                   />
                 ) : (
-                  <EditorialEmpty
-                    eyebrow="Mới."
-                    message="Chọn cảnh báo để xem chi tiết và xử lý."
-                  />
+                  <EditorialEmpty icon={Eye} message="Chọn cảnh báo để xem chi tiết và xử lý." />
                 )}
               </div>
             </div>
@@ -310,95 +310,89 @@ function AlertDetail({ alert, draft, setDraft, onAcknowledge, onResolve, onDismi
   const Icon = meta.icon
   const closed = alert.status === 'resolved' || alert.status === 'dismissed'
 
+  const notesId = useId()
+
   return (
-    <div className="ed-rise space-y-6" style={{ animationDelay: '300ms' }}>
-      <div className="flex items-start gap-4">
+    <article
+      className="cbt-surface ed-rise space-y-6 p-6 lg:sticky lg:top-6"
+      style={{ animationDelay: '240ms' }}
+      aria-label="Chi tiết cảnh báo"
+    >
+      <header className="flex items-start gap-4">
         <div
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
-            alert.severity === 'high'
-              ? 'bg-rose-100 text-rose-700'
-              : alert.severity === 'medium'
-                ? 'bg-amber-100 text-amber-700'
-                : 'bg-sky-100 text-sky-700',
+            'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl',
+            meta.chip,
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
-        <div className="flex-1 min-w-0">
-          <div
-            className="text-[22px] font-medium text-slate-900"
-          >
+        <div className="min-w-0 flex-1">
+          <h2 className="text-2xl font-bold leading-tight tracking-[-0.02em] text-slate-900">
             {alert.title || 'Cảnh báo'}
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
+          </h2>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-slate-500">
             <Badge variant={meta.color}>{meta.label}</Badge>
             <span>{formatDateTime(alert.triggeredAt ?? alert.createdAt)}</span>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span>{STATUS_LABEL[alert.status] ?? alert.status}</span>
           </div>
         </div>
-      </div>
+      </header>
 
       {alert.severity === 'high' && (
-        <Alert variant="crisis">
-          <strong>PHÁT HIỆN KHỦNG HOẢNG.</strong> Cần xem lại ngay lập tức và liên hệ bệnh nhân.
+        <Alert variant="crisis" role="alert">
+          <strong>Phát hiện khủng hoảng.</strong> Cần xem lại ngay và liên hệ bệnh nhân.
         </Alert>
       )}
 
       {alert.description && (
-        <div className="border-l border-brand-200 bg-brand-50/50 px-4 py-3 text-[14px] leading-relaxed text-slate-700">
-          <Bot className="mr-1.5 inline h-3.5 w-3.5 text-slate-400" />
-          {alert.description}
+        <div className="flex gap-2.5 rounded-2xl bg-slate-900/[0.03] px-4 py-3 text-[15px] leading-relaxed text-slate-700">
+          <Bot className="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <p>{alert.description}</p>
         </div>
       )}
 
       {alert.clientId && (
-        <p className="text-[12px] text-slate-500">
-          Bệnh nhân liên quan:{' '}
-          <span
-            className="font-mono text-slate-700"
-            style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
-          >
-            {alert.clientId}
-          </span>
+        <p className="text-[13px] text-slate-500">
+          Bệnh nhân liên quan: <span className="font-mono text-slate-700">{alert.clientId}</span>
         </p>
       )}
 
-      <div className="border-t border-slate-200 pt-4">
-        <div className="mb-2 text-[11px] font-medium text-slate-500">
-          Triage
-        </div>
-        <div className="mb-1 text-[14px] font-medium text-slate-900">Ghi chú xử lý</div>
+      <div className="space-y-3 border-t border-slate-900/[0.06] pt-5">
+        <Label htmlFor={notesId} className="text-[15px] font-semibold text-slate-900">
+          Ghi chú xử lý
+        </Label>
         {alert.resolutionNotes && !draft && (
-          <EditorialCallout tone="emerald" label="Note đã lưu" message={alert.resolutionNotes} />
+          <EditorialCallout tone="emerald" label="Ghi chú đã lưu" message={alert.resolutionNotes} />
         )}
         <Textarea
+          id={notesId}
           rows={3}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ghi chú xử lý cảnh báo này... (bắt buộc khi đóng)"
+          placeholder="Ghi chú xử lý cảnh báo này (bắt buộc khi đóng)"
           disabled={closed}
         />
         {!closed ? (
-          <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={onAcknowledge} disabled={busy}>
-              Tiếp nhận
-            </Button>
-            <Button variant="outline" onClick={onDismiss} disabled={busy}>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" className="rounded-full" onClick={onDismiss} disabled={busy}>
               Bỏ qua
             </Button>
-            <Button variant="brand" onClick={onResolve} disabled={busy}>
-              <Save className="h-4 w-4" /> Đánh dấu đã xử lý
+            <Button variant="tinted" onClick={onAcknowledge} disabled={busy}>
+              Tiếp nhận
+            </Button>
+            <Button variant="brand" className="rounded-full" onClick={onResolve} disabled={busy}>
+              <Save aria-hidden="true" /> Đánh dấu đã xử lý
             </Button>
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-end gap-1 text-[13px] text-emerald-700">
-            <TrendingDown className="h-4 w-4" />
-            Đã đóng — có ghi nhận trong audit trail
+          <div className="flex items-center justify-end gap-1.5 text-[13px] font-medium text-emerald-700">
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            Đã đóng, có ghi nhận trong audit trail
           </div>
         )}
       </div>
-    </div>
+    </article>
   )
 }

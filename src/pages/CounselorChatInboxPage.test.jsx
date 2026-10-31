@@ -49,16 +49,15 @@ describe('CounselorChatInboxPage — editorial style', () => {
     expect(html).not.toContain('uppercase tracking-[0.18em]')
   })
 
-  it('feature chip (Mã hoá E2E / Ẩn danh / Giao bài inline) dùng editorial hairline', () => {
+  it('empty state KHÔNG hiển thị số liệu giả (0/0/0) và không có ô tìm kiếm trang trí', () => {
     const html = renderWithRouter(<CounselorChatInboxPage />)
-    // Chip cũ: rounded-full border (pill) — editorial chỉ border-b underline
-    expect(html).not.toContain('rounded-full')
+    expect(html).not.toContain('Chờ phản hồi')
+    expect(html).not.toContain('Ctrl K')
   })
 
-  it('quick stat row (Hôm nay / Chờ phản hồi / Đã giao) là EditorialStat 3-up', () => {
+  it('sidebar dùng large title "Tin nhắn" và hairline divider', () => {
     const html = renderWithRouter(<CounselorChatInboxPage />)
-    // EditorialStat: text-4xl font-semibold tabular-nums
-    expect(html).toMatch(/text-4xl/)
-    expect(html).toContain('tabular-nums')
+    expect(html).toMatch(/<h1[^>]*font-bold[^>]*>Tin nhắn<\/h1>/)
+    expect(html).toContain('border-slate-900/[0.06]')
   })
 })

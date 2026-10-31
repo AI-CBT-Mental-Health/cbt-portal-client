@@ -17,6 +17,7 @@ import {
   EditorialSection,
   Input,
   Label,
+  Switch,
   Select,
   SelectContent,
   SelectItem,
@@ -91,14 +92,15 @@ export function AdminArticlesPage() {
           em="bài viết"
           description="Tạo, sửa, xuất bản các bài viết trong thư viện."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Tạo bài viết
-        </button>
+        </Button>
       </div>
 
       <EditorialSection
@@ -128,11 +130,7 @@ export function AdminArticlesPage() {
                     className="h-12 w-12 shrink-0 rounded-md object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="truncate text-[15px] font-medium text-slate-900"
-                    >
-                      {a.title}
-                    </div>
+                    <div className="truncate text-[15px] font-medium text-slate-900">{a.title}</div>
                     <div className="mt-0.5 text-[12px] text-slate-500">
                       {a.author || '—'} · {a.category} · {a.readTime} phút
                     </div>
@@ -144,24 +142,26 @@ export function AdminArticlesPage() {
                     {a.published ? 'Đã xuất bản' : 'Bản nháp'}
                   </Badge>
                   <div className="flex shrink-0 items-center gap-4">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setEditing(a)}
                       aria-label="Sửa"
-                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      variant="tinted"
+                      size="sm"
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Sửa
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => handleDelete(a)}
                       aria-label="Xoá"
-                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                      variant="destructive-tinted"
+                      size="sm"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </EditorialRow>
@@ -307,7 +307,9 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
                 </SelectTrigger>
                 <SelectContent>
                   {CATEGORY_OPTIONS.map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -360,9 +362,7 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="body">
-                Nội dung ({form.body.length}/20.000 ký tự)
-              </Label>
+              <Label htmlFor="body">Nội dung ({form.body.length}/20.000 ký tự)</Label>
               <Textarea
                 id="body"
                 value={form.body}
@@ -389,15 +389,16 @@ function ArticleModal({ initial, onClose, onSaved, createMut, updateMut }) {
               />
             </div>
 
-            <label className="flex items-center gap-2 sm:col-span-2">
-              <input
-                type="checkbox"
+            <div className="flex items-center justify-between gap-3 sm:col-span-2">
+              <Label htmlFor="article-published" className="text-sm font-normal">
+                Đã xuất bản (hiển thị trên trang công khai)
+              </Label>
+              <Switch
+                id="article-published"
                 checked={form.published}
-                onChange={(e) => update({ published: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300"
+                onCheckedChange={(v) => update({ published: v })}
               />
-              <span className="text-sm">Đã xuất bản (hiển thị trên trang công khai)</span>
-            </label>
+            </div>
           </div>
 
           <DialogFooter>

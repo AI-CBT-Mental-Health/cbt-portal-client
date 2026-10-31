@@ -164,7 +164,7 @@ describe('AdminSessionsPage — editorial + real data', () => {
   it('row dung EditorialRowList divide-y voi khong co gradient hero', () => {
     const html = renderPage()
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
     expect(html).not.toContain('from-brand-50 to-white')
   })
 

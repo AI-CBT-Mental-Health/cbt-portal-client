@@ -43,7 +43,8 @@ export function Alert({ variant = 'info', className, children, ...props }) {
     info: 'bg-sky-50 text-sky-900 border-sky-200',
     success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
     warning: 'bg-amber-50 text-amber-900 border-amber-200',
-    error: 'bg-red-50 text-red-900 border-red-200',
+    error: 'bg-rose-50 text-rose-900 border-rose-200',
+    neutral: 'bg-slate-50 text-slate-900 border-slate-200',
     brand: 'bg-brand-50 text-brand-800 border-brand-200',
     crisis: 'bg-emergency text-red-900 border-red-200 border-l-4',
   }

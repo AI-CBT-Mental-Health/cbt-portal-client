@@ -28,6 +28,7 @@ import { formatAlias } from '../domain/aliasFormat.js'
 
 import { AssignDialog } from './AssignDialog.jsx'
 
+import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { useDossierStore } from '@/stores/dossierStore'
@@ -37,12 +38,7 @@ function avatarInitials(alias) {
   return alias.replace(/^#/, '').slice(0, 2).toUpperCase()
 }
 
-export function ChatThreadHeader({
-  thread,
-  currentUserRole,
-  onAssigned,
-  clientFullName,
-}) {
+export function ChatThreadHeader({ thread, currentUserRole, onAssigned, clientFullName }) {
   const showAlias = currentUserRole === 'therapist' || currentUserRole === 'supervisor'
   const isCounselor = currentUserRole === 'therapist'
   /** Thread giám sát — client ↔ supervisor, không có bác sĩ. */
@@ -70,38 +66,33 @@ export function ChatThreadHeader({
 
   return (
     <header
-      className="relative border-b border-slate-200 bg-white"
+      className="relative border-b border-slate-900/[0.06] bg-white/85 backdrop-blur-xl backdrop-saturate-150"
       data-testid="chat-thread-header"
     >
-      {/* Brand signature stripe — 2px teal gradient hairline dưới border */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-[2px] bg-eduwell opacity-80"
-        aria-hidden
-      />
-
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         {/* LEFT: avatar + identity stack */}
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {/* Back chevron (counselor only) */}
           {showAlias && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onClick={() => clearActiveThread()}
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-brand-700 sm:flex"
+              className="hidden h-8 w-8 rounded-full text-slate-500 hover:bg-slate-900/[0.05] hover:text-brand-700 sm:inline-flex"
               aria-label="Quay lại hộp thư"
               title="Quay lại hộp thư"
               data-testid="chat-header-back"
             >
-              <Inbox className="h-4 w-4" />
-            </button>
+              <Inbox aria-hidden="true" />
+            </Button>
           )}
 
           {/* Avatar — gradient brand, giống ChatInboxList nhưng lớn hơn */}
           <div className="relative shrink-0">
             <div
               className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold text-white shadow-glow-brand ring-2 ring-white',
-                'bg-eduwell',
+                'flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold text-white',
+                'bg-brand-600',
               )}
             >
               {initials}
@@ -114,9 +105,7 @@ export function ChatThreadHeader({
 
           {/* Identity stack — Editorial pattern, single-row compact */}
           <div className="min-w-0 flex-1">
-            <h2
-              className="truncate text-[18px] font-medium leading-[1.1] tracking-[-0.01em] text-slate-900"
-            >
+            <h2 className="truncate text-[17px] font-semibold leading-[1.15] tracking-[-0.01em] text-slate-900">
               {displayName}
             </h2>
 
@@ -154,21 +143,9 @@ export function ChatThreadHeader({
         {/* RIGHT: action group — compact icon buttons + brand CTA */}
         {isCounselor && (
           <div className="flex shrink-0 items-center gap-1">
-            <IconAction
-              icon={Phone}
-              label="Gọi thoại (sắp ra mắt)"
-              disabled
-            />
-            <IconAction
-              icon={Video}
-              label="Gọi video (sắp ra mắt)"
-              disabled
-            />
-            <IconAction
-              icon={FileText}
-              label="Mở hồ sơ bệnh nhân"
-              onClick={handleOpenDossier}
-            />
+            <IconAction icon={Phone} label="Gọi thoại (sắp ra mắt)" disabled />
+            <IconAction icon={Video} label="Gọi video (sắp ra mắt)" disabled />
+            <IconAction icon={FileText} label="Mở hồ sơ bệnh nhân" onClick={handleOpenDossier} />
             <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
             <AssignDialog
               threadId={thread.id}
@@ -184,44 +161,30 @@ export function ChatThreadHeader({
 }
 
 function IconAction({ icon: Icon, label, to, onClick, disabled }) {
-  const className = cn(
-    'flex h-8 w-8 items-center justify-center rounded-full transition-all',
-    disabled
-      ? 'cursor-not-allowed text-slate-300'
-      : 'text-slate-500 hover:bg-slate-100 hover:text-brand-700',
-  )
-  const content = <Icon className="h-4 w-4" />
-  if (disabled) {
+  const className =
+    'h-8 w-8 rounded-full text-slate-500 hover:bg-slate-900/[0.05] hover:text-brand-700'
+  const content = <Icon aria-hidden="true" />
+  if (to && !disabled) {
     return (
-      <button type="button" className={className} title={label} aria-label={label} disabled>
-        {content}
-      </button>
-    )
-  }
-  if (onClick) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        className={className}
-        title={label}
-        aria-label={label}
-        data-testid="open-dossier-button"
-      >
-        {content}
-      </button>
-    )
-  }
-  if (to) {
-    return (
-      <Link to={to} className={className} title={label} aria-label={label}>
-        {content}
-      </Link>
+      <Button asChild variant="ghost" size="icon-sm" className={className} title={label}>
+        <Link to={to} aria-label={label}>
+          {content}
+        </Link>
+      </Button>
     )
   }
   return (
-    <button type="button" className={className} title={label} aria-label={label}>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      className={className}
+      title={label}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      data-testid={onClick && !disabled ? 'open-dossier-button' : undefined}
+    >
       {content}
-    </button>
+    </Button>
   )
 }

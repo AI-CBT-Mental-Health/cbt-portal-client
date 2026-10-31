@@ -27,7 +27,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Badge, Card, CardContent, Drawer } from '@/components/ui'
+import { Badge, Button, Card, CardContent, Drawer } from '@/components/ui'
 import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { getCurrentUser } from '@/data/mockAuth'
 import { buildClientDossier } from '@/features/clients/domain/clientDossier'
@@ -87,13 +87,16 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   }
 
   const handleCreateSave = (patch) =>
-    createSession({ ...patch, id: undefined }, {
-      onSuccess: () => {
-        push('success', `Đã tạo buổi học cho ${client.fullName}.`)
-        setCreateOpen(false)
+    createSession(
+      { ...patch, id: undefined },
+      {
+        onSuccess: () => {
+          push('success', `Đã tạo buổi học cho ${client.fullName}.`)
+          setCreateOpen(false)
+        },
+        onError: (err) => push('danger', err?.message || 'Không tạo được buổi học.'),
       },
-      onError: (err) => push('danger', err?.message || 'Không tạo được buổi học.'),
-    })
+    )
 
   const riskTone = {
     danger: 'border-red-300 bg-red-50 text-red-900',
@@ -111,28 +114,24 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       description={`Mã ẩn danh: ${client.anonCode || '—'} · ${client.occupation || 'Chưa cập nhật'}`}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
+          <Button variant="tinted" size="sm" asChild>
+            <Link to="/therapist/schedule" onClick={onClose}>
+              <Calendar aria-hidden="true" /> Xem lịch
+            </Link>
+          </Button>
+          <Button variant="tinted" size="sm" asChild>
+            <Link to="/therapist/assignments" onClick={onClose}>
+              <FileQuestion aria-hidden="true" /> Giao bài tập
+            </Link>
+          </Button>
+          <Button
+            variant="brand"
+            size="sm"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600"
             data-testid="create-session-button"
           >
-            <CalendarPlus className="h-4 w-4" /> Tạo buổi học
-          </button>
-          <Link
-            to="/therapist/assignments"
-            onClick={onClose}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-white px-4 text-sm font-medium transition hover:bg-[var(--color-surface-2)]"
-          >
-            <FileQuestion className="h-4 w-4" /> Giao bài tập
-          </Link>
-          <Link
-            to="/therapist/schedule"
-            onClick={onClose}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-white px-4 text-sm font-medium transition hover:bg-[var(--color-surface-2)]"
-          >
-            <Calendar className="h-4 w-4" /> Xem lịch
-          </Link>
+            <CalendarPlus aria-hidden="true" /> Tạo buổi học
+          </Button>
         </div>
       }
     >
@@ -201,7 +200,9 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
                   className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--color-surface-2)] px-3 py-2 text-sm"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{s.title || '(chưa đặt tên)'}</span>
+                    <span className="block truncate font-semibold">
+                      {s.title || '(chưa đặt tên)'}
+                    </span>
                     <span className="block text-xs text-[var(--color-muted)]">
                       {formatDateTime(s.scheduledAt)} · {s.duration} phút
                       {s.courseId ? ` · ${s.courseId}` : ''}
@@ -209,8 +210,10 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
                   </span>
                   <Badge
                     variant={
-                      s.status === 'completed' ? 'success'
-                        : s.status === 'cancelled' ? 'danger'
+                      s.status === 'completed'
+                        ? 'success'
+                        : s.status === 'cancelled'
+                          ? 'danger'
                           : 'info'
                     }
                     className="text-[11px]"
@@ -267,11 +270,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
               {d.courses.map((c) => (
                 // Phase E — route per-id `/therapist/courses/:id` đã bỏ (trang chỉ
                 // có 2 tab kho chung / kho của tôi). Trỏ về tab kho của tôi.
-                <Link
-                  key={c.id}
-                  to="/therapist/courses?tab=personal"
-                  onClick={onClose}
-                >
+                <Link key={c.id} to="/therapist/courses?tab=personal" onClick={onClose}>
                   <Badge variant="brand" className="hover:opacity-80">
                     {c.shortTitle || c.title}
                   </Badge>
@@ -284,8 +283,8 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
         {client.status && client.status !== 'active' && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 text-sm">
             <FileText className="h-4 w-4 text-[var(--color-muted)]" />
-            Tài khoản đang ở trạng thái <strong className="mx-1">{client.status}</strong> — không nhận
-            bài mới cho tới khi kích hoạt lại.
+            Tài khoản đang ở trạng thái <strong className="mx-1">{client.status}</strong> — không
+            nhận bài mới cho tới khi kích hoạt lại.
           </div>
         )}
       </div>
@@ -338,9 +337,7 @@ function Stat({ label, value }) {
   return (
     <div className="rounded-lg border border-[var(--color-border)] bg-white p-3 text-center">
       <div className="text-2xl font-bold text-brand-700">{value}</div>
-      <div className="text-[11px] text-[var(--color-muted)]">
-        {label}
-      </div>
+      <div className="text-[11px] text-[var(--color-muted)]">{label}</div>
     </div>
   )
 }
@@ -348,9 +345,7 @@ function Stat({ label, value }) {
 function Section({ title, icon, children }) {
   return (
     <section>
-      <h4
-        className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[var(--color-text)]"
-      >
+      <h4 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-[var(--color-text)]">
         <span className="text-brand-500">{icon}</span>
         {title}
       </h4>

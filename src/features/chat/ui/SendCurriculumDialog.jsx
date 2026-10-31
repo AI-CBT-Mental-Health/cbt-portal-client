@@ -15,6 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
   Button,
+  Alert,
+  Label,
+  Skeleton,
 } from '@/components/ui'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useAddSystemEvent } from '@/features/chat/data/useSystemEvents'
@@ -86,16 +89,16 @@ export function SendCurriculumDialog({ course, onClose }) {
           </DialogDescription>
         </DialogHeader>
         {clientsLoading ? (
-          <div className="h-12 animate-pulse bg-slate-50" />
+          <Skeleton className="h-11 rounded-xl" />
         ) : recipients.length === 0 ? (
-          <p className="border-l-2 border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            Chưa có client được phân công và có cuộc trò chuyện để gửi chương trình.
-          </p>
+          <Alert variant="warning" className="rounded-xl">
+            Chưa có khách hàng được phân công và có cuộc trò chuyện để gửi chương trình.
+          </Alert>
         ) : (
           <div className="space-y-2">
-            <label htmlFor="send-curriculum-client" className="text-sm font-medium text-slate-700">
-              Client được phân công
-            </label>
+            <Label htmlFor="send-curriculum-client" className="text-slate-700">
+              Khách hàng được phân công
+            </Label>
             <Select value={clientId} onValueChange={setClientId}>
               <SelectTrigger id="send-curriculum-client">
                 <SelectValue placeholder="Chọn client" />
@@ -111,15 +114,12 @@ export function SendCurriculumDialog({ course, onClose }) {
           </div>
         )}
         {error && (
-          <p
-            role="alert"
-            className="border-l-2 border-rose-400 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-          >
+          <Alert variant="error" role="alert" className="rounded-xl">
             {error}
-          </p>
+          </Alert>
         )}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Huỷ
           </Button>
           <Button

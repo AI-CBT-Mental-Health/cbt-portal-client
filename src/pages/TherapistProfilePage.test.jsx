@@ -237,7 +237,7 @@ describe('TherapistProfilePage — editorial style', () => {
   it('tab dùng EditorialTabBar underline và chỉ có bốn mục hồ sơ', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
     // Underline là span absolute bg-slate-900, không phải border-b-2 trên button
-    expect(html).toMatch(/<span[^>]*bg-slate-900/)
+    expect(html).toContain('bg-slate-900/[0.05]')
     expect(html).toContain('Tổng quan')
     expect(html).toContain('Bằng cấp')
     expect(html).toContain('Phương pháp')
@@ -252,10 +252,11 @@ describe('TherapistProfilePage — editorial style', () => {
     expect(html).not.toContain('variant="gradient-border"')
   })
 
-  it('overview section: phương pháp, ngôn ngữ, phí dùng EditorialSection ruler-line', () => {
+  it('thẻ danh tính công khai là cbt-surface, chỉ số dùng Badge', () => {
     const html = renderWithRouter(<TherapistProfilePage />)
-    // Có border-b border-slate-200 (ruler-line)
-    expect(html).toContain('border-slate-200')
+    expect(html).toMatch(/<section class="cbt-surface/)
+    expect(html).toContain('Xử lý khủng hoảng')
+    expect(html).not.toContain('Crisis Competent')
   })
 
   it('avatar ring KHÔNG dùng bg-eduwell gradient (chỉ là tròn editorial)', () => {
@@ -279,8 +280,27 @@ describe('TherapistProfilePage — editorial style', () => {
     expect(html).toContain('CBT, ACT, Mindfulness')
   })
 
-  it('education timeline không có <Card> (dùng EditorialSection divide-y)', () => {
-    // Education render khi click tab "Bằng cấp" — default state là Overview.
-    expect(renderWithRouter(<TherapistProfilePage />)).toContain('border-slate-200')
+  it('education timeline dùng hairline divide-slate-900/[0.06]', () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Bằng cấp & Chứng chỉ' }))
+    expect(screen.getByText('Thạc sĩ Tâm lý lâm sàng').closest('ol')).toHaveClass(
+      'divide-slate-900/[0.06]',
+    )
+  })
+
+  it('lịch khả dụng dùng shadcn Button với aria-pressed', () => {
+    render(
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
+    const slots = screen.getAllByRole('button', { name: /bấm để mở/ })
+    expect(slots).toHaveLength(35)
+    expect(slots[0]).toHaveAttribute('aria-pressed', 'false')
   })
 })

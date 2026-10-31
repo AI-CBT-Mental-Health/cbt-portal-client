@@ -23,7 +23,6 @@ import {
   questionPreview,
 } from '@/features/quiz/domain/quizBankFilter'
 import { TYPE_LABELS } from '@/features/quiz/domain/quizSchema'
-import { cn } from '@/lib/utils'
 
 /**
  * @file BankPicker — 2 tab kho câu hỏi trong QuizBuilder.
@@ -119,14 +118,8 @@ export function BankPicker({ onPick }) {
             aria-label="Tìm câu hỏi trong kho"
           />
         </div>
-        <Select
-          value={topic}
-          onValueChange={setTopic}
-        >
-          <SelectTrigger
-            className="cbt-input-pill h-9 w-auto text-sm"
-            aria-label="Lọc theo chủ đề"
-          >
+        <Select value={topic} onValueChange={setTopic}>
+          <SelectTrigger className="cbt-input-pill h-9 w-auto text-sm" aria-label="Lọc theo chủ đề">
             <SelectValue placeholder="— Mọi chủ đề —" />
           </SelectTrigger>
           <SelectContent>
@@ -197,16 +190,14 @@ export function BankPicker({ onPick }) {
 
 function TabButton({ active, onClick, label, count }) {
   return (
-    <button
+    <Button
+      variant={active ? 'brand' : 'tinted'}
+      size="sm"
+      aria-pressed={active}
       onClick={onClick}
-      className={cn(
-        'rounded-full px-3 py-1 text-xs font-semibold transition',
-        active
-          ? 'bg-brand-600 text-white'
-          : 'bg-gray-100 text-[var(--color-muted)] hover:bg-gray-200',
-      )}
+      className="h-7 rounded-full px-3 text-xs"
     >
       {label} ({count})
-    </button>
+    </Button>
   )
 }

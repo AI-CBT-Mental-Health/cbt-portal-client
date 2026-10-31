@@ -1,7 +1,7 @@
 import { Check, Plus, Save, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 
-import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
+import { Badge, Button, Card, CardContent, Input, Label, Switch, Textarea } from '@/components/ui'
 import {
   Select,
   SelectContent,
@@ -50,9 +50,7 @@ export function QuestionBankEditor({
   submitLabel,
 }) {
   const [draft, setDraft] = useState(() =>
-    question
-      ? { ...question }
-      : createEmptyQuestion({ existingIds, scope, createdBy }),
+    question ? { ...question } : createEmptyQuestion({ existingIds, scope, createdBy }),
   )
   const [errors, setErrors] = useState([])
   const [saving, setSaving] = useState(false)
@@ -87,10 +85,7 @@ export function QuestionBankEditor({
 
   const addOption = () =>
     patch({
-      options: [
-        ...draft.options,
-        { id: `${draft.id}-o${draft.options.length + 1}`, text: '' },
-      ],
+      options: [...draft.options, { id: `${draft.id}-o${draft.options.length + 1}`, text: '' }],
     })
 
   const removeOption = (id) => {
@@ -146,11 +141,7 @@ export function QuestionBankEditor({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor={`${draft.id}-type`}>Dạng câu hỏi</Label>
-              <Select
-                id={`${draft.id}-type`}
-                value={draft.type}
-                onValueChange={changeType}
-              >
+              <Select id={`${draft.id}-type`} value={draft.type} onValueChange={changeType}>
                 <SelectTrigger
                   id={`${draft.id}-type`}
                   className="cbt-input-pill h-9 w-full text-sm"
@@ -213,20 +204,17 @@ export function QuestionBankEditor({
                   { value: true, label: 'Đúng' },
                   { value: false, label: 'Sai' },
                 ].map((o) => (
-                  <button
+                  <Button
                     key={String(o.value)}
-                    type="button"
+                    variant={draft.correct === o.value ? 'tinted' : 'outline'}
+                    size="sm"
+                    aria-pressed={draft.correct === o.value}
                     onClick={() => patch({ correct: o.value })}
-                    className={cn(
-                      'flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition',
-                      draft.correct === o.value
-                        ? 'border-brand-500 bg-brand-50 text-brand-700'
-                        : 'border-[var(--color-border)] hover:border-brand-300',
-                    )}
+                    className="flex-1 rounded-xl"
                   >
-                    {draft.correct === o.value && <Check className="mr-1 inline h-3.5 w-3.5" />}
+                    {draft.correct === o.value && <Check aria-hidden="true" />}
                     {o.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -241,24 +229,30 @@ export function QuestionBankEditor({
               </Label>
               {draft.options.map((o, i) => {
                 const isCorrect =
-                  draft.type === 'mcq' ? draft.correctOptionId === o.id : draft.correctOptionIds?.includes(o.id)
+                  draft.type === 'mcq'
+                    ? draft.correctOptionId === o.id
+                    : draft.correctOptionIds?.includes(o.id)
                 return (
                   <div key={o.id} className="flex items-center gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-pressed={isCorrect}
                       onClick={() =>
-                        draft.type === 'mcq' ? patch({ correctOptionId: o.id }) : toggleMultiCorrect(o.id)
+                        draft.type === 'mcq'
+                          ? patch({ correctOptionId: o.id })
+                          : toggleMultiCorrect(o.id)
                       }
                       className={cn(
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded border text-xs font-bold transition',
+                        'h-6 w-6 shrink-0 rounded-full border [&_svg]:size-3',
                         isCorrect
-                          ? 'border-brand-500 bg-brand-500 text-white'
-                          : 'border-[var(--color-border)] text-transparent hover:border-brand-400',
+                          ? 'border-brand-600 bg-brand-600 text-white hover:bg-brand-600'
+                          : 'border-slate-300 text-transparent hover:border-brand-400',
                       )}
                       aria-label={isCorrect ? 'Bỏ chọn đáp án đúng' : 'Chọn làm đáp án đúng'}
                     >
-                      <Check className="h-3 w-3" />
-                    </button>
+                      <Check aria-hidden="true" />
+                    </Button>
                     <span className="w-5 shrink-0 text-xs font-semibold text-[var(--color-muted)]">
                       {String.fromCharCode(65 + i)}.
                     </span>
@@ -304,8 +298,8 @@ export function QuestionBankEditor({
                   placeholder="All-or-N___ Thinking là kiểu suy nghĩ..."
                 />
                 <p className="text-[11px] text-[var(--color-muted)]">
-                  Dùng <code className="rounded bg-gray-100 px-1">___</code> để đánh dấu chỗ
-                  trống. Mỗi chỗ trống nhập các đáp án đúng, cách nhau bằng dấu phẩy.
+                  Dùng <code className="rounded bg-gray-100 px-1">___</code> để đánh dấu chỗ trống.
+                  Mỗi chỗ trống nhập các đáp án đúng, cách nhau bằng dấu phẩy.
                 </p>
               </div>
               <div className="space-y-1">
@@ -366,23 +360,27 @@ export function QuestionBankEditor({
                   câu kho chung nên có bước duyệt: bệnh nhân sẽ nhận câu này
                   trong bài tập, nên admin cần thời gian kiểm trước. */}
               {scope === 'global' && (
-                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[var(--color-muted)]">
-                  <input
-                    type="checkbox"
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id={`${draft.id}-publish`}
+                    size="sm"
                     checked={draft.status === STATUS_PUBLISHED}
-                    onChange={(e) =>
-                      patch({
-                        status: e.target.checked ? STATUS_PUBLISHED : STATUS_DRAFT,
-                      })
+                    onCheckedChange={(checked) =>
+                      patch({ status: checked ? STATUS_PUBLISHED : STATUS_DRAFT })
                     }
-                    className="h-3.5 w-3.5"
                   />
-                  Cho tham vấn viên dùng ngay
-                </label>
+                  <Label
+                    htmlFor={`${draft.id}-publish`}
+                    className="cursor-pointer text-[11px] font-semibold text-slate-500"
+                  >
+                    Cho tham vấn viên dùng ngay
+                  </Label>
+                </div>
               )}
             </div>
             <Button type="submit" variant="brand" size="sm" disabled={saving}>
-              <Save className="h-3.5 w-3.5" /> {submitLabel || (question ? 'Lưu thay đổi' : 'Thêm vào kho')}
+              <Save className="h-3.5 w-3.5" />{' '}
+              {submitLabel || (question ? 'Lưu thay đổi' : 'Thêm vào kho')}
             </Button>
           </div>
         </form>

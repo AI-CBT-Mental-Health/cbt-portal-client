@@ -7,20 +7,15 @@ import { cn } from '@/lib/utils'
  * toàn chiều rộng. Thân section thường là một nhóm (`EditorialRowList`) hoặc
  * lưới tile (`EditorialStat`) tự mang bề mặt riêng.
  *
- * - h2 20-24px, weight 600 (tracking âm lấy từ rule `h2` ở base layer)
+ * - h2 20-24px, weight 600, tracking -0.01em
  * - eyebrow (tuỳ chọn): nhãn nhỏ màu thương hiệu phía trên tiêu đề. Dùng nhãn
- *   có nghĩa ("Tuần này"), không dùng số thứ tự ("Hai.") vì không giúp người
- *   dùng định hướng.
- * - description (tuỳ chọn) và meta (slot bên phải: bộ đếm, link phụ)
+ *   có nghĩa ("Tuần này"), không dùng số thứ tự ("Hai.").
+ * - description (tuỳ chọn) và meta (slot bên phải: bộ đếm, nút phụ)
  * - `divider` (mặc định false): bật đường kẻ dưới section khi thật sự cần
  *
  * @example
- *   <EditorialSection
- *     title="Theo dõi"
- *     description="Cảm xúc 7 ngày gần nhất."
- *     meta={<span>06/09</span>}
- *   >
- *     <Row ... />
+ *   <EditorialSection title="Theo dõi" meta={<Button variant="tinted" size="sm">Xem</Button>}>
+ *     <EditorialRowList>…</EditorialRowList>
  *   </EditorialSection>
  */
 export function EditorialSection({
@@ -40,17 +35,21 @@ export function EditorialSection({
       style={animationDelay != null ? { animationDelay: `${animationDelay}ms` } : undefined}
       {...props}
     >
-      <header className="mb-4 flex items-end justify-between gap-4 px-1">
+      <header className="mb-3 flex items-end justify-between gap-4 px-1">
         <div className="min-w-0">
-          {eyebrow && <div className="mb-1 text-xs font-semibold text-brand-700">{eyebrow}</div>}
-          <h2 className="text-balance text-xl font-semibold leading-tight text-slate-900 sm:text-2xl">
+          {eyebrow && <div className="mb-0.5 text-sm font-semibold text-brand-700">{eyebrow}</div>}
+          <h2 className="text-balance text-xl font-semibold leading-tight tracking-[-0.01em] text-slate-900 sm:text-2xl">
             {title}
           </h2>
           {description && (
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{description}</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{description}</p>
           )}
         </div>
-        {meta && <div className="shrink-0 text-xs text-slate-500 tabular-nums">{meta}</div>}
+        {meta && (
+          <div className="flex shrink-0 items-center gap-2 text-xs text-slate-500 tabular-nums">
+            {meta}
+          </div>
+        )}
       </header>
 
       {children && <div>{children}</div>}

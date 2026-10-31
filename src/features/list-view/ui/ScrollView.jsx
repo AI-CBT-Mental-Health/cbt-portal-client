@@ -2,6 +2,7 @@ import { Children, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 
 import { chunkByHeight, pageOffsets } from '../domain/chunkRows'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
@@ -432,17 +433,19 @@ export function ScrollView({
           data-testid="scroll-view-dots"
         >
           {pages.map((_, index) => (
-            <button
+            <Button
               key={index}
-              type="button"
+              variant="ghost"
               aria-label={`Đến trang ${index + 1}`}
               // Trạng thái trang hiện tại phải có `aria-current` — chỉ dùng
               // màu sắc thì screen reader không đọc được trạng thái này.
               aria-current={index === activePage ? 'true' : undefined}
               onClick={() => handlePageChange(index)}
               className={cn(
-                'pointer-events-auto h-1.5 w-1.5 rounded-full transition',
-                index === activePage ? 'bg-slate-900' : 'bg-slate-300 hover:bg-slate-500',
+                'pointer-events-auto h-1.5 w-1.5 rounded-full p-0',
+                index === activePage
+                  ? 'bg-slate-900 hover:bg-slate-900'
+                  : 'bg-slate-300 hover:bg-slate-500',
               )}
             />
           ))}

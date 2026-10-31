@@ -84,22 +84,22 @@ describe('QuestionBankPage (therapist) — editorial style', () => {
     expect(html).not.toContain('tracking-[0.16em]')
   })
 
-  it('tab dùng EditorialTabBar underline', () => {
+  it('tab dùng EditorialTabBar segmented control', () => {
     const html = renderWithRouter(<QuestionBankPage userRole="therapist" counselorId="t-001" />)
-    expect(html).toMatch(/<span[^>]*bg-slate-900/)
+    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Kho của tôi</)
     expect(html).toContain('Kho chung')
-    expect(html).toContain('Kho của tôi')
   })
 
   it('KHÔNG dùng bg-brand-600 pill cho tab active', () => {
     const html = renderWithRouter(<QuestionBankPage userRole="therapist" counselorId="t-001" />)
-    expect(html).not.toContain('bg-brand-600 text-white')
+    expect(html).not.toMatch(/bg-brand-600 text-white[^>]*aria-pressed="true"/)
   })
 
   it('question row dùng EditorialRowList divide-y (không Card)', () => {
     const html = renderWithRouter(<QuestionBankPage userRole="therapist" counselorId="t-001" />)
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
     // Không Card border đặc
     expect(html).not.toContain('hover:border-brand-300')
   })

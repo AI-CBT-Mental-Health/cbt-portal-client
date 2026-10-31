@@ -8,44 +8,30 @@ const tabs = [
   { id: 'b', label: 'Bệnh nhân chờ' },
 ]
 
-describe('EditorialTabBar', () => {
-  it('render container có border-b border-slate-200', () => {
-    const html = renderToString(
-      <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />,
-    )
-    // Lấy root div
-    const [, attrs = ''] = html.match(/^<div([^>]*)>/) ?? []
-    expect(attrs).toContain('border-b')
-    expect(attrs).toContain('border-slate-200')
+describe('EditorialTabBar (segmented control)', () => {
+  it('render track dạng capsule xám', () => {
+    const html = renderToString(<EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />)
+    expect(html).toMatch(/<nav[^>]*rounded-full[^>]*bg-slate-900\/\[0\.05\]/)
   })
 
-  it('render button cho mỗi tab', () => {
-    const html = renderToString(
-      <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />,
-    )
+  it('render một shadcn Button cho mỗi segment', () => {
+    const html = renderToString(<EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />)
     expect(html).toContain('Của tôi')
     expect(html).toContain('Bệnh nhân chờ')
-    // 2 button
-    const matches = html.match(/<button/g)
-    expect(matches?.length).toBeGreaterThanOrEqual(2)
+    expect(html.match(/<button/g)?.length).toBe(2)
+    expect(html).toContain('active:scale-[0.97]')
   })
 
-  it('tab active có underline + text-slate-900', () => {
-    const html = renderToString(
-      <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />,
-    )
-    // Underline là span absolute bg-slate-900, không phải border-b-2 trên button
-    expect(html).toMatch(/<span[^>]*bg-slate-900[^>]*>/)
-    expect(html).toContain('text-slate-900')
+  it('segment đang chọn là pill trắng nổi + aria-pressed', () => {
+    const html = renderToString(<EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />)
+    expect(html).toMatch(/<button[^>]*bg-white[^>]*aria-pressed="true"[^>]*>Của tôi/)
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>Bệnh nhân chờ/)
   })
 
-  it('tab không active có text-slate-500 (slate-400 không đạt AA)', () => {
-    const html = renderToString(
-      <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />,
-    )
-    expect(html).toContain('text-slate-500')
+  it('segment không chọn dùng text-slate-600 (slate-400 không đạt AA)', () => {
+    const html = renderToString(<EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />)
+    expect(html).toContain('text-slate-600')
     expect(html).not.toContain('text-slate-400')
-    expect(html).toContain('Của tôi')
   })
 
   it('counter slot render với count + suffix', () => {
@@ -64,12 +50,7 @@ describe('EditorialTabBar', () => {
 
   it('chấp nhận className từ caller', () => {
     const html = renderToString(
-      <EditorialTabBar
-        tabs={tabs}
-        active="a"
-        onChange={() => {}}
-        className="mb-8"
-      />,
+      <EditorialTabBar tabs={tabs} active="a" onChange={() => {}} className="mb-8" />,
     )
     expect(html).toContain('mb-8')
   })

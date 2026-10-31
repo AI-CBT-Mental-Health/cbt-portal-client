@@ -24,7 +24,7 @@ describe('TherapistNotesPage — editorial style', () => {
 
   it('tab dùng EditorialTabBar underline', () => {
     const html = renderWithRouter(<TherapistNotesPage />)
-    expect(html).toMatch(/<span[^>]*bg-slate-900/)
+    expect(html).toContain('bg-slate-900/[0.05]')
     expect(html).toContain('Bài nộp')
     expect(html).toContain('Kết quả quiz')
   })

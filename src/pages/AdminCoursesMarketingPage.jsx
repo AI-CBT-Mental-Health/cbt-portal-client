@@ -17,6 +17,7 @@ import {
   EditorialSection,
   Input,
   Label,
+  Switch,
   Textarea,
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
@@ -68,14 +69,15 @@ export function AdminCoursesMarketingPage() {
           em="chương trình giảng dạy landing"
           description="Chương trình trị liệu hiển thị trên trang chủ."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Thêm chương trình giảng dạy
-        </button>
+        </Button>
       </div>
 
       <EditorialSection
@@ -97,9 +99,7 @@ export function AdminCoursesMarketingPage() {
                 <div className="flex items-center gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <div
-                        className="truncate text-[15px] font-medium text-slate-900"
-                      >
+                      <div className="truncate text-[15px] font-medium text-slate-900">
                         {c.title}
                       </div>
                       {c.featured && (
@@ -119,24 +119,26 @@ export function AdminCoursesMarketingPage() {
                     {c.price > 0 ? formatPrice(c.price) : 'Miễn phí'}
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setEditing(c)}
                       aria-label="Sửa"
-                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      variant="tinted"
+                      size="sm"
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Sửa
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => handleDelete(c)}
                       aria-label="Xoá"
-                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                      variant="destructive-tinted"
+                      size="sm"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </EditorialRow>
@@ -250,7 +252,9 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
     try {
       if (isNew) await createMut.mutateAsync(body)
       else await updateMut.mutateAsync({ id: initial.id, ...body })
-      notify.success(isNew ? 'Đã thêm chương trình giảng dạy.' : 'Đã cập nhật chương trình giảng dạy.')
+      notify.success(
+        isNew ? 'Đã thêm chương trình giảng dạy.' : 'Đã cập nhật chương trình giảng dạy.',
+      )
       onClose()
     } catch (err) {
       notify.error(err?.message || 'Không lưu được chương trình giảng dạy.')
@@ -261,7 +265,9 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isNew ? 'Thêm chương trình giảng dạy' : 'Sửa chương trình giảng dạy'}</DialogTitle>
+          <DialogTitle>
+            {isNew ? 'Thêm chương trình giảng dạy' : 'Sửa chương trình giảng dạy'}
+          </DialogTitle>
           <DialogDescription>
             Nội dung hiển thị trên tab "Chương trình trị liệu" ở trang chủ.
           </DialogDescription>
@@ -416,22 +422,29 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
           />
 
           <div className="flex flex-wrap gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-[13px] text-slate-700">
-              <input
-                type="checkbox"
+            <div className="inline-flex items-center gap-2">
+              <Switch
+                id="course-certificate"
                 checked={form.certificate}
-                onChange={(e) => update({ certificate: e.target.checked })}
+                onCheckedChange={(v) => update({ certificate: v })}
               />
-              Cấp chứng nhận
-            </label>
-            <label className="inline-flex items-center gap-2 text-[13px] text-slate-700">
-              <input
-                type="checkbox"
+              <Label
+                htmlFor="course-certificate"
+                className="text-[13px] font-normal text-slate-700"
+              >
+                Cấp chứng nhận
+              </Label>
+            </div>
+            <div className="inline-flex items-center gap-2">
+              <Switch
+                id="course-featured"
                 checked={form.featured}
-                onChange={(e) => update({ featured: e.target.checked })}
+                onCheckedChange={(v) => update({ featured: v })}
               />
-              Chương trình giảng dạy nổi bật
-            </label>
+              <Label htmlFor="course-featured" className="text-[13px] font-normal text-slate-700">
+                Chương trình giảng dạy nổi bật
+              </Label>
+            </div>
           </div>
 
           <DialogFooter>

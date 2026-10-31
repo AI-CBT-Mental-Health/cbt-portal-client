@@ -57,14 +57,15 @@ export function AdminTestimonialsPage() {
           em="cảm nhận"
           description="Lời chứng thực hiển thị trên landing."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Thêm cảm nhận
-        </button>
+        </Button>
       </div>
 
       <EditorialSection
@@ -94,18 +95,10 @@ export function AdminTestimonialsPage() {
                     className="h-10 w-10 shrink-0 rounded-full object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="truncate text-[15px] font-medium text-slate-900"
-                    >
-                      {t.name}
-                    </div>
-                    {t.role && (
-                      <div className="text-[11px] text-slate-500">{t.role}</div>
-                    )}
+                    <div className="truncate text-[15px] font-medium text-slate-900">{t.name}</div>
+                    {t.role && <div className="text-[11px] text-slate-500">{t.role}</div>}
                     {t.content && (
-                      <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
-                        "{t.content}"
-                      </p>
+                      <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">"{t.content}"</p>
                     )}
                   </div>
                   <Badge variant="warning" className="shrink-0">
@@ -114,24 +107,26 @@ export function AdminTestimonialsPage() {
                     ))}
                   </Badge>
                   <div className="flex shrink-0 items-center gap-4">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setEditing(t)}
                       aria-label="Sửa"
-                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      variant="tinted"
+                      size="sm"
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Sửa
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => handleDelete(t)}
                       aria-label="Xoá"
-                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                      variant="destructive-tinted"
+                      size="sm"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </EditorialRow>
@@ -193,16 +188,18 @@ function TestimonialModal({ initial, onClose, createMut, updateMut }) {
     }
   }
   const fileUploadValue = form.avatar
-    ? [{
-        id: form.imagePublicId || 'existing',
-        name: form.imageName || 'Avatar',
-        url: form.avatar,
-        publicId: form.imagePublicId,
-        mime: 'image/*',
-        size: form.imageSize || 0,
-        width: form.imageWidth,
-        height: form.imageHeight,
-      }]
+    ? [
+        {
+          id: form.imagePublicId || 'existing',
+          name: form.imageName || 'Avatar',
+          url: form.avatar,
+          publicId: form.imagePublicId,
+          mime: 'image/*',
+          size: form.imageSize || 0,
+          width: form.imageWidth,
+          height: form.imageHeight,
+        },
+      ]
     : []
 
   const handleSubmit = async (e) => {
@@ -239,19 +236,44 @@ function TestimonialModal({ initial, onClose, createMut, updateMut }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="n">Tên *</Label>
-            <Input id="n" value={form.name} onChange={(e) => update({ name: e.target.value })} required maxLength={255} />
+            <Input
+              id="n"
+              value={form.name}
+              onChange={(e) => update({ name: e.target.value })}
+              required
+              maxLength={255}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="r">Vai trò / Chức danh</Label>
-            <Input id="r" value={form.role} onChange={(e) => update({ role: e.target.value })} maxLength={255} placeholder="VD: Bệnh nhân trầm cảm" />
+            <Input
+              id="r"
+              value={form.role}
+              onChange={(e) => update({ role: e.target.value })}
+              maxLength={255}
+              placeholder="VD: Bệnh nhân trầm cảm"
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="c">Nội dung</Label>
-            <Textarea id="c" rows={3} value={form.content} onChange={(e) => update({ content: e.target.value })} maxLength={4000} />
+            <Textarea
+              id="c"
+              rows={3}
+              value={form.content}
+              onChange={(e) => update({ content: e.target.value })}
+              maxLength={4000}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="rt">Đánh giá (1-5)</Label>
-            <Input id="rt" type="number" min={1} max={5} value={form.rating} onChange={(e) => update({ rating: e.target.value })} />
+            <Input
+              id="rt"
+              type="number"
+              min={1}
+              max={5}
+              value={form.rating}
+              onChange={(e) => update({ rating: e.target.value })}
+            />
           </div>
           <FileUpload
             scope="avatars"
@@ -266,8 +288,13 @@ function TestimonialModal({ initial, onClose, createMut, updateMut }) {
             onChange={handleImageUpload}
           />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{isNew ? 'Thêm' : 'Lưu'}</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+              Huỷ
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isNew ? 'Thêm' : 'Lưu'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

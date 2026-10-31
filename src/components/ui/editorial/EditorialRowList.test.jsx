@@ -5,7 +5,7 @@ import { EditorialRow } from './EditorialRow'
 import { EditorialRowList } from './EditorialRowList'
 
 describe('EditorialRowList', () => {
-  it('render <ol> divide-y divide-slate-200', () => {
+  it('render <ol> divide-y hairline', () => {
     const html = renderToStaticMarkup(
       <EditorialRowList>
         <li data-testid="r">1</li>
@@ -13,7 +13,7 @@ describe('EditorialRowList', () => {
     )
     expect(html).toContain('<ol')
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
   })
 
   it('children render đầy đủ, mỗi child là 1 row', () => {
@@ -39,13 +39,13 @@ describe('EditorialRowList', () => {
     expect(html).not.toMatch(/<ol[^>]*>/)
   })
 
-  it('divideColor="rose" đổi màu divider rose-200', () => {
+  it('divideColor="rose" đổi màu divider rose', () => {
     const html = renderToStaticMarkup(
       <EditorialRowList divideColor="rose">
         <li>x</li>
       </EditorialRowList>,
     )
-    expect(html).toContain('divide-rose-200')
+    expect(html).toContain('divide-rose-900/[0.08]')
   })
 
   it('animationDelay áp dụng per-row stagger khi stagger=true', () => {

@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import {
   Badge,
@@ -26,6 +26,7 @@ import {
   DialogTitle,
   DialogTrigger,
   Input,
+  Label,
   Tabs,
   TabsContent,
   TabsList,
@@ -37,7 +38,10 @@ import { apiFetch } from '@/core/http/httpClient'
 import { useAddSystemEvent } from '@/features/chat/data/useSystemEvents'
 import { useMyCurricula } from '@/features/curricula/data/useMyCurricula'
 import { useAssignQuiz, useQuizzes } from '@/features/quiz/data/useQuizzes'
-import { cn } from '@/lib/utils'
+
+/** Inset-grouped list row: full-width, hairline-separated, left-aligned. */
+const ROW_BUTTON =
+  'group h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-none px-4 py-3 text-left font-normal hover:bg-slate-900/[0.035] active:scale-[0.99] disabled:opacity-60'
 
 /**
  * @file AssignDialog — counselor giao chương trình giảng dạy / bài tập / quiz ngay trong
@@ -78,18 +82,15 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
           <Send className="h-4 w-4" /> Giao bài
         </Button>
       </DialogTrigger>
-      <DialogContent
-        className="max-w-2xl"
-        data-testid="assign-dialog"
-      >
+      <DialogContent className="max-w-2xl" data-testid="assign-dialog">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-brand-600" />
             Giao bài trong session chat
           </DialogTitle>
           <DialogDescription>
-            Mọi thứ giao cho bệnh nhân sẽ hiện ngay trong cả cuộc trò chuyện
-            này và trang chương trình của họ.
+            Mọi thứ giao cho bệnh nhân sẽ hiện ngay trong cả cuộc trò chuyện này và trang chương
+            trình của họ.
           </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="curriculum" className="w-full">
@@ -193,24 +194,19 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
     )
   }
   return (
-    <ul className="space-y-2">
+    <ul className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden">
       {myCourses.map((c) => {
         const isSubmitting = submitting === c.id
         return (
           <li key={c.id}>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               disabled={!!submitting}
               onClick={() => handleAssign(c)}
               data-testid={`assign-curriculum-${c.id}`}
-              className={cn(
-                'group flex w-full items-start gap-3 rounded-lg border border-[var(--color-border)] p-3 text-left',
-                'transition-all duration-200',
-                'hover:border-brand-400 hover:shadow-md',
-                'disabled:opacity-60',
-              )}
+              className={ROW_BUTTON}
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-eduwell text-white shadow-glow-brand">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -218,7 +214,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-bold">{c.title}</div>
+                <div className="truncate text-[15px] font-semibold text-slate-900">{c.title}</div>
                 {c.summary && (
                   <p className="mt-0.5 line-clamp-2 text-xs text-[var(--color-muted)]">
                     {c.summary}
@@ -238,7 +234,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
               ) : (
                 <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-brand-600" />
               )}
-            </button>
+            </Button>
           </li>
         )
       })}
@@ -281,32 +277,27 @@ function QuizTab({ clientId, onAssigned }) {
       <Card>
         <CardContent className="p-6 text-center">
           <p className="text-sm text-[var(--color-muted)]">
-            Bạn chưa có quiz nào trong ngân hàng. Tạo quiz ở{' '}
-            <strong>Ngân hàng câu hỏi</strong> trong sidebar trước.
+            Bạn chưa có quiz nào trong ngân hàng. Tạo quiz ở <strong>Ngân hàng câu hỏi</strong>{' '}
+            trong sidebar trước.
           </p>
         </CardContent>
       </Card>
     )
   }
   return (
-    <ul className="space-y-2">
+    <ul className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden">
       {quizzes.map((q) => {
         const isSubmitting = submitting === q.id
         return (
           <li key={q.id}>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               disabled={!!submitting}
               onClick={() => handleAssign(q)}
               data-testid={`assign-quiz-${q.id}`}
-              className={cn(
-                'group flex w-full items-start gap-3 rounded-lg border border-[var(--color-border)] p-3 text-left',
-                'transition-all duration-200',
-                'hover:border-brand-400 hover:shadow-md',
-                'disabled:opacity-60',
-              )}
+              className={ROW_BUTTON}
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white">
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -314,7 +305,7 @@ function QuizTab({ clientId, onAssigned }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-bold">{q.title}</div>
+                <div className="truncate text-[15px] font-semibold text-slate-900">{q.title}</div>
                 {q.description && (
                   <p className="mt-0.5 line-clamp-2 text-xs text-[var(--color-muted)]">
                     {q.description}
@@ -336,7 +327,7 @@ function QuizTab({ clientId, onAssigned }) {
               ) : (
                 <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-brand-600" />
               )}
-            </button>
+            </Button>
           </li>
         )
       })}
@@ -357,23 +348,22 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
    * UI tách mỗi buổi thành 1 accordion với 2 textarea (mỗi dòng = 1 ý/item),
    * counselor có thể thêm/xoá buổi tuỳ ý trước khi giao.
    */
-  const [sessions, setSessions] = useState([
-    { title: 'Buổi 1', objectives: [], agenda: [] },
-  ])
+  const [sessions, setSessions] = useState([{ title: 'Buổi 1', objectives: [], agenda: [] }])
   const [submitting, setSubmitting] = useState(false)
 
   const updateSession = (idx, patch) =>
     setSessions((arr) => arr.map((s, i) => (i === idx ? { ...s, ...patch } : s)))
   const addSession = () =>
-    setSessions((arr) => [
-      ...arr,
-      { title: `Buổi ${arr.length + 1}`, objectives: [], agenda: [] },
-    ])
+    setSessions((arr) => [...arr, { title: `Buổi ${arr.length + 1}`, objectives: [], agenda: [] }])
   const removeSession = (idx) =>
-    setSessions((arr) => arr.filter((_, i) => i !== idx).map((s, i) => ({
-      ...s,
-      title: s.title || `Buổi ${i + 1}`,
-    })))
+    setSessions((arr) =>
+      arr
+        .filter((_, i) => i !== idx)
+        .map((s, i) => ({
+          ...s,
+          title: s.title || `Buổi ${i + 1}`,
+        })),
+    )
 
   const handleSubmit = async (e) => {
     e?.preventDefault?.()
@@ -429,24 +419,20 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <p className="text-xs text-[var(--color-muted)]">
-        Soạn giáo trình rút gọn rồi tự động giao cho bệnh nhân — bạn có thể sửa
-        chi tiết sau từ trang chương trình.
+        Soạn giáo trình rút gọn rồi tự động giao cho bệnh nhân — bạn có thể sửa chi tiết sau từ
+        trang chương trình.
       </p>
 
       {/* Step 1: metadata */}
-      <div className="space-y-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
+      <div className="space-y-2 rounded-2xl bg-slate-900/[0.035] p-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-[11px] font-semibold text-brand-700">
-            Bước 1
-          </span>
-          <span className="text-[11px] text-[var(--color-muted)]">
-            Thông tin chung
-          </span>
+          <span className="text-[11px] font-semibold text-brand-700">Bước 1</span>
+          <span className="text-[11px] text-[var(--color-muted)]">Thông tin chung</span>
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="qc-title" className="text-xs font-medium">
+          <Label htmlFor="qc-title" className="text-xs font-medium">
             Tên chương trình giảng dạy <span className="text-red-500">*</span>
-          </label>
+          </Label>
           <Input
             id="qc-title"
             value={meta.title}
@@ -456,9 +442,9 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
           />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="qc-summary" className="text-xs font-medium">
+          <Label htmlFor="qc-summary" className="text-xs font-medium">
             Mô tả ngắn
-          </label>
+          </Label>
           <Textarea
             id="qc-summary"
             value={meta.summary}
@@ -469,9 +455,9 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="qc-count" className="text-xs font-medium">
+            <Label htmlFor="qc-count" className="text-xs font-medium">
               Phút/buổi
-            </label>
+            </Label>
             <Input
               id="qc-count"
               type="number"
@@ -482,10 +468,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
               onChange={(e) =>
                 setMeta((m) => ({
                   ...m,
-                  sessionDurationMin: Math.max(
-                    15,
-                    Math.min(180, Number(e.target.value) || 50),
-                  ),
+                  sessionDurationMin: Math.max(15, Math.min(180, Number(e.target.value) || 50)),
                 }))
               }
             />
@@ -497,14 +480,10 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
       </div>
 
       {/* Step 2: buổi học */}
-      <div className="space-y-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
+      <div className="space-y-2 rounded-2xl bg-slate-900/[0.035] p-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-[11px] font-semibold text-brand-700">
-            Bước 2
-          </span>
-          <span className="text-[11px] text-[var(--color-muted)]">
-            {sessions.length} buổi
-          </span>
+          <span className="text-[11px] font-semibold text-brand-700">Bước 2</span>
+          <span className="text-[11px] text-[var(--color-muted)]">{sessions.length} buổi</span>
         </div>
         <ul className="space-y-1.5">
           {sessions.map((s, i) => (
@@ -562,11 +541,12 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
 function SessionEditor({ index, session, durationMin, onChange, onRemove }) {
   const [open, setOpen] = useState(index === 0) // mở sẵn buổi đầu tiên
   return (
-    <li className="rounded-md border border-[var(--color-border)] bg-white">
-      <button
-        type="button"
+    <li className="overflow-hidden rounded-xl bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)]">
+      <Button
+        variant="ghost"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-[12px] font-medium hover:bg-[var(--color-surface-2)]"
+        className="h-auto w-full justify-between gap-2 rounded-none px-2.5 py-2 text-left text-[12px] font-medium hover:bg-slate-900/[0.035] active:scale-100"
         data-testid={`qc-session-toggle-${index}`}
       >
         <span className="flex items-center gap-2">
@@ -577,22 +557,20 @@ function SessionEditor({ index, session, durationMin, onChange, onRemove }) {
           )}
           <span className="truncate">
             Buổi {index + 1}
-            {session.title && session.title !== `Buổi ${index + 1}`
-              ? ` · ${session.title}`
-              : ''}
+            {session.title && session.title !== `Buổi ${index + 1}` ? ` · ${session.title}` : ''}
           </span>
         </span>
         <span className="text-[11px] text-[var(--color-muted)]">
-          {durationMin} phút · {(session.objectives.length || 0)} mục tiêu ·{' '}
-          {(session.agenda.length || 0)} bước
+          {durationMin} phút · {session.objectives.length || 0} mục tiêu ·{' '}
+          {session.agenda.length || 0} bước
         </span>
-      </button>
+      </Button>
       {open && (
         <div className="space-y-2 border-t border-[var(--color-border)] p-2.5">
           <div className="space-y-1">
-            <label htmlFor={`qc-session-title-${index}`} className="text-[11px] font-medium">
+            <Label htmlFor={`qc-session-title-${index}`} className="text-[11px] font-medium">
               Tên buổi
-            </label>
+            </Label>
             <Input
               id={`qc-session-title-${index}`}
               value={session.title}
@@ -617,14 +595,15 @@ function SessionEditor({ index, session, durationMin, onChange, onRemove }) {
           />
           {onRemove && (
             <div className="flex justify-end">
-              <button
-                type="button"
+              <Button
+                variant="destructive-tinted"
+                size="sm"
                 onClick={onRemove}
-                className="inline-flex items-center gap-1 text-[11px] text-red-600 hover:text-red-700"
+                className="h-7 px-2.5 text-[11px]"
                 data-testid={`qc-remove-session-${index}`}
               >
-                <Trash2 className="h-3 w-3" /> Xoá buổi này
-              </button>
+                <Trash2 aria-hidden="true" /> Xoá buổi này
+              </Button>
             </div>
           )}
         </div>
@@ -640,10 +619,14 @@ function SessionEditor({ index, session, durationMin, onChange, onRemove }) {
  */
 function LinesField({ label, helper, lines, onChange, placeholder }) {
   const value = lines.join('\n')
+  const fieldId = useId()
   return (
     <div className="space-y-1">
-      <label className="text-[11px] font-medium">{label}</label>
+      <Label htmlFor={fieldId} className="text-[11px] font-medium">
+        {label}
+      </Label>
       <Textarea
+        id={fieldId}
         rows={Math.max(2, Math.min(lines.length + 1, 5))}
         value={value}
         placeholder={placeholder}

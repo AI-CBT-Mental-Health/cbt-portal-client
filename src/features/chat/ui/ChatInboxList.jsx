@@ -30,6 +30,7 @@ import { useMemo, useState } from 'react'
 import { useChatThreads } from '../data/useChatSocket.js'
 import { formatAlias } from '../domain/aliasFormat.js'
 
+import { Alert, Button, Skeleton } from '@/components/ui'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
@@ -110,18 +111,18 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
 
   if (isLoading) {
     return (
-      <div className="space-y-0 divide-y divide-slate-200" data-testid="chat-inbox-loading">
+      <div className="space-y-2 p-3" data-testid="chat-inbox-loading">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[64px] animate-pulse bg-slate-50" />
+          <Skeleton key={i} className="h-14 rounded-xl" />
         ))}
       </div>
     )
   }
   if (error) {
     return (
-      <div className="border-l border-rose-300 bg-rose-50 p-4 text-sm text-rose-700">
-        Lỗi: {error.message}
-      </div>
+      <Alert variant="error" className="m-3 rounded-xl">
+        Không tải được hộp thư. Vui lòng thử lại.
+      </Alert>
     )
   }
   if (allCount === 0) {
@@ -142,7 +143,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
       <div
         role="tablist"
         aria-label="Lọc hộp thư"
-        className="sticky top-0 z-10 flex items-baseline gap-4 border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur"
+        className="sticky top-0 z-10 mx-3 my-2 flex items-center gap-0.5 rounded-full bg-slate-900/[0.05] p-1"
       >
         <FilterChip
           active={filter === 'all'}
@@ -180,7 +181,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
             hasMore={hasNextPage}
             isLoadingMore={isFetchingNextPage}
             renderPage={(pageThreads) => (
-              <ol className="divide-y divide-slate-200">
+              <ol className="divide-y divide-slate-900/[0.06]">
                 {pageThreads.map((t) => (
                   <ThreadItem
                     key={t.id}
@@ -207,16 +208,17 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
 
 function FilterChip({ active, onClick, label, count }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="sm"
       role="tab"
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        'relative -mb-px border-b-2 pb-1 text-[12px] font-medium transition',
+        'h-7 flex-1 rounded-full px-3 text-[12px]',
         active
-          ? 'border-slate-900 text-slate-900'
-          : 'border-transparent text-slate-400 hover:text-slate-700',
+          ? 'bg-white font-semibold text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.04)] hover:bg-white'
+          : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900',
       )}
     >
       {label}
@@ -230,7 +232,7 @@ function FilterChip({ active, onClick, label, count }) {
           {count}
         </span>
       )}
-    </button>
+    </Button>
   )
 }
 
@@ -254,14 +256,14 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
 
   return (
     <li>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={onSelect}
         aria-current={isActive ? 'true' : undefined}
         data-testid="chat-thread-item"
         className={cn(
-          'group block w-full text-left px-4 py-3 transition',
-          isActive ? 'bg-slate-50' : 'hover:bg-slate-50/60',
+          'group block h-auto w-full whitespace-normal rounded-none px-4 py-3 text-left font-normal active:scale-[0.99]',
+          isActive ? 'bg-brand-600/[0.08] hover:bg-brand-600/[0.1]' : 'hover:bg-slate-900/[0.035]',
         )}
       >
         <div className="flex items-center gap-3">
@@ -270,7 +272,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             <div
               className={cn(
                 'flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-medium text-white',
-                isActive ? 'bg-slate-900' : hasUnread ? 'bg-rose-500' : 'bg-slate-400',
+                isActive || hasUnread ? 'bg-brand-600' : 'bg-slate-400',
               )}
             >
               {initials}
@@ -326,7 +328,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             {/* Badge kênh giám sát — chỉ thread `kind='supervision'` */}
             {isSupervision && (
               <span
-                className="mt-1 inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800"
+                className="mt-1 inline-flex items-center rounded-full bg-[rgba(255,159,10,0.16)] px-2 py-0.5 text-[11px] font-medium text-[#8a4b00]"
                 data-testid="chat-supervision-badge"
               >
                 Kênh giám sát
@@ -334,7 +336,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
             )}
           </div>
         </div>
-      </button>
+      </Button>
     </li>
   )
 }

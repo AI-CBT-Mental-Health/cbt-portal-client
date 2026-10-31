@@ -74,7 +74,7 @@ describe('TherapistInboxPage — editorial style', () => {
 
   it('tab dùng EditorialTabBar underline + counter', () => {
     const html = renderWithRouter(<TherapistInboxPage />)
-    expect(html).toMatch(/<span[^>]*bg-slate-900/)
+    expect(html).toContain('bg-slate-900/[0.05]')
     expect(html).toContain('Yêu cầu mới')
     expect(html).toContain('Lịch sử')
   })
@@ -88,7 +88,7 @@ describe('TherapistInboxPage — editorial style', () => {
   it('row dùng EditorialRowList divide-y', () => {
     const html = renderWithRouter(<TherapistInboxPage />)
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
   })
 
   it('hiển thị client name + message', () => {
@@ -97,12 +97,16 @@ describe('TherapistInboxPage — editorial style', () => {
     expect(html).toContain('Tôi cần được hỗ trợ.')
   })
 
-  it('CTA Accept/Decline là inline-link underline (không Button pill)', () => {
+  it('nút "Từ chối" là shadcn Button destructive-tinted, không có nút "Chấp nhận"', () => {
     const html = renderWithRouter(<TherapistInboxPage />)
-    // Editorial: border-b underline cho action
-    // (Button pill vẫn có thể còn trong modal — chỉ check không có rounded-xl trong list)
-    // (đảm bảo list không dùng button-lg CTA)
-    expect(html).toMatch(/border-b/)
+    expect(html).toMatch(/<button[^>]*bg-red-600\/10[^>]*>.*Từ chối/)
+    expect(html).not.toContain('Chấp nhận')
+  })
+
+  it('segmented tab có đếm số mỗi tab', () => {
+    const html = renderWithRouter(<TherapistInboxPage />)
+    expect(html).toContain('Yêu cầu mới (1)')
+    expect(html).toContain('Lịch sử (1)')
   })
 
   it('decline reason dùng EditorialCallout tone="rose"', () => {

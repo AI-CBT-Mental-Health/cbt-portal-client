@@ -19,9 +19,9 @@ describe('EditorialRow', () => {
       </EditorialRow>,
     )
     expect(attrs.class).toContain('border-b')
-    expect(attrs.class).toContain('border-slate-200')
+    expect(attrs.class).toContain('border-slate-900/[0.06]')
     // default size 'md'
-    expect(attrs.class).toMatch(/py-(4|5)/)
+    expect(attrs.class).toContain('py-3.5')
   })
 
   it('children render đầy đủ', () => {
@@ -35,13 +35,13 @@ describe('EditorialRow', () => {
     expect(html).toContain('data-testid="right"')
   })
 
-  it('size="lg" sử dụng padding lớn hơn (py-6)', () => {
+  it('size="lg" sử dụng padding lớn hơn (py-5)', () => {
     const attrs = renderAttrs(
       <EditorialRow size="lg">
         <span>x</span>
       </EditorialRow>,
     )
-    expect(attrs.class).toContain('py-6')
+    expect(attrs.class).toContain('py-5')
   })
 
   it('interactive=true highlight nền khi hover và phản hồi ngay khi nhấn', () => {

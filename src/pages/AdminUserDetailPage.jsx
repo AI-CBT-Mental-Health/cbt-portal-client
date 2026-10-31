@@ -144,13 +144,9 @@ export function AdminUserDetailPage() {
           eyebrow="Lỗi"
           message="Không tìm thấy người dùng hoặc bạn không có quyền truy cập."
           cta={
-            <button
-              type="button"
-              onClick={() => navigate('/admin/users')}
-              className="inline-flex items-center gap-2 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 hover:text-brand-700"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Quay lại danh sách
-            </button>
+            <Button variant="tinted" size="sm" onClick={() => navigate('/admin/users')}>
+              <ArrowLeft aria-hidden="true" /> Quay lại danh sách
+            </Button>
           }
         />
       </div>
@@ -164,14 +160,15 @@ export function AdminUserDetailPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       {/* Back link */}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => navigate('/admin/users')}
-        className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 transition hover:text-slate-900"
+        className="-ml-2 text-brand-700"
       >
-        <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-0.5" />
+        <ArrowLeft aria-hidden="true" />
         Danh sách người dùng
-      </button>
+      </Button>
 
       {/* Hero */}
       <EditorialHero
@@ -400,9 +397,7 @@ function ProfileTab({ form, setForm, onSave, saving }) {
 function Field({ label, children }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] font-medium text-slate-500">
-        {label}
-      </Label>
+      <Label className="text-[11px] font-medium text-slate-500">{label}</Label>
       {children}
     </div>
   )
@@ -447,9 +442,7 @@ function ActivityTab({ logs, isLoading, isError }) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <span className="text-[14px] font-medium text-slate-900">{log.action}</span>
-                  <span className="text-[11px] text-slate-400">
-                    {log.entity}
-                  </span>
+                  <span className="text-[11px] text-slate-400">{log.entity}</span>
                   <span className="font-mono text-[11px] text-slate-500">{log.entityId}</span>
                 </div>
                 {log.metadata && Object.keys(log.metadata).length > 0 && (

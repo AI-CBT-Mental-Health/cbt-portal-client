@@ -11,11 +11,8 @@
  * định chuyên môn của giám sát viên (`/supervisor/queue`). Trang này vì thế
  * không còn nút "Chấp nhận" và không còn modal accept (BE luôn trả 403).
  *
- * EDITORIAL REDESIGN (Phase 2c):
- *  - Hero bg-eduwell → EditorialHero serif 44px.
- *  - Tab "rounded border-b-2 px-4 py-2" → EditorialTabBar underline.
- *  - <Card> cho mỗi request → EditorialRowList divide-y + EditorialRow.
- *  - Decline → inline-link underline, lý do → EditorialCallout tone="rose".
+ * Nhân vật chính: yêu cầu đang chờ — ai gửi và họ nhắn gì. Mỗi hàng: avatar
+ * + tên + trạng thái, lời nhắn trong bong bóng xám, nút "Từ chối" tinted đỏ.
  *
  * @file pages/TherapistInboxPage.jsx
  */
@@ -38,6 +35,7 @@ import {
 import { useState } from 'react'
 
 import {
+  Alert,
   Button,
   EditorialCallout,
   EditorialEmpty,
@@ -47,8 +45,12 @@ import {
   EditorialSection,
   EditorialTabBar,
   Label,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
   Textarea,
-  Drawer,
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import {
@@ -118,25 +120,19 @@ export function TherapistInboxPage() {
   const tabCounter = tab === 'pending' ? pendingCount : historyCount
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
       <EditorialHero
-        eyebrow="Hộp thư."
+        className="max-w-none"
+        eyebrow={pendingCount > 0 ? `${pendingCount} yêu cầu đang chờ` : undefined}
         title="Yêu cầu"
         em="kết nối"
-        description={
-          'Các yêu cầu kết nối từ bệnh nhân. Yêu cầu sẽ được giám sát viên duyệt trước khi bạn được gán bệnh nhân — bạn có thể từ chối nếu không phù hợp.'
-        }
-        cta={
-          pendingCount > 0
-            ? { label: `${pendingCount} đang chờ`, href: '/therapist/inbox' }
-            : undefined
-        }
+        description="Giám sát viên duyệt trước khi bạn được gán khách hàng. Bạn có thể từ chối nếu không phù hợp."
       />
 
       <EditorialTabBar
         tabs={TABS.map((t) => ({
           id: t.id,
-          label: t.label,
+          label: `${t.label} (${t.id === 'pending' ? pendingCount : historyCount})`,
         }))}
         active={tab}
         onChange={setTab}
@@ -144,7 +140,7 @@ export function TherapistInboxPage() {
       />
 
       {isLoading ? (
-        <EditorialEmpty eyebrow="Tải..." message="Đang lấy hộp thư yêu cầu." />
+        <EditorialEmpty eyebrow="Đang tải" message="Đang lấy hộp thư yêu cầu." />
       ) : isError ? (
         <EditorialCallout
           tone="rose"
@@ -184,19 +180,14 @@ function PendingSection({ requests, canManage, onDecline, onLoadMore, hasMore, i
   if (requests.length === 0) {
     return (
       <EditorialEmpty
-        eyebrow="Yên."
-        message="Bạn đã xử lý hết các yêu cầu đang chờ. Hãy quay lại sau."
+        icon={CheckCircle2}
+        eyebrow="Đã xử lý hết"
+        message="Không còn yêu cầu nào đang chờ. Yêu cầu mới sẽ xuất hiện ở đây."
       />
     )
   }
   return (
-    <EditorialSection
-      eyebrow="Mới."
-      title="Yêu cầu đang chờ"
-      meta={`${requests.length} mục`}
-      animationDelay={120}
-      className="border-b-0"
-    >
+    <EditorialSection title="Đang chờ" meta={`${requests.length} mục`} animationDelay={120}>
       {/* Khung cuộn cố định: chiều cao section không phình theo số yêu
           cầu — danh sách tự cuộn trong 1 khung (ListView). */}
       <EditorialRowList
@@ -220,16 +211,16 @@ function PendingSection({ requests, canManage, onDecline, onLoadMore, hasMore, i
  */
 function HistorySection({ requests, onLoadMore, hasMore, isLoadingMore }) {
   if (requests.length === 0) {
-    return <EditorialEmpty eyebrow="Trống." message="Chưa có lịch sử yêu cầu." />
+    return (
+      <EditorialEmpty
+        icon={Clock}
+        eyebrow="Chưa có lịch sử"
+        message="Yêu cầu đã xử lý sẽ xuất hiện ở đây."
+      />
+    )
   }
   return (
-    <EditorialSection
-      eyebrow="Trước."
-      title="Lịch sử yêu cầu"
-      meta={`${requests.length} mục`}
-      animationDelay={120}
-      className="border-b-0"
-    >
+    <EditorialSection title="Lịch sử" meta={`${requests.length} mục`} animationDelay={120}>
       {/* Khung cuộn phân trang: chiều cao section không phình theo số yêu
           cầu — danh sách tự cuộn trong 1 khung (ScrollView). */}
       <EditorialRowList
@@ -259,11 +250,10 @@ function RequestRow({ request, canManage, onDecline }) {
   const dotColor = TONE_TO_DOT[meta.tone] || TONE_TO_DOT.slate
 
   return (
-    <EditorialRow size="lg" interactive={isPending}>
+    <EditorialRow size="lg">
       <div className="flex flex-wrap items-start gap-4">
-        {/* Avatar client */}
         <div className="relative h-10 w-10 shrink-0">
-          <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-100 text-[15px] font-medium text-slate-700">
+          <div className="flex h-full w-full items-center justify-center rounded-full bg-brand-100 text-[15px] font-semibold text-brand-700">
             {displayName.charAt(0).toUpperCase()}
           </div>
           <span
@@ -273,21 +263,16 @@ function RequestRow({ request, canManage, onDecline }) {
           />
         </div>
 
-        {/* Nội dung chính */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span
-              className="truncate text-[16px] font-medium text-slate-900"
-            >
-              {displayName}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-              <StatusIcon className="h-3 w-3" style={{ color: dotColor }} />
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate text-[15px] font-semibold text-slate-900">{displayName}</span>
+            <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+              <StatusIcon className="h-3 w-3" style={{ color: dotColor }} aria-hidden="true" />
               {meta.label}
             </span>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <User className="h-3 w-3" />
               {request.clientId}
@@ -312,9 +297,9 @@ function RequestRow({ request, canManage, onDecline }) {
           </div>
 
           {request.message && (
-            <div className="mt-3 border-l border-slate-200 pl-3 text-[13px] leading-relaxed text-slate-700">
-              <div className="mb-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
-                <MessageSquare className="h-3 w-3" />
+            <div className="mt-3 rounded-2xl bg-slate-900/[0.035] px-4 py-3 text-sm leading-relaxed text-slate-700">
+              <div className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                <MessageSquare className="h-3 w-3" aria-hidden="true" />
                 Lời nhắn
               </div>
               <p className="whitespace-pre-line">{request.message}</p>
@@ -330,22 +315,18 @@ function RequestRow({ request, canManage, onDecline }) {
 
         {/* Actions — TVV chỉ từ chối được; accept do giám sát viên duyệt */}
         {canManage && isPending && (
-          <div className="flex shrink-0 flex-col items-end gap-1.5 text-[13px] sm:flex-row sm:items-center sm:gap-4">
+          <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-3">
             <span
-              className="inline-flex items-center gap-1.5 text-[12px] text-slate-500"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-500"
               title="Yêu cầu phải được giám sát viên duyệt trước khi bạn được gán bệnh nhân"
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Chờ giám sát duyệt
             </span>
-            <button
-              type="button"
-              onClick={() => onDecline?.(request)}
-              className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700"
-            >
-              <ThumbsDown className="h-3.5 w-3.5" />
+            <Button variant="destructive-tinted" size="sm" onClick={() => onDecline?.(request)}>
+              <ThumbsDown aria-hidden="true" />
               Từ chối
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -382,55 +363,62 @@ function DeclineReasonModal({ request, onClose }) {
   }
 
   return (
-    <Drawer open onClose={onClose} title="Từ chối yêu cầu kết nối" side="right" width="md">
-      <div className="space-y-4">
-        <p className="text-sm text-slate-700">
-          Bạn sắp từ chối yêu cầu từ <strong>{displayName}</strong>. Bệnh nhân sẽ nhận được thông
-          báo kèm lý do bên dưới.
-        </p>
-        <div className="space-y-2">
-          <Label htmlFor="decline-reason">Lý do từ chối</Label>
-          <Textarea
-            id="decline-reason"
-            rows={4}
-            placeholder="Ví dụ: Lịch làm việc tuần này đã kín..."
-            value={reason}
-            onChange={(e) => {
-              setReason(e.target.value)
-              if (error) setError(null)
-            }}
-            maxLength={500}
-            data-testid="decline-reason"
-          />
-          <div className="text-right text-[11px] text-slate-400 tabular-nums">
-            {reason.length} / 500
+    <Sheet open onOpenChange={(next) => !next && onClose()}>
+      <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
+        <SheetHeader className="border-b border-slate-900/[0.06] p-5">
+          <SheetTitle className="text-lg font-semibold tracking-[-0.01em]">
+            Từ chối yêu cầu kết nối
+          </SheetTitle>
+          <SheetDescription>
+            Từ chối yêu cầu từ <strong className="text-slate-900">{displayName}</strong>. Khách hàng
+            sẽ nhận thông báo kèm lý do bên dưới.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          <div className="space-y-2">
+            <Label htmlFor="decline-reason">Lý do từ chối</Label>
+            <Textarea
+              id="decline-reason"
+              rows={4}
+              placeholder="Ví dụ: Lịch làm việc tuần này đã kín..."
+              value={reason}
+              onChange={(e) => {
+                setReason(e.target.value)
+                if (error) setError(null)
+              }}
+              maxLength={500}
+              data-testid="decline-reason"
+            />
+            <div className="text-right text-[11px] text-slate-400 tabular-nums">
+              {reason.length} / 500
+            </div>
+          </div>
+          {error && (
+            <Alert variant="error" className="flex items-start gap-2 rounded-xl">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {error}
+            </Alert>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose} disabled={declineMutation.isPending}>
+              Huỷ bỏ
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDecline}
+              disabled={declineMutation.isPending}
+              className="gap-1.5"
+            >
+              {declineMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              Gửi từ chối
+            </Button>
           </div>
         </div>
-        {error && (
-          <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-            <AlertCircle className="mr-1 inline h-4 w-4" />
-            {error}
-          </div>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose} disabled={declineMutation.isPending}>
-            Huỷ bỏ
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={handleDecline}
-            disabled={declineMutation.isPending}
-            className="gap-1.5"
-          >
-            {declineMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
-            Gửi từ chối
-          </Button>
-        </div>
-      </div>
-    </Drawer>
+      </SheetContent>
+    </Sheet>
   )
 }

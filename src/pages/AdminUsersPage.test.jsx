@@ -168,9 +168,9 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
     expect(html).toContain('Giám sát viên')
     expect(html).toContain('PHQ-9≥10')
     expect(html).toContain('Bị chặn')
-    // EditorialTabBar dùng border-b border-slate-200 cho strip + text-slate-900 active
-    expect(html).toContain('border-b')
-    expect(html).toContain('border-slate-200')
+    // EditorialTabBar is a segmented control: one pressed segment on a tinted track
+    expect(html.match(/aria-pressed="true"/g)?.length).toBeGreaterThanOrEqual(1)
+    expect(html).toContain('bg-slate-900/[0.05]')
   })
 
   it('render list user với name + email + role badge', () => {
@@ -189,7 +189,7 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
   it('row list dùng EditorialRowList divide-y', () => {
     const html = renderWithRouter(<AdminUsersPage />)
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
   })
 
   it('PHQ-9 score hiển thị với severity color (severe đỏ, moderate vàng)', () => {

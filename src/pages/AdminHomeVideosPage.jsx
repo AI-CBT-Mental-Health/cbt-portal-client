@@ -12,6 +12,7 @@ import {
   DialogTitle,
   Input,
   Label,
+  Switch,
   Select,
   SelectContent,
   SelectItem,
@@ -79,24 +80,25 @@ export function AdminHomeVideosPage() {
         />
         <div className="flex flex-wrap items-center gap-3">
           {video && (
-            <button
+            <Button
               type="button"
               onClick={handleDelete}
               disabled={removeMut.isPending}
-              className="group inline-flex items-center gap-1.5 border-b border-rose-300 pb-0.5 text-[14px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700 disabled:opacity-50"
+              variant="destructive-tinted"
             >
               <Trash2 className="h-4 w-4" />
               Xoá video hiện tại
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
             onClick={() => setEditing(true)}
-            className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+            variant="brand"
+            className="rounded-full"
           >
             <Edit className="h-4 w-4" />
             {video ? 'Sửa' : 'Thêm video'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -134,18 +136,12 @@ export function AdminHomeVideosPage() {
                       <ProviderIcon provider={video.provider} />
                       {video.provider}
                     </Badge>
-                    {video.durationLabel && (
-                      <Badge variant="outline">{video.durationLabel}</Badge>
-                    )}
+                    {video.durationLabel && <Badge variant="outline">{video.durationLabel}</Badge>}
                   </div>
-                  <div
-                    className="mt-2 truncate text-[15px] font-medium text-slate-900"
-                  >
+                  <div className="mt-2 truncate text-[15px] font-medium text-slate-900">
                     {video.title || '(không có tiêu đề)'}
                   </div>
-                  <div className="mt-1 truncate text-[12px] text-slate-500">
-                    {video.src}
-                  </div>
+                  <div className="mt-1 truncate text-[12px] text-slate-500">{video.src}</div>
                 </div>
               </div>
             </EditorialRow>
@@ -154,11 +150,7 @@ export function AdminHomeVideosPage() {
       </EditorialSection>
 
       {editing && (
-        <HomeVideoModal
-          initial={video}
-          upsertMut={upsertMut}
-          onClose={() => setEditing(false)}
-        />
+        <HomeVideoModal initial={video} upsertMut={upsertMut} onClose={() => setEditing(false)} />
       )}
     </div>
   )
@@ -260,29 +252,27 @@ function HomeVideoModal({ initial, upsertMut, onClose }) {
         },
       ]
     : []
-  const fileValue = src && provider === 'upload'
-    ? [
-        {
-          id: videoPublicId || 'existing',
-          name: 'Video',
-          url: src,
-          publicId: videoPublicId,
-          mime: 'video/*',
-          size: 0,
-        },
-      ]
-    : []
+  const fileValue =
+    src && provider === 'upload'
+      ? [
+          {
+            id: videoPublicId || 'existing',
+            name: 'Video',
+            url: src,
+            publicId: videoPublicId,
+            mime: 'video/*',
+            size: 0,
+          },
+        ]
+      : []
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>
-            {initial ? 'Sửa video giới thiệu' : 'Thêm video giới thiệu'}
-          </DialogTitle>
+          <DialogTitle>{initial ? 'Sửa video giới thiệu' : 'Thêm video giới thiệu'}</DialogTitle>
           <DialogDescription>
-            Video hiển thị ở HomePage. Có thể upload file mp4/webm hoặc paste
-            link YouTube/Vimeo.
+            Video hiển thị ở HomePage. Có thể upload file mp4/webm hoặc paste link YouTube/Vimeo.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -340,9 +330,7 @@ function HomeVideoModal({ initial, upsertMut, onClose }) {
           ) : (
             <>
               <div className="space-y-1.5">
-                <Label htmlFor="src">
-                  URL {provider === 'youtube' ? 'YouTube' : 'Vimeo'} *
-                </Label>
+                <Label htmlFor="src">URL {provider === 'youtube' ? 'YouTube' : 'Vimeo'} *</Label>
                 <Input
                   id="src"
                   value={src}
@@ -402,15 +390,12 @@ function HomeVideoModal({ initial, upsertMut, onClose }) {
           </div>
 
           {/* Published toggle */}
-          <label className="flex items-center gap-2 text-[14px]">
-            <input
-              type="checkbox"
-              checked={published}
-              onChange={(e) => setPublished(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300"
-            />
-            Hiển thị trên landing ngay sau khi lưu
-          </label>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="home-video-published" className="text-sm font-normal">
+              Hiển thị trên landing ngay sau khi lưu
+            </Label>
+            <Switch id="home-video-published" checked={published} onCheckedChange={setPublished} />
+          </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>

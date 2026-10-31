@@ -227,7 +227,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
     // Inset grouped: hairline giữa các hàng trong nhóm
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
     // KHÔNG dùng cbt-card rounded
     expect(html).not.toContain('rounded-2xl bg-card')
   })

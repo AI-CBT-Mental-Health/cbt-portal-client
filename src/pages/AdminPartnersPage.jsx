@@ -68,14 +68,15 @@ export function AdminPartnersPage() {
           em="đối tác"
           description="Logo và tên đối tác hiển thị ở dải logo chứng nhận trên trang chủ."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Thêm đối tác
-        </button>
+        </Button>
       </div>
 
       <EditorialSection
@@ -105,11 +106,7 @@ export function AdminPartnersPage() {
                     className="h-10 w-10 shrink-0 rounded object-contain bg-white"
                   />
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="truncate text-[15px] font-medium text-slate-900"
-                    >
-                      {p.name}
-                    </div>
+                    <div className="truncate text-[15px] font-medium text-slate-900">{p.name}</div>
                     <Badge variant="outline" className="mt-0.5 text-[11px]">
                       {PARTNER_TYPES.find((t) => t.value === p.type)?.label || p.type}
                     </Badge>
@@ -126,24 +123,26 @@ export function AdminPartnersPage() {
                         <ExternalLink className="h-4 w-4" />
                       </a>
                     )}
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setEditing(p)}
                       aria-label="Sửa"
-                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      variant="tinted"
+                      size="sm"
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Sửa
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => handleDelete(p)}
                       aria-label="Xoá"
-                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                      variant="destructive-tinted"
+                      size="sm"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </EditorialRow>
@@ -204,16 +203,18 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
     }
   }
   const fileUploadValue = form.logo
-    ? [{
-        id: form.imagePublicId || 'existing',
-        name: form.imageName || 'Logo',
-        url: form.logo,
-        publicId: form.imagePublicId,
-        mime: 'image/*',
-        size: form.imageSize || 0,
-        width: form.imageWidth,
-        height: form.imageHeight,
-      }]
+    ? [
+        {
+          id: form.imagePublicId || 'existing',
+          name: form.imageName || 'Logo',
+          url: form.logo,
+          publicId: form.imagePublicId,
+          mime: 'image/*',
+          size: form.imageSize || 0,
+          width: form.imageWidth,
+          height: form.imageHeight,
+        },
+      ]
     : []
 
   const handleSubmit = async (e) => {
@@ -248,7 +249,13 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="n">Tên *</Label>
-            <Input id="n" value={form.name} onChange={(e) => update({ name: e.target.value })} required maxLength={255} />
+            <Input
+              id="n"
+              value={form.name}
+              onChange={(e) => update({ name: e.target.value })}
+              required
+              maxLength={255}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="t">Loại</Label>
@@ -258,14 +265,23 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
               </SelectTrigger>
               <SelectContent>
                 {PARTNER_TYPES.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                  <SelectItem key={t.value} value={t.value}>
+                    {t.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="u">Website</Label>
-            <Input id="u" type="url" value={form.url} onChange={(e) => update({ url: e.target.value })} maxLength={500} placeholder="https://" />
+            <Input
+              id="u"
+              type="url"
+              value={form.url}
+              onChange={(e) => update({ url: e.target.value })}
+              maxLength={500}
+              placeholder="https://"
+            />
           </div>
           <FileUpload
             scope="content"
@@ -280,8 +296,13 @@ function PartnerModal({ initial, onClose, createMut, updateMut }) {
             onChange={handleImageUpload}
           />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{isNew ? 'Thêm' : 'Lưu'}</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+              Huỷ
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isNew ? 'Thêm' : 'Lưu'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

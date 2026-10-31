@@ -72,21 +72,18 @@ export function AdminFaqPage() {
           em="FAQ"
           description="Câu hỏi thường gặp hiển thị trên landing page. Kéo thả để sắp xếp lại thứ tự."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Thêm câu hỏi
-        </button>
+        </Button>
       </div>
 
-      <EditorialSection
-        title="Danh sách FAQ"
-        meta={`${faqs.length} câu hỏi`}
-        animationDelay={120}
-      >
+      <EditorialSection title="Danh sách FAQ" meta={`${faqs.length} câu hỏi`} animationDelay={120}>
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy FAQ." />
         ) : faqs.length === 0 ? (
@@ -102,41 +99,34 @@ export function AdminFaqPage() {
             onError={handleReorderError}
             renderItem={(f, { handle, isDragging }) => (
               <EditorialRow
-                className={cn(
-                  'group',
-                  isDragging && 'border-brand-400 bg-brand-50/40',
-                )}
+                className={cn('group', isDragging && 'border-brand-400 bg-brand-50/40')}
               >
                 <div className="flex items-start gap-3">
                   {handle}
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="text-[15px] font-medium text-slate-900"
-                    >
-                      {f.question}
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">
-                      {f.answer}
-                    </p>
+                    <div className="text-[15px] font-medium text-slate-900">{f.question}</div>
+                    <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">{f.answer}</p>
                   </div>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setEditing(f)}
                     aria-label="Sửa"
-                    className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                    variant="tinted"
+                    size="sm"
                   >
                     <Edit className="h-3.5 w-3.5" />
                     Sửa
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     onClick={() => handleDelete(f)}
                     aria-label="Xoá"
-                    className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                    variant="destructive-tinted"
+                    size="sm"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Xoá
-                  </button>
+                  </Button>
                 </div>
               </EditorialRow>
             )}
@@ -189,15 +179,33 @@ function FaqModal({ initial, onClose, createMut, updateMut }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="q">Câu hỏi *</Label>
-            <Input id="q" value={form.question} onChange={(e) => update({ question: e.target.value })} required maxLength={500} />
+            <Input
+              id="q"
+              value={form.question}
+              onChange={(e) => update({ question: e.target.value })}
+              required
+              maxLength={500}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="a">Câu trả lời *</Label>
-            <Textarea id="a" rows={4} value={form.answer} onChange={(e) => update({ answer: e.target.value })} required maxLength={4000} />
+            <Textarea
+              id="a"
+              rows={4}
+              value={form.answer}
+              onChange={(e) => update({ answer: e.target.value })}
+              required
+              maxLength={4000}
+            />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{isNew ? 'Thêm' : 'Lưu'}</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+              Huỷ
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isNew ? 'Thêm' : 'Lưu'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

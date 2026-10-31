@@ -188,9 +188,7 @@ export function AdminLibraryPage() {
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div
-                          className="line-clamp-2 text-[14px] font-medium text-slate-900"
-                        >
+                        <div className="line-clamp-2 text-[14px] font-medium text-slate-900">
                           {h.title}
                         </div>
                         <p className="mt-0.5 text-[11px] text-slate-400">{h.source}</p>
@@ -210,23 +208,17 @@ export function AdminLibraryPage() {
                         {h.curricula?.length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1">
                             {h.curricula.slice(0, 2).map((c) => (
-                              <span
-                                key={c}
-                                className="rounded bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-700"
-                              >
+                              <Badge key={c} variant="brand" className="text-[11px]">
                                 📚 {c}
-                              </span>
+                              </Badge>
                             ))}
                           </div>
                         )}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      className="group inline-flex items-center gap-1 text-[13px] font-medium text-brand-600 transition-all hover:text-brand-700"
-                    >
-                      <Download className="h-3.5 w-3.5" /> Tải xuống
-                    </button>
+                    <Button variant="tinted" size="sm">
+                      <Download aria-hidden="true" /> Tải xuống
+                    </Button>
                   </div>
                 )
               })}

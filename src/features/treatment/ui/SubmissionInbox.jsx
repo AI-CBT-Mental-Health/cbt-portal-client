@@ -27,7 +27,17 @@ import {
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Badge, Button, Card, CardContent, Input, Label, Textarea } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  EditorialTabBar,
+  Input,
+  Label,
+  Slider,
+  Textarea,
+} from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { useAiThoughtCoach } from '@/features/ai/data/useAi'
 import { useGradeSubmission, useSubmissions } from '@/features/treatment/data/useSubmissions'
@@ -93,40 +103,21 @@ export function SubmissionInbox() {
       {/* Tabs + search */}
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
-          <div className="flex gap-2" role="tablist" aria-label="Lọc bài nộp">
-            {[
+          <EditorialTabBar
+            active={tab}
+            onChange={setTab}
+            tabs={[
               {
                 id: 'pending',
-                label: 'Cần chấm',
-                count: submissions.filter((s) => s.status === 'pending').length,
+                label: `Cần chấm · ${submissions.filter((s) => s.status === 'pending').length}`,
               },
               {
                 id: 'graded',
-                label: 'Đã chấm',
-                count: submissions.filter((s) => s.status === 'graded').length,
+                label: `Đã chấm · ${submissions.filter((s) => s.status === 'graded').length}`,
               },
-              { id: 'all', label: 'Tất cả', count: submissions.length },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  'flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm transition',
-                  tab === t.id
-                    ? 'bg-brand-500 text-white'
-                    : 'text-[var(--color-muted)] hover:bg-brand-50',
-                )}
-              >
-                {t.label}
-                <Badge variant={tab === t.id ? 'brand' : 'info'} className="ml-1">
-                  {t.count}
-                </Badge>
-              </button>
-            ))}
-          </div>
+              { id: 'all', label: `Tất cả · ${submissions.length}` },
+            ]}
+          />
           <div className="relative min-w-[200px] max-w-xs flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
             <Input
@@ -152,16 +143,16 @@ export function SubmissionInbox() {
             </Card>
           ) : (
             filtered.map((s) => (
-              <button
+              <Button
                 key={s.id}
-                type="button"
+                variant="ghost"
                 aria-current={selected?.id === s.id}
                 onClick={() => setSelectedId(s.id)}
                 className={cn(
-                  'w-full rounded-lg border p-3 text-left transition',
+                  'h-auto w-full flex-col items-stretch rounded-2xl p-3 text-left font-normal whitespace-normal',
                   selected?.id === s.id
-                    ? 'border-brand-500 bg-brand-50'
-                    : 'border-[var(--color-border)] hover:border-brand-300',
+                    ? 'bg-brand-50 ring-1 ring-brand-200 hover:bg-brand-50'
+                    : 'bg-white ring-1 ring-slate-900/[0.06] hover:bg-slate-50',
                 )}
               >
                 <div className="flex items-center gap-2">
@@ -182,7 +173,7 @@ export function SubmissionInbox() {
                   <Clock className="h-3 w-3" />
                   {s.submittedAt ? formatDate(s.submittedAt) : '—'}
                 </div>
-              </button>
+              </Button>
             ))
           )}
         </div>
@@ -330,13 +321,14 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
             <div className="space-y-2">
               <Label htmlFor={`score-${submission.id}`}>Điểm (0-100)</Label>
               <div className="flex items-center gap-3">
-                <input
+                <Slider
                   id={`score-${submission.id}`}
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={score}
-                  onChange={(e) => setScore(Number(e.target.value))}
+                  aria-label="Điểm"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[score]}
+                  onValueChange={([v]) => setScore(v)}
                   className="flex-1"
                 />
                 <span className="w-12 text-right text-2xl font-bold text-brand-700">{score}</span>

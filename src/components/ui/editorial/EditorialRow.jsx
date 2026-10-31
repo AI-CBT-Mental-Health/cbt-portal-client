@@ -33,7 +33,8 @@ export function EditorialRow({
   className,
   ...props
 }) {
-  const padding = size === 'sm' ? 'py-3' : size === 'lg' ? 'py-6' : 'py-5'
+  // iOS list cell: ~56px tall for a two-line row (md), 44px for one line (sm).
+  const padding = size === 'sm' ? 'py-2.5' : size === 'lg' ? 'py-5' : 'py-3.5'
 
   /**
    * Đang nằm trong `EditorialRowList` → mặc định render `<li>` để `<ol>` có
@@ -44,7 +45,7 @@ export function EditorialRow({
 
   // Trong list, `divide-y` của EditorialRowList đã vẽ vạch giữa các hàng —
   // thêm border-b ở đây sẽ ra vạch đôi.
-  const border = divider === 'none' || inList ? '' : 'border-b border-slate-200'
+  const border = divider === 'none' || inList ? '' : 'border-b border-slate-900/[0.06]'
 
   return (
     <Tag

@@ -53,21 +53,18 @@ export function AdminStatsPage() {
           em="nền tảng"
           description="Các con số hiển thị ở 'StatsRow' trên landing."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Thêm số liệu
-        </button>
+        </Button>
       </div>
 
-      <EditorialSection
-        title="Danh sách số liệu"
-        meta={`${items.length} mục`}
-        animationDelay={120}
-      >
+      <EditorialSection title="Danh sách số liệu" meta={`${items.length} mục`} animationDelay={120}>
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy số liệu." />
         ) : items.length === 0 ? (
@@ -80,41 +77,42 @@ export function AdminStatsPage() {
             {items.map((s) => (
               <EditorialRow key={s.id}>
                 <div className="flex items-center gap-4">
-                  <Badge variant="brand" className="shrink-0">{s.key}</Badge>
+                  <Badge variant="brand" className="shrink-0">
+                    {s.key}
+                  </Badge>
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="text-[15px] font-medium text-slate-900"
-                    >
-                      {s.label}
-                    </div>
+                    <div className="text-[15px] font-medium text-slate-900">{s.label}</div>
                     <div className="mt-0.5 text-[12px] text-slate-500">
                       Value:{' '}
                       <strong className="text-brand-700">
-                        {s.value}{s.suffix || ''}
+                        {s.value}
+                        {s.suffix || ''}
                       </strong>
                       {s.source && <> · Nguồn: {s.source}</>}
                       {s.icon && <> · Icon: {s.icon}</>}
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setEditing(s)}
                       aria-label="Sửa"
-                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      variant="tinted"
+                      size="sm"
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Sửa
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => handleDelete(s)}
                       aria-label="Xoá"
-                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                      variant="destructive-tinted"
+                      size="sm"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </EditorialRow>
@@ -181,33 +179,72 @@ function StatModal({ initial, onClose, createMut, updateMut }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="k">Key * (vd: therapists, sessions, satisfaction)</Label>
-            <Input id="k" value={form.key} onChange={(e) => update({ key: e.target.value })} required maxLength={64} disabled={!isNew} />
+            <Input
+              id="k"
+              value={form.key}
+              onChange={(e) => update({ key: e.target.value })}
+              required
+              maxLength={64}
+              disabled={!isNew}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lbl">Label * (vd: "Tham vấn viên")</Label>
-            <Input id="lbl" value={form.label} onChange={(e) => update({ label: e.target.value })} required maxLength={255} />
+            <Input
+              id="lbl"
+              value={form.label}
+              onChange={(e) => update({ label: e.target.value })}
+              required
+              maxLength={255}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="v">Giá trị</Label>
-              <Input id="v" type="number" value={form.value} onChange={(e) => update({ value: e.target.value })} />
+              <Input
+                id="v"
+                type="number"
+                value={form.value}
+                onChange={(e) => update({ value: e.target.value })}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="sf">Hậu tố (vd: %, +, K)</Label>
-              <Input id="sf" value={form.suffix} onChange={(e) => update({ suffix: e.target.value })} maxLength={20} />
+              <Input
+                id="sf"
+                value={form.suffix}
+                onChange={(e) => update({ suffix: e.target.value })}
+                maxLength={20}
+              />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="ic">Icon (lucide-react name)</Label>
-              <Input id="ic" value={form.icon} onChange={(e) => update({ icon: e.target.value })} placeholder="Users, Heart, Award, ..." maxLength={100} />
+              <Input
+                id="ic"
+                value={form.icon}
+                onChange={(e) => update({ icon: e.target.value })}
+                placeholder="Users, Heart, Award, ..."
+                maxLength={100}
+              />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="sr">Nguồn (vd: "Theo khảo sát 2024")</Label>
-              <Input id="sr" value={form.source} onChange={(e) => update({ source: e.target.value })} maxLength={255} />
+              <Input
+                id="sr"
+                value={form.source}
+                onChange={(e) => update({ source: e.target.value })}
+                maxLength={255}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{isNew ? 'Thêm' : 'Lưu'}</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+              Huỷ
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isNew ? 'Thêm' : 'Lưu'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

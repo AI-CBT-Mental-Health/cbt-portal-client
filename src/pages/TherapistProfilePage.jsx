@@ -10,6 +10,8 @@ import { ModalitiesProfileFields, OverviewProfileFields } from './TherapistProfi
 
 import { useToastStore } from '@/app/providers/toastStore'
 import {
+  Alert,
+  Badge,
   Button,
   EditorialHero,
   EditorialSection,
@@ -17,6 +19,8 @@ import {
   EditorialTabBar,
   FileUpload,
   Input,
+  Label,
+  Textarea,
 } from '@/components/ui'
 import { getCurrentUser } from '@/data/mockAuth'
 import {
@@ -26,6 +30,9 @@ import {
 } from '@/features/counselors/data/useCounselors'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
+import { cn } from '@/lib/utils'
+
+const STAT_BADGE = 'border-0 bg-slate-900/[0.05] text-slate-700'
 
 /**
  * @file TherapistProfilePage — therapist profile với bốn tabs clinical (editorial).
@@ -175,66 +182,54 @@ export function TherapistProfilePage() {
   ]
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
       <EditorialHero
-        eyebrow="Cá nhân."
+        className="max-w-none"
         title="Hồ sơ"
         em="của tôi"
-        description="Quản lý thông tin cá nhân, chuyên môn và hồ sơ công khai."
+        description="Đây là cách khách hàng nhìn thấy bạn khi chọn tham vấn viên."
       />
 
-      {/* Profile card — editorial */}
-      <section
-        className="ed-rise border-y border-slate-200 py-8"
-        style={{ animationDelay: '80ms' }}
-      >
-        <div className="flex flex-col gap-6 sm:flex-row">
-          <div className="mx-auto h-24 w-24 shrink-0 sm:mx-0">
-            <div
-              className="flex h-full w-full items-center justify-center rounded-full text-3xl font-medium text-white"
-              style={{
-                backgroundColor: 'var(--color-brand-500, #0f766e)',
-                }}
-            >
-              {counselor?.fullName?.charAt(0) ?? user?.fullName?.charAt(0) ?? 'T'}
-            </div>
+      {/* Protagonist: the public identity card clients see. */}
+      <section className="cbt-surface ed-rise p-6 sm:p-8" style={{ animationDelay: '80ms' }}>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <div
+            aria-hidden="true"
+            className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-brand-600 text-4xl font-semibold text-white sm:mx-0"
+          >
+            {counselor?.fullName?.charAt(0) ?? user?.fullName?.charAt(0) ?? 'T'}
           </div>
-          <div className="flex-1 space-y-3 text-center sm:text-left">
+          <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
             <div>
-              <h2
-                className="text-[28px] font-medium leading-tight tracking-[-0.015em] text-slate-900"
-              >
+              <h2 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-slate-900">
                 {counselor?.fullName ?? user?.fullName ?? 'Tham vấn viên'}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-[15px] text-slate-500">
                 {counselor?.title ?? user?.title ?? 'Chuyên gia CBT'}
               </p>
             </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-slate-500 sm:justify-start">
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3 w-3" style={{ color: '#f59e0b' }} />
-                <span className="font-medium text-slate-900">{counselor?.rating ?? 0}</span>
-                /5
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Users className="h-3 w-3" />
-                {counselor?.totalSessions ?? 0} buổi
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Briefcase className="h-3 w-3" />
-                {counselor?.experience ?? 0}+ năm KN
-              </span>
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <Badge variant="outline" className={STAT_BADGE}>
+                <Star className="h-3 w-3 text-amber-500" aria-hidden="true" />
+                <span className="tabular-nums">{counselor?.rating ?? 0}</span>/5
+              </Badge>
+              <Badge variant="outline" className={STAT_BADGE}>
+                <Users className="h-3 w-3" aria-hidden="true" />
+                <span className="tabular-nums">{counselor?.totalSessions ?? 0}</span> buổi
+              </Badge>
+              <Badge variant="outline" className={STAT_BADGE}>
+                <Briefcase className="h-3 w-3" aria-hidden="true" />
+                <span className="tabular-nums">{counselor?.experience ?? 0}</span>+ năm KN
+              </Badge>
               {counselor?.crisisCompetent && (
-                <span className="inline-flex items-center gap-1 text-rose-700">
-                  <Shield className="h-3 w-3" />
-                  Crisis Competent
-                </span>
+                <Badge variant="danger">
+                  <Shield className="h-3 w-3" aria-hidden="true" />
+                  Xử lý khủng hoảng
+                </Badge>
               )}
             </div>
-
             {counselor?.bio && (
-              <p className="text-[14px] leading-relaxed text-slate-700">{counselor.bio}</p>
+              <p className="text-[15px] leading-relaxed text-slate-700">{counselor.bio}</p>
             )}
           </div>
         </div>
@@ -242,14 +237,10 @@ export function TherapistProfilePage() {
 
       <EditorialTabBar tabs={TABS} active={activeTab} onChange={setActiveTab} />
 
-      {/* Tab content */}
       {sectionError && (
-        <div
-          role="alert"
-          className="border-l border-rose-300 bg-rose-50 px-3 py-2 text-[13px] text-rose-700"
-        >
+        <Alert variant="error" role="alert" className="rounded-xl">
           {sectionError}
-        </div>
+        </Alert>
       )}
       {activeTab === 'overview' && (
         <OverviewTab
@@ -328,7 +319,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
       <div className="flex justify-end gap-2">
         {editing ? (
           <>
-            <Button type="button" variant="outline" onClick={onEdit}>
+            <Button type="button" variant="tinted" onClick={onEdit}>
               Huỷ
             </Button>
             <Button type="button" variant="brand" disabled={isSaving} onClick={onSave}>
@@ -336,7 +327,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" onClick={onEdit}>
+          <Button type="button" variant="tinted" onClick={onEdit}>
             Chỉnh sửa tổng quan
           </Button>
         )}
@@ -348,7 +339,10 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
         </p>
         <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 text-[12px] text-slate-500">
           {(counselor.specialty || []).map((s) => (
-            <span key={s} className="border-b border-slate-300 pb-0.5">
+            <span
+              key={s}
+              className="rounded-full bg-brand-600/10 px-2.5 py-0.5 font-medium text-brand-700"
+            >
               {s}
             </span>
           ))}
@@ -423,7 +417,7 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
       <div className="flex justify-end gap-2">
         {editing ? (
           <>
-            <Button type="button" variant="outline" onClick={onEdit}>
+            <Button type="button" variant="tinted" onClick={onEdit}>
               Huỷ
             </Button>
             <Button type="button" variant="brand" disabled={isSaving} onClick={onSave}>
@@ -431,7 +425,7 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" onClick={onEdit}>
+          <Button type="button" variant="tinted" onClick={onEdit}>
             Chỉnh sửa bằng cấp & chứng chỉ
           </Button>
         )}
@@ -473,7 +467,7 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
                 ))}
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="destructive-tinted"
                   onClick={() =>
                     onChange(
                       'education',
@@ -487,7 +481,7 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
             ))}
             <Button
               type="button"
-              variant="outline"
+              variant="tinted"
               onClick={() =>
                 onChange('education', [
                   ...education,
@@ -498,9 +492,12 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
               Thêm bằng cấp
             </Button>
           </div>
-          <label className="block text-sm text-slate-600">
-            Chứng chỉ (mỗi dòng một chứng chỉ)
-            <textarea
+          <div className="space-y-1.5">
+            <Label htmlFor="therapist-certifications" className="text-[13px] text-slate-600">
+              Chứng chỉ (mỗi dòng một chứng chỉ)
+            </Label>
+            <Textarea
+              id="therapist-certifications"
               rows={4}
               value={certifications.join('\n')}
               onChange={(event) =>
@@ -512,24 +509,19 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
                     .filter(Boolean),
                 )
               }
-              className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
             />
-          </label>
+          </div>
         </div>
       )}
       <EditorialSection eyebrow="Học vấn." title="Hành trình đào tạo" animationDelay={120}>
         {(counselor.education || []).length > 0 ? (
-          <ol className="divide-y divide-slate-200">
+          <ol className="divide-y divide-slate-900/[0.06]">
             {(counselor.education || []).map((e, i) => (
               <li key={i} className="py-4">
                 <div className="flex items-baseline gap-3">
                   <GraduationCap className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
                   <div className="flex-1">
-                    <div
-                      className="text-[16px] font-medium text-slate-900"
-                    >
-                      {e.degree}
-                    </div>
+                    <div className="text-[16px] font-medium text-slate-900">{e.degree}</div>
                     <div className="mt-1 text-[12px] text-slate-500">
                       {e.institution} · {e.year}
                     </div>
@@ -545,7 +537,7 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
 
       <EditorialSection eyebrow="Chứng chỉ." title="Chứng chỉ hành nghề" animationDelay={180}>
         {(counselor.certifications || []).length > 0 ? (
-          <ol className="divide-y divide-slate-200">
+          <ol className="divide-y divide-slate-900/[0.06]">
             {(counselor.certifications || []).map((c, i) => (
               <li key={i} className="py-3">
                 <div className="flex items-baseline gap-3">
@@ -596,7 +588,7 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
       <div className="flex justify-end gap-2">
         {editing ? (
           <>
-            <Button type="button" variant="outline" onClick={onEdit}>
+            <Button type="button" variant="tinted" onClick={onEdit}>
               Huỷ
             </Button>
             <Button type="button" variant="brand" disabled={isSaving} onClick={onSave}>
@@ -604,7 +596,7 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
             </Button>
           </>
         ) : (
-          <Button type="button" variant="outline" onClick={onEdit}>
+          <Button type="button" variant="tinted" onClick={onEdit}>
             Chỉnh sửa phương pháp
           </Button>
         )}
@@ -619,16 +611,12 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
         className="border-b-0"
       >
         {modalities.length > 0 ? (
-          <ol className="divide-y divide-slate-200">
+          <ol className="divide-y divide-slate-900/[0.06]">
             {modalities.map((modality, index) => (
               <li key={`${modality}-${index}`} className="py-4">
                 <div className="flex items-baseline gap-3">
                   <Sparkles className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
-                  <span
-                    className="text-[16px] font-medium text-slate-900"
-                  >
-                    {modality}
-                  </span>
+                  <span className="text-[16px] font-medium text-slate-900">{modality}</span>
                 </div>
               </li>
             ))}
@@ -704,9 +692,9 @@ function AvailabilityTab({ counselor, userId }) {
       className="border-b-0"
     >
       {error && (
-        <div className="mb-4 border-l border-rose-300 bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
+        <Alert variant="error" role="alert" className="mb-4 rounded-xl">
           {error}
-        </div>
+        </Alert>
       )}
       <div className="grid gap-2 sm:grid-cols-7">
         {[0, 1, 2, 3, 4, 5, 6].map((d) => {
@@ -727,20 +715,22 @@ function AvailabilityTab({ counselor, userId }) {
                       new Date(s.scheduledAt).getDate() === day.getDate() &&
                       new Date(s.scheduledAt).getHours() === h,
                   )
+                  const time = `${h.toString().padStart(2, '0')}:00`
                   return (
-                    <button
+                    <Button
                       key={h}
-                      type="button"
+                      size="sm"
+                      variant={slot ? 'tinted' : 'ghost'}
+                      aria-pressed={Boolean(slot)}
+                      aria-label={`${label} ${day.getDate()}/${day.getMonth() + 1} ${time}${slot ? ' — đang mở, bấm để xoá' : ' — bấm để mở'}`}
                       onClick={() => (slot ? handleRemove(slot.id) : handleQuickAdd(day, h))}
-                      className={`w-full border-b py-1 text-center text-[12px] tabular-nums transition ${
-                        slot
-                          ? 'border-rose-300 text-rose-600 hover:border-rose-500'
-                          : 'border-slate-200 text-slate-400 hover:border-brand-400 hover:text-brand-700'
-                      }`}
+                      className={cn(
+                        'h-8 w-full rounded-lg tabular-nums',
+                        !slot && 'bg-slate-900/[0.035] text-slate-500 hover:text-brand-700',
+                      )}
                     >
-                      {h.toString().padStart(2, '0')}:00
-                      {slot && ' ✓'}
-                    </button>
+                      {time}
+                    </Button>
                   )
                 })}
               </div>

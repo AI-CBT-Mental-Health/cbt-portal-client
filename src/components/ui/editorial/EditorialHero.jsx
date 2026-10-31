@@ -1,22 +1,24 @@
-import { useInRouterContext, Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router-dom'
 
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
- * @file EditorialHero — page header dùng chung cho mọi trang role.
+ * @file EditorialHero — large-title header dùng chung cho mọi trang role.
  *
- * Apple-style hierarchy: một tiêu đề rõ ràng (h1, tracking âm, text-balance),
- * một dòng mô tả, tối đa một hành động chính. Từ nhấn (`em`) chỉ đổi sang màu
- * thương hiệu đặc (gradient chữ trên nền sage không đạt tương phản AA).
+ * Cùng hệ chữ với `ClientPageHeader` (iOS "large title"): một tiêu đề đậm
+ * 36-48px tracking âm, một câu mô tả 18px, tối đa một hành động chính. Từ nhấn
+ * (`em`) chỉ đổi sang màu thương hiệu đặc (gradient chữ không đạt AA).
  *
- * CTA dùng <Link> khi nằm trong Router (điều hướng SPA, không tải lại trang)
- * và rơi về <a> khi render ngoài Router (vd. test render tĩnh).
+ * `cta` là shadcn `Button` (`asChild`) bọc `<Link>` khi nằm trong Router và
+ * `<a>` khi render ngoài Router (vd. test render tĩnh).
+ * `actions` (slot) dùng khi trang cần nút thao tác thật (mở dialog, xuất file).
  *
  * @example
  *   <EditorialHero
- *     title="Đường đi"
- *     em="của bạn"
- *     description="Số đo cảm xúc hôm nay."
+ *     title="Hôm nay"
+ *     description="Ba buổi hẹn và một cảnh báo cần xem."
  *     cta={{ label: 'Mở lịch hẹn', href: '/therapist/schedule' }}
  *   />
  */
@@ -26,36 +28,23 @@ export function EditorialHero({
   em, // từ nhấn đặt cuối title
   description,
   cta, // { label, href }
+  actions,
   className,
   ...props
 }) {
   const inRouter = useInRouterContext()
-  const ctaClass =
-    'group mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white shadow-glow-brand transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-700 active:scale-[0.97]'
   const ctaContent = (
     <>
       {cta?.label}
-      <svg
-        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
-      </svg>
+      <ArrowRight aria-hidden="true" />
     </>
   )
 
   return (
-    <section className={cn('ed-rise mx-auto max-w-4xl', className)} {...props}>
+    <section className={cn('ed-rise mx-auto w-full max-w-4xl', className)} {...props}>
       {eyebrow && <div className="mb-2 text-sm font-semibold text-brand-700">{eyebrow}</div>}
 
-      <h1 className="text-balance text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-4xl">
+      <h1 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-slate-900 sm:text-5xl">
         {title}
         {em && (
           <>
@@ -66,19 +55,25 @@ export function EditorialHero({
       </h1>
 
       {description && (
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">{description}</p>
+        <p className="mt-3 max-w-2xl text-pretty text-lg leading-snug text-slate-600">
+          {description}
+        </p>
       )}
 
-      {cta?.href &&
-        (inRouter ? (
-          <Link to={cta.href} className={ctaClass}>
-            {ctaContent}
-          </Link>
-        ) : (
-          <a href={cta.href} className={ctaClass}>
-            {ctaContent}
-          </a>
-        ))}
+      {(cta?.href || actions) && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {cta?.href && (
+            <Button asChild variant="brand" className="rounded-full">
+              {inRouter ? (
+                <Link to={cta.href}>{ctaContent}</Link>
+              ) : (
+                <a href={cta.href}>{ctaContent}</a>
+              )}
+            </Button>
+          )}
+          {actions}
+        </div>
+      )}
     </section>
   )
 }

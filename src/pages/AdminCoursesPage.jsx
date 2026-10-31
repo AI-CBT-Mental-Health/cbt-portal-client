@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
-import { Alert, Badge, EditorialHero, EditorialSection } from '@/components/ui'
+import { Alert, Badge, Button, EditorialHero, EditorialSection } from '@/components/ui'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import {
   useCloneCurriculum,
@@ -154,19 +154,17 @@ export function AdminCoursesPage() {
         animationDelay={220}
         meta={
           <div className="flex items-center gap-3">
-            <span className="text-[11px] text-slate-400 tabular-nums">
-              {curricula.length} bộ
-            </span>
-            <button
-              type="button"
+            <span className="text-[11px] text-slate-400 tabular-nums">{curricula.length} bộ</span>
+            <Button
+              variant="brand"
+              size="sm"
               onClick={handleOpenCreate}
               disabled={createMutation.isPending}
-              className="group inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[13px] font-medium text-[var(--color-text)] transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
               data-testid="admin-courses-add"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus aria-hidden="true" />
               Thêm chương trình giảng dạy mới
-            </button>
+            </Button>
           </div>
         }
       >
@@ -185,7 +183,7 @@ export function AdminCoursesPage() {
                 {pageCurricula.map((c, i) => (
                   <div
                     key={c.id}
-                    className="ed-rise space-y-3 border border-slate-200 p-5"
+                    className="ed-rise cbt-surface space-y-3 p-5"
                     style={{ animationDelay: `${240 + (offset + i) * 60}ms` }}
                   >
                     <div className="flex min-w-0 flex-wrap items-start gap-2">
@@ -194,9 +192,7 @@ export function AdminCoursesPage() {
                       </Badge>
                     </div>
 
-                    <div
-                      className="line-clamp-2 text-[18px] font-medium leading-tight text-slate-900"
-                    >
+                    <div className="line-clamp-2 text-[18px] font-medium leading-tight text-slate-900">
                       {c.title}
                     </div>
                     <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-500">
@@ -233,9 +229,7 @@ export function AdminCoursesPage() {
                     </div>
 
                     <div>
-                      <p className="mb-1 text-[11px] font-bold text-slate-400">
-                        Techniques
-                      </p>
+                      <p className="mb-1 text-[11px] font-bold text-slate-400">Techniques</p>
                       <div className="flex flex-wrap gap-1">
                         {c.techniques?.slice(0, 3).map((t) => (
                           <Badge key={t} variant="info" className="text-[11px]">
@@ -253,31 +247,31 @@ export function AdminCoursesPage() {
 
                     {/* Action group — inline-link underline pattern (giống
                     QuestionBankPage). Xoá dùng text-rose-700 cho cảnh báo. */}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 pt-2 text-[13px]">
-                      <button
-                        type="button"
+                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-900/[0.06] pt-3">
+                      <Button
+                        variant="tinted"
+                        size="sm"
                         onClick={() => setEditing(c)}
                         disabled={updateMutation.isPending}
-                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
                       >
-                        <Pencil className="h-3.5 w-3.5" /> Sửa
-                      </button>
-                      <button
-                        type="button"
+                        <Pencil aria-hidden="true" /> Sửa
+                      </Button>
+                      <Button
+                        variant="tinted"
+                        size="sm"
                         onClick={() => handleClone(c)}
                         disabled={cloneMutation.isPending}
-                        className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
                       >
-                        <Copy className="h-3.5 w-3.5" /> Nhân bản
-                      </button>
-                      <button
-                        type="button"
+                        <Copy aria-hidden="true" /> Nhân bản
+                      </Button>
+                      <Button
+                        variant="destructive-tinted"
+                        size="sm"
                         onClick={() => setDeletingId(c.id)}
                         disabled={deleteMutation.isPending}
-                        className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700 disabled:opacity-50"
                       >
-                        <Trash2 className="h-3.5 w-3.5" /> Xoá
-                      </button>
+                        <Trash2 aria-hidden="true" /> Xoá
+                      </Button>
                     </div>
 
                     {/* ConfirmAction hiển thị inline ngay dưới action group —

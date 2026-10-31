@@ -6,9 +6,11 @@ import { EditorialRow } from './EditorialRow'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 
+// Hairline giống list iOS (và `cbt-surface` của client): đen 6% thay cho
+// slate-200 đặc, để vạch tự hoà vào bề mặt.
 const DIVIDE_COLORS = {
-  slate: 'divide-slate-200',
-  rose: 'divide-rose-200',
+  slate: 'divide-slate-900/[0.06]',
+  rose: 'divide-rose-900/[0.08]',
 }
 
 /**
@@ -92,7 +94,7 @@ export function EditorialRowList({
   const divideClass = DIVIDE_COLORS[divideColor] ?? DIVIDE_COLORS.slate
   const Tag = as
   // Inset grouped: một bề mặt trắng bo góc chứa cả nhóm, hairline giữa các hàng.
-  const surfaceClass = 'overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/[0.06]'
+  const surfaceClass = 'cbt-surface overflow-hidden'
   const isListTag = as === 'ol' || as === 'ul'
 
   const rendered = useMemo(

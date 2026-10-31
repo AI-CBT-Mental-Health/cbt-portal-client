@@ -15,6 +15,7 @@
 import { Activity, Database, Gauge, RefreshCw, Server } from 'lucide-react'
 
 import {
+  Button,
   EditorialCallout,
   EditorialHero,
   EditorialSection,
@@ -50,13 +51,7 @@ export function AdminMonitoringPage() {
       severity: dbOk ? null : ready ? 'severe' : null,
     },
     {
-      value: redis
-        ? redisDown
-          ? 'Mất kết nối'
-          : redisDisabled
-            ? 'Đã tắt'
-            : 'Kết nối'
-        : null,
+      value: redis ? (redisDown ? 'Mất kết nối' : redisDisabled ? 'Đã tắt' : 'Kết nối') : null,
       caption: 'Redis cache',
       Icon: Server,
       severity: redisDown ? 'moderately_severe' : null,
@@ -125,7 +120,11 @@ export function AdminMonitoringPage() {
           {stats.map((k) => {
             const Icon = k.Icon
             return (
-              <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '240ms' }}>
+              <div
+                key={k.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '240ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
@@ -152,15 +151,10 @@ export function AdminMonitoringPage() {
               : '—'}
           </span>
           <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="inline-flex items-center gap-1.5 transition hover:text-slate-600 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3 w-3 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <Button variant="tinted" size="sm" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={isFetching ? 'animate-spin' : undefined} aria-hidden="true" />
             {isFetching ? 'Đang kiểm tra' : 'Kiểm tra lại'}
-          </button>
+          </Button>
         </div>
       </EditorialSection>
 
@@ -186,9 +180,7 @@ export function AdminMonitoringPage() {
               >
                 {e.path}
               </code>
-              <span className="shrink-0 text-[11px] text-slate-400">
-                {e.purpose}
-              </span>
+              <span className="shrink-0 text-[11px] text-slate-400">{e.purpose}</span>
             </div>
           ))}
         </div>

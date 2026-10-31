@@ -29,7 +29,6 @@ import {
   Menu,
   Play,
   Trash2,
-  X,
   ChevronDown,
   Activity,
   ScrollText,
@@ -38,6 +37,16 @@ import {
 import { useState } from 'react'
 import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom'
 
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/feedback'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import { useLogout } from '@/features/auth/data/useAuth'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
 import { cn } from '@/lib/utils'
@@ -525,15 +534,16 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
   const [open, setOpen] = useState(Boolean(hasActiveChild))
   return (
     <div className="mb-3 last:mb-0">
-      <button
+      <Button
         type="button"
+        variant="ghost"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={cn(
-          'flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors',
+          'h-auto min-h-11 w-full justify-start gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold active:scale-[0.98]',
           open
-            ? 'bg-[var(--color-surface-2)] text-[var(--color-text)]'
-            : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text)]',
+            ? 'bg-slate-900/[0.04] text-[var(--color-text)]'
+            : 'text-[var(--color-muted)] hover:bg-slate-900/5 hover:text-[var(--color-text)]',
         )}
       >
         {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
@@ -541,7 +551,7 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
         <ChevronDown
           className={cn('h-3.5 w-3.5 transition-transform duration-200', open && 'rotate-180')}
         />
-      </button>
+      </Button>
       {open && (
         <nav className="mt-1 flex flex-col gap-1 pl-1">
           {group.children.map((item) => {
@@ -554,52 +564,95 @@ function MobileNavGroup({ group, renderItem, onNavigate }) {
   )
 }
 
-function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }) {
+/** Hamburger trigger dùng chung cho Client + Staff mobile sheet. */
+function MobileMenuTrigger({ className }) {
   return (
-    <details className="lg:hidden [&_summary::-webkit-details-marker]:hidden">
-      <summary
+    <SheetTrigger asChild>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         aria-label="Mở menu"
-        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-700 transition-[background-color,transform] duration-150 hover:bg-slate-900/5 active:scale-[0.94]"
+        className={cn('rounded-full text-slate-700 active:scale-[0.94]', className)}
       >
         <Menu className="h-5 w-5" />
-      </summary>
-      <div className="absolute inset-x-2 top-full z-50 mt-1 max-h-[calc(100vh-4rem)] origin-top animate-slide-down-fade overflow-y-auto rounded-3xl bg-white/90 p-3 shadow-[0_16px_48px_rgba(0,0,0,0.16)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150">
-        {/* Header — gợi ý bấm group để mở rộng */}
-        <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2">
-          <span className="px-3 text-xs font-semibold text-[var(--color-muted)]">
-            Menu · bấm group để mở rộng
-          </span>
-          <button
-            type="button"
-            aria-label="Đóng menu"
-            onClick={(e) => {
-              e.preventDefault()
-              e.currentTarget.closest('details')?.removeAttribute('open')
-            }}
-            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--color-surface-2)]"
-          >
-            <X className="h-4 w-4 text-[var(--color-muted)]" />
-          </button>
-        </div>
-        {/* Section "Chính" — top-level items trước (vd Dashboard) */}
+      </Button>
+    </SheetTrigger>
+  )
+}
+
+/** Mục "Tài khoản" + Đăng xuất ở cuối sheet — dùng chung 2 shell. */
+function MobileAccountSection({ secondaryItems, onLogout, onNavigate }) {
+  return (
+    <>
+      {secondaryItems.length > 0 && (
+        <>
+          <Separator className="my-3 bg-slate-900/[0.06]" />
+          <div className="mb-1 px-3 text-xs font-semibold text-[var(--color-muted)]">Tài khoản</div>
+          <nav className="flex flex-col gap-1" aria-label="Tài khoản">
+            {secondaryItems.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-[background-color,transform] duration-150 active:scale-[0.98]',
+                      isActive
+                        ? 'bg-brand-50 text-brand-700'
+                        : 'text-[var(--color-text)] hover:bg-slate-900/5',
+                    )
+                  }
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </NavLink>
+              )
+            })}
+          </nav>
+        </>
+      )}
+      <Separator className="my-3 bg-slate-900/[0.06]" />
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={onLogout}
+        className="h-11 w-full justify-start gap-2 rounded-xl px-3 text-sm font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+      >
+        <LogOut className="h-4 w-4" /> Đăng xuất
+      </Button>
+    </>
+  )
+}
+
+function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }) {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <MobileMenuTrigger className="lg:hidden" />
+      <SheetContent
+        side="left"
+        className="w-[min(20rem,85vw)] gap-0 overflow-y-auto border-r-0 bg-white/95 p-4 backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
+      >
+        <SheetHeader className="px-1 pb-3 pt-1">
+          <SheetTitle className="text-lg font-semibold tracking-[-0.01em]">Menu</SheetTitle>
+          <SheetDescription className="text-xs">Bấm nhóm để mở rộng</SheetDescription>
+        </SheetHeader>
+
         {topLevelItems.length > 0 && (
           <>
-            <div className="mb-1 px-3 text-xs font-semibold text-[var(--color-muted)]">Chính</div>
-            <nav className="flex flex-col gap-1">
+            <nav className="flex flex-col gap-1" aria-label="Chính">
               {topLevelItems.map((item) => (
-                <ClientNavLink
-                  key={item.to}
-                  item={item}
-                  variant="mobile"
-                  onNavigate={() => document.querySelector('details[open] summary')?.click()}
-                />
+                <ClientNavLink key={item.to} item={item} variant="mobile" onNavigate={close} />
               ))}
             </nav>
-            <div className="my-2 h-px bg-[var(--color-border)]" />
+            <Separator className="my-3 bg-slate-900/[0.06]" />
           </>
         )}
 
-        {/* Mega-groups — collapse: chỉ hiện children khi user bấm header */}
         {navGroups.map((group) => (
           <MobileNavGroup
             key={group.id}
@@ -607,54 +660,17 @@ function ClientMobileMenu({ topLevelItems, navGroups, secondaryItems, onLogout }
             renderItem={(item, onNavigate) => (
               <ClientNavLink item={item} variant="mobile" onNavigate={onNavigate} />
             )}
-            onNavigate={() => document.querySelector('details[open] summary')?.click()}
+            onNavigate={close}
           />
         ))}
 
-        {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
-        {secondaryItems.length > 0 && (
-          <>
-            <div className="my-2 h-px bg-[var(--color-border)]" />
-            <div className="mb-1 px-3 text-xs font-semibold text-[var(--color-muted)]">
-              Tài khoản
-            </div>
-            <nav className="flex flex-col gap-1">
-              {secondaryItems.map((item) => {
-                const Icon = item.icon
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => document.querySelector('details[open] summary')?.click()}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
-                        isActive
-                          ? 'bg-brand-50 text-brand-700'
-                          : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
-                      )
-                    }
-                  >
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </NavLink>
-                )
-              })}
-            </nav>
-          </>
-        )}
-
-        {/* Logout */}
-        <div className="my-2 h-px bg-[var(--color-border)]" />
-        <button
-          type="button"
-          onClick={onLogout}
-          className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
-        >
-          <LogOut className="h-4 w-4" /> Đăng xuất
-        </button>
-      </div>
-    </details>
+        <MobileAccountSection
+          secondaryItems={secondaryItems}
+          onLogout={onLogout}
+          onNavigate={close}
+        />
+      </SheetContent>
+    </Sheet>
   )
 }
 
@@ -713,11 +729,12 @@ function CollapsibleNavGroup({ group }) {
   }
   return (
     <div>
-      <button
+      <Button
         type="button"
+        variant="ghost"
         onClick={toggle}
         aria-expanded={isOpen}
-        className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-muted)] transition-[background-color,color,transform] duration-150 hover:bg-slate-900/5 hover:text-[var(--color-text)] active:scale-[0.98]"
+        className="h-auto min-h-10 w-full justify-start gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-muted)] hover:bg-slate-900/5 hover:text-[var(--color-text)] active:scale-[0.98]"
       >
         {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
         <span className="flex-1">{group.label}</span>
@@ -727,7 +744,7 @@ function CollapsibleNavGroup({ group }) {
             isOpen ? 'rotate-0' : '-rotate-90',
           )}
         />
-      </button>
+      </Button>
       {isOpen && (
         <div className="mt-0.5 space-y-0.5">
           {group.children.map((item) => (
@@ -846,105 +863,54 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
 
 function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role }) {
   const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
   return (
-    <details className="md:hidden [&_summary::-webkit-details-marker]:hidden">
-      <summary
-        aria-label="Mở menu"
-        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-700 transition-[background-color,transform] duration-150 hover:bg-slate-900/5 active:scale-[0.94]"
+    <Sheet open={open} onOpenChange={setOpen}>
+      <MobileMenuTrigger className="md:hidden" />
+      <SheetContent
+        side="left"
+        className="w-[min(18rem,85vw)] gap-0 overflow-y-auto border-r-0 bg-white/95 p-4 backdrop-blur-2xl backdrop-saturate-150 md:hidden"
       >
-        <Menu className="h-5 w-5" />
-      </summary>
-      <div className="fixed inset-y-0 left-0 z-50 w-72 animate-slide-down-fade overflow-y-auto rounded-r-3xl bg-white/90 p-4 shadow-[0_16px_48px_rgba(0,0,0,0.18)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-150">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex flex-col gap-1">
-            <img
-              src="/images/header-logo.png"
-              alt="MIND"
-              className="h-8 w-auto"
-              width="146"
-              height="36"
-            />
-            <div className="inline-block w-fit rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
+        <SheetHeader className="gap-2 px-1 pb-4 pt-1">
+          <img
+            src="/images/header-logo.png"
+            alt="MIND"
+            className="h-8 w-fit"
+            width="146"
+            height="36"
+          />
+          <SheetTitle asChild>
+            <span className="w-fit rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
               {ROLE_LABELS[role]}
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Đóng menu"
-            onClick={(e) => {
-              e.preventDefault()
-              e.currentTarget.closest('details')?.removeAttribute('open')
-            }}
-            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[var(--color-surface-2)]"
-          >
-            <X className="h-5 w-5 text-[var(--color-muted)]" />
-          </button>
-        </div>
+            </span>
+          </SheetTitle>
+          <SheetDescription className="sr-only">Điều hướng khu vực làm việc</SheetDescription>
+        </SheetHeader>
 
-        {/* Section "Chính" — admin render groups (collapsible), therapist/supervisor render flat. */}
-        {isGrouped
-          ? navGroups.map((group) => (
-              <MobileNavGroup
-                key={group.id}
-                group={group}
-                renderItem={(item, onNavigate) => (
-                  <StaffNavLink item={item} depth={0} onNavigate={onNavigate} />
-                )}
-                onNavigate={() => document.querySelector('details[open] summary')?.click()}
-              />
-            ))
-          : coreItems.map((item) => (
-              <StaffNavLink
-                key={item.to}
-                item={item}
-                depth={0}
-                onNavigate={() => document.querySelector('details[open] summary')?.click()}
-              />
-            ))}
+        <nav className="flex flex-col gap-1" aria-label="Chính">
+          {isGrouped
+            ? navGroups.map((group) => (
+                <MobileNavGroup
+                  key={group.id}
+                  group={group}
+                  renderItem={(item, onNavigate) => (
+                    <StaffNavLink item={item} depth={0} onNavigate={onNavigate} />
+                  )}
+                  onNavigate={close}
+                />
+              ))
+            : coreItems.map((item) => (
+                <StaffNavLink key={item.to} item={item} depth={0} onNavigate={close} />
+              ))}
+        </nav>
 
-        {/* Section "Tài khoản" — chỉ hiện nếu có secondary items */}
-        {secondaryItems.length > 0 && (
-          <>
-            <div className="my-3 h-px bg-[var(--color-border)]" />
-            <div className="mb-1 px-3 text-xs font-semibold text-[var(--color-muted)]">
-              Tài khoản
-            </div>
-            <nav className="flex flex-col gap-1">
-              {secondaryItems.map((item) => {
-                const Icon = item.icon
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => document.querySelector('details[open] summary')?.click()}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
-                        isActive
-                          ? 'bg-brand-50 text-brand-700'
-                          : 'text-[var(--color-text)] hover:bg-[var(--color-surface-2)]',
-                      )
-                    }
-                  >
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </NavLink>
-                )
-              })}
-            </nav>
-          </>
-        )}
-
-        {/* Logout */}
-        <div className="my-3 h-px bg-[var(--color-border)]" />
-        <button
-          type="button"
-          onClick={onLogout}
-          className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
-        >
-          <LogOut className="h-4 w-4" /> Đăng xuất
-        </button>
-      </div>
-    </details>
+        <MobileAccountSection
+          secondaryItems={secondaryItems}
+          onLogout={onLogout}
+          onNavigate={close}
+        />
+      </SheetContent>
+    </Sheet>
   )
 }

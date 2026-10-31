@@ -20,12 +20,30 @@
  * JSON đầy đủ.
  */
 import { useQueryClient } from '@tanstack/react-query'
-import { Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { ChevronRight, Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { EditorialEmpty, EditorialHero, EditorialSection } from '@/components/ui'
-import { Input } from '@/components/ui/input'
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  EditorialEmpty,
+  EditorialHero,
+  EditorialSection,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   useAuditLogs,
@@ -61,10 +79,6 @@ const COMMON_ENTITIES = ['user', 'handout', 'question', 'curriculum', 'article']
  * giữ được toàn bộ batch đã tải mà không kéo dài trang.
  */
 const FETCH_LIMIT = 200
-
-/** Class Tailwind cho select/date input — khớp với `Input` component. */
-const controlCls =
-  'h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500'
 
 export function AdminAuditLogsPage() {
   const qc = useQueryClient()
@@ -115,60 +129,41 @@ export function AdminAuditLogsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-4xl space-y-10 py-6 sm:py-8">
       <EditorialHero
+        className="max-w-none"
         title="Audit"
         em="logs"
-        description="Ai làm gì, khi nào, từ đâu — toàn bộ hoạt động ghi vào hệ thống."
+        description="Ai làm gì, khi nào, từ đâu. Toàn bộ hoạt động ghi vào hệ thống."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="tinted" size="sm" onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw className={cn(isFetching && 'animate-spin')} aria-hidden="true" />
+              {isFetching ? 'Đang tải' : 'Làm mới'}
+            </Button>
+            <Button
+              variant="tinted"
+              size="sm"
+              onClick={() => exportLog.mutate()}
+              disabled={isLoading}
+            >
+              <Download aria-hidden="true" /> Xuất CSV
+            </Button>
+            <Button variant="destructive-tinted" size="sm" onClick={() => setShowPurgeModal(true)}>
+              <Trash2 aria-hidden="true" /> Xoá log cũ
+            </Button>
+          </div>
+        }
       />
 
-      {/* CTA — gom "Làm mới / Xuất CSV / Xoá log cũ" vào một hàng dưới hero */}
-      <div
-        className="ed-rise flex flex-wrap items-center justify-end gap-2"
-        style={{ animationDelay: '80ms' }}
-      >
-        <button
-          type="button"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
-        >
-          <RefreshCw className={cn('h-3.5 w-3.5', isFetching && 'animate-spin')} />
-          {isFetching ? 'Đang tải' : 'Làm mới'}
-        </button>
-        <span aria-hidden="true" className="text-slate-300">
-          ·
-        </span>
-        <button
-          type="button"
-          onClick={() => exportLog.mutate()}
-          disabled={isLoading}
-          className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-slate-500 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
-        >
-          <Download className="h-3.5 w-3.5" /> Xuất CSV
-        </button>
-        <span aria-hidden="true" className="text-slate-300">
-          ·
-        </span>
-        <button
-          type="button"
-          onClick={() => setShowPurgeModal(true)}
-          className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[13px] font-medium text-slate-500 transition hover:border-rose-300 hover:text-rose-600"
-        >
-          <Trash2 className="h-3.5 w-3.5" /> Xoá log cũ
-        </button>
-      </div>
-
-      {/* Filter bar — không kẻ ngang đáy: filter là thẻ hình thang ngữ cảnh,
-          kẻ dưới nó chỉ tạo vạch thừa giữa 2 section. */}
       <EditorialSection title="Bộ lọc" divider={false} animationDelay={120}>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
-          <div className="flex flex-col gap-1">
-            <span htmlFor="audit-filter-actor" className="text-[11px] font-medium text-slate-500">
-              Người thực hiện
-            </span>
+        <div className="cbt-surface grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 md:grid-cols-5">
+          <FilterField id="audit-filter-actor" label="Người thực hiện">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <Input
                 id="audit-filter-actor"
                 type="text"
@@ -178,69 +173,43 @@ export function AdminAuditLogsPage() {
                 className="pl-9"
               />
             </div>
-          </div>
+          </FilterField>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="audit-filter-action" className="text-[11px] font-medium text-slate-500">
-              Hành động
-            </label>
-            <select
+          <FilterField id="audit-filter-action" label="Hành động">
+            <OptionSelect
               id="audit-filter-action"
               value={action}
-              onChange={(e) => setAction(e.target.value)}
-              className={controlCls}
-            >
-              <option value="">Tất cả</option>
-              {COMMON_ACTIONS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </div>
+              onChange={setAction}
+              options={COMMON_ACTIONS}
+            />
+          </FilterField>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="audit-filter-entity" className="text-[11px] font-medium text-slate-500">
-              Đối tượng
-            </label>
-            <select
+          <FilterField id="audit-filter-entity" label="Đối tượng">
+            <OptionSelect
               id="audit-filter-entity"
               value={entity}
-              onChange={(e) => setEntity(e.target.value)}
-              className={controlCls}
-            >
-              <option value="">Tất cả</option>
-              {COMMON_ENTITIES.map((e) => (
-                <option key={e} value={e}>
-                  {e}
-                </option>
-              ))}
-            </select>
-          </div>
+              onChange={setEntity}
+              options={COMMON_ENTITIES}
+            />
+          </FilterField>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="audit-filter-from" className="text-[11px] font-medium text-slate-500">
-              Từ ngày
-            </label>
+          <FilterField id="audit-filter-from" label="Từ ngày">
             <Input
               id="audit-filter-from"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
             />
-          </div>
+          </FilterField>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="audit-filter-to" className="text-[11px] font-medium text-slate-500">
-              Đến ngày
-            </label>
+          <FilterField id="audit-filter-to" label="Đến ngày">
             <Input
               id="audit-filter-to"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
             />
-          </div>
+          </FilterField>
         </div>
       </EditorialSection>
 
@@ -277,7 +246,7 @@ export function AdminAuditLogsPage() {
               height="min(70vh, 640px)"
               items={logs}
               renderPage={(pageLogs) => (
-                <ul className="flex flex-col gap-2">
+                <ul className="cbt-surface divide-y divide-slate-900/[0.06]">
                   {pageLogs.map((log) => (
                     <AuditLogCard key={log.id} log={log} />
                   ))}
@@ -288,51 +257,77 @@ export function AdminAuditLogsPage() {
         )}
       </EditorialSection>
 
-      {/* Purge Confirm Modal */}
-      {showPurgeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <h3 className="mb-3 text-[20px] font-medium text-slate-900">Xoá log cũ</h3>
-            <p className="mb-4 text-[14px] leading-relaxed text-slate-600">
-              Toàn bộ bản ghi audit log cũ hơn ngày chọn sẽ bị xoá. Thao tác này
-              <strong className="text-slate-900"> không thể hoàn tác</strong>.
-            </p>
-            <div className="mb-5 flex flex-col gap-1">
-              <label
-                htmlFor="audit-purge-before"
-                className="text-[11px] font-medium text-slate-500"
-              >
-                Xoá log cũ hơn ngày
-              </label>
-              <Input
-                id="audit-purge-before"
-                type="date"
-                value={purgeBefore}
-                onChange={(e) => setPurgeBefore(e.target.value)}
-              />
-            </div>
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowPurgeModal(false)}
-                className="text-[14px] font-medium text-slate-500 transition hover:text-slate-900"
-              >
-                Huỷ
-              </button>
-              <button
-                type="button"
-                onClick={handlePurge}
-                disabled={!purgeBefore || purgeLog.isPending}
-                className="inline-flex items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-[13px] font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                {purgeLog.isPending ? 'Đang xoá…' : 'Xoá vĩnh viễn'}
-              </button>
-            </div>
+      <Dialog open={showPurgeModal} onOpenChange={setShowPurgeModal}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Xoá log cũ</DialogTitle>
+            <DialogDescription>
+              Toàn bộ bản ghi audit log cũ hơn ngày chọn sẽ bị xoá. Thao tác này{' '}
+              <strong className="text-slate-900">không thể hoàn tác</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="audit-purge-before">Xoá log cũ hơn ngày</Label>
+            <Input
+              id="audit-purge-before"
+              type="date"
+              value={purgeBefore}
+              onChange={(e) => setPurgeBefore(e.target.value)}
+            />
           </div>
-        </div>
-      )}
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              className="rounded-full"
+              onClick={() => setShowPurgeModal(false)}
+            >
+              Huỷ
+            </Button>
+            <Button
+              variant="destructive"
+              className="rounded-full"
+              onClick={handlePurge}
+              disabled={!purgeBefore || purgeLog.isPending}
+            >
+              <Trash2 aria-hidden="true" />
+              {purgeLog.isPending ? 'Đang xoá…' : 'Xoá vĩnh viễn'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+  )
+}
+
+function FilterField({ id, label, children }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Label htmlFor={id} className="text-xs font-semibold text-slate-500">
+        {label}
+      </Label>
+      {children}
+    </div>
+  )
+}
+
+/** Radix Select forbids `value=""`, so "all" maps to a sentinel and back. */
+const ALL = '__all'
+
+function OptionSelect({ id, value, onChange, options }) {
+  return (
+    <Select value={value || ALL} onValueChange={(v) => onChange(v === ALL ? '' : v)}>
+      <SelectTrigger id={id}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>Tất cả</SelectItem>
+        {options.map((o) => (
+          <SelectItem key={o} value={o}>
+            {o}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -341,11 +336,11 @@ export function AdminAuditLogsPage() {
  * nhanh thấy dòng nào nguy hiểm mà không cần đọc hết.
  */
 const ACTION_TONES = {
-  destructive: 'border-rose-200 bg-rose-50 text-rose-700',
-  create: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  update: 'border-amber-200 bg-amber-50 text-amber-700',
-  auth: 'border-slate-200 bg-slate-100 text-slate-600',
-  default: 'border-slate-200 bg-slate-50 text-slate-600',
+  destructive: 'danger',
+  create: 'success',
+  update: 'warning',
+  auth: 'info',
+  default: 'outline',
 }
 
 const DESTRUCTIVE_RE = /delete|purge|revoke|anonymiz/i
@@ -375,20 +370,18 @@ function actorInitial(actorId) {
  * copy-to-clipboard cho giá trị dài và block JSON thô ở cuối.
  */
 function MetadataPopover({ metadata }) {
+  const [showRaw, setShowRaw] = useState(false)
   const entries = Object.entries(metadata)
   if (entries.length === 0) return null
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
-        >
-          <Info className="h-3 w-3" aria-hidden="true" />
+        <Button variant="tinted" size="sm" className="h-7 px-2.5 text-xs">
+          <Info className="!size-3" aria-hidden="true" />
           Chi tiết
-          <span className="text-slate-400">({entries.length})</span>
-        </button>
+          <span className="text-brand-700/60">({entries.length})</span>
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 p-0">
         <div className="px-3 pt-2.5 text-[11px] font-medium text-slate-500">Metadata</div>
@@ -407,17 +400,26 @@ function MetadataPopover({ metadata }) {
             </div>
           ))}
         </dl>
-        <details className="border-t border-slate-100 px-3 py-1.5">
-          <summary className="cursor-pointer text-[11px] font-medium text-slate-500 hover:text-slate-800">
-            JSON thô
-          </summary>
-          <pre
-            className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-slate-50 px-2 py-1.5 text-[11px] leading-relaxed text-slate-600"
-            style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+        <div className="border-t border-slate-900/[0.06] px-3 py-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={showRaw}
+            onClick={() => setShowRaw((v) => !v)}
+            className="h-7 px-1.5 text-[11px] text-slate-500"
           >
-            {JSON.stringify(metadata, null, 2)}
-          </pre>
-        </details>
+            <ChevronRight
+              className={cn('!size-3 transition-transform', showRaw && 'rotate-90')}
+              aria-hidden="true"
+            />
+            JSON thô
+          </Button>
+          {showRaw && (
+            <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-900/[0.03] px-2 py-1.5 font-mono text-[11px] leading-relaxed text-slate-600">
+              {JSON.stringify(metadata, null, 2)}
+            </pre>
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   )
@@ -445,7 +447,7 @@ function AuditLogCard({ log }) {
   const tone = ACTION_TONES[toneForAction(log.action)]
 
   return (
-    <li className="group rounded-lg border border-slate-200 bg-white px-4 py-3.5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-card-hover)]">
+    <li className="px-4 py-3.5 sm:px-5">
       <div className="flex items-start gap-3">
         {/* Avatar actor */}
         <div
@@ -458,12 +460,9 @@ function AuditLogCard({ log }) {
         <div className="min-w-0 flex-1">
           {/* Dòng 1 — action + entity + actor */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <span
-              className={cn('rounded-md border px-2 py-0.5 text-[12px] font-medium', tone)}
-              style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
-            >
+            <Badge variant={tone} className="font-mono">
               {log.action}
-            </span>
+            </Badge>
 
             <span className="flex items-center gap-1 text-[12px] text-slate-500">
               <span>{log.entity}</span>
@@ -492,9 +491,9 @@ function AuditLogCard({ log }) {
           {/* Dòng 2 — IP + metadata */}
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {log.ipAddress && (
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] tabular-nums text-slate-500">
+              <Badge variant="outline" className="text-[11px] tabular-nums text-slate-500">
                 {log.ipAddress}
-              </span>
+              </Badge>
             )}
 
             {log.metadata && Object.keys(log.metadata).length > 0 && (

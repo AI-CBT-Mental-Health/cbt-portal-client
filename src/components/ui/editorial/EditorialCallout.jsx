@@ -1,33 +1,53 @@
+import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
+
+import { Alert } from '@/components/ui/feedback'
 import { cn } from '@/lib/utils'
 
 const TONES = {
-  rose: 'border-rose-200 bg-rose-50',
-  amber: 'border-amber-200 bg-amber-50',
-  emerald: 'border-emerald-200 bg-emerald-50',
-  slate: 'border-slate-200 bg-slate-50',
+  rose: { variant: 'error', icon: ShieldAlert, iconClass: 'text-rose-600' },
+  amber: { variant: 'warning', icon: AlertTriangle, iconClass: 'text-amber-600' },
+  emerald: { variant: 'success', icon: CheckCircle2, iconClass: 'text-emerald-600' },
+  slate: { variant: 'neutral', icon: Info, iconClass: 'text-slate-500' },
 }
 
 /**
  * @file EditorialCallout — khối nhấn nhẹ (lý do từ chối, cảnh báo, ghi chú).
  *
- * Hộp bo góc với nền nhạt cùng tông viền. Nhãn là chữ thường weight 600 (không
- * uppercase: chữ hoa tiếng Việt có dấu khó đọc ở cỡ nhỏ).
+ * Dựng trên shadcn `Alert`: bề mặt bo 16px, nền nhạt cùng tông viền, glyph
+ * trạng thái bên trái (như `CrisisNotice` của client). Nhãn là chữ thường
+ * weight 600 (chữ hoa tiếng Việt có dấu khó đọc ở cỡ nhỏ).
+ *
+ * Chỉ tone rose/amber mang `role="note"`; lỗi tải trang nên truyền
+ * `role="alert"` để screen reader đọc ngay.
  *
  * @example
  *   <EditorialCallout tone="rose" label="Lý do từ chối" message="Lịch bận 14h." />
  */
-export function EditorialCallout({ tone = 'rose', label, message, children, className }) {
+export function EditorialCallout({
+  tone = 'rose',
+  label,
+  message,
+  children,
+  action,
+  role,
+  className,
+}) {
+  const t = TONES[tone] ?? TONES.rose
+  const Icon = t.icon
+  const resolvedRole = role ?? (tone === 'rose' || tone === 'amber' ? 'note' : undefined)
+
   return (
-    <aside
-      className={cn(
-        'rounded-xl border px-4 py-3 text-sm leading-relaxed',
-        TONES[tone] ?? TONES.rose,
-        className,
-      )}
-      role={tone === 'rose' || tone === 'amber' ? 'note' : undefined}
+    <Alert
+      variant={t.variant}
+      role={resolvedRole}
+      className={cn('flex items-start gap-3 rounded-2xl px-4 py-3.5 leading-relaxed', className)}
     >
-      {label && <div className="mb-0.5 text-xs font-semibold text-slate-700">{label}</div>}
-      <p className="text-slate-700">{message ?? children}</p>
-    </aside>
+      <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', t.iconClass)} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        {label && <div className="mb-0.5 text-[13px] font-semibold text-slate-900">{label}</div>}
+        <div className="text-sm text-slate-700">{message ?? children}</div>
+      </div>
+      {action && <div className="shrink-0 self-center">{action}</div>}
+    </Alert>
   )
 }

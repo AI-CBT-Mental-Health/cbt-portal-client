@@ -17,6 +17,7 @@ import {
   EditorialSection,
   Input,
   Label,
+  Switch,
   Select,
   SelectContent,
   SelectItem,
@@ -69,14 +70,15 @@ export function AdminCrisisResourcesPage() {
           em="khẩn cấp"
           description="Đường dây hỗ trợ hiển thị ở CrisisBanner + trang khủng hoảng."
         />
-        <button
+        <Button
           type="button"
           onClick={() => setEditing('new')}
-          className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+          variant="brand"
+          className="rounded-full"
         >
           <Plus className="h-4 w-4" />
           Thêm đường dây
-        </button>
+        </Button>
       </div>
 
       <EditorialSection
@@ -97,11 +99,7 @@ export function AdminCrisisResourcesPage() {
               <EditorialRow key={r.id}>
                 <div className="flex items-center gap-4">
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="truncate text-[15px] font-medium text-slate-900"
-                    >
-                      {r.name}
-                    </div>
+                    <div className="truncate text-[15px] font-medium text-slate-900">{r.name}</div>
                     <div
                       className="mt-0.5 font-mono text-[13px] text-brand-700"
                       style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
@@ -118,29 +116,43 @@ export function AdminCrisisResourcesPage() {
                     <Badge variant="outline" className="text-[11px]">
                       {TYPE_OPTIONS.find((t) => t.value === r.type)?.label || r.type}
                     </Badge>
-                    {r.region && <Badge variant="brand" className="text-[11px]">{r.region}</Badge>}
-                    {r.availability && <Badge variant="success" className="text-[11px]">{r.availability}</Badge>}
-                    {!r.published && <Badge variant="warning" className="text-[11px]">Nháp</Badge>}
+                    {r.region && (
+                      <Badge variant="brand" className="text-[11px]">
+                        {r.region}
+                      </Badge>
+                    )}
+                    {r.availability && (
+                      <Badge variant="success" className="text-[11px]">
+                        {r.availability}
+                      </Badge>
+                    )}
+                    {!r.published && (
+                      <Badge variant="warning" className="text-[11px]">
+                        Nháp
+                      </Badge>
+                    )}
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setEditing(r)}
                       aria-label="Sửa"
-                      className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+                      variant="tinted"
+                      size="sm"
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Sửa
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => handleDelete(r)}
                       aria-label="Xoá"
-                      className="group inline-flex items-center gap-1 border-b border-rose-300 pb-0.5 text-[13px] font-medium text-rose-600 transition hover:border-rose-600 hover:text-rose-700"
+                      variant="destructive-tinted"
+                      size="sm"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Xoá
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </EditorialRow>
@@ -188,7 +200,10 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
       region: form.region?.trim() || null,
       description: form.description?.trim() || null,
       languages: form.languages
-        ? form.languages.split(',').map((s) => s.trim()).filter(Boolean)
+        ? form.languages
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
         : null,
     }
     try {
@@ -211,20 +226,45 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="n">Tên *</Label>
-            <Input id="n" value={form.name} onChange={(e) => update({ name: e.target.value })} required maxLength={255} />
+            <Input
+              id="n"
+              value={form.name}
+              onChange={(e) => update({ name: e.target.value })}
+              required
+              maxLength={255}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="p">Số điện thoại *</Label>
-            <Input id="p" value={form.phone} onChange={(e) => update({ phone: e.target.value })} required maxLength={64} placeholder="115 hoặc 0984 xxx xxx" />
+            <Input
+              id="p"
+              value={form.phone}
+              onChange={(e) => update({ phone: e.target.value })}
+              required
+              maxLength={64}
+              placeholder="115 hoặc 0984 xxx xxx"
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="av">Thời gian</Label>
-              <Input id="av" value={form.availability} onChange={(e) => update({ availability: e.target.value })} maxLength={100} placeholder="24/7" />
+              <Input
+                id="av"
+                value={form.availability}
+                onChange={(e) => update({ availability: e.target.value })}
+                maxLength={100}
+                placeholder="24/7"
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rg">Khu vực</Label>
-              <Input id="rg" value={form.region} onChange={(e) => update({ region: e.target.value })} maxLength={100} placeholder="Toàn quốc" />
+              <Input
+                id="rg"
+                value={form.region}
+                onChange={(e) => update({ region: e.target.value })}
+                maxLength={100}
+                placeholder="Toàn quốc"
+              />
             </div>
           </div>
           <div className="space-y-1.5">
@@ -235,26 +275,50 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
               </SelectTrigger>
               <SelectContent>
                 {TYPE_OPTIONS.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                  <SelectItem key={t.value} value={t.value}>
+                    {t.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="lng">Ngôn ngữ (phân cách bằng dấu phẩy)</Label>
-            <Input id="lng" value={form.languages} onChange={(e) => update({ languages: e.target.value })} placeholder="Tiếng Việt, English" />
+            <Input
+              id="lng"
+              value={form.languages}
+              onChange={(e) => update({ languages: e.target.value })}
+              placeholder="Tiếng Việt, English"
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="d">Mô tả</Label>
-            <Textarea id="d" rows={2} value={form.description} onChange={(e) => update({ description: e.target.value })} maxLength={2000} />
+            <Textarea
+              id="d"
+              rows={2}
+              value={form.description}
+              onChange={(e) => update({ description: e.target.value })}
+              maxLength={2000}
+            />
           </div>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={form.published} onChange={(e) => update({ published: e.target.checked })} className="h-4 w-4" />
-            <span className="text-sm">Đã xuất bản</span>
-          </label>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="crisis-published" className="text-sm font-normal">
+              Đã xuất bản
+            </Label>
+            <Switch
+              id="crisis-published"
+              checked={form.published}
+              onCheckedChange={(v) => update({ published: v })}
+            />
+          </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Huỷ</Button>
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{isNew ? 'Thêm' : 'Lưu'}</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+              Huỷ
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isNew ? 'Thêm' : 'Lưu'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

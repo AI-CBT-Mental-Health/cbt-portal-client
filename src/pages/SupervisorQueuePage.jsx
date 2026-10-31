@@ -28,14 +28,20 @@
  *
  * Mỗi yêu cầu chỉ duyệt một lần (server chặn qua `reviewed_at`) — nên nút
  * thao tác bị khoá sau khi xử lý.
+ *
+ * Nhân vật chính: từng yêu cầu đang chờ — mỗi yêu cầu là một tile riêng với
+ * hồ sơ intake ở giữa, vì quyết định phải dựa trên PHQ-9/GAD-7. Số liệu chỉ
+ * là hàng tile nhỏ phía trên.
  */
-import { Check, MessageCircle, X } from 'lucide-react'
-import { useState } from 'react'
+import { AlertTriangle, Check, Inbox, MessageCircle, X } from 'lucide-react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import {
+  Badge,
   Button,
+  EditorialCallout,
   EditorialEmpty,
   EditorialHero,
   EditorialRow,
@@ -43,6 +49,8 @@ import {
   EditorialSection,
   EditorialStat,
   EditorialTabBar,
+  Label,
+  Skeleton,
   Textarea,
   Select,
   SelectContent,
@@ -74,14 +82,15 @@ const SEVERITY_META = {
   severe: { label: 'Nặng', tone: 'text-rose-700', bar: 'bg-rose-600' },
 }
 
+/** Request status → label + shadcn Badge variant. */
 const STATUS_META = {
-  pending: { label: 'Chờ duyệt', tone: 'text-amber-700' },
-  approved: { label: 'Đã duyệt', tone: 'text-emerald-700' },
-  awaiting_client: { label: 'Chờ client xác nhận', tone: 'text-sky-700' },
-  accepted: { label: 'Đã kết nối', tone: 'text-emerald-700' },
-  declined: { label: 'Đã từ chối', tone: 'text-rose-700' },
-  cancelled: { label: 'Đã huỷ', tone: 'text-slate-500' },
-  terminated: { label: 'Đã ngắt', tone: 'text-slate-500' },
+  pending: { label: 'Chờ duyệt', variant: 'warning' },
+  approved: { label: 'Đã duyệt', variant: 'success' },
+  awaiting_client: { label: 'Chờ client xác nhận', variant: 'info' },
+  accepted: { label: 'Đã kết nối', variant: 'success' },
+  declined: { label: 'Đã từ chối', variant: 'danger' },
+  cancelled: { label: 'Đã huỷ', variant: 'outline' },
+  terminated: { label: 'Đã ngắt', variant: 'outline' },
 }
 
 export function SupervisorQueuePage() {
@@ -101,27 +110,25 @@ export function SupervisorQueuePage() {
   const crisisCount = pendingQueue.requests.filter((r) => r.intake?.phq9Crisis).length
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-4xl space-y-10 py-6 sm:py-8">
       <EditorialHero
+        className="max-w-none"
         title="Hàng đợi"
         em="yêu cầu"
-        description="Đọc hồ sơ đánh giá, trao đổi với bệnh nhân qua kênh giám sát, rồi quyết định bác sĩ nào phù hợp. Bệnh nhân chỉ được kết nối sau khi bạn duyệt."
+        description="Đọc hồ sơ đánh giá, trao đổi với bệnh nhân, rồi chọn bác sĩ phù hợp. Bệnh nhân chỉ được kết nối sau khi bạn duyệt."
       />
 
-      {/* Stats */}
-      <EditorialSection title="Tình hình" animationDelay={120}>
-        <div className="grid gap-8 sm:grid-cols-2">
-          <EditorialStat value={pendingCount} caption="Chờ duyệt" />
-          <EditorialStat
-            value={crisisCount}
-            caption="Cờ khủng hoảng"
-            severity={crisisCount > 0 ? 'severe' : null}
-          />
-        </div>
-      </EditorialSection>
+      <div className="ed-rise grid grid-cols-2 gap-4" style={{ animationDelay: '80ms' }}>
+        <EditorialStat icon={Inbox} value={pendingCount} caption="Chờ duyệt" />
+        <EditorialStat
+          icon={AlertTriangle}
+          value={crisisCount}
+          caption="Cờ khủng hoảng"
+          severity={crisisCount > 0 ? 'severe' : null}
+        />
+      </div>
 
-      {/* Tabs */}
-      <EditorialSection title="Hàng đợi" animationDelay={220}>
+      <EditorialSection title="Yêu cầu" animationDelay={160}>
         <EditorialTabBar
           tabs={TABS.map((t) => ({
             id: t.id,
@@ -133,17 +140,26 @@ export function SupervisorQueuePage() {
 
         <div className="mt-6">
           {isLoading ? (
-            <EditorialEmpty eyebrow="Tải..." message="Đang lấy yêu cầu." />
-          ) : isError ? (
-            <div className="border-l-4 border-rose-500 bg-rose-50/70 px-5 py-4 text-[13px] text-rose-700">
-              Không tải được danh sách yêu cầu.{' '}
-              <button type="button" onClick={() => refetch()} className="font-semibold underline">
-                Thử lại
-              </button>
+            <div className="space-y-3" aria-busy="true" aria-label="Đang lấy yêu cầu">
+              <Skeleton className="h-40 w-full rounded-2xl" />
+              <Skeleton className="h-40 w-full rounded-2xl" />
             </div>
+          ) : isError ? (
+            <EditorialCallout
+              tone="rose"
+              role="alert"
+              label="Không tải được danh sách yêu cầu"
+              message="Kiểm tra kết nối rồi thử lại."
+              action={
+                <Button variant="destructive-tinted" size="sm" onClick={() => refetch()}>
+                  Thử lại
+                </Button>
+              }
+            />
           ) : requests.length === 0 ? (
             <EditorialEmpty
-              eyebrow="Yên."
+              icon={Inbox}
+              eyebrow="Không có gì chờ"
               message={
                 tab === 'pending'
                   ? 'Không có yêu cầu nào đang chờ duyệt.'
@@ -190,6 +206,8 @@ function ReviewRow({ request }) {
     { enabled: Boolean(request.intake) },
   )
 
+  const reasonId = useId()
+  const selectId = useId()
   const [mode, setMode] = useState(null) // null | 'reject' | 'suggest'
   const [reason, setReason] = useState('')
   const [suggestedCounselorId, setSuggestedCounselorId] = useState('')
@@ -243,28 +261,20 @@ function ReviewRow({ request }) {
   }
 
   return (
-    <EditorialRow className="block">
+    <EditorialRow className="block py-5">
       {/* Header — người bệnh + bác sĩ được xin */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="text-[17px] font-medium text-slate-900"
-            >
+            <span className="text-[17px] font-semibold tracking-[-0.01em] text-slate-900">
               {request.clientName || 'Bệnh nhân'}
             </span>
-            <span
-              className={cn('text-[11px] font-medium', statusMeta.tone)}
-            >
-              {statusMeta.label}
-            </span>
+            <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
             {request.origin === 'supervisor' && (
-              <span className="text-[11px] text-slate-400">
-                · đề xuất của giám sát viên
-              </span>
+              <span className="text-xs text-slate-400">đề xuất của giám sát viên</span>
             )}
           </div>
-          <p className="mt-1 text-[12px] text-slate-500">
+          <p className="mt-1 text-[13px] text-slate-500">
             Xin kết nối với{' '}
             <span className="font-medium text-slate-700">
               {request.counselorName || 'Tham vấn viên'}
@@ -273,17 +283,22 @@ function ReviewRow({ request }) {
           </p>
         </div>
 
-        <Link to="/supervisor/chat">
-          <Button variant="ghost" size="sm">
-            <MessageCircle className="h-3.5 w-3.5" />
+        <Button asChild variant="tinted" size="sm">
+          <Link to="/supervisor/chat">
+            <MessageCircle aria-hidden="true" />
             Trao đổi
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
-      {/* Hồ sơ đánh giá */}
+      {/* Hồ sơ đánh giá — trọng tâm của quyết định */}
       {request.intake ? (
-        <div className="mt-4 grid gap-4 border-y border-slate-200 py-4 sm:grid-cols-4">
+        <div
+          className={cn(
+            'mt-4 grid grid-cols-2 gap-4 rounded-2xl p-4 sm:grid-cols-4',
+            request.intake.phq9Crisis ? 'bg-rose-50 ring-1 ring-rose-200' : 'bg-slate-900/[0.03]',
+          )}
+        >
           <IntakeMetric
             label="PHQ-9"
             value={request.intake.phq9Score}
@@ -292,56 +307,52 @@ function ReviewRow({ request }) {
           />
           <IntakeMetric label="GAD-7" value={request.intake.gad7Score} max={21} severity={null} />
           <div>
-            <div className="text-[11px] font-medium text-slate-400">
-              Mức độ
-            </div>
+            <div className="text-xs font-semibold text-slate-500">Mức độ</div>
             <div
               className={cn(
-                'mt-1 text-[15px] font-medium',
+                'mt-1 text-[15px] font-semibold',
                 SEVERITY_META[request.intake.phq9Severity]?.tone ?? 'text-slate-700',
               )}
             >
               {SEVERITY_META[request.intake.phq9Severity]?.label ?? '—'}
             </div>
             {request.intake.phq9Crisis && (
-              <div className="mt-0.5 text-[11px] font-medium text-rose-700">Cờ khủng hoảng</div>
+              <Badge variant="danger" className="mt-1.5">
+                Cờ khủng hoảng
+              </Badge>
             )}
           </div>
           <div>
-            <div className="text-[11px] font-medium text-slate-400">
-              Nhóm tuổi
-            </div>
+            <div className="text-xs font-semibold text-slate-500">Nhóm tuổi</div>
             <div className="mt-1 text-[15px] text-slate-800">{request.intake.ageGroup || '—'}</div>
           </div>
         </div>
       ) : (
-        <div className="mt-4 border-l-2 border-amber-400/70 bg-amber-50/50 px-4 py-2.5 text-[12px] text-amber-800">
-          Bệnh nhân chưa hoàn tất đánh giá ban đầu — hãy nhắc họ làm đánh giá trước khi duyệt.
+        <EditorialCallout
+          tone="amber"
+          className="mt-4"
+          message="Bệnh nhân chưa hoàn tất đánh giá ban đầu. Hãy nhắc họ làm đánh giá trước khi duyệt."
+        />
+      )}
+
+      {request.intake?.broadGoal && (
+        <div className="mt-4">
+          <div className="text-xs font-semibold text-slate-500">Mục tiêu</div>
+          <p className="mt-1 text-[14px] leading-relaxed text-slate-700">
+            {request.intake.broadGoal}
+          </p>
         </div>
       )}
 
-      {/* Mục tiêu */}
-      {request.intake?.broadGoal && (
-        <p className="mt-3 border-l-2 border-slate-200 pl-3 text-[13px] leading-relaxed text-slate-600">
-          <span className="text-[11px] font-medium text-slate-400">
-            Mục tiêu
-          </span>
-          <br />
-          {request.intake.broadGoal}
-        </p>
-      )}
-
-      {/* Lời nhắn của client */}
       {request.message && (
-        <p className="mt-3 border-l-2 border-slate-200 pl-3 text-[14px] leading-relaxed text-slate-700">
+        <blockquote className="mt-3 text-[14px] leading-relaxed text-slate-600">
           &ldquo;{request.message}&rdquo;
-        </p>
+        </blockquote>
       )}
 
-      {/* Ghi chú review đã có */}
       {request.reviewNote && !isActionable && (
-        <p className="mt-3 text-[12px] text-slate-600">
-          <strong>Ghi chú:</strong> {request.reviewNote}
+        <p className="mt-3 text-[13px] text-slate-600">
+          <span className="font-semibold text-slate-700">Ghi chú:</span> {request.reviewNote}
         </p>
       )}
 
@@ -353,41 +364,37 @@ function ReviewRow({ request }) {
               <Button
                 variant="brand"
                 size="sm"
+                className="rounded-full"
                 onClick={handleApprove}
                 disabled={busy}
                 data-testid="supervisor-review-approve"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Check aria-hidden="true" />
                 Duyệt
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setMode('suggest')}
-                disabled={busy}
-              >
+              <Button variant="tinted" size="sm" onClick={() => setMode('suggest')} disabled={busy}>
                 Đề xuất bác sĩ khác
               </Button>
               <Button
-                variant="ghost"
+                variant="destructive-tinted"
                 size="sm"
                 onClick={() => setMode('reject')}
                 disabled={busy}
-                className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
               >
-                <X className="h-3.5 w-3.5" />
+                <X aria-hidden="true" />
                 Từ chối
               </Button>
             </div>
           )}
 
           {mode !== null && (
-            <div className="border border-slate-200 bg-slate-50/70 p-4">
-              <div className="mb-2 text-[11px] font-medium text-slate-500">
+            <div className="rounded-2xl bg-slate-900/[0.03] p-4">
+              <Label htmlFor={reasonId} className="mb-2 block text-xs font-semibold text-slate-500">
                 {mode === 'suggest' ? 'Đề xuất bác sĩ khác' : 'Lý do từ chối'}
-              </div>
+              </Label>
 
               <Textarea
+                id={reasonId}
                 rows={3}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -400,15 +407,18 @@ function ReviewRow({ request }) {
 
               {mode === 'suggest' && (
                 <div className="mt-3">
-                  <div className="mb-1.5 text-[11px] font-medium text-slate-500">
+                  <Label
+                    htmlFor={selectId}
+                    className="mb-1.5 block text-xs font-semibold text-slate-500"
+                  >
                     Bác sĩ đề xuất
-                  </div>
+                  </Label>
                   <Select
                     value={suggestedCounselorId}
                     onValueChange={setSuggestedCounselorId}
                     disabled={busy}
                   >
-                    <SelectTrigger data-testid="supervisor-review-suggest-select">
+                    <SelectTrigger id={selectId} data-testid="supervisor-review-suggest-select">
                       <SelectValue placeholder="Chọn bác sĩ phù hợp" />
                     </SelectTrigger>
                     <SelectContent>
@@ -463,6 +473,7 @@ function ReviewRow({ request }) {
                 <Button
                   variant={mode === 'suggest' ? 'brand' : 'destructive'}
                   size="sm"
+                  className="rounded-full"
                   onClick={() => handleReject(mode === 'suggest')}
                   disabled={busy}
                   data-testid="supervisor-review-submit"
@@ -483,17 +494,20 @@ function IntakeMetric({ label, value, max, severity }) {
   const meta = severity ? SEVERITY_META[severity] : null
   return (
     <div>
-      <div className="text-[11px] font-medium text-slate-400">
-        {label}
-      </div>
+      <div className="text-xs font-semibold text-slate-500">{label}</div>
       <div
-        className={cn('mt-1 text-[15px] font-medium tabular-nums', meta?.tone ?? 'text-slate-800')}
+        className={cn(
+          'mt-1 text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums',
+          meta?.tone ?? 'text-slate-900',
+        )}
       >
         {value == null ? '—' : value}
-        {value != null && max != null && <span className="text-[12px] text-slate-400">/{max}</span>}
+        {value != null && max != null && (
+          <span className="text-[13px] font-medium tracking-normal text-slate-400">/{max}</span>
+        )}
       </div>
       {value != null && max != null && (
-        <div className="mt-1.5 h-1 w-full bg-slate-100">
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-900/[0.06]">
           <div
             className={cn('h-full', meta?.bar ?? 'bg-slate-400')}
             style={{ width: `${Math.min(100, (value / max) * 100)}%` }}

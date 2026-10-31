@@ -87,10 +87,10 @@ describe('TherapistClientsPage — editorial style', () => {
     expect(html).not.toContain('bg-clip-text')
   })
 
-  it('tab dùng EditorialTabBar underline (span bg-slate-900 cho tab active)', () => {
+  it('bác sĩ chỉ có 1 tab → không render segmented tab thừa, chỉ còn bộ lọc', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    expect(html).toMatch(/<span[^>]*bg-slate-900/)
-    expect(html).toContain('Của tôi')
+    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).not.toContain('Của tôi (')
   })
 
   it('Phase D: bác sĩ KHÔNG thấy tab "Bệnh nhân chờ" (việc duyệt là của supervisor)', () => {
@@ -120,21 +120,20 @@ describe('TherapistClientsPage — editorial style', () => {
     expect(html).toMatch(/<li[^>]*>/)
   })
 
-  it('filter pills là underline editorial chứ không pill tròn bg-eduwell', () => {
+  it('bộ lọc là segmented control (shadcn Button), không còn <button> thô gạch chân', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    // Filter pills editorial dùng border-b-2 underline — không dùng bg-eduwell
-    // (hero gradient) cho filter active.
     expect(html).not.toContain('bg-eduwell')
-    // Phải có ít nhất 1 filter button với border-b-2 + slate-900 active
-    expect(html).toMatch(/border-b-2[^"]*border-slate-900/)
+    expect(html).not.toMatch(/border-b-2[^"]*border-slate-900/)
+    expect(html).toContain('Cần lưu ý (1)')
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Tất cả \(3\)/)
   })
 
   it('client row dùng EditorialRowList divide-y (không Card)', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
     // Nhóm inset: một bề mặt bo góc chứa cả list, không phải Card riêng từng hàng
-    expect(html).toContain('ring-slate-900/[0.06]')
+    expect(html).toContain('cbt-surface')
     expect(html).not.toContain('bg-card')
   })
 
@@ -152,12 +151,17 @@ describe('TherapistClientsPage — editorial style', () => {
     expect(html).toMatch(/color:#f97316/)
   })
 
-  it('CTA "Mở chat" / "Tạo chat" là inline-link underline, không Button pill', () => {
+  it('CTA "Mở chat" / "Tạo chat" là shadcn Button tinted', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    // Editorial CTA: border-b-2 underline + svg arrow
-    expect(html).toMatch(/border-b-2/)
-    // Không Button rounded-xl
-    expect(html).not.toContain('rounded-xl')
+    expect(html).toMatch(/<button[^>]*bg-brand-600\/10[^>]*data-testid="open-chat-button"/)
+    expect(html).toContain('Mở chat')
+    expect(html).toContain('Tạo chat')
+  })
+
+  it('nhân vật chính: điểm PHQ-9 dẫn đầu mỗi hàng, ca nặng nhất lên đầu', () => {
+    const html = renderWithRouter(<TherapistClientsPage />)
+    expect(html.indexOf('Trần Văn A')).toBeLessThan(html.indexOf('Nguyễn Thị B'))
+    expect(html).toContain('Tạm dừng')
   })
 
   it('không dùng gradient hero bg-eduwell', () => {

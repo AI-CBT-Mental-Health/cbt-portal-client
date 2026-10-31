@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { TherapistDashboardPage } from './TherapistDashboardPage'
 
@@ -8,9 +8,8 @@ function renderWithRouter(element) {
   return renderToString(<MemoryRouter>{element}</MemoryRouter>)
 }
 
-// Mock dashboard hook + auth
-vi.mock('@/features/dashboard/data/useDashboard', () => ({
-  useTherapistDashboard: () => ({
+const mockDashboard = vi.hoisted(() => ({
+  value: {
     data: {
       counts: { clients: 12, pendingAlerts: 3, upcomingSessions: 5 },
       upcomingSessions: [
@@ -44,7 +43,11 @@ vi.mock('@/features/dashboard/data/useDashboard', () => ({
     },
     isLoading: false,
     isError: false,
-  }),
+  },
+}))
+
+vi.mock('@/features/dashboard/data/useDashboard', () => ({
+  useTherapistDashboard: () => mockDashboard.value,
 }))
 
 vi.mock('@/stores/authStore', () => ({
@@ -58,86 +61,66 @@ vi.mock('@/features/schedule/domain/sessionTypes', () => ({
   SESSION_TYPES: [{ value: 'chat', label: 'Chat ẩn danh' }],
 }))
 
-describe('TherapistDashboardPage — editorial style', () => {
-  beforeEach(() => {
-    // ensure route context nếu cần — nhưng component không dùng Link trực tiếp
-  })
-
-  it('render EditorialHero với title sans có em màu thương hiệu', () => {
+describe('TherapistDashboardPage — Apple HIG', () => {
+  it('large title với từ nhấn màu thương hiệu, không gradient chữ', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // Eyebrow thứ tự "Một." đã bỏ
-    expect(html).not.toContain('Một.')
     expect(html).toContain('tracking-[-0.025em]')
     expect(html).toMatch(/<em[^>]*text-brand-600/)
     expect(html).not.toContain('bg-clip-text')
   })
 
-  it('stats dùng EditorialStat 3 cột với caption chữ thường', () => {
+  it('nhân vật chính: tile buổi hẹn kế tiếp đứng đầu, kèm nút mở lịch', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // 3 stat values
-    expect(html).toContain('12')
-    expect(html).toContain('5')
-    expect(html).toContain('3')
-    // caption label
+    expect(html).toContain('Buổi hẹn tiếp theo')
+    expect(html).toContain('09:00')
+    expect(html).toContain('Chat ẩn danh')
+    expect(html).toContain(' · 50 phút')
+    expect(html).toContain('href="/therapist/schedule"')
+    expect(html.indexOf('Buổi hẹn tiếp theo')).toBeLessThan(
+      html.indexOf('Khách hàng đang theo dõi'),
+    )
+  })
+
+  it('tile cảnh báo tô màu rose khi có cảnh báo đang chờ', () => {
+    const html = renderWithRouter(<TherapistDashboardPage />)
+    expect(html).toContain('Cảnh báo chờ xử lý')
+    expect(html).toContain('bg-rose-50')
+    expect(html).toContain('Crisis ping')
+  })
+
+  it('số liệu phụ là tile tabular-nums', () => {
+    const html = renderWithRouter(<TherapistDashboardPage />)
     expect(html).toContain('Khách hàng đang theo dõi')
     expect(html).toContain('Phiên sắp tới')
-    expect(html).toContain('Cảnh báo chờ xử lý')
     expect(html).toContain('tabular-nums')
-    expect(html).not.toContain('tracking-[0.16em]')
+    expect(html).toContain('cbt-surface')
   })
 
-  it('editorial sections dùng border-b border-slate-200 thay vì <Card>', () => {
+  it('danh sách dùng inset grouped list hairline, không dùng <table>', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // Section ruler lines
-    expect(html).toContain('border-slate-200')
-    // Không có <Card> scaffolded box
-    expect(html).not.toContain('rounded-[var(--radius-card)]')
-    expect(html).not.toContain('bg-eduwell')
-  })
-
-  it('upcoming sessions render dạng EditorialRowList divide-y', () => {
-    const html = renderWithRouter(<TherapistDashboardPage />)
-    // Row list pattern
-    expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
-    // Session client name visible
-    expect(html).toContain('An')
-  })
-
-  it('clients cell dùng tabular-nums (chứ không phải <table>)', () => {
-    const html = renderWithRouter(<TherapistDashboardPage />)
-    // KHÔNG render <table> — chuyển sang row list
+    expect(html).toContain('divide-slate-900/[0.06]')
     expect(html).not.toContain('<table')
-    // PHQ-9 score still visible
+    expect(html).toContain('AN-A7F3')
     expect(html).toContain('17')
-    expect(html).toContain('tabular-nums')
   })
 
-  it('CTA là nút pill đặc với SVG arrow', () => {
-    const html = renderWithRouter(<TherapistDashboardPage />)
-    expect(html).toContain('bg-brand-600')
-    // SVG arrow exists
-    expect(html).toMatch(/<svg[^>]*viewBox="0 0 24 24"[^>]*>/)
-  })
-
-  it('không dùng eyebrow uppercase tracking rộng (khó đọc với tiếng Việt có dấu)', () => {
+  it('không dùng eyebrow uppercase tracking rộng', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
     expect(html).not.toMatch(/tracking-\[0\.(?:16|18|2)em\]/)
     expect(html).not.toContain('uppercase')
   })
 
-  it('pending alerts row có severity-tinted dot (không badge đỏ đặc)', () => {
+  it('hành động là shadcn Button (tinted capsule) bọc Link', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // Cho phép badge, nhưng editorial pattern: dot inline, không pill đỏ rộng
-    expect(html).toContain('Crisis ping')
+    expect(html).toMatch(/<a[^>]*bg-brand-600\/10[^>]*href="\/therapist\/schedule"/)
+    expect(html).not.toContain('<button')
   })
 
-  it('KHÔNG sử dụng icon container bg-brand-50 rounded-xl (đã bỏ card-heavy)', () => {
+  it('hiện callout lỗi khi tải thất bại', () => {
+    const prev = mockDashboard.value
+    mockDashboard.value = { data: null, isLoading: false, isError: true }
     const html = renderWithRouter(<TherapistDashboardPage />)
-    // Trước đây có icon trong box bg-brand-50 — giờ bỏ
-    // (vẫn có thể có icon ở stats — chỉ check không còn "rounded-xl bg-brand-50" trong section box)
-    // Icon Clock ở upcoming vẫn có thể còn, nhưng editorial không bọc trong box
-    // Pattern bị loại bỏ: "rounded-[var(--radius-card)]"
-    expect(html).not.toContain('rounded-[var(--radius-card)]')
+    mockDashboard.value = prev
+    expect(html).toContain('Lỗi tải dữ liệu')
   })
 })

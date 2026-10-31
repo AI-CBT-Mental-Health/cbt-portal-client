@@ -168,12 +168,25 @@ export function TherapistCoursesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
       <EditorialHero
-        eyebrow="Kho."
+        className="max-w-none"
         title="Chương trình"
         em="giảng dạy"
-        description="Sao chép chương trình giảng dạy từ kho chung, hoặc tự soạn chương trình riêng để giao cho bệnh nhân."
+        description="Sao chép từ kho chung hoặc tự soạn chương trình riêng để giao cho khách hàng."
+        actions={
+          <Button
+            variant="brand"
+            className="rounded-full"
+            onClick={() => {
+              setTab('personal')
+              handleOpenCreate()
+            }}
+            disabled={createMutation.isPending}
+          >
+            <Plus aria-hidden="true" /> Soạn chương trình mới
+          </Button>
+        }
       />
 
       <EditorialTabBar
@@ -189,34 +202,34 @@ export function TherapistCoursesPage() {
       />
 
       <EditorialSection
-        eyebrow={isGlobalTab ? 'Một.' : 'Hai.'}
         title={isGlobalTab ? 'Kho chung' : 'Kho của tôi'}
         description={
           isGlobalTab
-            ? 'Chương trình giảng dạy mẫu do hệ thống soạn sẵn theo chuẩn CBT. Sao chép về kho của tôi để sửa riêng.'
-            : 'Chương trình giảng dạy bạn sở hữu — sửa được, xoá được, giao cho bệnh nhân trong phiên chat.'
+            ? 'Chương trình mẫu theo chuẩn CBT. Sao chép về kho của tôi để sửa riêng.'
+            : 'Chương trình bạn sở hữu: sửa, xoá, hoặc gửi cho khách hàng trong phiên chat.'
         }
         animationDelay={120}
         meta={
           !isGlobalTab ? (
-            <button
-              type="button"
+            <Button
+              variant="tinted"
+              size="sm"
               onClick={handleOpenCreate}
               disabled={createMutation.isPending}
-              className="group inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[13px] font-medium text-[var(--color-text)] transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
               data-testid="therapist-courses-add"
             >
-              <Plus className="h-3.5 w-3.5" />
-              Soạn chương trình mới
-            </button>
+              <Plus aria-hidden="true" />
+              Soạn mới
+            </Button>
           ) : null
         }
       >
         {isLoading ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách chương trình giảng dạy." />
+          <EditorialEmpty eyebrow="Đang tải" message="Đang lấy danh sách chương trình giảng dạy." />
         ) : visible.length === 0 ? (
           <EditorialEmpty
-            eyebrow={isGlobalTab ? 'Trống.' : 'Mới.'}
+            icon={Layers}
+            eyebrow={isGlobalTab ? 'Kho chung trống' : 'Chưa có chương trình riêng'}
             message={
               isGlobalTab
                 ? 'Kho chung hiện chưa có chương trình giảng dạy nào.'
@@ -224,8 +237,8 @@ export function TherapistCoursesPage() {
             }
             cta={
               isGlobalTab ? null : (
-                <Button variant="brand" onClick={handleOpenCreate} className="gap-1.5">
-                  <Plus className="h-4 w-4" /> Soạn chương trình đầu tiên
+                <Button variant="tinted" size="sm" onClick={handleOpenCreate}>
+                  <Plus aria-hidden="true" /> Soạn chương trình đầu tiên
                 </Button>
               )
             }
@@ -290,15 +303,11 @@ function CurriculumRow({
   onRequestDelete,
 }) {
   return (
-    <EditorialRow interactive>
+    <EditorialRow>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span
-              className="truncate text-[17px] font-medium text-slate-900"
-            >
-              {c.title}
-            </span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate text-[15px] font-semibold text-slate-900">{c.title}</span>
             {c.shortTitle && c.shortTitle !== c.title && (
               <Badge variant="info" className="text-[11px]">
                 {c.shortTitle}
@@ -312,7 +321,7 @@ function CurriculumRow({
             </p>
           )}
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums">
             <span className="inline-flex items-center gap-1">
               <Layers className="h-3 w-3" />
               {c.sessionCount ?? c.sessions?.length ?? 0} buổi
@@ -328,45 +337,48 @@ function CurriculumRow({
           </div>
         </div>
 
-        {/* Action group — inline-link underline pattern. */}
-        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {readOnly ? (
-            <button
-              type="button"
+            <Button
+              variant="tinted"
+              size="sm"
               onClick={onClone}
               disabled={isPending}
-              className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
               data-testid={`clone-curriculum-${c.id}`}
             >
-              <Copy className="h-3.5 w-3.5" /> Sao chép về kho của tôi
-            </button>
+              <Copy aria-hidden="true" /> Sao chép về kho của tôi
+            </Button>
           ) : (
             <>
-              <button
-                type="button"
+              <Button
+                variant="tinted"
+                size="sm"
                 onClick={onSend}
                 disabled={isPending}
-                className="group inline-flex items-center gap-1.5 border-b border-brand-700 pb-0.5 font-medium text-brand-800 transition hover:border-brand-600 hover:text-brand-700 disabled:opacity-50"
                 aria-label={`Gửi ${c.title} vào chat`}
               >
-                <Send className="h-3.5 w-3.5" /> Gửi vào chat
-              </button>
-              <button
-                type="button"
+                <Send aria-hidden="true" /> Gửi vào chat
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={onEdit}
                 disabled={isPending}
-                className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-[var(--color-brand-600)] hover:text-[var(--color-brand-700)] disabled:opacity-50"
+                aria-label={`Sửa ${c.title}`}
+                className="rounded-full text-slate-600"
               >
-                <Pencil className="h-3.5 w-3.5" /> Sửa
-              </button>
-              <button
-                type="button"
+                <Pencil aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={onRequestDelete}
                 disabled={isPending}
-                className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700 disabled:opacity-50"
+                aria-label={`Xoá ${c.title}`}
+                className="rounded-full text-rose-600 hover:bg-rose-50 hover:text-rose-700"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Xoá
-              </button>
+                <Trash2 aria-hidden="true" />
+              </Button>
             </>
           )}
         </div>

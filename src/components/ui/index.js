@@ -46,6 +46,7 @@ export {
   PopoverTrigger,
 } from './popover'
 export { Switch } from './switch'
+export { Slider } from './slider'
 export { RadioGroup, RadioGroupItem } from './radio-group'
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip'
 export {

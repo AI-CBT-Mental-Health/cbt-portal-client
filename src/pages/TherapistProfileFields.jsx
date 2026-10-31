@@ -6,13 +6,17 @@ import {
 
 import {
   Input,
+  Label,
   MultiSelect,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Switch,
+  Textarea,
 } from '@/components/ui'
+import { cn } from '@/lib/utils'
 
 const LANGUAGE_OPTIONS = [
   { value: 'Tiếng Việt', label: 'Tiếng Việt' },
@@ -142,19 +146,16 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
         ['phone', 'Điện thoại', 'tel'],
         ['location', 'Nơi công tác', 'text'],
       ].map(([field, label, type]) => (
-        <label key={field} className="text-sm text-slate-600">
-          {label}
+        <FieldShell key={field} id={`therapist-${field}`} label={label}>
           <Input
+            id={`therapist-${field}`}
             type={type}
             value={value(field)}
             onChange={(event) => onChange(field, event.target.value)}
           />
-        </label>
+        </FieldShell>
       ))}
-      <div className="text-sm text-slate-600">
-        <label id="therapist-title-label" htmlFor="therapist-title" className="mb-1 block">
-          Chức danh
-        </label>
+      <FieldShell id="therapist-title" label="Chức danh">
         <Select
           value={value('title') || undefined}
           onValueChange={(next) => onChange('title', next)}
@@ -172,11 +173,8 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
             )}
           </SelectContent>
         </Select>
-      </div>
-      <div className="text-sm text-slate-600">
-        <label id="therapist-languages-label" htmlFor="therapist-languages" className="mb-1 block">
-          Ngôn ngữ
-        </label>
+      </FieldShell>
+      <FieldShell id="therapist-languages" label="Ngôn ngữ">
         <MultiSelect
           id="therapist-languages"
           ariaLabelledBy="therapist-languages-label"
@@ -185,11 +183,8 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
           onChange={(next) => onChange('languages', next)}
           placeholder="Chọn ngôn ngữ"
         />
-      </div>
-      <div className="text-sm text-slate-600">
-        <label htmlFor="therapist-price" className="mb-1 block">
-          Phí mỗi buổi
-        </label>
+      </FieldShell>
+      <FieldShell id="therapist-price" label="Phí mỗi buổi">
         <div className="relative">
           <Input
             id="therapist-price"
@@ -206,15 +201,8 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
             ₫
           </span>
         </div>
-      </div>
-      <div className="text-sm text-slate-600">
-        <label
-          id="therapist-response-time-label"
-          htmlFor="therapist-response-time"
-          className="mb-1 block"
-        >
-          Thời gian phản hồi
-        </label>
+      </FieldShell>
+      <FieldShell id="therapist-response-time" label="Thời gian phản hồi">
         <Select
           value={value('responseTime') || undefined}
           onValueChange={(next) => onChange('responseTime', next)}
@@ -236,15 +224,8 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
             ))}
           </SelectContent>
         </Select>
-      </div>
-      <div className="text-sm text-slate-600">
-        <label
-          id="therapist-session-formats-label"
-          htmlFor="therapist-session-formats"
-          className="mb-1 block"
-        >
-          Hình thức buổi
-        </label>
+      </FieldShell>
+      <FieldShell id="therapist-session-formats" label="Hình thức buổi">
         <MultiSelect
           id="therapist-session-formats"
           ariaLabelledBy="therapist-session-formats-label"
@@ -253,25 +234,38 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
           onChange={(next) => onChange('sessionFormats', next)}
           placeholder="Chọn hình thức buổi"
         />
-      </div>
-      <label className="text-sm text-slate-600 md:col-span-2">
-        Cách tiếp cận
-        <textarea
+      </FieldShell>
+      <FieldShell id="therapist-approach" label="Cách tiếp cận" className="md:col-span-2">
+        <Textarea
+          id="therapist-approach"
           rows={2}
           value={value('approach')}
           onChange={(event) => onChange('approach', event.target.value)}
-          className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-500)]"
         />
-      </label>
-      <label className="text-sm text-slate-600 md:col-span-2">
-        Giới thiệu
-        <textarea
+      </FieldShell>
+      <FieldShell id="therapist-bio" label="Giới thiệu" className="md:col-span-2">
+        <Textarea
+          id="therapist-bio"
           rows={4}
           value={value('bio')}
           onChange={(event) => onChange('bio', event.target.value)}
-          className="block w-full border-b border-slate-300 bg-transparent py-2 text-[15px] focus:border-brand-600 focus:outline-none"
         />
-      </label>
+      </FieldShell>
+    </div>
+  )
+}
+
+/**
+ * Label + control. `labelId` lets Radix Select / MultiSelect triggers keep
+ * their `aria-labelledby` wiring.
+ */
+function FieldShell({ id, label, className, children }) {
+  return (
+    <div className={cn('space-y-1.5', className)}>
+      <Label id={`${id}-label`} htmlFor={id} className="text-[13px] font-medium text-slate-600">
+        {label}
+      </Label>
+      {children}
     </div>
   )
 }
@@ -285,14 +279,7 @@ export function ModalitiesProfileFields({ counselor, draft, onChange }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <div className="text-sm text-slate-600">
-        <label
-          id="therapist-specialties-label"
-          htmlFor="therapist-specialties"
-          className="mb-1 block"
-        >
-          Chuyên khoa
-        </label>
+      <FieldShell id="therapist-specialties" label="Chuyên khoa">
         <MultiSelect
           id="therapist-specialties"
           ariaLabelledBy="therapist-specialties-label"
@@ -301,15 +288,8 @@ export function ModalitiesProfileFields({ counselor, draft, onChange }) {
           onChange={(next) => onChange('specialty', next)}
           placeholder="Chọn chuyên khoa"
         />
-      </div>
-      <div className="text-sm text-slate-600">
-        <label
-          id="therapist-modalities-label"
-          htmlFor="therapist-modalities"
-          className="mb-1 block"
-        >
-          Phương pháp đã đào tạo
-        </label>
+      </FieldShell>
+      <FieldShell id="therapist-modalities" label="Phương pháp đã đào tạo">
         <MultiSelect
           id="therapist-modalities"
           ariaLabelledBy="therapist-modalities-label"
@@ -318,15 +298,8 @@ export function ModalitiesProfileFields({ counselor, draft, onChange }) {
           onChange={(next) => onChange('treatmentModalities', next)}
           placeholder="Chọn phương pháp"
         />
-      </div>
-      <div className="text-sm text-slate-600">
-        <label
-          id="therapist-max-severity-label"
-          htmlFor="therapist-max-severity"
-          className="mb-1 block"
-        >
-          Mức độ ca tối đa
-        </label>
+      </FieldShell>
+      <FieldShell id="therapist-max-severity" label="Mức độ ca tối đa">
         <Select
           value={currentSeverity || ''}
           onValueChange={(next) => onChange('maxSeverity', next)}
@@ -344,15 +317,17 @@ export function ModalitiesProfileFields({ counselor, draft, onChange }) {
             )}
           </SelectContent>
         </Select>
-      </div>
-      <label className="flex items-center gap-2 pt-6 text-sm text-slate-700">
-        <input
-          type="checkbox"
+      </FieldShell>
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-900/[0.035] px-4 py-3 md:mt-6">
+        <Label htmlFor="therapist-crisis-competent" className="text-sm text-slate-700">
+          Được đào tạo xử lý khủng hoảng
+        </Label>
+        <Switch
+          id="therapist-crisis-competent"
           checked={draft?.crisisCompetent ?? counselor.crisisCompetent ?? false}
-          onChange={(event) => onChange('crisisCompetent', event.target.checked)}
+          onCheckedChange={(checked) => onChange('crisisCompetent', checked)}
         />
-        Được đào tạo xử lý khủng hoảng
-      </label>
+      </div>
     </div>
   )
 }

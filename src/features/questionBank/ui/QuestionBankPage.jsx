@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
+import { getCurrentUser } from '@/data/mockAuth'
 import {
   useQuestionBankByScope,
   useSaveQuestion,
@@ -30,7 +31,6 @@ import {
 import { SCOPE_GLOBAL, bankStats } from '@/features/questionBank/domain/questionBank'
 import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
 import { QuestionBankEditor } from '@/features/questionBank/ui/QuestionBankEditor'
-import { getCurrentUser } from '@/data/mockAuth'
 import {
   TOPIC_GROUPS,
   filterBankQuestions,
@@ -185,27 +185,21 @@ export function QuestionBankPage({ userRole, counselorId }) {
       />
 
       {/* Stats — 3 EditorialStat */}
-      <section
-        className="ed-rise grid gap-8 sm:grid-cols-3"
-        style={{ animationDelay: '120ms' }}
-      >
-        <EditorialStat
-          value={stats.globalCount}
-          caption="Kho chung (admin)"
-        />
+      <section className="ed-rise grid gap-8 sm:grid-cols-3" style={{ animationDelay: '120ms' }}>
+        <EditorialStat value={stats.globalCount} caption="Kho chung (admin)" />
         <EditorialStat value={stats.personalCount} caption="Kho của tôi" />
         <EditorialStat value={stats.total} caption="Tổng câu đang dùng" />
       </section>
 
       {canEditHere && (
         <div className="ed-rise flex justify-end" style={{ animationDelay: '160ms' }}>
-          <button
-            type="button"
+          <Button
+            variant="brand"
+            className="rounded-full"
             onClick={() => setEditing({ mode: 'create', question: null })}
-            className="group inline-flex items-center gap-1.5 border-b-2 border-slate-900 pb-0.5 text-[15px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
           >
-            <Plus className="h-4 w-4" /> Thêm câu hỏi
-          </button>
+            <Plus aria-hidden="true" /> Thêm câu hỏi
+          </Button>
         </div>
       )}
 
@@ -224,9 +218,9 @@ export function QuestionBankPage({ userRole, counselorId }) {
           label="Chỉ đọc"
           message={
             <>
-              Đây là kho do quản trị viên quản lý, bạn không sửa được. Muốn tu
-              biến (đổi đáp án, viết lại câu hỏi cho caseload của mình), bấm{' '}
-              <strong>Sao chép về kho của tôi</strong> — bản sao sẽ thuộc về bạn.
+              Đây là kho do quản trị viên quản lý, bạn không sửa được. Muốn tu biến (đổi đáp án,
+              viết lại câu hỏi cho caseload của mình), bấm <strong>Sao chép về kho của tôi</strong>{' '}
+              — bản sao sẽ thuộc về bạn.
             </>
           }
         />
@@ -315,7 +309,9 @@ export function QuestionBankPage({ userRole, counselorId }) {
             // Lay tu current user thay vi hard-code 'admin' (truoc do bi
             // ghi nham 'admin' lam owner khi user demo-admin login).
             // Uu tien: editing.question.createdBy (khi sua) > current user.
-            createdBy={editing.question?.createdBy || getCurrentUser()?.id || counselorId || 'admin'}
+            createdBy={
+              editing.question?.createdBy || getCurrentUser()?.id || counselorId || 'admin'
+            }
             onSave={handleSave}
             onCancel={() => setEditing(null)}
           />
@@ -341,23 +337,19 @@ export function QuestionBankPage({ userRole, counselorId }) {
       ) : (
         <EditorialSection
           title={
-            tab === SCOPE_GLOBAL
-              ? isAdmin
-                ? 'Kho chung'
-                : 'Kho chung (chỉ đọc)'
-              : 'Kho của tôi'
+            tab === SCOPE_GLOBAL ? (isAdmin ? 'Kho chung' : 'Kho chung (chỉ đọc)') : 'Kho của tôi'
           }
           meta={
             <span className="flex items-center gap-4">
               <span>{filtered.length} câu</span>
               {canEditHere && (
-                <button
-                  type="button"
+                <Button
+                  variant="tinted"
+                  size="sm"
                   onClick={() => setEditing({ mode: 'create', question: null })}
-                  className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 text-[13px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Thêm câu hỏi
-                </button>
+                  <Plus aria-hidden="true" /> Thêm câu hỏi
+                </Button>
               )}
             </span>
           }
@@ -462,12 +454,8 @@ function QuestionRow({
         {/* Left: meta + prompt */}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[11px] font-medium text-slate-500">
-              {typeLabel}
-            </span>
-            <span className="text-[11px] text-slate-400">
-              · {topicLabel}
-            </span>
+            <span className="text-[11px] font-medium text-slate-500">{typeLabel}</span>
+            <span className="text-[11px] text-slate-400">· {topicLabel}</span>
             {q.status === 'draft' && (
               <span
                 className="text-[11px] text-amber-600"
@@ -476,16 +464,10 @@ function QuestionRow({
                 · Bản nháp
               </span>
             )}
-            {q.clonedFrom && (
-              <span className="text-[11px] text-slate-400">
-                · Sao chép
-              </span>
-            )}
+            {q.clonedFrom && <span className="text-[11px] text-slate-400">· Sao chép</span>}
           </div>
 
-          <p
-            className="mt-2 text-[16px] font-medium leading-snug text-slate-900"
-          >
+          <p className="mt-2 text-[16px] font-medium leading-snug text-slate-900">
             {questionPreview(q)}
           </p>
 
@@ -497,54 +479,45 @@ function QuestionRow({
         </div>
 
         {/* Right: action group — inline-link underline */}
-        <div className="flex shrink-0 flex-col items-end gap-2 text-[13px]">
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
           {tab === SCOPE_GLOBAL && !isAdmin && (
-            <button
-              type="button"
-              onClick={() => onClone(q)}
-              disabled={clonePending}
-              className="group inline-flex items-center gap-1.5 border-b border-brand-600 pb-0.5 font-medium text-brand-700 transition hover:border-brand-700 disabled:opacity-50"
-            >
-              <Copy className="h-3.5 w-3.5" /> Sao chép về kho của tôi
-            </button>
+            <Button variant="tinted" size="sm" onClick={() => onClone(q)} disabled={clonePending}>
+              <Copy aria-hidden="true" /> Sao chép về kho của tôi
+            </Button>
           )}
           {canEditHere && isAdmin && q.status === 'draft' && (
-            <button
-              type="button"
+            <Button
+              variant="tinted"
+              size="sm"
               onClick={() => onOpenConfirm(q.id, 'publish')}
               disabled={statusPending}
-              className="group inline-flex items-center gap-1.5 border-b border-emerald-600 pb-0.5 font-medium text-emerald-700 transition hover:border-emerald-700 disabled:opacity-50"
             >
-              <Send className="h-3.5 w-3.5" /> Xuất bản
-            </button>
+              <Send aria-hidden="true" /> Xuất bản
+            </Button>
           )}
           {canEditHere && isAdmin && q.status === 'published' && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onOpenConfirm(q.id, 'unpublish')}
               disabled={statusPending}
-              className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-slate-700 disabled:opacity-50"
             >
-              <Undo2 className="h-3.5 w-3.5" /> Về bản nháp
-            </button>
+              <Undo2 aria-hidden="true" /> Về bản nháp
+            </Button>
           )}
           {canEditHere && (
-            <button
-              type="button"
-              onClick={onOpenEdit}
-              className="group inline-flex items-center gap-1.5 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-            >
+            <Button variant="ghost" size="sm" onClick={onOpenEdit}>
               Sửa
-            </button>
+            </Button>
           )}
           {canEditHere && isAdmin && (
-            <button
-              type="button"
+            <Button
+              variant="destructive-tinted"
+              size="sm"
               onClick={() => onOpenConfirm(q.id, 'delete')}
-              className="group inline-flex items-center gap-1.5 border-b border-rose-600 pb-0.5 font-medium text-rose-700 transition hover:border-rose-700"
             >
-              <Trash2 className="h-3.5 w-3.5" /> Xoá
-            </button>
+              <Trash2 aria-hidden="true" /> Xoá
+            </Button>
           )}
         </div>
       </div>

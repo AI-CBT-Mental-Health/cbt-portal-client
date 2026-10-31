@@ -76,7 +76,7 @@ describe('TherapistAssignmentsPage — editorial style', () => {
     expect(html).toContain('Đã giao')
     expect(html).toContain('Đã nộp')
     expect(html).toContain('Quá hạn')
-    expect(html).toContain('Điểm TB')
+    expect(html).toContain('Điểm trung bình')
     // Số tabular, caption không uppercase
     expect(html).toContain('tabular-nums')
     expect(html).not.toContain('tracking-[0.16em]')
@@ -84,18 +84,17 @@ describe('TherapistAssignmentsPage — editorial style', () => {
 
   it('tab dùng EditorialTabBar underline', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toMatch(/<span[^>]*bg-slate-900/)
+    expect(html).toContain('bg-slate-900/[0.05]')
     expect(html).toContain('Bài tập đã giao')
     expect(html).toContain('Soạn mới')
   })
 
-  it('filter pills là underline editorial (không rounded-full bg-eduwell cho filter)', () => {
+  it('bộ lọc trạng thái là segmented control có đếm số', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    // Status filter editorial dùng border-b-2 underline — không phải pill bg-eduwell
-    // (status dot trong row CÓ THỂ dùng rounded-full — chỉ check filter)
-    expect(html).toMatch(/border-b-2[^"]*border-slate-900/)
-    // Check filter không có gradient hero
-    expect(html).not.toContain('from-brand-50 to-white')
+    expect(html).not.toMatch(/border-b-2[^"]*border-slate-900/)
+    // Số quá hạn phụ thuộc ngày chạy test (dueDate so với now) — chỉ kiểm tra có đếm.
+    expect(html).toMatch(/Quá hạn \(\d+\)/)
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Tất cả \(3\)/)
   })
 
   it('KHÔNG dùng <Card> bao mỗi stat (4 stat card) — chỉ dùng EditorialStat', () => {
@@ -107,7 +106,7 @@ describe('TherapistAssignmentsPage — editorial style', () => {
   it('assignment row dùng EditorialRowList divide-y', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
     expect(html).toContain('divide-y')
-    expect(html).toContain('divide-slate-200')
+    expect(html).toContain('divide-slate-900/[0.06]')
   })
 
   it('hiển thị quiz title + client name', () => {
@@ -116,10 +115,16 @@ describe('TherapistAssignmentsPage — editorial style', () => {
     expect(html).toContain('Trần A')
   })
 
-  it('CTA "Giao bài mới" là inline-link underline', () => {
+  it('CTA "Giao bài mới" là nút thật (mở dialog), không phải link tự trỏ về chính trang', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    // Có button "Giao bài mới" — check class inline-link
-    expect(html).toContain('Giao bài mới')
+    expect(html).toMatch(/<button[^>]*>.*Giao bài mới/)
+    expect(html).not.toContain('href="/therapist/assignments"')
+  })
+
+  it('trạng thái mỗi bài hiển thị bằng Badge', () => {
+    const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).toContain('bg-[rgba(255,59,48,0.12)]') // overdue → danger badge
+    expect(html).toContain('bg-[rgba(52,199,89,0.14)]') // completed → success badge
   })
 
   it('không gradient hero bg-eduwell', () => {

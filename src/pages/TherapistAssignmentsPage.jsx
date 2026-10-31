@@ -11,14 +11,10 @@
  *   - "Bài tập đã giao": danh sách + bộ lọc + số liệu tổng quan
  *   - "Soạn mới": QuizBuilder (thủ công / Excel / AI sinh tự động)
  *
- * EDITORIAL REDESIGN (Phase 3a):
- *  - Hero cũ (cbt-section-heading) → EditorialHero serif 44px.
- *  - 4 StatCard box → EditorialStat 4-up với serif 42px.
- *  - Tab cũ → EditorialTabBar underline.
- *  - Filter "rounded-full bg-eduwell" pill → EditorialTabBar-style underline.
- *  - Assignment row "rounded-lg border bg-surface-2" → EditorialRowList divide-y.
- *  - StatCard, EmptyState component bị bỏ.
- *  - ComposeTab giữ nguyên `QuizBuilder` (out of scope).
+ * Nhân vật chính: hàng đợi bài tập đã giao và trạng thái nộp của từng bài.
+ * Bốn tile số liệu (quá hạn tô màu) → segmented lọc trạng thái → inset list
+ * với Badge trạng thái và điểm lớn bên phải. "Giao bài mới" là nút thật
+ * mở `QuizAssignmentDialog`. Tab "Soạn mới" vẫn dùng `QuizBuilder`.
  */
 
 import {
@@ -37,6 +33,7 @@ import {
 import { useMemo, useState } from 'react'
 
 import {
+  Alert,
   Badge,
   Button,
   EditorialEmpty,
@@ -65,7 +62,6 @@ import {
 } from '@/features/quiz/domain/assignmentFilters'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
-import { cn } from '@/lib/utils'
 
 const STATUS_TABS = [
   { id: 'all', label: 'Tất cả' },
@@ -85,6 +81,13 @@ const STATUS_TONE = {
   in_progress: 'amber',
   overdue: 'rose',
   completed: 'emerald',
+}
+
+const STATUS_BADGE = {
+  slate: 'outline',
+  amber: 'warning',
+  rose: 'danger',
+  emerald: 'success',
 }
 
 const STATUS_DOT = {
@@ -120,34 +123,41 @@ export function TherapistAssignmentsPage() {
   )
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
       <EditorialHero
-        eyebrow="Bài tập."
-        title="Quản lý"
-        em="bài tập"
-        description="Soạn quiz bằng tay, import từ Excel, hoặc để AI tự sinh — rồi giao thẳng cho bệnh nhân và theo dõi kết quả tại đây."
-        cta={{ label: 'Giao bài mới', href: '/therapist/assignments' }}
+        className="max-w-none"
+        title="Bài tập"
+        em="đã giao"
+        description="Theo dõi ai đã nộp, ai quá hạn. Soạn quiz thủ công, từ Excel hoặc nhờ AI rồi giao thẳng cho khách hàng."
+        actions={
+          <Button variant="brand" className="rounded-full" onClick={() => setDialogOpen(true)}>
+            <Plus aria-hidden="true" /> Giao bài mới
+          </Button>
+        }
       />
 
-      {/* Stats — 4 EditorialStat */}
       <section
-        className="ed-rise grid gap-8 sm:grid-cols-2 lg:grid-cols-4"
-        style={{ animationDelay: '120ms' }}
+        aria-label="Tổng quan bài tập"
+        className="ed-rise grid grid-cols-2 gap-4 lg:grid-cols-4"
       >
-        <EditorialStat value={isLoading ? null : stats.total} caption="Đã giao" />
+        <EditorialStat icon={Send} value={isLoading ? null : stats.total} caption="Đã giao" />
         <EditorialStat
-          value={isLoading ? null : `${stats.completed}/${stats.total}`}
+          icon={CheckCircle2}
+          value={isLoading ? null : stats.completed}
+          suffix={`/ ${stats.total}`}
           caption="Đã nộp"
-          severity={stats.completed === stats.total && stats.total > 0 ? 'mild' : null}
         />
         <EditorialStat
+          icon={TriangleAlert}
           value={isLoading ? null : stats.overdue}
           caption="Quá hạn"
           severity={stats.overdue > 0 ? (stats.overdue > 3 ? 'severe' : 'moderate') : null}
         />
         <EditorialStat
-          value={isLoading ? null : stats.avgScore != null ? `${stats.avgScore}%` : '—'}
-          caption="Điểm TB"
+          icon={Sparkles}
+          value={isLoading ? null : stats.avgScore != null ? stats.avgScore : null}
+          suffix="%"
+          caption="Điểm trung bình"
         />
       </section>
 
@@ -208,32 +218,12 @@ function AssignmentsBody({
   return (
     <div className="space-y-6">
       {/* Filter + search row */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[13px]">
-          <span className="text-xs font-medium text-slate-500">Trạng thái</span>
-          {STATUS_TABS.map((s) => {
-            const selected = status === s.id
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setStatus(s.id)}
-                aria-pressed={selected}
-                className={cn(
-                  'relative -mb-px border-b-2 pb-1 transition-colors active:scale-[0.97]',
-                  selected
-                    ? 'border-slate-900 text-slate-900'
-                    : 'border-transparent text-slate-500 hover:text-slate-800',
-                )}
-              >
-                {s.label}
-                <span className="ml-1.5 text-xs tabular-nums opacity-80">
-                  ({counts[s.id] ?? 0})
-                </span>
-              </button>
-            )
-          })}
-        </div>
+      <div className="space-y-3">
+        <EditorialTabBar
+          tabs={STATUS_TABS.map((s) => ({ id: s.id, label: `${s.label} (${counts[s.id] ?? 0})` }))}
+          active={status}
+          onChange={setStatus}
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1">
@@ -251,10 +241,7 @@ function AssignmentsBody({
           </div>
           <div className="max-w-[220px]">
             <Select value={courseId} onValueChange={setCourseId}>
-              <SelectTrigger
-                aria-label="Lọc theo chương trình giảng dạy"
-                className="h-10 w-full rounded-none border-0 border-b border-slate-300 bg-transparent px-1 text-sm shadow-none focus:border-brand-600 focus:ring-0 data-[placeholder]:text-[var(--color-muted)]"
-              >
+              <SelectTrigger aria-label="Lọc theo chương trình giảng dạy" className="w-full">
                 <SelectValue placeholder="— Mọi chương trình giảng dạy —" />
               </SelectTrigger>
               <SelectContent>
@@ -267,19 +254,19 @@ function AssignmentsBody({
               </SelectContent>
             </Select>
           </div>
-          <Button variant="brand" onClick={onOpenDialog} className="gap-1.5">
-            <Plus className="h-4 w-4" /> Giao bài mới
-          </Button>
         </div>
       </div>
 
-      {/* List */}
       {isLoading ? (
-        <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách bài tập." />
+        <EditorialEmpty eyebrow="Đang tải" message="Đang lấy danh sách bài tập." />
       ) : visible.length === 0 ? (
         <EmptyState onCreate={onOpenDialog} hasAny={all.length > 0} />
       ) : (
-        <EditorialSection title="Danh sách bài tập" animationDelay={200} className="border-b-0">
+        <EditorialSection
+          title="Danh sách bài tập"
+          meta={`${visible.length} bài`}
+          animationDelay={200}
+        >
           <EditorialRowList stagger={240} increment={50} scroll="Danh sách bài tập">
             {visible.map((a) => (
               <AssignmentRow key={a.id} assignment={a} />
@@ -296,21 +283,18 @@ function AssignmentsBody({
 function ComposeTab({ onOpenWizard }) {
   return (
     <div className="space-y-4">
-      <aside className="border-l border-brand-300 bg-brand-50/40 px-4 py-3 text-[14px] leading-relaxed text-slate-700">
-        <div className="mb-1 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
-          <Bot className="h-3 w-3" /> Giao nhiều người
+      <Alert variant="brand" className="flex flex-wrap items-center gap-3 rounded-2xl">
+        <Bot className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold text-brand-900">Giao cho nhiều người</div>
+          <p className="text-sm text-slate-700">
+            Ba bước: dựng bài, chọn khách hàng, xác nhận. Có hạn nộp và buổi học tương ứng.
+          </p>
         </div>
-        <p>
-          Wizard 3 bước: dựng bài → tick bệnh nhân → xác nhận. Có hạn nộp và buổi học tương ứng.{' '}
-          <button
-            type="button"
-            onClick={onOpenWizard}
-            className="group inline-flex items-center gap-1 border-b border-slate-900 pb-0.5 font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
-          >
-            <FileQuestion className="h-3.5 w-3.5" /> Mở wizard giao bài
-          </button>
-        </p>
-      </aside>
+        <Button variant="tinted" size="sm" onClick={onOpenWizard}>
+          <FileQuestion aria-hidden="true" /> Mở trình giao bài
+        </Button>
+      </Alert>
 
       <QuizBuilder initialQuiz={{ title: '' }} onSave={onOpenWizard} onAssign={onOpenWizard} />
     </div>
@@ -324,29 +308,23 @@ function AssignmentRow({ assignment }) {
   const tone = STATUS_TONE[assignment.status] || 'slate'
   const dot = STATUS_DOT[tone] || STATUS_DOT.slate
   return (
-    <EditorialRow interactive>
-      <div className="flex flex-wrap items-center gap-4">
-        {/* Status dot */}
+    <EditorialRow>
+      <div className="flex items-center gap-4">
         <span
           aria-hidden="true"
           className="h-2 w-2 shrink-0 rounded-full"
           style={{ backgroundColor: dot }}
         />
 
-        {/* Title + meta */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span
-              className="truncate text-[16px] font-medium text-slate-900"
-            >
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate text-[15px] font-medium text-slate-900">
               {assignment.quizTitle || assignment.title || 'Bài tập'}
             </span>
-            <span className="text-[11px]" style={{ color: dot }}>
-              {meta.label}
-            </span>
+            <Badge variant={STATUS_BADGE[tone]}>{meta.label}</Badge>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <Users className="h-3 w-3" />
               {assignment.clientName || 'Bệnh nhân'}
@@ -367,11 +345,9 @@ function AssignmentRow({ assignment }) {
 
         {/* Score */}
         {assignment.score != null && (
-          <span
-            className="text-[22px] font-medium leading-none tabular-nums"
-          >
+          <span className="shrink-0 text-2xl font-semibold leading-none tracking-[-0.02em] text-slate-900 tabular-nums">
             {assignment.score}
-            <span className="ml-0.5 text-sm text-slate-400">%</span>
+            <span className="ml-0.5 text-sm font-medium text-slate-400">%</span>
           </span>
         )}
       </div>
@@ -382,7 +358,8 @@ function AssignmentRow({ assignment }) {
 function EmptyState({ onCreate, hasAny }) {
   return (
     <EditorialEmpty
-      eyebrow={hasAny ? 'Trống.' : 'Mới.'}
+      icon={FileQuestion}
+      eyebrow={hasAny ? 'Không có kết quả' : 'Chưa giao bài nào'}
       message={
         hasAny
           ? 'Không có bài nào khớp bộ lọc. Thử đổi trạng thái hoặc xoá ô tìm kiếm.'
@@ -390,8 +367,8 @@ function EmptyState({ onCreate, hasAny }) {
       }
       cta={
         !hasAny ? (
-          <Button variant="brand" onClick={onCreate} className="gap-1.5">
-            <Plus className="h-4 w-4" /> Giao bài tập đầu tiên
+          <Button variant="tinted" size="sm" onClick={onCreate}>
+            <Plus aria-hidden="true" /> Giao bài tập đầu tiên
           </Button>
         ) : null
       }
