@@ -23,9 +23,9 @@ const DEMO_ACCOUNTS = [
   // Phai khop voi BE seed: api-cbt-portal-client/src/database/seeds/run-seeds.ts
   // (4 tai khoan demo namespace `demo.` de tranh xung dot UNIQUE email
   // voi counselor `t-001` da dung `therapist@cbt.vn` trong counselors.json).
-  { role: 'Client', email: 'demo.client@cbt.vn' },
-  { role: 'Therapist', email: 'demo.therapist@cbt.vn' },
-  { role: 'Supervisor', email: 'demo.supervisor@cbt.vn' },
+  { role: 'Client 1', email: 'demo.client1@cbt.vn' },
+  { role: 'Client 2', email: 'demo.client2@cbt.vn' },
+  { role: 'Therapist', email: 'demo.counselor@cbt.vn' },
   { role: 'Admin', email: 'demo.admin@cbt.vn' },
 ]
 
