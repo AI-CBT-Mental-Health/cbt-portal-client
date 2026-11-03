@@ -9,13 +9,13 @@ import { QuestionPlayerShell } from './QuestionPlayerShell'
 
 import { Button } from '@/components/ui'
 
-
 export function WheelPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
   const [spinning, setSpinning] = useState(false)
   const [rotation, setRotation] = useState(0)
   const [result, setResult] = useState(null)
 
-  const totalWeight = question.segments.reduce((s, x) => s + (x.weight || 1), 0)
+  const segments = question.segments ?? []
+  const totalWeight = segments.reduce((s, x) => s + (x.weight || 1), 0)
 
   const spin = () => {
     if (spinning || showFeedback) return
@@ -24,11 +24,11 @@ export function WheelPlayer({ question, index, userAnswer, onAnswer, showFeedbac
     setRotation(targetRotation)
 
     setTimeout(() => {
-      const segmentAngle = 360 / question.segments.length
+      const segmentAngle = 360 / segments.length
       const finalAngle = targetRotation % 360
       const invertedAngle = (360 - finalAngle) % 360
       const idx = Math.floor(invertedAngle / segmentAngle)
-      const chosen = question.segments[idx]
+      const chosen = segments[idx]
       setResult(chosen)
       setSpinning(false)
       onAnswer(chosen.id)
@@ -47,10 +47,13 @@ export function WheelPlayer({ question, index, userAnswer, onAnswer, showFeedbac
       <div className="flex flex-col items-center gap-3">
         <div
           className="relative flex h-48 w-48 items-center justify-center rounded-full border-4 border-brand-500 bg-white shadow-glow-brand"
-          style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? 'transform 2s ease-out' : 'none' }}
+          style={{
+            transform: `rotate(${rotation}deg)`,
+            transition: spinning ? 'transform 2s ease-out' : 'none',
+          }}
         >
-          {question.segments.map((seg, i) => {
-            const angle = (360 / question.segments.length) * i
+          {segments.map((seg, i) => {
+            const angle = (360 / segments.length) * i
             return (
               <div
                 key={seg.id}

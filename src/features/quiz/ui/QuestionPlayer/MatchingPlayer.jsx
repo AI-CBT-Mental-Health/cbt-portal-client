@@ -66,15 +66,13 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
   }, [])
 
   // Chỉ shuffle 1 lần khi question đổi (bug: trước đây shuffle mỗi render).
+  const pairs = question.pairs ?? []
   const rightItems = useMemo(
-    () => (question.shuffleRight ? shuffleArray(question.pairs) : question.pairs),
-    [question.pairs, question.shuffleRight],
+    () => (question.shuffleRight ? shuffleArray(pairs) : pairs),
+    [pairs, question.shuffleRight],
   )
 
-  const progress = useMemo(
-    () => countMatchingProgress(question.pairs, mapping),
-    [question.pairs, mapping],
-  )
+  const progress = useMemo(() => countMatchingProgress(pairs, mapping), [pairs, mapping])
 
   /**
    * Số thứ tự + màu cho 1 vế trái. Số dùng chung cho cả 2 vế của cùng 1 cặp
@@ -84,10 +82,10 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
    */
   const identityOfLeft = useCallback(
     (leftId) => {
-      const index = question.pairs.findIndex((p) => p.id === leftId)
+      const index = pairs.findIndex((p) => p.id === leftId)
       return { number: index + 1, color: colorForPair(index) }
     },
-    [question.pairs],
+    [pairs],
   )
 
   /**
@@ -97,8 +95,8 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
    */
   const links = useMemo(() => {
     const out = []
-    for (const pair of question.pairs) {
-      const colorIndex = question.pairs.indexOf(pair)
+    for (const pair of pairs) {
+      const colorIndex = pairs.indexOf(pair)
       const mappedRightId = mapping[pair.id]
       if (mappedRightId) {
         out.push({
@@ -112,7 +110,7 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
       }
     }
     return out
-  }, [question.pairs, mapping, selectedLeft])
+  }, [pairs, mapping, selectedLeft])
 
   const handleLeftClick = (pair) => {
     if (showFeedback) return
@@ -198,7 +196,7 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
         <div className="grid grid-cols-[1fr_88px_1fr] items-start">
           {/* Left column */}
           <div className="space-y-2">
-            {question.pairs.map((pair) => {
+            {pairs.map((pair) => {
               const linked = Boolean(mapping[pair.id])
               const correctPair = isPairCorrect(mapping, pair)
               const isSelected = selectedLeft === pair.id
@@ -274,7 +272,7 @@ export function MatchingPlayer({ question, index, userAnswer, onAnswer, showFeed
               const myRightId = rightIdOf(pair)
               const matchedLeft = findLeftByRight(mapping, myRightId)
               const isLinked = Boolean(matchedLeft)
-              const thisPair = question.pairs.find((p) => p.id === matchedLeft?.id)
+              const thisPair = pairs.find((p) => p.id === matchedLeft?.id)
               const correctRight = Boolean(thisPair) && rightIdOf(thisPair) === myRightId
               const canPick = !showFeedback && Boolean(selectedLeft)
               const { number, color } = identityOfLeft(thisPair?.id ?? pair.id)

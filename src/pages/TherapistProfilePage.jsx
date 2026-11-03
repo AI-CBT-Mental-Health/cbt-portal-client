@@ -146,7 +146,7 @@ export function TherapistProfilePage() {
                           'approach',
                           'bio',
                         ].includes(field)
-                      ? sanitizeLegacyText(rawValue)
+                      ? sanitizeLegacyText(rawValue).trim()
                       : rawValue
             return [field, { rawValue, normalizedValue }]
           })
@@ -394,7 +394,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
             caption="Lịch tiếp theo"
           />
           <EditorialStat
-            value={sanitizeLegacyText(counselor.responseTime) || '—'}
+            value={sanitizeLegacyText(counselor.responseTime).trim() || '—'}
             caption="Phản hồi"
           />
         </div>

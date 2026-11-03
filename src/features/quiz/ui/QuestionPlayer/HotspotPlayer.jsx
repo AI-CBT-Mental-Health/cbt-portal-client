@@ -44,7 +44,7 @@ export function HotspotPlayer({ question, index, userAnswer, onAnswer, showFeedb
             e.target.style.background = '#fee'
           }}
         />
-        {question.hotspots.map((hs) => {
+        {(question.hotspots ?? []).map((hs) => {
           const isClicked = clicked.includes(hs.id)
           const isCorrectSpot = showFeedback && question.correctHotspotIds.includes(hs.id)
           const isWrong = showFeedback && isClicked && !question.correctHotspotIds.includes(hs.id)

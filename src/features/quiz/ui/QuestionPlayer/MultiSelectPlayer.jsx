@@ -39,7 +39,7 @@ export function MultiSelectPlayer({
     >
       <p className="text-xs text-[var(--color-muted)]">Chọn tất cả đáp án đúng</p>
       <div className="space-y-2">
-        {question.options.map((opt, i) => {
+        {(question.options ?? []).map((opt, i) => {
           const isSelected = selected.includes(opt.id)
           const isThisCorrect = showFeedback && question.correctOptionIds.includes(opt.id)
           const isThisWrong =

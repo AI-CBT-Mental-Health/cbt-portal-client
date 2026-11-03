@@ -58,7 +58,7 @@ import {
 import { useAiQuizGen } from '@/features/ai/data/useAi'
 import { copyQuestionFromBank } from '@/features/questionBank/domain/questionBank'
 import { BankPicker } from '@/features/questionBank/ui/BankPicker'
-import { generateQuizFromText } from '@/features/quiz/domain/aiQuizAdapter'
+import { generateQuizFromText, normalizeLlmQuestion } from '@/features/quiz/domain/aiQuizAdapter'
 import { parseQuizFile, getCsvTemplate } from '@/features/quiz/domain/excelParser'
 import { emptyQuestion, TYPE_LABELS, QUIZ_TYPES } from '@/features/quiz/domain/quizSchema'
 
@@ -193,7 +193,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
           if (result?.questions?.length > 0) {
             const newQuestions = result.questions.map((q, i) => {
               const base = emptyQuestion(q.type || 'mcq', quiz.questions.length + i)
-              return { ...base, ...q }
+              return { ...base, ...normalizeLlmQuestion(q, quiz.questions.length + i) }
             })
             updateQuiz({ questions: [...quiz.questions, ...newQuestions] })
             addToast({

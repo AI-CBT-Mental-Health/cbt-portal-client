@@ -10,19 +10,20 @@ import { QuestionPlayerShell } from './QuestionPlayerShell'
 import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
-
 export function OrderingPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
-  const userOrder = userAnswer || question.correctOrder // start with given order
-  const [items, setItems] = useState(() => {
-    // Try to find items by order
-    return userOrder.map((id) => question.items.find((it) => it.id === id) || { id, text: '?' })
-  })
+  // BE xoá đáp án (`correctOrder`) khỏi payload trước khi gửi client, nên
+  // thứ tự khởi tạo phải lấy từ danh sách `items` chứ không từ đáp án.
+  const items = question.items ?? []
+  const userOrder = userAnswer && userAnswer.length ? userAnswer : items.map((it) => it.id)
+  const [orderedItems, setItems] = useState(() =>
+    userOrder.map((id) => items.find((it) => it.id === id) || { id, text: '?' }),
+  )
 
   const move = (i, dir) => {
     if (showFeedback) return
-    const newItems = [...items]
+    const newItems = [...orderedItems]
     const j = i + dir
-    if (j < 0 || j >= items.length) return
+    if (j < 0 || j >= newItems.length) return
     ;[newItems[i], newItems[j]] = [newItems[j], newItems[i]]
     setItems(newItems)
     onAnswer(newItems.map((it) => it.id))
@@ -39,9 +40,12 @@ export function OrderingPlayer({ question, index, userAnswer, onAnswer, showFeed
     >
       <p className="text-xs text-[var(--color-muted)]">Dùng ↑↓ để sắp xếp đúng thứ tự</p>
       <div className="space-y-1.5">
-        {items.map((item, i) => {
-          const correctItemId = question.correctOrder[i]
-          const isThisCorrect = showFeedback && item.id === correctItemId
+        {orderedItems.map((item, i) => {
+          // `correctOrder` bị BE xoá khỏi payload nên không có sẵn ở client —
+          // không có thứ tự đúng thì không tô màu đỏ/ xanh từng dòng.
+          const correctItemId = question.correctOrder?.[i]
+          const isThisCorrect =
+            showFeedback && correctItemId !== undefined && item.id === correctItemId
           return (
             <div
               key={item.id}
@@ -71,7 +75,7 @@ export function OrderingPlayer({ question, index, userAnswer, onAnswer, showFeed
                 variant="ghost"
                 size="icon"
                 onClick={() => move(i, 1)}
-                disabled={i === items.length - 1 || showFeedback}
+                disabled={i === orderedItems.length - 1 || showFeedback}
                 className="h-7 w-7"
                 aria-label="Xuống"
               >

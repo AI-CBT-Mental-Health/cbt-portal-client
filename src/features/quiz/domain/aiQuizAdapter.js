@@ -56,6 +56,72 @@ function inferCategory(text) {
 }
 
 /**
+ * Chuẩn hoá câu hỏi do LLM trả về về shape mà `QuizBuilder` + BE dùng.
+ *
+ * BUG P0 đã sửa: LLM (kimi-k3) trả `{ type, content, options[], correctAnswer }`
+ * — đúng như schema `QuizGenLlmSchema` ở BE. Nhưng `QuizBuilder`/BE đòi
+ * `prompt` + `correctOptionId` (id trỏ vào option), nên câu hỏi AI sinh ra
+ * bị `prompt: ''` → `POST /quizzes` trả 422 `questions.N.prompt too small`
+ * → bác sĩ không giao được bài AI tạo.
+ *
+ * Hàm này là nơi duy nhất biết về khác biệt đó:
+ *   - `content` → `prompt`
+ *   - `options[]` → `options[{ id, text }]` (id giữ nguyên để `correctAnswer`
+ *     khớp; `correct: true` cũng được dùng khi LLM không chỉ đích danh)
+ *   - `correctAnswer` → `correctOptionId` (mcq) / `correctOptionIds` (multi) /
+ *     `correct` (truefalse) / `correctAnswers` (fillblank)
+ *
+ * @param {object} q - 1 câu từ LLM
+ * @param {number} index - thứ tự câu, dùng để sinh id khi thiếu
+ * @returns {object} câu hỏi theo shape của `QuizBuilder`
+ */
+export function normalizeLlmQuestion(q, index) {
+  const type = q?.type || 'mcq'
+  const prompt = String(q?.content ?? q?.prompt ?? '').trim()
+  const explanation = String(q?.explanation ?? '').trim()
+  const id = `ai-q-${Date.now()}-${index}`
+
+  const options = (q?.options || [])
+    .map((o, i) => ({
+      id: String(o?.id || `${id}-o${i + 1}`),
+      text: String(o?.text ?? '').trim(),
+      correct: o?.correct === true,
+    }))
+    .filter((o) => o.text)
+
+  const rawCorrect = q?.correctAnswer
+  const correctOptionIds = options
+    .filter((o) => o.correct || (rawCorrect != null && String(rawCorrect) === o.id))
+    .map((o) => o.id)
+
+  const base = { id, type, prompt, points: 1, explanation }
+
+  switch (type) {
+    case 'multi':
+      return { ...base, options, correctOptionIds }
+    case 'truefalse':
+      return { ...base, correct: String(rawCorrect).toLowerCase() === 'true' }
+    case 'fillblank':
+      return {
+        ...base,
+        text: prompt,
+        blanks: [
+          {
+            id: `${id}-b1`,
+            correctAnswers: String(rawCorrect ?? '')
+              .split('|')
+              .map((a) => a.trim())
+              .filter(Boolean),
+            caseSensitive: false,
+          },
+        ],
+      }
+    default:
+      return { ...base, options, correctOptionId: correctOptionIds[0] ?? options[0]?.id ?? '' }
+  }
+}
+
+/**
  * Convert old format (aiQuizGen) to new schema (quizSchema).
  * Old: { id, category, question, options[], correctIndex, explanation }
  * New: { id, type:'mcq', prompt, options[{id,text}], correctOptionId, points, explanation }

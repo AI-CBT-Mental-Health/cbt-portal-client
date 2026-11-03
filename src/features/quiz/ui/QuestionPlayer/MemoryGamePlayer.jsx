@@ -23,9 +23,10 @@ export function MemoryGamePlayer({
   showFeedback,
   isCorrect,
 }) {
+  const pairs = question.pairs ?? []
   const allCards = useMemo(() => {
     const cards = []
-    for (const pair of question.pairs) {
+    for (const pair of pairs) {
       cards.push({
         id: memoryCardIdOf(pair, 'FIRST'),
         pairId: pair.id,
@@ -40,13 +41,10 @@ export function MemoryGamePlayer({
       })
     }
     return shuffleArray(cards)
-  }, [question.pairs])
+  }, [pairs])
 
   const mapping = useMemo(() => userAnswer || {}, [userAnswer])
-  const progress = useMemo(
-    () => countMemoryProgress(question.pairs, mapping),
-    [question.pairs, mapping],
-  )
+  const progress = useMemo(() => countMemoryProgress(pairs, mapping), [pairs, mapping])
 
   const flip = (card) => {
     if (showFeedback) return

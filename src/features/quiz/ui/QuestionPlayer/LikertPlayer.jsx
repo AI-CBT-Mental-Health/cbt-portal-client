@@ -19,9 +19,9 @@ export function LikertPlayer({ question, index, userAnswer, onAnswer, showFeedba
     >
       <div
         className="grid gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${question.scale.length}, 1fr)` }}
+        style={{ gridTemplateColumns: `repeat(${(question.scale ?? []).length}, 1fr)` }}
       >
-        {question.scale.map((label, i) => {
+        {(question.scale ?? []).map((label, i) => {
           const isSelected = userAnswer === i || userAnswer === label
           return (
             <Button

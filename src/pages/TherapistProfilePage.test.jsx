@@ -96,6 +96,10 @@ describe('legacy profile value cleanup', () => {
     expect(sanitizeLegacyText('Trong 24 giờasdasd')).toBe('Trong 24 giờ')
   })
 
+  it('keeps trailing spaces so the user can type a space in a controlled input', () => {
+    expect(sanitizeLegacyText('Liệu pháp nhận thức ')).toBe('Liệu pháp nhận thức ')
+  })
+
   it('removes the known legacy suffix from list values', () => {
     expect(sanitizeLegacyList(['Trực tuyếnasdasd', 'Tại phòng khám'])).toEqual([
       'Trực tuyến',

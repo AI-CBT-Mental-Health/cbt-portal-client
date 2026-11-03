@@ -16,6 +16,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { toast } from '@/app/providers/toastStore'
 import { Button } from '@/components/ui/button'
 import { useAssignmentDetail, useQuizDetail, useSubmitQuiz } from '@/features/quiz/data/useQuizzes'
+import { toPlayerQuestions } from '@/features/quiz/domain/publicQuestion'
 import { QuizPlayer } from '@/features/quiz/ui/QuizPlayer'
 
 /** Centered status surface for the error and not-found states. */
@@ -60,7 +61,9 @@ export function ClientQuizAttemptPage() {
 
   const quiz = useMemo(() => {
     if (!quizData?.quiz) return null
-    return { ...quizData.quiz, questions: quizData.questions || [] }
+    // BE trả phần đặc thù của câu hỏi trong `payload`; các Player đọc ở cấp
+    // câu nên phải gộp lại trước khi render.
+    return { ...quizData.quiz, questions: toPlayerQuestions(quizData.questions) }
   }, [quizData])
 
   const handleComplete = useCallback(

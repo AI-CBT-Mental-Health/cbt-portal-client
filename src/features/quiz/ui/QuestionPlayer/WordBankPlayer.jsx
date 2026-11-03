@@ -8,10 +8,14 @@ import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
 export function WordBankPlayer({ question, index, userAnswer, onAnswer, showFeedback, isCorrect }) {
-  const sequence = userAnswer || Array(question.correctSequence.length).fill(null)
+  const blanks = question.blanks ?? []
+  // BE xoá đáp án (`correctSequence`) khỏi payload nên số chỗ trống phải lấy
+  // từ `blanks` chứ không từ đáp án.
+  const slotCount = blanks.length || (question.correctSequence?.length ?? 0)
+  const sequence = userAnswer && userAnswer.length ? userAnswer : Array(slotCount).fill(null)
   const usedSet = new Set(sequence.filter(Boolean))
 
-  const parts = question.text.split('___')
+  const parts = (question.text ?? '').split('___')
 
   const fillSlot = (slotIdx, word) => {
     const next = [...sequence]

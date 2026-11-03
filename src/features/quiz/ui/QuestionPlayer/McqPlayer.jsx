@@ -19,7 +19,7 @@ export function McqPlayer({ question, index, userAnswer, onAnswer, showFeedback,
       isCorrect={isCorrect}
     >
       <div className="space-y-2">
-        {question.options.map((opt, i) => {
+        {(question.options ?? []).map((opt, i) => {
           const selected = userAnswer === opt.id
           const isThisCorrect = showFeedback && opt.id === question.correctOptionId
           const isThisWrong = showFeedback && selected && opt.id !== question.correctOptionId
