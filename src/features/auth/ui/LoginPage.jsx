@@ -20,16 +20,17 @@ import { getCurrentUser } from '@/data/mockAuth'
 import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
 const DEMO_ACCOUNTS = [
-  // Phai khop voi BE seed: api-cbt-portal-client/src/database/seeds/run-seeds.ts
-  // (`demo.` namespace de tranh xung dot UNIQUE email voi counselor `t-001`
-  // da dung `therapist@cbt.vn` trong counselors.json).
-  { role: 'Client', email: 'demo.client1@cbt.vn' },
-  { role: 'Therapist', email: 'demo.counselor@cbt.vn' },
-  // Giam sat vien nam trong seed-domain.ts (`seed-supervisor-001`) — khong co
-  // trong run-seeds.ts nen email khong mang tien to `demo.`.
-  { role: 'Supervisor', email: 'supervisor@cbt.vn' },
+  // 4 tai khoan demo CHUAN — nguon su that o BE:
+  // api-cbt-portal-client/src/database/seeds/demo-accounts.ts
+  // Doi email/o thu tu o day phai doi tuong ung o file do.
+  { role: 'Client', email: 'demo.client@cbt.vn' },
+  { role: 'Therapist', email: 'demo.therapist@cbt.vn' },
+  { role: 'Supervisor', email: 'demo.supervisor@cbt.vn' },
   { role: 'Admin', email: 'demo.admin@cbt.vn' },
 ]
+
+/** Mật khẩu chung của 4 account demo — khớp `SEED_DEMO_PASSWORD` ở BE. */
+const DEMO_PASSWORD = '123456'
 
 /**
  * @file LoginPage — editorial style 2026-10.
@@ -147,14 +148,20 @@ export function LoginPage() {
         <div className="border-t border-slate-200 pt-5">
           <div className="text-[11px] font-medium text-slate-500">Tài khoản demo</div>
           <div className="mt-1 text-xs text-slate-500">
-            Mật khẩu: <span className="font-mono text-slate-700">123456</span>
+            Bấm để đăng nhập ngay · mật khẩu{' '}
+            <span className="font-mono text-slate-700">{DEMO_PASSWORD}</span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-px bg-slate-200">
             {DEMO_ACCOUNTS.map((acc) => (
               <Button
                 key={acc.email}
                 variant="ghost"
-                onClick={() => setValue('email', acc.email)}
+                disabled={login.isPending}
+                onClick={() => {
+                  setValue('email', acc.email)
+                  setValue('password', DEMO_PASSWORD)
+                  login.mutate({ email: acc.email, password: DEMO_PASSWORD })
+                }}
                 className="group h-auto w-full justify-start rounded-none bg-white p-3 text-left hover:bg-slate-50"
               >
                 <span className="block w-full">

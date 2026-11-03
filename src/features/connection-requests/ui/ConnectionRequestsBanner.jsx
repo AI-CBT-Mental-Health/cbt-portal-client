@@ -13,14 +13,7 @@
  * @file features/connection-requests/ui/ConnectionRequestsBanner.jsx
  */
 
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  Send,
-  XCircle,
-} from 'lucide-react'
+import { AlertCircle, CheckCircle2, Clock, Loader2, Send, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -43,20 +36,29 @@ export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
   const pending = useMemo(() => filterPending(requests), [requests])
   const pendingCount = pending.length
 
+  // Đã có tham vấn viên chính thức = không còn là "chưa kết nối". Trạng thái
+  // duyệt của supervisor là `approved` (xem `CK_cr_status` ở BE), `accepted`
+  // chỉ còn ở luồng legacy, nên phải nhận cả hai — nếu không banner sẽ mâu
+  // thuẫn với thẻ "Tham vấn viên" ngay bên dưới dashboard.
+  const hasCounselor = useMemo(
+    () => requests.some((r) => ['approved', 'accepted'].includes(r?.status)),
+    [requests],
+  )
+
   // `useState` lazy initializer: `Date.now()` chỉ chạy 1 lần khi banner
   // mount lần đầu → không phạm "impure in render". Khi requests đổi,
   // banner re-render nhưng cutoff giữ nguyên cho tới khi banner bị unmount
   // (chuyển trang) và mount lại — vẫn đủ chính xác vì `maxAgeDays = 14`.
-  const [cutoff] = useState(
-    () => Date.now() - maxAgeDays * 24 * 60 * 60 * 1000,
-  )
+  const [cutoff] = useState(() => Date.now() - maxAgeDays * 24 * 60 * 60 * 1000)
 
-  // Tìm 1 yêu cầu "mới được phản hồi" gần nhất (accepted/declined) trong N ngày.
-  // Mục đích: kéo user kiểm tra nếu lỡ bỏ lỡ thông báo.
+  // Tìm 1 yêu cầu "mới được phản hồi" gần nhất (approved/accepted/declined)
+  // trong N ngày. Mục đích: kéo user kiểm tra nếu lỡ bỏ lỡ thông báo.
+  // `approved` là trạng thái duyệt hiện hành của supervisor; `accepted` là
+  // luồng legacy (bác sĩ tự nhận) nên vẫn phải nhận.
   const recentDecision = useMemo(() => {
     return requests
       .filter((r) => {
-        if (!['accepted', 'declined'].includes(r?.status)) return false
+        if (!['approved', 'accepted', 'declined'].includes(r?.status)) return false
         // BE trả `respondedAt`; fallback `createdAt` nếu thiếu.
         const at = r?.respondedAt || r?.createdAt
         if (!at) return false
@@ -72,8 +74,7 @@ export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
   if (isLoading) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 text-xs text-[var(--color-muted)]">
-        <Loader2 className="h-3 w-3 animate-spin" /> Đang kiểm tra yêu cầu
-        kết nối...
+        <Loader2 className="h-3 w-3 animate-spin" /> Đang kiểm tra yêu cầu kết nối...
       </div>
     )
   }
@@ -99,8 +100,8 @@ export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
     )
   }
 
-  // Trường hợp 2: có 1-2 pending + chưa có counselor → nhắc nhở nhẹ
-  if (pendingCount > 0 && !recentDecision) {
+  // Trường hợp 2: có 1-2 pending → nhắc nhở nhẹ
+  if (pendingCount > 0) {
     return (
       <Banner
         tone="info"
@@ -118,12 +119,13 @@ export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
     )
   }
 
-  // Trường hợp 3: mới có counselor phản hồi gần đây
-  if (recentDecision) {
-    const isAccepted = recentDecision.status === 'accepted'
+  // Trường hợp 3: mới có counselor phản hồi gần đây.
+  // Bỏ qua khi client ĐÃ có tham vấn viên và quyết định đó là chấp nhận —
+  // dashboard đã hiển thị thẻ "Tham vấn viên", banner sẽ chỉ lặp lại.
+  if (recentDecision && (recentDecision.status === 'declined' || !hasCounselor)) {
+    const isAccepted = ['approved', 'accepted'].includes(recentDecision.status)
     // BE trả `counselorName` (string) — fallback nếu thiếu.
-    const counselorName =
-      recentDecision.counselorName || 'Tham vấn viên của bạn'
+    const counselorName = recentDecision.counselorName || 'Tham vấn viên của bạn'
 
     return (
       <Banner
@@ -152,7 +154,10 @@ export function ConnectionRequestsBanner({ maxAgeDays = 14 }) {
     )
   }
 
-  // Trường hợp 4: client chưa có counselor + chưa gửi yêu cầu nào
+  // Trường hợp 4: đã có tham vấn viên chính thức → không cần banner.
+  if (hasCounselor) return null
+
+  // Trường hợp 5: client chưa có counselor + chưa gửi yêu cầu nào
   return (
     <Banner
       tone="muted"
@@ -222,9 +227,7 @@ function Banner({ tone, icon: Icon, title, description, cta }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className={`text-sm font-semibold ${cls.title}`}>{title}</div>
-        {description && (
-          <p className={`mt-0.5 text-xs ${cls.desc}`}>{description}</p>
-        )}
+        {description && <p className={`mt-0.5 text-xs ${cls.desc}`}>{description}</p>}
       </div>
       {cta && <div className="shrink-0">{cta}</div>}
     </div>
