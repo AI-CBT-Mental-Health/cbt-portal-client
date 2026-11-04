@@ -240,7 +240,9 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
       {
         onSuccess: (result) => {
           if (!result) {
-            push('error', 'AI không trả lời — vui lòng tự soạn nhận xét.')
+            // FE đã tự thử lại 1 lần (xem `withRetry` trong core/ai/aiClient.js)
+            // nên tới đây là provider hỏng thật, không phải lỗi mạng thoáng qua.
+            push('error', 'AI tạm thời không phản hồi — vui lòng bấm lại hoặc tự soạn nhận xét.')
             return
           }
           const draft =
@@ -250,7 +252,8 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
           setFeedback(draft)
           push('success', 'AI đã draft nhận xét. Vui lòng review trước khi gửi.')
         },
-        onError: () => push('error', 'AI không trả lời — vui lòng tự soạn nhận xét.'),
+        onError: () =>
+          push('error', 'AI tạm thời không phản hồi — vui lòng bấm lại hoặc tự soạn nhận xét.'),
       },
     )
   }
