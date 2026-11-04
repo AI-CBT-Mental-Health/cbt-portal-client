@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, MapPin, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -6,341 +6,349 @@ import { Button } from '@/components/ui/button'
 import { formatVND } from '@/core/format'
 import { RequestConnectionModal } from '@/features/connection-requests/ui/RequestConnectionModal'
 import { useCounselor } from '@/features/counselors/data/useCounselors'
+import {
+  formatMaxSeverity,
+  formatModalities,
+  formatNextAvailable,
+  formatSessionFormats,
+} from '@/features/counselors/domain/counselorLabels'
+import { counselorInitials } from '@/features/counselors/domain/matchTone'
 import { getCurrentUser } from '@/stores/authStore'
 
+const POPULATION_LABELS = {
+  adolescents: 'Thanh thiếu niên',
+  adults: 'Người trưởng thành',
+  older_adults: 'Người cao tuổi',
+  veterans: 'Cựu chiến binh',
+  perinatal: 'Phụ nữ sau sinh',
+  telehealth_ok: 'Tư vấn từ xa',
+  comorbidity_ok: 'Đồng bệnh',
+  axis_ii_ok: 'Rối loạn nhân cách',
+}
+
+const populationLabel = (slug) => POPULATION_LABELS[slug] ?? slug
+
 /**
- * @file CounselorDetailPage — Chi tiết tham vấn viên.
+ * @file CounselorDetailPage — hồ sơ tham vấn viên.
  *
- * Design: editorial profile — header với avatar + tên serif, 5 sections
- * biography / specialty / education / certifications / methods, sidebar với
- * price + CTA. Đặt bên trong DashboardShell (client route) nên header
- * có auth context.
+ * Dùng chung design language với các trang client khác: large-title header,
+ * các nhóm nội dung `.cbt-surface` (bo 24px, hairline ring) trên nền xám,
+ * `divide-y` cho danh sách, và CTA capsule màu thương hiệu. Không còn đường
+ * kẻ toàn chiều rộng / nhãn 11px kiểu editorial cũ.
  *
- * Dùng route `/client/counselors/:id` (bên trong DashboardShell) để
- * header hiển thị nav đúng role. Link quay về `/client/counselors`.
+ * Mọi giá trị máy đọc từ API (`video`, `moderate`, ISO datetime) đều đi qua
+ * `features/counselors/domain/counselorLabels` trước khi hiển thị.
+ *
+ * Render ở 2 ngữ cảnh:
+ *  - `/client/counselors/:id` (trong DashboardShell) → `context="client"`.
+ *  - `/counselors/:id` (public) → trang tự bọc padding riêng.
  */
-export function CounselorDetailPage() {
+export function CounselorDetailPage({ context }) {
   const { id } = useParams()
   const { data: counselor, isLoading, error } = useCounselor(id)
   const [requestOpen, setRequestOpen] = useState(false)
+
+  const isClientArea = context === 'client'
+  const backTo = isClientArea ? '/client/counselors' : '/counselors'
+  const backLabel = isClientArea ? 'Tìm tham vấn viên' : 'Danh sách tham vấn viên'
+  const wrapper = isClientArea
+    ? 'mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8'
+    : 'mx-auto w-full max-w-4xl space-y-8 px-4 py-10 sm:px-6'
 
   const user = getCurrentUser()
   const canRequest = user?.role === 'client'
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 text-center">
-        <p className="text-[14px] text-slate-500">Đang tải…</p>
+      <div className={wrapper}>
+        <p className="py-10 text-center text-sm text-slate-500" role="status">
+          Đang tải hồ sơ…
+        </p>
       </div>
     )
   }
 
   if (error || !counselor) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 text-center">
-        <p className="text-[22px] font-medium text-slate-400">Không tìm thấy tham vấn viên.</p>
-        <p className="mt-2 text-[14px] text-slate-500">
-          Tham vấn viên này không tồn tại hoặc đã bị xóa.
-        </p>
-        <Link
-          to="/client/counselors"
-          className="mt-6 inline-flex items-center gap-1 text-[14px] font-medium text-brand-700 transition hover:gap-2"
-        >
-          ← Quay lại danh sách
-        </Link>
+      <div className={wrapper}>
+        <div className="cbt-surface px-6 py-14 text-center">
+          <p className="text-xl font-semibold text-slate-900">Không tìm thấy tham vấn viên</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
+            Hồ sơ này không tồn tại hoặc đã ngừng hoạt động.
+          </p>
+          <Link to={backTo} className="cbt-action mt-6 inline-flex">
+            <ArrowLeft aria-hidden="true" />
+            {backLabel}
+          </Link>
+        </div>
       </div>
     )
   }
 
+  const specialty = counselor.specialty ?? []
+  const modalities = formatModalities(counselor.treatmentModalities)
+  const populations = counselor.populationSuitability ?? []
+  const education = counselor.education ?? []
+  const certifications = counselor.certifications ?? []
+  const sessionFormats = formatSessionFormats(counselor.sessionFormats)
+  const maxSeverity = formatMaxSeverity(counselor.maxSeverity)
+  const nextAvailable = formatNextAvailable(counselor.nextAvailable)
+
+  /** Hàng thông tin nhanh: chỉ hiện mục có dữ liệu, không để dòng "—". */
+  const facts = [
+    ['Phương thức buổi', sessionFormats],
+    ['Ngôn ngữ', counselor.languages],
+    ['Cách tiếp cận', counselor.approach],
+    ['Mức độ ca tối đa', maxSeverity],
+    ['Thời gian phản hồi', counselor.responseTime],
+  ].filter(([, value]) => Boolean(value))
+
   return (
-    <div className="relative">
-      <style>{`
-        @keyframes ed-rise {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes ed-fade {
-          from { opacity: 0; } to { opacity: 1; }
-        }
-        .ed-rise { animation: ed-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-        .ed-fade { animation: ed-fade 0.6s ease-out both; }
-      `}</style>
+    <div className={wrapper}>
+      <Link
+        to={backTo}
+        className="ed-fade inline-flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-slate-500 transition-colors duration-150 hover:text-slate-900 active:opacity-60"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {backLabel}
+      </Link>
 
-      <div className="mx-auto max-w-5xl">
-        {/* ─── Back link + header ─── */}
-        <section className="ed-rise border-b border-slate-200 pb-8">
-          <Link
-            to="/client/counselors"
-            className="mb-6 inline-flex items-center gap-1 text-[13px] text-slate-500 transition hover:text-slate-900"
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+      {/* ─── Hồ sơ: avatar + tên + chỉ số + CTA ─── */}
+      <section className="cbt-surface ed-rise p-6 sm:p-8" aria-labelledby="counselor-name">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+            <div
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-semibold tracking-[-0.01em] text-brand-700 sm:h-20 sm:w-20 sm:text-2xl"
+              aria-hidden="true"
             >
-              <path d="M13 8H3M7 4l-4 4 4 4" />
-            </svg>
-            Quay lại danh sách
-          </Link>
-
-          <div className="grid gap-8 sm:grid-cols-12 sm:items-start">
-            {/* Avatar + initials */}
-            <div className="sm:col-span-1">
-              <div
-                className="flex h-20 w-20 items-center justify-center rounded-full text-[22px] font-semibold"
-                style={{ backgroundColor: '#f1f5f9', color: '#475569' }}
-              >
-                {counselor.fullName
-                  ?.split(' ')
-                  .slice(-2)
-                  .map((s) => s.charAt(0))
-                  .join('')
-                  .toUpperCase() || 'TV'}
-              </div>
+              {counselorInitials(counselor.fullName)}
             </div>
-
-            {/* Tên + meta */}
-            <div className="sm:col-span-7">
-              <h1 className="text-[36px] font-medium leading-[1.05] tracking-[-0.02em] text-slate-900">
+            <div className="min-w-0">
+              <h1
+                id="counselor-name"
+                className="text-balance text-3xl font-bold leading-[1.05] tracking-[-0.025em] text-slate-900 sm:text-4xl"
+              >
                 {counselor.fullName}
               </h1>
-              <p className="mt-1 text-[15px] text-slate-500">{counselor.title}</p>
+              {counselor.title ? (
+                <p className="mt-1.5 text-[15px] leading-snug text-slate-600">{counselor.title}</p>
+              ) : null}
 
-              {/* Indicators inline */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-slate-600">
-                <span className="flex items-center gap-1">
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                    fill="currentColor"
-                  >
-                    <path d="M8 0l2.4 4.8 5.3.8-3.8 3.7.9 5.3L8 12.1l-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" />
-                  </svg>
-                  {counselor.rating}
-                </span>
-                <span>{counselor.totalSessions} phiên</span>
-                <span>{counselor.experience} năm kinh nghiệm</span>
-                {counselor.crisisCompetent && (
-                  <span className="border border-rose-200 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">
-                    Crisis
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {typeof counselor.rating === 'number' ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-surface-2)] px-3 py-1 text-[13px] font-medium tabular-nums text-slate-700">
+                    <Star
+                      className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    {counselor.rating}
                   </span>
-                )}
+                ) : null}
+                {counselor.totalSessions != null ? (
+                  <span className="rounded-full bg-[var(--color-surface-2)] px-3 py-1 text-[13px] font-medium tabular-nums text-slate-700">
+                    {counselor.totalSessions} phiên
+                  </span>
+                ) : null}
+                {counselor.experience != null ? (
+                  <span className="rounded-full bg-[var(--color-surface-2)] px-3 py-1 text-[13px] font-medium tabular-nums text-slate-700">
+                    {counselor.experience} năm kinh nghiệm
+                  </span>
+                ) : null}
+                {counselor.crisisCompetent ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[13px] font-medium text-rose-700">
+                    <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    Xử lý khủng hoảng
+                  </span>
+                ) : null}
               </div>
-            </div>
 
-            {/* Price sidebar */}
-            <div className="sm:col-span-4 sm:text-right">
-              <div className="text-[11px] text-slate-400">Phí mỗi buổi</div>
-              <div className="mt-1 text-[32px] font-medium leading-none text-slate-900">
-                {formatVND(counselor.pricePerSession)}
-              </div>
-              <div className="mt-1 text-[12px] text-slate-500">
-                Lịch trống: {counselor.nextAvailable}
-              </div>
+              {counselor.location ? (
+                <p className="mt-3 flex items-center gap-1.5 text-[13px] text-slate-500">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  {counselor.location}
+                </p>
+              ) : null}
             </div>
           </div>
-        </section>
 
-        {/* ─── Bio ─── */}
-        <section
-          className="ed-fade border-b border-slate-200 py-8"
-          style={{ animationDelay: '120ms' }}
-        >
-          <h2 className="mb-4 text-[11px] font-medium text-slate-400">Giới thiệu</h2>
-          <p className="text-[16px] leading-relaxed text-slate-700">{counselor.bio}</p>
-        </section>
-
-        {/* ─── Specialty ─── */}
-        <section
-          className="ed-fade border-b border-slate-200 py-8"
-          style={{ animationDelay: '160ms' }}
-        >
-          <h2 className="mb-4 text-[11px] font-medium text-slate-400">Chuyên môn</h2>
-          <div className="flex flex-wrap gap-2">
-            {counselor.specialty.map((s) => (
-              <span
-                key={s}
-                className="border border-slate-300 px-3 py-1 text-[13px] text-slate-700"
-              >
-                {s}
-              </span>
-            ))}
+          <div className="shrink-0 sm:text-right">
+            <p className="text-[13px] text-slate-500">Phí mỗi buổi</p>
+            <p className="mt-1 text-3xl font-bold leading-none tracking-[-0.03em] tabular-nums text-slate-900">
+              {formatVND(counselor.pricePerSession)}
+            </p>
+            {nextAvailable ? (
+              <p className="mt-1.5 text-[13px] text-slate-500">Lịch trống: {nextAvailable}</p>
+            ) : null}
           </div>
-          <dl className="mt-5 grid gap-x-8 gap-y-3 text-[14px] text-slate-600 sm:grid-cols-2">
-            <div>
-              <dt className="text-[11px] font-medium text-slate-400">Phương pháp</dt>
-              <dd className="mt-0.5 text-slate-700">{counselor.approach}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-medium text-slate-400">Ngôn ngữ</dt>
-              <dd className="mt-0.5 text-slate-700">{counselor.languages}</dd>
-            </div>
-            {counselor.location && (
-              <div>
-                <dt className="text-[11px] font-medium text-slate-400">Vị trí</dt>
-                <dd className="mt-0.5 text-slate-700">{counselor.location}</dd>
-              </div>
-            )}
-          </dl>
-        </section>
+        </div>
 
-        {/* ─── Education + Certifications side by side ─── */}
-        <section
-          className="ed-fade border-b border-slate-200 py-8"
-          style={{ animationDelay: '200ms' }}
-        >
-          <div className="grid gap-8 sm:grid-cols-2">
-            {/* Education */}
-            {counselor.education?.length > 0 && (
-              <div>
-                <h2 className="mb-4 text-[11px] font-medium text-slate-400">Học vấn</h2>
-                <ol className="space-y-4">
-                  {counselor.education.map((e, i) => (
-                    <li key={i} className="flex gap-3">
-                      <div
-                        className="mt-1 h-1 w-1 shrink-0 rounded-full bg-slate-400"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <div className="text-[15px] font-medium text-slate-900">{e.degree}</div>
-                        <div className="text-[12px] text-slate-500">
-                          {e.institution} · {e.year}
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-
-            {/* Certifications */}
-            {counselor.certifications?.length > 0 && (
-              <div>
-                <h2 className="mb-4 text-[11px] font-medium text-slate-400">Chứng chỉ</h2>
-                <ol className="space-y-3">
-                  {counselor.certifications.map((cert, i) => (
-                    <li key={i} className="flex items-start gap-2 text-[14px] text-slate-700">
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">
-                        ✓
-                      </span>
-                      {cert}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ─── Methods + population ─── */}
-        {(counselor.treatmentModalities?.length > 0 ||
-          counselor.populationSuitability?.length > 0) && (
-          <section
-            className="ed-fade border-b border-slate-200 py-8"
-            style={{ animationDelay: '240ms' }}
-          >
-            <div className="grid gap-8 sm:grid-cols-2">
-              {counselor.treatmentModalities?.length > 0 && (
-                <div>
-                  <h2 className="mb-3 text-[11px] font-medium text-slate-400">Phương pháp</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {counselor.treatmentModalities.map((m) => (
-                      <span key={m} className="text-[13px] text-slate-700">
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {counselor.populationSuitability?.length > 0 && (
-                <div>
-                  <h2 className="mb-3 text-[11px] font-medium text-slate-400">Đối tượng phù hợp</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {counselor.populationSuitability.map((p) => (
-                      <span key={p} className="text-[13px] text-slate-700">
-                        {p === 'adolescents' && 'Thanh thiếu niên'}
-                        {p === 'adults' && 'Người trưởng thành'}
-                        {p === 'older_adults' && 'Người cao tuổi'}
-                        {p === 'veterans' && 'Cựu chiến binh'}
-                        {p === 'perinatal' && 'Phụ nữ sau sinh'}
-                        {p === 'telehealth_ok' && 'Tư vấn từ xa'}
-                        {p === 'comorbidity_ok' && 'Đồng bệnh'}
-                        {p === 'axis_ii_ok' && 'Rối loạn nhân cách'}
-                        {![
-                          'adolescents',
-                          'adults',
-                          'older_adults',
-                          'veterans',
-                          'perinatal',
-                          'telehealth_ok',
-                          'comorbidity_ok',
-                          'axis_ii_ok',
-                        ].includes(p) && p}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Severity + crisis */}
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <div className="border border-slate-200 p-3 text-[13px]">
-                <span className="text-[11px] font-medium text-slate-400">Mức độ tối đa nhận</span>
-                <div className="mt-1 font-medium text-slate-900">{counselor.maxSeverity}</div>
-              </div>
-              <div className="border border-slate-200 p-3 text-[13px]">
-                <span className="text-[11px] font-medium text-slate-400">Khủng hoảng</span>
-                <div className="mt-1 font-medium text-slate-900">
-                  {counselor.crisisCompetent ? 'Có thể xử lý' : 'Không'}
-                </div>
-              </div>
-            </div>
-
-            {counselor.sessionFormats?.length > 0 && (
-              <p className="mt-4 text-[13px] text-slate-500">
-                Hình thức: {counselor.sessionFormats.join(', ')}
+        <div className="mt-6 border-t border-slate-900/[0.06] pt-5">
+          {canRequest ? (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-md text-[13px] leading-relaxed text-slate-600">
+                Yêu cầu của bạn sẽ được giám sát viên xem xét trước khi kết nối.
               </p>
-            )}
-          </section>
-        )}
-
-        {/* ─── CTA sidebar ─── */}
-        <section
-          className="ed-fade border-t border-slate-200 pt-8"
-          style={{ animationDelay: '280ms' }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="text-[11px] text-slate-400">Phí mỗi buổi</div>
-              <div className="text-[32px] font-medium leading-none">
-                {formatVND(counselor.pricePerSession)}
-              </div>
-              <div className="mt-1 text-[12px] text-slate-500">
-                Lịch trống sớm nhất: {counselor.nextAvailable}
-              </div>
-            </div>
-            {canRequest ? (
-              <Button variant="brand" size="lg" onClick={() => setRequestOpen(true)}>
+              <Button
+                variant="brand"
+                size="lg"
+                onClick={() => setRequestOpen(true)}
+                className="shrink-0 rounded-full"
+              >
                 Yêu cầu kết nối
                 <ArrowRight aria-hidden="true" />
               </Button>
-            ) : (
-              <Link
-                to={`/login?next=${encodeURIComponent(`/client/counselors/${id}`)}`}
-                className="inline-flex h-12 items-center gap-2 border-2 border-slate-900 px-8 text-[14px] font-medium text-slate-900 transition hover:bg-slate-900 hover:text-white"
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-md text-[13px] leading-relaxed text-slate-600">
+                Đăng nhập bằng tài khoản bệnh nhân để gửi yêu cầu kết nối.
+              </p>
+              <Button asChild variant="brand" size="lg" className="shrink-0 rounded-full">
+                <Link
+                  to={`/login?next=${encodeURIComponent(
+                    isClientArea ? `/client/counselors/${id}` : `/counselors/${id}`,
+                  )}`}
+                >
+                  Đăng nhập để kết nối
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ─── Giới thiệu ─── */}
+      {counselor.bio ? (
+        <section className="cbt-surface cbt-reveal p-6 sm:p-8" aria-labelledby="bio-heading">
+          <h2 id="bio-heading" className="text-xl font-semibold tracking-[-0.01em] text-slate-900">
+            Giới thiệu
+          </h2>
+          <p className="mt-3 text-pretty text-[15px] leading-relaxed text-slate-700">
+            {counselor.bio}
+          </p>
+        </section>
+      ) : null}
+
+      {/* ─── Chuyên môn ─── */}
+      <section className="cbt-surface cbt-reveal p-6 sm:p-8" aria-labelledby="expertise-heading">
+        <h2
+          id="expertise-heading"
+          className="text-xl font-semibold tracking-[-0.01em] text-slate-900"
+        >
+          Chuyên môn
+        </h2>
+
+        {specialty.length > 0 ? (
+          <ul className="mt-4 flex flex-wrap gap-2" role="list">
+            {specialty.map((s) => (
+              <li
+                key={s}
+                className="rounded-full bg-brand-50 px-3 py-1.5 text-[13px] font-medium text-brand-700"
               >
-                Đăng nhập để gửi yêu cầu
-              </Link>
-            )}
+                {s}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {facts.length > 0 ? (
+          <dl className="mt-6 divide-y divide-slate-900/[0.06] border-t border-slate-900/[0.06]">
+            {facts.map(([label, value]) => (
+              <div key={label} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:gap-6">
+                <dt className="w-44 shrink-0 text-[13px] text-slate-500">{label}</dt>
+                <dd className="text-[15px] leading-relaxed text-slate-800">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </section>
+
+      {/* ─── Phương pháp trị liệu + đối tượng phù hợp ─── */}
+      {modalities.length > 0 || populations.length > 0 ? (
+        <section
+          className="cbt-surface cbt-reveal p-6 sm:p-8"
+          aria-label="Phương pháp và đối tượng"
+        >
+          <div className="grid gap-8 sm:grid-cols-2">
+            {modalities.length > 0 ? (
+              <div>
+                <h2 className="text-xl font-semibold tracking-[-0.01em] text-slate-900">
+                  Phương pháp trị liệu
+                </h2>
+                <ul className="mt-3 flex flex-wrap gap-2" role="list">
+                  {modalities.map((m) => (
+                    <li
+                      key={m}
+                      className="rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 text-[13px] font-medium text-slate-700"
+                    >
+                      {m}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {populations.length > 0 ? (
+              <div>
+                <h2 className="text-xl font-semibold tracking-[-0.01em] text-slate-900">
+                  Đối tượng phù hợp
+                </h2>
+                <ul className="mt-3 flex flex-wrap gap-2" role="list">
+                  {populations.map((p) => (
+                    <li
+                      key={p}
+                      className="rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 text-[13px] font-medium text-slate-700"
+                    >
+                      {populationLabel(p)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </section>
-      </div>
+      ) : null}
+
+      {/* ─── Học vấn + chứng chỉ ─── */}
+      {education.length > 0 || certifications.length > 0 ? (
+        <section
+          className="cbt-surface cbt-reveal overflow-hidden"
+          aria-label="Học vấn và chứng chỉ"
+        >
+          {education.length > 0 ? (
+            <div className="p-6 sm:p-8">
+              <h2 className="text-xl font-semibold tracking-[-0.01em] text-slate-900">Học vấn</h2>
+              <ol className="mt-4 divide-y divide-slate-900/[0.06]" role="list">
+                {education.map((entry) => (
+                  <li key={`${entry.degree}-${entry.year}`} className="flex flex-col gap-0.5 py-3">
+                    <span className="text-[15px] font-medium text-slate-900">{entry.degree}</span>
+                    <span className="text-[13px] text-slate-500">
+                      {[entry.institution, entry.year].filter(Boolean).join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+
+          {certifications.length > 0 ? (
+            <div className="border-t border-slate-900/[0.06] p-6 sm:p-8">
+              <h2 className="text-xl font-semibold tracking-[-0.01em] text-slate-900">Chứng chỉ</h2>
+              <ul className="mt-4 space-y-2.5" role="list">
+                {certifications.map((cert) => (
+                  <li key={cert} className="flex items-start gap-2.5 text-[15px] text-slate-800">
+                    <span
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
+                      aria-hidden="true"
+                    />
+                    {cert}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <RequestConnectionModal
         open={requestOpen}

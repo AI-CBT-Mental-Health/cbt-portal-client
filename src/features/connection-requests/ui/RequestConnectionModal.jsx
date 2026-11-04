@@ -1,30 +1,23 @@
 /**
- * RequestConnectionModal — editorial drawer form để client gửi yêu cầu kết nối.
+ * RequestConnectionModal — drawer "Yêu cầu kết nối" theo ngôn ngữ Apple HIG.
  *
- * Design: editorial, đồng bộ với CounselorDetailPage editorial style.
- * - Newsreader serif cho heading, Inter cho body/input
- * - Ruler separator giữa sections, no box shadow
- * - Outline inputs, no border-radius on form fields
- * - Primary CTA outline style nhất quán
+ * Luồng nghiệp vụ: client chỉ *bày tỏ nguyện vọng* kết nối với một tham vấn
+ * viên. Yêu cầu được chuyển tới **giám sát viên**, người xem hồ sơ đánh giá
+ * ban đầu rồi duyệt hoặc đề xuất tham vấn viên khác. Vì vậy client KHÔNG
+ * nhập lời nhắn hay khung giờ — hai trường đó chỉ tạo cảm giác yêu cầu được
+ * gửi trực tiếp cho tham vấn viên.
+ *
+ * Design: surface trắng, header material mờ, nhóm nội dung `rounded-2xl` trên
+ * nền `surface-2`, phản hồi tức thì khi nhấn (Button primitive lo phần press
+ * scale), footer dính đáy với CTA capsule.
  *
  * @file features/connection-requests/ui/RequestConnectionModal.jsx
  */
 
-import { ArrowRight, Check, Loader2, X } from 'lucide-react'
+import { ArrowRight, Check, Loader2, ShieldCheck, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { avatarColor, avatarInitials } from '@/core/format'
-import { toCdnUrl } from '@/core/uploads/cloudinary'
-import {
-  explainCreateError,
-  useCreateConnectionRequest,
-  useMyConnectionRequests,
-  filterPending,
-} from '@/features/connection-requests/data/useConnectionRequests'
-import { getCurrentUser } from '@/stores/authStore'
-
 import { Button } from '@/components/ui/button'
-import { Input, Label, Textarea } from '@/components/ui/input'
 import {
   Sheet,
   SheetContent,
@@ -32,6 +25,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { toCdnUrl } from '@/core/uploads/cloudinary'
+import {
+  explainCreateError,
+  filterPending,
+  useCreateConnectionRequest,
+  useMyConnectionRequests,
+} from '@/features/connection-requests/data/useConnectionRequests'
+import { counselorInitials } from '@/features/counselors/domain/matchTone'
+import { cn } from '@/lib/utils'
+import { getCurrentUser } from '@/stores/authStore'
 
 /** Số yêu cầu pending tối đa. */
 const MAX_PENDING = 3
@@ -43,42 +46,7 @@ const MAX_PENDING = 3
  * @param {object} props.counselor — shape từ `useCounselor(id)`
  */
 export function RequestConnectionModal({ open, onClose, counselor }) {
-  const user = getCurrentUser()
-  const isClient = user?.role === 'client'
-
-  if (!counselor) return null
-  if (!open) return null
-
-  if (!isClient) {
-    return (
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) onClose?.()
-        }}
-      >
-        <SheetContent
-          side="right"
-          showCloseButton={false}
-          className="w-full max-w-md gap-0 bg-white p-0 sm:max-w-md"
-        >
-          <SheetHeader className="flex-row items-center justify-between border-b border-slate-200 px-5 py-4">
-            <SheetTitle className="text-[15px] font-medium text-slate-900">
-              Yêu cầu kết nối
-            </SheetTitle>
-            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Đóng">
-              <X aria-hidden="true" />
-            </Button>
-          </SheetHeader>
-          <div className="flex-1 overflow-y-auto p-5">
-            <p className="text-[13px] text-slate-500">
-              Tính năng này chỉ dành cho tài khoản bệnh nhân.
-            </p>
-          </div>
-        </SheetContent>
-      </Sheet>
-    )
-  }
+  if (!counselor || !open) return null
 
   return (
     <Sheet
@@ -90,219 +58,292 @@ export function RequestConnectionModal({ open, onClose, counselor }) {
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="w-full max-w-md gap-0 bg-white p-0 sm:max-w-md"
+        className="w-full gap-0 border-l-0 bg-[var(--color-surface)] p-0 shadow-2xl sm:max-w-[26rem]"
       >
-        {/* ─── Header ─── */}
-        <SheetHeader className="flex-row items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
-          <div className="min-w-0 flex-1">
-            <SheetTitle className="text-[16px] font-medium text-slate-900">
-              Yêu cầu kết nối
-            </SheetTitle>
-            <SheetDescription className="mt-0.5 text-[12px]">
-              Gửi đến {counselor.fullName}
-              {counselor.title ? ` — ${counselor.title}` : ''}
-            </SheetDescription>
-          </div>
-          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Đóng">
-            <X aria-hidden="true" />
-          </Button>
-        </SheetHeader>
-
-        {/* ─── Content ─── */}
-        <div className="flex-1 overflow-y-auto">
-          <RequestConnectionForm counselor={counselor} onClose={onClose} />
-        </div>
+        <ConnectionRequestSheet counselor={counselor} onClose={onClose} />
       </SheetContent>
     </Sheet>
   )
 }
 
 /**
- * Form nội dung — được reset bằng `key` mỗi khi counselor thay đổi hoặc drawer mở lại.
+ * Nội dung drawer, tách khỏi Radix để test được bằng render tĩnh.
+ *
+ * @param {{ counselor: object, onClose?: function }} props
  */
-function RequestConnectionForm({ counselor, onClose }) {
-  const [message, setMessage] = useState('')
-  const [proposedAt, setProposedAt] = useState('')
+export function ConnectionRequestSheet({ counselor, onClose }) {
+  const user = getCurrentUser()
+  const isClient = user?.role === 'client'
+
   const [errorMsg, setErrorMsg] = useState('')
   const [success, setSuccess] = useState(false)
 
   const { data: myReqData } = useMyConnectionRequests()
   const pendingCount = useMemo(() => filterPending(myReqData?.requests).length, [myReqData])
-  const remaining = MAX_PENDING - pendingCount
+  const remaining = Math.max(0, MAX_PENDING - pendingCount)
+  const quotaFull = remaining <= 0
 
   const createMutation = useCreateConnectionRequest()
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const handleSubmit = async (event) => {
+    event.preventDefault()
     setErrorMsg('')
-    if (remaining <= 0) {
+    if (quotaFull) {
       setErrorMsg(
-        `Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Vui lòng huỷ bớt hoặc chờ phản hồi trước khi gửi thêm.`,
+        `Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Huỷ bớt một yêu cầu trước khi gửi yêu cầu mới.`,
       )
       return
     }
     try {
-      await createMutation.mutateAsync({
-        counselorId: counselor.id,
-        message: message.trim() || null,
-        proposedAt: proposedAt ? new Date(proposedAt).toISOString() : null,
-      })
+      await createMutation.mutateAsync({ counselorId: counselor.id })
       setSuccess(true)
     } catch (err) {
       setErrorMsg(explainCreateError(err))
     }
   }
 
+  if (!isClient) {
+    return (
+      <SheetFrame onClose={onClose} title="Yêu cầu kết nối">
+        <div className="px-5 py-5">
+          <p className="rounded-2xl bg-[var(--color-surface-2)] p-4 text-[13px] leading-relaxed text-slate-600">
+            Tính năng này chỉ dành cho tài khoản bệnh nhân.
+          </p>
+        </div>
+      </SheetFrame>
+    )
+  }
+
   if (success) {
     return (
-      <div className="flex flex-col px-5 py-8 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center border border-slate-200 text-slate-500">
-          <Check className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
+      <SheetFrame onClose={onClose} title="Đã gửi yêu cầu">
+        <div className="ed-rise flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+          <span
+            className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-700"
+            aria-hidden="true"
+          >
+            <Check className="h-8 w-8" strokeWidth={2.2} />
+          </span>
+          <h2 className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] text-slate-900">
+            Yêu cầu đã được gửi
+          </h2>
+          <p className="mt-2 max-w-xs text-pretty text-[14px] leading-relaxed text-slate-600">
+            Giám sát viên sẽ xem hồ sơ của bạn và phản hồi về{' '}
+            <strong className="font-semibold text-slate-900">{counselor.fullName}</strong> trong
+            thời gian sớm nhất.
+          </p>
+          <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-slate-500">
+            Theo dõi tiến trình trong mục{' '}
+            <em className="not-italic font-medium text-slate-700">Yêu cầu kết nối</em>.
+          </p>
         </div>
-        <h3 className="mt-5 text-[20px] font-medium text-slate-900">Đã gửi yêu cầu</h3>
-        <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-          Yêu cầu kết nối đã được gửi đến <strong>{counselor.fullName}</strong>. Tham vấn viên sẽ
-          phản hồi trong thời gian sớm nhất.
-        </p>
-        <Button
-          variant="outline"
-          onClick={onClose}
-          className="mt-8 h-10 w-full border-slate-900 text-[13px] text-slate-900 hover:bg-slate-900 hover:text-white"
-        >
-          Đóng
-        </Button>
-      </div>
+        <SheetFooterBar>
+          <Button
+            variant="brand"
+            onClick={onClose}
+            className="h-11 w-full rounded-full text-[15px]"
+          >
+            Xong
+          </Button>
+        </SheetFooterBar>
+      </SheetFrame>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="px-5 py-5">
-      {/* ─── Counselor avatar + name ─── */}
-      <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-        {counselor.avatar ? (
-          <img
-            src={toCdnUrl(counselor.avatar, { w: 80, h: 80, crop: 'fill', gravity: 'face' })}
-            alt={counselor.fullName}
-            className="h-12 w-12 rounded-full object-cover"
-          />
-        ) : (
-          <div
-            className="flex h-12 w-12 items-center justify-center rounded-full text-sm font-semibold text-white"
-            style={{ backgroundColor: avatarColor(counselor.fullName) }}
-          >
-            {avatarInitials(counselor.fullName)}
+    <SheetFrame
+      onClose={onClose}
+      title="Yêu cầu kết nối"
+      description={`Gửi đến ${counselor.fullName}`}
+    >
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="ed-rise flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5">
+          <CounselorCard counselor={counselor} />
+
+          <QuotaBlock pendingCount={pendingCount} remaining={remaining} />
+
+          <div className="flex items-start gap-2.5 rounded-2xl bg-brand-50 p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+            <p className="text-[13px] leading-relaxed text-brand-900">
+              Yêu cầu được gửi tới <strong className="font-semibold">giám sát viên</strong>, không
+              gửi trực tiếp cho tham vấn viên. Giám sát viên xem hồ sơ đánh giá ban đầu của bạn rồi
+              duyệt, hoặc đề xuất một tham vấn viên phù hợp hơn.
+            </p>
           </div>
-        )}
+
+          {errorMsg ? (
+            <p
+              role="alert"
+              className="rounded-2xl bg-rose-50 p-3.5 text-[13px] leading-relaxed text-rose-800 ring-1 ring-rose-200"
+            >
+              {errorMsg}
+            </p>
+          ) : null}
+        </div>
+
+        <SheetFooterBar>
+          <Button
+            type="submit"
+            variant="brand"
+            disabled={createMutation.isPending || quotaFull}
+            className="h-11 w-full rounded-full text-[15px]"
+          >
+            {createMutation.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Đang gửi…
+              </>
+            ) : (
+              <>
+                Gửi yêu cầu
+                <ArrowRight aria-hidden="true" />
+              </>
+            )}
+          </Button>
+        </SheetFooterBar>
+      </form>
+    </SheetFrame>
+  )
+}
+
+/**
+ * Khung drawer: header material dính trên + vùng nội dung co giãn.
+ *
+ * @param {{ title: string, description?: string, onClose?: function, children: import('react').ReactNode }} props
+ */
+function SheetFrame({ title, description, onClose, children }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <SheetHeader className="cbt-bar shrink-0 flex-row items-start justify-between gap-3 px-5 py-3.5">
         <div className="min-w-0 flex-1">
-          <div className="text-[16px] font-medium text-slate-900">{counselor.fullName}</div>
-          {counselor.specialty?.length > 0 && (
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {counselor.specialty.slice(0, 3).map((s) => (
-                <span
-                  key={s}
-                  className="border border-slate-300 px-2 py-0.5 text-[11px] text-slate-600"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
-          )}
+          <SheetTitle className="text-[17px] font-semibold tracking-[-0.01em] text-slate-900">
+            {title}
+          </SheetTitle>
+          {description ? (
+            <SheetDescription className="mt-0.5 truncate text-[13px] text-slate-500">
+              {description}
+            </SheetDescription>
+          ) : null}
         </div>
-      </div>
-
-      {/* ─── Pending quota ─── */}
-      <div className="mt-4">
-        <div
-          className={
-            remaining <= 0
-              ? 'border border-rose-200 p-3 text-[12px] leading-relaxed text-rose-700'
-              : 'border border-slate-200 p-3 text-[12px] leading-relaxed text-slate-600'
-          }
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onClose}
+          aria-label="Đóng"
+          className="shrink-0 rounded-full bg-slate-900/[0.05] text-slate-600 hover:bg-slate-900/[0.09]"
         >
-          {remaining <= 0 ? (
-            <>
-              Bạn đã gửi tối đa {MAX_PENDING} yêu cầu đang chờ. Vui lòng vào mục{' '}
-              <em>Yêu cầu của tôi</em> để huỷ bớt trước khi gửi yêu cầu mới.
-            </>
-          ) : (
-            <>
-              Bạn có thể gửi thêm <strong>{remaining}</strong> yêu cầu nữa (tối đa {MAX_PENDING} yêu
-              cầu đang chờ cùng lúc). Yêu cầu nào được chấp nhận trước sẽ là tham vấn viên chính;
-              các yêu cầu còn lại tự động được huỷ.
-            </>
-          )}
+          <X aria-hidden="true" />
+        </Button>
+      </SheetHeader>
+      {children}
+    </div>
+  )
+}
+
+/** Footer dính đáy, nền mờ như một thanh công cụ iOS. */
+function SheetFooterBar({ children }) {
+  return (
+    <div className="flex shrink-0 items-center gap-2 border-t border-slate-900/[0.06] bg-white/85 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
+      {children}
+    </div>
+  )
+}
+
+/** Thẻ nhận diện tham vấn viên — nền grouped inset của Apple. */
+function CounselorCard({ counselor }) {
+  return (
+    <div className="flex items-center gap-3.5 rounded-2xl bg-[var(--color-surface-2)] p-4">
+      {counselor.avatar ? (
+        <img
+          src={toCdnUrl(counselor.avatar, { w: 88, h: 88, crop: 'fill', gravity: 'face' })}
+          alt=""
+          className="h-11 w-11 shrink-0 rounded-full object-cover"
+        />
+      ) : (
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-semibold text-slate-600"
+          aria-hidden="true"
+        >
+          {counselorInitials(counselor.fullName)}
         </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold leading-tight text-slate-900">
+          {counselor.fullName}
+        </p>
+        {counselor.title ? (
+          <p className="mt-0.5 truncate text-[13px] text-slate-600">{counselor.title}</p>
+        ) : null}
+        {counselor.specialty?.length > 0 ? (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {counselor.specialty.slice(0, 3).map((s) => (
+              <span
+                key={s}
+                className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600"
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </div>
+    </div>
+  )
+}
 
-      {/* ─── Message ─── */}
-      <div className="mt-5">
-        <Label htmlFor="conn-message" className="text-[11px] font-medium text-slate-500">
-          Lời nhắn cho tham vấn viên
-          <span className="ml-1 text-slate-400">(tuỳ chọn)</span>
-        </Label>
-        <Textarea
-          id="conn-message"
-          className="mt-1.5 min-h-[96px] resize-y rounded-none text-[14px] leading-relaxed"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          maxLength={1000}
-          placeholder="Chia sẻ ngắn gọn về vấn đề bạn đang gặp, mong muốn, hoặc khung giờ thuận tiện..."
-        />
-        <p className="mt-1.5 text-[11px] text-slate-400">{message.length}/1000 ký tự</p>
-      </div>
-
-      {/* ─── Proposed time ─── */}
-      <div className="mt-4">
-        <Label htmlFor="conn-proposed" className="text-[11px] font-medium text-slate-500">
-          Khung giờ mong muốn
-          <span className="ml-1 text-slate-400">(tuỳ chọn)</span>
-        </Label>
-        <Input
-          id="conn-proposed"
-          type="datetime-local"
-          className="mt-1.5 h-10 rounded-none text-[14px]"
-          value={proposedAt}
-          onChange={(e) => setProposedAt(e.target.value)}
-        />
-        <p className="mt-1.5 text-[11px] text-slate-400">
-          Tham vấn viên sẽ xem xét và đề xuất lịch cụ thể khi chấp nhận.
+/**
+ * Hạn mức pending — cùng ngôn ngữ với `QuotaCard` ở trang "Yêu cầu của tôi":
+ * một đoạn cho mỗi lượt, đọc được trong một cái liếc.
+ */
+function QuotaBlock({ pendingCount, remaining }) {
+  const full = remaining <= 0
+  return (
+    <section
+      aria-label="Hạn mức yêu cầu đang chờ"
+      className="rounded-2xl bg-[var(--color-surface-2)] p-4"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[13px] font-medium text-slate-600">Yêu cầu đang chờ</p>
+        <p className="text-[15px] font-semibold tabular-nums text-slate-900">
+          {pendingCount}
+          <span className="text-slate-400">/{MAX_PENDING}</span>
         </p>
       </div>
 
-      {/* ─── Error ─── */}
-      {errorMsg && (
-        <div className="mt-4 border border-rose-200 p-3 text-[13px] text-rose-700">{errorMsg}</div>
-      )}
-
-      {/* ─── Actions ─── */}
-      <div className="mt-6 flex items-center justify-between border-t border-slate-200 pt-5">
-        <Button
-          variant="outline"
-          type="button"
-          onClick={onClose}
-          disabled={createMutation.isPending}
-          className="h-10 border-slate-300 px-5 text-[13px] font-medium text-slate-600 hover:border-slate-900 hover:text-slate-900 disabled:opacity-40"
-        >
-          Huỷ bỏ
-        </Button>
-        <Button
-          type="submit"
-          disabled={createMutation.isPending || remaining <= 0}
-          className="h-10 gap-2 border-2 border-slate-900 bg-slate-900 px-6 text-[13px] font-medium text-white hover:border-brand-700 hover:bg-brand-700 disabled:opacity-40"
-        >
-          {createMutation.isPending ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Đang gửi…
-            </>
-          ) : (
-            <>
-              Gửi yêu cầu
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </>
-          )}
-        </Button>
+      <div
+        className="mt-2.5 flex gap-1.5"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={MAX_PENDING}
+        aria-valuenow={Math.min(pendingCount, MAX_PENDING)}
+        aria-label={`Đã dùng ${pendingCount} trên ${MAX_PENDING} lượt chờ`}
+      >
+        {Array.from({ length: MAX_PENDING }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              'h-1.5 flex-1 rounded-full transition-colors duration-300',
+              i < pendingCount ? (full ? 'bg-rose-500' : 'bg-brand-600') : 'bg-slate-300/70',
+            )}
+          />
+        ))}
       </div>
-    </form>
+
+      <p
+        className={cn(
+          'mt-2.5 text-[12.5px] leading-relaxed',
+          full ? 'text-rose-700' : 'text-slate-600',
+        )}
+      >
+        {full ? (
+          'Bạn đã đạt giới hạn. Huỷ bớt một yêu cầu trong mục Yêu cầu kết nối trước khi gửi yêu cầu mới.'
+        ) : (
+          <>
+            Bạn còn <strong className="font-semibold text-slate-900">{remaining}</strong> lượt. Yêu
+            cầu nào được duyệt trước sẽ là tham vấn viên chính; các yêu cầu còn lại tự động đóng.
+          </>
+        )}
+      </p>
+    </section>
   )
 }

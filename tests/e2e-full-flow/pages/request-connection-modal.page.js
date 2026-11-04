@@ -2,55 +2,44 @@
  * @file RequestConnectionModal — POM cho drawer "Yêu cầu kết nối".
  *
  * Source: `src/features/connection-requests/ui/RequestConnectionModal.jsx`.
- * Form: 1 textarea "lời nhắn" + 1 input datetime-local "lịch đề xuất" +
- * button "Gửi yêu cầu". Khi submit thành công → hiện màn hình success với
- * nút "Đóng".
+ *
+ * Drawer chỉ xác nhận nguyện vọng kết nối — client KHÔNG nhập lời nhắn hay
+ * khung giờ (giám sát viên là người xem hồ sơ và quyết định). Vì vậy form chỉ
+ * có 1 CTA "Gửi yêu cầu"; sau khi gửi thành công hiện màn hình xác nhận với
+ * nút "Xong".
  */
 
-import { BasePage } from './base.page.js'
 import { stepShot } from '../helpers/screenshot.js'
+
+import { BasePage } from './base.page.js'
 
 export class RequestConnectionModal extends BasePage {
   /** Drawer root — dùng `role="dialog"` để scope locator. */
   get dialog() {
     return this.page.getByRole('dialog')
   }
-  get messageTextarea() {
-    return this.dialog.locator('textarea').first()
-  }
-  get proposedAtInput() {
-    return this.dialog.locator('input[type="datetime-local"]').first()
-  }
   get submitButton() {
     return this.dialog.getByRole('button', { name: /Gửi yêu cầu/i })
   }
   get successHeading() {
-    return this.dialog.getByText(/Đã gửi yêu cầu/i)
+    return this.dialog.getByText(/Yêu cầu đã được gửi/i)
   }
-  get closeButton() {
-    return this.dialog.getByRole('button', { name: /^Đóng$/i })
+  get doneButton() {
+    // Nút "Xong" ở footer màn hình xác nhận (nút X trên header cũng tên "Đóng").
+    return this.dialog.getByRole('button', { name: /^Xong$/i })
   }
 
   /**
-   * Gửi yêu cầu. Sau khi submit → hiển thị success.
+   * Gửi yêu cầu. Sau khi submit → hiển thị màn hình xác nhận.
    *
    * @param {object} [opts]
-   * @param {string} [opts.message]  Lời nhắn tùy chọn.
-   * @param {string} [opts.proposedAt]  ISO date string cho lịch đề xuất.
    * @param {string} [opts.flowName]
    */
-  async submit({ message, proposedAt, flowName = '04-counselor-detail' } = {}) {
-    if (message) await this.messageTextarea.fill(message)
-    if (proposedAt) {
-      // Input datetime-local cần format `YYYY-MM-DDTHH:mm`.
-      const dt = new Date(proposedAt)
-      const local = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`
-      await this.proposedAtInput.fill(local)
-    }
-    await stepShot(this.page, flowName, '02-modal-filled')
+  async submit({ flowName = '04-counselor-detail' } = {}) {
+    await stepShot(this.page, flowName, '02-modal-open')
     await this.submitButton.click()
     await this.successHeading.waitFor({ state: 'visible', timeout: 15_000 })
     await stepShot(this.page, flowName, '03-modal-success')
-    await this.closeButton.click()
+    await this.doneButton.click()
   }
 }

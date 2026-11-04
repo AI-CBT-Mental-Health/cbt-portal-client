@@ -10,7 +10,8 @@
  *      intake text + goals + suitability).
  *   4. Client đến `/client/counselors` → danh sách ranked counselors.
  *   5. Client click counselor top match → `/client/counselors/:id`.
- *   6. Client mở modal "Yêu cầu kết nối" → điền lời nhắn + lịch → gửi.
+ *   6. Client mở modal "Yêu cầu kết nối" → gửi (chỉ xác nhận nguyện vọng;
+ *      giám sát viên xem hồ sơ rồi duyệt hoặc đề xuất tham vấn viên khác).
  *      (Nếu BE yêu cầu counselor `active` mà counselor vừa đăng ký đang
  *      `pending`, tự đăng nhập admin → duyệt rồi tiếp tục.)
  *   7. Client `/client/chat` → thread với counselor → gửi message "Chào counselor".
@@ -111,7 +112,11 @@ test.describe('Full Flow E2E — Client + Counselor happy path', () => {
       'Mình 28 tuổi, dạo này thường xuyên mất ngủ và lo lắng về công việc. ' +
         'Mình cảm thấy căng thẳng kéo dài 3 tháng nay, đôi khi có suy nghĩ tiêu cực.',
     )
-    await intakePage.pickLifestyle({ sleep: 'fair', exercise: 'occasional', socialSupport: 'moderate' })
+    await intakePage.pickLifestyle({
+      sleep: 'fair',
+      exercise: 'occasional',
+      socialSupport: 'moderate',
+    })
     await stepShot(page, FLOW, '06-intake-step3-filled')
     await intakePage.next()
 
@@ -157,10 +162,7 @@ test.describe('Full Flow E2E — Client + Counselor happy path', () => {
 
     // ── 7. Request connection ────────────────────────────────────────────
     await counselorDetailPage.openRequestModal({ flowName: FLOW })
-    await requestModal.submit({
-      message: 'Chào counselor, mình muốn được hỗ trợ về lo lắng công việc.',
-      flowName: FLOW,
-    })
+    await requestModal.submit({ flowName: FLOW })
 
     // ── 8. Chat với counselor (chưa accept — client vẫn thấy thread?) ───
     // Sau khi request → thread có thể chưa tồn tại cho đến khi counselor accept.
