@@ -5,9 +5,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
-import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
-import { KeyRecoveryFlow } from '@/features/crypto-setup/ui/KeyRecoveryFlow'
-import { KeyRotationPage } from '@/features/crypto-setup/ui/KeyRotationPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
@@ -175,11 +172,11 @@ export const router = createBrowserRouter([
       // Kho chương trình giảng dạy (Phase E) — 2 tab: kho chung (read-only) + kho của tôi.
       { path: 'courses', element: <TherapistCoursesPage /> },
       { path: 'courses/:id', element: <TherapistCoursesPage /> },
-      // E2E key setup wizard (Phase 8)
-      { path: 'crypto-setup', element: <CryptoSetupPage /> },
-      { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
-      // Xoay khoá E2E — cảnh báo mất lịch sử + xác nhận bằng từ gõ.
-      { path: 'crypto-rotate', element: <KeyRotationPage /> },
+      // Khoá E2E được quản lý NGAY TRONG khung chat (/therapist/chat).
+      // Giữ redirect cho bookmark cũ.
+      { path: 'crypto-setup', element: <Navigate to="/therapist/chat" replace /> },
+      { path: 'crypto-recovery', element: <Navigate to="/therapist/chat" replace /> },
+      { path: 'crypto-rotate', element: <Navigate to="/therapist/chat" replace /> },
       // Notification settings (Phase 9)
       { path: 'notifications', element: <NotificationSettingsPage /> },
       // Right-to-delete (Phase 10)

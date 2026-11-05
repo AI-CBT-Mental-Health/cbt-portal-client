@@ -16,12 +16,13 @@
  *  - Typing indicator: 3 chấm brand color, italic serif label.
  */
 import { format, isToday, isYesterday } from 'date-fns'
-import { AlertCircle, ChevronUp, Eye, Lock, Send } from 'lucide-react'
+import { AlertCircle, ChevronUp, Eye, KeyRound, Lock, Send, ShieldAlert } from 'lucide-react'
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
 import { useChatHistory, useChatSocket, useMarkThreadRead } from '../data/useChatSocket.js'
 import { useChatThread } from '../data/useChatSocket.js'
 import { useE2EChat, decryptIncomingMessage, fetchMyWrap } from '../data/useE2EChat.js'
+import { useE2EKeyStatus } from '../data/useE2EKeyStatus.js'
 import { useSystemEvents } from '../data/useSystemEvents.js'
 import {
   validateMessageBody,
@@ -36,6 +37,7 @@ import {
   senderDisplayName,
 } from '../domain/threadParticipants.js'
 
+import { ChatKeyDialog } from './ChatKeyDialog.jsx'
 import { ChatMessage } from './ChatMessage.jsx'
 import { ChatUnlockGate } from './ChatUnlockGate.jsx'
 import { EscrowDisclosureGate } from './EscrowDisclosureGate.jsx'
@@ -71,6 +73,7 @@ function dayNumber(d) {
 export function ChatThread({ threadId, currentUserId, authToken, localSystemMessages = [] }) {
   const [input, setInput] = useState('')
   const [showJumpButton, setShowJumpButton] = useState(false)
+  const [keyDialogOpen, setKeyDialogOpen] = useState(false)
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
 
@@ -94,6 +97,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     send: sendE2E,
     refreshStrategy,
   } = useE2EChat(thread, currentUserId, socket, connected)
+  const { state: keyStatus, refresh: refreshKeyStatus } = useE2EKeyStatus(currentUserId)
   const markReadMut = useMarkThreadRead()
   const viewerRole = useAuthStore((s) => s.user?.role || null)
 
@@ -401,6 +405,17 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                     E2E
                   </span>
                 )}
+                {/* Quản lý khoá ngay trong khung chat — không cần trang riêng. */}
+                <button
+                  type="button"
+                  onClick={() => setKeyDialogOpen(true)}
+                  className="inline-flex items-center gap-1 text-slate-500 transition-colors hover:text-brand-700"
+                  title="Quản lý khoá mã hoá E2E"
+                  data-testid="chat-key-button"
+                >
+                  <KeyRound className="h-2.5 w-2.5" aria-hidden="true" />
+                  Khoá E2E
+                </button>
               </div>
               <div className="flex items-center gap-2.5">
                 {vaultLocked && (
@@ -428,6 +443,34 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
             {vaultLocked && (
               <div className="mb-2.5">
                 <ChatUnlockGate userId={currentUserId} onUnlocked={refreshStrategy} />
+              </div>
+            )}
+
+            {/* Chưa thiết lập khoá E2E → mời thiết lập ngay tại chỗ. */}
+            {keyStatus.status === 'none' && !readOnly && (
+              <div
+                className="mb-2.5 flex flex-col gap-2 rounded-2xl border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                data-testid="chat-key-setup-banner"
+              >
+                <div className="flex items-start gap-2">
+                  <ShieldAlert
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                    aria-hidden="true"
+                  />
+                  <p className="text-[12.5px] leading-relaxed text-amber-900">
+                    Bạn chưa thiết lập khoá mã hoá. Thiết lập ngay để tin nhắn được mã hoá đầu cuối.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0"
+                  onClick={() => setKeyDialogOpen(true)}
+                  data-testid="chat-key-setup-open"
+                >
+                  <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                  Thiết lập khoá
+                </Button>
               </div>
             )}
 
@@ -464,6 +507,17 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
           </div>
         </div>
       )}
+
+      {/* Trung tâm quản lý khoá E2E — thiết lập / mở khoá / khôi phục / xoay. */}
+      <ChatKeyDialog
+        open={keyDialogOpen}
+        onOpenChange={setKeyDialogOpen}
+        userId={currentUserId}
+        onKeyReady={() => {
+          refreshKeyStatus()
+          refreshStrategy()
+        }}
+      />
     </div>
   )
 }

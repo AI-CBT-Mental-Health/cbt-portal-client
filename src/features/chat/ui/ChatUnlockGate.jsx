@@ -7,7 +7,7 @@
  * cổng mở khoá ngay trong vùng composer.
  *
  * Đây là bản rút gọn theo style editorial của vùng chat (brand-600/eduwell),
- * tách khỏi `UnlockVaultPrompt` của trang crypto-setup (dùng cho page-level).
+ * dùng trực tiếp trong khung chat (cả composer lẫn hộp thoại quản lý khoá).
  *
  * Sau khi mở khoá thành công → `onUnlocked()` để ChatThread chạy lại việc xác
  * định strategy (composer trở lại bình thường, tin gửi đi được mã hoá).

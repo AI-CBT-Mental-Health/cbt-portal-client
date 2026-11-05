@@ -24,11 +24,9 @@ import {
   Handshake,
   Quote,
   Phone,
-  KeyRound,
   LogOut,
   Menu,
   Play,
-  RefreshCw,
   Trash2,
   ChevronDown,
   Activity,
@@ -174,8 +172,7 @@ const THERAPIST_CORE_NAV = [
 
 const THERAPIST_SECONDARY_NAV = [
   { to: '/therapist/profile', label: 'Hồ sơ', icon: UserIcon },
-  { to: '/therapist/crypto-setup', label: 'Khóa bảo mật (E2E)', icon: KeyRound },
-  { to: '/therapist/crypto-rotate', label: 'Xoay khóa E2E', icon: RefreshCw },
+  // Khoá E2E được quản lý ngay trong khung chat (/therapist/chat) — nút "Khoá E2E".
   { to: '/therapist/notifications', label: 'Thông báo & Email', icon: Bell },
   { to: '/therapist/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
 ]

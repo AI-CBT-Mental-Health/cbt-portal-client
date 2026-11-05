@@ -1,9 +1,9 @@
 /**
- * @file keyRotation — hằng số cho flow xoay khoá E2E.
+ * @file keyRotation — hằng số cho flow xoay khoá E2E trong khung chat.
  *
  * Tách khỏi component để tuân thủ `react-refresh/only-export-components`.
  *
- * @see features/crypto-setup/ui/KeyRotationConfirmDialog.jsx
+ * @see features/chat/ui/ChatKeyRotationDialog.jsx
  */
 
 /** Từ user phải gõ đúng để xác nhận. */

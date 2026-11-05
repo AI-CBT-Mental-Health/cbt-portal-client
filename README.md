@@ -137,7 +137,6 @@ cbt-portal-client/
 │   │   ├── matching/                # EPIC 1 — AI therapist matching + onboarding (PHQ-9)
 │   │   ├── chat/                    # Realtime chat (Socket.IO client) + E2E crypto
 │   │   ├── connection-requests/     # Connection request flow (client ↔ counselor ↔ supervisor)
-│   │   ├── crypto-setup/            # E2E key wizard + recovery (Phase 8)
 │   │   ├── account-deletion/        # Right-to-delete (Phase 10)
 │   │   ├── notification-preferences/# Notification settings (Phase 9)
 │   │   ├── ai/                      # AI suggestion panel (Vilao LLM)
@@ -358,8 +357,13 @@ sàng, một số feature vẫn có `useMock*Repository` fallback trong
 ### Therapist (`/therapist/*`)
 
 `dashboard` `inbox` `clients` `schedule` `assignments` `quiz-bank`
-`notes` `profile` `chat` `chat/:threadId` `crypto-setup`
-`crypto-recovery` `notifications` `delete-account`
+`notes` `profile` `chat` `chat/:threadId` `courses` `notifications`
+`delete-account`
+
+> Quản lý khoá E2E (thiết lập / mở khoá / khôi phục / xoay khoá) nằm NGAY
+> TRONG khung chat — nút "Khoá E2E" ở khu vực soạn tin. Các route cũ
+> `/therapist/crypto-setup`, `/crypto-recovery`, `/crypto-rotate` tự redirect
+> về `/therapist/chat`.
 
 > `/therapist/courses` đã bỏ (Phase 10) — giao khoá học/bài tập/quiz
 > giờ thực hiện trong session chat qua dialog. URL cũ `/therapist/courses*`
@@ -599,7 +603,7 @@ Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, F
   crisis resources, audit, dashboard metrics.
 - **Phase 7**: Connection-requests flow + chat inbox riêng
   cho client/therapist.
-- **Phase 8**: E2E chat encryption (crypto-setup wizard + recovery).
+- **Phase 8**: E2E chat encryption (thiết lập / mở khoá / khôi phục / xoay khoá trong khung chat).
 - **Phase 9**: Notification preferences + in-app/email/web-push.
 - **Phase 10**: Account deletion + retention archive.
 
