@@ -34,10 +34,12 @@ import {
   peerDisplayName,
   senderDisplayName,
 } from '../domain/threadParticipants.js'
+import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 
 import { ChatMessage } from './ChatMessage.jsx'
 
 import { Button, Textarea } from '@/components/ui'
+import { useAuthStore } from '@/stores/authStore.js'
 function groupMessagesByDay(messages) {
   const groups = []
   let currentDay = null
@@ -83,9 +85,11 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     emitTyping,
     otherTyping,
     socket,
+    peerReadAt,
   } = useChatSocket(threadId, currentUserId, authToken)
   const { strategy, send: sendE2E } = useE2EChat(thread, currentUserId, socket, connected)
   const markReadMut = useMarkThreadRead()
+  const viewerRole = useAuthStore((s) => s.user?.role || null)
 
   // Merge history + live + local + persisted system messages, dedupe by id.
   const allMessages = useMemo(() => {
@@ -137,7 +141,10 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
       setShowJumpButton(true)
     }
     // Observer chỉ xem: không đánh dấu đã đọc thay cho người trong cuộc.
-    if (connected && allMessages.length > 0 && !readOnly) {
+    // Chỉ đánh dấu khi: tab đang hiển thị + người dùng ở gần đáy danh sách
+    // (đang thực sự đọc) — tránh đánh dấu nhầm khi tab ẩn.
+    const visible = typeof document === 'undefined' || document.visibilityState === 'visible'
+    if (connected && allMessages.length > 0 && !readOnly && visible && distanceFromBottom < 200) {
       markRead()
       markReadMut.mutate({ threadId })
     }
@@ -258,6 +265,8 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                         isOwn={isOwn}
                         decryptedBody={decryptedBodies.get(m.id)}
                         otherAlias={showAlias ? senderName : undefined}
+                        viewerRole={viewerRole}
+                        peerReadAt={peerReadAt}
                       />
                     </div>
                   )

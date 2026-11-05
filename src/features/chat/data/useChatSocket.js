@@ -17,6 +17,8 @@ import { io } from 'socket.io-client'
 import { apiFetch } from '@/core/http/httpClient'
 import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
+import { useChatPresenceStore } from './presenceStore.js'
+
 const RESOURCE = 'chat'
 
 /** @typedef {{id: string, threadId: string, senderId: string, senderRole: 'client'|'counselor'|'supervisor', body: string|null, clientMessageId: string|null, readAt: string|null, createdAt: string, updatedAt: string}} ChatMessage */
@@ -65,6 +67,32 @@ export function useChatThread(threadId) {
     },
     enabled: !!threadId,
     staleTime: 60_000,
+  })
+}
+
+// ─── useThreadPresence ──────────────────────────────────────────────────────
+
+/**
+ * Trạng thái online của các thành viên thread (trừ người đang xem).
+ *
+ * Backend lưu presence in-memory (socket.io connection) → endpoint REST là
+ * nguồn sự thật ban đầu; cập nhật trực tiếp đến từ event `presence:update`
+ * (xem `useChatSocket`).
+ *
+ * @param {string} threadId
+ */
+export function useThreadPresence(threadId) {
+  return useQuery({
+    queryKey: [RESOURCE, 'threads', threadId, 'presence'],
+    queryFn: async () => {
+      const data = await apiFetch(`/chat/threads/${threadId}/presence`)
+      return /** @type {{peers: {userId: string, role: string, online: boolean, lastSeenAt: string|null}[]}} */ (
+        data
+      ).peers
+    },
+    enabled: !!threadId,
+    staleTime: 10_000,
+    refetchInterval: 20_000,
   })
 }
 
@@ -164,10 +192,15 @@ export function useCreateSupervisionThread() {
  * - Expose sendMessage, markRead, typing events.
  */
 export function useChatSocket(threadId, currentUserId, authToken) {
+  const qc = useQueryClient()
   const [connected, setConnected] = useState(false)
   const [reconnecting, setReconnecting] = useState(false)
   const [liveMessages, setLiveMessages] = useState([])
   const [otherTyping, setOtherTyping] = useState(false)
+  /** `userId -> { online, lastSeenAt }` — cập nhật trực tiếp từ `presence:update`. */
+  const [presenceByUserId, setPresenceByUserId] = useState({})
+  /** Thời điểm peer đọc hết tin nhắn (ISO) — dùng để bật dấu tick 2 ngay. */
+  const [peerReadAt, setPeerReadAt] = useState(null)
   const socketRef = useRef(/** @type {Socket|null} */ (null))
   const typingTimeoutRef = useRef(/** @type {NodeJS.Timeout|null} */ (null))
 
@@ -229,9 +262,20 @@ export function useChatSocket(threadId, currentUserId, authToken) {
       })
     })
 
-    socket.on('read:ack', () => {
-      // Trigger re-fetch messages de cap nhat readAt
-      // (Cach don gian: invalidate query, FE se refetch)
+    socket.on('read:ack', (payload) => {
+      // Peer đã đọc → refetch messages (để `readAt` chính xác) + ghi nhận
+      // `peerReadAt` để dấu tick 2 của tin nhắn của mình bật ngay.
+      const readBy = payload?.readBy
+      if (readBy && currentUserId && readBy === currentUserId) return
+      qc.invalidateQueries({ queryKey: [RESOURCE, 'threads', threadId, 'messages'] })
+      if (payload?.readAt) setPeerReadAt(payload.readAt)
+    })
+
+    socket.on('presence:update', (payload) => {
+      const { userId: peerId, online, lastSeenAt } = payload || {}
+      if (!peerId) return
+      setPresenceByUserId((prev) => ({ ...prev, [peerId]: { online, lastSeenAt } }))
+      useChatPresenceStore.getState().setPresence(peerId, !!online, lastSeenAt ?? null)
     })
 
     socket.on('typing:start', ({ userId }) => {
@@ -259,7 +303,7 @@ export function useChatSocket(threadId, currentUserId, authToken) {
       socket.disconnect()
       socketRef.current = null
     }
-  }, [threadId, currentUserId])
+  }, [threadId, currentUserId, qc])
 
   const sendMessage = useCallback(
     (body, clientMessageId) => {
@@ -315,5 +359,7 @@ export function useChatSocket(threadId, currentUserId, authToken) {
     otherTyping,
     reconnecting,
     socket,
+    presenceByUserId,
+    peerReadAt,
   }
 }

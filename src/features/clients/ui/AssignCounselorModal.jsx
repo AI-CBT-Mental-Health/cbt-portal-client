@@ -54,10 +54,12 @@ export function AssignCounselorModal({
     reassign: 'Chuyển counselor',
     unassign: 'Gỡ counselor',
   }
+  // Biệt danh do bệnh nhân đặt thay cho tên pháp lý khi có.
+  const displayName = client.nickname || client.fullName
   const descByMode = {
-    claim: `Gán tham vấn viên phụ trách cho ${client.fullName}.`,
-    reassign: `Chọn counselor mới cho ${client.fullName}.`,
-    unassign: `Gỡ counselor hiện tại khỏi ${client.fullName}.`,
+    claim: `Gán tham vấn viên phụ trách cho ${displayName}.`,
+    reassign: `Chọn counselor mới cho ${displayName}.`,
+    unassign: `Gỡ counselor hiện tại khỏi ${displayName}.`,
   }
 
   return (
@@ -127,7 +129,7 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
   }
 
   if (success) {
-    return <SuccessPanel mode={mode} clientName={client.fullName} onClose={handleClose} />
+    return <SuccessPanel mode={mode} clientName={client.nickname || client.fullName} onClose={handleClose} />
   }
 
   return (

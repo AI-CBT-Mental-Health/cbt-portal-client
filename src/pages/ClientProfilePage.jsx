@@ -18,7 +18,14 @@ import {
 } from '@/features/account/data/useAccountProfile'
 import { ProfileHero } from '@/features/account/ui/ProfileHero'
 
-const EMPTY_FORM = { fullName: '', phone: '', age: '', gender: '', occupation: '' }
+const EMPTY_FORM = {
+  fullName: '',
+  nickname: '',
+  phone: '',
+  age: '',
+  gender: '',
+  occupation: '',
+}
 
 /** Radix Select không cho `value=""`, nên "chưa cung cấp" dùng sentinel này. */
 const NONE = 'none'
@@ -135,6 +142,7 @@ export function ClientProfilePage() {
     (profile
       ? {
           fullName: profile.fullName ?? '',
+          nickname: profile.nickname ?? '',
           phone: profile.phone ?? '',
           age: profile.age ?? '',
           gender: profile.gender ?? '',
@@ -148,6 +156,7 @@ export function ClientProfilePage() {
     try {
       await updateProfile.mutateAsync({
         fullName: form.fullName.trim(),
+        nickname: form.nickname.trim() || null,
         phone: form.phone.trim() || null,
         age: form.age === '' ? null : Number(form.age),
         gender: form.gender || null,
@@ -198,6 +207,20 @@ export function ClientProfilePage() {
             <div className="space-y-2">
               <Label htmlFor="profile-email">Email</Label>
               <Input id="profile-email" type="email" value={profile.email ?? ''} disabled />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="profile-nickname">Biệt danh (hiển thị trong hộp chat)</Label>
+              <Input
+                id="profile-nickname"
+                maxLength={100}
+                placeholder="Ví dụ: Bông"
+                value={form.nickname}
+                onChange={(e) => update('nickname', e.target.value)}
+              />
+              <p className="text-xs text-slate-500">
+                Tên pháp lý của bạn không bao giờ hiển thị trong hộp chat — người khác chỉ
+                thấy biệt danh này.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="profile-phone">Số điện thoại</Label>

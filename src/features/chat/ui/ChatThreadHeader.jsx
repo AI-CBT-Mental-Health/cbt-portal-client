@@ -27,6 +27,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { useVoiceCall } from '../data/voiceCallContext.js'
 import { isCallBusy } from '../domain/callState.js'
+import { formatPresenceLabel } from '../domain/presence.js'
 import {
   callPeerOf,
   clientDisplayName,
@@ -52,6 +53,7 @@ export function ChatThreadHeader({
   currentUserId,
   onAssigned,
   clientFullName,
+  peerPresence,
 }) {
   const isStaff = currentUserRole !== 'client'
   const isObserver = isObserverThread(thread)
@@ -74,6 +76,10 @@ export function ChatThreadHeader({
   const handleCall = () => {
     voice.startCall({ threadId: thread.id, peerId: callPeerId, peerName: displayName })
   }
+
+  // Presence thật của người bên kia (null = chưa có dữ liệu).
+  const presenceLabel = formatPresenceLabel(peerPresence)
+  const presenceOnline = !!peerPresence?.online
 
   /**
    * Mở hồ sơ bệnh nhân: set clientId vào dossier store, navigate về
@@ -121,10 +127,13 @@ export function ChatThreadHeader({
             >
               {initials}
             </div>
-            <span
-              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
-              title="Đang hoạt động"
-            />
+            {presenceOnline && (
+              <span
+                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
+                title="Đang hoạt động"
+                data-testid="chat-header-online-dot"
+              />
+            )}
           </div>
 
           {/* Identity stack — Editorial pattern, single-row compact */}
@@ -135,9 +144,15 @@ export function ChatThreadHeader({
 
             {/* Meta — inline dot-list, single line */}
             <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                <span>Đang hoạt động</span>
+              <span className="inline-flex items-center gap-1" data-testid="chat-header-presence">
+                <span
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    presenceOnline ? 'bg-emerald-500' : 'bg-slate-300',
+                  )}
+                  aria-hidden="true"
+                />
+                <span>{presenceLabel}</span>
               </span>
               <span className="text-slate-300">·</span>
               <span className="truncate">{isStaff ? 'Bệnh nhân' : 'Hỗ trợ trị liệu'}</span>

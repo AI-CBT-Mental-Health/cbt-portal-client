@@ -20,19 +20,25 @@ import { Link } from 'react-router-dom'
 
 import { cn } from '@/lib/utils'
 
+import { resolveSystemEventLink } from '../domain/systemEventLink.js'
+
 export const ChatMessage = memo(function ChatMessage({
   message,
   isOwn,
   decryptedBody,
   otherAlias = 'BN',
+  viewerRole,
+  peerReadAt,
 }) {
   if (message.kind === 'system') {
-    return <SystemMessage message={message} />
+    return <SystemMessage message={message} viewerRole={viewerRole} />
   }
   const isEncrypted = !!(message.ciphertext && message.nonce)
   const bodyText = isEncrypted ? (decryptedBody ?? '[Không giải mã được]') : message.body
   const time = formatSmart(message.createdAt)
-  const read = !!message.readAt
+  // Tin của mình được coi là đã đọc khi: server đã set `readAt`, HOẶC peer
+  // đã báo đọc (`peerReadAt`) và tin được gửi trước mốc đó.
+  const read = isReadByPeer(message, peerReadAt)
 
   if (isOwn) {
     return (
@@ -139,13 +145,34 @@ function formatSmart(iso) {
   return format(d, 'dd/MM HH:mm')
 }
 
-function SystemMessage({ message }) {
+/**
+ * Tin nhắn đã được người bên kia đọc chưa?
+ *
+ * - `message.readAt` → server đã ghi nhận (nguồn chuẩn).
+ * - `peerReadAt` → peer vừa báo đọc qua socket; tin gửi trước mốc đó coi
+ *   như đã đọc → dấu tick 2 bật ngay mà không cần chờ refetch.
+ */
+function isReadByPeer(message, peerReadAt) {
+  if (message.readAt) return true
+  if (!peerReadAt) return false
+  const peerTs = Date.parse(peerReadAt)
+  const createdTs = Date.parse(message.createdAt)
+  if (!Number.isFinite(peerTs) || !Number.isFinite(createdTs)) return false
+  return createdTs <= peerTs
+}
+
+function SystemMessage({ message, viewerRole }) {
   const isQuiz = message.subKind === 'quiz'
   const Icon = isQuiz ? FileQuestion : BookOpen
   const label = isQuiz ? 'Quiz đã giao' : 'Chương trình giảng dạy đã giao'
   const time = format(new Date(message.createdAt), 'HH:mm')
-  const linkTarget = message.linkTarget || (isQuiz ? '/client/quizzes' : '/client/curriculum')
+  const linkTarget = resolveSystemEventLink({
+    kind: message.subKind,
+    linkTarget: message.linkTarget,
+    viewerRole,
+  })
   const linkLabel = message.body || (isQuiz ? 'Mở quiz' : 'Mở chương trình giảng dạy')
+  const isClientViewer = viewerRole === 'client'
 
   return (
     <div className="my-5 flex animate-fade-in-up justify-center" data-testid="chat-system-message">
@@ -169,6 +196,11 @@ function SystemMessage({ message }) {
           <div className="mt-0.5 truncate text-[15px] font-medium leading-snug text-slate-900">
             {linkLabel}
           </div>
+          {!isClientViewer && (
+            <div className="mt-0.5 text-[11px] font-medium text-brand-700">
+              Bấm để mở kho của tôi →
+            </div>
+          )}
         </div>
         <span className="shrink-0 text-[11px] font-medium tabular-nums text-slate-400">{time}</span>
         <span

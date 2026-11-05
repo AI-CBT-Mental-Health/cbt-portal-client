@@ -91,3 +91,37 @@ describe('ChatThreadHeader', () => {
     expect(screen.queryByRole('button', { name: 'Gọi thoại' })).toBeNull()
   })
 })
+
+describe('ChatThreadHeader — presence', () => {
+  it('peer online → dot emerald + "Đang hoạt động"', () => {
+    renderHeader({
+      thread: care,
+      currentUserRole: 'therapist',
+      currentUserId: 'b1',
+      peerPresence: { online: true, lastSeenAt: '2026-11-05T08:00:00.000Z' },
+    })
+    expect(screen.getByTestId('chat-header-presence').textContent).toContain('Đang hoạt động')
+    expect(screen.getByTestId('chat-header-online-dot')).toBeTruthy()
+  })
+
+  it('peer offline + lastSeenAt → "Hoạt động X phút trước", không có dot emerald', () => {
+    renderHeader({
+      thread: care,
+      currentUserRole: 'therapist',
+      currentUserId: 'b1',
+      peerPresence: {
+        online: false,
+        lastSeenAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+      },
+    })
+    const presence = screen.getByTestId('chat-header-presence')
+    expect(presence.textContent).toContain('Hoạt động 5 phút trước')
+    expect(screen.queryByTestId('chat-header-online-dot')).toBeNull()
+  })
+
+  it('không có dữ liệu presence → "Ngoại tuyến"', () => {
+    renderHeader({ thread: care, currentUserRole: 'therapist', currentUserId: 'b1' })
+    expect(screen.getByTestId('chat-header-presence').textContent).toContain('Ngoại tuyến')
+    expect(screen.queryByTestId('chat-header-online-dot')).toBeNull()
+  })
+})

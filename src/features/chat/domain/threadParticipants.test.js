@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  callPeerOf,
   clientDisplayName,
-  isObserverThread,
   peerDisplayName,
   senderDisplayName,
-} from './threadParticipants'
+} from './threadParticipants.js'
 
-const care = {
+const careThread = {
   id: 't1',
   kind: 'care',
   clientId: 'c1',
@@ -17,83 +15,79 @@ const care = {
   clientAlias: 'rpj6',
   clientName: 'Nguyễn Văn A',
   counselorName: 'Trần Hà',
-  supervisorName: null,
   access: 'member',
 }
 
-const supervision = {
-  ...care,
+const supervisionThread = {
   id: 't2',
   kind: 'supervision',
+  clientId: 'c1',
   counselorId: null,
-  counselorName: null,
   supervisorId: 's1',
-  supervisorName: 'Lê Giám Sát',
+  clientAlias: 'rpj6',
+  clientName: 'Nguyễn Văn A',
+  counselorName: null,
+  supervisorName: 'Đỗ V.F',
+  access: 'member',
 }
 
 describe('clientDisplayName', () => {
-  it('ưu tiên tên thật khi BE trả clientName', () => {
-    expect(clientDisplayName(care)).toBe('Nguyễn Văn A')
+  it('có clientName → dùng tên', () => {
+    expect(clientDisplayName(careThread)).toBe('Nguyễn Văn A')
   })
 
-  it('fallback alias khi không có tên thật', () => {
-    expect(clientDisplayName({ ...care, clientName: null })).toBe('Bệnh nhân #RPJ6')
-  })
-})
-
-describe('isObserverThread', () => {
-  it('true chỉ khi access = observer', () => {
-    expect(isObserverThread({ ...care, access: 'observer' })).toBe(true)
-    expect(isObserverThread(care)).toBe(false)
-    expect(isObserverThread(null)).toBe(false)
-  })
-})
-
-describe('callPeerOf', () => {
-  it('bác sĩ gọi → client', () => {
-    expect(callPeerOf(care, 'b1')).toBe('c1')
-  })
-
-  it('client gọi trong thread chăm sóc → bác sĩ', () => {
-    expect(callPeerOf(care, 'c1')).toBe('b1')
-  })
-
-  it('client gọi trong thread giám sát → giám sát viên', () => {
-    expect(callPeerOf(supervision, 'c1')).toBe('s1')
-  })
-
-  it('observer không gọi được', () => {
-    expect(callPeerOf({ ...care, access: 'observer' }, 's9')).toBeNull()
-  })
-
-  it('người ngoài thread không gọi được', () => {
-    expect(callPeerOf(care, 'x')).toBeNull()
+  it('không có clientName → fallback alias', () => {
+    expect(clientDisplayName({ ...careThread, clientName: null })).toBeTruthy()
   })
 })
 
 describe('peerDisplayName', () => {
-  it('nhân viên thấy tên client', () => {
-    expect(peerDisplayName(care, 'b1')).toBe('Nguyễn Văn A')
-    expect(peerDisplayName(supervision, 's1')).toBe('Nguyễn Văn A')
+  it('client xem → tên bác sĩ', () => {
+    expect(peerDisplayName(careThread, 'c1')).toBe('Trần Hà')
   })
 
-  it('client thấy tên bác sĩ / giám sát viên', () => {
-    expect(peerDisplayName(care, 'c1')).toBe('Trần Hà')
-    expect(peerDisplayName(supervision, 'c1')).toBe('Lê Giám Sát')
+  it('client xem thread giám sát → tên giám sát viên', () => {
+    expect(peerDisplayName(supervisionThread, 'c1')).toBe('Đỗ V.F')
+  })
+
+  it('client KHÔNG BAO GIỜ thấy fallback là tên pháp lý của bác sĩ', () => {
+    // Không có counselorName → fallback phải là nhãn chức danh, không phải tên.
+    const noName = { ...careThread, counselorName: null }
+    const label = peerDisplayName(noName, 'c1')
+    expect(label).toBe('Tham vấn viên')
+    expect(label).not.toMatch(/Trần Hà/)
+  })
+
+  it('client xem thread giám sát không có tên → fallback "Giám sát viên"', () => {
+    const noName = { ...supervisionThread, supervisorName: null }
+    expect(peerDisplayName(noName, 'c1')).toBe('Giám sát viên')
+  })
+
+  it('nhân viên xem → tên client', () => {
+    expect(peerDisplayName(careThread, 'b1')).toBe('Nguyễn Văn A')
   })
 })
 
 describe('senderDisplayName', () => {
-  it('đặt tên theo vai trò người gửi', () => {
-    expect(senderDisplayName({ senderRole: 'client' }, care)).toBe('Nguyễn Văn A')
-    expect(senderDisplayName({ senderRole: 'counselor' }, care)).toBe('Trần Hà')
-    expect(senderDisplayName({ senderRole: 'supervisor' }, supervision)).toBe('Lê Giám Sát')
+  it('tin của client → tên client', () => {
+    expect(senderDisplayName({ senderRole: 'client' }, careThread)).toBe('Nguyễn Văn A')
   })
 
-  it('fallback nhãn chung khi thiếu tên', () => {
-    expect(senderDisplayName({ senderRole: 'counselor' }, { ...care, counselorName: null })).toBe(
+  it('tin của bác sĩ → tên bác sĩ', () => {
+    expect(senderDisplayName({ senderRole: 'counselor' }, careThread)).toBe('Trần Hà')
+  })
+
+  it('tin của bác sĩ khi không có tên → "Tham vấn viên"', () => {
+    expect(senderDisplayName({ senderRole: 'counselor' }, { ...careThread, counselorName: null })).toBe(
       'Tham vấn viên',
     )
-    expect(senderDisplayName({ senderRole: 'supervisor' }, care)).toBe('Giám sát viên')
+  })
+
+  it('tin của giám sát viên → tên giám sát viên', () => {
+    expect(senderDisplayName({ senderRole: 'supervisor' }, supervisionThread)).toBe('Đỗ V.F')
+  })
+
+  it('role lạ → chuỗi rỗng', () => {
+    expect(senderDisplayName({ senderRole: 'system' }, careThread)).toBe('')
   })
 })

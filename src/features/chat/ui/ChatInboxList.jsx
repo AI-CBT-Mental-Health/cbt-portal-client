@@ -30,11 +30,13 @@ import { useMemo, useState } from 'react'
 
 import { useChatThreads } from '../data/useChatSocket.js'
 import { clientDisplayName, isObserverThread } from '../domain/threadParticipants.js'
+import { previewPrefix } from '../domain/threadPreview.js'
 
 import { Alert, Button, Skeleton } from '@/components/ui'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
+import { useAuthStore } from '@/stores/authStore'
 
 /**
  * Smart time format: "vừa xong" (< 1m), "5 phút", "2 giờ", "hôm nay HH:MM",
@@ -78,6 +80,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   } = useChatThreads()
   const activeThreadId = useActiveThreadStore((s) => s.activeThread?.threadId)
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
+  const viewerRole = useAuthStore((s) => s.user?.role || null)
   const [filter, setFilter] = useState(/** @type {'all' | 'unread' | 'assigned'} */ ('all'))
 
   const isClient = viewpoint === 'client'
@@ -193,6 +196,7 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
                     thread={t}
                     isActive={activeThreadId === t.id}
                     viewpoint={viewpoint}
+                    viewerRole={viewerRole}
                     onSelect={() =>
                       setActiveThread({
                         threadId: t.id,
@@ -241,7 +245,7 @@ function FilterChip({ active, onClick, label, count }) {
   )
 }
 
-function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
+function ThreadItem({ thread, isActive, onSelect, viewpoint, viewerRole }) {
   const isClient = viewpoint === 'client'
   /** Thread giám sát — badge khác màu để không lẫn với thread chăm sóc. */
   const isSupervision = thread.kind === 'supervision'
@@ -260,6 +264,11 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
     : (thread.clientName || thread.clientAlias || '?').slice(0, 2).toUpperCase()
   const unread = unreadCountFor(thread, viewpoint)
   const hasUnread = unread > 0
+  // Prefix "Bạn: " khi tin nhắn cuối do chính người xem gửi.
+  const ownPrefix = previewPrefix({
+    lastMessageSenderRole: thread.lastMessageSenderRole,
+    viewerRole,
+  })
 
   return (
     <li>
@@ -317,14 +326,23 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint }) {
               )}
             </div>
 
-            {thread.lastMessagePreview && (
+            {thread.lastMessagePreview ? (
               <div
                 className={cn(
                   'mt-0.5 truncate text-[12px]',
                   hasUnread ? 'text-slate-700' : 'text-slate-500',
                 )}
+                data-testid="chat-thread-preview"
               >
+                {ownPrefix}
                 {thread.lastMessagePreview}
+              </div>
+            ) : (
+              <div
+                className="mt-0.5 truncate text-[12px] italic text-slate-400"
+                data-testid="chat-thread-preview-empty"
+              >
+                Chưa có tin nhắn
               </div>
             )}
 

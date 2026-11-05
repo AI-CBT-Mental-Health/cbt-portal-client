@@ -24,6 +24,10 @@ import {
 } from '@/components/ui'
 import { getCurrentUser } from '@/data/mockAuth'
 import {
+  useAccountProfile,
+  useUpdateAccountProfile,
+} from '@/features/account/data/useAccountProfile'
+import {
   useCounselors,
   useMyCounselorProfile,
   useUpdateCounselor,
@@ -53,6 +57,8 @@ export function TherapistProfilePage() {
   const { data: counselorsData } = useCounselors()
   const { counselor: myProfile } = useMyCounselorProfile()
   const { mutate: saveProfile, isPending: isSaving } = useUpdateCounselor()
+  const { data: accountProfile } = useAccountProfile()
+  const updateAccountProfile = useUpdateAccountProfile()
   const push = useToastStore((s) => s.push)
 
   /**
@@ -71,8 +77,11 @@ export function TherapistProfilePage() {
   const [patch, setPatch] = useState({})
 
   const counselor = useMemo(
-    () => (baseCounselor ? { ...baseCounselor, ...patch } : null),
-    [baseCounselor, patch],
+    () =>
+      baseCounselor
+        ? { ...baseCounselor, nickname: accountProfile?.nickname ?? null, ...patch }
+        : null,
+    [baseCounselor, accountProfile?.nickname, patch],
   )
 
   const [activeTab, setActiveTab] = useState('overview')
@@ -124,9 +133,14 @@ export function TherapistProfilePage() {
   const saveSection = async (section, fields) => {
     try {
       const sectionDraft = drafts[section] ?? {}
+      // `nickname` nằm trên `users` và chỉ `PATCH /account/profile` sửa được
+      // (route hồ sơ tham vấn viên dùng schema `.strict()` khác nhau).
+      const wantsNickname = fields.includes('nickname')
+      const nicknameValue =
+        typeof sectionDraft.nickname === 'string' ? sectionDraft.nickname.trim() : ''
       const nextPatch = Object.fromEntries(
         fields
-          .filter((field) => Object.hasOwn(sectionDraft, field))
+          .filter((field) => field !== 'nickname' && Object.hasOwn(sectionDraft, field))
           .map((field) => {
             const rawValue = sectionDraft[field]
             const normalizedValue =
@@ -157,6 +171,14 @@ export function TherapistProfilePage() {
           )
           .map(([field, { normalizedValue }]) => [field, normalizedValue]),
       )
+      if (wantsNickname) {
+        const currentNickname = accountProfile?.nickname ?? null
+        if (nicknameValue !== (currentNickname ?? '')) {
+          await updateAccountProfile.mutateAsync({
+            nickname: nicknameValue || null,
+          })
+        }
+      }
       if (Object.keys(nextPatch).length === 0) {
         setEditingSections((current) => ({ ...current, [section]: false }))
         return
@@ -257,6 +279,7 @@ export function TherapistProfilePage() {
               'fullName',
               'email',
               'phone',
+              'nickname',
               'title',
               'bio',
               'approach',

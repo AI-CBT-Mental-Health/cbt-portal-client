@@ -12,15 +12,39 @@
  * Phase 11 redesign: chat thread chiếm full cột phải, không card border bao
  * ngoài (borderless, focus vào nội dung).
  */
+import { useMemo } from 'react'
+
 import { ChatThread } from './ChatThread'
 import { ChatThreadHeader } from './ChatThreadHeader'
 
-import { useChatThread } from '@/features/chat/data/useChatSocket'
+import { useChatPresenceStore } from '@/features/chat/data/presenceStore'
+import { useChatThread, useThreadPresence } from '@/features/chat/data/useChatSocket'
+import { pickPeerPresence } from '@/features/chat/domain/presence'
 import { useAuthStore } from '@/stores/authStore'
 
 export function CounselorChatThreadPanel({ threadId }) {
   const user = useAuthStore((s) => s.user)
   const { data: thread, isLoading } = useChatThread(threadId)
+  const { data: presencePeers } = useThreadPresence(threadId)
+  const livePresence = useChatPresenceStore((s) => s.byUserId)
+
+  /**
+   * Presence của người bên kia — ưu tiên dữ liệu live từ socket, fallback về
+   * REST snapshot.
+   */
+  const peerPresence = useMemo(() => {
+    const peers = (presencePeers || []).map((peer) => {
+      const live = livePresence[peer.userId]
+      return live ? { ...peer, ...live } : peer
+    })
+    const peer = pickPeerPresence({
+      peers,
+      viewerRole: user?.role,
+      currentUserId: user?.id,
+    })
+    if (!peer) return null
+    return { online: peer.online, lastSeenAt: peer.lastSeenAt ?? null }
+  }, [presencePeers, livePresence, user?.role, user?.id])
 
   if (isLoading) {
     return (
@@ -48,7 +72,12 @@ export function CounselorChatThreadPanel({ threadId }) {
 
   return (
     <div className="flex h-full flex-col" data-testid="counselor-chat-thread">
-      <ChatThreadHeader thread={thread} currentUserRole={user?.role} currentUserId={user?.id} />
+      <ChatThreadHeader
+        thread={thread}
+        currentUserRole={user?.role}
+        currentUserId={user?.id}
+        peerPresence={peerPresence}
+      />
       <div className="min-h-0 flex-1">
         <ChatThread threadId={threadId} currentUserId={user?.id} authToken={null} />
       </div>

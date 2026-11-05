@@ -90,9 +90,9 @@ export function AdminLibraryPage() {
   const closeEditor = () => setEditing(null)
 
   const handleDelete = async (h) => {
-    setConfirmingId(null)
     try {
       await deleteMut.mutateAsync({ id: h.id })
+      setConfirmingId(null)
       notify.success('Đã xoá handout khỏi thư viện.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được handout.')
@@ -281,9 +281,12 @@ export function AdminLibraryPage() {
               open
               onCancel={() => setConfirmingId(null)}
               confirmLabel="Xoá khỏi thư viện"
+              pendingLabel="Đang xoá…"
+              title="Xoá handout"
               prompt={`Xoá handout "${target.title}" khỏi thư viện?`}
               hint="Bài tập đã giao cho bệnh nhân vẫn giữ nguyên — chỉ xoá mẫu trong thư viện."
               onConfirm={() => handleDelete(target)}
+              pending={deleteMut.isPending}
               destructive
             />
           )

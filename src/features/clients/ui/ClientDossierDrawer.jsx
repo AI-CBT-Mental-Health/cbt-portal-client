@@ -50,6 +50,10 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   const push = useToastStore((s) => s.push)
   if (!client || !d) return null
 
+  // Tham vấn viên thấy biệt danh do bệnh nhân tự đặt; mã ẩn danh giữ vai trò
+  // nhận diện phụ. Tên pháp lý không được hiện ở đây.
+  const displayName = client.nickname || client.fullName
+
   // Pre-fill buổi học mới với client hiện tại: mặc định thứ Hai tuần sau 09:00
   // (tránh tạo buổi trong quá khứ / trùng giờ hiện tại). Counselor chỉ cần
   // sửa title + chọn curriculum nếu muốn.
@@ -70,7 +74,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
     start.setHours(9, 0, 0, 0)
     return {
       id: null,
-      title: `Buổi học với ${client.fullName}`,
+      title: `Buổi học với ${displayName}`,
       description: '',
       scheduledAt: start.toISOString(),
       duration: 50,
@@ -80,7 +84,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       type: 'chat',
       status: 'scheduled',
       clientId: client.id,
-      clientName: client.fullName,
+      clientName: displayName,
       counselorId: currentUser?.id ?? null,
       notes: '',
     }
@@ -91,7 +95,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       { ...patch, id: undefined },
       {
         onSuccess: () => {
-          push('success', `Đã tạo buổi học cho ${client.fullName}.`)
+          push('success', `Đã tạo buổi học cho ${displayName}.`)
           setCreateOpen(false)
         },
         onError: (err) => push('danger', err?.message || 'Không tạo được buổi học.'),
@@ -110,7 +114,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       open={open}
       onClose={onClose}
       width="max-w-2xl"
-      title={client.fullName}
+      title={displayName}
       description={`Mã ẩn danh: ${client.anonCode || '—'} · ${client.occupation || 'Chưa cập nhật'}`}
       footer={
         <div className="flex flex-wrap justify-end gap-2">

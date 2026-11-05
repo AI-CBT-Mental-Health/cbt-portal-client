@@ -155,6 +155,23 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
           />
         </FieldShell>
       ))}
+      <FieldShell
+        id="therapist-nickname"
+        label="Biệt danh (hiển thị trong hộp chat)"
+        className="md:col-span-2"
+      >
+        <Input
+          id="therapist-nickname"
+          maxLength={100}
+          placeholder="Ví dụ: Cô Linh"
+          value={value('nickname')}
+          onChange={(event) => onChange('nickname', event.target.value)}
+        />
+        <p className="text-xs text-slate-500">
+          Tên pháp lý của bạn không bao giờ hiển thị trong hộp chat — bệnh nhân chỉ thấy
+          biệt danh này.
+        </p>
+      </FieldShell>
       <FieldShell id="therapist-title" label="Chức danh">
         <Select
           value={value('title') || undefined}
