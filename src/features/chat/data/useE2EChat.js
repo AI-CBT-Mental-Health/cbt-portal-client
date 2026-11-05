@@ -1,36 +1,45 @@
 /**
  * @file useE2EChat — quản lý E2E encryption layer cho ChatThread.
  *
- * Phase 8 (PLAN-002 §8.4):
- * - Khi 2 phía của thread chăm sóc đều có E2E key → dùng encrypted path:
- *   ECDH + XChaCha20-Poly1305 + Ed25519 sign.
- * - Ngược lại → fallback plaintext (Phase 7).
+ * ## Mô hình multi-recipient (envelope v2)
  *
- * FAIL-CLOSED (bảo mật): sau khi reload trang, vault bị khoá nên private key
- * không còn trong RAM. Trước đây lúc đó send path âm thầm hạ xuống plaintext
- * → người dùng tưởng tin đã mã hoá nhưng thực ra server nhận plaintext.
- * Nay `SendStrategy` là discriminated union với 3 trạng thái thật:
+ * Sender sinh 1 **content key (CK)** ngẫu nhiên cho mỗi tin nhắn, mã hoá
+ * plaintext ĐÚNG 1 LẦN bằng CK (XChaCha20-Poly1305, AAD = threadId), rồi
+ * **wrap** CK riêng cho từng người nhận:
+ *
+ *   wrappingKey = HKDF(X25519(myPriv, recipientPub), salt=threadId,
+ *                      info='cbt-chat/v1/wrap')
+ *
+ * Nhờ vậy thêm/bớt người đọc KHÔNG phải mã hoá lại body, và server chỉ giữ
+ * CK ở dạng đã wrap → KHÔNG derive được CK.
+ *
+ * ## Người nhận
+ *
+ * - 2 thành viên thread (client ↔ bác sĩ, hoặc client ↔ giám sát viên).
+ * - Supervisor được phân công (lớp escrow/compliance) — xem `GET
+ *   /crypto/thread/:id/recipients`.
+ *
+ * ## FAIL-CLOSED
+ *
+ * Sau khi reload trang, vault bị khoá nên private key không còn trong RAM.
+ * Lúc đó KHÔNG được gửi plaintext — `SendStrategy` là discriminated union:
  *
  *   `pickSendStrategy(thread, currentUserId)` trả:
- *  - { kind: 'plaintext' }   — user này thật sự KHÔNG có E2E key (chưa setup).
- *  - { kind: 'locked' }      — user CÓ key (server hoặc vault local) nhưng
- *                               private key chưa được mở khoá trong RAM.
- *                               → KHÔNG được gửi plaintext; UI phải bắt mở khoá.
- *  - { kind: 'encrypted', ...crypto } — cả 2 phía đều có key.
- *
- * Tại sao tách hook riêng:
- *  - useChatSocket.js giữ nguyên tinh thần (REST + WS transport), không phụ
- *    thuộc crypto. ChatThread layer quyết định path.
- *  - Test riêng được crypto (đã round-trip 100% ở cryptoClient.test thủ công).
+ *  - { kind: 'plaintext' }   — user thật sự KHÔNG có E2E key (chưa setup),
+ *                               hoặc bạn kia chưa có key (chưa thể mã hoá).
+ *  - { kind: 'locked' }      — user CÓ key nhưng private key chưa mở khoá
+ *                               trong RAM → KHÔNG được gửi plaintext.
+ *  - { kind: 'encrypted' }   — có thể mã hoá đa người nhận.
  */
 import { useCallback, useEffect, useState } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
 import {
   loadPrivateKey,
-  getCounselorPubKey,
-  encryptMessage,
+  encryptForThread,
+  decryptForThread,
   decryptMessage,
+  base64ToBytes,
   verifySignature,
 } from '@/features/chat/domain/cryptoClient'
 import { hasVault, isVaultUnlocked } from '@/features/chat/domain/keyVault'
@@ -38,6 +47,10 @@ import { hasVault, isVaultUnlocked } from '@/features/chat/domain/keyVault'
 /**
  * @typedef {Object} PlaintextStrategy
  * @property {'plaintext'} kind
+ * @property {'no-key'|'peer-no-key'} reason
+ *   - `no-key` — user chưa thiết lập E2E key (chưa mã hoá được).
+ *   - `peer-no-key` — user ĐÃ có key nhưng phía bên kia chưa có → plaintext
+ *     TẠM THỜI (nhãn "Chưa mã hoá"), sẽ được mã hoá khi bên kia setup key.
  *
  * @typedef {Object} LockedStrategy
  * @property {'locked'} kind
@@ -46,12 +59,16 @@ import { hasVault, isVaultUnlocked } from '@/features/chat/domain/keyVault'
  * @typedef {Object} PendingStrategy
  * @property {'pending'} kind
  *
+ * @typedef {Object} RecipientInfo
+ * @property {string} userId
+ * @property {string} keyId
+ * @property {Uint8Array} publicKey
+ *
  * @typedef {Object} EncryptedStrategy
  * @property {'encrypted'} kind
  * @property {{x25519Private: Uint8Array, ed25519Private: Uint8Array}} myKeys
  * @property {string} myPubkeyId
- * @property {Uint8Array} theirX25519Pub
- * @property {Uint8Array} theirEd25519Pub
+ * @property {RecipientInfo[]} recipients
  *
  * @typedef {PlaintextStrategy|LockedStrategy|PendingStrategy|EncryptedStrategy} SendStrategy
  */
@@ -101,32 +118,55 @@ async function fetchServerKeyStatus(userId) {
 }
 
 /**
+ * Lấy danh sách người nhận (kèm public key) mà sender nên wrap CK cho.
+ *
+ * @param {string} threadId
+ * @returns {Promise<{recipients: RecipientInfo[], expectedUserIds: string[]}|null>}
+ */
+async function fetchRecipients(threadId) {
+  if (!threadId) return null
+  try {
+    const data = await apiFetch(`/crypto/thread/${encodeURIComponent(threadId)}/recipients`, {
+      method: 'GET',
+    })
+    const recipients = (data?.recipients ?? []).map((r) => ({
+      userId: r.userId,
+      keyId: r.keyId,
+      publicKey: base64ToBytes(r.publicKey),
+    }))
+    return { recipients, expectedUserIds: data?.expectedUserIds ?? [] }
+  } catch {
+    return null
+  }
+}
+
+/**
  * Xác định strategy gửi message cho 1 thread.
  *
- * Logic (thread chăm sóc `care`, user là client hoặc counselor):
+ * Logic:
  *  1. Không phải thành viên → plaintext.
- *  2. Thread giám sát (`supervision`) → plaintext (giữ nguyên hành vi cũ).
- *  3. Server báo user đã có E2E key (`GET /crypto/me`) HOẶC vault local đã có
+ *  2. Server báo user đã có E2E key (`GET /crypto/me`) HOẶC vault local đã có
  *     record, nhưng private key CHƯA mở khoá trong RAM → `locked`
  *     (fail-closed: không gửi plaintext).
- *  4. Vault mở khoá → lấy private key; nếu phía bên kia chưa có public key
- *     → plaintext (chưa thể mã hoá, chưa phải lỗi khoá).
- *  5. Cả 2 phía có key → `encrypted`.
+ *  3. Vault mở khoá → lấy private key.
+ *  4. Danh sách người nhận từ `GET /crypto/thread/:id/recipients`; nếu bạn kia
+ *     (thành viên còn lại) chưa có public key → `plaintext` (chưa thể mã hoá,
+ *     chưa phải lỗi khoá) → tin gửi sẽ có nhãn "Chưa mã hoá".
+ *  5. Còn lại → `encrypted`.
  *
- * @param {Object} thread — { clientId, counselorId, kind }
+ * @param {Object} thread — { id, clientId, counselorId, supervisorId, kind }
  * @param {string} currentUserId
  * @returns {Promise<SendStrategy>}
  */
 export async function pickSendStrategy(thread, currentUserId) {
-  if (!thread) return { kind: 'plaintext' }
+  if (!thread) return { kind: 'plaintext', reason: 'no-key' }
 
   const isCounselor = thread.counselorId === currentUserId
   const isClient = thread.clientId === currentUserId
-  if (!isCounselor && !isClient) return { kind: 'plaintext' }
-
-  // Thread giám sát (client ↔ giám sát viên) không đi qua E2E key của
-  // counselor → giữ nguyên hành vi plaintext cũ, KHÔNG khoá.
-  if (thread.kind === 'supervision') return { kind: 'plaintext' }
+  const isSupervisor = thread.supervisorId === currentUserId
+  if (!isCounselor && !isClient && !isSupervisor) {
+    return { kind: 'plaintext', reason: 'no-key' }
+  }
 
   const [serverHasKey, vaultExists] = await Promise.all([
     fetchServerKeyStatus(currentUserId),
@@ -143,17 +183,25 @@ export async function pickSendStrategy(thread, currentUserId) {
         reason: vaultExists ? 'vault-locked' : 'missing-local-key',
       }
     }
-    return { kind: 'plaintext' }
+    return { kind: 'plaintext', reason: 'no-key' }
   }
 
   const myKeys = await loadPrivateKey(currentUserId)
-  if (!myKeys) return { kind: 'plaintext' }
+  if (!myKeys) return { kind: 'plaintext', reason: 'no-key' }
 
-  // Phía bên kia của thread chăm sóc: client ↔ counselor.
-  const counterpartyId = isCounselor ? thread.clientId : thread.counselorId
-  if (!counterpartyId) return { kind: 'plaintext' }
-  const theirKeys = await getCounselorPubKey(apiFetch, counterpartyId)
-  if (!theirKeys) return { kind: 'plaintext' }
+  const recipientData = await fetchRecipients(thread.id)
+  if (!recipientData || recipientData.recipients.length === 0) {
+    return { kind: 'plaintext', reason: 'peer-no-key' }
+  }
+
+  // Bạn kia trong thread phải có key mới mã hoá được cho họ.
+  const peerUserId = isClient
+    ? thread.kind === 'supervision'
+      ? thread.supervisorId
+      : thread.counselorId
+    : thread.clientId
+  const peerHasKey = recipientData.recipients.some((r) => r.userId === peerUserId)
+  if (!peerHasKey) return { kind: 'plaintext', reason: 'peer-no-key' }
 
   return {
     kind: 'encrypted',
@@ -162,17 +210,13 @@ export async function pickSendStrategy(thread, currentUserId) {
       ed25519Private: myKeys.ed25519Private,
     },
     myPubkeyId: myKeys.keyId,
-    theirX25519Pub: theirKeys.x25519PublicKey,
-    theirEd25519Pub: theirKeys.ed25519PublicKey,
+    recipients: recipientData.recipients,
   }
 }
 
 /**
  * Hook trả về `send` function dùng được cho cả 3 mode
  * (plaintext + locked + encrypted).
- *
- * Caller (`ChatThread`) gọi `send(body, clientMessageId)` và đọc
- * `result.status` để biết đã gửi (`sent`) hay bị chặn vì vault khoá (`locked`).
  *
  * @param {Object} thread
  * @param {string} currentUserId
@@ -188,6 +232,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
   const threadId = thread?.id
   const clientId = thread?.clientId
   const counselorId = thread?.counselorId
+  const supervisorId = thread?.supervisorId
   const threadKind = thread?.kind
 
   useEffect(() => {
@@ -201,6 +246,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
       id: threadId,
       clientId,
       counselorId,
+      supervisorId,
       kind: threadKind,
     }
     pickSendStrategy(snapshot, currentUserId).then((next) => {
@@ -209,9 +255,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
     return () => {
       cancelled = true
     }
-    // `clientId`/`counselorId`/`kind` là điều kiện để strategy đúng khi
-    // thread data về từ server (threadId có sẵn từ props).
-  }, [threadId, currentUserId, clientId, counselorId, threadKind, resolveToken])
+  }, [threadId, currentUserId, clientId, counselorId, supervisorId, threadKind, resolveToken])
 
   /** Chạy lại việc xác định strategy (dùng sau khi mở khoá vault). */
   const refreshStrategy = useCallback(() => setResolveToken((n) => n + 1), [])
@@ -240,24 +284,20 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
         socket.emit('message:send', { threadId: thread.id, body, clientMessageId })
         return { ok: true, status: 'sent' }
       }
-      // Encrypted
-      const env = encryptMessage({
+
+      // Envelope v2 — body mã hoá 1 lần, CK wrap riêng cho từng người nhận.
+      const envelope = encryptForThread({
         myPrivateKey: strategy.myKeys.x25519Private,
         mySigningPrivateKey: strategy.myKeys.ed25519Private,
-        theirPublicKey: strategy.theirX25519Pub,
         threadId: thread.id,
         plaintext: body,
+        recipients: strategy.recipients,
+        senderPubkeyId: strategy.myPubkeyId,
       })
+
       socket.emit('message:send', {
         threadId: thread.id,
-        envelope: {
-          ciphertext: env.ciphertext,
-          nonce: env.nonce,
-          senderPubkeyId: strategy.myPubkeyId,
-          // signature di kem trong envelope, BE can de audit trail nhung hien
-          // chua store (ciphertext du lai du). Signature FE-verify khi nhan.
-          signature: env.signature,
-        },
+        envelope,
         clientMessageId,
       })
       return { ok: true, status: 'sent' }
@@ -269,15 +309,49 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
 }
 
 /**
+ * Đọc wrap CK của chính người gọi cho 1 tin nhắn.
+ *
+ * Server CHỈ trả wrap của người nhận hợp lệ (403 nếu không có) → không bao
+ * giờ lộ wrap của user khác.
+ *
+ * @param {string} messageId
+ * @returns {Promise<{ephemeralPubkey: Uint8Array, nonce: Uint8Array, wrappedKey: Uint8Array}|null>}
+ */
+export async function fetchMyWrap(messageId) {
+  if (!messageId) return null
+  try {
+    const data = await apiFetch(`/chat/messages/${encodeURIComponent(messageId)}/wraps`, {
+      method: 'GET',
+    })
+    const wrap = data?.wrap
+    if (!wrap) return null
+    return {
+      ephemeralPubkey: base64ToBytes(wrap.ephemeralPubkey),
+      nonce: base64ToBytes(wrap.nonce),
+      wrappedKey: base64ToBytes(wrap.wrappedKey),
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
  * Decrypt 1 message nhận được từ WS event `message:new`.
  *
- * @param {Object} message — { ciphertext, nonce, senderPubkeyId, body, ... }
+ * Hỗ trợ cả 2 dạng envelope:
+ * - **v2** (multi-recipient): dùng `wrap` (wrap CK của người gọi) để gỡ CK
+ *   rồi giải mã body. `wrap` ưu tiên `explicitWrap` (do ChatThread tải về),
+ *   sau đó mới tới `message.wrap` (server đính kèm sẵn).
+ * - **v1** (legacy single-recipient): ECDH trực tiếp như trước.
+ *
+ * @param {Object} message — { ciphertext, nonce, senderPubkeyId, body, wrap, ... }
  * @param {SendStrategy} strategy
  * @param {string} myUserId
- * @returns {string|null} plaintext, hoặc null nếu không giải mã được / không phải encrypted
+ * @param {Object} [explicitWrap] — wrap CK của người gọi (đã decode base64)
+ * @returns {string|null} plaintext, hoặc null nếu không giải mã được
  */
-export function decryptIncomingMessage(message, strategy, myUserId) {
-  // Plaintext message (Phase 7) — trả về body luôn
+export function decryptIncomingMessage(message, strategy, myUserId, explicitWrap) {
+  // Plaintext message — trả về body luôn
   if (!message.ciphertext || !message.nonce) {
     return message.body ?? null
   }
@@ -287,12 +361,29 @@ export function decryptIncomingMessage(message, strategy, myUserId) {
     return null
   }
 
-  // Nếu mình là sender của message này (echo) — đã có plaintext sẵn (qua optimistic UI)
-  // Nhưng optimistic UI chưa có → vẫn decrypt.
   try {
+    // Envelope v2 — có wrap CK riêng.
+    const rawWrap = explicitWrap ?? message.wrap
+    if (rawWrap) {
+      return decryptForThread({
+        myPrivateKey: strategy.myKeys.x25519Private,
+        threadId: message.threadId,
+        contentCiphertext: message.ciphertext,
+        nonce: message.nonce,
+        wrap: {
+          ephemeralPubkey: base64ToBytes(rawWrap.ephemeralPubkey),
+          nonce: base64ToBytes(rawWrap.nonce),
+          wrappedKey: base64ToBytes(rawWrap.wrappedKey),
+        },
+      })
+    }
+
+    // Envelope v1 (legacy) — ECDH trực tiếp.
+    const legacyPeer = strategy.recipients.find((r) => r.userId !== myUserId)
+    if (!legacyPeer) return null
     const plaintext = decryptMessage({
       myPrivateKey: strategy.myKeys.x25519Private,
-      theirPublicKey: strategy.theirX25519Pub,
+      theirPublicKey: legacyPeer.publicKey,
       threadId: message.threadId,
       ciphertext: message.ciphertext,
       nonce: message.nonce,
@@ -310,7 +401,7 @@ export function decryptIncomingMessage(message, strategy, myUserId) {
  *
  * @param {Object} message
  * @param {string} plaintext
- * @param {Uint8Array} senderEd25519Pub — Ed25519 pub của sender (lấy từ CounselorKey.signingPublicKey)
+ * @param {Uint8Array} senderEd25519Pub — Ed25519 pub của sender
  * @returns {boolean}
  */
 export function verifyMessageSignature(message, plaintext, senderEd25519Pub) {

@@ -280,6 +280,7 @@ export function TherapistCoursesPage() {
           prompt="Xoá chương trình giảng dạy khỏi kho của tôi?"
           hint="Chương trình giảng dạy sẽ được xoá mềm — bệnh nhân đã giao vẫn xem được."
           onConfirm={handleConfirmDelete}
+          destructive
         />
       )}
     </div>

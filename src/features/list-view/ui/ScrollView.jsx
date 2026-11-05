@@ -1,9 +1,18 @@
 import { Children, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { chunkByHeight, pageOffsets } from '../domain/chunkRows'
+import { chunkByColumns, chunkByHeight, pageOffsets } from '../domain/chunkRows'
+import { measureGridItems } from '../domain/gridMetrics'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+
+/**
+ * Khoảng cách giữa 2 TRANG (px) — chỉ dùng ở chế độ grid (`columns` được set).
+ *
+ * 24px = `gap-6` của grid → nhịp giống hệt khoảng cách giữa 2 hàng trong cùng
+ * 1 trang, nên khi cuộn qua ranh giới trang, người dùng không thấy "vết cắt".
+ */
+const PAGE_GAP_PX = 24
 
 /**
  * @file ScrollView — khung cuộn dọc có phân trang bằng CSS Scroll Snap.
@@ -118,10 +127,46 @@ export function ScrollView({
   showPageDots = false,
   /** CSS selector tìm 1 row để đo chiều cao. Mặc định tự dò `[data-scrollview-row]` rồi `li`. */
   rowSelector,
+  /**
+   * SỐ CỘT của grid mà list này render — bật chế độ "chia trang theo hàng".
+   *
+   * ## VÌ SAO CẦN
+   *
+   * Mặc định `ScrollView` chia trang theo **TỔNG CHIỀU CAO** — hợp với list
+   * dạng hàng ngang (bệnh nhân, thông báo, hội thoại). Nhưng nếu `renderPage`
+   * vẽ một **GRID N cột**, ranh giới trang có thể rơi giữa 1 hàng: vd 5 card
+   * trong grid 3 cột → trang 1 vẽ 3 card, trang 2 vẽ 2 card dở. Thêm nữa mỗi
+   * trang là 1 `<section>` riêng nên hàng dở cuối trang N dính sát hàng đầu
+   * trang N+1 → các trang trông chắn vào nhau thành 1 lưới méo mó.
+   *
+   * Khi `columns` được set, `ScrollView` chia trang theo **bội số của số cột**
+   * → 1 hàng grid không bao giờ bị cắt đôi giữa 2 trang.
+   *
+   * ## CÁCH DÙNG
+   *
+   * Caller biết breakpoint hiện tại → truyền số cột HIỆU LỰC. Dùng hook
+   * `useGridColumns({ sm: 1, md: 2, lg: 3 })` để lấy số cột theo media query
+   * (phải khớp với class `md:grid-cols-2 lg:grid-cols-3` mà caller dùng).
+   *
+   * Bỏ trống (hoặc <= 0) → hành vi CŨ: chia theo chiều cao.
+   */
+  columns,
+  /** Số hàng grid mỗi trang — bỏ trống để tự tính từ chiều cao khung cuộn. */
+  rowsPerPage,
   /** Class cho container ngoài cùng. */
   className,
   /** Class cho mỗi `<section>` trang. */
   pageClassName,
+  /**
+   * Khoảng cách giữa 2 trang — chỉ dùng khi `columns` được set.
+   *
+   * `gap-6` của grid chỉ áp dụng BÊN TRONG 1 trang; giữa các trang (mỗi trang
+   * là 1 `<section>`) không có gì → hàng dở cuối trang N dính sát hàng đầu
+   * trang N+1. Mặc định `pb-6` (24px) cho đúng nhịp với `gap-6` của grid.
+   *
+   * Đặt `''` để tắt (dùng khi caller tự lo khoảng cách).
+   */
+  pageGapClassName = 'pb-6',
   ...props
 }) {
   const containerRef = useRef(null)
@@ -155,9 +200,46 @@ export function ScrollView({
   const [rowHeights, setRowHeights] = useState([])
   const [contentHeight, setContentHeight] = useState(0)
 
+  /**
+   * Số cột grid HIỆU LỰC — `null` khi caller không dùng chế độ grid.
+   *
+   * Giá trị không hợp lệ (<= 0, NaN) → `null` → dùng đường chia theo chiều
+   * cao cũ, giữ nguyên hành vi cho các list không phải grid.
+   */
+  const gridColumns = useMemo(() => {
+    const cols = Math.floor(Number(columns))
+    if (!Number.isFinite(cols) || cols < 1) return null
+    return cols
+  }, [columns])
+
+  /**
+   * Khoảng cách giữa 2 hàng của grid (px) — đo từ CSS `row-gap`.
+   *
+   * Khoảng cách này chiếm chỗ trong viewport → phải trừ ra khi tính "số hàng
+   * lấp đầy khung cuộn", nếu không trang sẽ tràn.
+   */
+  const [gridRowGap, setGridRowGap] = useState(0)
+
   const measureRows = useCallback(() => {
     const container = containerRef.current
     if (!container) return
+
+    // Chế độ GRID: đo chiều cao từng ITEM của grid + `row-gap`.
+    // Đo trực tiếp từ grid container (không đo `[data-scrollview-row]`/`li` —
+    // card trong grid không phải row dọc nên chiều cao đó không đại diện cho
+    // chiều cao hàng).
+    if (gridColumns !== null) {
+      const { heights, rowGap } = measureGridItems(container, gridColumns)
+      if (rowGap !== gridRowGap) setGridRowGap(rowGap)
+      setRowHeights((prev) => {
+        if (prev.length === heights.length && prev.every((h, i) => h === heights[i])) {
+          return prev
+        }
+        return heights
+      })
+      return
+    }
+
     const rows = rowSelector
       ? Array.from(container.querySelectorAll(rowSelector))
       : Array.from(container.querySelectorAll('[data-scrollview-row], li'))
@@ -170,7 +252,7 @@ export function ScrollView({
       }
       return heights
     })
-  }, [rowSelector])
+  }, [rowSelector, gridColumns, gridRowGap])
 
   /** Đo chiều cao khung cuộn đích — cần để tính số row/trang. */
   const measureViewport = useCallback(() => {
@@ -221,15 +303,24 @@ export function ScrollView({
   }, [measureViewport, measureRows, measureContent])
 
   /**
-   * Các trang — chia theo TỔNG CHIỀU CAO thật của các row.
+   * Các trang.
    *
-   * Trang lấp gần đầy viewport (không hở trống), và chỉ trang cuối mới có
-   * thể ngắn hơn.
+   * - Không có `columns` → chia theo **TỔNG CHIỀU CAO** thật (hành vi cũ):
+   *   trang lấp gần đầy viewport, không hở trống, chỉ trang cuối ngắn hơn.
+   * - Có `columns` → chia theo **HÀNG**: 1 trang = số nguyên hàng × số cột →
+   *   hàng grid không bao giờ bị cắt đôi giữa 2 trang. Số hàng mỗi trang vẫn
+   *   tính từ chiều cao khung cuộn (heuristic tràn-vs-hở giống hành vi cũ).
    */
-  const pages = useMemo(
-    () => chunkByHeight(itemList, rowHeights, viewportHeight),
-    [itemList, rowHeights, viewportHeight],
-  )
+  const pages = useMemo(() => {
+    if (gridColumns === null) {
+      return chunkByHeight(itemList, rowHeights, viewportHeight)
+    }
+    return chunkByColumns(itemList, rowHeights, viewportHeight, gridColumns, {
+      rowGap: gridRowGap,
+      pageGap: PAGE_GAP_PX,
+      rowsPerPage,
+    })
+  }, [itemList, rowHeights, viewportHeight, gridColumns, gridRowGap, rowsPerPage])
 
   /** Index gốc của item đầu mỗi trang — giữ stagger liên tục qua các trang. */
   const offsets = useMemo(() => pageOffsets(pages), [pages])
@@ -398,7 +489,9 @@ export function ScrollView({
             key={pageIndex}
             data-scrollview-page={pageIndex}
             data-testid="scroll-view-page"
-            className={cn('snap-start', pageClassName)}
+            // `pageGapClassName` chỉ áp khi đang ở chế độ grid (`columns` được
+            // set) — các list thường giữ nguyên hành vi cũ (byte-identical).
+            className={cn('snap-start', gridColumns !== null && pageGapClassName, pageClassName)}
           >
             {renderPage ? renderPage(pageItems, pageIndex, offsets[pageIndex]) : pageItems}
             {pageIndex === lastPageIndex && sentinel}

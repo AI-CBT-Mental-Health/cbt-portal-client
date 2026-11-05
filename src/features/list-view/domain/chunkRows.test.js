@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_ROW_HEIGHT,
   MAX_ROWS_PER_PAGE,
+  chunkByColumns,
   chunkByHeight,
   chunkRows,
+  gridRowHeights,
   medianHeight,
   pageOffsets,
   rowsPerPage,
@@ -65,11 +67,7 @@ describe('rowsPerPage', () => {
 describe('chunkRows', () => {
   it('chia đúng theo kích thước trang, trang cuối có thể ngắn', () => {
     const items = [1, 2, 3, 4, 5, 6, 7]
-    expect(chunkRows(items, 3)).toEqual([
-      [1, 2, 3],
-      [4, 5, 6],
-      [7],
-    ])
+    expect(chunkRows(items, 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]])
   })
 
   it('list rỗng → không có trang nào', () => {
@@ -175,5 +173,205 @@ describe('pageOffsets — index gốc của item đầu mỗi trang', () => {
 describe('DEFAULT_ROW_HEIGHT', () => {
   it('là chiều cao row editorial mặc định (py-5 + nội dung)', () => {
     expect(DEFAULT_ROW_HEIGHT).toBe(87)
+  })
+})
+
+describe('gridRowHeights — chiều cao từng hàng của grid', () => {
+  it('1 hàng = max chiều cao item trong hàng (CSS Grid stretch)', () => {
+    // Hàng 1: item cao 100, 200, 150 → cao 200. Hàng 2: 80, 90 → cao 90.
+    expect(gridRowHeights([100, 200, 150, 80, 90], 3)).toEqual([200, 90])
+  })
+
+  it('hàng cuối thiếu item → vẫn tính từ các item có mặt', () => {
+    expect(gridRowHeights([100, 120], 3)).toEqual([120])
+  })
+
+  it('item đo hỏng (0 / NaN) → dùng DEFAULT_ROW_HEIGHT cho hàng đó', () => {
+    expect(gridRowHeights([0, Number.NaN], 2)).toEqual([DEFAULT_ROW_HEIGHT])
+  })
+
+  it('columns không hợp lệ → mảng rỗng', () => {
+    expect(gridRowHeights([100], 0)).toEqual([])
+    expect(gridRowHeights([100], -1)).toEqual([])
+  })
+})
+
+describe('chunkByColumns — chia trang theo HÀNG của grid', () => {
+  /** 10 item, mỗi item cao 100px. */
+  const tenItems = Array.from({ length: 10 }, (_, i) => i)
+  const tenHeights = tenItems.map(() => 100)
+
+  it('10 item / 3 cột / 2 hàng mỗi trang → trang 6 item + trang 4 item', () => {
+    const pages = chunkByColumns(tenItems, tenHeights, 700, 3, { rowsPerPage: 2 })
+    expect(pages).toEqual([
+      [0, 1, 2, 3, 4, 5],
+      [6, 7, 8, 9],
+    ])
+    // Không trang nào cắt đôi hàng: mọi trang (trừ trang cuối) là bội số 3.
+    expect(pages[0]).toHaveLength(6)
+    expect(pages[1]).toHaveLength(4)
+  })
+
+  it('3 item / 3 cột → đúng 1 trang, KHÔNG có trang rỗng thừa', () => {
+    const items = [1, 2, 3]
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 100),
+      700,
+      3,
+      { rowsPerPage: 2 },
+    )
+    expect(pages).toEqual([[1, 2, 3]])
+    expect(pages).toHaveLength(1)
+  })
+
+  it('5 item / 3 cột → trang đầu 3 item (đủ 1 hàng), trang sau 2 item dở', () => {
+    const items = [1, 2, 3, 4, 5]
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 100),
+      700,
+      3,
+      { rowsPerPage: 1 },
+    )
+    expect(pages).toEqual([
+      [1, 2, 3],
+      [4, 5],
+    ])
+  })
+
+  it('số item mỗi trang LUÔN là bội số của số cột (trừ trang cuối)', () => {
+    const items = Array.from({ length: 25 }, (_, i) => i)
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 100),
+      700,
+      3,
+      { rowsPerPage: 2 },
+    )
+    pages.slice(0, -1).forEach((page) => {
+      expect(page.length % 3).toBe(0)
+    })
+    // Trang cuối có thể dở — nhưng không được rỗng.
+    expect(pages[pages.length - 1].length).toBeGreaterThan(0)
+  })
+
+  it('columns = 1 (không gap) → hành vi GIỐNG hành vi chia theo chiều cao', () => {
+    const items = Array.from({ length: 20 }, (_, i) => i)
+    const heights = items.map(() => 100)
+    const byColumns = chunkByColumns(items, heights, 640, 1, { rowGap: 0 })
+    const byHeight = chunkByHeight(items, heights, 640)
+    expect(byColumns.map((p) => p.length)).toEqual(byHeight.map((p) => p.length))
+  })
+
+  it('tôn trọng MAX_ROWS_PER_PAGE', () => {
+    const items = Array.from({ length: 400 }, (_, i) => i)
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 10),
+      700,
+      3,
+      { rowsPerPage: 999 },
+    )
+    // rowsPerPage bị chặn ở MAX_ROWS_PER_PAGE → 1 trang = 3 × MAX item.
+    expect(pages[0].length).toBe(3 * MAX_ROWS_PER_PAGE)
+  })
+
+  it('columns <= 0 / không hợp lệ → fallback sang hành vi cũ (chunkByHeight)', () => {
+    const items = Array.from({ length: 20 }, (_, i) => i)
+    const heights = items.map(() => 100)
+    expect(chunkByColumns(items, heights, 640, 0)).toEqual(chunkByHeight(items, heights, 640))
+    expect(chunkByColumns(items, heights, 640, -3)).toEqual(chunkByHeight(items, heights, 640))
+    expect(chunkByColumns(items, heights, 640, Number.NaN)).toEqual(
+      chunkByHeight(items, heights, 640),
+    )
+    expect(chunkByColumns(items, heights, 640, undefined)).toEqual(
+      chunkByHeight(items, heights, 640),
+    )
+  })
+
+  it('không mất item nào (thứ tự giữ nguyên)', () => {
+    const items = Array.from({ length: 37 }, (_, i) => i)
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 100),
+      700,
+      3,
+      { rowsPerPage: 2 },
+    )
+    expect(pages.flat()).toEqual(items)
+  })
+
+  it('list rỗng → không có trang nào', () => {
+    expect(chunkByColumns([], [], 700, 3)).toEqual([])
+  })
+
+  it('tự tính số hàng theo viewport khi không ép rowsPerPage', () => {
+    // Item cao 100px, viewport 640px → 6 hàng lấp đầy (600px), thêm hàng 7 → 700
+    // (tràn 60 > hở 40) → dừng ở 6 hàng.
+    const items = Array.from({ length: 30 }, (_, i) => i)
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 100),
+      640,
+      3,
+    )
+    expect(pages[0]).toHaveLength(18)
+    expect(pages[1]).toHaveLength(12)
+  })
+
+  it('row-gap được tính vào chiều cao trang → không tràn khung cuộn', () => {
+    // Item cao 100px, row-gap 24px, viewport 320px.
+    // 1 hàng = 100; 2 hàng = 100 + 24 + 100 = 224 (hở 96); 3 hàng = 224 + 24 + 100
+    // = 348 (tràn 28 < hở 96) → lấy 3 hàng.
+    const items = Array.from({ length: 30 }, (_, i) => i)
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 100),
+      320,
+      3,
+      { rowGap: 24 },
+    )
+    expect(pages[0]).toHaveLength(9)
+  })
+
+  it('pageGap được trừ khỏi viewport dành cho nội dung trang', () => {
+    // Không pageGap: viewport 320 → 3 hàng (9 item).
+    // Có pageGap 100: viewport nội dung = 220 → 2 hàng (6 item).
+    const items = Array.from({ length: 30 }, (_, i) => i)
+    const withoutGap = chunkByColumns(
+      items,
+      items.map(() => 100),
+      320,
+      3,
+    )
+    const withGap = chunkByColumns(
+      items,
+      items.map(() => 100),
+      320,
+      3,
+      { pageGap: 100 },
+    )
+    expect(withoutGap[0]).toHaveLength(9)
+    expect(withGap[0]).toHaveLength(6)
+  })
+
+  it('hàng cao hơn viewport → vẫn 1 hàng/trang, không trang rỗng, không mất item', () => {
+    const items = [1, 2, 3, 4, 5, 6]
+    const pages = chunkByColumns(
+      items,
+      items.map(() => 900),
+      640,
+      3,
+    )
+    expect(pages.flat()).toEqual(items)
+    pages.forEach((page) => expect(page.length).toBeGreaterThan(0))
+  })
+
+  it('chưa đo được chiều cao → vẫn chia theo hàng (không cắt đôi hàng)', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i)
+    const pages = chunkByColumns(items, [], 700, 3, { rowsPerPage: 2 })
+    expect(pages[0]).toHaveLength(6)
+    expect(pages[1]).toHaveLength(4)
   })
 })

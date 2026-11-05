@@ -270,3 +270,169 @@ describe('ScrollView', () => {
     }
   })
 })
+
+/**
+ * Test cho chế độ GRID (`columns`).
+ *
+ * Bug gốc: `ScrollView` chia trang theo TỔNG CHIỀU CAO, không biết grid có bao
+ * nhiêu cột → ranh giới trang rơi giữa 1 hàng (5 card / 3 cột → trang 1 vẽ 3
+ * card, trang 2 vẽ 2 card dở) và mỗi trang là 1 `<section>` riêng nên hàng dở
+ * cuối trang N dính sát hàng đầu trang N+1 → lưới nhìn méo.
+ */
+describe('ScrollView — chế độ grid (columns)', () => {
+  /** Render 1 trang dưới dạng grid N cột (mỗi item = 1 card). */
+  function renderGridPage(pageItems) {
+    return (
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {pageItems.map((i) => (
+          <div key={i}>{`Card ${i + 1}`}</div>
+        ))}
+      </div>
+    )
+  }
+
+  it('chia trang theo hàng — số item mỗi trang là bội số của số cột', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i)
+    render(
+      <ScrollView
+        label="Danh sách handout"
+        items={items}
+        columns={3}
+        rowsPerPage={2}
+        renderPage={renderGridPage}
+      />,
+    )
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    expect(pages.length).toBeGreaterThan(1)
+    // Mọi trang (trừ trang cuối) phải là bội số của 3 → không cắt đôi hàng.
+    pages.slice(0, -1).forEach((page) => {
+      expect(page.querySelectorAll('.grid > div').length % 3).toBe(0)
+    })
+    // Trang cuối không được rỗng.
+    const last = pages[pages.length - 1]
+    expect(last.querySelectorAll('.grid > div').length).toBeGreaterThan(0)
+  })
+
+  it('10 item / 3 cột / 2 hàng mỗi trang → trang 6 item rồi trang 4 item', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i)
+    render(
+      <ScrollView
+        label="Danh sách handout"
+        items={items}
+        columns={3}
+        rowsPerPage={2}
+        renderPage={renderGridPage}
+      />,
+    )
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    expect(pages.map((p) => p.querySelectorAll('.grid > div').length)).toEqual([6, 4])
+  })
+
+  it('không cắt đôi hàng giữa 2 trang (item liên tục, không lặp/mất)', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i)
+    render(
+      <ScrollView
+        label="Danh sách handout"
+        items={items}
+        columns={3}
+        rowsPerPage={2}
+        renderPage={renderGridPage}
+      />,
+    )
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    const seen = pages.flatMap((p) =>
+      Array.from(p.querySelectorAll('.grid > div')).map((el) => el.textContent),
+    )
+    expect(seen).toEqual([
+      'Card 1',
+      'Card 2',
+      'Card 3',
+      'Card 4',
+      'Card 5',
+      'Card 6',
+      'Card 7',
+      'Card 8',
+      'Card 9',
+      'Card 10',
+    ])
+  })
+
+  it('áp khoảng cách giữa các trang (page gap) khi bật columns', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i)
+    render(
+      <ScrollView
+        label="Danh sách handout"
+        items={items}
+        columns={3}
+        rowsPerPage={2}
+        renderPage={renderGridPage}
+      />,
+    )
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    for (const page of pages) {
+      expect(page.className).toContain('pb-6')
+    }
+  })
+
+  it('pageGapClassName tuỳ chỉnh được', () => {
+    const items = Array.from({ length: 10 }, (_, i) => i)
+    render(
+      <ScrollView
+        label="Danh sách handout"
+        items={items}
+        columns={3}
+        rowsPerPage={2}
+        pageGapClassName="pb-10"
+        renderPage={renderGridPage}
+      />,
+    )
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    for (const page of pages) {
+      expect(page.className).toContain('pb-10')
+      expect(page.className).not.toContain('pb-6')
+    }
+  })
+
+  it('KHÔNG bật columns → không có page gap (hành vi cũ giữ nguyên)', () => {
+    const items = Array.from({ length: 30 }, (_, i) => i)
+    render(<ScrollView label="Danh sách" items={items} />)
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    for (const page of pages) {
+      expect(page.className).not.toContain('pb-6')
+      expect(page.className).not.toContain('pb-')
+    }
+  })
+
+  it('columns <= 0 → fallback hành vi cũ (không có page gap)', () => {
+    const items = Array.from({ length: 30 }, (_, i) => i)
+    render(<ScrollView label="Danh sách" items={items} columns={0} />)
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    for (const page of pages) {
+      expect(page.className).not.toContain('pb-6')
+    }
+  })
+
+  it('3 item / 3 cột → đúng 1 trang, không có trang rỗng', () => {
+    const items = Array.from({ length: 3 }, (_, i) => i)
+    render(
+      <ScrollView
+        label="Danh sách handout"
+        items={items}
+        columns={3}
+        rowsPerPage={2}
+        renderPage={renderGridPage}
+      />,
+    )
+
+    const pages = screen.getAllByTestId('scroll-view-page')
+    expect(pages).toHaveLength(1)
+    expect(pages[0].querySelectorAll('.grid > div')).toHaveLength(3)
+  })
+})

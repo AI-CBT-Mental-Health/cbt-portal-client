@@ -33,6 +33,7 @@ export { Badge } from './badge'
 export { Skeleton, Separator, Alert } from './feedback'
 export { Progress } from './progress'
 export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from './dialog'
+export { ConfirmDialog } from './confirm-dialog'
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs'
 // shadcn primitives mới (radix-nova style) — generate bằng CLI.
 export { Checkbox } from './checkbox'

@@ -28,6 +28,19 @@
  * Trang đó cao hơn khung cuộn → `snap-proximity` (không phải `mandatory`)
  * đảm bảo người dùng vẫn cuộn tới hết được.
  *
+ * ## LIST LÀ GRID → CHIA THEO HÀNG, KHÔNG THEO PIXEL
+ *
+ * `chunkByHeight` biết chiều cao nhưng **không biết số cột** của grid → ranh
+ * giới trang có thể rơi giữa 1 hàng (vd 5 item, grid 3 cột → trang 1 vẽ 3
+ * card rồi trang 2 vẽ 2 card dở). Thêm nữa, mỗi trang là 1 `<section>` riêng
+ * nên hàng dở cuối trang N dính sát hàng đầu trang N+1 → các trang trông
+ * chắn vào nhau thành 1 lưới méo mó.
+ *
+ * Vì vậy list dạng grid dùng đường chia theo **HÀNG** (`chunkByColumns` /
+ * `chunkGrid`): 1 trang = số nguyên HÀNG × số CỘT item, hàng không bao giờ
+ * bị cắt đôi. Số hàng mỗi trang vẫn được tính từ viewport để trang lấp
+ * gần đầy (giữ nguyên heuristic tràn-vs-hở của `chunkByHeight`).
+ *
  * @file features/list-view/domain/chunkRows.js
  */
 
@@ -174,12 +187,7 @@ export function chunkByHeight(items, heights, viewportHeight) {
     const gap = viewport - height
     const nextHeight = height + heightAt(start + count)
     const overflow = nextHeight - viewport
-    if (
-      count > 0 &&
-      count < MAX_ROWS_PER_PAGE &&
-      start + count < list.length &&
-      overflow < gap
-    ) {
+    if (count > 0 && count < MAX_ROWS_PER_PAGE && start + count < list.length && overflow < gap) {
       height = nextHeight
       count += 1
     }
@@ -192,6 +200,181 @@ export function chunkByHeight(items, heights, viewportHeight) {
 
     pages.push(list.slice(start, start + count))
     start += count
+  }
+
+  return pages
+}
+
+/**
+ * Chiều cao từng HÀNG của grid, suy ra từ chiều cao từng item.
+ *
+ * 1 hàng = `columns` item liên tiếp. CSS Grid mặc định `align-items: stretch`
+ * → mọi item trong hàng cao bằng item CAO NHẤT của hàng → chiều cao hàng =
+ * max chiều cao item trong hàng.
+ *
+ * Gom theo `columns` trên TOÀN BỘ list (không theo từng trang) là đúng: mọi
+ * trang đều chứa bội số của `columns` item → ranh giới trang rơi đúng vào
+ * ranh giới hàng.
+ *
+ * @param {number[]} heights — chiều cao từng item, cùng thứ tự `items`
+ * @param {number} columns — số cột
+ * @returns {number[]} — chiều cao từng hàng (hàng thiếu số đo → DEFAULT_ROW_HEIGHT)
+ */
+export function gridRowHeights(heights, columns) {
+  const cols = Math.floor(Number(columns))
+  if (!Number.isFinite(cols) || cols < 1) return []
+
+  const list = Array.isArray(heights) ? heights : []
+  const rows = []
+  for (let i = 0; i < list.length; i += cols) {
+    let max = 0
+    const end = Math.min(i + cols, list.length)
+    for (let j = i; j < end; j += 1) {
+      const h = Number(list[j])
+      if (Number.isFinite(h) && h > max) max = h
+    }
+    rows.push(max > 0 ? max : DEFAULT_ROW_HEIGHT)
+  }
+  return rows
+}
+
+/**
+ * Số HÀNG grid lấp gần đầy viewport — cùng heuristic với `chunkByHeight`
+ * (tràn-vs-hở), nhưng đơn vị là HÀNG thay vì item.
+ *
+ * @param {object} params
+ * @param {number[]} params.rowHeights — chiều cao từng hàng (theo thứ tự list)
+ * @param {number} params.startRow — index hàng đầu của trang đang tính
+ * @param {number} params.remainingRows — số hàng còn lại trong list
+ * @param {number} params.viewportHeight — chiều cao khung cuộn (px)
+ * @param {number} [params.rowGap] — khoảng cách giữa 2 hàng (px)
+ * @returns {number} số hàng mỗi trang (>= 1)
+ */
+function gridRowsForPage({ rowHeights, startRow, remainingRows, viewportHeight, rowGap = 0 }) {
+  const viewport = Number(viewportHeight)
+  const gap = Number.isFinite(Number(rowGap)) && Number(rowGap) > 0 ? Number(rowGap) : 0
+
+  // Chiều cao mà hàng tiếp theo cộng thêm (kể cả gap phía trên nó).
+  const addedHeight = (count) => rowHeights[startRow + count] + (count > 0 ? gap : 0)
+
+  let count = 0
+  let height = 0
+  while (count < remainingRows && count < MAX_ROWS_PER_PAGE) {
+    const add = addedHeight(count)
+    if (height + add > viewport) break
+    height += add
+    count += 1
+  }
+
+  // Xét phương án lấy thêm 1 hàng: tràn nhẹ có thể tốt hơn hở trống.
+  const gapLeft = viewport - height
+  const overflow = height + addedHeight(count) - viewport
+  if (count > 0 && count < remainingRows && count < MAX_ROWS_PER_PAGE && overflow < gapLeft) {
+    height += addedHeight(count)
+    count += 1
+  }
+
+  // Hàng cao hơn viewport → một mình 1 trang (không trang rỗng).
+  if (count === 0) count = 1
+  return count
+}
+
+/**
+ * Chia mảng `items` thành các trang theo **HÀNG** của một grid N CỘT.
+ *
+ * ## VÌ SAO CẦN HÀM NÀY
+ *
+ * `chunkByHeight` chỉ biết CHIỀU CAO, không biết SỐ CỘT → ranh giới trang có
+ * thể rơi giữa 1 hàng (vd 5 item, grid 3 cột → trang 1 vẽ 3 card, trang 2 vẽ
+ * 2 card dở). Mỗi trang là 1 `<section>` riêng nên hàng dở cuối trang N dính
+ * sát hàng đầu trang N+1 → các trang trông chắn vào nhau thành lưới méo mó.
+ *
+ * Hàm này giữ **hàng không bao giờ bị cắt đôi**: 1 trang = số nguyên HÀNG ×
+ * số CỘT item. Số hàng mỗi trang vẫn suy ra từ viewport (dùng đúng heuristic
+ * tràn-vs-hở của `chunkByHeight`) → trang vẫn lấp gần đầy khung cuộn.
+ *
+ * ## QUY ƯỚC
+ *
+ * - `columns <= 0` / không hợp lệ → **fallback sang `chunkByHeight`** (hành vi
+ *   cũ, dùng cho các list không phải grid).
+ * - `columns === 1` + `rowGap === 0` → **tương đương `chunkByHeight`** (1 hàng
+ *   = 1 item, không có gap).
+ * - `options.rowsPerPage` (tuỳ chọn) → ép số hàng mỗi trang, bỏ qua việc tính
+ *   theo viewport.
+ *
+ * @param {Array<T>} items — danh sách phẳng
+ * @param {number[]} itemHeights — chiều cao từng ITEM, cùng thứ tự `items`
+ * @param {number} viewportHeight — chiều cao khung cuộn (px)
+ * @param {number} columns — số cột của grid
+ * @param {object} [options]
+ * @param {number} [options.rowGap] — khoảng cách giữa 2 hàng của grid (px)
+ * @param {number} [options.pageGap] — khoảng cách giữa 2 TRANG (px)
+ * @param {number} [options.rowsPerPage] — ép số hàng mỗi trang
+ * @returns {Array<Array<T>>}
+ * @template T
+ */
+export function chunkByColumns(items, itemHeights, viewportHeight, columns, options = {}) {
+  const list = Array.isArray(items) ? items : []
+  if (list.length === 0) return []
+
+  const cols = Math.floor(Number(columns))
+  // `columns` không hợp lệ → đường chia theo chiều cao cũ (hành vi cũ).
+  if (!Number.isFinite(cols) || cols < 1) {
+    return chunkByHeight(items, itemHeights, viewportHeight)
+  }
+
+  const { rowGap = 0, pageGap = 0, rowsPerPage: rowsHint } = options
+
+  const viewport = Number(viewportHeight)
+  const measured = Array.isArray(itemHeights) ? itemHeights : []
+
+  const explicitRows = Math.floor(Number(rowsHint))
+  const fixedRows =
+    Number.isFinite(explicitRows) && explicitRows >= 1
+      ? Math.min(explicitRows, MAX_ROWS_PER_PAGE)
+      : 0
+
+  // Đo được chiều cao item → suy ra chiều cao hàng → tính số hàng theo viewport.
+  const usable =
+    Number.isFinite(viewport) &&
+    viewport > 0 &&
+    measured.length === list.length &&
+    measured.some((h) => Number.isFinite(h) && h > 0)
+
+  const rowHeights = usable ? gridRowHeights(measured, cols) : []
+  const totalRows = Math.ceil(list.length / cols)
+
+  // Phần viewport dành cho NỘI DUNG trang (trừ khoảng cách giữa 2 trang).
+  const contentViewport = Math.max(viewport - (Number(pageGap) > 0 ? Number(pageGap) : 0), 1)
+
+  const pages = []
+  let start = 0
+
+  while (start < list.length) {
+    const startRow = Math.floor(start / cols)
+    const remainingRows = totalRows - startRow
+
+    let rows
+    if (fixedRows > 0) {
+      rows = Math.min(fixedRows, remainingRows)
+    } else if (usable) {
+      rows = gridRowsForPage({
+        rowHeights,
+        startRow,
+        remainingRows,
+        viewportHeight: contentViewport,
+        rowGap,
+      })
+    } else {
+      // Chưa đo được chiều cao → fallback như `chunkByHeight` (median rồi mặc định).
+      const fallback = medianHeight(measured) || DEFAULT_ROW_HEIGHT
+      rows = rowsPerPage({ viewportHeight: contentViewport, rowHeight: fallback })
+    }
+
+    // 1 trang = số hàng × số cột → không bao giờ cắt đôi hàng.
+    const size = Math.max(cols * rows, 1)
+    pages.push(list.slice(start, start + size))
+    start += size
   }
 
   return pages

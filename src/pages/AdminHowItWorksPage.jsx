@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -36,14 +37,16 @@ export function AdminHowItWorksPage() {
   const deleteMut = useRemove()
   const reorderMut = useReorder()
   const [editing, setEditing] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const handleDelete = async (s) => {
-    if (!window.confirm(`Xoá bước "${s.title}"?`)) return
     try {
       await deleteMut.mutateAsync({ id: s.id })
       notify.success('Đã xoá bước.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được bước.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -124,7 +127,7 @@ export function AdminHowItWorksPage() {
                   </Button>
                   <Button
                     type="button"
-                    onClick={() => handleDelete(s)}
+                    onClick={() => setPendingDelete(s)}
                     aria-label="Xoá"
                     variant="destructive-tinted"
                     size="sm"
@@ -148,6 +151,19 @@ export function AdminHowItWorksPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá bước"
+        prompt={pendingDelete ? `Xoá bước "${pendingDelete.title}"?` : ''}
+        hint="Bước này sẽ biến mất khỏi mục “Cách thức hoạt động” ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá bước"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

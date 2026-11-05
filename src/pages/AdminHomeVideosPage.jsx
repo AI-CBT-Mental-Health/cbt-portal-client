@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -57,15 +58,16 @@ export function AdminHomeVideosPage() {
   const upsertMut = useHomeVideoAdminUpsert()
   const removeMut = useHomeVideoAdminRemove()
   const [editing, setEditing] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const handleDelete = async () => {
-    const label = video?.title || 'video hiện tại'
-    if (!window.confirm(`Xoá ${label}? (Có thể tạo lại sau)`)) return
     try {
       await removeMut.mutateAsync()
       notify.success('Đã xoá video.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được video.')
+    } finally {
+      setConfirmingDelete(false)
     }
   }
 
@@ -82,7 +84,7 @@ export function AdminHomeVideosPage() {
           {video && (
             <Button
               type="button"
-              onClick={handleDelete}
+              onClick={() => setConfirmingDelete(true)}
               disabled={removeMut.isPending}
               variant="destructive-tinted"
             >
@@ -152,6 +154,19 @@ export function AdminHomeVideosPage() {
       {editing && (
         <HomeVideoModal initial={video} upsertMut={upsertMut} onClose={() => setEditing(false)} />
       )}
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={handleDelete}
+        title="Xoá video giới thiệu"
+        prompt={`Xoá ${video?.title || 'video hiện tại'}?`}
+        hint="Video sẽ không còn hiển thị ở trang chủ. Bạn có thể tạo lại video này sau nếu cần."
+        confirmLabel="Xoá video"
+        pendingLabel="Đang xoá…"
+        pending={removeMut.isPending}
+        destructive
+      />
     </div>
   )
 }

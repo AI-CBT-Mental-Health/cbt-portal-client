@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -48,14 +49,16 @@ export function AdminPartnersPage() {
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const handleDelete = async (p) => {
-    if (!window.confirm(`Xoá đối tác "${p.name}"?`)) return
     try {
       await deleteMut.mutateAsync({ id: p.id })
       notify.success('Đã xoá đối tác.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được đối tác.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -135,7 +138,7 @@ export function AdminPartnersPage() {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => handleDelete(p)}
+                      onClick={() => setPendingDelete(p)}
                       aria-label="Xoá"
                       variant="destructive-tinted"
                       size="sm"
@@ -160,6 +163,19 @@ export function AdminPartnersPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá đối tác"
+        prompt={pendingDelete ? `Xoá đối tác "${pendingDelete.name}"?` : ''}
+        hint="Logo và tên đối tác sẽ biến mất khỏi dải chứng nhận ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá đối tác"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

@@ -415,6 +415,7 @@ export function QuestionBankPage({ userRole, counselorId }) {
               prompt="Xoá câu hỏi này khỏi kho?"
               hint="Câu sẽ không còn trong danh sách chọn. Bài tập đã giao vẫn giữ nguyên."
               onConfirm={() => handleDelete(q)}
+              destructive
             />
           )
         }

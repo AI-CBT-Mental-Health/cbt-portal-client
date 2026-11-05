@@ -61,6 +61,17 @@ const HKDF_INFO_ENCRYPT = utf8ToBytes('cbt-chat/v1/encrypt')
 const HKDF_INFO_RECOVERY = utf8ToBytes('cbt-chat/v1/recovery')
 
 /**
+ * Domain separation tag cho HKDF khi derive **wrapping key** (bọc content key).
+ *
+ * Tách khỏi `HKDF_INFO_ENCRYPT` để wrapping key KHÔNG BAO GIỜ trùng với
+ * key dùng để mã hoá body — một rò rỉ bất kỳ loại nào cũng không lộ loại kia.
+ */
+const HKDF_INFO_WRAP = utf8ToBytes('cbt-chat/v1/wrap')
+
+/** Kích thước content key (CK) — 32 bytes. */
+const CONTENT_KEY_BYTES = 32
+
+/**
  * Salt CỐ ĐỊNH cho HKDF khi derive keypair.
  *
  * QUAN TRỌNG: KHÔNG được dùng challenge từ server làm salt ở đây. Challenge
@@ -322,7 +333,6 @@ export function decryptMessage({
 
   const ciphertextBytes = base64ToBytes(ciphertext)
   const nonceBytes = base64ToBytes(nonce)
-  const signatureBytes = base64ToBytes(signature)
   const threadIdBytes = utf8ToBytes(threadId)
 
   // Tính shared secret + key
@@ -355,6 +365,225 @@ export function verifySignature(senderSigningPub, threadId, ciphertext, signatur
   toSign.set(threadIdBytes, 0)
   toSign.set(ciphertextBytes, threadIdBytes.length)
   return ed25519.verify(signatureBytes, toSign, senderSigningPub)
+}
+
+// ─── Multi-recipient content key (envelope v2) ──────────────────────────────
+
+/**
+ * Sinh content key (CK) ngẫu nhiên cho 1 tin nhắn.
+ *
+ * CK mã hoá body DUY NHẤT 1 lần. Mỗi người nhận có 1 bản "wrap" riêng của CK
+ * → thêm/bớt người đọc KHÔNG phải mã hoá lại body.
+ *
+ * @returns {Uint8Array} 32 bytes
+ */
+export function createContentKey() {
+  return nobleRandomBytes(CONTENT_KEY_BYTES)
+}
+
+/**
+ * Bọc (wrap) content key cho 1 người nhận.
+ *
+ * Flow:
+ *  1. ephemeral = random X25519 keypair (ephemeral priv dùng 1 lần).
+ *  2. sharedSecret = X25519(ephemeralPriv, recipientPub).
+ *  3. wrappingKey = HKDF(sharedSecret, salt=threadId, info='cbt-chat/v1/wrap').
+ *  4. wrappedKey = XChaCha20-Poly1305(wrappingKey, nonce, CK).
+ *
+ * ## Vì sao dùng ephemeral key
+ *
+ * Nếu dùng thẳng private key của sender để ECDH thì mỗi recipient sẽ suy ra
+ * được public key tạm từ sharedSecret — từ đó đoán ra sender key. Dùng
+ * ephemeral key ⇒ mỗi recipient thấy một public key tạm khác nhau, không ai
+ * suy ra được khóa tĩnh của sender.
+ *
+ * @param {Object} args
+ * @param {Uint8Array} args.contentKey — CK 32 bytes
+ * @param {Uint8Array} args.recipientPublicKey — X25519 public key của người nhận
+ * @param {string} args.threadId — dùng làm HKDF salt + AAD
+ * @returns {{ephemeralPubkey: Uint8Array, nonce: Uint8Array, wrappedKey: Uint8Array}}
+ */
+export function wrapContentKeyFor({ contentKey, recipientPublicKey, threadId }) {
+  if (!(contentKey instanceof Uint8Array) || contentKey.length !== CONTENT_KEY_BYTES) {
+    throw new Error(`Content key phải đúng ${CONTENT_KEY_BYTES} bytes`)
+  }
+  if (recipientPublicKey.length !== X25519_KEY_BYTES) {
+    throw new Error(`X25519 public key phải đúng ${X25519_KEY_BYTES} bytes`)
+  }
+
+  // Ephemeral keypair — sinh mới cho MỖI recipient.
+  const ephemeralPriv = nobleRandomBytes(X25519_KEY_BYTES)
+  const ephemeralPub = x25519.getPublicKey(ephemeralPriv)
+
+  const sharedSecret = x25519.getSharedSecret(ephemeralPriv, recipientPublicKey)
+  const threadIdBytes = utf8ToBytes(threadId)
+  const wrappingKey = hkdf(sha256, sharedSecret, threadIdBytes, HKDF_INFO_WRAP, 32)
+
+  const nonce = nobleRandomBytes(XCHACHA20_NONCE_BYTES)
+  const cipher = xchacha20poly1305(wrappingKey, nonce, threadIdBytes)
+  const wrappedKey = cipher.encrypt(contentKey)
+
+  return { ephemeralPubkey: ephemeralPub, nonce, wrappedKey }
+}
+
+/**
+ * Gỡ (unwrap) content key từ wrap của mình.
+ *
+ * @param {Object} args
+ * @param {Object} args.wrap — { ephemeralPubkey, nonce, wrappedKey } (Uint8Array)
+ * @param {Uint8Array} args.myPrivateKey — X25519 private key của người nhận
+ * @param {string} args.threadId — HKDF salt + AAD
+ * @returns {Uint8Array} CK 32 bytes
+ * @throws nếu wrap không thuộc về mình (sai key → decrypt fail)
+ */
+export function unwrapContentKey({ wrap, myPrivateKey, threadId }) {
+  if (!wrap) {
+    throw new Error('Không có wrap để gỡ')
+  }
+  if (myPrivateKey.length !== X25519_KEY_BYTES) {
+    throw new Error(`X25519 private key phải đúng ${X25519_KEY_BYTES} bytes`)
+  }
+
+  const sharedSecret = x25519.getSharedSecret(myPrivateKey, wrap.ephemeralPubkey)
+  const threadIdBytes = utf8ToBytes(threadId)
+  const wrappingKey = hkdf(sha256, sharedSecret, threadIdBytes, HKDF_INFO_WRAP, 32)
+
+  const cipher = xchacha20poly1305(wrappingKey, wrap.nonce, threadIdBytes)
+  return cipher.decrypt(wrap.wrappedKey)
+}
+
+/**
+ * Mã hoá body bằng content key (CK) + ký Ed25519.
+ *
+ * Đây là phần "envelope v2": body chỉ mã hoá 1 lần, CK được wrap riêng cho
+ * từng người nhận.
+ *
+ * @param {Object} args
+ * @param {Uint8Array} args.contentKey — CK 32 bytes
+ * @param {Uint8Array} args.mySigningPrivateKey — Ed25519 private key
+ * @param {string} args.threadId — AAD + dữ liệu ký
+ * @param {string} args.plaintext
+ * @returns {{contentCiphertext: string, nonce: string, signature: string}}
+ */
+export function encryptWithContentKey({ contentKey, mySigningPrivateKey, threadId, plaintext }) {
+  if (!(contentKey instanceof Uint8Array) || contentKey.length !== CONTENT_KEY_BYTES) {
+    throw new Error(`Content key phải đúng ${CONTENT_KEY_BYTES} bytes`)
+  }
+  if (mySigningPrivateKey.length !== ED25519_KEY_BYTES) {
+    throw new Error(`Ed25519 private key phải đúng ${ED25519_KEY_BYTES} bytes`)
+  }
+
+  const threadIdBytes = utf8ToBytes(threadId)
+  const nonce = nobleRandomBytes(XCHACHA20_NONCE_BYTES)
+  const cipher = xchacha20poly1305(contentKey, nonce, threadIdBytes)
+  const ciphertext = cipher.encrypt(utf8ToBytes(plaintext))
+
+  const toSign = new Uint8Array(threadIdBytes.length + ciphertext.length)
+  toSign.set(threadIdBytes, 0)
+  toSign.set(ciphertext, threadIdBytes.length)
+  const signature = ed25519.sign(toSign, mySigningPrivateKey)
+
+  return {
+    contentCiphertext: bytesToBase64(ciphertext),
+    nonce: bytesToBase64(nonce),
+    signature: bytesToBase64(signature),
+  }
+}
+
+/**
+ * Giải mã body bằng content key (CK).
+ *
+ * @param {Object} args
+ * @param {Uint8Array} args.contentKey — CK 32 bytes (đã unwrap)
+ * @param {string} args.threadId — AAD
+ * @param {string} args.contentCiphertext — base64
+ * @param {string} args.nonce — base64
+ * @returns {string} plaintext
+ */
+export function decryptWithContentKey({ contentKey, threadId, contentCiphertext, nonce }) {
+  if (!(contentKey instanceof Uint8Array) || contentKey.length !== CONTENT_KEY_BYTES) {
+    throw new Error(`Content key phải đúng ${CONTENT_KEY_BYTES} bytes`)
+  }
+  const threadIdBytes = utf8ToBytes(threadId)
+  const cipher = xchacha20poly1305(contentKey, base64ToBytes(nonce), threadIdBytes)
+  return bytesToUtf8(cipher.decrypt(base64ToBytes(contentCiphertext)))
+}
+
+/**
+ * Build envelope multi-recipient hoàn chỉnh (v2).
+ *
+ * @param {Object} args
+ * @param {Uint8Array} args.myPrivateKey — X25519 private của sender
+ * @param {Uint8Array} args.mySigningPrivateKey — Ed25519 private của sender
+ * @param {string} args.threadId
+ * @param {string} args.plaintext
+ * @param {Array} args.recipients — [{ userId, keyId, publicKey }] (publicKey: Uint8Array)
+ * @param {string} args.senderPubkeyId — id key row của sender (trong envelope)
+ * @returns {Object} envelope v2
+ */
+export function encryptForThread({
+  myPrivateKey,
+  mySigningPrivateKey,
+  threadId,
+  plaintext,
+  recipients,
+  senderPubkeyId,
+}) {
+  if (!Array.isArray(recipients) || recipients.length === 0) {
+    throw new Error('Cần ít nhất 1 người nhận')
+  }
+
+  const contentKey = createContentKey()
+  const body = encryptWithContentKey({
+    contentKey,
+    mySigningPrivateKey,
+    threadId,
+    plaintext,
+  })
+
+  const wraps = recipients.map((r) => {
+    const w = wrapContentKeyFor({
+      contentKey,
+      recipientPublicKey: r.publicKey,
+      threadId,
+    })
+    return {
+      recipientUserId: r.userId,
+      recipientPubkeyId: r.keyId,
+      ephemeralPubkey: bytesToBase64(w.ephemeralPubkey),
+      nonce: bytesToBase64(w.nonce),
+      wrappedKey: bytesToBase64(w.wrappedKey),
+    }
+  })
+
+  return {
+    envelopeVersion: 2,
+    senderPubkeyId,
+    contentCiphertext: body.contentCiphertext,
+    nonce: body.nonce,
+    signature: body.signature,
+    wraps,
+  }
+}
+
+/**
+ * Giải mã envelope v2 bằng wrap của chính người gọi.
+ *
+ * @param {Object} args
+ * @param {Uint8Array} args.myPrivateKey — X25519 private của người đọc
+ * @param {string} args.threadId
+ * @param {string} args.contentCiphertext — base64
+ * @param {string} args.nonce — base64
+ * @param {Object} args.wrap — { ephemeralPubkey, nonce, wrappedKey } (Uint8Array)
+ * @returns {string} plaintext
+ * @throws nếu không có wrap / wrap không thuộc về mình
+ */
+export function decryptForThread({ myPrivateKey, threadId, contentCiphertext, nonce, wrap }) {
+  if (!wrap) {
+    throw new Error('Bạn không có quyền xem tin nhắn này')
+  }
+  const contentKey = unwrapContentKey({ wrap, myPrivateKey, threadId })
+  return decryptWithContentKey({ contentKey, threadId, contentCiphertext, nonce })
 }
 
 // ─── Server handshake helpers ──────────────────────────────────────────────

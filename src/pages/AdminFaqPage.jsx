@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import {
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -35,14 +36,16 @@ export function AdminFaqPage() {
   const deleteMut = useRemove()
   const reorderMut = useReorder()
   const [editing, setEditing] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const handleDelete = async (f) => {
-    if (!window.confirm(`Xoá câu hỏi "${f.question}"?`)) return
     try {
       await deleteMut.mutateAsync({ id: f.id })
       notify.success('Đã xoá FAQ.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được FAQ.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -119,7 +122,7 @@ export function AdminFaqPage() {
                   </Button>
                   <Button
                     type="button"
-                    onClick={() => handleDelete(f)}
+                    onClick={() => setPendingDelete(f)}
                     aria-label="Xoá"
                     variant="destructive-tinted"
                     size="sm"
@@ -143,6 +146,19 @@ export function AdminFaqPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá FAQ"
+        prompt={pendingDelete ? `Xoá câu hỏi "${pendingDelete.question}"?` : ''}
+        hint="Câu hỏi sẽ bị gỡ khỏi landing page. Bạn có thể tạo lại sau nếu cần."
+        confirmLabel="Xoá FAQ"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

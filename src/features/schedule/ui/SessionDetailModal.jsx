@@ -33,6 +33,7 @@ import {
   AccordionTrigger,
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -104,6 +105,7 @@ export function SessionDetailModal({
   const [saveError, setSaveError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const { data: curriculaData } = useCurricula()
   const { handleQuizSubmit } = useQuizAssignment()
 
@@ -181,11 +183,11 @@ export function SessionDetailModal({
    * dùng thấy lý do thay vì mất buổi đang xem mà không hiểu vì sao.
    */
   const handleDelete = async () => {
-    if (!confirm(`Xóa buổi "${session.title}"?`)) return
     setIsSaving(true)
     setSaveError('')
     try {
       await onDelete?.(session.id)
+      setConfirmDeleteOpen(false)
       onClose?.()
     } catch (err) {
       setSaveError(err?.message || 'Không xoá được buổi học.')
@@ -629,7 +631,11 @@ export function SessionDetailModal({
               <>
                 {/* BUG P0: buổi đang soạn chưa lưu thì không có nút Xoá. */}
                 {!isCreating && (
-                  <Button variant="destructive-tinted" onClick={handleDelete} disabled={isSaving}>
+                  <Button
+                    variant="destructive-tinted"
+                    onClick={() => setConfirmDeleteOpen(true)}
+                    disabled={isSaving}
+                  >
                     <Trash2 aria-hidden="true" /> Xóa
                   </Button>
                 )}
@@ -703,6 +709,19 @@ export function SessionDetailModal({
             : null,
         }}
         onSubmit={handleQuizSubmit}
+      />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title="Xoá buổi học"
+        prompt={`Xóa buổi "${session?.title || ''}"?`}
+        hint="Buổi học sẽ bị xoá khỏi lịch. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá buổi học"
+        pendingLabel="Đang xoá…"
+        pending={isSaving}
+        destructive
       />
     </>
   )

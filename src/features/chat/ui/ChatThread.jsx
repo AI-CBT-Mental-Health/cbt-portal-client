@@ -21,23 +21,24 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 
 import { useChatHistory, useChatSocket, useMarkThreadRead } from '../data/useChatSocket.js'
 import { useChatThread } from '../data/useChatSocket.js'
-import { useE2EChat, decryptIncomingMessage } from '../data/useE2EChat.js'
+import { useE2EChat, decryptIncomingMessage, fetchMyWrap } from '../data/useE2EChat.js'
 import { useSystemEvents } from '../data/useSystemEvents.js'
 import {
   validateMessageBody,
   MAX_MESSAGE_BODY_LENGTH,
   MESSAGE_LENGTH_WARN_THRESHOLD,
 } from '../domain/messageValidator.js'
+import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 import {
   clientDisplayName,
   isObserverThread,
   peerDisplayName,
   senderDisplayName,
 } from '../domain/threadParticipants.js'
-import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 
 import { ChatMessage } from './ChatMessage.jsx'
 import { ChatUnlockGate } from './ChatUnlockGate.jsx'
+import { EscrowDisclosureGate } from './EscrowDisclosureGate.jsx'
 
 import { Button, Textarea } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore.js'
@@ -122,17 +123,71 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     )
   }, [history, liveMessages, localSystemMessages, systemEvents])
 
+  // Wrap CK của người gọi, theo message id.
+  //
+  // Lịch sử đã kèm `wrap` sẵn từ server (`GET /chat/threads/:id/messages`) →
+  // suy ra trực tiếp bằng memo (không cần effect).
+  //
+  // Tin đến LIVE qua socket chỉ có wrap của chính người gửi → người nhận
+  // phải gọi `GET /chat/messages/:id/wraps` để lấy wrap của mình; các wrap
+  // tải được này mới lưu vào state.
+  const [fetchedWraps, setFetchedWraps] = useState(() => new Map())
+
+  // Gộp wrap đã biết (từ history) và wrap đã tải (live).
+  const wrapsByMessageId = useMemo(() => {
+    const merged = new Map(fetchedWraps)
+    for (const m of history?.messages || []) {
+      if (m.wrap) merged.set(m.id, m.wrap)
+    }
+    return merged
+  }, [fetchedWraps, history?.messages])
+
+  // Tin mã hoá chưa có wrap → tải wrap của chính mình (403 nếu không được).
+  const pendingWrapIds = useMemo(() => {
+    const ids = []
+    for (const m of allMessages) {
+      if (!m.ciphertext || !m.nonce) continue
+      if (m.wrap) continue
+      if (wrapsByMessageId.has(m.id)) continue
+      ids.push(m.id)
+    }
+    return ids
+  }, [allMessages, wrapsByMessageId])
+
+  useEffect(() => {
+    if (pendingWrapIds.length === 0) return
+    let cancelled = false
+    Promise.all(
+      pendingWrapIds.map(async (id) => {
+        const wrap = await fetchMyWrap(id)
+        return [id, wrap]
+      }),
+    ).then((entries) => {
+      if (cancelled) return
+      setFetchedWraps((prev) => {
+        const next = new Map(prev)
+        for (const [id, wrap] of entries) {
+          if (wrap) next.set(id, wrap)
+        }
+        return next
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [pendingWrapIds])
+
   // Decrypt tất cả messages có ciphertext.
   const decryptedBodies = useMemo(() => {
     const out = new Map()
     for (const m of allMessages) {
       if (m.ciphertext && m.nonce) {
-        const plain = decryptIncomingMessage(m, strategy, currentUserId)
+        const plain = decryptIncomingMessage(m, strategy, currentUserId, wrapsByMessageId.get(m.id))
         if (plain != null) out.set(m.id, plain)
       }
     }
     return out
-  }, [allMessages, strategy, currentUserId])
+  }, [allMessages, strategy, currentUserId, wrapsByMessageId])
 
   // Auto-scroll to bottom khi có message mới.
   useEffect(() => {
@@ -223,6 +278,10 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[var(--color-bg)]">
+      {/* Công bố giám sát (escrow) — hiện TRƯỚC lần chat mã hoá đầu-cuối
+          đầu tiên. Chỉ hiện 1 lần (server lưu mốc chấp nhận trên user). */}
+      <EscrowDisclosureGate enabled={!readOnly && strategy.kind === 'encrypted'} />
+
       {/* Message list */}
       <div
         ref={listRef}
@@ -272,6 +331,13 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                     !isOwn && (!prev || prev.senderId !== m.senderId || m.kind === 'system')
                   // Observer xem hội thoại của 2 người khác → đặt tên theo người gửi.
                   const senderName = readOnly ? senderDisplayName(m, thread) : otherAlias
+                  // Tin plaintext gửi TẠM THỜI (bạn kia chưa có key) → gắn
+                  // nhãn "Chưa mã hoá" để người dùng không tưởng đã mã hoá.
+                  const plaintextTemp =
+                    strategy.kind === 'plaintext' &&
+                    strategy.reason === 'peer-no-key' &&
+                    !!m.body &&
+                    !m.ciphertext
                   return (
                     <div key={m.id} className="space-y-2">
                       <ChatMessage
@@ -282,6 +348,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                         viewerRole={viewerRole}
                         peerReadAt={peerReadAt}
                         vaultLocked={vaultLocked || strategyPending}
+                        plaintextTemp={plaintextTemp}
                       />
                     </div>
                   )
@@ -319,6 +386,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
           className="cbt-bar border-t border-slate-900/[0.06] px-3 py-2.5 sm:px-6 sm:py-3"
           data-testid="chat-input-area"
         >
+          {' '}
           <div className="mx-auto max-w-2xl">
             {/* Status row — encryption badge only (Phase 11: ẩn ConnectionPill
               vì nhiễu UX; vẫn log connected state trong console nếu debug). */}

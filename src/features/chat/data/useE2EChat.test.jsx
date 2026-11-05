@@ -5,7 +5,12 @@
  * trong RAM. Trước đây send path âm thầm hạ xuống plaintext → tin tưởng là
  * mã hoá nhưng thực ra server nhận plaintext. Nay phải trả strategy
  * `locked` và KHÔNG emit gì.
+ *
+ * Lưu ý: thread `supervision` (client ↔ giám sát viên) CŨNG được mã hoá
+ * đầu-cuối (quyết định sản phẩm) → strategy `locked` áp dụng cho cả 2 loại
+ * thread.
  */
+/* global Buffer */
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -24,12 +29,22 @@ vi.mock('@/core/http/httpClient', () => ({
 vi.mock('@/features/chat/domain/cryptoClient', () => ({
   loadPrivateKey: (...args) => loadPrivateKey(...args),
   getCounselorPubKey: (...args) => getCounselorPubKey(...args),
+  base64ToBytes: (b64) => new Uint8Array(Buffer.from(b64, 'base64')),
+  encryptForThread: vi.fn(() => ({
+    envelopeVersion: 2,
+    senderPubkeyId: 'key-1',
+    contentCiphertext: 'ct',
+    nonce: 'nonce',
+    signature: 'sig',
+    wraps: [],
+  })),
   encryptMessage: vi.fn(() => ({
     ciphertext: 'ct',
     nonce: 'nonce',
     signature: 'sig',
   })),
   decryptMessage: vi.fn(() => 'plain'),
+  decryptForThread: vi.fn(() => 'plain'),
   verifySignature: vi.fn(() => true),
 }))
 
@@ -48,6 +63,34 @@ const THREAD = {
 const MY_KEYS = {
   x25519Private: new Uint8Array(32).fill(1),
   ed25519Private: new Uint8Array(32).fill(2),
+}
+
+/** Response của `GET /crypto/thread/:id/recipients`. */
+const RECIPIENTS_RESPONSE = {
+  recipients: [
+    {
+      userId: 'counselor-1',
+      keyId: 'key-1',
+      publicKey: Buffer.from(new Uint8Array(32).fill(3)).toString('base64'),
+      signingPublicKey: Buffer.from(new Uint8Array(32).fill(4)).toString('base64'),
+    },
+    {
+      userId: 'client-1',
+      keyId: 'key-2',
+      publicKey: Buffer.from(new Uint8Array(32).fill(5)).toString('base64'),
+      signingPublicKey: Buffer.from(new Uint8Array(32).fill(6)).toString('base64'),
+    },
+  ],
+  expectedUserIds: ['counselor-1', 'client-1'],
+}
+
+/** apiFetch mock: phân tuyến theo path. */
+function routeApiFetch(overrides = {}) {
+  apiFetch.mockImplementation(async (path) => {
+    if (path === '/crypto/me') return overrides.hasKey ?? { hasKey: true }
+    if (path.includes('/recipients')) return overrides.recipients ?? RECIPIENTS_RESPONSE
+    return {}
+  })
 }
 
 beforeEach(() => {
@@ -105,31 +148,70 @@ describe('pickSendStrategy — phân biệt 3 trạng thái', () => {
   it('encrypted khi vault đã mở khoá và phía bên kia có public key', async () => {
     hasVault.mockResolvedValue(true)
     isVaultUnlocked.mockReturnValue(true)
-    apiFetch.mockResolvedValue({ hasKey: true })
+    routeApiFetch({ hasKey: { hasKey: true } })
     loadPrivateKey.mockResolvedValue({ ...MY_KEYS, keyId: 'key-1' })
-    getCounselorPubKey.mockResolvedValue({
-      x25519PublicKey: new Uint8Array(32).fill(3),
-      ed25519PublicKey: new Uint8Array(32).fill(4),
-    })
 
     const strategy = await pickSendStrategy(THREAD, 'counselor-1')
 
     expect(strategy.kind).toBe('encrypted')
     expect(strategy.myPubkeyId).toBe('key-1')
-    expect(strategy.theirX25519Pub).toBeInstanceOf(Uint8Array)
+    expect(strategy.recipients).toHaveLength(2)
+    expect(strategy.recipients[0].publicKey).toBeInstanceOf(Uint8Array)
   })
 
-  it('thread giám sát không bị khoá (giữ nguyên hành vi plaintext)', async () => {
+  it('thread giám sát CŨNG được mã hoá đầu-cuối (client ↔ giám sát viên)', async () => {
     hasVault.mockResolvedValue(true)
-    isVaultUnlocked.mockReturnValue(false)
-    apiFetch.mockResolvedValue({ hasKey: true })
+    isVaultUnlocked.mockReturnValue(true)
+    routeApiFetch({
+      hasKey: { hasKey: true },
+      recipients: {
+        recipients: [
+          {
+            userId: 'client-1',
+            keyId: 'key-2',
+            publicKey: Buffer.from(new Uint8Array(32).fill(5)).toString('base64'),
+          },
+          {
+            userId: 'sup-1',
+            keyId: 'key-3',
+            publicKey: Buffer.from(new Uint8Array(32).fill(7)).toString('base64'),
+          },
+        ],
+        expectedUserIds: ['client-1', 'sup-1'],
+      },
+    })
+    loadPrivateKey.mockResolvedValue({ ...MY_KEYS, keyId: 'key-1' })
 
     const strategy = await pickSendStrategy(
       { ...THREAD, kind: 'supervision', counselorId: null, supervisorId: 'sup-1' },
       'client-1',
     )
 
+    expect(strategy.kind).toBe('encrypted')
+  })
+
+  it('plaintext tạm thời khi phía bên kia chưa có key (reason peer-no-key)', async () => {
+    hasVault.mockResolvedValue(true)
+    isVaultUnlocked.mockReturnValue(true)
+    routeApiFetch({
+      hasKey: { hasKey: true },
+      recipients: {
+        recipients: [
+          {
+            userId: 'counselor-1',
+            keyId: 'key-1',
+            publicKey: Buffer.from(new Uint8Array(32).fill(3)).toString('base64'),
+          },
+        ],
+        expectedUserIds: ['counselor-1', 'client-1'],
+      },
+    })
+    loadPrivateKey.mockResolvedValue({ ...MY_KEYS, keyId: 'key-1' })
+
+    const strategy = await pickSendStrategy(THREAD, 'counselor-1')
+
     expect(strategy.kind).toBe('plaintext')
+    expect(strategy.reason).toBe('peer-no-key')
   })
 })
 
@@ -188,5 +270,30 @@ describe('useE2EChat — send fail-closed', () => {
       body: 'xin chào',
       clientMessageId: 'cm-1',
     })
+  })
+
+  it('send() emit envelope v2 (multi-recipient) khi strategy là encrypted', async () => {
+    hasVault.mockResolvedValue(true)
+    isVaultUnlocked.mockReturnValue(true)
+    routeApiFetch({ hasKey: { hasKey: true } })
+    loadPrivateKey.mockResolvedValue({ ...MY_KEYS, keyId: 'key-1' })
+
+    const socket = makeSocket()
+    const { result } = renderHook(() => useE2EChat(THREAD, 'counselor-1', socket, true))
+
+    await waitFor(() => expect(result.current.strategy.kind).toBe('encrypted'))
+
+    let outcome
+    act(() => {
+      outcome = result.current.send('xin chào', 'cm-2')
+    })
+
+    expect(outcome).toEqual({ ok: true, status: 'sent' })
+    const [event, payload] = socket.emit.mock.calls[0]
+    expect(event).toBe('message:send')
+    expect(payload.clientMessageId).toBe('cm-2')
+    expect(payload.envelope.envelopeVersion).toBe(2)
+    expect(payload.envelope.contentCiphertext).toBe('ct')
+    expect(payload.envelope.wraps).toEqual([])
   })
 })

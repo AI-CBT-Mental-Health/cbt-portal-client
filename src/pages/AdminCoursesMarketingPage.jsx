@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -49,14 +50,16 @@ export function AdminCoursesMarketingPage() {
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const handleDelete = async (course) => {
-    if (!window.confirm(`Xoá chương trình giảng dạy "${course.title}"?`)) return
     try {
       await deleteMut.mutateAsync({ id: course.id })
       notify.success('Đã xoá chương trình giảng dạy.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được chương trình giảng dạy.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -131,7 +134,7 @@ export function AdminCoursesMarketingPage() {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => handleDelete(c)}
+                      onClick={() => setPendingDelete(c)}
                       aria-label="Xoá"
                       variant="destructive-tinted"
                       size="sm"
@@ -156,6 +159,19 @@ export function AdminCoursesMarketingPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá chương trình giảng dạy"
+        prompt={pendingDelete ? `Xoá chương trình giảng dạy "${pendingDelete.title}"?` : ''}
+        hint="Chương trình sẽ biến mất khỏi tab “Chương trình trị liệu” ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá chương trình"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

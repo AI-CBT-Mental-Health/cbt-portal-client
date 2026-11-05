@@ -14,10 +14,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
 
+import { useChatPresenceStore } from './presenceStore.js'
+
 import { apiFetch } from '@/core/http/httpClient'
 import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
-import { useChatPresenceStore } from './presenceStore.js'
 
 const RESOURCE = 'chat'
 

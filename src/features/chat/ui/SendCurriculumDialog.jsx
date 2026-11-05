@@ -106,7 +106,7 @@ export function SendCurriculumDialog({ course, onClose }) {
               <SelectContent>
                 {recipients.map(({ client }) => (
                   <SelectItem key={client.id} value={client.id}>
-                    {client.fullName || client.anonCode || 'Client'}
+                    {client.nickname || client.fullName || client.anonCode || 'Client'}
                   </SelectItem>
                 ))}
               </SelectContent>

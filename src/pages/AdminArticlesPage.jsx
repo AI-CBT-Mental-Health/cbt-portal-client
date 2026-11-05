@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   EditorialEmpty,
   EditorialHero,
   EditorialRow,
@@ -44,6 +45,7 @@ export function AdminArticlesPage() {
   const { data: counselorsData } = useCounselors()
 
   const [editing, setEditing] = useState(null) // null | 'new' | article
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const counselorAuthors = useMemo(
     () => [...new Set((counselorsData?.counselors || []).map((c) => c.fullName).filter(Boolean))],
@@ -60,14 +62,13 @@ export function AdminArticlesPage() {
   )
 
   const handleDelete = async (a) => {
-    if (!window.confirm(`Xoá bài viết "${a.title}"?\n\nBài sẽ bị ẩn khỏi trang công khai.`)) {
-      return
-    }
     try {
       await deleteMut.mutateAsync({ id: a.id })
       notify.success('Đã xoá bài viết.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được bài viết.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -142,7 +143,7 @@ export function AdminArticlesPage() {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => handleDelete(a)}
+                      onClick={() => setPendingDelete(a)}
                       aria-label="Xoá"
                       variant="destructive-tinted"
                       size="sm"
@@ -171,6 +172,19 @@ export function AdminArticlesPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá bài viết"
+        prompt={pendingDelete ? `Xoá bài viết "${pendingDelete.title}"?` : ''}
+        hint="Bài viết sẽ bị ẩn khỏi trang công khai và thư viện bài đọc. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá bài viết"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

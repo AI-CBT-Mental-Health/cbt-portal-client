@@ -7,6 +7,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
 import { CryptoSetupPage } from '@/features/crypto-setup/ui/CryptoSetupPage'
 import { KeyRecoveryFlow } from '@/features/crypto-setup/ui/KeyRecoveryFlow'
+import { KeyRotationPage } from '@/features/crypto-setup/ui/KeyRotationPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
@@ -177,6 +178,8 @@ export const router = createBrowserRouter([
       // E2E key setup wizard (Phase 8)
       { path: 'crypto-setup', element: <CryptoSetupPage /> },
       { path: 'crypto-recovery', element: <KeyRecoveryFlow /> },
+      // Xoay khoá E2E — cảnh báo mất lịch sử + xác nhận bằng từ gõ.
+      { path: 'crypto-rotate', element: <KeyRotationPage /> },
       // Notification settings (Phase 9)
       { path: 'notifications', element: <NotificationSettingsPage /> },
       // Right-to-delete (Phase 10)

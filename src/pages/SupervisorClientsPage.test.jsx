@@ -47,6 +47,7 @@ vi.mock('@/features/quiz/data/useQuizzes', () => ({
       {
         id: 'c1',
         fullName: 'Trần Văn A',
+        nickname: 'Bông',
         phq9Score: 17,
         severity: 'moderately_severe',
         status: 'active',
@@ -86,7 +87,7 @@ function filterBy(label) {
   const { unmount } = renderPage()
   fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }))
   const names = screen
-    .queryAllByText(/Trần Văn A|Nguyễn Thị B|Lê Văn C|Phạm Thị D/)
+    .queryAllByText(/Trần Văn A|Bông|Nguyễn Thị B|Lê Văn C|Phạm Thị D/)
     .map((el) => el.textContent)
   unmount()
   return names
@@ -95,7 +96,7 @@ function filterBy(label) {
 describe('SupervisorClientsPage — filter mức độ', () => {
   it('render tất cả bệnh nhân khi chưa lọc', () => {
     renderPage()
-    expect(screen.getByText('Trần Văn A')).toBeInTheDocument()
+    expect(screen.getByText('Bông')).toBeInTheDocument()
     expect(screen.getByText('Nguyễn Thị B')).toBeInTheDocument()
     expect(screen.getByText('Lê Văn C')).toBeInTheDocument()
   })
@@ -110,7 +111,7 @@ describe('SupervisorClientsPage — filter mức độ', () => {
   it('filter "Cần lưu ý" giữ lại bệnh nhân mức TB nặng (moderately_severe)', () => {
     const names = filterBy('Cần lưu ý')
     // `moderately_severe` + `severe` + `moderate` phải còn; `mild` phải bị lọc.
-    expect(names).toContain('Trần Văn A')
+    expect(names).toContain('Bông')
     expect(names).toContain('Nguyễn Thị B')
     expect(names).toContain('Phạm Thị D')
     expect(names).not.toContain('Lê Văn C')
@@ -118,7 +119,17 @@ describe('SupervisorClientsPage — filter mức độ', () => {
 
   it('filter "Đang hoạt động" / "Tạm dừng" lọc theo status', () => {
     const active = filterBy('Đang hoạt động')
-    expect(active).toContain('Trần Văn A')
+    expect(active).toContain('Bông')
     expect(active).not.toContain('Lê Văn C')
+  })
+
+  /**
+   * Quy tắc ẩn danh: giám sát viên thấy BIỆT DANH của client, không thấy tên
+   * pháp lý. Chưa đặt biệt danh → fallback tên (đã mask ở BE cho therapist).
+   */
+  it('hiển thị biệt danh thay vì tên pháp lý', () => {
+    renderPage()
+    expect(screen.getByText('Bông')).toBeInTheDocument()
+    expect(screen.queryByText('Trần Văn A')).toBeNull()
   })
 })

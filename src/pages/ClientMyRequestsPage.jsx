@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Button } from '@/components/ui'
+import { Button, ConfirmDialog } from '@/components/ui'
 import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import {
   filterPending,
@@ -46,34 +46,37 @@ export function ClientMyRequestsPage() {
   const pushToast = useToastStore((s) => s.push)
   const navigate = useNavigate()
 
+  // Hành động phá huỷ đang chờ xác nhận:
+  // { type: 'cancel' | 'terminate' | 'reject', id, displayName, reason }
+  const [pendingAction, setPendingAction] = useState(null)
+
   const requests = useMemo(() => data?.requests ?? [], [data])
   const sorted = useMemo(() => sortRequests(requests), [requests])
   const { awaiting, active, closed } = useMemo(() => summarizeRequests(requests), [requests])
   const pendingCount = filterPending(requests).length
 
-  const handleCancel = async (id) => {
-    if (!window.confirm('Bạn có chắc muốn huỷ yêu cầu kết nối này?')) return
+  const handleCancel = async () => {
+    if (!pendingAction) return
     try {
-      await cancelMutation.mutateAsync({ id })
+      await cancelMutation.mutateAsync({ id: pendingAction.id })
     } catch (err) {
       window.alert(err?.message || 'Không thể huỷ yêu cầu, vui lòng thử lại.')
+    } finally {
+      setPendingAction(null)
     }
   }
 
-  const handleTerminate = async (id, displayName) => {
-    const reason = window.prompt(
-      `Bạn đang ngắt kết nối với ${displayName}.\n` +
-        'Bạn có thể chia sẻ lý do (không bắt buộc) — giúp hệ thống hỗ trợ tốt hơn:',
-    )
-    if (reason === null) return
-    const ok = window.confirm(
-      'Sau khi ngắt kết nối, bạn có thể gửi yêu cầu mới tới tham vấn viên khác. Tiếp tục?',
-    )
-    if (!ok) return
+  const handleTerminate = async () => {
+    if (!pendingAction) return
     try {
-      await terminateMutation.mutateAsync({ id, reason: reason || null })
+      await terminateMutation.mutateAsync({
+        id: pendingAction.id,
+        reason: pendingAction.reason?.trim() || null,
+      })
     } catch (err) {
       window.alert(err?.message || 'Không thể ngắt kết nối, vui lòng thử lại.')
+    } finally {
+      setPendingAction(null)
     }
   }
 
@@ -88,13 +91,15 @@ export function ClientMyRequestsPage() {
   }
 
   /** Phase D — client từ chối đề xuất của giám sát viên. */
-  const handleRejectSuggestion = async (id) => {
-    if (!window.confirm('Bạn có chắc muốn từ chối tham vấn viên này?')) return
+  const handleRejectSuggestion = async () => {
+    if (!pendingAction) return
     try {
-      await rejectSuggestion.mutateAsync({ id })
+      await rejectSuggestion.mutateAsync({ id: pendingAction.id })
       pushToast('info', 'Đã từ chối đề xuất. Bạn có thể gửi yêu cầu tới tham vấn viên khác.')
     } catch (err) {
       pushToast('error', err?.message || 'Không thể từ chối đề xuất, vui lòng thử lại.')
+    } finally {
+      setPendingAction(null)
     }
   }
 
@@ -189,10 +194,12 @@ export function ClientMyRequestsPage() {
               <RequestRow
                 key={r.id}
                 request={r}
-                onCancel={handleCancel}
-                onTerminate={handleTerminate}
+                onCancel={(id) => setPendingAction({ type: 'cancel', id })}
+                onTerminate={(id, displayName) =>
+                  setPendingAction({ type: 'terminate', id, displayName, reason: '' })
+                }
                 onAcceptSuggestion={handleAcceptSuggestion}
-                onRejectSuggestion={handleRejectSuggestion}
+                onRejectSuggestion={(id) => setPendingAction({ type: 'reject', id })}
                 onOpenSupervision={handleOpenSupervision}
                 isCancelling={isBusy(cancelMutation, r.id)}
                 isTerminating={isBusy(terminateMutation, r.id)}
@@ -203,6 +210,65 @@ export function ClientMyRequestsPage() {
           </ol>
         )}
       </section>
+
+      <ConfirmDialog
+        open={pendingAction?.type === 'cancel'}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={handleCancel}
+        title="Huỷ yêu cầu kết nối"
+        prompt="Bạn có chắc muốn huỷ yêu cầu kết nối này?"
+        hint="Yêu cầu đang chờ sẽ bị huỷ và không còn được giám sát viên duyệt. Bạn có thể gửi yêu cầu mới bất cứ lúc nào."
+        confirmLabel="Huỷ yêu cầu"
+        pendingLabel="Đang huỷ…"
+        pending={cancelMutation.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={pendingAction?.type === 'terminate'}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={handleTerminate}
+        title="Ngắt kết nối"
+        prompt={
+          pendingAction?.displayName
+            ? `Ngắt kết nối với ${pendingAction.displayName}?`
+            : 'Ngắt kết nối này?'
+        }
+        hint="Sau khi ngắt kết nối, bạn có thể gửi yêu cầu mới tới tham vấn viên khác."
+        confirmLabel="Ngắt kết nối"
+        pendingLabel="Đang ngắt…"
+        pending={terminateMutation.isPending}
+        destructive
+      >
+        <div className="space-y-1.5">
+          <label htmlFor="terminate-reason" className="text-sm font-medium text-slate-700">
+            Lý do ngắt kết nối (không bắt buộc)
+          </label>
+          <textarea
+            id="terminate-reason"
+            rows={3}
+            value={pendingAction?.reason ?? ''}
+            onChange={(e) =>
+              setPendingAction((prev) => (prev ? { ...prev, reason: e.target.value } : prev))
+            }
+            placeholder="Chia sẻ lý do giúp hệ thống hỗ trợ tốt hơn…"
+            className="w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          />
+        </div>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={pendingAction?.type === 'reject'}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={handleRejectSuggestion}
+        title="Từ chối đề xuất"
+        prompt="Bạn có chắc muốn từ chối tham vấn viên này?"
+        hint="Đề xuất sẽ bị từ chối và bạn có thể gửi yêu cầu tới tham vấn viên khác."
+        confirmLabel="Từ chối"
+        pendingLabel="Đang từ chối…"
+        pending={rejectSuggestion.isPending}
+        destructive
+      />
     </div>
   )
 }

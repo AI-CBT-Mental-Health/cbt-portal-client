@@ -270,6 +270,8 @@ export function SupervisorClientsPage() {
 function ClientRow({ client, onReassign, onUnassign }) {
   const navigate = useNavigate()
   const sev = clientSeverity(client)
+  // Biệt danh ưu tiên hơn tên pháp lý — cùng quy tắc với TherapistClientsPage.
+  const displayName = client.nickname || client.fullName
   return (
     <EditorialRow>
       <div className="flex items-center gap-4">
@@ -278,12 +280,12 @@ function ClientRow({ client, onReassign, onUnassign }) {
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
           style={{ backgroundColor: severityColor(sev) }}
         >
-          {client.fullName?.charAt(0)}
+          {displayName?.charAt(0)}
         </div>
 
         {/* Name + meta */}
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-semibold text-slate-900">{client.fullName}</div>
+          <div className="truncate text-[15px] font-semibold text-slate-900">{displayName}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
             {client.assignedCounselorId ? (
               <span className="truncate">
@@ -335,6 +337,8 @@ function SupervisorClientChatButton({ client, navigate }) {
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const createThread = useCreateSupervisionThread()
   const [error, setError] = useState('')
+  // Nhãn trợ năng cũng phải dùng biệt danh — không đọc tên pháp lý cho client.
+  const displayName = client.nickname || client.fullName
 
   const handleOpen = async () => {
     setError('')
@@ -362,7 +366,7 @@ function SupervisorClientChatButton({ client, navigate }) {
           size="icon-sm"
           onClick={handleOpen}
           disabled={createThread.isPending}
-          aria-label={`Nhắn tin với ${client.fullName}`}
+          aria-label={`Nhắn tin với ${displayName}`}
           title="Chủ động nhắn tin"
           className="rounded-full text-brand-700 hover:bg-brand-600/10"
         >

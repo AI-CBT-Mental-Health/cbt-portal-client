@@ -40,6 +40,7 @@ import {
 import { ConfirmAction } from '@/features/handouts/ui/ConfirmAction'
 import { HandoutEditorModal } from '@/features/handouts/ui/HandoutEditorModal'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
+import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
 const CATEGORY_META = {
   foundation: { label: 'Foundation', icon: BookOpen, color: 'bg-brand-100 text-brand-700' },
@@ -74,6 +75,16 @@ export function AdminLibraryPage() {
   const { data } = useHandouts()
   const handouts = data?.handouts || []
   const categories = [...new Set(handouts.map((h) => h.category))]
+
+  /**
+   * Số cột HIỆU LỰC của grid handout — phải khớp với class grid bên dưới
+   * (`md:grid-cols-2 lg:grid-cols-3`).
+   *
+   * `ScrollView` cần biết số cột để chia trang theo HÀNG (không cắt đôi 1
+   * hàng) — nếu không, ranh giới trang rơi giữa hàng → 1 trang vẽ 3 card,
+   * trang sau vẽ 2 card dở, và các trang dính sát nhau không có khoảng cách.
+   */
+  const gridColumns = useGridColumns({ sm: 1, md: 2, lg: 3 })
 
   const createMut = useCreateHandout()
   const updateMut = useUpdateHandout()
@@ -149,6 +160,7 @@ export function AdminLibraryPage() {
           label="Danh sách handout"
           height="min(70vh, 760px)"
           items={handouts}
+          columns={gridColumns}
           renderPage={(pageHandouts, _pageIndex, offset) => (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {pageHandouts.map((h, i) => {

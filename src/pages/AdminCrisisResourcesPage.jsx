@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -50,14 +51,16 @@ export function AdminCrisisResourcesPage() {
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const handleDelete = async (r) => {
-    if (!window.confirm(`Xoá đường dây "${r.name}"?`)) return
     try {
       await deleteMut.mutateAsync({ id: r.id })
       notify.success('Đã xoá.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -145,7 +148,7 @@ export function AdminCrisisResourcesPage() {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => handleDelete(r)}
+                      onClick={() => setPendingDelete(r)}
                       aria-label="Xoá"
                       variant="destructive-tinted"
                       size="sm"
@@ -169,6 +172,19 @@ export function AdminCrisisResourcesPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá đường dây hỗ trợ"
+        prompt={pendingDelete ? `Xoá đường dây "${pendingDelete.name}"?` : ''}
+        hint="Số điện thoại sẽ biến mất khỏi CrisisBanner và trang khủng hoảng — người đang cần trợ giúp sẽ không thấy số này nữa."
+        confirmLabel="Xoá đường dây"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

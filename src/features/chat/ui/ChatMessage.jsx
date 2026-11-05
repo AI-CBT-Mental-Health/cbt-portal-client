@@ -18,12 +18,15 @@ import { BookOpen, Check, CheckCheck, FileQuestion, GraduationCap, Sparkles } fr
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 
-import { cn } from '@/lib/utils'
-
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
+
+import { cn } from '@/lib/utils'
 
 /** Placeholder cho tin nhắn mã hoá chưa giải mã được vì vault đang khoá. */
 export const ENCRYPTED_LOCKED_PLACEHOLDER = 'Tin nhắn mã hoá — mở khoá để xem'
+
+/** Nhãn cho tin nhắn gửi PLAINTEXT tạm thời (bạn kia chưa có key). */
+export const PLAINTEXT_TEMP_LABEL = 'Chưa mã hoá'
 
 export const ChatMessage = memo(function ChatMessage({
   message,
@@ -33,6 +36,11 @@ export const ChatMessage = memo(function ChatMessage({
   viewerRole,
   peerReadAt,
   vaultLocked = false,
+  /**
+   * Tin gửi PLAINTEXT tạm thời (bạn kia chưa có key) → hiện nhãn
+   * "Chưa mã hoá" để người dùng không tưởng đã được mã hoá.
+   */
+  plaintextTemp = false,
 }) {
   if (message.kind === 'system') {
     return <SystemMessage message={message} viewerRole={viewerRole} />
@@ -64,6 +72,17 @@ export const ChatMessage = memo(function ChatMessage({
             >
               <span className="h-1 w-1 rounded-full bg-white/80" />
               <span>E2E</span>
+            </div>
+          )}
+
+          {plaintextTemp && (
+            <div
+              className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-amber-100"
+              title="Tin nhắn này chưa được mã hoá vì phía bên kia chưa thiết lập khóa"
+              data-testid="chat-plaintext-temp-badge"
+            >
+              <span className="h-1 w-1 rounded-full bg-amber-200" />
+              <span>{PLAINTEXT_TEMP_LABEL}</span>
             </div>
           )}
 
@@ -133,6 +152,17 @@ export const ChatMessage = memo(function ChatMessage({
             >
               <span className="h-1 w-1 rounded-full bg-emerald-500" />
               <span>E2E</span>
+            </div>
+          )}
+
+          {plaintextTemp && (
+            <div
+              className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-amber-700"
+              title="Tin nhắn này chưa được mã hoá vì phía bên kia chưa thiết lập khóa"
+              data-testid="chat-plaintext-temp-badge"
+            >
+              <span className="h-1 w-1 rounded-full bg-amber-500" />
+              <span>{PLAINTEXT_TEMP_LABEL}</span>
             </div>
           )}
 

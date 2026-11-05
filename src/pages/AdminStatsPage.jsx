@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,14 +34,16 @@ export function AdminStatsPage() {
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const handleDelete = async (s) => {
-    if (!window.confirm(`Xoá số liệu "${s.label}"?`)) return
     try {
       await deleteMut.mutateAsync({ id: s.id })
       notify.success('Đã xoá số liệu.')
     } catch (err) {
       notify.error(err?.message || 'Không xoá được số liệu.')
+    } finally {
+      setPendingDelete(null)
     }
   }
 
@@ -105,7 +108,7 @@ export function AdminStatsPage() {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => handleDelete(s)}
+                      onClick={() => setPendingDelete(s)}
                       aria-label="Xoá"
                       variant="destructive-tinted"
                       size="sm"
@@ -129,6 +132,19 @@ export function AdminStatsPage() {
           updateMut={updateMut}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => handleDelete(pendingDelete)}
+        title="Xoá số liệu"
+        prompt={pendingDelete ? `Xoá số liệu "${pendingDelete.label}"?` : ''}
+        hint="Con số này sẽ biến mất khỏi dải số liệu ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá số liệu"
+        pendingLabel="Đang xoá…"
+        pending={deleteMut.isPending}
+        destructive
+      />
     </div>
   )
 }

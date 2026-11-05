@@ -13,6 +13,7 @@ import {
 } from '@/features/curricula/data/useMyCurricula'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
+import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
 /**
  * @file AdminCoursesPage — quản lý curriculum mẫu (treatment_curricula table).
@@ -42,6 +43,16 @@ export function AdminCoursesPage() {
   // sĩ không hiển thị ở đây; chương trình giảng dạy landing đọc qua endpoint `/courses`.
   const { data } = useCurricula({ scope: 'global' })
   const curricula = data?.curricula || []
+
+  /**
+   * Số cột HIỆU LỰC của grid curriculum — phải khớp với class grid bên dưới
+   * (`sm:grid-cols-2 lg:grid-cols-3`).
+   *
+   * `ScrollView` cần biết số cột để chia trang theo HÀNG (không cắt đôi 1
+   * hàng) — nếu không, ranh giới trang rơi giữa hàng → 1 trang vẽ 3 card,
+   * trang sau vẽ 2 card dở, và các trang dính sát nhau không có khoảng cách.
+   */
+  const gridColumns = useGridColumns({ sm: 2, md: 2, lg: 3 })
 
   const createMutation = useCreateCurriculum()
   const updateMutation = useUpdateCurriculum()
@@ -178,6 +189,7 @@ export function AdminCoursesPage() {
             label="Danh sách chương trình giảng dạy mẫu"
             height="min(70vh, 760px)"
             items={curricula}
+            columns={gridColumns}
             renderPage={(pageCurricula, _pageIndex, offset) => (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {pageCurricula.map((c, i) => (
@@ -284,6 +296,7 @@ export function AdminCoursesPage() {
                         prompt={`Xoá "${c.title}" khỏi thư viện mẫu?`}
                         hint="Chương trình giảng dạy sẽ được xoá mềm — nếu đã có tham vấn viên sao chép về kho của họ, bản sao chép vẫn dùng được."
                         onConfirm={handleConfirmDelete}
+                        destructive
                       />
                     )}
                   </div>
