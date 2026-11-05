@@ -8,13 +8,19 @@
  *
  * Pure module: không import React.
  *
- * LƯU Ý BẢO MẬT: hiện lưu private key PLAINTEXT trong IndexedDB (browser per-origin
- * sandbox). Khi production, bổ sung lớp wrap bằng passphrase session (in-memory)
- * hoặc WebAuthn assertion. Xem ADR-002 §8.3.
+ * LƯU Ý BẢO MẬT: từ v2, private key KHÔNG còn lưu plaintext. Record có shape
+ * `{ userId, keyId, version: 2, kdf, wrap, public, createdAt }` — private key
+ * đã được mã hoá AES-GCM (xem `keyVault.js`). Bản ghi v1 (plaintext) được
+ * migrate sang v2 bằng `migrateLegacyVault()`.
+ *
+ * DB_VERSION:
+ *  - 1: bản đầu, record plaintext.
+ *  - 2: thêm record mã hoá. Upgrade KHÔNG xoá dữ liệu cũ — record v1 được
+ *    đọc và migrate tường minh (giữ an toàn nếu người dùng không nhớ passphrase).
  */
 
 const DB_NAME = 'cbt-chat-keys'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const STORE = 'keys'
 
 /** @type {Promise<IDBDatabase>|null} */
@@ -28,11 +34,15 @@ function openDb() {
       return
     }
     const req = indexedDB.open(DB_NAME, DB_VERSION)
-    req.onupgradeneeded = () => {
+    req.onupgradeneeded = (event) => {
       const db = req.result
       if (!db.objectStoreNames.contains(STORE)) {
         db.createObjectStore(STORE, { keyPath: 'userId' })
       }
+      // v1 -> v2: KHÔNG xoá bản ghi cũ. Record v1 (plaintext) sẽ được migrate
+      // sang v2 (mã hoá) bởi `migrateLegacyVault()` khi người dùng nhập
+      // passphrase. Nếu xoá ở đây thì mất key của người dùng cũ.
+      void event
     }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)

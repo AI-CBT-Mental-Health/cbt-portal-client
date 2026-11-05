@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { apiFetch, httpClient } from '@/core/http/httpClient'
+import { lockVault } from '@/features/chat/domain/keyVault'
 import { useAuthStore } from '@/stores/authStore'
 
 /**
@@ -76,6 +77,7 @@ export function useRegister(opts = {}) {
 export function useLogout() {
   const push = useToastStore((s) => s.push)
   const clear = useAuthStore((s) => s.clear)
+  const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -87,6 +89,9 @@ export function useLogout() {
       })
     },
     onSettled: () => {
+      // Khoá vault TRƯỚC khi xoá user — private key đã giải mã phải biến mất
+      // khỏi RAM ngay khi đăng xuất.
+      if (user?.id) lockVault(user.id)
       clear()
       queryClient.clear()
       push('success', 'Đã đăng xuất')

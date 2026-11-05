@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,9 +12,51 @@ const saveMutation = vi.fn((variables, callbacks) => {
   callbacks?.onSuccess?.({ counselor: { ...variables.patch } })
 })
 
-function renderWithRouter(element) {
-  return renderToString(<MemoryRouter>{element}</MemoryRouter>)
+/** Hồ sơ tài khoản trả về bởi `GET /account/profile` (biệt danh chat). */
+const ACCOUNT_PROFILE = { id: 't-001', fullName: 'Trần Văn Therapist', nickname: 'Cô Linh' }
+
+const apiFetch = vi.fn(async (path, opts = {}) => {
+  if (opts.method === 'PATCH') {
+    return { profile: { ...ACCOUNT_PROFILE, ...opts.body } }
+  }
+  return { profile: ACCOUNT_PROFILE }
+})
+
+/**
+ * QueryClient mới cho mỗi lần render — không retry, không giữ cache.
+ *
+ * Profile tài khoản được pre-seed vào cache để `useAccountProfile` trả về
+ * đồng bộ ngay: nếu không, render đầu tiên chưa có `nickname` và các test
+ * sửa hồ sơ sẽ ghi đè biệt danh bằng `null`.
+ */
+function createTestQueryClient() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+  client.setQueryData(['account', 'profile'], ACCOUNT_PROFILE)
+  return client
 }
+
+function renderPage() {
+  return render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <MemoryRouter>
+        <TherapistProfilePage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+function renderWithRouter(element) {
+  return renderToString(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <MemoryRouter>{element}</MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+vi.mock('@/core/http/httpClient', () => ({
+  apiFetch: (...args) => apiFetch(...args),
+  httpClient: { request: (...args) => apiFetch(...args) },
+}))
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
@@ -128,13 +171,12 @@ describe('legacy profile value cleanup', () => {
 })
 
 describe('TherapistProfilePage — editorial style', () => {
-  beforeEach(() => saveMutation.mockClear())
+  beforeEach(() => {
+    saveMutation.mockClear()
+    apiFetch.mockClear()
+  })
   it('saves only edited overview fields through the counselor mutation', () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Nơi công tác' }), {
@@ -150,11 +192,7 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('formats session price for display and sends a numeric amount', () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
     const priceInput = screen.getByRole('textbox', { name: 'Phí mỗi buổi' })
@@ -171,11 +209,7 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('saves selected languages and session formats as arrays', async () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
     const languagePicker = screen.getByRole('button', { name: 'Ngôn ngữ' })
@@ -195,11 +229,7 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('preserves education objects when saving a newly added degree', () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Bằng cấp & Chứng chỉ' }))
     fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa bằng cấp & chứng chỉ' }))
@@ -219,11 +249,7 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('uses select controls for response time and therapist title', () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
     expect(screen.getByRole('combobox', { name: 'Thời gian phản hồi' })).toBeInTheDocument()
@@ -285,11 +311,7 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('education timeline dùng hairline divide-slate-900/[0.06]', () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Bằng cấp & Chứng chỉ' }))
     expect(screen.getByText('Thạc sĩ Tâm lý lâm sàng').closest('ol')).toHaveClass(
       'divide-slate-900/[0.06]',
@@ -297,14 +319,47 @@ describe('TherapistProfilePage — editorial style', () => {
   })
 
   it('lịch khả dụng dùng shadcn Button với aria-pressed', () => {
-    render(
-      <MemoryRouter>
-        <TherapistProfilePage />
-      </MemoryRouter>,
-    )
+    renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
     const slots = screen.getAllByRole('button', { name: /bấm để mở/ })
     expect(slots).toHaveLength(35)
     expect(slots[0]).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
+describe('TherapistProfilePage — biệt danh (nickname)', () => {
+  beforeEach(() => {
+    saveMutation.mockClear()
+    apiFetch.mockClear()
+  })
+
+  it('hiển thị biệt danh đã lưu trong ô nhập khi vào chế độ chỉnh sửa', async () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
+    const nicknameInput = await screen.findByRole('textbox', {
+      name: 'Biệt danh (hiển thị trong hộp chat)',
+    })
+    await waitFor(() => expect(nicknameInput).toHaveValue('Cô Linh'))
+  })
+
+  it('gửi PATCH /account/profile khi sửa biệt danh', async () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
+    const nicknameInput = await screen.findByRole('textbox', {
+      name: 'Biệt danh (hiển thị trong hộp chat)',
+    })
+    await waitFor(() => expect(nicknameInput).toHaveValue('Cô Linh'))
+
+    fireEvent.change(nicknameInput, { target: { value: 'Cô Mai' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu tổng quan' }))
+
+    await waitFor(() =>
+      expect(apiFetch).toHaveBeenCalledWith('/account/profile', {
+        method: 'PATCH',
+        body: { nickname: 'Cô Mai' },
+      }),
+    )
   })
 })

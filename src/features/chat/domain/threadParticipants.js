@@ -4,13 +4,19 @@
  * BE (`serializeThreadFor`) trả `clientName` cho nhân viên (bác sĩ / giám sát
  * / admin), `null` cho client; `access` = 'member' | 'observer'. Các hàm ở đây
  * chỉ đọc shape đó — không tự quyết quyền, server vẫn là nơi kiểm tra.
+ *
+ * ## Tên trong hộp chat
+ *
+ * `clientName` / `counselorName` / `supervisorName` là BIỆT DANH (nickname) do
+ * chính người dùng đặt — BE không bao giờ trả tên pháp lý cho hộp chat. Vì vậy
+ * fallback ở đây phải là nhãn chức danh / alias, TUYỆT ĐỐI không phải tên thật.
  */
 import { formatAlias } from './aliasFormat.js'
 
 const FALLBACK_COUNSELOR = 'Tham vấn viên'
 const FALLBACK_SUPERVISOR = 'Giám sát viên'
 
-/** Tên client cho nhân viên: tên thật nếu có, không thì alias ẩn danh. */
+/** Tên client cho nhân viên: biệt danh nếu có, không thì alias ẩn danh. */
 export function clientDisplayName(thread) {
   return thread?.clientName || formatAlias(thread?.clientAlias)
 }

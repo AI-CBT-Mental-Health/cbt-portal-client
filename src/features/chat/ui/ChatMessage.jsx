@@ -22,6 +22,9 @@ import { cn } from '@/lib/utils'
 
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 
+/** Placeholder cho tin nhắn mã hoá chưa giải mã được vì vault đang khoá. */
+export const ENCRYPTED_LOCKED_PLACEHOLDER = 'Tin nhắn mã hoá — mở khoá để xem'
+
 export const ChatMessage = memo(function ChatMessage({
   message,
   isOwn,
@@ -29,12 +32,18 @@ export const ChatMessage = memo(function ChatMessage({
   otherAlias = 'BN',
   viewerRole,
   peerReadAt,
+  vaultLocked = false,
 }) {
   if (message.kind === 'system') {
     return <SystemMessage message={message} viewerRole={viewerRole} />
   }
   const isEncrypted = !!(message.ciphertext && message.nonce)
-  const bodyText = isEncrypted ? (decryptedBody ?? '[Không giải mã được]') : message.body
+  // Tin mã hoá mà không giải mã được vì vault đang khoá → hiện placeholder
+  // gợi ý mở khoá, KHÔNG hiện chuỗi trông như lỗi.
+  const isPlaceholder = isEncrypted && decryptedBody == null
+  const bodyText = isEncrypted
+    ? (decryptedBody ?? (vaultLocked ? ENCRYPTED_LOCKED_PLACEHOLDER : '[Không giải mã được]'))
+    : message.body
   const time = formatSmart(message.createdAt)
   // Tin của mình được coi là đã đọc khi: server đã set `readAt`, HOẶC peer
   // đã báo đọc (`peerReadAt`) và tin được gửi trước mốc đó.
@@ -58,7 +67,9 @@ export const ChatMessage = memo(function ChatMessage({
             </div>
           )}
 
-          <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed">{bodyText}</div>
+          <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed">
+            <span className={cn(isPlaceholder && 'italic opacity-90')}>{bodyText}</span>
+          </div>
 
           <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/85">
             <span className="tabular-nums">{time}</span>
@@ -126,7 +137,7 @@ export const ChatMessage = memo(function ChatMessage({
           )}
 
           <div className="whitespace-pre-wrap pl-2 text-[14.5px] leading-relaxed text-slate-900">
-            {bodyText}
+            <span className={cn(isPlaceholder && 'italic opacity-75')}>{bodyText}</span>
           </div>
 
           <div className="mt-1 flex items-center gap-1.5 pl-2 text-[11px] text-slate-400 tabular-nums">

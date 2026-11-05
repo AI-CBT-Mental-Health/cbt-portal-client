@@ -5,10 +5,11 @@
  * Step 1: Counselor nhập passphrase (>= 8 ký tự + confirm).
  * Step 2: Hiển thị 12 từ BIP39 mnemonic — counselor PHẢI ghi lại rồi
  *         tích "Tôi đã lưu 12 từ" để tiếp tục.
- * Step 3: Setup xong → lưu private key vào IndexedDB, navigate về /therapist/chat.
+ * Step 3: Setup xong → lưu private key vào vault mã hoá trong IndexedDB,
+ *         navigate về /therapist/chat.
  *
- * Sau khi setup xong, lần sau load trang chat sẽ thấy private key trong
- * IndexedDB và dùng trực tiếp (chỉ hỏi passphrase khi recovery).
+ * Sau khi setup xong, lần sau load trang chat sẽ phải mở khoá vault bằng
+ * passphrase (private key chỉ nằm trong RAM sau khi unlock).
  *
  * Tại sao KHÔNG lưu mnemonic: mnemonic = "master recovery key". Nếu IndexedDB
  * bị attacker dump (qua XSS), mnemonic đủ để derive lại private key. Nên
@@ -32,7 +33,6 @@ import {
   postSetup,
   savePrivateKey,
   bytesToBase64,
-  base64ToBytes,
 } from '@/features/chat/domain/cryptoClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -50,6 +50,13 @@ export function KeySetupWizard() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState(false)
+
+  /**
+   * Keypair đã derive ở bước 1, giữ trong RAM (component state) cho tới bước 3.
+   * KHÔNG derive lại ở bước 3 — nếu derive lại, mnemonic sẽ khác và setup fail.
+   * @type {{mnemonic: string, recoveryHash: Uint8Array, keys: Object}|null}
+   */
+  const [bundle, setBundle] = useState(/** @type {any} */ (null))
 
   if (!user || user.role !== 'therapist') {
     return (
@@ -78,17 +85,18 @@ export function KeySetupWizard() {
     setError(null)
     setSubmitting(true)
     try {
-      // 1. Lấy challenge từ BE (salt cho Argon2id).
-      const { challenge, mode } = await getSetupChallenge(apiFetch)
+      // 1. Kiểm tra server có bật chế độ mã hoá E2E không.
+      const { mode } = await getSetupChallenge(apiFetch)
       if (mode === 'off') {
         setError('CHAT_ENCRYPTION_MODE=off trên server — không cần setup E2E key. Liên hệ admin.')
         setSubmitting(false)
         return
       }
-      // 2. Sinh keypair từ passphrase + challenge.
-      const salt = base64ToBytes(challenge)
-      const { mnemonic: newMnemonic } = await generateKeypair(passphrase, salt)
-      setMnemonic(newMnemonic)
+      // 2. Sinh keypair MỘT LẦN từ passphrase (salt cố định trong cryptoClient).
+      //    Bundle được giữ trong RAM tới bước 3.
+      const generated = await generateKeypair(passphrase)
+      setBundle(generated)
+      setMnemonic(generated.mnemonic)
       setStep(2)
     } catch (e) {
       setError(e?.message || 'Lỗi không xác định')
@@ -102,31 +110,26 @@ export function KeySetupWizard() {
       setError('Vui lòng xác nhận đã lưu 12 từ trước khi tiếp tục')
       return
     }
+    if (!bundle) {
+      setError('Phiên thiết lập đã hết hạn — vui lòng tải lại trang.')
+      return
+    }
     setError(null)
     setSubmitting(true)
     try {
-      // 1. Lấy challenge (cùng signature sẽ verify OK vì JWT + timestamp).
-      const { challenge } = await getSetupChallenge(apiFetch)
-      const salt = base64ToBytes(challenge)
-      // 2. Re-derive keypair từ mnemonic + passphrase đã lưu.
-      //    (Đã sinh ở step 1 nhưng không giữ trong memory để tránh rò rỉ.)
-      const {
-        generateKeypair: regen,
-        postSetup: post,
-        savePrivateKey: save,
-      } = await import('@/features/chat/domain/cryptoClient')
-      const { mnemonic: m, recoveryHash, keys } = await regen(passphrase, salt)
-      if (m !== mnemonic) {
-        throw new Error('Mnemonic đã thay đổi — không thể tiếp tục. Vui lòng load lại trang.')
-      }
-      // 3. Gửi pubKey + recoveryHash lên BE.
-      const { keyId } = await post(apiFetch, {
+      // 1. Dùng CHÍNH bundle đã derive ở bước 1 (không sinh lại mnemonic).
+      const { recoveryHash, keys } = bundle
+      // 2. Gửi pubKey + recoveryHash lên BE.
+      const { keyId } = await postSetup(apiFetch, {
         publicKey: bytesToBase64(keys.x25519.publicKey),
         signingPublicKey: bytesToBase64(keys.ed25519.publicKey),
         recoveryHash: bytesToBase64(recoveryHash),
       })
-      // 4. Lưu private key vào IndexedDB.
-      await save(user.id, keys, keyId)
+      // 3. Lưu private key vào vault mã hoá (IndexedDB) — KHÔNG lưu plaintext.
+      await savePrivateKey(user.id, keys, keyId, passphrase)
+      // 4. Xoá bundle khỏi RAM sau khi đã lưu.
+      setBundle(null)
+      setMnemonic('')
       setStep(3)
     } catch (e) {
       setError(e?.message || 'Setup thất bại')
@@ -296,8 +299,8 @@ export function KeySetupWizard() {
             <Alert>
               <CheckCircle2 className="h-4 w-4" />
               <AlertDescription>
-                Private key đã lưu vào IndexedDB (browser sandbox). Lần tới truy cập chat sẽ tự động
-                dùng key này.
+                Private key đã được mã hoá (AES-GCM) và lưu trong IndexedDB của trình duyệt này. Lần
+                tới truy cập chat bạn sẽ cần nhập lại mật khẩu bảo vệ để mở khoá key.
               </AlertDescription>
             </Alert>
             <Button onClick={() => navigate('/therapist/chat')} className="w-full">

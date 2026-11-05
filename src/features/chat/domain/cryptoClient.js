@@ -20,8 +20,11 @@
  * - Recovery: BIP39 12-từ mnemonic -> seed -> private key.
  *
  * LƯU Ý BẢO MẬT:
- * - Private key chỉ lưu trong IndexedDB (object store `chat-keys`), KHÔNG lưu
- *   localStorage/sessionStorage. Key được wrap bằng passphrase session trong RAM.
+ * - Private key được lưu trong IndexedDB (object store `chat-keys`) dưới dạng
+ *   ĐÃ MÃ HOÁ (AES-GCM, key derive bằng PBKDF2-SHA256 từ passphrase) — xem
+ *   `keyVault.js`. KHÔNG lưu localStorage/sessionStorage.
+ * - Private key đã giải mã chỉ nằm trong RAM (module-level Map), bị xoá khi
+ *   logout (`lockVault`).
  * - Mnemonic chỉ hiển thị 1 lần trong setup wizard — counselor PHẢI lưu lại.
  *   Sau khi đóng wizard, mnemonic KHÔNG còn trong memory.
  */
@@ -40,7 +43,7 @@ import {
 import { generateMnemonic, mnemonicToSeedSync, validateMnemonic } from '@scure/bip39'
 import { wordlist as englishWordlist } from '@scure/bip39/wordlists/english.js'
 
-import { putKey, getKey, deleteKey, listKeys } from './chatKeyDb.js'
+import { createVault, deleteVault, getUnlockedKeys, getVaultRecord, hasVault } from './keyVault.js'
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -56,6 +59,16 @@ const PBKDF2_ITERATIONS = 600_000
 /** Domain separation tag cho HKDF — tránh dùng key derive nhầm mục đích. */
 const HKDF_INFO_ENCRYPT = utf8ToBytes('cbt-chat/v1/encrypt')
 const HKDF_INFO_RECOVERY = utf8ToBytes('cbt-chat/v1/recovery')
+
+/**
+ * Salt CỐ ĐỊNH cho HKDF khi derive keypair.
+ *
+ * QUAN TRỌNG: KHÔNG được dùng challenge từ server làm salt ở đây. Challenge
+ * là giá trị ngẫu nhiên mới mỗi lần gọi → cùng một mnemonic + passphrase sẽ
+ * derive ra keypair KHÁC NHAU trên thiết bị mới → tính năng khôi phục vô dụng.
+ * Salt cố định giúp: cùng mnemonic + passphrase ⇒ luôn cùng keypair.
+ */
+const KEY_SALT = utf8ToBytes('cbt-chat/v1/key-salt')
 
 /** Master seed length từ PBKDF2 (Argon2 fallback). */
 const MASTER_SEED_BYTES = 32
@@ -126,6 +139,11 @@ async function deriveSeed(passphrase, salt) {
 
 /**
  * Sinh keypair mới từ passphrase.
+ *
+ * Deterministic: keypair chỉ phụ thuộc (passphrase, mnemonic). Salt HKDF là hằng
+ * số `KEY_SALT` — KHÔNG phải challenge từ server — để cùng một mnemonic luôn
+ * derive ra cùng một keypair trên mọi thiết bị (khôi phục hoạt động đúng).
+ *
  * Trả về:
  *  - x25519: ECDH keypair
  *  - ed25519: signing keypair
@@ -133,15 +151,11 @@ async function deriveSeed(passphrase, salt) {
  *  - recoveryHash: SHA256(mnemonic) 32 bytes (gửi lên BE)
  *
  * @param {string} passphrase — >= 8 ký tự, counselor nhập
- * @param {Uint8Array} salt — challenge từ BE
  * @returns {Promise<KeypairBundle>}
  */
-export async function generateKeypair(passphrase, salt) {
+export async function generateKeypair(passphrase) {
   if (!passphrase || passphrase.length < 8) {
     throw new Error('Passphrase phải có ít nhất 8 ký tự')
-  }
-  if (!salt || salt.length < 16) {
-    throw new Error('Salt (challenge) phải có ít nhất 16 bytes')
   }
 
   // 1. Sinh mnemonic 12 từ — đây là nguồn "secret seed" chính.
@@ -152,8 +166,9 @@ export async function generateKeypair(passphrase, salt) {
   // 3. Dùng HKDF để có 2 key domain-separated:
   //    - encryption seed (32 bytes -> X25519 private)
   //    - signing seed (32 bytes -> Ed25519 private)
-  const xSeed = hkdf(sha256, seed.slice(0, 32), salt, HKDF_INFO_ENCRYPT, 32)
-  const edSeed = hkdf(sha256, seed.slice(0, 32), salt, HKDF_INFO_RECOVERY, 32)
+  //    Salt cố định => deterministic across devices.
+  const xSeed = hkdf(sha256, seed.slice(0, 32), KEY_SALT, HKDF_INFO_ENCRYPT, 32)
+  const edSeed = hkdf(sha256, seed.slice(0, 32), KEY_SALT, HKDF_INFO_RECOVERY, 32)
 
   // 4. X25519 keypair (seeded: reuse buffer, deterministic)
   const xSk = xSeed
@@ -179,12 +194,14 @@ export async function generateKeypair(passphrase, salt) {
 /**
  * Khôi phục keypair từ 12 từ mnemonic (dùng khi counselor mất device).
  *
+ * Dùng CHUNG salt cố định `KEY_SALT` với `generateKeypair` → kết quả khớp tuyệt
+ * đối với cùng (mnemonic, passphrase).
+ *
  * @param {string} mnemonic — 12 từ BIP39
  * @param {string} passphrase — passphrase ban đầu
- * @param {Uint8Array} salt — challenge mới từ BE
  * @returns {Promise<KeypairBundle>}
  */
-export async function recoverKeypair(mnemonic, passphrase, salt) {
+export async function recoverKeypair(mnemonic, passphrase) {
   if (!validateMnemonic(mnemonic, englishWordlist)) {
     throw new Error('Mnemonic không hợp lệ (không đúng 12 từ BIP39)')
   }
@@ -192,8 +209,8 @@ export async function recoverKeypair(mnemonic, passphrase, salt) {
     throw new Error('Passphrase phải có ít nhất 8 ký tự')
   }
   const seed = mnemonicToSeedSync(mnemonic, passphrase)
-  const xSeed = hkdf(sha256, seed.slice(0, 32), salt, HKDF_INFO_ENCRYPT, 32)
-  const edSeed = hkdf(sha256, seed.slice(0, 32), salt, HKDF_INFO_RECOVERY, 32)
+  const xSeed = hkdf(sha256, seed.slice(0, 32), KEY_SALT, HKDF_INFO_ENCRYPT, 32)
+  const edSeed = hkdf(sha256, seed.slice(0, 32), KEY_SALT, HKDF_INFO_RECOVERY, 32)
   const xSk = xSeed
   const xPk = x25519.getPublicKey(xSk)
   const edSk = edSeed
@@ -409,55 +426,65 @@ export async function getCounselorPubKey(apiFetch, counselorId) {
   }
 }
 
-// ─── IndexedDB persistence cho private key ─────────────────────────────────
+// ─── Key vault (encrypted at rest) ──────────────────────────────────────────
 
 /**
- * Lưu encrypted private key vào IndexedDB.
- * Private key ở RAM chỉ khi counselor vừa nhập passphrase; sau đó wrap lại bằng
- * session key và store. Khi counselor logout → xoá.
+ * Lưu private key vào vault mã hoá (IndexedDB `cbt-chat-keys`).
  *
- * Hiện tại lưu PLAIN trong IndexedDB (vì IndexedDB là per-origin và được browser
- * sandbox). Khi có thêm lớp bảo vệ (WebAuthn / OS keychain), sẽ wrap lại.
+ * Đây là shim mỏng bọc `keyVault.createVault()`: private key KHÔNG bao giờ được
+ * ghi plaintext xuống storage — nó được wrap bằng AES-GCM với key derive từ
+ * passphrase (PBKDF2-SHA256, 310000 iterations).
  *
  * @param {string} userId — counselor ID (key trong IndexedDB)
- * @param {Object} keys
- * @param {Uint8Array} keys.x25519Private
- * @param {Uint8Array} keys.x25519Public
- * @param {Uint8Array} keys.ed25519Private
- * @param {Uint8Array} keys.ed25519Public
+ * @param {Object} keys — nhận cả 2 shape:
+ *   `{ x25519Private, x25519Public, ed25519Private, ed25519Public }` hoặc
+ *   `{ x25519: { privateKey, publicKey }, ed25519: { privateKey, publicKey } }`
  * @param {string} keyId — BE trả về từ POST /crypto/setup
+ * @param {string} passphrase — passphrase của counselor (>= 8 ký tự)
  */
-export async function savePrivateKey(userId, keys, keyId) {
-  await putKey(userId, {
-    keyId,
-    x25519Private: bytesToBase64(keys.x25519Private),
-    x25519Public: bytesToBase64(keys.x25519Public),
-    ed25519Private: bytesToBase64(keys.ed25519Private),
-    ed25519Public: bytesToBase64(keys.ed25519Public),
-    createdAt: new Date().toISOString(),
-  })
+export async function savePrivateKey(userId, keys, keyId, passphrase) {
+  return createVault({ userId, keyId, keys, passphrase })
 }
 
+/**
+ * Lấy private key đã giải mã từ vault.
+ *
+ * YÊU CẦU vault phải đang UNLOCK (đã gọi `unlockVault(userId, passphrase)`),
+ * nếu không sẽ trả `null` — private key chỉ nằm trong RAM sau khi unlock.
+ *
+ * @param {string} userId
+ * @returns {Promise<{keyId: string, x25519Private: Uint8Array, x25519Public: Uint8Array, ed25519Private: Uint8Array, ed25519Public: Uint8Array, createdAt: string}|null>}
+ */
 export async function loadPrivateKey(userId) {
-  const row = await getKey(userId)
-  if (!row) return null
+  const record = await getVaultRecord(userId)
+  if (!record) return null
+  const unlocked = getUnlockedKeys(userId)
+  if (!unlocked) return null
   return {
-    keyId: row.keyId,
-    x25519Private: base64ToBytes(row.x25519Private),
-    x25519Public: base64ToBytes(row.x25519Public),
-    ed25519Private: base64ToBytes(row.ed25519Private),
-    ed25519Public: base64ToBytes(row.ed25519Public),
-    createdAt: row.createdAt,
+    keyId: record.keyId,
+    x25519Private: unlocked.x25519Private,
+    x25519Public: record.public?.x25519 ? base64ToBytes(record.public.x25519) : null,
+    ed25519Private: unlocked.ed25519Private,
+    ed25519Public: record.public?.ed25519 ? base64ToBytes(record.public.ed25519) : null,
+    createdAt: record.createdAt,
   }
 }
 
+/**
+ * Xoá vault của user (kèm phần đã giải mã trong RAM).
+ *
+ * @param {string} userId
+ */
 export async function clearPrivateKey(userId) {
-  await deleteKey(userId)
+  await deleteVault(userId)
 }
 
+/**
+ * @param {string} userId
+ * @returns {Promise<boolean>}
+ */
 export async function hasPrivateKey(userId) {
-  const ids = await listKeys()
-  return ids.includes(userId)
+  return hasVault(userId)
 }
 
 // ─── SHA256 helper (cho recovery hash local test) ──────────────────────────

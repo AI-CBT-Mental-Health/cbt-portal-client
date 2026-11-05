@@ -37,6 +37,7 @@ import {
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 
 import { ChatMessage } from './ChatMessage.jsx'
+import { ChatUnlockGate } from './ChatUnlockGate.jsx'
 
 import { Button, Textarea } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore.js'
@@ -87,7 +88,11 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
     socket,
     peerReadAt,
   } = useChatSocket(threadId, currentUserId, authToken)
-  const { strategy, send: sendE2E } = useE2EChat(thread, currentUserId, socket, connected)
+  const {
+    strategy,
+    send: sendE2E,
+    refreshStrategy,
+  } = useE2EChat(thread, currentUserId, socket, connected)
   const markReadMut = useMarkThreadRead()
   const viewerRole = useAuthStore((s) => s.user?.role || null)
 
@@ -160,18 +165,21 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   }, [])
 
   const handleSend = useCallback(() => {
+    // FAIL-CLOSED: vault đang khoá (hoặc strategy chưa xác định xong) → KHÔNG
+    // gửi, tuyệt đối không rơi về plaintext. Người dùng phải mở khoá key
+    // trước (cổng mở khoá hiện ngay trong vùng composer).
+    if (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext') return
+
     const validation = validateMessageBody(input)
     if (!validation.valid) {
       alert(validation.error)
       return
     }
     const clientMessageId = crypto.randomUUID()
-    let sent
-    if (strategy.kind === 'encrypted') {
-      sent = sendE2E(input.trim(), clientMessageId)
-    } else {
-      sent = sendMessage(input.trim(), clientMessageId)
-    }
+    const sent =
+      strategy.kind === 'encrypted'
+        ? sendE2E(input.trim(), clientMessageId).ok
+        : sendMessage(input.trim(), clientMessageId)
     if (sent) {
       setInput('')
       emitTyping('stop')
@@ -204,7 +212,13 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   // bệnh nhân (tên thật nếu BE cho phép, không thì alias).
   const otherAlias = thread ? peerDisplayName(thread, currentUserId) : 'Bệnh nhân'
   const encryptionBadge = strategy.kind === 'encrypted'
-  const canSend = connected && input.trim().length > 0
+  // Vault đang khoá → không được gửi (fail-closed). Nút gửi bị disable, kèm
+  // gợi ý tiếng Việt yêu cầu mở khoá.
+  const vaultLocked = strategy.kind === 'locked'
+  // Strategy chưa xác định xong → cũng không gửi (fail-closed), nhưng chưa
+  // hiện cổng mở khoá vì chưa biết user có key hay không.
+  const strategyPending = strategy.kind === 'pending'
+  const canSend = connected && input.trim().length > 0 && !vaultLocked && !strategyPending
   const inputExceedsWarn = input.length > MESSAGE_LENGTH_WARN_THRESHOLD
 
   return (
@@ -267,6 +281,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                         otherAlias={showAlias ? senderName : undefined}
                         viewerRole={viewerRole}
                         peerReadAt={peerReadAt}
+                        vaultLocked={vaultLocked || strategyPending}
                       />
                     </div>
                   )
@@ -320,6 +335,15 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                 )}
               </div>
               <div className="flex items-center gap-2.5">
+                {vaultLocked && (
+                  <span
+                    className="inline-flex items-center gap-1 font-semibold text-brand-700"
+                    data-testid="chat-locked-hint"
+                  >
+                    <Lock className="h-2.5 w-2.5" />
+                    Nhập mật khẩu mã hoá để gửi tin
+                  </span>
+                )}
                 {inputExceedsWarn && (
                   <span
                     className="inline-flex items-center gap-1 text-amber-700"
@@ -331,6 +355,13 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                 )}
               </div>
             </div>
+
+            {/* Cổng mở khoá — chỉ hiện khi vault đang khoá. */}
+            {vaultLocked && (
+              <div className="mb-2.5">
+                <ChatUnlockGate userId={currentUserId} onUnlocked={refreshStrategy} />
+              </div>
+            )}
 
             {/* iOS-style pill composer: the field and the round send button share
               one capsule; send only lights up once there is something to send. */}

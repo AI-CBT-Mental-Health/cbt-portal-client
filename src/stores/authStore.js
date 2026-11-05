@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { lockVault } from '@/features/chat/domain/keyVault'
+
 /**
  * @file Auth store — chỉ giữ thông tin user hiển thị, KHÔNG giữ token.
  *
@@ -22,14 +24,22 @@ import { persist } from 'zustand/middleware'
 
 export const useAuthStore = create()(
   persist(
-    (set) => ({
+    (set, get) => ({
       /** @type {AuthUser|null} */
       user: null,
 
       setUser: (user) => set({ user: user ?? null }),
 
-      /** Đăng xuất phía client: xoá cache, cookie sẽ bị BE thu hồi qua API. */
-      clear: () => set({ user: null }),
+      /**
+       * Đăng xuất phía client: xoá cache user VÀ khoá vault (xoá private key
+       * đã giải mã khỏi RAM). Vault vẫn còn trong IndexedDB (đã mã hoá) nhưng
+       * cần passphrase để mở lại.
+       */
+      clear: () => {
+        const current = get().user
+        if (current?.id) lockVault(current.id)
+        set({ user: null })
+      },
     }),
     {
       name: 'cbt-auth',

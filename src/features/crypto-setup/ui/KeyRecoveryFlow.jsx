@@ -26,11 +26,9 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { apiFetch } from '@/core/http/httpClient'
 import {
   recoverKeypair,
-  getRecoveryChallenge,
   postRecovery,
   savePrivateKey,
   bytesToBase64,
-  base64ToBytes,
 } from '@/features/chat/domain/cryptoClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -48,9 +46,7 @@ export function KeyRecoveryFlow() {
 
   if (!user || user.role !== 'therapist') {
     return (
-      <div className="p-8 text-center text-sm text-gray-500">
-        Trang này chỉ dành cho counselor.
-      </div>
+      <div className="p-8 text-center text-sm text-gray-500">Trang này chỉ dành cho counselor.</div>
     )
   }
 
@@ -71,24 +67,24 @@ export function KeyRecoveryFlow() {
   async function handleSubmit() {
     setError(null)
     if (!isFormValid()) {
-      setError(`Vui lòng nhập đủ ${MNEMONIC_WORD_COUNT} từ và mật khẩu bảo vệ (>= ${MIN_PASSPHRASE_LENGTH} ký tự)`)
+      setError(
+        `Vui lòng nhập đủ ${MNEMONIC_WORD_COUNT} từ và mật khẩu bảo vệ (>= ${MIN_PASSPHRASE_LENGTH} ký tự)`,
+      )
       return
     }
     setSubmitting(true)
     try {
-      // 1. Lấy challenge mới từ BE
-      const { challenge } = await getRecoveryChallenge(apiFetch)
-      const salt = base64ToBytes(challenge)
-      // 2. Derive keypair từ mnemonic + passphrase
+      // 1. Derive keypair từ mnemonic + passphrase (salt cố định → luôn khớp với
+      //    keypair gốc, kể cả trên máy khác).
       const phrase = mnemonic.join(' ')
-      const { recoveryHash, keys } = await recoverKeypair(phrase, passphrase, salt)
-      // 3. Gửi pubKey + recoveryHash lên BE — BE so sánh với stored hash
+      const { recoveryHash, keys } = await recoverKeypair(phrase, passphrase)
+      // 2. Gửi pubKey + recoveryHash lên BE — BE so sánh với stored hash
       const { keyId } = await postRecovery(apiFetch, {
         publicKey: bytesToBase64(keys.x25519.publicKey),
         recoveryHash: bytesToBase64(recoveryHash),
       })
-      // 4. Lưu private key vào IndexedDB (overwrite nếu đã có)
-      await savePrivateKey(user.id, keys, keyId)
+      // 3. Lưu vào vault mã hoá (overwrite nếu đã có) — KHÔNG lưu plaintext.
+      await savePrivateKey(user.id, keys, keyId, passphrase)
       setDone(true)
     } catch (e) {
       const msg = e?.response?.data?.error?.message || e?.message || 'Khôi phục thất bại'
@@ -112,8 +108,8 @@ export function KeyRecoveryFlow() {
             <Alert>
               <CheckCircle2 className="h-4 w-4" />
               <AlertDescription>
-                Bạn có thể tiếp tục chat. Lịch sử chat cũ sẽ tự động giải mã với
-                key mới này (cùng keypair như trước, chỉ thay đổi storage location).
+                Bạn có thể tiếp tục chat. Lịch sử chat cũ sẽ tự động giải mã với key mới này (cùng
+                keypair như trước, chỉ thay đổi storage location).
               </AlertDescription>
             </Alert>
             <Button onClick={() => navigate('/therapist/chat')} className="w-full">
@@ -185,16 +181,12 @@ export function KeyRecoveryFlow() {
           <Alert variant="warning">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              Mỗi lần nhập sai sẽ được ghi log audit ở server. Nếu bạn nhập sai
-              nhiều lần, supervisor có thể được thông báo.
+              Mỗi lần nhập sai sẽ được ghi log audit ở server. Nếu bạn nhập sai nhiều lần,
+              supervisor có thể được thông báo.
             </AlertDescription>
           </Alert>
 
-          <Button
-            onClick={handleSubmit}
-            disabled={!isFormValid() || submitting}
-            className="w-full"
-          >
+          <Button onClick={handleSubmit} disabled={!isFormValid() || submitting} className="w-full">
             {submitting ? 'Đang khôi phục...' : 'Khôi phục key'}
           </Button>
         </CardContent>
