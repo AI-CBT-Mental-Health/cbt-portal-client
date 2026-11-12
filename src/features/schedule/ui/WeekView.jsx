@@ -3,9 +3,10 @@
  * - Drag-to-move: kéo card → cập nhật scheduledAt
  * - Drag-to-resize: kéo edge dưới → cập nhật duration
  * - Click-to-edit: click card → mở SessionDetailModal
+ * - Click-to-create: click ô TRỐNG → mở form tạo buổi hẹn ở giờ đó
  */
 
-import { useDraggable, useDroppable } from '@dnd-kit/core'
+import { useDraggable, useDroppable, useDndContext } from '@dnd-kit/core'
 import { useMemo } from 'react'
 
 import { SessionEvent } from './SessionEvent'
@@ -19,7 +20,7 @@ const END_HOUR = 22 // 10 PM
 const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i)
 const DAYS_VN = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
-export function WeekView({ date, sessions, conflicts, onSessionClick }) {
+export function WeekView({ date, sessions, conflicts, onSessionClick, onEmptySlotClick }) {
   const days = useMemo(() => weekDays(date), [date])
 
   const sessionsByDay = useMemo(() => {
@@ -98,6 +99,7 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
               sessions={daySessions}
               conflictingIds={conflictingIds}
               onSessionClick={onSessionClick}
+              onEmptySlotClick={onEmptySlotClick}
             />
           )
         })}
@@ -106,11 +108,11 @@ export function WeekView({ date, sessions, conflicts, onSessionClick }) {
   )
 }
 
-function DayColumn({ day, sessions, conflictingIds, onSessionClick }) {
+function DayColumn({ day, sessions, conflictingIds, onSessionClick, onEmptySlotClick }) {
   return (
     <div className="relative border-l border-slate-900/[0.06]">
       {HOURS.map((h) => (
-        <TimeSlot key={h} day={day} hour={h} />
+        <TimeSlot key={h} day={day} hour={h} onEmptySlotClick={onEmptySlotClick} />
       ))}
       {/* Render positioned events */}
       {sessions.map((s) => {
@@ -134,18 +136,45 @@ function DayColumn({ day, sessions, conflictingIds, onSessionClick }) {
   )
 }
 
-function TimeSlot({ day, hour }) {
+/**
+ * Ô trống trên lịch — bấm để tạo buổi hẹn mới ở giờ đó.
+ *
+ * VỚI DRAG-TO-MOVE: ô này cũng là droppable target (kéo card tới đây để đổi
+ * giờ). Nếu bấm cũng mở form tạo thì sau khi thả card, sự kiện `click` do
+ * trình duyệt sinh ra có thể mở nhầm form tạo. Vì vậy chỉ mở form khi
+ * KHÔNG có drag nào đang diễn ra (`useDndContext().active` rỗng).
+ */
+function TimeSlot({ day, hour, onEmptySlotClick }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `slot-${day.toDateString()}-${hour}`,
     data: { day, hour },
   })
+  const { active } = useDndContext()
+
+  const handleClick = () => {
+    if (active) return
+    onEmptySlotClick?.(day, hour)
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    if (active) return
+    onEmptySlotClick?.(day, hour)
+  }
 
   return (
     <div
       ref={setNodeRef}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={`Tạo buổi hẹn lúc ${String(hour).padStart(2, '0')}:00`}
       className={cn(
         'border-t border-slate-900/[0.06] transition-colors',
         isOver && 'bg-brand-600/[0.08]',
+        onEmptySlotClick && 'cursor-pointer hover:bg-brand-600/[0.04]',
       )}
       style={{ height: `${HOUR_HEIGHT}px` }}
     />

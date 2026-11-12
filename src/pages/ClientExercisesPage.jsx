@@ -9,13 +9,16 @@ import {
   SelectValue,
 } from '@/components/ui'
 import { formatDate } from '@/core/format'
-import { useMyExercisesList } from '@/features/clinical/data/useMyExercises'
+import { useMyHomework } from '@/features/exercises/data/useMyHomework'
 import { daysUntilDue, dueTone, isActive, isDone } from '@/features/exercises/domain/exercises'
 import { NextExerciseHero } from '@/features/exercises/ui/NextExerciseHero'
+import { SourceBadge } from '@/features/exercises/ui/SourceBadge'
 import { StatusPill } from '@/features/exercises/ui/StatusPill'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { SegmentedControl } from '@/shared/components/SegmentedControl'
+import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
 const ID_PREFIX = 'exercises'
 
@@ -77,13 +80,16 @@ function MyExercises({ active, total, done, isLoading }) {
               const overdue = dueTone(days) === 'overdue'
               return (
                 <li
-                  key={hw.id}
+                  key={`${hw.source}-${hw.id}`}
                   className="flex items-center justify-between gap-4 px-4 py-4 sm:px-5"
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-[15px] font-semibold text-slate-900">
-                      {hw.title}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="truncate text-[15px] font-semibold text-slate-900">
+                        {hw.title}
+                      </h3>
+                      <SourceBadge source={hw.source} />
+                    </div>
                     <p className="mt-0.5 text-sm text-slate-600">
                       {typeof hw.sessionNumber === 'number' ? `Buổi ${hw.sessionNumber} · ` : ''}
                       {hw.dueDate ? (
@@ -109,6 +115,16 @@ function MyExercises({ active, total, done, isLoading }) {
 
 /* ──────────── Thư viện ──────────── */
 function Library({ filtered, search, setSearch, category, setCategory, categories }) {
+  /**
+   * Số cột HIỆU LỰC của grid — phải khớp CHÍNH XÁC với class grid bên dưới
+   * (`sm:grid-cols-2`). `ScrollView` cần biết số cột để chia trang theo HÀNG
+   * (không cắt đôi 1 hàng) — nếu không, ranh giới trang rơi giữa hàng → 1
+   * trang vẽ 2 card, trang sau vẽ 1 card dở, và các trang dính sát nhau.
+   *
+   * `sm` = 640px → từ 640px trở lên là 2 cột; dưới 640px là 1 cột.
+   */
+  const gridColumns = useGridColumns({ sm: 2 })
+
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
@@ -142,20 +158,34 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
           Thử từ khoá khác hoặc chọn lại danh mục.
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2" role="list">
-          {filtered.map((h) => (
-            <li key={h.id} className="cbt-surface flex flex-col p-5">
-              <span className="text-xs font-semibold text-brand-700">
-                {categoryLabel(h.category)}
-              </span>
-              <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em] text-slate-900">
-                {h.title}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{h.description}</p>
-              {h.duration ? <p className="mt-4 text-xs text-slate-500">{h.duration}</p> : null}
-            </li>
-          ))}
-        </ul>
+        <ScrollView
+          label="Thư viện worksheet"
+          height="min(70vh, 640px)"
+          items={filtered}
+          columns={gridColumns}
+          renderPage={(pageHandouts, _pageIndex, offset) => (
+            <ul className="grid gap-4 sm:grid-cols-2" role="list">
+              {pageHandouts.map((h, i) => (
+                <li
+                  key={h.id}
+                  className="cbt-surface ed-rise flex flex-col p-5"
+                  style={{ animationDelay: `${offset + i * 50}ms` }}
+                >
+                  <span className="text-xs font-semibold text-brand-700">
+                    {categoryLabel(h.category)}
+                  </span>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em] text-slate-900">
+                    {h.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                    {h.description}
+                  </p>
+                  {h.duration ? <p className="mt-4 text-xs text-slate-500">{h.duration}</p> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        />
       )}
     </div>
   )
@@ -182,12 +212,16 @@ function Submitted({ exercises, isLoading }) {
   return (
     <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
       {exercises.map((ex) => {
-        const hasScore = ex.status === 'graded' && typeof ex.gradeScore === 'number'
+        // Bài tập chấm theo điểm (`gradeScore`, có nhận xét); bài kiểm tra chấm
+        // theo % (`score`, không có nhận xét). Gộp về 1 trường để hiển thị.
+        const score = typeof ex.gradeScore === 'number' ? ex.gradeScore : ex.score
+        const hasScore = typeof score === 'number'
         return (
-          <li key={ex.id} className="flex items-start gap-4 px-4 py-4 sm:px-5">
+          <li key={`${ex.source}-${ex.id}`} className="flex items-start gap-4 px-4 py-4 sm:px-5">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h3 className="text-[15px] font-semibold text-slate-900">{ex.title}</h3>
+                <SourceBadge source={ex.source} />
                 {!hasScore && <StatusPill status={ex.status} />}
               </div>
               <p className="mt-0.5 text-sm text-slate-600">
@@ -202,9 +236,9 @@ function Submitted({ exercises, isLoading }) {
             {hasScore ? (
               <div className="shrink-0 text-right">
                 <div
-                  className={`text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums ${gradeTone(ex.gradeScore)}`}
+                  className={`text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums ${gradeTone(score)}`}
                 >
-                  {ex.gradeScore}
+                  {score}
                 </div>
                 <div className="mt-1 text-xs text-slate-500">/ 100</div>
               </div>
@@ -225,27 +259,33 @@ function Submitted({ exercises, isLoading }) {
  *
  * Ba phần trong một segmented control: "Của tôi" (bài đang cần làm), "Thư viện"
  * (worksheet mẫu có tìm kiếm + lọc), "Đã nộp" (bài đã nộp kèm điểm và nhận xét
- * thật từ tham vấn viên). Dữ liệu: `GET /exercises` và `GET /handouts`.
+ * thật từ tham vấn viên).
+ *
+ * NGUỒN DỮ LIỆU ĐÃ GỘP: bài được giao đến từ 2 module khác nhau —
+ * bài tập (`GET /exercises`) và bài kiểm tra (`GET /quizzes/assignments`).
+ * Hook `useMyHomework` chuẩn hoá cả 2 về 1 shape (status + title), nên trang
+ * này chỉ làm việc với 1 danh sách. Badge nguồn vẫn giữ để bệnh nhân hiểu
+ * đây là 2 loại bài khác nhau nhưng cùng nằm ở chỗ "bài được giao".
  */
 export function ClientExercisesPage() {
   const [view, setView] = useState('mine')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { data } = useHandouts()
-  const { exercises, isLoading } = useMyExercisesList()
+  const { homework, isLoading } = useMyHomework()
 
   // Identity ổn định cho các useMemo bên dưới (react-hooks/exhaustive-deps).
   const allHandouts = useMemo(() => data?.handouts || [], [data])
 
-  const active = useMemo(() => exercises.filter(isActive), [exercises])
+  const active = useMemo(() => homework.filter(isActive), [homework])
   const done = useMemo(
     () =>
-      exercises
+      homework
         .filter(isDone)
         .sort(
           (a, b) => new Date(b.submittedAt ?? 0).getTime() - new Date(a.submittedAt ?? 0).getTime(),
         ),
-    [exercises],
+    [homework],
   )
 
   const filtered = useMemo(() => {
@@ -294,7 +334,7 @@ export function ClientExercisesPage() {
         {view === 'mine' && (
           <MyExercises
             active={active}
-            total={exercises.length}
+            total={homework.length}
             done={done.length}
             isLoading={isLoading}
           />

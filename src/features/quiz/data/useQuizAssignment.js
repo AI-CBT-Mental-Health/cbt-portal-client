@@ -92,13 +92,13 @@ export function useQuizAssignment() {
           await assign.mutateAsync({
             quizId,
             clientIds,
-            clientName: group.clients[0]?.fullName || null,
+            clientName: group.clients[0]?.displayName || null,
             courseId: group.courseId || null,
             sessionId: group.sessionNumber ?? null,
             dueDate: assignment.dueDate || null,
           })
           delivered += clientIds.length
-          names.push(...group.clients.map((c) => c.fullName).filter(Boolean))
+          names.push(...group.clients.map((c) => c.displayName).filter(Boolean))
         } catch {
           // Dừng ngay: báo đúng số đã giao thay vì thành công giả.
           push(

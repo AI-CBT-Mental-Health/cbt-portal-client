@@ -20,7 +20,6 @@
  * @param {string} props.currentUserRole
  * @param {string} [props.currentUserId] — để xác định người nhận cuộc gọi
  * @param {function} [props.onAssigned]
- * @param {string} [props.clientFullName]
  */
 import { Eye, FileText, Inbox, Phone } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -30,7 +29,7 @@ import { isCallBusy } from '../domain/callState.js'
 import { formatPresenceLabel } from '../domain/presence.js'
 import {
   callPeerOf,
-  clientDisplayName,
+  threadClientName,
   isObserverThread,
   peerDisplayName,
 } from '../domain/threadParticipants.js'
@@ -52,7 +51,6 @@ export function ChatThreadHeader({
   currentUserRole,
   currentUserId,
   onAssigned,
-  clientFullName,
   peerPresence,
 }) {
   const isStaff = currentUserRole !== 'client'
@@ -63,9 +61,7 @@ export function ChatThreadHeader({
   const isSupervision = thread?.kind === 'supervision'
   const navigate = useNavigate()
   const setOpenClient = useDossierStore((s) => s.setOpenClient)
-  const displayName = isStaff
-    ? clientDisplayName(thread)
-    : clientFullName || peerDisplayName(thread, currentUserId)
+  const displayName = isStaff ? threadClientName(thread) : peerDisplayName(thread, currentUserId)
   const initials = avatarInitials(isStaff ? thread.clientName || thread.clientAlias : displayName)
   const clearActiveThread = useActiveThreadStore((s) => s.clear)
 

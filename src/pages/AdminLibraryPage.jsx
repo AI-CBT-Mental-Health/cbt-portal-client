@@ -30,8 +30,12 @@ import {
   EditorialHero,
   EditorialSection,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { notify } from '@/components/ui/notify'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import {
+  useBulkDeleteHandouts,
   useCreateHandout,
   useDeleteHandout,
   useHandouts,
@@ -96,6 +100,12 @@ export function AdminLibraryPage() {
   // `confirmingId` = id handout dang can xac nhan xoa.
   const [confirmingId, setConfirmingId] = useState(null)
 
+  const bulk = useBulkDelete({
+    useBulkRemove: useBulkDeleteHandouts,
+    itemIds: handouts.map((h) => String(h.id)),
+    itemLabel: 'handout',
+  })
+
   const openCreate = () => setEditing({ handout: null })
   const openEdit = (h) => setEditing({ handout: h })
   const closeEditor = () => setEditing(null)
@@ -156,6 +166,17 @@ export function AdminLibraryPage() {
         meta={`${handouts.length} tài liệu`}
         animationDelay={320}
       >
+        <BulkSelectBar
+          selectedCount={bulk.count}
+          totalCount={handouts.length}
+          allSelected={bulk.allSelected}
+          someSelected={bulk.someSelected}
+          onToggleAll={bulk.toggleAll}
+          onClear={bulk.clear}
+          onDelete={bulk.openConfirm}
+          isDeleting={bulk.isPending}
+          itemLabel="handout"
+        />
         <ScrollView
           label="Danh sách handout"
           height="min(70vh, 760px)"
@@ -198,6 +219,14 @@ export function AdminLibraryPage() {
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
+                    </div>
+
+                    <div className="absolute left-3 top-3">
+                      <BulkSelectCheckbox
+                        checked={bulk.isSelected(String(h.id))}
+                        onCheckedChange={() => bulk.toggle(String(h.id))}
+                        label={`Chọn handout: ${h.title}`}
+                      />
                     </div>
 
                     <CardHeader className="flex-row items-start gap-3 space-y-0 p-0 pr-8">
@@ -303,6 +332,19 @@ export function AdminLibraryPage() {
             />
           )
         })()}
+
+      <ConfirmAction
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        confirmLabel={`Xoá ${bulk.count} handout`}
+        pendingLabel="Đang xoá…"
+        title={`Xoá ${bulk.count} handout`}
+        prompt={`Xoá ${bulk.count} handout đã chọn khỏi thư viện?`}
+        hint="Bài tập đã giao cho bệnh nhân vẫn giữ nguyên — chỉ xoá mẫu trong thư viện."
+        pending={bulk.isPending}
+        destructive
+      />
     </div>
   )
 }

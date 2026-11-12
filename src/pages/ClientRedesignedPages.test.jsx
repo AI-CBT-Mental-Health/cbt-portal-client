@@ -4,18 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { ClientArticlesPage } from './ClientArticlesPage'
 import { ClientCurriculumPage } from './ClientCurriculumPage'
-import { ClientQuizzesPage } from './ClientQuizzesPage'
 
 function render(element) {
   return renderToString(<MemoryRouter>{element}</MemoryRouter>).replace(/<!--.*?-->/g, '')
 }
-
-const ASSIGNMENTS = [
-  { id: 'a1', quizTitle: 'Quiz chưa làm', dueDate: '2099-01-01', status: 'assigned' },
-  { id: 'a2', quizTitle: 'Quiz đang làm', dueDate: '2099-01-01', status: 'in_progress' },
-  { id: 'a3', quizTitle: 'Quiz xong', dueDate: '2099-01-01', status: 'completed', score: 88 },
-  { id: 'a4', quizTitle: 'Quiz trễ hạn', dueDate: '2000-01-01', status: 'assigned' },
-]
 
 const ARTICLES = [
   {
@@ -50,10 +42,6 @@ const CURRICULUM = {
   ],
 }
 
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
-  useMyAssignments: () => ({ assignments: ASSIGNMENTS, isLoading: false }),
-}))
-
 vi.mock('@/features/articles/data/useArticles', () => ({
   useArticles: () => ({ data: ARTICLES, isLoading: false }),
 }))
@@ -78,30 +66,6 @@ vi.mock('@/features/curricula/data/useSessionStudy', () => ({
 vi.mock('@/stores/authStore', () => ({
   useAuthStore: (selector) => selector({ user: { id: 'u1' } }),
 }))
-
-describe('ClientQuizzesPage', () => {
-  it('gom assignment vào ba nhóm và hiện badge trạng thái', () => {
-    const html = render(<ClientQuizzesPage />)
-    expect(html).toContain('Quiz chưa làm')
-    expect(html).toContain('Quiz đang làm')
-    expect(html).toContain('Quiz xong')
-    expect(html).toContain('Điểm: 88%')
-  })
-
-  it('bài quá hạn hiện badge Quá hạn', () => {
-    expect(render(<ClientQuizzesPage />)).toContain('Quá hạn')
-  })
-
-  it('mỗi nhóm là danh sách có role="list" và link tới bài làm', () => {
-    const html = render(<ClientQuizzesPage />)
-    expect(html).toContain('role="list"')
-    expect(html).toContain('href="/client/quizzes/a1"')
-  })
-
-  it('không còn inject <style> inline', () => {
-    expect(render(<ClientQuizzesPage />)).not.toContain('<style')
-  })
-})
 
 describe('ClientArticlesPage', () => {
   it('bài đầu là bài nổi bật, bài còn lại là thẻ trong danh sách', () => {

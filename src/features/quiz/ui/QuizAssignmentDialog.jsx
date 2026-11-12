@@ -49,6 +49,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
@@ -199,7 +200,12 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
     // Bệnh nhân chưa rõ chương trình nào → bắt buộc bác sĩ chọn, không cho giao mù.
     const missing = selected.filter((id) => !placementFor(id).courseId)
     if (missing.length > 0) {
-      const names = missing.map((id) => myClients.find((c) => c.id === id)?.fullName).filter(Boolean)
+      const names = missing
+        .map((id) => {
+          const client = myClients.find((c) => c.id === id)
+          return client ? clientDisplayName(client) : null
+        })
+        .filter(Boolean)
       setError(
         `Chưa rõ chương trình đang trị của: ${names.join(', ')}. Hãy chọn chương trình cho họ trước khi giao.`,
       )
@@ -233,7 +239,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
           sessionNumber: p.sessionNumber ? Number(p.sessionNumber) : undefined,
         })
       }
-      groups.get(key).clients.push({ id: c?.id || id, fullName: c?.fullName || '' })
+      groups.get(key).clients.push({ id: c?.id || id, displayName: c ? clientDisplayName(c) : '' })
     }
     onSubmit?.(quiz, {
       deliveries: [...groups.values()],
@@ -242,9 +248,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
     onClose?.()
   }
 
-  const title = courseContext?.title
-    ? `Tạo bài tập cho "${courseContext.title}"`
-    : 'Tạo bài tập'
+  const title = courseContext?.title ? `Tạo bài tập cho "${courseContext.title}"` : 'Tạo bài tập'
 
   if (!open) return null
 
@@ -278,7 +282,11 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                     {i < stepIndex ? <Check className="h-3 w-3" /> : <span>{i + 1}</span>}
                     {s.label}
                   </span>
-                  {i < STEPS.length - 1 && <span className="text-slate-400" aria-hidden="true">›</span>}
+                  {i < STEPS.length - 1 && (
+                    <span className="text-slate-400" aria-hidden="true">
+                      ›
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>
@@ -312,7 +320,12 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                 <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-brand-600/[0.06] p-3 text-xs">
                   <Calendar className="h-4 w-4 shrink-0 text-brand-600" />
                   <span className="font-semibold">Buổi hẹn này đã gắn sẵn:</span>
-                  <Badge variant="brand">{curricula.find((x) => x.id === courseContext.enrollment.courseId)?.shortTitle || curricula.find((x) => x.id === courseContext.enrollment.courseId)?.title || 'Chương trình'}</Badge>
+                  <Badge variant="brand">
+                    {curricula.find((x) => x.id === courseContext.enrollment.courseId)
+                      ?.shortTitle ||
+                      curricula.find((x) => x.id === courseContext.enrollment.courseId)?.title ||
+                      'Chương trình'}
+                  </Badge>
                   {courseContext.enrollment.sessionNumber ? (
                     <Badge variant="info">Buổi {courseContext.enrollment.sessionNumber}</Badge>
                   ) : null}
@@ -331,7 +344,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                     {myClients.map((c) => {
                       const checked = selected.includes(c.id)
                       const inputId = `qa-client-${c.id}`
-                      const clientName = c.fullName || c.name || 'Bệnh nhân'
+                      const clientName = clientDisplayName(c)
                       const p = placementFor(c.id)
                       const rows = enrollmentsByClient[c.id] || []
                       const current = curricula.find((x) => x.id === p.courseId)
@@ -354,7 +367,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
                           />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">
-                              {c.fullName || c.name}
+                              {clientName}
                             </span>
                             <span className="block text-[11px] text-[var(--color-muted)]">
                               {c.severity ? `Mức độ: ${c.severity}` : 'Bệnh nhân'}
@@ -395,7 +408,9 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
               </div>
 
               {error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{error}</p>
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                  {error}
+                </p>
               )}
             </div>
           )}
@@ -415,7 +430,10 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
             QuizBuilder tự quản lý nút của nó. */}
         {step !== 'builder' && (
           <div className="flex items-center justify-between gap-2 border-t border-slate-900/[0.06] bg-slate-50/80 px-5 py-4">
-            <Button variant="tinted" onClick={() => setStep(stepIndex === 2 ? 'clients' : 'builder')}>
+            <Button
+              variant="tinted"
+              onClick={() => setStep(stepIndex === 2 ? 'clients' : 'builder')}
+            >
               <ArrowLeft aria-hidden="true" /> Quay lại
             </Button>
             {step === 'clients' ? (
@@ -468,7 +486,10 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
 
   return (
     <div className="mt-1.5 space-y-1.5 rounded-md border border-brand-200 bg-white/70 p-2">
-      <label htmlFor={`${baseId}-course`} className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]">
+      <label
+        htmlFor={`${baseId}-course`}
+        className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]"
+      >
         <GraduationCap className="h-3 w-3" aria-hidden="true" />
         Chương trình đang trị
       </label>
@@ -477,10 +498,7 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
         value={value.courseId}
         onValueChange={(v) => onChange({ courseId: v, sessionNumber: '' })}
       >
-        <SelectTrigger
-          id={`${baseId}-course`}
-          className="cbt-input-pill h-8 w-full text-xs"
-        >
+        <SelectTrigger id={`${baseId}-course`} className="cbt-input-pill h-8 w-full text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -493,7 +511,10 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
         </SelectContent>
       </Select>
 
-      <label htmlFor={`${baseId}-session`} className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]">
+      <label
+        htmlFor={`${baseId}-session`}
+        className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]"
+      >
         <BookOpen className="h-3 w-3" aria-hidden="true" />
         Buổi học
       </label>
@@ -503,10 +524,7 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
         onValueChange={(v) => onChange({ sessionNumber: v })}
         disabled={sessions.length === 0}
       >
-        <SelectTrigger
-          id={`${baseId}-session`}
-          className="cbt-input-pill h-8 w-full text-xs"
-        >
+        <SelectTrigger id={`${baseId}-session`} className="cbt-input-pill h-8 w-full text-xs">
           <SelectValue placeholder="— Chưa xếp buổi —" />
         </SelectTrigger>
         <SelectContent>
@@ -577,7 +595,7 @@ function ConfirmStep({ quiz, clients, dueDate, curricula, placementFor }) {
               key={client.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-brand-50/50 p-2 text-xs"
             >
-              <span className="font-semibold">{client.fullName || client.name}</span>
+              <span className="font-semibold">{client.displayName || client.name}</span>
               {curriculum ? (
                 <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
                   <Badge variant="brand" className="text-[11px]">

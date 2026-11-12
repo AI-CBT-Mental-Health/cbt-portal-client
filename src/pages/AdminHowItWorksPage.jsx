@@ -20,7 +20,10 @@ import {
   SortableList,
   Textarea,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { notify } from '@/components/ui/notify'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 import { cn } from '@/lib/utils'
 
@@ -30,7 +33,8 @@ import { cn } from '@/lib/utils'
  * CRUD các bước "Cách thức hoạt động" trên landing. Kéo thả để sắp xếp lại.
  */
 export function AdminHowItWorksPage() {
-  const { useList, useCreate, useUpdate, useRemove, useReorder } = useContentAdmin('how-it-works')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove, useReorder } =
+    useContentAdmin('how-it-works')
   const { data: steps = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
@@ -38,6 +42,12 @@ export function AdminHowItWorksPage() {
   const reorderMut = useReorder()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: steps.map((s) => String(s.id)),
+    itemLabel: 'bước',
+  })
 
   const handleDelete = async (s) => {
     try {
@@ -88,57 +98,77 @@ export function AdminHowItWorksPage() {
         ) : steps.length === 0 ? (
           <EditorialEmpty eyebrow="Mới." message="Chưa có bước nào. Bấm 'Thêm bước' để bắt đầu." />
         ) : (
-          <SortableList
-            items={steps}
-            keyOf={(s) => s.id}
-            onReorder={handleReorder}
-            onError={handleReorderError}
-            renderItem={(s, { handle, isDragging }, index) => (
-              <EditorialRow
-                className={cn('group', isDragging && 'border-brand-400 bg-brand-50/40')}
-              >
-                <div className="flex items-center gap-4">
-                  {handle}
-                  <Badge variant="brand" className="shrink-0">
-                    #{index + 1}
-                  </Badge>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-slate-900">{s.title}</div>
-                    {s.description && (
-                      <p className="mt-0.5 line-clamp-2 text-[12px] text-slate-500">
-                        {s.description}
-                      </p>
-                    )}
-                  </div>
-                  {s.icon && (
-                    <Badge variant="outline" className="text-[11px]">
-                      {s.icon}
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={steps.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="bước"
+            />
+            <SortableList
+              items={steps}
+              keyOf={(s) => s.id}
+              onReorder={handleReorder}
+              onError={handleReorderError}
+              renderItem={(s, { handle, isDragging }, index) => (
+                <EditorialRow
+                  className={cn('group', isDragging && 'border-brand-400 bg-brand-50/40')}
+                >
+                  <div className="flex items-center gap-4">
+                    {handle}
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(s.id))}
+                      onCheckedChange={() => bulk.toggle(String(s.id))}
+                      label={`Chọn bước: ${s.title}`}
+                    />
+                    <Badge variant="brand" className="shrink-0">
+                      #{index + 1}
                     </Badge>
-                  )}
-                  <Button
-                    type="button"
-                    onClick={() => setEditing(s)}
-                    aria-label="Sửa"
-                    variant="tinted"
-                    size="sm"
-                  >
-                    <Edit className="h-3.5 w-3.5" />
-                    Sửa
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => setPendingDelete(s)}
-                    aria-label="Xoá"
-                    variant="destructive-tinted"
-                    size="sm"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Xoá
-                  </Button>
-                </div>
-              </EditorialRow>
-            )}
-          />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[15px] font-medium text-slate-900">
+                        {s.title}
+                      </div>
+                      {s.description && (
+                        <p className="mt-0.5 line-clamp-2 text-[12px] text-slate-500">
+                          {s.description}
+                        </p>
+                      )}
+                    </div>
+                    {s.icon && (
+                      <Badge variant="outline" className="text-[11px]">
+                        {s.icon}
+                      </Badge>
+                    )}
+                    <Button
+                      type="button"
+                      onClick={() => setEditing(s)}
+                      aria-label="Sửa"
+                      variant="tinted"
+                      size="sm"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => setPendingDelete(s)}
+                      aria-label="Xoá"
+                      variant="destructive-tinted"
+                      size="sm"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </Button>
+                  </div>
+                </EditorialRow>
+              )}
+            />
+          </>
         )}
       </EditorialSection>
 
@@ -162,6 +192,19 @@ export function AdminHowItWorksPage() {
         confirmLabel="Xoá bước"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} bước`}
+        prompt={`Xoá ${bulk.count} bước đã chọn?`}
+        hint="Các bước này sẽ biến mất khỏi mục “Cách thức hoạt động” ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel={`Xoá ${bulk.count} bước`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

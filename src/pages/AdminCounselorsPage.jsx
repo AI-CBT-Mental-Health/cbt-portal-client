@@ -15,8 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
-import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { severityLabel } from '@/core/format'
+import { useCounselors } from '@/features/counselors/data/useCounselors'
 
 const CRISIS_OPTIONS = [
   { value: 'all', label: 'Tất cả' },

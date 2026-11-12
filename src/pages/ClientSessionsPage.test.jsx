@@ -53,7 +53,8 @@ const HISTORY = [
 const HOMEWORK = [
   {
     id: 'a-unique',
-    quizTitle: 'Custom Homework 2031',
+    source: 'quiz',
+    title: 'Custom Homework 2031',
     dueDate: '2031-01-01',
     status: 'in_progress',
   },

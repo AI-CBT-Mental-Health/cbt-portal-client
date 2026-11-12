@@ -16,8 +16,12 @@ import { formatAlias } from './aliasFormat.js'
 const FALLBACK_COUNSELOR = 'Tham vấn viên'
 const FALLBACK_SUPERVISOR = 'Giám sát viên'
 
-/** Tên client cho nhân viên: biệt danh nếu có, không thì alias ẩn danh. */
-export function clientDisplayName(thread) {
+/** Tên client cho nhân viên: biệt danh nếu có, không thì alias ẩn danh.
+ *
+ * Tên khác `clientDisplayName` ở `@/core/format/displayIdentity` (nhận object
+ * *client*) — hàm này nhận object *thread*. Đổi tên để tránh nhập nhằng.
+ */
+export function threadClientName(thread) {
   return thread?.clientName || formatAlias(thread?.clientAlias)
 }
 
@@ -46,14 +50,14 @@ export function peerDisplayName(thread, userId) {
       ? thread.supervisorName || FALLBACK_SUPERVISOR
       : thread.counselorName || FALLBACK_COUNSELOR
   }
-  return clientDisplayName(thread)
+  return threadClientName(thread)
 }
 
 /** Tên người gửi 1 tin nhắn — dùng khi observer xem hội thoại của 2 người khác. */
 export function senderDisplayName(message, thread) {
   switch (message?.senderRole) {
     case 'client':
-      return clientDisplayName(thread)
+      return threadClientName(thread)
     case 'counselor':
       return thread?.counselorName || FALLBACK_COUNSELOR
     case 'supervisor':

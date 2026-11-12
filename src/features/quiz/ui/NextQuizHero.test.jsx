@@ -31,7 +31,7 @@ describe('NextQuizHero', () => {
     expect(html).toContain('Nhận diện bẫy suy nghĩ')
     expect(html).toMatch(/text-7xl[^>]*>3</)
     expect(html).toContain('ngày còn lại')
-    expect(html).toContain('href="/client/quizzes/a1"')
+    expect(html).toContain('href="/client/exercises/quiz/a1"')
     expect(html).toContain('Bắt đầu làm bài')
   })
 

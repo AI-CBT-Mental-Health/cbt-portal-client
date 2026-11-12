@@ -13,43 +13,67 @@
  */
 import { Activity, ScrollText, TrendingUp, Zap } from 'lucide-react'
 
-import {
-  EditorialHero,
-  EditorialSection,
-  EditorialStat,
-} from '@/components/ui'
+import { EditorialHero, EditorialSection, EditorialStat } from '@/components/ui'
 import { useAuditStats } from '@/features/admin/data/useAuditLogs'
+import { zeroFillDays } from '@/features/admin/domain/auditDays'
+import { actionLabel, entityLabel, isKnownAction } from '@/features/admin/domain/auditLabels'
 
-/** Sparkline ngang — bar chart bằng div thuần. */
-function SimpleBarChart({ data }) {
-  if (!data || data.length === 0) return null
-  const max = Math.max(...data.map((d) => d.count))
-  const recent = data.slice(-14)
+/** Số ngày hiển thị trên trục ngang — khớp cửa sổ 30 ngày của BE. */
+const CHART_DAYS = 30
+
+/**
+ * Bước nhảy nhãn trục X: 30 cột trong cột hẹp sẽ chồng chữ nếu hiện mọi
+ * nhãn. Hiện mỗi 5 ngày + luôn hiện ngày cuối.
+ */
+const LABEL_STEP = 5
+
+/**
+ * Bar chart bằng div thuần — đồng bộ `AdminMonitoringPage`.
+ *
+ * `data` là danh sách ngày CÓ audit log (BE chỉ group theo ngày có dữ liệu).
+ * Ta zero-fill thành chuỗi ngày liên tục để biểu đồ luôn có đủ cột, cột rỗng
+ * = ngày không có hoạt động (không phải ngày bị thiếu dữ liệu).
+ */
+function SimpleBarChart({ data, from }) {
+  const rows = zeroFillDays(data, from, CHART_DAYS)
+  if (rows.length === 0) return null
+  const max = Math.max(...rows.map((d) => d.count))
   return (
     <div className="space-y-2">
-      <div className="flex items-end gap-1">
-        {recent.map((d) => {
+      <div className="flex items-end gap-px">
+        {rows.map((d) => {
           const pct = max > 0 ? (d.count / max) * 100 : 0
+          const hasData = d.count > 0
           return (
             <div
               key={d.date}
-              title={`${d.date}: ${d.count}`}
-              className="min-w-[16px] flex-1 rounded-sm bg-brand-400 transition-all hover:bg-brand-600"
-              style={{ height: `${Math.max(pct, 2)}%` }}
+              data-testid="audit-day-bar"
+              title={`${d.date}: ${d.count} lần`}
+              className={
+                hasData
+                  ? 'min-w-[6px] flex-1 rounded-sm bg-brand-400 transition-all hover:bg-brand-600'
+                  : 'min-w-[6px] flex-1 rounded-sm bg-slate-100'
+              }
+              style={{ height: hasData ? `${Math.max(pct, 4)}%` : '2px' }}
             />
           )
         })}
       </div>
-      <div className="flex gap-1">
-        {recent.map((d) => (
-          <span
-            key={d.date}
-            className="min-w-[16px] flex-1 text-center text-[11px] text-slate-400"
-          >
-            {d.date.slice(5)}
-          </span>
-        ))}
+      <div className="flex gap-px">
+        {rows.map((d, i) => {
+          const showLabel = i % LABEL_STEP === 0 || i === rows.length - 1
+          if (!showLabel) return <span key={d.date} className="min-w-[6px] flex-1" />
+          return (
+            <span
+              key={d.date}
+              className="min-w-[6px] flex-1 text-center text-[11px] tabular-nums text-slate-400"
+            >
+              {d.date.slice(5)}
+            </span>
+          )
+        })}
       </div>
+      <p className="text-[11px] text-slate-400">{CHART_DAYS} ngày gần nhất</p>
     </div>
   )
 }
@@ -72,6 +96,7 @@ function TopActorsList({ actors }) {
             <div className="flex items-baseline justify-between">
               <span
                 className="truncate text-[14px] font-medium text-slate-900"
+                title={`Định danh người dùng: ${a.actorId}`}
               >
                 {a.actorId}
               </span>
@@ -92,28 +117,29 @@ function TopActorsList({ actors }) {
   )
 }
 
-/** Breakdown chip — pill mỗi nhóm + số đếm. */
-function BreakdownChips({ eyebrow, title, items, accent }) {
+/**
+ * Breakdown chip — pill mỗi nhóm + số đếm.
+ *
+ * `labelFn` dịch khoá kỹ thuật (vd `crypto_setup`) sang tiếng Việt cho người
+ * vận hành. Khoá gốc giữ trong `title` để còn tra cứu được.
+ */
+function BreakdownChips({ eyebrow, title, items, accent, labelFn }) {
   if (!items || Object.keys(items).length === 0) return null
   const sorted = Object.entries(items).sort((a, b) => b[1] - a[1])
   return (
-    <EditorialSection
-      eyebrow={eyebrow}
-      title={title}
-      divider={false}
-      animationDelay={420}
-    >
+    <EditorialSection eyebrow={eyebrow} title={title} divider={false} animationDelay={420}>
       <div className="flex flex-wrap gap-2">
         {sorted.map(([key, count]) => (
           <span
             key={key}
+            title={key}
             className={
               accent === 'brand'
                 ? 'inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[12px] font-medium text-brand-700'
                 : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700'
             }
           >
-            {key}
+            {labelFn ? labelFn(key) : key}
             <span
               className={
                 accent === 'brand'
@@ -134,9 +160,22 @@ export function AdminAuditStatsPage() {
   const { data, isLoading } = useAuditStats()
 
   const s = data ?? {}
-  const topAction = s.byAction
-    ? Object.entries(s.byAction).sort((a, b) => b[1] - a[1])[0]
-    : null
+  const topAction = s.byAction ? Object.entries(s.byAction).sort((a, b) => b[1] - a[1])[0] : null
+  const topEntity = s.byEntity ? Object.entries(s.byEntity).sort((a, b) => b[1] - a[1])[0] : null
+
+  /**
+   * Nhãn dài không nhét vào `value` của `EditorialStat` — value đó render ở
+   * 36px `tabular-nums` nên chữ sẽ vỡ layout 4-up. Tên hành động/đối tượng
+   * đặt ở `hint` (12px), số lần mới là con số chính.
+   *
+   * Action chưa có nhãn → hiện kèm khoá gốc để người vận hành vẫn tra cứu được.
+   */
+  const topActionHint = topAction
+    ? isKnownAction(topAction[0])
+      ? actionLabel(topAction[0])
+      : `${actionLabel(topAction[0])} (${topAction[0]})`
+    : undefined
+  const topEntityHint = topEntity ? entityLabel(topEntity[0]) : undefined
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
@@ -171,9 +210,10 @@ export function AdminAuditStatsPage() {
             <Zap className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
             <div className="mt-3">
               <EditorialStat
-                value={isLoading || !topAction ? null : topAction[0]}
+                value={isLoading || !topAction ? null : topAction[1].toLocaleString('vi-VN')}
                 caption="Hành động phổ biến"
-                suffix={topAction ? `${topAction[1]} lần` : undefined}
+                suffix={topAction ? 'lần' : undefined}
+                hint={topActionHint}
               />
             </div>
           </div>
@@ -181,12 +221,10 @@ export function AdminAuditStatsPage() {
             <TrendingUp className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
             <div className="mt-3">
               <EditorialStat
-                value={
-                  isLoading || !s.byEntity
-                    ? null
-                    : Object.entries(s.byEntity).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'
-                }
+                value={isLoading || !topEntity ? null : topEntity[1].toLocaleString('vi-VN')}
                 caption="Đối tượng phổ biến"
+                suffix={topEntity ? 'lần' : undefined}
+                hint={topEntityHint}
               />
             </div>
           </div>
@@ -201,29 +239,27 @@ export function AdminAuditStatsPage() {
       >
         <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <h3
-              className="mb-4 text-[13px] font-medium text-slate-500"
-            >
-              Số audit log theo ngày
-            </h3>
-            <SimpleBarChart data={s.byDay} />
+            <h3 className="mb-4 text-[13px] font-medium text-slate-500">Số audit log theo ngày</h3>
+            <SimpleBarChart data={s.byDay} from={s.from} />
           </div>
           <div>
-            <h3
-              className="mb-4 text-[13px] font-medium text-slate-500"
-            >
-              Top người thực hiện
-            </h3>
+            <h3 className="mb-4 text-[13px] font-medium text-slate-500">Top người thực hiện</h3>
             <TopActorsList actors={s.topActors} />
           </div>
         </div>
       </EditorialSection>
 
-      <BreakdownChips eyebrow="Tư." title="Phân bố theo hành động" items={s.byAction} />
+      <BreakdownChips
+        eyebrow="Tư."
+        title="Phân bố theo hành động"
+        items={s.byAction}
+        labelFn={actionLabel}
+      />
       <BreakdownChips
         title="Phân bố theo đối tượng"
         items={s.byEntity}
         accent="brand"
+        labelFn={entityLabel}
       />
     </div>
   )

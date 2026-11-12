@@ -65,6 +65,8 @@ vi.mock('@dnd-kit/core', () => ({
   useDraggable: () => ({ attributes: {}, listeners: {}, setNodeRef: () => {} }),
   useDroppable: () => ({ setNodeRef: () => {} }),
   useDroppableArea: () => ({}),
+  // Không có drag nào đang diễn ra → click vào ô trống được phép mở form tạo.
+  useDndContext: () => ({ active: null }),
 }))
 
 vi.mock('@/features/schedule/domain/conflictDetector', () => ({

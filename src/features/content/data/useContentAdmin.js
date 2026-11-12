@@ -34,7 +34,7 @@ const TABLE_PATH = {
   testimonials: 'testimonials',
   counselors: 'counselors',
   courses: 'courses',
-  'platform-stats': 'stats',           // public read ở /stats (xem content.routes.ts)
+  'platform-stats': 'stats', // public read ở /stats (xem content.routes.ts)
   'crisis-resources': 'crisis-resources',
   services: 'services',
   'home-videos': 'home-videos',
@@ -107,6 +107,32 @@ export function useContentAdmin(tableKey) {
   }
 
   /**
+   * useBulkRemove — xoá nhiều mục trong MỘT request.
+   *
+   * Vì sao không gọi `useRemove` N lần:
+   *  - `clinicalLimiter` cho phép 30 req / 15 phút → xoá 50 mục sẽ bị 429 giữa
+   *    chừng, để lại trạng thái nửa vời.
+   *  - BE ghi audit theo từng batch; gọi N lần sẽ tạo N audit row rời rạc
+   *    thay vì một bản ghi "xoá 50 mục".
+   *
+   * BE endpoint: `POST /content-admin/<path>/bulk-delete` body `{ ids }`.
+   */
+  const useBulkRemove = () => {
+    const qc = useQueryClient()
+    return useMutation({
+      mutationFn: ({ ids }) =>
+        apiFetch(`${adminResource}/bulk-delete`, {
+          method: 'POST',
+          body: { ids },
+        }),
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: [publicResource] })
+        qc.invalidateQueries({ queryKey: [publicResource, 'all'] })
+      },
+    })
+  }
+
+  /**
    * useReorder — sap xep lai toan bo bang mot lan goi.
    *
    * Goi den `PUT /content-admin/<path>/reorder` voi payload `{ ids: string[] }`.
@@ -133,5 +159,5 @@ export function useContentAdmin(tableKey) {
     })
   }
 
-  return { useList, useCreate, useUpdate, useRemove, useReorder }
+  return { useList, useCreate, useUpdate, useRemove, useBulkRemove, useReorder }
 }

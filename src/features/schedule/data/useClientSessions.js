@@ -2,25 +2,26 @@ import { useMemo, useState } from 'react'
 
 import { useScheduleSessions } from './useSchedule'
 
-import { useMyAssignments } from '@/features/quiz/data/useQuizzes'
-
+import { useMyHomework } from '@/features/exercises/data/useMyHomework'
 
 /**
  * @file useClientSessions — gom "Buổi sắp tới / Buổi đã hoàn thành / Bài
  * tập cần làm" cho trang `/client/sessions`.
  *
  * TẠI SAO KHÔNG MỞ RỘNG BE: endpoint `GET /schedule/sessions` đã trả ALL
- * sessions của client (BE tự lọc theo `req.user.id`), và `GET /quizzes/assignments`
- * đã trả các quiz đã gán. Tách 3 mảng là việc 1 lần — chỉ phục vụ 1 trang
- * — nên làm phía client cho gọn, không thêm endpoint BE chỉ để gom.
+ * sessions của client (BE tự lọc theo `req.user.id`), và `GET /exercises` +
+ * `GET /quizzes/assignments` đã trả các bài được gán. Tách 3 mảng là việc
+ * 1 lần — chỉ phục vụ 1 trang — nên làm phía client cho gọn, không thêm
+ * endpoint BE chỉ để gom. Bài giao (exercise + quiz) đã được chuẩn hoá về
+ * 1 shape bởi `useMyHomework`.
  *
  * LOGIC PHÂN LOẠI:
  *  - Upcoming = scheduledAt >= now AND status ∈ {scheduled, proposed, in_progress}
  *    sort ASC, lấy 1 session đầu (gần nhất). UI chỉ hiện "buổi tiếp theo"
  *    nên slice(0, 1) là đủ — phòng khi sau này muốn hiện nhiều thì đổi slice.
  *  - History = status === 'completed', sort DESC (mới nhất lên đầu).
- *  - Homework = `quiz_assignments` với status ∈ {assigned, in_progress}
- *    (chưa nộp + đang làm). Status `completed` đã xong thì không hiện,
+ *  - Homework = bài được giao với status ∈ {assigned, in_progress}
+ *    (chưa nộp + đang làm). Status `submitted`/`graded` đã xong thì không hiện,
  *    `overdue` không tồn tại trong enum DB nhưng nếu BE trả về thì cũng bỏ.
  *
  *  `cancelled`/`no-show` bị loại khỏi cả upcoming lẫn history vì:
@@ -43,7 +44,7 @@ const HOMEWORK_STATUSES = new Set(['assigned', 'in_progress'])
  */
 export function useClientSessions() {
   const { sessions, isLoading, isError } = useScheduleSessions()
-  const { assignments, isLoading: hwLoading, isError: hwError } = useMyAssignments()
+  const { homework: allHomework, isLoading: hwLoading, isError: hwError } = useMyHomework()
 
   // Chuẩn hoá: mock trong test có thể thiếu field boolean, force về false để
   // caller luôn nhận đúng 2 giá trị true/false.
@@ -76,8 +77,8 @@ export function useClientSessions() {
   }, [sessions])
 
   const homework = useMemo(() => {
-    return (assignments || []).filter((a) => HOMEWORK_STATUSES.has(a.status))
-  }, [assignments])
+    return (allHomework || []).filter((a) => HOMEWORK_STATUSES.has(a.status))
+  }, [allHomework])
 
   return {
     upcoming,

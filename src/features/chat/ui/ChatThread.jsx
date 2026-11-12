@@ -31,7 +31,7 @@ import {
 } from '../domain/messageValidator.js'
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 import {
-  clientDisplayName,
+  threadClientName,
   isObserverThread,
   peerDisplayName,
   senderDisplayName,
@@ -348,7 +348,14 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
                         message={m}
                         isOwn={isOwn}
                         decryptedBody={decryptedBodies.get(m.id)}
-                        otherAlias={showAlias ? senderName : undefined}
+                        // Luôn truyền TÊN THẬT — không bao giờ `undefined`.
+                        // BUG đã sửa: trước đây `otherAlias={showAlias ? senderName : undefined}`
+                        // rơi vào default `'BN'` của ChatMessage, trong khi nhãn
+                        // "· TVV" vẫn render → tin đầu nhóm hiện "Cô Linh · TVV",
+                        // tin sau hiện "BN · TVV". Việc ẩn/hiện nhãn nay do
+                        // `showSenderLabel` quyết định, tách bạch với tên.
+                        otherAlias={senderName}
+                        showSenderLabel={showAlias}
                         viewerRole={viewerRole}
                         peerReadAt={peerReadAt}
                         vaultLocked={vaultLocked || strategyPending}
@@ -534,7 +541,7 @@ function ObserverBanner({ thread }) {
         <Eye className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
         <span>
           Bạn đang quan sát hội thoại giữa{' '}
-          <strong className="font-semibold text-slate-900">{clientDisplayName(thread)}</strong> và{' '}
+          <strong className="font-semibold text-slate-900">{threadClientName(thread)}</strong> và{' '}
           <strong className="font-semibold text-slate-900">
             {thread?.counselorName || 'tham vấn viên'}
           </strong>
@@ -558,6 +565,7 @@ function DaySeparator({ day, label }) {
 }
 
 function TypingIndicator({ otherAlias }) {
+  const label = otherAlias || 'Bệnh nhân'
   return (
     <div
       className="flex animate-fade-in-up items-end gap-2 px-1"
@@ -565,7 +573,7 @@ function TypingIndicator({ otherAlias }) {
     >
       <div className="flex h-8 w-8 shrink-0 items-end">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[11px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
-          {(otherAlias || 'BN').slice(0, 2).toUpperCase()}
+          {label.slice(0, 2).toUpperCase()}
         </div>
       </div>
       <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
@@ -574,7 +582,7 @@ function TypingIndicator({ otherAlias }) {
           <Dot delay="0.2s" />
           <Dot delay="0.4s" />
         </div>
-        <span className="text-[11px] italic text-slate-500">{otherAlias} đang viết…</span>
+        <span className="text-[11px] italic text-slate-500">{label} đang viết…</span>
       </div>
     </div>
   )

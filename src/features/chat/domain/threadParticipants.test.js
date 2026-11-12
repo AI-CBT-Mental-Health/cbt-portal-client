@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  clientDisplayName,
+  threadClientName,
   peerDisplayName,
   senderDisplayName,
 } from './threadParticipants.js'
@@ -31,13 +31,13 @@ const supervisionThread = {
   access: 'member',
 }
 
-describe('clientDisplayName', () => {
+describe('threadClientName', () => {
   it('có clientName → dùng tên', () => {
-    expect(clientDisplayName(careThread)).toBe('Nguyễn Văn A')
+    expect(threadClientName(careThread)).toBe('Nguyễn Văn A')
   })
 
   it('không có clientName → fallback alias', () => {
-    expect(clientDisplayName({ ...careThread, clientName: null })).toBeTruthy()
+    expect(threadClientName({ ...careThread, clientName: null })).toBeTruthy()
   })
 })
 

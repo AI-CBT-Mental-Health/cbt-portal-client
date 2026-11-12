@@ -13,6 +13,7 @@ import {
   EditorialTabBar,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
@@ -264,7 +265,7 @@ export function TherapistClientsPage() {
                     <div
                       role="button"
                       tabIndex={0}
-                      aria-label={`Mở hồ sơ ${c.nickname || c.fullName}`}
+                      aria-label={`Mở hồ sơ ${clientDisplayName(c)}`}
                       onClick={() => setSelectedId(c.id)}
                       onKeyDown={handleKeyDown}
                       className="flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
@@ -288,7 +289,7 @@ export function TherapistClientsPage() {
 
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[15px] font-medium text-slate-900">
-                          {c.nickname || c.fullName}
+                          {clientDisplayName(c)}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
                           <span>{severityLabel(sev)}</span>
@@ -410,7 +411,7 @@ function UnassignedTab({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[15px] font-medium text-slate-900">
-                    {c.nickname || c.fullName}
+                    {clientDisplayName(c)}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
                     <span>{severityLabel(sev)}</span>

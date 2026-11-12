@@ -26,7 +26,10 @@ import {
   SelectValue,
   Textarea,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { notify } from '@/components/ui/notify'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 const TYPE_OPTIONS = [
@@ -45,13 +48,20 @@ const TYPE_OPTIONS = [
  * Quản lý đường dây hỗ trợ hiển thị ở CrisisBanner + trang khủng hoảng.
  */
 export function AdminCrisisResourcesPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('crisis-resources')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove } =
+    useContentAdmin('crisis-resources')
   const { data: items = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: items.map((r) => String(r.id)),
+    itemLabel: 'hotline',
+  })
 
   const handleDelete = async (r) => {
     try {
@@ -97,70 +107,90 @@ export function AdminCrisisResourcesPage() {
             message="Chưa có hotline nào. Bấm 'Thêm đường dây' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50} scroll="Danh sách hotline">
-            {items.map((r) => (
-              <EditorialRow key={r.id}>
-                <div className="flex items-center gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-slate-900">{r.name}</div>
-                    <div
-                      className="mt-0.5 font-mono text-[13px] text-brand-700"
-                      style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
-                    >
-                      {r.phone}
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={items.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="hotline"
+            />
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách hotline">
+              {items.map((r) => (
+                <EditorialRow key={r.id}>
+                  <div className="flex items-center gap-4">
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(r.id))}
+                      onCheckedChange={() => bulk.toggle(String(r.id))}
+                      label={`Chọn hotline: ${r.name}`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[15px] font-medium text-slate-900">
+                        {r.name}
+                      </div>
+                      <div
+                        className="mt-0.5 font-mono text-[13px] text-brand-700"
+                        style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
+                      >
+                        {r.phone}
+                      </div>
+                      {r.description && (
+                        <p className="mt-0.5 line-clamp-1 text-[12px] text-slate-500">
+                          {r.description}
+                        </p>
+                      )}
                     </div>
-                    {r.description && (
-                      <p className="mt-0.5 line-clamp-1 text-[12px] text-slate-500">
-                        {r.description}
-                      </p>
-                    )}
-                  </div>
-                  <div className="hidden flex-wrap items-center gap-1 sm:flex">
-                    <Badge variant="outline" className="text-[11px]">
-                      {TYPE_OPTIONS.find((t) => t.value === r.type)?.label || r.type}
-                    </Badge>
-                    {r.region && (
-                      <Badge variant="brand" className="text-[11px]">
-                        {r.region}
+                    <div className="hidden flex-wrap items-center gap-1 sm:flex">
+                      <Badge variant="outline" className="text-[11px]">
+                        {TYPE_OPTIONS.find((t) => t.value === r.type)?.label || r.type}
                       </Badge>
-                    )}
-                    {r.availability && (
-                      <Badge variant="success" className="text-[11px]">
-                        {r.availability}
-                      </Badge>
-                    )}
-                    {!r.published && (
-                      <Badge variant="warning" className="text-[11px]">
-                        Nháp
-                      </Badge>
-                    )}
+                      {r.region && (
+                        <Badge variant="brand" className="text-[11px]">
+                          {r.region}
+                        </Badge>
+                      )}
+                      {r.availability && (
+                        <Badge variant="success" className="text-[11px]">
+                          {r.availability}
+                        </Badge>
+                      )}
+                      {!r.published && (
+                        <Badge variant="warning" className="text-[11px]">
+                          Nháp
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <Button
+                        type="button"
+                        onClick={() => setEditing(r)}
+                        aria-label="Sửa"
+                        variant="tinted"
+                        size="sm"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                        Sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setPendingDelete(r)}
+                        aria-label="Xoá"
+                        variant="destructive-tinted"
+                        size="sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xoá
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <Button
-                      type="button"
-                      onClick={() => setEditing(r)}
-                      aria-label="Sửa"
-                      variant="tinted"
-                      size="sm"
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                      Sửa
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => setPendingDelete(r)}
-                      aria-label="Xoá"
-                      variant="destructive-tinted"
-                      size="sm"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Xoá
-                    </Button>
-                  </div>
-                </div>
-              </EditorialRow>
-            ))}
-          </EditorialRowList>
+                </EditorialRow>
+              ))}
+            </EditorialRowList>
+          </>
         )}
       </EditorialSection>
 
@@ -183,6 +213,19 @@ export function AdminCrisisResourcesPage() {
         confirmLabel="Xoá đường dây"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} đường dây hỗ trợ`}
+        prompt={`Xoá ${bulk.count} đường dây hỗ trợ đã chọn?`}
+        hint="Số điện thoại sẽ biến mất khỏi CrisisBanner và trang khủng hoảng — người đang cần trợ giúp sẽ không thấy số này nữa."
+        confirmLabel={`Xoá ${bulk.count} đường dây`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

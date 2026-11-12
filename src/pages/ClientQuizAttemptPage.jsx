@@ -98,7 +98,7 @@ export function ClientQuizAttemptPage() {
     )
   }
 
-  const backToList = () => navigate('/client/quizzes')
+  const backToList = () => navigate('/client/exercises')
 
   if (error) {
     return (
@@ -127,7 +127,7 @@ export function ClientQuizAttemptPage() {
   return (
     <div className="space-y-4">
       <Link
-        to="/client/quizzes"
+        to="/client/exercises"
         className="inline-flex items-center gap-1 px-1 text-sm font-medium text-brand-700 transition-opacity duration-100 active:opacity-60"
       >
         <ArrowLeft className="h-4 w-4" /> Về danh sách bài tập

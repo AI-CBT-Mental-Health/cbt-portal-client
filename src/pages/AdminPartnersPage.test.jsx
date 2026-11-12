@@ -15,6 +15,7 @@ const PARTNERS = [
 ]
 
 const mutateAsync = vi.fn(() => Promise.resolve())
+const bulkMutateAsync = vi.fn(() => Promise.resolve())
 
 vi.mock('@/features/content/data/useContentAdmin', () => ({
   useContentAdmin: () => ({
@@ -22,6 +23,7 @@ vi.mock('@/features/content/data/useContentAdmin', () => ({
     useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useRemove: () => ({ mutateAsync, isPending: false }),
+    useBulkRemove: () => ({ mutateAsync: bulkMutateAsync, isPending: false }),
   }),
 }))
 

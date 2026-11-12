@@ -19,7 +19,10 @@ import {
   SortableList,
   Textarea,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { notify } from '@/components/ui/notify'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 import { cn } from '@/lib/utils'
 
@@ -29,7 +32,8 @@ import { cn } from '@/lib/utils'
  * CRUD FAQ hiển thị trên landing page. Kéo thả để sắp xếp lại thứ tự.
  */
 export function AdminFaqPage() {
-  const { useList, useCreate, useUpdate, useRemove, useReorder } = useContentAdmin('faq')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove, useReorder } =
+    useContentAdmin('faq')
   const { data: faqs = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
@@ -37,6 +41,12 @@ export function AdminFaqPage() {
   const reorderMut = useReorder()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: faqs.map((f) => String(f.id)),
+    itemLabel: 'câu hỏi',
+  })
 
   const handleDelete = async (f) => {
     try {
@@ -95,45 +105,63 @@ export function AdminFaqPage() {
             message="Chưa có FAQ nào. Bấm 'Thêm câu hỏi' để bắt đầu."
           />
         ) : (
-          <SortableList
-            items={faqs}
-            keyOf={(f) => f.id}
-            onReorder={handleReorder}
-            onError={handleReorderError}
-            renderItem={(f, { handle, isDragging }) => (
-              <EditorialRow
-                className={cn('group', isDragging && 'border-brand-400 bg-brand-50/40')}
-              >
-                <div className="flex items-start gap-3">
-                  {handle}
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[15px] font-medium text-slate-900">{f.question}</div>
-                    <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">{f.answer}</p>
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={faqs.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="câu hỏi"
+            />
+            <SortableList
+              items={faqs}
+              keyOf={(f) => f.id}
+              onReorder={handleReorder}
+              onError={handleReorderError}
+              renderItem={(f, { handle, isDragging }) => (
+                <EditorialRow
+                  className={cn('group', isDragging && 'border-brand-400 bg-brand-50/40')}
+                >
+                  <div className="flex items-start gap-3">
+                    {handle}
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(f.id))}
+                      onCheckedChange={() => bulk.toggle(String(f.id))}
+                      label={`Chọn câu hỏi: ${f.question}`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-medium text-slate-900">{f.question}</div>
+                      <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">{f.answer}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={() => setEditing(f)}
+                      aria-label="Sửa"
+                      variant="tinted"
+                      size="sm"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                      Sửa
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => setPendingDelete(f)}
+                      aria-label="Xoá"
+                      variant="destructive-tinted"
+                      size="sm"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Xoá
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    onClick={() => setEditing(f)}
-                    aria-label="Sửa"
-                    variant="tinted"
-                    size="sm"
-                  >
-                    <Edit className="h-3.5 w-3.5" />
-                    Sửa
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => setPendingDelete(f)}
-                    aria-label="Xoá"
-                    variant="destructive-tinted"
-                    size="sm"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Xoá
-                  </Button>
-                </div>
-              </EditorialRow>
-            )}
-          />
+                </EditorialRow>
+              )}
+            />
+          </>
         )}
       </EditorialSection>
 
@@ -157,6 +185,19 @@ export function AdminFaqPage() {
         confirmLabel="Xoá FAQ"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} câu hỏi`}
+        prompt={`Xoá ${bulk.count} câu hỏi đã chọn?`}
+        hint="Các câu hỏi này sẽ bị gỡ khỏi landing page. Thao tác này không thể hoàn tác."
+        confirmLabel={`Xoá ${bulk.count} câu hỏi`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

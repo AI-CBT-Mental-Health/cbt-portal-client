@@ -20,10 +20,13 @@ import {
   Label,
   Textarea,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { FileUpload } from '@/components/ui/file-upload'
 import { notify } from '@/components/ui/notify'
 import { initials } from '@/core/format/initials'
 import { SmartImage } from '@/core/uploads/SmartImage'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 /**
@@ -32,13 +35,20 @@ import { useContentAdmin } from '@/features/content/data/useContentAdmin'
  * CRUD lời chứng thực hiển thị trên landing.
  */
 export function AdminTestimonialsPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('testimonials')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove } =
+    useContentAdmin('testimonials')
   const { data: items = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: items.map((t) => String(t.id)),
+    itemLabel: 'cảm nhận',
+  })
 
   const handleDelete = async (t) => {
     try {
@@ -84,57 +94,79 @@ export function AdminTestimonialsPage() {
             message="Chưa có cảm nhận nào. Bấm 'Thêm cảm nhận' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50} scroll="Danh sách cảm nhận">
-            {items.map((t) => (
-              <EditorialRow key={t.id}>
-                <div className="flex items-center gap-4">
-                  <SmartImage
-                    src={t.avatar}
-                    alt=""
-                    fallbackInitials={initials(t.name)}
-                    w={80}
-                    h={80}
-                    crop="fill"
-                    className="h-10 w-10 shrink-0 rounded-full object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-slate-900">{t.name}</div>
-                    {t.role && <div className="text-[11px] text-slate-500">{t.role}</div>}
-                    {t.content && (
-                      <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">"{t.content}"</p>
-                    )}
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={items.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="cảm nhận"
+            />
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách cảm nhận">
+              {items.map((t) => (
+                <EditorialRow key={t.id}>
+                  <div className="flex items-center gap-4">
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(t.id))}
+                      onCheckedChange={() => bulk.toggle(String(t.id))}
+                      label={`Chọn cảm nhận: ${t.name}`}
+                    />
+                    <SmartImage
+                      src={t.avatar}
+                      alt=""
+                      fallbackInitials={initials(t.name)}
+                      w={80}
+                      h={80}
+                      crop="fill"
+                      className="h-10 w-10 shrink-0 rounded-full object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[15px] font-medium text-slate-900">
+                        {t.name}
+                      </div>
+                      {t.role && <div className="text-[11px] text-slate-500">{t.role}</div>}
+                      {t.content && (
+                        <p className="mt-1 line-clamp-1 text-[12px] text-slate-500">
+                          "{t.content}"
+                        </p>
+                      )}
+                    </div>
+                    <Badge variant="warning" className="shrink-0">
+                      {Array.from({ length: t.rating ?? 5 }).map((_, i) => (
+                        <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
+                      ))}
+                    </Badge>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <Button
+                        type="button"
+                        onClick={() => setEditing(t)}
+                        aria-label="Sửa"
+                        variant="tinted"
+                        size="sm"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                        Sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setPendingDelete(t)}
+                        aria-label="Xoá"
+                        variant="destructive-tinted"
+                        size="sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xoá
+                      </Button>
+                    </div>
                   </div>
-                  <Badge variant="warning" className="shrink-0">
-                    {Array.from({ length: t.rating ?? 5 }).map((_, i) => (
-                      <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
-                    ))}
-                  </Badge>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <Button
-                      type="button"
-                      onClick={() => setEditing(t)}
-                      aria-label="Sửa"
-                      variant="tinted"
-                      size="sm"
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                      Sửa
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => setPendingDelete(t)}
-                      aria-label="Xoá"
-                      variant="destructive-tinted"
-                      size="sm"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Xoá
-                    </Button>
-                  </div>
-                </div>
-              </EditorialRow>
-            ))}
-          </EditorialRowList>
+                </EditorialRow>
+              ))}
+            </EditorialRowList>
+          </>
         )}
       </EditorialSection>
 
@@ -158,6 +190,19 @@ export function AdminTestimonialsPage() {
         confirmLabel="Xoá cảm nhận"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} cảm nhận`}
+        prompt={`Xoá ${bulk.count} cảm nhận đã chọn?`}
+        hint="Lời chứng thực sẽ biến mất khỏi trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel={`Xoá ${bulk.count} cảm nhận`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

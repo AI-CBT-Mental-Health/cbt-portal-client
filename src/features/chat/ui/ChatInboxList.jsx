@@ -29,7 +29,7 @@ import { Eye } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { useChatThreads } from '../data/useChatSocket.js'
-import { clientDisplayName, isObserverThread } from '../domain/threadParticipants.js'
+import { threadClientName, isObserverThread } from '../domain/threadParticipants.js'
 import { previewPrefix } from '../domain/threadPreview.js'
 
 import { Alert, Button, Skeleton } from '@/components/ui'
@@ -257,7 +257,7 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint, viewerRole }) {
   const clientSideInitials = isSupervision
     ? 'GS'
     : (thread.counselorName || 'BS').slice(0, 2).toUpperCase()
-  const staffSideName = clientDisplayName(thread)
+  const staffSideName = threadClientName(thread)
   const displayName = isClient ? clientSideName : staffSideName
   const initials = isClient
     ? clientSideInitials

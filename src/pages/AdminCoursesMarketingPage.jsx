@@ -21,8 +21,11 @@ import {
   Switch,
   Textarea,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { FileUpload } from '@/components/ui/file-upload'
 import { notify } from '@/components/ui/notify'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 /**
@@ -44,13 +47,19 @@ import { useContentAdmin } from '@/features/content/data/useContentAdmin'
  * `counselorId`) nên form bên dưới map thẳng, không cần tên lệch.
  */
 export function AdminCoursesMarketingPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('courses')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove } = useContentAdmin('courses')
   const { data: items = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: items.map((c) => String(c.id)),
+    itemLabel: 'chương trình',
+  })
 
   const handleDelete = async (course) => {
     try {
@@ -96,57 +105,79 @@ export function AdminCoursesMarketingPage() {
             message="Chưa có chương trình giảng dạy nào. Bấm 'Thêm chương trình giảng dạy' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50} scroll="Danh sách chương trình giảng dạy">
-            {items.map((c) => (
-              <EditorialRow key={c.id}>
-                <div className="flex items-center gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="truncate text-[15px] font-medium text-slate-900">
-                        {c.title}
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={items.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="chương trình"
+            />
+            <EditorialRowList
+              stagger={140}
+              increment={50}
+              scroll="Danh sách chương trình giảng dạy"
+            >
+              {items.map((c) => (
+                <EditorialRow key={c.id}>
+                  <div className="flex items-center gap-4">
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(c.id))}
+                      onCheckedChange={() => bulk.toggle(String(c.id))}
+                      label={`Chọn chương trình: ${c.title}`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="truncate text-[15px] font-medium text-slate-900">
+                          {c.title}
+                        </div>
+                        {c.featured && (
+                          <Badge variant="warning" className="shrink-0">
+                            Nổi bật
+                          </Badge>
+                        )}
                       </div>
-                      {c.featured && (
-                        <Badge variant="warning" className="shrink-0">
-                          Nổi bật
-                        </Badge>
-                      )}
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+                        {c.category && <span>{c.category}</span>}
+                        {c.level && <span>{c.level}</span>}
+                        {c.duration && <span>{c.duration}</span>}
+                        {c.sessions != null && <span>{c.sessions} buổi</span>}
+                      </div>
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
-                      {c.category && <span>{c.category}</span>}
-                      {c.level && <span>{c.level}</span>}
-                      {c.duration && <span>{c.duration}</span>}
-                      {c.sessions != null && <span>{c.sessions} buổi</span>}
+                    <div className="shrink-0 text-[13px] font-medium text-slate-900">
+                      {c.price > 0 ? formatPrice(c.price) : 'Miễn phí'}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <Button
+                        type="button"
+                        onClick={() => setEditing(c)}
+                        aria-label="Sửa"
+                        variant="tinted"
+                        size="sm"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                        Sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setPendingDelete(c)}
+                        aria-label="Xoá"
+                        variant="destructive-tinted"
+                        size="sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xoá
+                      </Button>
                     </div>
                   </div>
-                  <div className="shrink-0 text-[13px] font-medium text-slate-900">
-                    {c.price > 0 ? formatPrice(c.price) : 'Miễn phí'}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <Button
-                      type="button"
-                      onClick={() => setEditing(c)}
-                      aria-label="Sửa"
-                      variant="tinted"
-                      size="sm"
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                      Sửa
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => setPendingDelete(c)}
-                      aria-label="Xoá"
-                      variant="destructive-tinted"
-                      size="sm"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Xoá
-                    </Button>
-                  </div>
-                </div>
-              </EditorialRow>
-            ))}
-          </EditorialRowList>
+                </EditorialRow>
+              ))}
+            </EditorialRowList>
+          </>
         )}
       </EditorialSection>
 
@@ -170,6 +201,19 @@ export function AdminCoursesMarketingPage() {
         confirmLabel="Xoá chương trình"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} chương trình`}
+        prompt={`Xoá ${bulk.count} chương trình đã chọn?`}
+        hint="Các chương trình này sẽ biến mất khỏi tab “Chương trình trị liệu” ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel={`Xoá ${bulk.count} chương trình`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

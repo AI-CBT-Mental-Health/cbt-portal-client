@@ -3,11 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientExercisesPage } from './ClientExercisesPage'
 
-const exerciseState = { exercises: [], isLoading: false }
+const homeworkState = { homework: [], isLoading: false }
 const handoutState = { data: { handouts: [] } }
 
-vi.mock('@/features/clinical/data/useMyExercises', () => ({
-  useMyExercisesList: () => exerciseState,
+// Trang dùng hook gộp (`useMyHomework`) — mock ở đúng tầng data để test còn
+// kiểm được việc chuẩn hoá status của 2 nguồn.
+vi.mock('@/features/exercises/data/useMyHomework', () => ({
+  useMyHomework: () => homeworkState,
 }))
 vi.mock('@/features/handouts/data/useHandouts', () => ({
   useHandouts: () => handoutState,
@@ -23,20 +25,29 @@ const base = {
 
 describe('ClientExercisesPage', () => {
   beforeEach(() => {
-    exerciseState.isLoading = false
-    exerciseState.exercises = [
+    homeworkState.isLoading = false
+    homeworkState.homework = [
       {
         ...base,
         id: '1',
+        source: 'exercise',
         title: 'Thought Record',
         status: 'in_progress',
         sessionNumber: 3,
         dueDate: '2999-01-02',
       },
-      { ...base, id: '2', title: 'Activity Log', status: 'assigned', dueDate: '2000-01-02' },
+      {
+        ...base,
+        id: '2',
+        source: 'exercise',
+        title: 'Activity Log',
+        status: 'assigned',
+        dueDate: '2000-01-02',
+      },
       {
         ...base,
         id: '3',
+        source: 'exercise',
         title: 'Cognitive Model',
         status: 'graded',
         submittedAt: '2026-09-25T10:00:00Z',
@@ -46,6 +57,7 @@ describe('ClientExercisesPage', () => {
       {
         ...base,
         id: '4',
+        source: 'exercise',
         title: 'Bridging Sessions',
         status: 'submitted',
         submittedAt: '2026-09-30T10:00:00Z',
@@ -98,8 +110,15 @@ describe('ClientExercisesPage', () => {
     const d = new Date()
     d.setDate(d.getDate() + 2)
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    exerciseState.exercises = [
-      { ...base, id: 'x', title: 'Sắp đến hạn', status: 'assigned', dueDate: iso },
+    homeworkState.homework = [
+      {
+        ...base,
+        id: 'x',
+        source: 'exercise',
+        title: 'Sắp đến hạn',
+        status: 'assigned',
+        dueDate: iso,
+      },
     ]
     render(<ClientExercisesPage />)
     const hero = screen.getByRole('region', { name: 'Sắp đến hạn' })
@@ -110,8 +129,8 @@ describe('ClientExercisesPage', () => {
     const d = new Date()
     d.setDate(d.getDate() - 3)
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    exerciseState.exercises = [
-      { ...base, id: 'x', title: 'Trễ rồi', status: 'assigned', dueDate: iso },
+    homeworkState.homework = [
+      { ...base, id: 'x', source: 'exercise', title: 'Trễ rồi', status: 'assigned', dueDate: iso },
     ]
     render(<ClientExercisesPage />)
     const hero = screen.getByRole('region', { name: 'Trễ rồi' })
@@ -119,7 +138,7 @@ describe('ClientExercisesPage', () => {
   })
 
   it('hết bài cần làm thì hero chúc mừng thay vì để trống', () => {
-    exerciseState.exercises = exerciseState.exercises.filter(
+    homeworkState.homework = homeworkState.homework.filter(
       (e) => e.status !== 'assigned' && e.status !== 'in_progress',
     )
     render(<ClientExercisesPage />)
@@ -154,11 +173,28 @@ describe('ClientExercisesPage', () => {
   })
 
   it('tab rỗng có thông điệp riêng', () => {
-    exerciseState.exercises = []
+    homeworkState.homework = []
     render(<ClientExercisesPage />)
     expect(screen.getByText('Bạn chưa có bài tập nào cần làm.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     expect(screen.getByText('Chưa có bài nào được nộp.')).toBeInTheDocument()
+  })
+
+  it('thư viện nằm trong khung cuộn phân trang, không trải dài card ra trang', () => {
+    render(<ClientExercisesPage />)
+    fireEvent.click(screen.getByRole('tab', { name: /Thư viện/ }))
+
+    // Vùng cuộn của ScrollView — `role="region"` + aria-label.
+    const scroll = screen.getByRole('region', { name: 'Thư viện worksheet' })
+    expect(scroll).toHaveAttribute('data-testid', 'scroll-view')
+
+    // Card nằm TRONG 1 trang của ScrollView, không phải `<ul>` trải dài ở gốc.
+    const pages = scroll.querySelectorAll('[data-scrollview-page]')
+    expect(pages.length).toBeGreaterThan(0)
+    expect(within(pages[0]).getByText('Hít thở sâu')).toBeInTheDocument()
+
+    // Grid card render trong ScrollView (không phải ul trực tiếp của tab).
+    expect(scroll.querySelector('ul.grid')).toBeInTheDocument()
   })
 
   it('thư viện tìm theo từ khoá và hiện nhãn danh mục tiếng Việt', () => {
@@ -202,5 +238,56 @@ describe('ClientExercisesPage', () => {
     expect(
       screen.queryByRole('button', { name: /Mở bài tập|Mở worksheet/ }),
     ).not.toBeInTheDocument()
+  })
+
+  /* ───── gộp bài tập + quiz vào cùng 1 danh sách ───── */
+
+  it('bài quiz đã giao xuất hiện trong tab "Của tôi" cùng bài tập', () => {
+    homeworkState.homework = [
+      { ...base, id: 'e1', source: 'exercise', title: 'Thought Record', status: 'assigned' },
+      { ...base, id: 'q1', source: 'quiz', title: 'Trắc nghiệm tuần 3', status: 'assigned' },
+    ]
+    render(<ClientExercisesPage />)
+    expect(screen.getByText('Trắc nghiệm tuần 3')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Của tôi/, selected: true })).toHaveTextContent('2')
+  })
+
+  it('badge phân biệt nguồn: Bài tập vs Bài kiểm tra', () => {
+    homeworkState.homework = [
+      { ...base, id: 'e1', source: 'exercise', title: 'Thought Record', status: 'assigned' },
+      { ...base, id: 'q1', source: 'quiz', title: 'Trắc nghiệm tuần 3', status: 'assigned' },
+    ]
+    render(<ClientExercisesPage />)
+    expect(screen.getByText('Bài tập')).toBeInTheDocument()
+    expect(screen.getByText('Bài kiểm tra')).toBeInTheDocument()
+  })
+
+  it('tab "Đã nộp" hiện điểm của quiz (chấm theo %) lẫn bài tập', () => {
+    homeworkState.homework = [
+      {
+        ...base,
+        id: 'q1',
+        source: 'quiz',
+        title: 'Trắc nghiệm tuần 3',
+        status: 'graded',
+        score: 92,
+        submittedAt: '2026-09-28T10:00:00Z',
+      },
+      {
+        ...base,
+        id: 'e1',
+        source: 'exercise',
+        title: 'Cognitive Model',
+        status: 'graded',
+        gradeScore: 88,
+        gradeFeedback: 'Hiểu đúng mô hình cơ bản.',
+        submittedAt: '2026-09-25T10:00:00Z',
+      },
+    ]
+    render(<ClientExercisesPage />)
+    fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
+    expect(screen.getByText('92')).toBeInTheDocument()
+    expect(screen.getByText('88')).toBeInTheDocument()
+    expect(screen.getByText('Hiểu đúng mô hình cơ bản.')).toBeInTheDocument()
   })
 })

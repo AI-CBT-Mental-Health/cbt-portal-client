@@ -62,7 +62,7 @@ function HomeworkGroup({ isLoading, homework }) {
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium text-slate-900">
-                    {hw.quizTitle || hw.title || 'Bài tập'}
+                    {hw.title || 'Bài tập'}
                   </span>
                   <span className="block truncate text-xs text-slate-600">
                     Hạn: {hw.dueDate ? formatDateTime(hw.dueDate) : '—'}

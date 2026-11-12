@@ -55,6 +55,7 @@ vi.mock('@/features/handouts/data/useHandouts', () => ({
   useCreateHandout: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateHandout: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDeleteHandout: () => ({ mutateAsync, isPending: false }),
+  useBulkDeleteHandouts: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
 vi.mock('@/components/ui/notify', () => ({

@@ -1,5 +1,6 @@
 import { daysUntilDue, dueTone } from '../domain/exercises'
 
+import { SourceBadge } from './SourceBadge'
 import { StatusPill } from './StatusPill'
 
 import { formatDate } from '@/core/format'
@@ -111,6 +112,7 @@ export function NextExerciseHero({ next, done, total, now }) {
                 ? `Bài tiếp theo · Buổi ${next.sessionNumber}`
                 : 'Bài tiếp theo'}
             </p>
+            <SourceBadge source={next.source} />
             <StatusPill status={next.status} />
           </div>
           <h2

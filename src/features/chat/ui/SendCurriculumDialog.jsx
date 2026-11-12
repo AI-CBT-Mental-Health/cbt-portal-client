@@ -19,6 +19,7 @@ import {
   Label,
   Skeleton,
 } from '@/components/ui'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useAddSystemEvent } from '@/features/chat/data/useSystemEvents'
 import { useMyClients } from '@/features/quiz/data/useQuizzes'
@@ -106,7 +107,7 @@ export function SendCurriculumDialog({ course, onClose }) {
               <SelectContent>
                 {recipients.map(({ client }) => (
                   <SelectItem key={client.id} value={client.id}>
-                    {client.nickname || client.fullName || client.anonCode || 'Client'}
+                    {clientDisplayName(client)}
                   </SelectItem>
                 ))}
               </SelectContent>

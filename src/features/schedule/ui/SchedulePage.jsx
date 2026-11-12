@@ -41,6 +41,7 @@ import { WeekView } from './WeekView'
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, EditorialHero, Skeleton } from '@/components/ui'
 import {
+  useCreateSession,
   useDeleteSession,
   useRecurringRules,
   useScheduleSessions,
@@ -56,6 +57,13 @@ import {
 } from '@/features/schedule/domain/calendarUtils'
 import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
+import { visibleSessions } from '@/features/schedule/domain/visibleSessions'
+import { getCurrentUser } from '@/stores/authStore'
+
+/** Giờ mặc định khi bấm 1 ngày ở view Tháng (ô tháng không có khung giờ). */
+const DEFAULT_CREATE_HOUR = 9
+/** Thời lượng buổi họp mặc định — khớp default của BE. */
+const DEFAULT_DURATION_MIN = 50
 
 export function SchedulePage() {
   const { sessions: allSessions, isLoading } = useScheduleSessions()
@@ -65,6 +73,10 @@ export function SchedulePage() {
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
+  // Draft của buổi hẹn đang soạn (tạo từ ô trống trên lịch). Tách khỏi
+  // `selectedSession` vì 2 trạng thái khác nhau: 1 cái là buổi CÓ SẴN (sửa/xem),
+  // 1 cái là buổi MỚI (chưa có id).
+  const [createDraft, setCreateDraft] = useState(null)
 
   // Sessions sống trong React Query cache nên tồn tại qua các lần chuyển trang
   // (bug P0: trước đây chỉ nằm trong useState nên tạo xong rời trang là mất).
@@ -72,6 +84,7 @@ export function SchedulePage() {
   // tự đồng bộ sau khi sửa / xoá.
   const { mutate: updateSession } = useUpdateSession()
   const { mutate: deleteSession } = useDeleteSession()
+  const { mutate: createSession } = useCreateSession()
   const push = useToastStore((s) => s.push)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
@@ -79,27 +92,20 @@ export function SchedulePage() {
   const conflicts = useMemo(() => detectConflicts(allSessions), [allSessions])
   const visibleConflicts = conflicts.filter((_, i) => !dismissedConflicts.has(i))
 
-  // Filter sessions to current view range
-  const visibleSessions = useMemo(() => {
-    let start, end
-    if (view === 'month') {
-      start = addDays(date, -7)
-      end = addDays(date, 42)
-    } else if (view === 'week') {
-      start = addDays(date, -1)
-      end = addDays(date, 8)
-    } else if (view === 'day') {
-      start = addDays(date, -1)
-      end = addDays(date, 2)
-    } else {
-      start = addDays(date, -30)
-      end = addDays(date, 90)
-    }
-    return allSessions.filter((s) => {
-      const sd = new Date(s.scheduledAt)
-      return sd >= start && sd <= end
-    })
-  }, [allSessions, date, view])
+  // Filter sessions to current view range.
+  //
+  // BUG đã sửa: trước đây mốc lọc lấy từ `date` (giữa tuần, giữ giờ hiện
+  // tại) trong khi `WeekView` render theo tuần lịch bắt đầu từ THỨ HAI.
+  // Hệ quả: 2 ngày đầu tuần không bao giờ vào filter, và buổi sáng của
+  // ngày cuối tuần bị loại vì `start` giữ giờ hiện tại (vd 11/11 18:20 >
+  // 11/11 09:00). View Tuần trống trong khi Tháng vẫn thấy dữ liệu.
+  //
+  // Nay phạm vi lọc nằm trong `domain/visibleSessions.js` (hàm thuần, test
+  // được) và khớp đúng lưới mà từng view render.
+  const visibleSessionList = useMemo(
+    () => visibleSessions(allSessions, date, view),
+    [allSessions, date, view],
+  )
 
   // Navigation handlers
   const handlePrev = () => {
@@ -121,6 +127,63 @@ export function SchedulePage() {
     setSelectedSession(session)
     setModalOpen(true)
   }
+
+  /**
+   * Bấm ô TRỐNG trên lịch → mở form tạo buổi hẹn mới ở giờ đó.
+   *
+   * VÌ SAO CẦN: trước đây `/therapist/schedule` KHÔNG có đường tạo nào — đường
+   * duy nhất là `/therapist/clients` → drawer hồ sơ → "Tạo buổi học". Người dùng
+   * nhìn lịch thấy chỗ trống thì không có cách nào đặt lịch ngay tại đó.
+   *
+   * `counselorId` phải gắn từ đầu — `detectConflictsForSession` lọc
+   * `s.counselorId === newSession.counselorId`, thiếu thì conflicts luôn `[]`
+   * → tạo trùng lịch mà không có cảnh báo (đúng bug P0 đã gặp ở drawer).
+   *
+   * @param {Date} day - ngày bấm
+   * @param {number} [hour] - giờ bấm (bỏ trống ở view Tháng → mặc định 09:00)
+   */
+  const handleEmptySlotClick = (day, hour = DEFAULT_CREATE_HOUR) => {
+    const scheduledAt = new Date(day)
+    scheduledAt.setHours(hour, 0, 0, 0)
+
+    setCreateDraft({
+      id: null,
+      title: '',
+      description: '',
+      scheduledAt: scheduledAt.toISOString(),
+      duration: DEFAULT_DURATION_MIN,
+      // Hệ thống hiện chỉ hỗ trợ 1 hình thức: chat ẩn danh (xem `sessionTypes.js`).
+      type: 'chat',
+      status: 'scheduled',
+      clientId: null,
+      clientName: '',
+      counselorId: getCurrentUser()?.id ?? null,
+      notes: '',
+    })
+    setModalOpen(true)
+  }
+
+  /**
+   * Lưu buổi hẹn MỚI. Trả Promise để modal chỉ đóng khi ghi thành công.
+   */
+  const handleCreate = (draft) =>
+    new Promise((resolve, reject) => {
+      createSession(
+        { ...draft, id: undefined },
+        {
+          onSuccess: () => {
+            push('success', 'Đã tạo buổi học.')
+            setCreateDraft(null)
+            setModalOpen(false)
+            resolve()
+          },
+          onError: (err) => {
+            push('danger', err?.message || 'Không tạo được buổi học.')
+            reject(err)
+          },
+        },
+      )
+    })
 
   /**
    * Lưu buổi hẹn (chỉnh sửa — tạo mới đã chuyển sang ClientDossierDrawer).
@@ -191,7 +254,7 @@ export function SchedulePage() {
     if (view === 'month') return formatMonthRange(date)
     if (view === 'week') return formatWeekRange(date)
     if (view === 'day') return formatVietnamese(date)
-    return `${visibleSessions.length} buổi trong khoảng thời gian`
+    return `${visibleSessionList.length} buổi trong khoảng thời gian`
   }
 
   // Summary line under the title (replaces the old 4-up stat row).
@@ -257,39 +320,54 @@ export function SchedulePage() {
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           {view === 'month' && (
-            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tháng" className={gridClass}>
+            <ScrollRegion
+              maxHeight="max-h-[calc(100vh-19rem)]"
+              ariaLabel="Lịch tháng"
+              className={gridClass}
+            >
               <MonthView
                 date={date}
-                sessions={visibleSessions}
+                sessions={visibleSessionList}
                 conflicts={visibleConflicts}
                 onSessionClick={handleSessionClick}
+                onEmptySlotClick={handleEmptySlotClick}
               />
             </ScrollRegion>
           )}
           {view === 'week' && (
-            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch tuần" className={gridClass}>
+            <ScrollRegion
+              maxHeight="max-h-[calc(100vh-19rem)]"
+              ariaLabel="Lịch tuần"
+              className={gridClass}
+            >
               <WeekView
                 date={date}
-                sessions={visibleSessions}
+                sessions={visibleSessionList}
                 conflicts={visibleConflicts}
                 onSessionClick={handleSessionClick}
+                onEmptySlotClick={handleEmptySlotClick}
               />
             </ScrollRegion>
           )}
           {view === 'day' && (
-            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Lịch ngày" className={gridClass}>
+            <ScrollRegion
+              maxHeight="max-h-[calc(100vh-19rem)]"
+              ariaLabel="Lịch ngày"
+              className={gridClass}
+            >
               <DayView
                 date={date}
-                sessions={visibleSessions}
+                sessions={visibleSessionList}
                 conflicts={visibleConflicts}
                 onSessionClick={handleSessionClick}
+                onEmptySlotClick={handleEmptySlotClick}
               />
             </ScrollRegion>
           )}
           {view === 'list' && (
             <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Danh sách buổi học">
               <ListView
-                sessions={visibleSessions}
+                sessions={visibleSessionList}
                 conflicts={visibleConflicts}
                 onSessionClick={handleSessionClick}
               />
@@ -300,12 +378,15 @@ export function SchedulePage() {
 
       <SessionDetailModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        session={selectedSession}
+        onClose={() => {
+          setModalOpen(false)
+          setCreateDraft(null)
+        }}
+        session={createDraft ?? selectedSession}
         allSessions={allSessions}
-        onSave={handleSave}
+        onSave={createDraft ? handleCreate : handleSave}
         onDelete={handleDelete}
-        isCreating={false}
+        isCreating={!!createDraft}
       />
     </div>
   )

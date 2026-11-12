@@ -25,6 +25,7 @@ import {
   Skeleton,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
@@ -271,7 +272,8 @@ function ClientRow({ client, onReassign, onUnassign }) {
   const navigate = useNavigate()
   const sev = clientSeverity(client)
   // Biệt danh ưu tiên hơn tên pháp lý — cùng quy tắc với TherapistClientsPage.
-  const displayName = client.nickname || client.fullName
+  // `displayName` = `Biệt danh (@mã)` để phân biệt được hai người trùng biệt danh.
+  const displayName = clientDisplayName(client)
   return (
     <EditorialRow>
       <div className="flex items-center gap-4">
@@ -338,7 +340,7 @@ function SupervisorClientChatButton({ client, navigate }) {
   const createThread = useCreateSupervisionThread()
   const [error, setError] = useState('')
   // Nhãn trợ năng cũng phải dùng biệt danh — không đọc tên pháp lý cho client.
-  const displayName = client.nickname || client.fullName
+  const displayName = clientDisplayName(client)
 
   const handleOpen = async () => {
     setError('')

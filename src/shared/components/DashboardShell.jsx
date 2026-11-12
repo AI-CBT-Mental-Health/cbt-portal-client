@@ -120,7 +120,7 @@ const SUPPORT_GROUP = {
   ],
 }
 
-/** Group "Học tập" — chương trình CBT, bài tập, bài viết. */
+/** Group "Học tập" — chương trình CBT, bài tập, ôn tập, bài viết. */
 const LEARNING_GROUP = {
   id: 'learning',
   label: 'Học tập',
@@ -128,28 +128,14 @@ const LEARNING_GROUP = {
   children: [
     { to: '/client/curriculum', label: 'Chương trình CBT', icon: GraduationCap },
     { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
+    // Ôn tập tự do offline — KHÁC bản chất với "bài được giao" (không hạn,
+    // không chấm điểm) nên vẫn là 1 mục riêng, nhưng cùng nhóm Học tập.
+    { to: '/client/quiz', label: 'Ôn tập nhanh', icon: Brain },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
   ],
 }
 
-/** Group "Kiểm tra" — quiz được giao và ôn tập với AI. */
-const QUIZ_GROUP = {
-  id: 'quiz',
-  label: 'Kiểm tra',
-  icon: ListChecks,
-  children: [
-    { to: '/client/quizzes', label: 'Quiz của tôi', icon: ListChecks },
-    { to: '/client/quiz', label: 'Ôn tập AI', icon: Brain },
-  ],
-}
-
-const CLIENT_NAV_GROUPS = [
-  ASSESSMENT_GROUP,
-  COUNSELORS_GROUP,
-  SUPPORT_GROUP,
-  LEARNING_GROUP,
-  QUIZ_GROUP,
-]
+const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELORS_GROUP, SUPPORT_GROUP, LEARNING_GROUP]
 
 const CLIENT_SECONDARY_NAV = [
   { to: '/client/profile', label: 'Hồ sơ cá nhân', icon: UserIcon },

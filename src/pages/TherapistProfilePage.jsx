@@ -174,9 +174,12 @@ export function TherapistProfilePage() {
       if (wantsNickname) {
         const currentNickname = accountProfile?.nickname ?? null
         if (nicknameValue !== (currentNickname ?? '')) {
-          await updateAccountProfile.mutateAsync({
-            nickname: nicknameValue || null,
-          })
+          // `nickname` là bắt buộc (NOT NULL ở DB) — không cho gửi rỗng.
+          if (nicknameValue.length < 2) {
+            setSectionError('Biệt danh tối thiểu 2 ký tự.')
+            return
+          }
+          await updateAccountProfile.mutateAsync({ nickname: nicknameValue })
         }
       }
       if (Object.keys(nextPatch).length === 0) {

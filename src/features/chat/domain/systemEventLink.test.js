@@ -9,8 +9,8 @@ describe('resolveSystemEventLink', () => {
     )
   })
 
-  it('client + quiz → /client/quizzes', () => {
-    expect(resolveSystemEventLink({ kind: 'quiz', viewerRole: 'client' })).toBe('/client/quizzes')
+  it('client + quiz → /client/exercises', () => {
+    expect(resolveSystemEventLink({ kind: 'quiz', viewerRole: 'client' })).toBe('/client/exercises')
   })
 
   it('client + linkTarget hợp lệ (/client/curriculum) → giữ nguyên', () => {
@@ -23,10 +23,14 @@ describe('resolveSystemEventLink', () => {
     ).toBe('/client/curriculum')
   })
 
-  it('client + linkTarget hợp lệ (/client/quizzes) → giữ nguyên', () => {
+  it('client + linkTarget hợp lệ (/client/exercises) → giữ nguyên', () => {
     expect(
-      resolveSystemEventLink({ kind: 'quiz', linkTarget: '/client/quizzes', viewerRole: 'client' }),
-    ).toBe('/client/quizzes')
+      resolveSystemEventLink({
+        kind: 'quiz',
+        linkTarget: '/client/exercises',
+        viewerRole: 'client',
+      }),
+    ).toBe('/client/exercises')
   })
 
   it('client + linkTarget sâu hơn (/client/sessions/sess-003) → bị từ chối, fallback theo kind', () => {
@@ -46,7 +50,7 @@ describe('resolveSystemEventLink', () => {
         linkTarget: 'https://evil.example/x',
         viewerRole: 'client',
       }),
-    ).toBe('/client/quizzes')
+    ).toBe('/client/exercises')
   })
 
   it('therapist + curriculum → /therapist/courses?tab=personal', () => {

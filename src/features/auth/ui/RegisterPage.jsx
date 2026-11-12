@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Briefcase, Lock, Mail, UserPlus, User as UserIcon } from 'lucide-react'
+import { AtSign, Briefcase, Lock, Mail, UserPlus, User as UserIcon } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
@@ -24,7 +24,6 @@ import {
 import { getCurrentUser } from '@/data/mockAuth'
 import { ROLE_HOME_PATH } from '@/shared/constants/roles'
 
-
 /**
  * @file RegisterPage — editorial style 2026-10.
  * - Bỏ icon header gradient + shadow-glow-brand (Bug Tailwind v4).
@@ -47,6 +46,7 @@ export function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       fullName: '',
+      nickname: '',
       email: '',
       role: 'client',
       specialty: '',
@@ -71,9 +71,7 @@ export function RegisterPage() {
         <div className="flex h-9 w-9 items-center justify-center rounded-md bg-slate-900 text-white">
           <UserPlus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
         </div>
-        <CardTitle
-          className="text-[28px] font-medium leading-tight tracking-[-0.01em]"
-        >
+        <CardTitle className="text-[28px] font-medium leading-tight tracking-[-0.01em]">
           Đăng ký tài khoản
         </CardTitle>
         <CardDescription>
@@ -110,6 +108,31 @@ export function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
+            <Label htmlFor="nickname">Biệt danh</Label>
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input
+                id="nickname"
+                autoComplete="nickname"
+                placeholder="Bông"
+                aria-invalid={!!errors.nickname}
+                aria-describedby="nickname-hint"
+                className="h-11 pl-10"
+                {...formRegister('nickname')}
+              />
+            </div>
+            <p id="nickname-hint" className="text-xs text-slate-500">
+              Tên hiển thị duy nhất mà bác sĩ (hoặc thân chủ) nhìn thấy. Hệ thống sẽ cấp kèm mã định
+              danh riêng để không bị trùng.
+            </p>
+            {errors.nickname && (
+              <p className="text-sm text-red-600" role="alert">
+                {errors.nickname.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -132,7 +155,10 @@ export function RegisterPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="role">Vai trò</Label>
-            <Select value={role} onValueChange={(v) => setValue('role', v, { shouldValidate: true })}>
+            <Select
+              value={role}
+              onValueChange={(v) => setValue('role', v, { shouldValidate: true })}
+            >
               <SelectTrigger id="role" className="h-11">
                 <SelectValue placeholder="Chọn vai trò của bạn" />
               </SelectTrigger>

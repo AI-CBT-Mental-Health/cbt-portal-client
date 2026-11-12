@@ -66,7 +66,7 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
     addSystemEvent.mutate({
       kind,
       title: item.title,
-      linkTarget: kind === 'quiz' ? '/client/quizzes' : '/client/curriculum',
+      linkTarget: kind === 'quiz' ? '/client/exercises' : '/client/curriculum',
     })
     onAssigned?.(item, kind)
   }

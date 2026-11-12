@@ -24,10 +24,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { FileUpload } from '@/components/ui/file-upload'
 import { notify } from '@/components/ui/notify'
 import { initials } from '@/core/format/initials'
 import { SmartImage } from '@/core/uploads/SmartImage'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 const PARTNER_TYPES = [
@@ -43,13 +46,19 @@ const PARTNER_TYPES = [
  * Logo và tên đối tác hiển thị trong "TrustBadges".
  */
 export function AdminPartnersPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('partners')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove } = useContentAdmin('partners')
   const { data: items = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: items.map((p) => String(p.id)),
+    itemLabel: 'đối tác',
+  })
 
   const handleDelete = async (p) => {
     try {
@@ -95,62 +104,82 @@ export function AdminPartnersPage() {
             message="Chưa có đối tác nào. Bấm 'Thêm đối tác' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50} scroll="Danh sách đối tác">
-            {items.map((p) => (
-              <EditorialRow key={p.id}>
-                <div className="flex items-center gap-4">
-                  <SmartImage
-                    src={p.logo}
-                    alt={p.name}
-                    fallbackInitials={initials(p.name)}
-                    w={80}
-                    h={80}
-                    crop="fill"
-                    className="h-10 w-10 shrink-0 rounded object-contain bg-white"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-slate-900">{p.name}</div>
-                    <Badge variant="outline" className="mt-0.5 text-[11px]">
-                      {PARTNER_TYPES.find((t) => t.value === p.type)?.label || p.type}
-                    </Badge>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-4">
-                    {p.url && (
-                      <a
-                        href={p.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Mở website"
-                        className="text-slate-400 transition hover:text-brand-700"
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={items.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="đối tác"
+            />
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách đối tác">
+              {items.map((p) => (
+                <EditorialRow key={p.id}>
+                  <div className="flex items-center gap-4">
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(p.id))}
+                      onCheckedChange={() => bulk.toggle(String(p.id))}
+                      label={`Chọn đối tác: ${p.name}`}
+                    />
+                    <SmartImage
+                      src={p.logo}
+                      alt={p.name}
+                      fallbackInitials={initials(p.name)}
+                      w={80}
+                      h={80}
+                      crop="fill"
+                      className="h-10 w-10 shrink-0 rounded object-contain bg-white"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[15px] font-medium text-slate-900">
+                        {p.name}
+                      </div>
+                      <Badge variant="outline" className="mt-0.5 text-[11px]">
+                        {PARTNER_TYPES.find((t) => t.value === p.type)?.label || p.type}
+                      </Badge>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      {p.url && (
+                        <a
+                          href={p.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Mở website"
+                          className="text-slate-400 transition hover:text-brand-700"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      )}
+                      <Button
+                        type="button"
+                        onClick={() => setEditing(p)}
+                        aria-label="Sửa"
+                        variant="tinted"
+                        size="sm"
                       >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    )}
-                    <Button
-                      type="button"
-                      onClick={() => setEditing(p)}
-                      aria-label="Sửa"
-                      variant="tinted"
-                      size="sm"
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                      Sửa
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => setPendingDelete(p)}
-                      aria-label="Xoá"
-                      variant="destructive-tinted"
-                      size="sm"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Xoá
-                    </Button>
+                        <Edit className="h-3.5 w-3.5" />
+                        Sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setPendingDelete(p)}
+                        aria-label="Xoá"
+                        variant="destructive-tinted"
+                        size="sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xoá
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </EditorialRow>
-            ))}
-          </EditorialRowList>
+                </EditorialRow>
+              ))}
+            </EditorialRowList>
+          </>
         )}
       </EditorialSection>
 
@@ -174,6 +203,19 @@ export function AdminPartnersPage() {
         confirmLabel="Xoá đối tác"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} đối tác`}
+        prompt={`Xoá ${bulk.count} đối tác đã chọn?`}
+        hint="Logo và tên đối tác sẽ biến mất khỏi dải chứng nhận ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel={`Xoá ${bulk.count} đối tác`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

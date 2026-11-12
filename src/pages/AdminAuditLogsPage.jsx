@@ -50,6 +50,7 @@ import {
   useExportAuditLog,
   usePurgeAuditLog,
 } from '@/features/admin/data/useAuditLogs'
+import { actionLabel, entityLabel, isKnownAction } from '@/features/admin/domain/auditLabels'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 
@@ -181,6 +182,7 @@ export function AdminAuditLogsPage() {
               value={action}
               onChange={setAction}
               options={COMMON_ACTIONS}
+              labelFn={actionLabel}
             />
           </FilterField>
 
@@ -190,6 +192,7 @@ export function AdminAuditLogsPage() {
               value={entity}
               onChange={setEntity}
               options={COMMON_ENTITIES}
+              labelFn={entityLabel}
             />
           </FilterField>
 
@@ -313,7 +316,13 @@ function FilterField({ id, label, children }) {
 /** Radix Select forbids `value=""`, so "all" maps to a sentinel and back. */
 const ALL = '__all'
 
-function OptionSelect({ id, value, onChange, options }) {
+/**
+ * Radix Select forbids `value=""`, so "all" maps to a sentinel and back.
+ *
+ * `labelFn` dịch giá trị kỹ thuật sang tiếng Việt khi hiển thị; giá trị gửi
+ * lên BE vẫn là khoá gốc.
+ */
+function OptionSelect({ id, value, onChange, options, labelFn }) {
   return (
     <Select value={value || ALL} onValueChange={(v) => onChange(v === ALL ? '' : v)}>
       <SelectTrigger id={id}>
@@ -323,7 +332,7 @@ function OptionSelect({ id, value, onChange, options }) {
         <SelectItem value={ALL}>Tất cả</SelectItem>
         {options.map((o) => (
           <SelectItem key={o} value={o}>
-            {o}
+            {labelFn ? labelFn(o) : o}
           </SelectItem>
         ))}
       </SelectContent>
@@ -460,12 +469,16 @@ function AuditLogCard({ log }) {
         <div className="min-w-0 flex-1">
           {/* Dòng 1 — action + entity + actor */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <Badge variant={tone} className="font-mono">
-              {log.action}
+            <Badge
+              variant={tone}
+              className={isKnownAction(log.action) ? undefined : 'font-mono'}
+              title={log.action}
+            >
+              {actionLabel(log.action)}
             </Badge>
 
             <span className="flex items-center gap-1 text-[12px] text-slate-500">
-              <span>{log.entity}</span>
+              <span title={log.entity}>{entityLabel(log.entity)}</span>
               {log.entityId && (
                 <span
                   className="text-slate-400"

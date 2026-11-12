@@ -1,8 +1,11 @@
 /**
  * @file DayView — timeline cho 1 ngày (giống WeekView nhưng chỉ 1 cột).
+ *
+ * Bấm ô trống để tạo buổi hẹn mới ở giờ đó (xem `WeekView` để biết vì sao
+ * phải kiểm tra `active` trước khi mở form).
  */
 
-import { useDraggable, useDroppable } from '@dnd-kit/core'
+import { useDraggable, useDroppable, useDndContext } from '@dnd-kit/core'
 import { useMemo } from 'react'
 
 import { SessionEvent } from './SessionEvent'
@@ -15,7 +18,7 @@ const START_HOUR = 6
 const END_HOUR = 22
 const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i)
 
-export function DayView({ date, sessions, conflicts, onSessionClick }) {
+export function DayView({ date, sessions, conflicts, onSessionClick, onEmptySlotClick }) {
   const dayKey = new Date(date).toDateString()
   const daySessions = useMemo(() => {
     return sessions
@@ -62,7 +65,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
         {/* Day column */}
         <div className="relative border-l border-slate-900/[0.06]">
           {HOURS.map((h) => (
-            <TimeSlot key={h} day={date} hour={h} />
+            <TimeSlot key={h} day={date} hour={h} onEmptySlotClick={onEmptySlotClick} />
           ))}
           {daySessions.map((s) => {
             const start = new Date(s.scheduledAt)
@@ -86,18 +89,43 @@ export function DayView({ date, sessions, conflicts, onSessionClick }) {
   )
 }
 
-function TimeSlot({ day, hour }) {
+/**
+ * Ô trống trên timeline — bấm để tạo buổi hẹn mới ở giờ đó.
+ *
+ * Ô này cũng là droppable target cho drag-to-move, nên phải bỏ qua click khi
+ * đang có drag (`active`) — nếu không, thả card xong sẽ mở nhầm form tạo.
+ */
+function TimeSlot({ day, hour, onEmptySlotClick }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `slot-${day.toDateString()}-${hour}`,
     data: { day, hour },
   })
+  const { active } = useDndContext()
+
+  const handleClick = () => {
+    if (active) return
+    onEmptySlotClick?.(day, hour)
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    if (active) return
+    onEmptySlotClick?.(day, hour)
+  }
 
   return (
     <div
       ref={setNodeRef}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={`Tạo buổi hẹn lúc ${String(hour).padStart(2, '0')}:00`}
       className={cn(
         'border-t border-slate-900/[0.06] transition-colors',
         isOver && 'bg-brand-600/[0.08]',
+        onEmptySlotClick && 'cursor-pointer hover:bg-brand-600/[0.04]',
       )}
       style={{ height: `${HOUR_HEIGHT}px` }}
     />

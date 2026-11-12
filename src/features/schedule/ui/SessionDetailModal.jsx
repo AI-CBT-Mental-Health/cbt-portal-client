@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { ClientPickerField } from './ClientPickerField'
 import { RecurringRuleEditor } from './RecurringRuleEditor'
 
 import {
@@ -47,6 +48,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
 import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
@@ -103,6 +105,7 @@ export function SessionDetailModal({
   const [draft, setDraft] = useState(session)
   const [titleError, setTitleError] = useState('')
   const [saveError, setSaveError] = useState('')
+  const [clientError, setClientError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -130,6 +133,7 @@ export function SessionDetailModal({
       setMode(isCreating ? 'edit' : 'read')
       setTitleError('')
       setSaveError('')
+      setClientError('')
       setIsSaving(false)
     }
     setQuizDialogOpen(false)
@@ -150,6 +154,18 @@ export function SessionDetailModal({
       setTitleError('Vui lòng nhập tiêu đề buổi học.')
       return
     }
+
+    // Bắt buộc chọn bệnh nhân khi TẠO buổi hẹn.
+    //
+    // VÌ SAO: `clientId` là khóa để bệnh nhân nhìn thấy buổi hẹn của mình
+    // (BE ép `clientId = req.user.id` khi client gọi `GET /schedule/sessions`).
+    // Buổi tạo mà không có `clientId` sẽ "mồ côi" — không ai thấy, nhưng vẫn
+    // chiếm chỗ trên lịch của tham vấn viên và đếm vào số liệu.
+    if (isCreating && !draft.clientId) {
+      setClientError('Vui lòng chọn khách hàng.')
+      return
+    }
+    setClientError('')
 
     // Chặn lưu khi trùng lịch — theo yêu cầu nghiệp vụ: "trùng thì không cho
     // tạo và báo lý do luôn", không phải để BE tạo xong rồi mới báo.
@@ -488,17 +504,20 @@ export function SessionDetailModal({
 
                 {/* ── 3. Content — client + location (2-col) + curriculum (full) ── */}
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label htmlFor="sd-client" className="text-[11px] font-medium text-slate-500">
-                      Khách hàng
-                    </label>
-                    <Input
-                      id="sd-client"
-                      value={draft.clientName || ''}
-                      onChange={(e) => update({ clientName: e.target.value })}
-                      className="h-9 text-sm"
-                    />
-                  </div>
+                  {/* Chọn bệnh nhân bằng picker (KHÔNG phải text input tự do).
+                      Ô text cũ chỉ ghi `clientName` — thiếu `clientId` là
+                      bệnh nhân không thấy buổi hẹn (xem `ClientPickerField`). */}
+                  <ClientPickerField
+                    value={draft.clientId ?? null}
+                    onChange={(client) =>
+                      update({
+                        clientId: client?.id ?? null,
+                        clientName: client ? clientDisplayName(client) : '',
+                      })
+                    }
+                    fallbackLabel={draft.clientName || ''}
+                    error={clientError}
+                  />
 
                   <div className="space-y-1.5">
                     <label htmlFor="sd-location" className="text-[11px] font-medium text-slate-500">

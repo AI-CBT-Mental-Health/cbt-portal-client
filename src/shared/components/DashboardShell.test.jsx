@@ -49,8 +49,7 @@ const GROUPS = {
     '/client/sessions',
   ],
   'Hỗ trợ': ['/client/chat/ai', '/client/crisis-support'],
-  'Học tập': ['/client/curriculum', '/client/exercises', '/client/articles'],
-  'Kiểm tra': ['/client/quizzes', '/client/quiz'],
+  'Học tập': ['/client/curriculum', '/client/exercises', '/client/quiz', '/client/articles'],
 }
 
 function hrefsOf(menu) {
@@ -60,10 +59,10 @@ function hrefsOf(menu) {
 }
 
 describe('DashboardShell — client top nav', () => {
-  it('chia thành 5 nhóm cạnh mục Bảng điều khiển', () => {
+  it('chia thành 4 nhóm cạnh mục Bảng điều khiển', () => {
     renderClientShell()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
-    expect(within(nav).getAllByRole('button', { expanded: false })).toHaveLength(5)
+    expect(within(nav).getAllByRole('button', { expanded: false })).toHaveLength(4)
     expect(within(nav).getByRole('link', { name: /Bảng điều khiển/ })).toBeInTheDocument()
   })
 

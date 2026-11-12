@@ -203,13 +203,15 @@ export function ClientQuizPage() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6 sm:py-8">
       <ClientPageHeader
-        title="Quiz CBT"
-        description="AI tạo câu hỏi từ nội dung các tài liệu và chương trình giảng dạy của bạn."
+        title="Ôn tập nhanh"
+        description="Ôn tập tự do với câu hỏi AI tạo từ tài liệu và chương trình của bạn. Kết quả không tính vào bài được giao và không lưu lại."
       />
 
       {!quiz ? (
         <section className="cbt-surface ed-rise space-y-6 p-5 sm:p-7" aria-label="Chọn chế độ quiz">
-          <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">Chọn chế độ quiz</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">
+            Chọn chế độ ôn tập
+          </h2>
           <ModePicker mode={mode} onChange={setMode} />
 
           {mode === 'category' ? (
@@ -243,7 +245,7 @@ export function ClientQuizPage() {
             onClick={start}
             disabled={mode === 'category' && !category}
           >
-            Bắt đầu quiz <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
+            Bắt đầu ôn tập <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
           </Button>
         </section>
       ) : null}

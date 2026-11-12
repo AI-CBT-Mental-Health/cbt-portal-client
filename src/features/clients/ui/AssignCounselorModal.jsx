@@ -27,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useClaimClient, useReassignClient } from '@/features/clients/data/useClaimClient'
 
 /**
@@ -55,7 +56,7 @@ export function AssignCounselorModal({
     unassign: 'Gỡ counselor',
   }
   // Biệt danh do bệnh nhân đặt thay cho tên pháp lý khi có.
-  const displayName = client.nickname || client.fullName
+  const displayName = clientDisplayName(client)
   const descByMode = {
     claim: `Gán tham vấn viên phụ trách cho ${displayName}.`,
     reassign: `Chọn counselor mới cho ${displayName}.`,
@@ -129,7 +130,7 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
   }
 
   if (success) {
-    return <SuccessPanel mode={mode} clientName={client.nickname || client.fullName} onClose={handleClose} />
+    return <SuccessPanel mode={mode} clientName={clientDisplayName(client)} onClose={handleClose} />
   }
 
   return (
@@ -137,11 +138,11 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
       <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
         <div className="cbt-avatar-ring h-12 w-12 shrink-0">
           <div className="flex h-full w-full items-center justify-center rounded-full bg-eduwell text-base font-bold text-white">
-            {(client.nickname || client.fullName)?.charAt(0)}
+            {clientDisplayName(client)?.charAt(0)}
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{client.nickname || client.fullName}</div>
+          <div className="truncate text-sm font-semibold">{clientDisplayName(client)}</div>
           {client.anonCode && (
             <div className="text-[11px] text-[var(--color-muted)]">
               Mã ẩn danh: {client.anonCode}

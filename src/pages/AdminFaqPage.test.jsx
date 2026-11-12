@@ -23,6 +23,7 @@ const FAQS = [
 ]
 
 const mutateAsync = vi.fn(() => Promise.resolve())
+const bulkMutateAsync = vi.fn(() => Promise.resolve())
 
 vi.mock('@/features/content/data/useContentAdmin', () => ({
   useContentAdmin: () => ({
@@ -30,6 +31,7 @@ vi.mock('@/features/content/data/useContentAdmin', () => ({
     useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useRemove: () => ({ mutateAsync, isPending: false }),
+    useBulkRemove: () => ({ mutateAsync: bulkMutateAsync, isPending: false }),
     useReorder: () => ({ mutateAsync: vi.fn(), isPending: false }),
   }),
 }))
@@ -88,5 +90,67 @@ describe('AdminFaqPage — xác nhận xoá FAQ qua Dialog', () => {
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     expect(mutateAsync).toHaveBeenCalledWith({ id: 'faq-1' })
+  })
+})
+
+describe('AdminFaqPage — xoá hàng loạt', () => {
+  beforeEach(() => {
+    mutateAsync.mockClear()
+    bulkMutateAsync.mockClear()
+  })
+
+  function renderPage() {
+    render(
+      <MemoryRouter>
+        <AdminFaqPage />
+      </MemoryRouter>,
+    )
+  }
+
+  it('hiển thị thanh chọn tất cả với tổng số câu hỏi', () => {
+    renderPage()
+    expect(screen.getByText('Đã chọn 0 / 2 câu hỏi')).toBeInTheDocument()
+  })
+
+  it('chọn tất cả rồi xoá → gửi 1 request với danh sách id', async () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn tất cả' }))
+    expect(screen.getByText('Đã chọn 2 / 2 câu hỏi')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá 2 câu hỏi' }))
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.textContent).toContain('Xoá 2 câu hỏi đã chọn?')
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xoá 2 câu hỏi' }))
+
+    await waitFor(() => expect(bulkMutateAsync).toHaveBeenCalledTimes(1))
+    expect(bulkMutateAsync).toHaveBeenCalledWith({ ids: ['faq-1', 'faq-2'] })
+  })
+
+  it('chọn một câu hỏi rồi xoá → chỉ gửi id đó', async () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Chọn câu hỏi: CBT khác/ }))
+    expect(screen.getByText('Đã chọn 1 / 2 câu hỏi')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá 1 câu hỏi' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xoá 1 câu hỏi' }))
+
+    await waitFor(() => expect(bulkMutateAsync).toHaveBeenCalledTimes(1))
+    expect(bulkMutateAsync).toHaveBeenCalledWith({ ids: ['faq-1'] })
+  })
+
+  it('huỷ hộp thoại → không gọi mutation xoá hàng loạt', () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn tất cả' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá 2 câu hỏi' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Huỷ' }))
+
+    expect(bulkMutateAsync).not.toHaveBeenCalled()
   })
 })

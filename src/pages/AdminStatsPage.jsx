@@ -19,7 +19,10 @@ import {
   Input,
   Label,
 } from '@/components/ui'
+import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { notify } from '@/components/ui/notify'
+import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
+import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 /**
@@ -28,13 +31,20 @@ import { useContentAdmin } from '@/features/content/data/useContentAdmin'
  * CRUD các con số hiển thị ở "StatsRow" trên landing.
  */
 export function AdminStatsPage() {
-  const { useList, useCreate, useUpdate, useRemove } = useContentAdmin('platform-stats')
+  const { useList, useCreate, useUpdate, useRemove, useBulkRemove } =
+    useContentAdmin('platform-stats')
   const { data: items = [], isLoading } = useList()
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
   const [editing, setEditing] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
+
+  const bulk = useBulkDelete({
+    useBulkRemove,
+    itemIds: items.map((s) => String(s.id)),
+    itemLabel: 'số liệu',
+  })
 
   const handleDelete = async (s) => {
     try {
@@ -76,51 +86,69 @@ export function AdminStatsPage() {
             message="Chưa có số liệu nào. Bấm 'Thêm số liệu' để bắt đầu."
           />
         ) : (
-          <EditorialRowList stagger={140} increment={50} scroll="Danh sách số liệu">
-            {items.map((s) => (
-              <EditorialRow key={s.id}>
-                <div className="flex items-center gap-4">
-                  <Badge variant="brand" className="shrink-0">
-                    {s.key}
-                  </Badge>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[15px] font-medium text-slate-900">{s.label}</div>
-                    <div className="mt-0.5 text-[12px] text-slate-500">
-                      Value:{' '}
-                      <strong className="text-brand-700">
-                        {s.value}
-                        {s.suffix || ''}
-                      </strong>
-                      {s.source && <> · Nguồn: {s.source}</>}
-                      {s.icon && <> · Icon: {s.icon}</>}
+          <>
+            <BulkSelectBar
+              selectedCount={bulk.count}
+              totalCount={items.length}
+              allSelected={bulk.allSelected}
+              someSelected={bulk.someSelected}
+              onToggleAll={bulk.toggleAll}
+              onClear={bulk.clear}
+              onDelete={bulk.openConfirm}
+              isDeleting={bulk.isPending}
+              itemLabel="số liệu"
+            />
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách số liệu">
+              {items.map((s) => (
+                <EditorialRow key={s.id}>
+                  <div className="flex items-center gap-4">
+                    <BulkSelectCheckbox
+                      checked={bulk.isSelected(String(s.id))}
+                      onCheckedChange={() => bulk.toggle(String(s.id))}
+                      label={`Chọn số liệu: ${s.label}`}
+                    />
+                    <Badge variant="brand" className="shrink-0">
+                      {s.key}
+                    </Badge>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-medium text-slate-900">{s.label}</div>
+                      <div className="mt-0.5 text-[12px] text-slate-500">
+                        Value:{' '}
+                        <strong className="text-brand-700">
+                          {s.value}
+                          {s.suffix || ''}
+                        </strong>
+                        {s.source && <> · Nguồn: {s.source}</>}
+                        {s.icon && <> · Icon: {s.icon}</>}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <Button
+                        type="button"
+                        onClick={() => setEditing(s)}
+                        aria-label="Sửa"
+                        variant="tinted"
+                        size="sm"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                        Sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setPendingDelete(s)}
+                        aria-label="Xoá"
+                        variant="destructive-tinted"
+                        size="sm"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Xoá
+                      </Button>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <Button
-                      type="button"
-                      onClick={() => setEditing(s)}
-                      aria-label="Sửa"
-                      variant="tinted"
-                      size="sm"
-                    >
-                      <Edit className="h-3.5 w-3.5" />
-                      Sửa
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => setPendingDelete(s)}
-                      aria-label="Xoá"
-                      variant="destructive-tinted"
-                      size="sm"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Xoá
-                    </Button>
-                  </div>
-                </div>
-              </EditorialRow>
-            ))}
-          </EditorialRowList>
+                </EditorialRow>
+              ))}
+            </EditorialRowList>
+          </>
         )}
       </EditorialSection>
 
@@ -143,6 +171,19 @@ export function AdminStatsPage() {
         confirmLabel="Xoá số liệu"
         pendingLabel="Đang xoá…"
         pending={deleteMut.isPending}
+        destructive
+      />
+
+      <ConfirmDialog
+        open={bulk.confirmOpen}
+        onCancel={() => bulk.setConfirmOpen(false)}
+        onConfirm={bulk.confirmDelete}
+        title={`Xoá ${bulk.count} số liệu`}
+        prompt={`Xoá ${bulk.count} số liệu đã chọn?`}
+        hint="Các con số này sẽ biến mất khỏi dải số liệu ở trang chủ. Thao tác này không thể hoàn tác."
+        confirmLabel={`Xoá ${bulk.count} số liệu`}
+        pendingLabel="Đang xoá…"
+        pending={bulk.isPending}
         destructive
       />
     </div>

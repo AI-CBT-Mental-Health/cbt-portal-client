@@ -35,9 +35,9 @@ const SHORTCUTS = [
     icon: Newspaper,
   },
   {
-    to: '/client/quizzes',
-    label: 'Quiz của tôi',
-    sub: 'Kiểm tra hiểu biết',
+    to: '/client/exercises',
+    label: 'Bài tập của tôi',
+    sub: 'Bài được giao & đã nộp',
     icon: ListChecks,
   },
   {

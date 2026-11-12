@@ -153,10 +153,16 @@ export function ClientProfilePage() {
   const update = (key, value) => setDraft((current) => ({ ...form, ...current, [key]: value }))
   const submit = async (event) => {
     event.preventDefault()
+    // `nickname` là bắt buộc (NOT NULL ở DB) — không cho gửi rỗng.
+    const nickname = form.nickname.trim()
+    if (nickname.length < 2) {
+      push('error', 'Biệt danh tối thiểu 2 ký tự.')
+      return
+    }
     try {
       await updateProfile.mutateAsync({
         fullName: form.fullName.trim(),
-        nickname: form.nickname.trim() || null,
+        nickname,
         phone: form.phone.trim() || null,
         age: form.age === '' ? null : Number(form.age),
         gender: form.gender || null,
@@ -218,8 +224,8 @@ export function ClientProfilePage() {
                 onChange={(e) => update('nickname', e.target.value)}
               />
               <p className="text-xs text-slate-500">
-                Tên pháp lý của bạn không bao giờ hiển thị trong hộp chat — người khác chỉ
-                thấy biệt danh này.
+                Tên pháp lý của bạn không bao giờ hiển thị trong hộp chat — người khác chỉ thấy biệt
+                danh này.
               </p>
             </div>
             <div className="space-y-2">

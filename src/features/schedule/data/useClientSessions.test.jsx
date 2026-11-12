@@ -91,10 +91,44 @@ const SCHEDULE_RESPONSE = [
 ]
 
 const QUIZ_ASSIGNMENTS = [
-  { id: 'a1', clientId: 'c-001', quizTitle: 'Thought Record 7-cột', status: 'assigned', dueDate: '2030-01-25' },
-  { id: 'a2', clientId: 'c-001', quizTitle: 'Mood Monitoring Chart', status: 'in_progress', dueDate: '2030-01-22' },
-  { id: 'a3', clientId: 'c-001', quizTitle: 'ABC Model Analysis', status: 'completed', dueDate: '2025-12-30' },
-  { id: 'a4', clientId: 'c-001', quizTitle: 'Safety Plan Worksheet', status: 'overdue', dueDate: '2025-12-15' },
+  {
+    id: 'a1',
+    clientId: 'c-001',
+    quizTitle: 'Thought Record 7-cột',
+    status: 'assigned',
+    dueDate: '2030-01-25',
+  },
+  {
+    id: 'a2',
+    clientId: 'c-001',
+    quizTitle: 'Mood Monitoring Chart',
+    status: 'in_progress',
+    dueDate: '2030-01-22',
+  },
+  {
+    id: 'a3',
+    clientId: 'c-001',
+    quizTitle: 'ABC Model Analysis',
+    status: 'completed',
+    dueDate: '2025-12-30',
+  },
+  {
+    id: 'a4',
+    clientId: 'c-001',
+    quizTitle: 'Safety Plan Worksheet',
+    status: 'overdue',
+    dueDate: '2025-12-15',
+  },
+]
+
+const EXERCISES = [
+  {
+    id: 'e1',
+    clientId: 'c-001',
+    title: 'Nhật ký hoạt động',
+    status: 'assigned',
+    dueDate: '2030-01-26',
+  },
 ]
 
 vi.mock('./useSchedule', () => ({
@@ -105,18 +139,49 @@ vi.mock('./useSchedule', () => ({
   }),
 }))
 
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
-  useMyAssignments: () => ({ assignments: QUIZ_ASSIGNMENTS, isLoading: false }),
+vi.mock('@/features/exercises/data/useMyHomework', () => ({
+  useMyHomework: () => ({
+    homework: [
+      {
+        id: 'e1',
+        source: 'exercise',
+        title: 'Nhật ký hoạt động',
+        status: 'assigned',
+        dueDate: '2030-01-26',
+      },
+      {
+        id: 'a1',
+        source: 'quiz',
+        title: 'Thought Record 7-cột',
+        status: 'assigned',
+        dueDate: '2030-01-25',
+      },
+      {
+        id: 'a2',
+        source: 'quiz',
+        title: 'Mood Monitoring Chart',
+        status: 'in_progress',
+        dueDate: '2030-01-22',
+      },
+      {
+        id: 'a3',
+        source: 'quiz',
+        title: 'ABC Model Analysis',
+        status: 'graded',
+        dueDate: '2025-12-30',
+      },
+    ],
+    isLoading: false,
+    isError: false,
+  }),
 }))
 
 function createWrapper() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 0 } },
   })
-   
-  return ({ children }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  )
+
+  return ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
 
 describe('useClientSessions', () => {
@@ -146,12 +211,12 @@ describe('useClientSessions', () => {
     expect(result.current.history.find((s) => s.id === 's6')).toBeUndefined()
   })
 
-  it('homework gom `assigned` + `in_progress`, loại `completed`/`overdue`', async () => {
+  it('homework gom `assigned` + `in_progress` từ cả exercise lẫn quiz, loại `graded`', async () => {
     const { result } = renderHook(() => useClientSessions(), { wrapper: createWrapper() })
 
     await waitFor(() => expect(result.current.homework).toBeDefined())
 
-    expect(result.current.homework.map((h) => h.id)).toEqual(['a1', 'a2'])
+    expect(result.current.homework.map((h) => h.id).sort()).toEqual(['a1', 'a2', 'e1'])
   })
 
   it('isLoading/isError phản ánh combined state khi cả 2 hook OK', async () => {

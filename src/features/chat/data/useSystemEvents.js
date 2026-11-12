@@ -52,7 +52,7 @@ export function useAddSystemEvent(threadId) {
           kind: body.kind,
           title: body.title,
           linkTarget:
-            body.linkTarget || (body.kind === 'quiz' ? '/client/quizzes' : '/client/curriculum'),
+            body.linkTarget || (body.kind === 'quiz' ? '/client/exercises' : '/client/curriculum'),
         }),
       })
       return /** @type {{ event: SystemEvent }} */ (data).event

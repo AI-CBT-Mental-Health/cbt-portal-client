@@ -71,6 +71,7 @@ const useContentAdminMock = vi.fn(() => ({
   useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useBulkRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
 vi.mock('@/features/content/data/useContentAdmin', () => ({
@@ -129,6 +130,7 @@ describe('AdminCoursesMarketingPage — loading & empty', () => {
         useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
         useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
         useRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),
+        useBulkRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),
       }),
     }))
     const mod = await import('./AdminCoursesMarketingPage')
@@ -148,6 +150,7 @@ describe('AdminCoursesMarketingPage — loading & empty', () => {
         useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
         useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
         useRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),
+        useBulkRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),
       }),
     }))
     const mod = await import('./AdminCoursesMarketingPage')

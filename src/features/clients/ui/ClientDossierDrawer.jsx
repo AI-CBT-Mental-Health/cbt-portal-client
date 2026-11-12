@@ -29,6 +29,7 @@ import { Link } from 'react-router-dom'
 import { useToastStore } from '@/app/providers/toastStore'
 import { Badge, Button, Card, CardContent, Drawer } from '@/components/ui'
 import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core/format'
+import { clientDisplayName } from '@/core/format/displayIdentity'
 import { getCurrentUser } from '@/data/mockAuth'
 import { buildClientDossier } from '@/features/clients/domain/clientDossier'
 import { useCreateSession } from '@/features/schedule/data/useSchedule'
@@ -50,9 +51,10 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   const push = useToastStore((s) => s.push)
   if (!client || !d) return null
 
-  // Tham vấn viên thấy biệt danh do bệnh nhân tự đặt; mã ẩn danh giữ vai trò
-  // nhận diện phụ. Tên pháp lý không được hiện ở đây.
-  const displayName = client.nickname || client.fullName
+  // Tham vấn viên thấy `Biệt danh (@mã định danh)` do bệnh nhân tự đặt; mã ẩn
+  // danh giữ vai trò nhận diện phụ trong hồ sơ lâm sàng. Tên pháp lý không
+  // được hiện ở đây.
+  const displayName = clientDisplayName(client)
 
   // Pre-fill buổi học mới với client hiện tại: mặc định thứ Hai tuần sau 09:00
   // (tránh tạo buổi trong quá khứ / trùng giờ hiện tại). Counselor chỉ cần

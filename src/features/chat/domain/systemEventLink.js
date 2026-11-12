@@ -14,14 +14,14 @@
  *
  * ## QUY TẮC
  *
- * - `client`   → `/client/curriculum` (curriculum) | `/client/quizzes` (quiz)
+ * - `client`   → `/client/curriculum` (curriculum) | `/client/exercises` (quiz)
  * - `therapist`→ `/therapist/courses?tab=personal` | `/therapist/assignments`
  * - `supervisor`→ `/supervisor/clients`
  * - `admin`    → `/admin/courses`
  *
  * `linkTarget` chỉ được dùng khi người xem là `client` **và** nó trỏ tới
  * đúng một route client đang tồn tại (`/client/curriculum` hoặc
- * `/client/quizzes`). Mọi giá trị khác (URL ngoài, route sâu hơn, route của
+ * `/client/exercises`). Mọi giá trị khác (URL ngoài, route sâu hơn, route của
  * vai trò khác) bị loại bỏ → dùng route mặc định theo vai trò.
  *
  * Hàm thuần khiết (pure) để unit-test được không cần React/router.
@@ -30,7 +30,8 @@
 /** Route client hợp lệ — chỉ 2 route này tồn tại ở khu vực `/client`. */
 const CLIENT_ROUTES = {
   curriculum: '/client/curriculum',
-  quiz: '/client/quizzes',
+  // Bài kiểm tra được giao đã gộp vào trang bài tập.
+  quiz: '/client/exercises',
 }
 
 /** Route staff theo vai trò + loại sự kiện. */

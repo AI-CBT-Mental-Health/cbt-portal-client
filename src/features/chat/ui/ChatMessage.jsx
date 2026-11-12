@@ -32,7 +32,20 @@ export const ChatMessage = memo(function ChatMessage({
   message,
   isOwn,
   decryptedBody,
-  otherAlias = 'BN',
+  /**
+   * Tên người gửi phía bên kia (biệt danh / alias / chức danh).
+   *
+   * KHÔNG được truyền `undefined` — trước đây default `'BN'` khiến tin nhắn
+   * hiện sai tên ("BN · TVV") khi nhãn tên bị ẩn. Giờ `ChatThread` luôn truyền
+   * tên thật; quyết định ẩn/hiện nhãn do `showSenderLabel`.
+   */
+  otherAlias = 'Bệnh nhân',
+  /**
+   * Có hiện nhãn tên người gửi không (chỉ tin đầu của nhóm liên tiếp).
+   * Nhãn "· TVV" / "· Giám sát" PHỤ THUỘC prop này — trước đây render
+   * độc lập với `showAlias` nên các dòng tin nhắn hiện tên lệch nhau.
+   */
+  showSenderLabel = true,
   viewerRole,
   peerReadAt,
   vaultLocked = false,
@@ -109,7 +122,7 @@ export const ChatMessage = memo(function ChatMessage({
   }
 
   // OTHER (left side)
-  const otherInitials = (otherAlias || 'BN').slice(0, 2).toUpperCase()
+  const otherInitials = (otherAlias || 'Bệnh nhân').slice(0, 2).toUpperCase()
   return (
     <div
       className="group flex animate-fade-in-up items-start gap-2.5 px-1"
@@ -123,16 +136,17 @@ export const ChatMessage = memo(function ChatMessage({
       </div>
 
       <div className="min-w-0 flex-1">
-        {/* Nhãn người gửi — chỉ hiện khi vai trò cần phân biệt.
+        {/* Nhãn người gửi — chỉ hiện ở tin ĐẦU của nhóm tin liên tiếp cùng
+            người gửi (`showSenderLabel`) và khi vai trò cần phân biệt.
             Server gửi `client` | `counselor` | `supervisor` (khớp
             `CK_cm_sender_role`). Bản cũ so với `'therapist'` — giá trị không
             tồn tại nên nhãn không bao giờ hiện. */}
-        {message.senderRole === 'counselor' && (
+        {showSenderLabel && message.senderRole === 'counselor' && (
           <div className="mb-0.5 text-[11px] font-medium text-slate-500">
             {otherAlias} <span className="text-[11px] text-slate-400">· TVV</span>
           </div>
         )}
-        {message.senderRole === 'supervisor' && (
+        {showSenderLabel && message.senderRole === 'supervisor' && (
           <div className="mb-0.5 text-[11px] font-medium text-slate-500">
             {otherAlias} <span className="text-[11px] text-brand-700">· Giám sát</span>
           </div>

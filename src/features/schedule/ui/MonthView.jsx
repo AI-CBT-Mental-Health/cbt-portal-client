@@ -20,7 +20,14 @@ const MAX_VISIBLE = 3
 
 const DAYS_VN = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
-export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClick }) {
+export function MonthView({
+  date,
+  sessions,
+  conflicts,
+  onSessionClick,
+  onDayClick,
+  onEmptySlotClick,
+}) {
   const days = useMemo(() => monthGrid(date), [date])
 
   const sessionsByDay = useMemo(() => {
@@ -72,7 +79,7 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
                 !inMonth && 'bg-slate-900/[0.02]',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500',
               )}
-              onClick={() => onDayClick?.(day)}
+              onClick={() => onEmptySlotClick?.(day)}
               // Ô ngày là vùng bấm thật nên phải bàn phím tới được: role button +
               // tabIndex + Enter/Space. Trước đây chỉ bấm chuột được nên
               // người dùng bàn phím không mở được ngày nào.
@@ -81,7 +88,7 @@ export function MonthView({ date, sessions, conflicts, onSessionClick, onDayClic
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  onDayClick?.(day)
+                  onEmptySlotClick?.(day)
                 }
               }}
               aria-label={`Ngày ${day.getDate()}/${day.getMonth() + 1}, ${daySessions.length} buổi hẹn`}

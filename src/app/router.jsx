@@ -47,7 +47,6 @@ import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
 import { ClientProfilePage } from '@/pages/ClientProfilePage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientQuizPage } from '@/pages/ClientQuizPage'
-import { ClientQuizzesPage } from '@/pages/ClientQuizzesPage'
 import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
 import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
@@ -134,8 +133,13 @@ export const router = createBrowserRouter([
       { path: 'mood', element: <ClientMoodPage /> },
       { path: 'screening', element: <ClientScreeningPage /> },
       { path: 'exercises', element: <ClientExercisesPage /> },
+      // Ôn tập tự do offline (sinh câu hỏi trên máy) — KHÁC bản chất với "bài
+      // được giao" nên vẫn giữ route riêng.
       { path: 'quiz', element: <ClientQuizPage /> },
-      { path: 'quizzes', element: <ClientQuizzesPage /> },
+      // Bài kiểm tra được giao nằm chung với bài tập ở `/client/exercises`.
+      { path: 'exercises/quiz/:assignmentId', element: <ClientQuizAttemptPage /> },
+      // Bookmark cũ → về trang bài tập (gộp 2 nguồn).
+      { path: 'quizzes', element: <Navigate to="/client/exercises" replace /> },
       { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
       { path: 'articles', element: <ClientArticlesPage /> },
       { path: 'articles/:id', element: <ArticleDetailPage /> },

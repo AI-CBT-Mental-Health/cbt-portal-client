@@ -20,10 +20,7 @@ const passwordSchema = z
   .regex(/[0-9]/, 'Mật khẩu phải có chữ số')
 
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, 'Vui lòng nhập email')
-    .email('Email không hợp lệ'),
+  email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
   // Đăng nhập không siết độ phức tạp: BE cũng chỉ yêu cầu khác rỗng ở đây,
   // nên form không được chặn trước một mật khẩu cũ đã tồn tại trong DB.
   password: z.string().min(1, 'Vui lòng nhập mật khẩu'),
@@ -31,14 +28,19 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    fullName: z
+    fullName: z.string().min(2, 'Họ tên tối thiểu 2 ký tự').max(80, 'Họ tên tối đa 80 ký tự'),
+    /**
+     * Biệt danh — BẮT BUỘC.
+     *
+     * Đây là tên duy nhất bên đối diện (client ↔ therapist) thấy. Có thể trùng
+     * với người khác — mã định danh (`@xxx`) do server cấp sẽ phân biệt.
+     */
+    nickname: z
       .string()
-      .min(2, 'Họ tên tối thiểu 2 ký tự')
-      .max(80, 'Họ tên tối đa 80 ký tự'),
-    email: z
-      .string()
-      .min(1, 'Vui lòng nhập email')
-      .email('Email không hợp lệ'),
+      .trim()
+      .min(2, 'Biệt danh tối thiểu 2 ký tự')
+      .max(100, 'Biệt danh tối đa 100 ký tự'),
+    email: z.string().min(1, 'Vui lòng nhập email').email('Email không hợp lệ'),
     // BE chỉ cho tự đăng ký client | therapist (supervisor/admin qua seed).
     role: z.enum(['client', 'therapist'], {
       errorMap: () => ({ message: 'Vui lòng chọn vai trò' }),

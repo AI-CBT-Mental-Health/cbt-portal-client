@@ -66,8 +66,7 @@ export function useArticle(id) {
 export function useCreateArticle() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (/** @type {object} */ body) =>
-      apiFetch(ADMIN_RESOURCE, { method: 'POST', body }),
+    mutationFn: (/** @type {object} */ body) => apiFetch(ADMIN_RESOURCE, { method: 'POST', body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }
@@ -88,6 +87,25 @@ export function useDeleteArticle() {
   return useMutation({
     mutationFn: (/** @type {{id: string}} */ { id }) =>
       apiFetch(`${ADMIN_RESOURCE}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+  })
+}
+
+/**
+ * Xoá nhiều bài trong MỘT request.
+ *
+ * Vì sao không gọi `useDeleteArticle` N lần: `clinicalLimiter` cho phép 30
+ * req / 15 phút nên xoá 50 bài sẽ bị 429 giữa chừng, để lại trạng thái
+ * nửa vời. BE cũng ghi audit theo từng batch nên gọi N lần sẽ tạo N audit
+ * row rời rạc thay vì một bản ghi "xoá 50 bài".
+ *
+ * BE endpoint: `POST /content-admin/articles/bulk-delete` body `{ ids }`.
+ */
+export function useBulkDeleteArticles() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (/** @type {{ids: string[]}} */ { ids }) =>
+      apiFetch(`${ADMIN_RESOURCE}/bulk-delete`, { method: 'POST', body: { ids } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }

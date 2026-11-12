@@ -57,8 +57,7 @@ export function useCreateHandout() {
     // Dùng WRITE_RESOURCE (`content-admin/handouts`) để đi qua ownership
     // guard + audit log của admin endpoint. Endpoint public `/handouts` chỉ
     // đọc (GET) — POST sẽ trả 404 vì không mount router.
-    mutationFn: (/** @type {object} */ body) =>
-      apiFetch(WRITE_RESOURCE, { method: 'POST', body }),
+    mutationFn: (/** @type {object} */ body) => apiFetch(WRITE_RESOURCE, { method: 'POST', body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
   })
 }
@@ -77,6 +76,25 @@ export function useDeleteHandout() {
   return useMutation({
     mutationFn: (/** @type {{id: string}} */ { id }) =>
       apiFetch(`${WRITE_RESOURCE}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
+  })
+}
+
+/**
+ * Xoá nhiều handout trong MỘT request.
+ *
+ * Vì sao không gọi `useDeleteHandout` N lần: `clinicalLimiter` cho phép 30
+ * req / 15 phút nên xoá 50 handout sẽ bị 429 giữa chừng, để lại trạng thái
+ * nửa vời. BE cũng ghi audit theo từng batch nên gọi N lần sẽ tạo N audit
+ * row rời rạc thay vì một bản ghi "xoá 50 handout".
+ *
+ * BE endpoint: `POST /content-admin/handouts/bulk-delete` body `{ ids }`.
+ */
+export function useBulkDeleteHandouts() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (/** @type {{ids: string[]}} */ { ids }) =>
+      apiFetch(`${WRITE_RESOURCE}/bulk-delete`, { method: 'POST', body: { ids } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [READ_RESOURCE] }),
   })
 }

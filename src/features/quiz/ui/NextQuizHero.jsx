@@ -123,7 +123,7 @@ export function NextQuizHero({ next, done, total, now }) {
         </div>
         {days === null ? null : <Numeral days={days} tone={tone} />}
       </div>
-      <Link to={`/client/quizzes/${next.id}`} className="cbt-action mt-6">
+      <Link to={`/client/exercises/quiz/${next.id}`} className="cbt-action mt-6">
         {started ? 'Tiếp tục làm bài' : 'Bắt đầu làm bài'}
         <ChevronRight aria-hidden="true" />
       </Link>
