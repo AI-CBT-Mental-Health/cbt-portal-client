@@ -21,7 +21,6 @@ import {
   CardContent,
   CardDescription,
   CardFooter,
-  CardHeader,
   CardTitle,
   DropdownMenu,
   DropdownMenuContent,
@@ -221,22 +220,31 @@ export function AdminLibraryPage() {
                       </DropdownMenu>
                     </div>
 
-                    <div className="absolute left-3 top-3">
+                    {/*
+                      Checkbox nằm TRONG flow ở mép trái card, KHÔNG overlay
+                      absolute. Trước đây nó absolute ở `left-3 top-3` (12px) in
+                      khi icon bắt đầu ở 20px (padding `p-5`) → chồng lấn 8px.
+
+                      Cột checkbox `w-4` + `items-center` → checkbox luôn căn
+                      giữa theo icon 40px, không lệch đầu hàng.
+                    */}
+                    <div className="flex items-center gap-3">
                       <BulkSelectCheckbox
                         checked={bulk.isSelected(String(h.id))}
                         onCheckedChange={() => bulk.toggle(String(h.id))}
                         label={`Chọn handout: ${h.title}`}
                       />
-                    </div>
-
-                    <CardHeader className="flex-row items-start gap-3 space-y-0 p-0 pr-8">
                       <div
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.color}`}
                         aria-hidden="true"
                       >
                         <Icon className="h-5 w-5" />
                       </div>
-                      <div className="min-w-0 flex-1 space-y-0.5">
+                      {/*
+                        `pr-8` chừa chỗ cho menu ⋮ absolute ở góc trên phải —
+                        title không được tràn xuống dưới menu.
+                      */}
+                      <div className="min-w-0 flex-1 space-y-0.5 pr-8">
                         <CardTitle className="line-clamp-2 text-[14px] font-medium leading-snug text-slate-900">
                           {h.title}
                         </CardTitle>
@@ -244,7 +252,7 @@ export function AdminLibraryPage() {
                           {h.source}
                         </CardDescription>
                       </div>
-                    </CardHeader>
+                    </div>
 
                     <CardContent className="flex-1 space-y-1 p-0">
                       <div className="flex flex-wrap gap-1">
