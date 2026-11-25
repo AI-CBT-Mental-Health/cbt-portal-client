@@ -32,7 +32,7 @@ export function ClientChatInboxPage() {
       {/* ── Sidebar (thread list) ───────────────────────────────────────── */}
       <aside
         className={[
-          'flex w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px] lg:w-[380px]',
+          'flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white md:w-[340px] lg:w-[380px]',
           // Mobile: nếu đang mở 1 thread → ẩn list để thread chiếm full
           activeThreadId ? 'hidden md:flex' : 'flex',
         ].join(' ')}

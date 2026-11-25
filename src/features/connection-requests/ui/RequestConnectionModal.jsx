@@ -160,6 +160,21 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
         <div className="ed-rise flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5">
           <CounselorCard counselor={counselor} />
 
+          <div className="rounded-2xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+            <p className="font-semibold">Kiểm tra chuyên môn trước khi kết nối</p>
+            <p className="mt-1">
+              Chuyên môn:{' '}
+              {counselor.specialty?.length
+                ? counselor.specialty.join(' · ')
+                : 'Chưa có thông tin chuyên môn'}
+            </p>
+            <p className="mt-2">
+              Nếu chuyên gia khác chuyên môn với nhu cầu của bạn, hãy nhờ giám sát viên xác nhận
+              trước khi tiếp tục. Việc xem hồ sơ không có nghĩa chuyên gia đã được AI xác nhận phù
+              hợp.
+            </p>
+          </div>
+
           <QuotaBlock pendingCount={pendingCount} remaining={remaining} />
 
           <div className="flex items-start gap-2.5 rounded-2xl bg-brand-50 p-4">

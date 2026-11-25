@@ -25,14 +25,14 @@
  *   - 'client': hiển thị counselor name + clientUnreadCount, không có "Đã giao"
  *   - 'supervisor': hiển thị client alias + counselorUnreadCount, badge "Giám sát"
  */
-import { Eye } from 'lucide-react'
+import { Eye, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { useChatThreads } from '../data/useChatSocket.js'
 import { threadClientName, isObserverThread } from '../domain/threadParticipants.js'
 import { previewPrefix } from '../domain/threadPreview.js'
 
-import { Alert, Button, Skeleton } from '@/components/ui'
+import { Alert, Button, Input, Skeleton } from '@/components/ui'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
@@ -82,17 +82,29 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const viewerRole = useAuthStore((s) => s.user?.role || null)
   const [filter, setFilter] = useState(/** @type {'all' | 'unread' | 'assigned'} */ ('all'))
+  const [search, setSearch] = useState('')
 
   const isClient = viewpoint === 'client'
   const isSupervisor = viewpoint === 'supervisor'
 
   const threads = useMemo(() => {
     const all = allThreads || []
-    if (filter === 'unread') return all.filter((t) => unreadCountFor(t, viewpoint) > 0)
-    // 'assigned' chỉ áp dụng cho counselor (client không giao bài)
-    if (filter === 'assigned' && !isClient) return all.filter((t) => t.hasAssignedResource)
-    return all
-  }, [allThreads, filter, viewpoint, isClient])
+    const filtered =
+      filter === 'unread'
+        ? all.filter((t) => unreadCountFor(t, viewpoint) > 0)
+        : filter === 'assigned' && !isClient
+          ? all.filter((t) => t.hasAssignedResource)
+          : all
+    const query = search.trim().toLocaleLowerCase('vi')
+    if (!query) return filtered
+    return filtered.filter((thread) => {
+      const names =
+        viewpoint === 'client'
+          ? [thread.kind === 'supervision' ? 'Giám sát viên' : thread.counselorName || 'Bác sĩ']
+          : [threadClientName(thread)]
+      return names.some((name) => name?.toLocaleLowerCase('vi').includes(query))
+    })
+  }, [allThreads, filter, viewpoint, isClient, search])
 
   // Total unread cho viewpoint hiện tại.
   //
@@ -147,11 +159,25 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="chat-inbox-list">
+      {isClient && (
+        <div className="mx-3 mb-1 mt-2 flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 text-slate-400 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/15">
+          <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Tìm theo biệt danh"
+            aria-label="Tìm cuộc trò chuyện theo biệt danh"
+            className="h-full min-w-0 border-0 bg-transparent px-0 py-0 text-sm shadow-none focus-visible:border-0 focus-visible:ring-0"
+          />
+        </div>
+      )}
+
       {/* Sticky filter bar — EditorialTabBar-style underline */}
       <div
-        role="tablist"
+        role="group"
         aria-label="Lọc hộp thư"
-        className="sticky top-0 z-10 mx-3 my-2 flex items-center gap-0.5 rounded-full bg-slate-900/[0.05] p-1"
+        className="sticky top-0 z-10 mx-3 my-2 flex shrink-0 items-center gap-0.5 rounded-full bg-slate-900/[0.05] p-1"
       >
         <FilterChip
           active={filter === 'all'}
@@ -175,40 +201,41 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
       </div>
 
       {/* List thread — khung cuộn có phân trang (ScrollView). */}
-      <div className="min-h-0 flex-1">
-        {threads.length === 0 ? (
-          <div className="flex h-32 flex-col items-center justify-center text-center">
-            <p className="text-[12px] text-slate-400">Không có thread khớp bộ lọc</p>
-          </div>
-        ) : (
-          <ScrollView
-            label="Danh sách cuộc trò chuyện"
-            height="100%"
-            items={threads}
-            onLoadMore={fetchNextPage}
-            hasMore={hasNextPage}
-            isLoadingMore={isFetchingNextPage}
-            renderPage={(pageThreads) => (
-              <ol className="divide-y divide-slate-900/[0.06]">
-                {pageThreads.map((t) => (
-                  <ThreadItem
-                    key={t.id}
-                    thread={t}
-                    isActive={activeThreadId === t.id}
-                    viewpoint={viewpoint}
-                    viewerRole={viewerRole}
-                    onSelect={() =>
-                      setActiveThread({
-                        threadId: t.id,
-                        clientId: t.clientId,
-                        clientAlias: t.clientAlias,
-                      })
-                    }
-                  />
-                ))}
-              </ol>
-            )}
-          />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <ScrollView
+          label="Danh sách cuộc trò chuyện"
+          height="100%"
+          items={threads}
+          onLoadMore={fetchNextPage}
+          hasMore={hasNextPage}
+          isLoadingMore={isFetchingNextPage}
+          renderPage={(pageThreads) => (
+            <ol className="divide-y divide-slate-900/[0.06]">
+              {pageThreads.map((t) => (
+                <ThreadItem
+                  key={t.id}
+                  thread={t}
+                  isActive={activeThreadId === t.id}
+                  viewpoint={viewpoint}
+                  viewerRole={viewerRole}
+                  onSelect={() =>
+                    setActiveThread({
+                      threadId: t.id,
+                      clientId: t.clientId,
+                      clientAlias: t.clientAlias,
+                    })
+                  }
+                />
+              ))}
+            </ol>
+          )}
+        />
+        {threads.length === 0 && (
+          <p className="pointer-events-none absolute inset-x-0 top-0 mt-12 text-center text-[12px] text-slate-400">
+            {search.trim()
+              ? 'Không tìm thấy cuộc trò chuyện phù hợp'
+              : 'Không có thread khớp bộ lọc'}
+          </p>
         )}
       </div>
     </div>
@@ -220,8 +247,7 @@ function FilterChip({ active, onClick, label, count }) {
     <Button
       variant="ghost"
       size="sm"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         'h-7 flex-1 rounded-full px-3 text-[12px]',

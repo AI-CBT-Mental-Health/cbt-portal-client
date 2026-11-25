@@ -28,7 +28,9 @@ export function matchTone(score) {
  */
 export function counselorInitials(fullName) {
   const letters = (fullName ?? '')
-    .split(' ')
+    .replace(/\(\s*@[^)]*\)/g, '')
+    .replace(/[^\p{L}\p{M}\s]/gu, ' ')
+    .split(/\s+/)
     .filter(Boolean)
     .slice(-2)
     .map((word) => word.charAt(0))

@@ -99,7 +99,12 @@ export function useSubmitIntake() {
       // Hội thoại điểm đánh giá thay đổi → hạng bác sĩ đều khác, và màn hình
       // duyệt của supervisor cần thấy bản mới.
       queryClient.invalidateQueries({ queryKey: intakeKey() })
-      queryClient.invalidateQueries({ queryKey: ['counselors', 'match'] })
+      queryClient.removeQueries({
+        queryKey: ['counselors', 'ai-recommendations'],
+        type: 'inactive',
+      })
+      queryClient.invalidateQueries({ queryKey: ['counselors'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'client'] })
     },
   })
 }

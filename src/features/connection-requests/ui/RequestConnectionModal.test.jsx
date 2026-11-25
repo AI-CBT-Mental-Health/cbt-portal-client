@@ -60,6 +60,13 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
     )
   })
 
+  it('nhắc kiểm tra chuyên môn trước khi gửi yêu cầu', () => {
+    renderSheet()
+    expect(screen.getByText(/Kiểm tra chuyên môn trước khi kết nối/)).toBeInTheDocument()
+    expect(screen.getByText(/Tuổi teen · Hỗ trợ gia đình · Cộng đồng/)).toBeInTheDocument()
+    expect(screen.getByText(/khác chuyên môn/)).toBeInTheDocument()
+  })
+
   it('hiển thị hạn mức còn lại theo số yêu cầu đang chờ', () => {
     pendingRequests = [{ id: 'r1', status: 'pending' }]
     renderSheet()

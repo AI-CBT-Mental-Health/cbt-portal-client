@@ -13,6 +13,18 @@ import { useAuthStore } from '@/stores/authStore'
 
 const RESOURCE = 'counselors'
 
+export function useAiCounselorRecommendations() {
+  const userId = useAuthStore((state) => state.user?.id)
+  return useQuery({
+    queryKey: [RESOURCE, 'ai-recommendations', userId],
+    queryFn: () => apiFetch(`${RESOURCE}/match/ai`),
+    enabled: !!userId,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  })
+}
+
 /** @returns {import('@tanstack/react-query').UseQueryResult<{counselors: object[]}>} */
 export function useCounselors() {
   return useQuery({

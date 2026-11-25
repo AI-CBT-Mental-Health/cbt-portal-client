@@ -67,9 +67,15 @@ export function useScorePhq9() {
         body: { answers: input.answers, sessionId: input.sessionId },
       })
     },
-    onSuccess: (_data, input) => {
+    onSuccess: () => {
       const clientId = selfClientId()
       if (!clientId) return
+      queryClient.removeQueries({
+        queryKey: ['counselors', 'ai-recommendations'],
+        type: 'inactive',
+      })
+      queryClient.invalidateQueries({ queryKey: ['counselors'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'client'] })
       queryClient.invalidateQueries({ queryKey: historyKey(clientId, 'phq9') })
       queryClient.invalidateQueries({ queryKey: [CLIENTS, clientId, 'dossier'] })
     },

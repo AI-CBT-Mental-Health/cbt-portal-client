@@ -49,19 +49,16 @@ export function displayNameOf(user) {
 /**
  * Tên hiển thị cho client trong danh sách của bác sĩ.
  *
- * Ưu tiên `displayName` → `nickname` (+ mã định danh) → `fullName` (staff) →
- * mã ẩn danh. `fullName` chỉ được dùng khi KHÔNG có biệt danh — nếu không,
- * tên thật sẽ lọt qua khiến danh tính bệnh nhân bị lộ.
+ * Prefer nickname outside chat. Identity codes are reserved for chat labels.
  *
  * @param {{displayName?: string|null, nickname?: string|null, uniqueCode?: string|null, fullName?: string|null, anonCode?: string|null}|null|undefined} client
  * @returns {string}
  */
 export function clientDisplayName(client) {
   if (!client) return 'Bệnh nhân #????'
-  if (client.displayName) return client.displayName
-
   const nickname = client.nickname?.trim()
-  if (nickname) return formatDisplayIdentity(nickname, client.uniqueCode)
+  if (nickname) return nickname
+  if (client.displayName) return client.displayName.replace(/\s*\(\s*@[^)]*\)/g, '').trim()
 
   return client.fullName || client.anonCode || 'Bệnh nhân #????'
 }

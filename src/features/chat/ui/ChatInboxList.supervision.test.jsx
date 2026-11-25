@@ -1,3 +1,4 @@
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -19,7 +20,7 @@ vi.mock('../data/useChatSocket.js', () => ({
         clientId: 'c1',
         counselorId: null,
         supervisorId: 's1',
-        clientAlias: 'Vượt qua sợ hãi',
+        clientAlias: 'An thần',
         counselorName: null,
         lastMessageAt: '2026-10-30T09:00:00Z',
         clientUnreadCount: 0,
@@ -51,6 +52,19 @@ describe('ChatInboxList — thread giám sát ở góc nhìn client', () => {
     expect(html).toContain('>GS<')
     expect(html).toContain('Kênh giám sát')
     expect(html).not.toContain('>Bác sĩ<')
+  })
+
+  it('lọc danh sách theo biệt danh hiển thị trong hội thoại', () => {
+    render(<ChatInboxList viewpoint="client" />)
+    const search = screen.getByRole('searchbox', { name: 'Tìm cuộc trò chuyện theo biệt danh' })
+
+    fireEvent.change(search, { target: { value: 'giám sát' } })
+    expect(screen.getByText('Giám sát viên')).toBeInTheDocument()
+    expect(screen.queryByText('Trần Hà')).not.toBeInTheDocument()
+
+    fireEvent.change(search, { target: { value: 'Trần Hà' } })
+    expect(screen.getByText('Trần Hà')).toBeInTheDocument()
+    expect(screen.queryByText('Giám sát viên')).not.toBeInTheDocument()
   })
 
   it('thread chăm sóc vẫn hiện tên bác sĩ', () => {
