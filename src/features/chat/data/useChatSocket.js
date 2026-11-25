@@ -19,7 +19,6 @@ import { useChatPresenceStore } from './presenceStore.js'
 import { apiFetch } from '@/core/http/httpClient'
 import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
-
 const RESOURCE = 'chat'
 
 /** @typedef {{id: string, threadId: string, senderId: string, senderRole: 'client'|'counselor'|'supervisor', body: string|null, clientMessageId: string|null, readAt: string|null, createdAt: string, updatedAt: string}} ChatMessage */

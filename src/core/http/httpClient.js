@@ -138,8 +138,7 @@ httpClient.interceptors.response.use(
     // vì lý do kỹ thuật của session rotation.
     if (error?.response?.status === 403 && config && !config[CSRF_RETRIED_FLAG]) {
       const body = error.response?.data
-      const isCsrf = body?.error?.code === 'FORBIDDEN' &&
-        /csrf/i.test(body?.error?.message ?? '')
+      const isCsrf = body?.error?.code === 'FORBIDDEN' && /csrf/i.test(body?.error?.message ?? '')
       if (isCsrf) {
         config[CSRF_RETRIED_FLAG] = true
         clearCsrfToken()
@@ -202,5 +201,6 @@ export async function apiFetch(path, opts = {}) {
     url: path,
     data: opts.body,
     params: opts.params,
+    signal: opts.signal,
   })
 }

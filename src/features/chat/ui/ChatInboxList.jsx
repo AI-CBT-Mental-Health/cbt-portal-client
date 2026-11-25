@@ -29,6 +29,8 @@ import { Eye, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { useChatThreads } from '../data/useChatSocket.js'
+import { useInboxMessageSearch } from '../data/useInboxMessageSearch.js'
+import { matchInboxIdentity } from '../domain/inboxSearch.js'
 import { threadClientName, isObserverThread } from '../domain/threadParticipants.js'
 import { previewPrefix } from '../domain/threadPreview.js'
 
@@ -87,6 +89,8 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   const isClient = viewpoint === 'client'
   const isSupervisor = viewpoint === 'supervisor'
 
+  const query = search.trim().toLocaleLowerCase('vi')
+  const messageSearch = useInboxMessageSearch(allThreads || [], isClient ? query : '')
   const threads = useMemo(() => {
     const all = allThreads || []
     const filtered =
@@ -95,16 +99,16 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
         : filter === 'assigned' && !isClient
           ? all.filter((t) => t.hasAssignedResource)
           : all
-    const query = search.trim().toLocaleLowerCase('vi')
     if (!query) return filtered
-    return filtered.filter((thread) => {
-      const names =
-        viewpoint === 'client'
-          ? [thread.kind === 'supervision' ? 'Giám sát viên' : thread.counselorName || 'Bác sĩ']
-          : [threadClientName(thread)]
-      return names.some((name) => name?.toLocaleLowerCase('vi').includes(query))
+    return filtered.flatMap((thread) => {
+      const matchTypes = matchInboxIdentity(thread, viewpoint, query)
+      const messageMatch = messageSearch.matches?.[thread.id]
+      if (messageMatch) matchTypes.push('message')
+      return matchTypes.length
+        ? [{ ...thread, searchMatchTypes: matchTypes, searchMatchMessage: messageMatch }]
+        : []
     })
-  }, [allThreads, filter, viewpoint, isClient, search])
+  }, [allThreads, filter, viewpoint, isClient, query, messageSearch.matches])
 
   // Total unread cho viewpoint hiện tại.
   //
@@ -166,8 +170,8 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Tìm theo biệt danh"
-            aria-label="Tìm cuộc trò chuyện theo biệt danh"
+            placeholder="Tìm biệt danh, ID hoặc tin nhắn cũ"
+            aria-label="Tìm cuộc trò chuyện theo biệt danh, ID hoặc tin nhắn cũ"
             className="h-full min-w-0 border-0 bg-transparent px-0 py-0 text-sm shadow-none focus-visible:border-0 focus-visible:ring-0"
           />
         </div>
@@ -200,6 +204,26 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
         )}
       </div>
 
+      {query && (
+        <div role="status" className="shrink-0 px-4 pb-2 text-[12px] text-slate-500">
+          {messageSearch.loading
+            ? 'Đang tìm trong tin nhắn cũ…'
+            : `${threads.length} cuộc trò chuyện phù hợp`}
+          {messageSearch.locked && <p>Mở khóa chat để tìm đầy đủ tin nhắn mã hóa.</p>}
+          {messageSearch.failed && <p>Chưa tìm được trong một số hội thoại. Vui lòng thử lại.</p>}
+          {hasNextPage && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isFetchingNextPage}
+              onClick={() => fetchNextPage()}
+            >
+              Tải thêm hội thoại để tìm kiếm
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* List thread — khung cuộn có phân trang (ScrollView). */}
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <ScrollView
@@ -218,6 +242,8 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
                   isActive={activeThreadId === t.id}
                   viewpoint={viewpoint}
                   viewerRole={viewerRole}
+                  searchMatchTypes={t.searchMatchTypes}
+                  searchMatchMessage={t.searchMatchMessage}
                   onSelect={() =>
                     setActiveThread({
                       threadId: t.id,
@@ -271,7 +297,15 @@ function FilterChip({ active, onClick, label, count }) {
   )
 }
 
-function ThreadItem({ thread, isActive, onSelect, viewpoint, viewerRole }) {
+function ThreadItem({
+  thread,
+  isActive,
+  onSelect,
+  viewpoint,
+  viewerRole,
+  searchMatchTypes = [],
+  searchMatchMessage,
+}) {
   const isClient = viewpoint === 'client'
   /** Thread giám sát — badge khác màu để không lẫn với thread chăm sóc. */
   const isSupervision = thread.kind === 'supervision'
@@ -279,12 +313,16 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint, viewerRole }) {
   const isObserved = isObserverThread(thread)
   // Nhân viên: tên thật của client (fallback alias); Client: tên bác sĩ.
   // Thread giám sát không có bác sĩ nên client thấy "Giám sát viên".
-  const clientSideName = isSupervision ? 'Giám sát viên' : thread.counselorName || 'Bác sĩ'
+  const clientSideName = isSupervision
+    ? thread.supervisorName || 'Giám sát viên'
+    : thread.counselorName || 'Bác sĩ'
   const clientSideInitials = isSupervision
     ? 'GS'
     : (thread.counselorName || 'BS').slice(0, 2).toUpperCase()
   const staffSideName = threadClientName(thread)
-  const displayName = isClient ? clientSideName : staffSideName
+  const displayName = (isClient ? clientSideName : staffSideName)
+    .replace(/\s*\(\s*@[^)]*\)/g, '')
+    .trim()
   const initials = isClient
     ? clientSideInitials
     : (thread.clientName || thread.clientAlias || '?').slice(0, 2).toUpperCase()
@@ -371,6 +409,20 @@ function ThreadItem({ thread, isActive, onSelect, viewpoint, viewerRole }) {
                 Chưa có tin nhắn
               </div>
             )}
+
+            {searchMatchTypes.map((type) => (
+              <span
+                key={type}
+                className="mt-1 mr-1 inline-block max-w-full truncate rounded-full bg-brand-600/[0.08] px-2 py-0.5 text-[11px] text-brand-700"
+                title={type === 'message' ? searchMatchMessage : undefined}
+              >
+                {type === 'nickname'
+                  ? 'Khớp biệt danh'
+                  : type === 'id'
+                    ? 'Khớp ID'
+                    : `Tin nhắn cũ: “${searchMatchMessage?.length > 60 ? `${searchMatchMessage.slice(0, 60)}…` : searchMatchMessage}”`}
+              </span>
+            ))}
 
             {!isClient && thread.hasAssignedResource && (
               <span className="mt-1 inline-block text-[11px] text-brand-700">· Đã giao bài</span>

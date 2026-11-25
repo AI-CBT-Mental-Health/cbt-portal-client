@@ -33,7 +33,7 @@ vi.mock('../data/useChatSocket.js', () => ({
         counselorId: 't1',
         supervisorId: null,
         clientAlias: 'Vượt qua sợ hãi',
-        counselorName: 'Trần Hà',
+        counselorName: 'Trần Hà (@tran-ha-2m8q)',
         lastMessageAt: '2026-10-29T09:00:00Z',
         clientUnreadCount: 0,
         counselorUnreadCount: 0,
@@ -56,7 +56,9 @@ describe('ChatInboxList — thread giám sát ở góc nhìn client', () => {
 
   it('lọc danh sách theo biệt danh hiển thị trong hội thoại', () => {
     render(<ChatInboxList viewpoint="client" />)
-    const search = screen.getByRole('searchbox', { name: 'Tìm cuộc trò chuyện theo biệt danh' })
+    const search = screen.getByRole('searchbox', {
+      name: 'Tìm cuộc trò chuyện theo biệt danh, ID hoặc tin nhắn cũ',
+    })
 
     fireEvent.change(search, { target: { value: 'giám sát' } })
     expect(screen.getByText('Giám sát viên')).toBeInTheDocument()
@@ -70,5 +72,6 @@ describe('ChatInboxList — thread giám sát ở góc nhìn client', () => {
   it('thread chăm sóc vẫn hiện tên bác sĩ', () => {
     const html = renderToString(<ChatInboxList viewpoint="client" />)
     expect(html).toContain('Trần Hà')
+    expect(html).not.toContain('@tran-ha-2m8q')
   })
 })
