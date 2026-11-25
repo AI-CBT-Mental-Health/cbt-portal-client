@@ -74,6 +74,10 @@ update link trong README của cả 2 repo.
 
 - [`./README.md`](./README.md) — tổng quan FE.
 - [`./MATCHING.md`](./MATCHING.md) — thuật toán AI therapist matching.
+- [`./CHAT_SEARCH.md`](./CHAT_SEARCH.md) — tìm kiếm trong hộp thư chat
+  (`/client/chat`): biệt danh / mã định danh / tin nhắn cũ, nhãn kết quả,
+  tìm trong tin nhắn mã hoá, hành vi khi vault bị khoá, layout sidebar cuộn
+  độc lập.
 - [`./CHANGELOG.md`](./CHANGELOG.md) — lịch sử thay đổi (Keep a Changelog 1.1.0).
 - [`./DEMO_VIDEO_PLAN.md`](./DEMO_VIDEO_PLAN.md) — kế hoạch quay video demo.
 - [`./tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) — E2E full-flow.

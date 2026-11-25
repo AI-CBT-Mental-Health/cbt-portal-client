@@ -693,6 +693,9 @@ Cả hai OK. KHÔNG tự sửa import path trong file shadcn-generated.
   - [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) —
     E2E full-flow.
   - [`docs/MATCHING.md`](./docs/MATCHING.md) — Thuật toán AI matching.
+  - [`docs/CHAT_SEARCH.md`](./docs/CHAT_SEARCH.md) — Tìm kiếm trong hộp thư chat
+    (`/client/chat`): khớp theo biệt danh / mã định danh / tin nhắn cũ, nhãn
+    kết quả, tìm trong tin nhắn mã hoá và hành vi khi vault bị khoá.
   - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Lịch sử thay đổi (Keep a
     Changelog 1.1.0).
   - [`docs/DEMO_VIDEO_PLAN.md`](./docs/DEMO_VIDEO_PLAN.md) — Kế hoạch quay

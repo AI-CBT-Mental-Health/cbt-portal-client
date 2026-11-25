@@ -13,12 +13,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scripts: `format`, `format:check`, `lint:fix`.
 - File `.env.development` mặc định cho dev (không chứa secret).
 - Section "Nova preset quy ước" và section "Semantic Versioning" trong README.
+- **Tìm kiếm trong hộp thư chat** (`/client/chat`) — ô tìm kiếm trên sidebar
+  khớp theo biệt danh, mã định danh (`@unique-code`) và nội dung tin nhắn cũ.
+  - Domain `features/chat/domain/inboxSearch.js`: `matchInboxIdentity` +
+    `matchInboxMessages` — phân loại kết quả thành nhãn "Khớp biệt danh",
+    "Khớp ID", "Tin nhắn cũ".
+  - Hook `features/chat/data/useInboxMessageSearch.js`: tìm tin nhắn **phía
+    client** sau khi tải lịch sử, debounce 350 ms, `AbortController` huỷ request
+    (qua `apiFetch` hỗ trợ `opts.signal`), đọc nhiều trang lịch sử theo `nextCursor`.
+  - Tin nhắn mã hoá chỉ tìm được khi vault đang mở khoá (private key còn trong
+    RAM) và giải mã được; vault khoá → fail-closed + cờ `locked` với hướng dẫn
+    "Mở khóa chat để tìm đầy đủ tin nhắn mã hóa."
+  - Sidebar giữ layout cuộn độc lập (`min-h-0` + `overflow-hidden` + `ScrollView`
+    `height="100%"`); chỉ vùng danh sách thread cuộn, khung chat và tiêu đề giữ
+    nguyên.
+  - Tài liệu: `docs/CHAT_SEARCH.md`.
 
 ### Changed
 - `useAuthStore`: bỏ `isHydrating` ra khỏi persisted state, dùng
   `useIsHydrating()` derived từ `useAuthStore.persist.hasHydrated()`.
   Fix race condition khi reload `/user` đã login.
 - `AppShell` + `RoleGuard` đổi sang dùng `useIsHydrating()`.
+- `apiFetch` (`src/core/http/httpClient.js`) hỗ trợ `opts.signal` → huỷ được
+  request HTTP thật (dùng cho tìm kiếm tin nhắn trong hộp thư).
+- `ChatInboxList`: aria-label của ô tìm kiếm đổi thành "Tìm cuộc trò chuyện theo
+  biệt danh, ID hoặc tin nhắn cũ"; tên hiển thị ẩn mã định danh (`@...`).
 
 ## [0.2.0] - 2026-09-15
 
