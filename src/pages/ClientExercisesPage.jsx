@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { ClientQuizPage } from './ClientQuizPage'
 
@@ -50,7 +50,19 @@ function EmptyState({ title, children }) {
 }
 
 /* ──────────── Của tôi ──────────── */
-function MyExercises({ active, total, done, isLoading }) {
+function HomeworkLink({ id, onOpenQuiz, children, ...props }) {
+  return onOpenQuiz ? (
+    <button type="button" onClick={() => onOpenQuiz(id)} {...props}>
+      {children}
+    </button>
+  ) : (
+    <Link to={`/client/exercises/quiz/${encodeURIComponent(id)}`} {...props}>
+      {children}
+    </Link>
+  )
+}
+
+function MyExercises({ active, total, done, isLoading, onOpenQuiz }) {
   if (isLoading) {
     return <EmptyState title="Đang tải bài tập của bạn…" />
   }
@@ -65,6 +77,11 @@ function MyExercises({ active, total, done, isLoading }) {
   return (
     <div className="space-y-8">
       <NextExerciseHero next={next ?? null} done={done} total={total} />
+      {next?.source === 'quiz' && (
+        <HomeworkLink id={next.id} onOpenQuiz={onOpenQuiz} className="cbt-action">
+          Làm bài kiểm tra: {next.title} →
+        </HomeworkLink>
+      )}
       {rest.length > 0 && (
         <section aria-labelledby="exercises-rest">
           <h2
@@ -104,6 +121,15 @@ function MyExercises({ active, total, done, isLoading }) {
                         'Không có hạn'
                       )}
                     </p>
+                    {hw.source === 'quiz' && (
+                      <HomeworkLink
+                        id={hw.id}
+                        onOpenQuiz={onOpenQuiz}
+                        className="mt-2 inline-block text-sm font-medium text-brand-700"
+                      >
+                        Làm bài kiểm tra →
+                      </HomeworkLink>
+                    )}
                   </div>
                   <StatusPill status={hw.status} />
                 </li>
@@ -201,7 +227,7 @@ function gradeTone(score) {
   return 'text-amber-700'
 }
 
-function Submitted({ exercises, isLoading }) {
+function Submitted({ exercises, isLoading, onOpenQuiz }) {
   if (isLoading) {
     return <EmptyState title="Đang tải…" />
   }
@@ -230,6 +256,15 @@ function Submitted({ exercises, isLoading }) {
               <p className="mt-0.5 text-sm text-slate-600">
                 {ex.submittedAt ? `Nộp ngày ${formatDate(ex.submittedAt)}` : 'Đã nộp'}
               </p>
+              {ex.source === 'quiz' && (
+                <HomeworkLink
+                  id={ex.id}
+                  onOpenQuiz={onOpenQuiz}
+                  className="mt-2 inline-block text-sm font-medium text-brand-700"
+                >
+                  Xem bài kiểm tra: {ex.title} →
+                </HomeworkLink>
+              )}
               {ex.gradeFeedback ? (
                 <p className="mt-3 rounded-2xl bg-slate-900/[0.04] px-4 py-3 text-[15px] leading-relaxed text-slate-700">
                   {ex.gradeFeedback}
@@ -270,16 +305,22 @@ function Submitted({ exercises, isLoading }) {
  * này chỉ làm việc với 1 danh sách. Badge nguồn vẫn giữ để bệnh nhân hiểu
  * đây là 2 loại bài khác nhau nhưng cùng nằm ở chỗ "bài được giao".
  */
-export function ClientExercisesPage() {
+export function ClientExercisesPage({ embedded = false, scopedHomework, onOpenQuiz } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
   const view = ['mine', 'library', 'submitted', 'practice'].includes(searchParams.get('tab'))
     ? searchParams.get('tab')
     : 'mine'
-  const setView = (tab) => setSearchParams({ tab }, { replace: true })
+  const setView = (tab) => {
+    const next = new URLSearchParams(searchParams)
+    next.set('tab', tab)
+    setSearchParams(next, { replace: true })
+  }
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { data } = useHandouts()
-  const { homework, isLoading } = useMyHomework()
+  const { homework: allHomework, isLoading: homeworkLoading } = useMyHomework()
+  const homework = scopedHomework ?? allHomework
+  const isLoading = scopedHomework ? false : homeworkLoading
 
   // Identity ổn định cho các useMemo bên dưới (react-hooks/exhaustive-deps).
   const allHandouts = useMemo(() => data?.handouts || [], [data])
@@ -316,21 +357,37 @@ export function ClientExercisesPage() {
     { id: 'practice', label: 'Ôn tập nhanh' },
   ]
 
+  const controls = (
+    <SegmentedControl
+      options={options}
+      value={view}
+      onChange={setView}
+      ariaLabel="Nhóm bài tập"
+      idPrefix={ID_PREFIX}
+      className="max-w-md"
+    />
+  )
+
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
-      <ClientPageHeader
-        title="Bài tập & ôn tập"
-        description="Luyện tập đều đặn giúp những điều học trong buổi trị liệu thành thói quen."
-      >
-        <SegmentedControl
-          options={options}
-          value={view}
-          onChange={setView}
-          ariaLabel="Nhóm bài tập"
-          idPrefix={ID_PREFIX}
-          className="max-w-md"
-        />
-      </ClientPageHeader>
+    <div className={embedded ? 'space-y-6' : 'mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8'}>
+      {embedded ? (
+        <section className="cbt-surface space-y-5 p-6">
+          <div>
+            <h3 className="text-xl font-semibold text-slate-900">Bài tập & ôn tập</h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Bài được giao cho buổi này, thư viện thực hành và câu hỏi ôn tập.
+            </p>
+          </div>
+          {controls}
+        </section>
+      ) : (
+        <ClientPageHeader
+          title="Bài tập & ôn tập"
+          description="Luyện tập đều đặn giúp những điều học trong buổi trị liệu thành thói quen."
+        >
+          {controls}
+        </ClientPageHeader>
+      )}
 
       <div
         role="tabpanel"
@@ -341,6 +398,7 @@ export function ClientExercisesPage() {
       >
         {view === 'mine' && (
           <MyExercises
+            onOpenQuiz={onOpenQuiz}
             active={active}
             total={homework.length}
             done={done.length}
@@ -357,7 +415,9 @@ export function ClientExercisesPage() {
             categories={categories}
           />
         )}
-        {view === 'submitted' && <Submitted exercises={done} isLoading={isLoading} />}
+        {view === 'submitted' && (
+          <Submitted exercises={done} isLoading={isLoading} onOpenQuiz={onOpenQuiz} />
+        )}
         {view === 'practice' && <ClientQuizPage embedded />}
       </div>
     </div>

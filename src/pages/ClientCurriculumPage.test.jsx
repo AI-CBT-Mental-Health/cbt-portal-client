@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientCurriculumPage } from './ClientCurriculumPage'
 
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }))
+vi.mock('@/features/quiz/data/useQuizzes', () => ({
+  useAssignQuiz: () => ({ mutateAsync: vi.fn() }),
+  useCreateQuiz: () => ({ mutateAsync: vi.fn() }),
+}))
 const state = vi.hoisted(() => ({ programs: [], loading: false }))
 vi.mock('@/features/curricula/data/useLearning', () => ({
   useLearning: () => ({
@@ -64,11 +69,34 @@ describe('ClientCurriculumPage LMS', () => {
     expect(screen.getByRole('link', { name: /Chương trình B/ })).toBeTruthy()
     expect(screen.getByText('Đã hoàn thành')).toBeTruthy()
   })
+  it('mở thẳng khóa tương ứng với lời mời trong chat', async () => {
+    state.programs = [program('A'), program('B')]
+    open('/client/sessions?invitation=e-B')
+    expect(await screen.findByRole('heading', { name: 'Chương trình B' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Buổi đầu' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /Vào chương trình/ })).toBeNull()
+  })
+  it('lời mời chưa chấp nhận chỉ mở màn hình chờ xác nhận', async () => {
+    state.programs = [program('A', 'pending')]
+    open('/client/sessions?invitation=e-A')
+    expect(await screen.findByRole('heading', { name: 'Chờ xác nhận tham gia' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Buổi đầu' })).toBeNull()
+    expect(screen.getByRole('link', { name: /Mở tin nhắn/ })).toBeTruthy()
+  })
+  it('lời mời không tồn tại vẫn hiển thị danh sách chương trình', () => {
+    state.programs = [program('A')]
+    open('/client/sessions?invitation=missing')
+    expect(screen.getByRole('link', { name: /Chương trình A/ })).toBeTruthy()
+  })
   it('mở khóa học và chọn nội dung buổi trong cùng không gian học', () => {
     state.programs = [program('A', 'active', 50)]
     open()
     fireEvent.click(screen.getByRole('link', { name: /Chương trình A/ }))
-    expect(screen.getByRole('progressbar', { name: 'Tiến độ chương trình' }).value).toBe(50)
+    expect(
+      screen
+        .getByRole('progressbar', { name: 'Tiến độ chương trình' })
+        .getAttribute('aria-valuenow'),
+    ).toBe('50')
     fireEvent.click(screen.getByRole('button', { name: /Buổi hai/ }))
     expect(screen.getByRole('heading', { name: 'Buổi hai' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Chỉnh sửa chương trình/ })).toBeNull()

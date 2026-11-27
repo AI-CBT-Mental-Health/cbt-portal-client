@@ -44,8 +44,9 @@ function QuizStatusCard({ icon: Icon, tone, title, message, onBack }) {
   )
 }
 
-export function ClientQuizAttemptPage() {
-  const { assignmentId } = useParams()
+export function ClientQuizAttemptPage({ assignmentId: embeddedAssignmentId, onBack } = {}) {
+  const { assignmentId: routeAssignmentId } = useParams()
+  const assignmentId = embeddedAssignmentId || routeAssignmentId
   const navigate = useNavigate()
 
   const { data: assignmentData, isLoading, error } = useAssignmentDetail(assignmentId)
@@ -58,6 +59,7 @@ export function ClientQuizAttemptPage() {
   // giá trị này. Giữ trong state thay vì đọc từ mutation vì `mutate` chạy 1 lần,
   // còn component có thể render lại nhiều lần.
   const [result, setResult] = useState(null)
+  const [openedAt] = useState(() => Date.now())
 
   const quiz = useMemo(() => {
     if (!quizData?.quiz) return null
@@ -79,7 +81,8 @@ export function ClientQuizAttemptPage() {
           },
           // Đã nộp xong mà báo lỗi mạng thì không chặn người dùng ở lại
           // trang: nút "Về danh sách" vẫn dùng được.
-          onError: () => toast.error('Nộp bài không thành công. Vui lòng thử lại.'),
+          onError: (error) =>
+            toast.error(error.message || 'Nộp bài không thành công. Vui lòng thử lại.'),
         },
       )
     },
@@ -98,7 +101,7 @@ export function ClientQuizAttemptPage() {
     )
   }
 
-  const backToList = () => navigate('/client/exercises')
+  const backToList = onBack || (() => navigate('/client/sessions'))
 
   if (error) {
     return (
@@ -124,14 +127,36 @@ export function ClientQuizAttemptPage() {
     )
   }
 
+  const deadlineClosed =
+    assignment.allowLateSubmission === false &&
+    assignment.dueDate &&
+    openedAt > new Date(assignment.dueDate).getTime()
+  if (deadlineClosed && assignment.status !== 'completed') {
+    return (
+      <QuizStatusCard
+        icon={AlertCircle}
+        tone="bg-rose-50 text-rose-600"
+        title="Đã hết hạn nộp bài"
+        message="Tham vấn viên không cho phép nộp trễ bài tập này."
+        onBack={backToList}
+      />
+    )
+  }
+
   return (
     <div className="space-y-4">
-      <Link
-        to="/client/exercises"
-        className="inline-flex items-center gap-1 px-1 text-sm font-medium text-brand-700 transition-opacity duration-100 active:opacity-60"
-      >
-        <ArrowLeft className="h-4 w-4" /> Về danh sách bài tập
-      </Link>
+      {onBack ? (
+        <Button variant="ghost" onClick={onBack}>
+          <ArrowLeft size={16} /> Về bài tập của buổi
+        </Button>
+      ) : (
+        <Link
+          to="/client/exercises"
+          className="inline-flex items-center gap-1 px-1 text-sm font-medium text-brand-700 transition-opacity duration-100 active:opacity-60"
+        >
+          <ArrowLeft className="h-4 w-4" /> Về danh sách bài tập
+        </Link>
+      )}
 
       <QuizPlayer quiz={quiz} onComplete={handleComplete} result={result} />
     </div>

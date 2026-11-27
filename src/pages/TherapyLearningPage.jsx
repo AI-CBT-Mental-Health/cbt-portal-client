@@ -6,10 +6,12 @@ import {
   CheckCircle2,
   PauseCircle,
 } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 
+import { Progress } from '@/components/ui/progress'
 import { useLearning } from '@/features/curricula/data/useLearning'
 import { LearningWorkspace } from '@/features/curricula/ui/LearningWorkspace'
+import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { useAuthStore } from '@/stores/authStore'
 
 const labels = {
@@ -22,6 +24,7 @@ const labels = {
 
 export function TherapyLearningPage() {
   const { clientId: routeClientId, courseId } = useParams()
+  const [searchParams] = useSearchParams()
   const user = useAuthStore((s) => s.user)
   const clientId = routeClientId || user?.id
   const therapist = user?.role === 'therapist'
@@ -44,6 +47,15 @@ export function TherapyLearningPage() {
       </p>
     )
   const programs = (data?.programs || []).filter((p) => p.curriculum)
+  const invitation = searchParams.get('invitation')
+  const invitedProgram = programs.find((p) => p.enrollment.id === invitation)
+  if (!courseId && invitedProgram && user?.role === 'client')
+    return (
+      <Navigate
+        replace
+        to={`${base}/courses/${encodeURIComponent(invitedProgram.curriculum.id)}`}
+      />
+    )
   const selected = programs.find((p) => p.curriculum.id === courseId)
   if (courseId && !selected)
     return (
@@ -80,7 +92,7 @@ export function TherapyLearningPage() {
       />
     )
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 py-7 sm:py-10">
+    <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
       {routeClientId && (
         <Link
           to={therapist ? '/therapist/clients' : '/supervisor/clients'}
@@ -89,17 +101,12 @@ export function TherapyLearningPage() {
           <ArrowLeft size={16} /> Khách hàng
         </Link>
       )}
-      <header className="rounded-3xl border border-white/80 bg-white/80 p-7 shadow-sm backdrop-blur-xl sm:p-10">
-        <p className="text-xs font-semibold tracking-widest text-brand-700">
-          Không gian học tập & trị liệu
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-          {routeClientId ? data?.client?.nickname : 'Hành trình của bạn'}
-        </h1>
-        <p className="mt-3 text-slate-500">
-          {data?.client?.uniqueCode} · {programs.length} chương trình · Mỗi buổi, một bước tiến.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-6 text-sm">
+      <ClientPageHeader
+        title={routeClientId ? data?.client?.nickname : 'Chương trình của tôi'}
+        description="Lộ trình trị liệu, học liệu và những buổi hẹn với tham vấn viên của bạn."
+      />
+      <section aria-label="Tổng quan chương trình" className="cbt-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 text-sm text-slate-600">
           <span>
             <strong className="text-xl">
               {programs.filter((p) => p.enrollment.status === 'active').length}
@@ -119,7 +126,7 @@ export function TherapyLearningPage() {
             </span>
           )}
         </div>
-      </header>
+      </section>
       {routeClientId && (
         <section
           className="flex flex-wrap gap-6 rounded-2xl border bg-white p-5 text-sm text-slate-600"
@@ -133,19 +140,16 @@ export function TherapyLearningPage() {
           <span>{data?.client?.totalSessions || 0} buổi đã hoàn thành</span>
         </section>
       )}
-      <section
-        aria-label="Các chương trình điều trị"
-        className="grid gap-5 md:grid-cols-2 xl:grid-cols-3"
-      >
+      <section aria-label="Các chương trình điều trị" className="grid gap-5 sm:grid-cols-2">
         {programs.map(({ curriculum: c, enrollment: e, sessions }) => (
           <Link
             key={e.id}
             to={`${base}/courses/${encodeURIComponent(c.id)}`}
-            className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transform-none"
+            className="cbt-surface group flex flex-col overflow-hidden transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
-            <div className="flex h-36 items-center justify-between bg-brand-50 p-7 text-brand-700">
-              <BookOpen size={44} strokeWidth={1.2} />
-              <ArrowUpRight className="transition-transform group-hover:translate-x-1 motion-reduce:transform-none" />
+            <div className="flex items-center justify-between px-6 pt-6 text-brand-700">
+              <BookOpen size={24} strokeWidth={1.75} aria-hidden="true" />
+              <ArrowUpRight size={18} className="text-slate-400" aria-hidden="true" />
             </div>
             <div className="space-y-5 p-6">
               <p className="flex items-center gap-2 text-xs font-semibold text-brand-700">
@@ -166,12 +170,7 @@ export function TherapyLearningPage() {
                 <span>{sessions.length} buổi</span>
                 <span>{e.progress}% hoàn thành</span>
               </div>
-              <progress
-                className="h-1.5 w-full accent-brand-600"
-                value={e.progress}
-                max="100"
-                aria-label={`Tiến độ ${c.title}`}
-              />
+              <Progress className="h-1.5" value={e.progress} aria-label={`Tiến độ ${c.title}`} />
               <p className="text-sm font-semibold text-brand-700">
                 {e.status === 'completed' ? 'Xem lại hành trình' : 'Vào chương trình'} →
               </p>

@@ -49,7 +49,6 @@ const GROUPS = {
     '/client/sessions',
   ],
   'Hỗ trợ': ['/client/chat/ai', '/client/crisis-support'],
-  'Thực hành CBT': ['/client/exercises', '/client/articles'],
 }
 
 function hrefsOf(menu) {
@@ -59,11 +58,17 @@ function hrefsOf(menu) {
 }
 
 describe('DashboardShell — client top nav', () => {
-  it('chia thành 4 nhóm cạnh mục Bảng điều khiển', () => {
+  it('chia thành 3 nhóm và đặt Bài viết trực tiếp trên header', () => {
     renderClientShell()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
-    expect(within(nav).getAllByRole('button', { expanded: false })).toHaveLength(4)
+    expect(within(nav).getAllByRole('button', { expanded: false })).toHaveLength(3)
     expect(within(nav).getByRole('link', { name: /Bảng điều khiển/ })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Bài viết' })).toHaveAttribute(
+      'href',
+      '/client/articles',
+    )
+    expect(within(nav).queryByRole('link', { name: 'Bài tập & ôn tập' })).toBeNull()
+    expect(within(nav).queryByRole('button', { name: 'Thực hành CBT' })).toBeNull()
   })
 
   it.each(Object.entries(GROUPS))('nhóm "%s" có đúng các mục dự kiến', (label, expected) => {

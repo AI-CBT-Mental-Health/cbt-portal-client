@@ -3,10 +3,7 @@ import { useMemo } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
 import { getCurrentUser } from '@/data/mockAuth'
-import {
-  flattenInfinitePages,
-  useInfiniteList,
-} from '@/features/list-view/data/useInfiniteList'
+import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data/useInfiniteList'
 
 /**
  * @file Quiz data hooks — đọc/ghi `/quizzes/*` của BE.
@@ -177,8 +174,7 @@ export function useQuizDetail(quizId) {
 export function useCreateQuiz() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (/** @type {object} */ body) =>
-      apiFetch(RESOURCE, { method: 'POST', body }),
+    mutationFn: (/** @type {object} */ body) => apiFetch(RESOURCE, { method: 'POST', body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
   })
 }
@@ -195,9 +191,14 @@ export function useCreateQuiz() {
 export function useAssignQuiz() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (/** @type {{quizId: string, clientIds: string[], clientName?: string, courseId?: string, sessionId?: number, dueDate?: string}} */ body) =>
-      apiFetch(`${RESOURCE}/assign`, { method: 'POST', body }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ASSIGNMENTS_KEY }),
+    mutationFn: (
+      /** @type {{quizId: string, clientIds: string[], clientName?: string, courseId?: string, sessionId?: number, dueDate?: string}} */ body,
+    ) => apiFetch(`${RESOURCE}/assign`, { method: 'POST', body }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ASSIGNMENTS_KEY })
+      queryClient.invalidateQueries({ queryKey: ['learning'] })
+      queryClient.invalidateQueries({ queryKey: ['homework'] })
+    },
   })
 }
 
@@ -210,11 +211,14 @@ export function useAssignQuiz() {
 export function useSubmitQuiz() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (/** @type {{assignmentId: string, answers: Record<string, unknown>, startedAt?: string}} */ body) =>
-      apiFetch(`${RESOURCE}/submit`, { method: 'POST', body }),
+    mutationFn: (
+      /** @type {{assignmentId: string, answers: Record<string, unknown>, startedAt?: string}} */ body,
+    ) => apiFetch(`${RESOURCE}/submit`, { method: 'POST', body }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ASSIGNMENTS_KEY })
       queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+      queryClient.invalidateQueries({ queryKey: ['learning'] })
+      queryClient.invalidateQueries({ queryKey: ['homework'] })
     },
   })
 }

@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   BookOpen,
@@ -14,10 +15,27 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
 import { LearningSessionRoom } from './LearningSessionRoom'
+import { LessonWorksheet } from './LessonWorksheet'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
-import { Button } from '@/components/ui'
+import {
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui'
+import { Progress } from '@/components/ui/progress'
+import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
+import { mergeHomework } from '@/features/exercises/domain/homeworkNormalize'
+import { useAssignQuiz, useCreateQuiz } from '@/features/quiz/data/useQuizzes'
+import { toQuizApiBody } from '@/features/quiz/domain/quizSchema'
+import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
+import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
+import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
+import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
@@ -33,7 +51,22 @@ export function LearningWorkspace({
   const [number, setNumber] = useState(
     () => Number(searchParams.get('sessionNumber')) || sessions[0]?.number,
   )
-  const [tab, setTab] = useState('content')
+  const [tab, setTab] = useState(() =>
+    ['mine', 'library', 'submitted', 'practice'].includes(searchParams.get('tab'))
+      ? 'assignments'
+      : 'content',
+  )
+  const [attemptId, setAttemptId] = useState(null)
+  const [composing, setComposing] = useState(false)
+  const [dueDate, setDueDate] = useState('')
+  const [allowLateSubmission, setAllowLateSubmission] = useState(false)
+  const [assignmentError, setAssignmentError] = useState('')
+  const [worksheetTitle, setWorksheetTitle] = useState('')
+  const [worksheetDescription, setWorksheetDescription] = useState('')
+  const [assigning, setAssigning] = useState(false)
+  const createQuiz = useCreateQuiz()
+  const assignQuiz = useAssignQuiz()
+  const cache = useQueryClient()
   const [editing, setEditing] = useState(false)
   const update = useUpdateCurriculum()
   const user = useAuthStore((s) => s.user)
@@ -44,45 +77,42 @@ export function LearningWorkspace({
   const [appointmentId, setAppointmentId] = useState(() => searchParams.get('appointmentId'))
   const appointment = scheduled.find((s) => s.id === appointmentId) || scheduled[0]
   const canEdit = therapist && curriculum.authorCounselorId === user?.id
+  const sessionAssignments = assignments.filter((a) => scheduled.some((s) => s.id === a.sessionId))
+  const sessionQuizzes = quizzes.filter(
+    (q) => q.courseId === curriculum.id && q.sessionNumber === lesson?.number,
+  )
+  const homework = mergeHomework(sessionAssignments, sessionQuizzes)
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 py-6">
+    <div className="mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8">
       <Link to={base} className="inline-flex items-center gap-2 text-sm text-slate-500">
-        <ArrowLeft size={16} /> Các chương trình · {client?.nickname}
+        <ArrowLeft size={16} />{' '}
+        {therapist ? `Các chương trình · ${client?.nickname || ''}` : 'Các chương trình'}
       </Link>
-      <header className="rounded-3xl bg-slate-900 p-7 text-white sm:p-9">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-widest text-teal-200">
-              Chương trình trị liệu cá nhân
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              {curriculum.title}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-              {curriculum.summary}
-            </p>
-          </div>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <ClientPageHeader title={curriculum.title} description={curriculum.summary} />
           {canEdit && (
             <Button variant="outline" onClick={() => setEditing(true)}>
               <Pencil size={16} /> Chỉnh sửa chương trình
             </Button>
           )}
         </div>
-        <div className="mt-6 flex items-center gap-4 text-sm">
-          <BookOpen size={17} />
-          <span>{sessions.length} buổi</span>
-          <span>·</span>
-          <span>{enrollment.progress}% hoàn thành</span>
+        <div className="cbt-surface p-5">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+            <BookOpen size={17} />
+            <span>{sessions.length} buổi</span>
+            <span>·</span>
+            <span>{enrollment.progress}% hoàn thành</span>
+          </div>
+          <Progress
+            className="mt-4 h-1.5"
+            value={enrollment.progress}
+            aria-label="Tiến độ chương trình"
+          />
         </div>
-        <progress
-          className="mt-4 h-1.5 w-full accent-teal-400"
-          value={enrollment.progress}
-          max="100"
-          aria-label="Tiến độ chương trình"
-        />
-      </header>
+      </div>
       <div className="grid items-start gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-slate-200 bg-white lg:sticky lg:top-4">
+        <aside className="cbt-surface overflow-hidden lg:sticky lg:top-4">
           <h2 className="border-b p-5 text-sm font-semibold">Nội dung chương trình</h2>
           <ol className="divide-y divide-slate-100">
             {sessions.map((s, i) => (
@@ -91,6 +121,8 @@ export function LearningWorkspace({
                   type="button"
                   onClick={() => {
                     setNumber(s.number)
+                    setAttemptId(null)
+                    setComposing(false)
                     setAppointmentId(null)
                     setTab('content')
                   }}
@@ -121,7 +153,7 @@ export function LearningWorkspace({
             <p>Chương trình chưa có nội dung.</p>
           ) : (
             <>
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+              <section className="cbt-surface p-6 sm:p-8">
                 <p className="text-xs font-semibold tracking-widest text-brand-700">
                   Buổi {lesson.number}
                 </p>
@@ -130,16 +162,17 @@ export function LearningWorkspace({
                   <Clock size={15} /> {lesson.durationMin || curriculum.sessionDurationMin} phút
                 </p>
                 <div
-                  className="mt-6 flex gap-2 border-t pt-5"
+                  className="mt-6 flex flex-wrap gap-2 border-t border-slate-900/[0.06] pt-5"
                   role="group"
                   aria-label="Nội dung buổi"
                 >
                   {[
                     ['content', 'Học liệu', FileText],
                     ['room', 'Phòng phiên', MessageCircle],
-                    ['assignments', 'Bài tập', BookOpen],
+                    ['assignments', 'Bài tập & ôn tập', BookOpen],
                   ].map(([id, label, Icon]) => (
-                    <button
+                    <Button
+                      variant="ghost"
                       key={id}
                       onClick={() => setTab(id)}
                       aria-pressed={tab === id}
@@ -147,35 +180,38 @@ export function LearningWorkspace({
                     >
                       <Icon size={16} />
                       {label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </section>
               {tab === 'content' && <LessonContent lesson={lesson} />}
               {tab === 'room' && (
                 <>
-                  <section className="rounded-2xl border bg-white p-5">
+                  <section className="cbt-surface p-5">
                     <h3 className="flex items-center gap-2 font-semibold">
                       <Calendar size={17} /> Lịch hẹn của buổi
                     </h3>
                     {scheduled.length ? (
-                      <select
-                        aria-label="Chọn lịch hẹn"
-                        value={appointment?.id || ''}
-                        onChange={(e) => setAppointmentId(e.target.value)}
-                        className="mt-3 w-full rounded-xl border p-3"
-                      >
-                        {scheduled.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {new Date(s.scheduledAt).toLocaleString('vi-VN')} ·{' '}
-                            {s.status === 'completed'
-                              ? 'Đã kết thúc'
-                              : s.status === 'cancelled'
-                                ? 'Đã hủy'
-                                : 'Lịch hẹn'}
-                          </option>
-                        ))}
-                      </select>
+                      <Select value={appointment?.id || ''} onValueChange={setAppointmentId}>
+                        <SelectTrigger
+                          aria-label="Chọn lịch hẹn"
+                          className="mt-3 min-h-12 rounded-xl bg-slate-50/80 text-left font-medium transition-colors active:bg-slate-100 motion-reduce:transition-none"
+                        >
+                          <SelectValue placeholder="Chọn lịch hẹn" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl shadow-lg origin-[var(--radix-select-content-transform-origin)] motion-reduce:animate-none">
+                          {scheduled.map((s) => (
+                            <SelectItem key={s.id} value={s.id} className="min-h-11 rounded-lg">
+                              {new Date(s.scheduledAt).toLocaleString('vi-VN')} ·{' '}
+                              {s.status === 'completed'
+                                ? 'Đã kết thúc'
+                                : s.status === 'cancelled'
+                                  ? 'Đã hủy'
+                                  : 'Lịch hẹn'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     ) : (
                       <p className="mt-3 text-sm text-slate-500">
                         Chưa có lịch hẹn. Phòng chat và cuộc gọi sẽ mở theo lịch tham vấn viên đặt.
@@ -195,8 +231,28 @@ export function LearningWorkspace({
                   )}
                 </>
               )}
-              {tab === 'assignments' && (
-                <section className="space-y-3 rounded-2xl border bg-white p-6">
+              {tab === 'assignments' && user?.role === 'client' && !therapist ? (
+                attemptId ? (
+                  <ClientQuizAttemptPage
+                    key={attemptId}
+                    assignmentId={attemptId}
+                    onBack={() => setAttemptId(null)}
+                  />
+                ) : (
+                  <div className="space-y-5">
+                    <ClientExercisesPage
+                      key={`${curriculum.id}-${lesson.number}`}
+                      embedded
+                      scopedHomework={homework}
+                      onOpenQuiz={setAttemptId}
+                    />
+                    {sessionAssignments.map((exercise) => (
+                      <LessonWorksheet key={exercise.id} exercise={exercise} />
+                    ))}
+                  </div>
+                )
+              ) : tab === 'assignments' ? (
+                <section className="space-y-3 cbt-surface p-6">
                   <h3 className="font-semibold">Bài tập của buổi</h3>
                   {quizzes
                     .filter(
@@ -205,6 +261,14 @@ export function LearningWorkspace({
                     .map((q) => (
                       <div key={q.id} className="rounded-xl bg-brand-50 p-4">
                         <p className="font-medium">{q.title}</p>
+                        {q.dueDate && (
+                          <p className="mt-1 text-sm text-slate-600">
+                            Hạn nộp: {new Date(q.dueDate).toLocaleString('vi-VN')} ·{' '}
+                            {q.allowLateSubmission === false
+                              ? 'Không cho phép nộp trễ'
+                              : 'Cho phép nộp trễ'}
+                          </p>
+                        )}
                         <p className="mt-1 text-sm text-slate-500">
                           {q.status === 'completed' ? 'Đã nộp' : 'Chờ nộp'}
                           {q.score != null ? ` · ${q.score}/${q.maxScore}` : ''}
@@ -238,15 +302,121 @@ export function LearningWorkspace({
                     <p className="text-sm text-slate-500">Chưa giao bài cho buổi này.</p>
                   )}
                   {therapist && (
-                    <Link
-                      className="inline-block text-sm font-semibold text-brand-700"
-                      to={`/therapist/assignments?clientId=${encodeURIComponent(client.id)}`}
-                    >
-                      Giao bài tập →
-                    </Link>
+                    <div className="space-y-4 border-t pt-4">
+                      <Button variant="brand" onClick={() => setComposing(!composing)}>
+                        {composing ? 'Đóng soạn bài' : 'Giao bài tập'}
+                      </Button>
+                      {composing && (
+                        <>
+                          <label className="block text-sm font-medium">
+                            Hạn nộp (để trống nếu không giới hạn)
+                            <input
+                              type="datetime-local"
+                              value={dueDate}
+                              onChange={(e) => setDueDate(e.target.value)}
+                              className="mt-2 block rounded-xl border p-3"
+                            />
+                          </label>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={allowLateSubmission}
+                              onChange={(e) => setAllowLateSubmission(e.target.checked)}
+                            />{' '}
+                            Cho phép nộp trễ
+                          </label>
+                          {assignmentError && (
+                            <p role="alert" className="text-sm text-red-600">
+                              {assignmentError}
+                            </p>
+                          )}
+                          <div className="space-y-3 rounded-xl border p-4">
+                            <h4 className="font-semibold">Bài tập tự luận</h4>
+                            <p className="text-sm text-slate-500">
+                              Hạn nộp bài tự luận tính đến 23:59 ngày đã chọn (giờ Việt Nam).
+                            </p>
+                            <label className="block text-sm">
+                              Tên bài tập
+                              <input
+                                className="mt-1 w-full rounded-lg border p-2"
+                                value={worksheetTitle}
+                                onChange={(e) => setWorksheetTitle(e.target.value)}
+                              />
+                            </label>
+                            <label className="block text-sm">
+                              Hướng dẫn làm bài
+                              <textarea
+                                className="mt-1 min-h-24 w-full rounded-lg border p-2"
+                                value={worksheetDescription}
+                                onChange={(e) => setWorksheetDescription(e.target.value)}
+                              />
+                            </label>
+                            <Button
+                              disabled={!worksheetTitle.trim() || !appointment || assigning}
+                              onClick={async () => {
+                                setAssigning(true)
+                                setAssignmentError('')
+                                try {
+                                  await apiFetch('/exercises', {
+                                    method: 'POST',
+                                    body: {
+                                      clientId: client.id,
+                                      title: worksheetTitle,
+                                      description: worksheetDescription,
+                                      sessionId: appointment.id,
+                                      dueDate: dueDate ? dueDate.slice(0, 10) : null,
+                                      allowLateSubmission,
+                                    },
+                                  })
+                                  await cache.invalidateQueries({ queryKey: ['learning'] })
+                                  setComposing(false)
+                                  setWorksheetTitle('')
+                                  setWorksheetDescription('')
+                                } catch (error) {
+                                  setAssignmentError(error.message)
+                                } finally {
+                                  setAssigning(false)
+                                }
+                              }}
+                            >
+                              {assigning ? 'Đang giao…' : 'Giao bài tự luận'}
+                            </Button>
+                            {!appointment && (
+                              <p className="text-sm text-slate-500">
+                                Tạo lịch hẹn của buổi để giao bài tự luận. Bạn vẫn có thể giao bài
+                                kiểm tra bên dưới.
+                              </p>
+                            )}
+                          </div>
+                          <fieldset disabled={createQuiz.isPending || assignQuiz.isPending}>
+                            <QuizBuilder
+                              courseContext={{ courseId: curriculum.id, title: curriculum.title }}
+                              onAssign={async (quiz) => {
+                                setAssignmentError('')
+                                try {
+                                  const created = await createQuiz.mutateAsync(toQuizApiBody(quiz))
+                                  await assignQuiz.mutateAsync({
+                                    quizId: created.id,
+                                    clientIds: [client.id],
+                                    courseId: curriculum.id,
+                                    sessionId: lesson.number,
+                                    dueDate: dueDate ? new Date(dueDate).toISOString() : null,
+                                    allowLateSubmission,
+                                  })
+                                  await cache.invalidateQueries({ queryKey: ['learning'] })
+                                  setComposing(false)
+                                } catch (error) {
+                                  setAssignmentError(error.message || 'Không giao được bài tập.')
+                                }
+                              }}
+                            />
+                          </fieldset>
+                        </>
+                      )}
+                    </div>
                   )}
                 </section>
-              )}
+              ) : null}
             </>
           )}
         </main>
@@ -269,7 +439,7 @@ export function LearningWorkspace({
 function LessonContent({ lesson }) {
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border bg-white p-6 sm:p-8">
+      <section className="cbt-surface p-6 sm:p-8">
         <h3 className="font-semibold">Mục tiêu buổi học</h3>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           {lesson.objectives.map((o, i) => (
@@ -277,7 +447,7 @@ function LessonContent({ lesson }) {
           ))}
         </ul>
       </section>
-      <section className="rounded-2xl border bg-white p-6 sm:p-8">
+      <section className="cbt-surface p-6 sm:p-8">
         <h3 className="font-semibold">Các hoạt động điều trị</h3>
         <ol className="mt-4 space-y-3">
           {lesson.agenda.map((a, i) => (
@@ -288,7 +458,7 @@ function LessonContent({ lesson }) {
           ))}
         </ol>
       </section>
-      <section className="rounded-2xl border bg-white p-6 sm:p-8">
+      <section className="cbt-surface p-6 sm:p-8">
         <h3 className="mb-5 font-semibold">Giáo án & hướng dẫn</h3>
         {lesson.lessonPlan ? (
           <div
@@ -299,7 +469,7 @@ function LessonContent({ lesson }) {
           <p className="text-sm text-slate-500">Giáo án đang được chuẩn bị.</p>
         )}
       </section>
-      <section className="rounded-2xl border bg-white p-6">
+      <section className="cbt-surface p-6">
         <h3 className="mb-4 font-semibold">Tài liệu học tập</h3>
         {lesson.materials.map((m) => (
           <a

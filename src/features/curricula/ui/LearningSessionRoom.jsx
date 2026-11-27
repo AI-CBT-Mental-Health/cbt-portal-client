@@ -32,7 +32,7 @@ export function LearningSessionRoom({ sessionId }) {
   const peerId =
     user?.id === room.session.clientId ? room.session.counselorId : room.session.clientId
   return (
-    <section className="overflow-hidden rounded-2xl border bg-white">
+    <section className="cbt-surface overflow-hidden">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b p-5">
         <div>
           <h3 className="font-semibold">Phòng phiên riêng</h3>
@@ -62,7 +62,7 @@ export function LearningSessionRoom({ sessionId }) {
           <LockKeyhole size={16} /> Muốn trao đổi tiếp, vui lòng đặt lịch cho một buổi mới.
         </p>
       )}
-      <div className="h-[520px]">
+      <div className="h-[min(32.5rem,65dvh)] min-h-80">
         <ChatThread
           threadId={room.chatThreadId}
           currentUserId={user?.id}

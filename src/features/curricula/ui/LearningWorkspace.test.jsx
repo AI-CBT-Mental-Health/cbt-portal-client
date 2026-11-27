@@ -4,6 +4,25 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { LearningWorkspace } from './LearningWorkspace'
 
+vi.mock('./LessonWorksheet', () => ({
+  LessonWorksheet: ({ exercise }) => <p>Bài làm {exercise.title}</p>,
+}))
+vi.mock('@/pages/ClientQuizAttemptPage', () => ({
+  ClientQuizAttemptPage: ({ assignmentId }) => <p>Đang làm {assignmentId}</p>,
+}))
+vi.mock('@/features/quiz/data/useQuizzes', () => ({
+  useAssignQuiz: () => ({ mutateAsync: vi.fn() }),
+  useCreateQuiz: () => ({ mutateAsync: vi.fn() }),
+}))
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }))
+
+vi.mock('@/features/handouts/data/useHandouts', () => ({
+  useHandouts: () => ({ data: { handouts: [] } }),
+}))
+vi.mock('@/features/exercises/data/useMyHomework', () => ({
+  useMyHomework: () => ({ homework: [], isLoading: false }),
+}))
+
 const save = vi.hoisted(() => vi.fn().mockResolvedValue({}))
 vi.mock('../data/useMyCurricula', () => ({
   useUpdateCurriculum: () => ({ mutateAsync: save }),
@@ -71,7 +90,9 @@ describe('learning workspace actions', () => {
     expect(screen.getByRole('link', { name: 'Tài liệu' }).href).toBe('https://example.org/a')
     fireEvent.click(screen.getByRole('button', { name: 'Phòng phiên' }))
     expect(screen.getByText('Phòng s2')).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Chọn lịch hẹn'), { target: { value: 's1' } })
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+    fireEvent.click(screen.getByRole('combobox', { name: 'Chọn lịch hẹn' }))
+    fireEvent.click(screen.getByRole('option', { name: /Đã kết thúc/ }))
     expect(screen.getByText('Phòng s1')).toBeTruthy()
     expect(screen.getByRole('link', { name: /Tạo hoặc xem lịch hẹn/ })).toBeTruthy()
   })
@@ -86,17 +107,17 @@ describe('learning workspace actions', () => {
   })
   it('shows assigned exercises and quiz results in the session', () => {
     open()
-    fireEvent.click(screen.getByRole('button', { name: 'Bài tập' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập & ôn tập' }))
     expect(screen.getByText('Nhật ký')).toBeTruthy()
     expect(screen.getByText('Kiểm tra')).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Giao bài tập/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Giao bài tập' })).toBeTruthy()
   })
   it('lets clients open their quiz without editing the course', () => {
     open(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Bài tập' }))
-    expect(screen.getByRole('link', { name: /Mở bài kiểm tra/ }).getAttribute('href')).toBe(
-      '/client/exercises/quiz/q1',
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập & ôn tập' }))
+    fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Xem bài kiểm tra: Kiểm tra/ }))
+    expect(screen.getByText('Đang làm q1')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
   })
 })

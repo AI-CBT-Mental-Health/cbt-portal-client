@@ -3,7 +3,6 @@ import {
   ClipboardList,
   Users,
   MessageCircle,
-  BookOpen,
   PenLine,
   Newspaper,
   Calendar,
@@ -18,7 +17,6 @@ import {
   Library,
   Bell,
   Brain,
-  FileQuestion,
   HelpCircle,
   ListOrdered,
   Handshake,
@@ -68,6 +66,7 @@ import { useAuthStore } from '@/stores/authStore'
 // Hồ sơ, thông báo và xoá tài khoản thuộc nhóm thiết lập trong avatar dropdown.
 const CLIENT_TOP_LEVEL_NAV = [
   { to: '/client/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
+  { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
 ]
 
 /** Group "Đánh giá" — PHQ-9 intake, screening định kỳ, mood log. */
@@ -120,18 +119,7 @@ const SUPPORT_GROUP = {
   ],
 }
 
-/** Group "Học tập" — chương trình CBT, bài tập, ôn tập, bài viết. */
-const LEARNING_GROUP = {
-  id: 'learning',
-  label: 'Thực hành CBT',
-  icon: BookOpen,
-  children: [
-    { to: '/client/exercises', label: 'Bài tập & ôn tập', icon: BookOpen },
-    { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
-  ],
-}
-
-const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELORS_GROUP, SUPPORT_GROUP, LEARNING_GROUP]
+const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELORS_GROUP, SUPPORT_GROUP]
 
 const CLIENT_SECONDARY_NAV = [
   { to: '/client/profile', label: 'Hồ sơ cá nhân', icon: UserIcon },
@@ -146,7 +134,6 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-  { to: '/therapist/assignments', label: 'Bài tập & câu hỏi', icon: FileQuestion },
   // Phase E — kho chương trình giảng dạy (kho chung + kho của tôi).
   { to: '/therapist/courses', label: 'Kho chương trình giảng dạy', icon: GraduationCap },
 ]
