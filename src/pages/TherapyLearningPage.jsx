@@ -117,6 +117,37 @@ export function TherapyLearningPage() {
           <span>{data?.client?.totalSessions || 0} buổi đã hoàn thành</span>
         </section>
       )}
+      {user?.role === 'client' &&
+        programs.some((program) =>
+          program.appointments.some((item) => item.status === 'cancelled'),
+        ) && (
+          <section
+            aria-label="Thông báo lịch hẹn đã hủy"
+            className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
+          >
+            <h2 className="font-semibold text-amber-900">Lịch hẹn đã hủy</h2>
+            <ul className="mt-3 space-y-2 text-sm text-amber-950">
+              {programs.flatMap((program) =>
+                program.appointments
+                  .filter((item) => item.status === 'cancelled')
+                  .map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        className="underline"
+                        to={`${base}/courses/${encodeURIComponent(program.curriculum.id)}`}
+                      >
+                        {program.curriculum.title} · Buổi {item.sessionNumber}
+                        {item.scheduledAt
+                          ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
+                          : ''}
+                      </Link>{' '}
+                      — Đã hủy, lịch hẹn này không còn diễn ra.
+                    </li>
+                  )),
+              )}
+            </ul>
+          </section>
+        )}
       {user?.role === 'client' && <AppointmentCatalog programs={programs} base={base} />}
       <ProgramCatalog
         programs={programs}

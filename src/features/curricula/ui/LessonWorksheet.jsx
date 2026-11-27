@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { RichTextEditor } from '@/features/articles/ui/editor/RichTextEditor'
 
@@ -94,6 +95,13 @@ export function LessonWorksheet({ exercise }) {
         <p role="alert" className="text-sm text-red-600">
           {submit.error.message}
         </p>
+      )}
+      {!submitted && !closed && (
+        <ContextAssistant
+          capability="worksheet"
+          resourceId={exercise.id}
+          title="Gợi mở từng bước cùng AI"
+        />
       )}
       {exercise.gradeFeedback && (
         <p className="text-sm text-slate-600">Nhận xét: {exercise.gradeFeedback}</p>

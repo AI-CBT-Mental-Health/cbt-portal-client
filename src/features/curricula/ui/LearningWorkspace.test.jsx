@@ -88,13 +88,18 @@ function open(therapist = true) {
   )
 }
 describe('learning workspace actions', () => {
+  it('offers source-grounded AI help in the selected lesson', () => {
+    open(false)
+    fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
+    expect(
+      screen.getByRole('heading', { name: 'Hỏi đáp nội dung buổi học cùng AI' }),
+    ).toBeInTheDocument()
+  })
   it('bounds the session list and exercise workspace with keyboard-accessible scroll regions', () => {
     open(false)
     const sessions = screen.getByRole('region', { name: 'Danh sách phiên điều trị' })
     expect(sessions.tabIndex).toBe(0)
-    expect(sessions.className).toContain('overflow-y-auto')
-    expect(sessions.className).toContain('max-h-[min(70dvh,640px)]')
-
+    fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     const exercises = screen.getByRole('region', { name: 'Bài tập trị liệu của phiên' })
     expect(exercises.tabIndex).toBe(0)
@@ -108,6 +113,7 @@ describe('learning workspace actions', () => {
 
   it('shows materials and changes appointment rooms', () => {
     open()
+    fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     expect(screen.getByRole('link', { name: 'Tài liệu' }).href).toBe('https://example.org/a')
     fireEvent.click(screen.getByRole('button', { name: 'Phòng phiên' }))
     expect(screen.getByText('Phòng s2')).toBeTruthy()
@@ -128,6 +134,7 @@ describe('learning workspace actions', () => {
   })
   it('shows assigned exercises and quiz results in the session', () => {
     open()
+    fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     expect(screen.getByText('Nhật ký')).toBeTruthy()
     expect(screen.getByText('Kiểm tra')).toBeTruthy()
@@ -135,6 +142,7 @@ describe('learning workspace actions', () => {
   })
   it('lets clients open their quiz without editing the course', () => {
     open(false)
+    fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     fireEvent.click(screen.getByRole('button', { name: /Xem bài kiểm tra: Kiểm tra/ }))

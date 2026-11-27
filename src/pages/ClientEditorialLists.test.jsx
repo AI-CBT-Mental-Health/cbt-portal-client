@@ -72,8 +72,9 @@ vi.mock('@/features/chat/data/useChatSocket', () => ({
 }))
 
 vi.mock('@/features/counselors/data/useCounselors', () => ({
-  useRankedCounselors: () => ({
+  useAiCounselorRecommendations: () => ({
     data: {
+      status: 'ready',
       counselors: [
         {
           id: 't-001',

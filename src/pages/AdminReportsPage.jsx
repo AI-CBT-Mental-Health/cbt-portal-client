@@ -10,6 +10,7 @@ import {
   EditorialStat,
 } from '@/components/ui'
 import { useAdminAnalytics } from '@/features/admin/data/useAdminAnalytics'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 
 /** Màu sắt theo band PHQ-9 — editorial restraint, tone-on-tone nhạt dần. */
 const PHQ9_BUCKET_COLORS = [
@@ -111,6 +112,8 @@ export function AdminReportsPage() {
         em="lâm sàng"
         description="Tăng trưởng người dùng, phân bố PHQ-9, completion rate theo chương trình điều trị và chỉ số khủng hoảng."
       />
+
+      <ContextAssistant capability="operations" title="Diễn giải số liệu cùng AI" />
 
       {/* KPIs */}
       <EditorialSection title="Chỉ số tổng quan" animationDelay={120}>

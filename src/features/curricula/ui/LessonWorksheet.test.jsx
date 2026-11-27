@@ -22,7 +22,22 @@ function open(exercise) {
     </QueryClientProvider>,
   )
 }
+vi.mock('@/features/ai/ui/ContextAssistant', () => ({
+  ContextAssistant: ({ capability, resourceId }) => (
+    <section
+      aria-label="Gợi mở bài tập AI"
+      data-capability={capability}
+      data-resource={resourceId}
+    />
+  ),
+}))
 describe('LessonWorksheet rich submissions', () => {
+  it('offers hints using the assigned exercise identifier', () => {
+    open({ status: 'assigned' })
+    const assistant = screen.getByRole('region', { name: 'Gợi mở bài tập AI' })
+    expect(assistant).toHaveAttribute('data-capability', 'worksheet')
+    expect(assistant).toHaveAttribute('data-resource', 'e1')
+  })
   it('submits sanitized formatting and plain text together', async () => {
     open({ status: 'assigned' })
     fireEvent.change(screen.getByRole('textbox'), {

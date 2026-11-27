@@ -36,7 +36,6 @@ import {
   AccordionTrigger,
   Badge,
   Button,
-  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -100,7 +99,6 @@ export function SessionDetailModal({
   session,
   allSessions,
   onSave,
-  onDelete,
   isCreating = false,
 }) {
   const [mode, setMode] = useState('read')
@@ -110,6 +108,7 @@ export function SessionDetailModal({
   const [clientError, setClientError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [cancellationReason, setCancellationReason] = useState('')
   const { data: curriculaData } = useCurricula()
   const user = useAuthStore((s) => s.user)
   const {
@@ -225,7 +224,16 @@ export function SessionDetailModal({
     setIsSaving(true)
     setSaveError('')
     try {
-      await onDelete?.(session.id)
+      if (!cancellationReason.trim()) {
+        setSaveError('Vui lòng nhập lý do hủy lịch.')
+        setIsSaving(false)
+        return
+      }
+      await onSave?.({
+        id: session.id,
+        status: 'cancelled',
+        cancellationReason: cancellationReason.trim(),
+      })
       setConfirmDeleteOpen(false)
       onClose?.()
     } catch (err) {
@@ -718,7 +726,7 @@ export function SessionDetailModal({
                     onClick={() => setConfirmDeleteOpen(true)}
                     disabled={isSaving}
                   >
-                    <Trash2 aria-hidden="true" /> Xóa
+                    <Trash2 aria-hidden="true" /> Hủy lịch hẹn
                   </Button>
                 )}
                 <div className="flex gap-2">
@@ -775,18 +783,38 @@ export function SessionDetailModal({
         </DialogContent>
       </Dialog>
 
-      <ConfirmDialog
+      <Dialog
         open={confirmDeleteOpen}
-        onCancel={() => setConfirmDeleteOpen(false)}
-        onConfirm={handleDelete}
-        title="Xoá phiên điều trị"
-        prompt={`Xóa buổi "${session?.title || ''}"?`}
-        hint="Phiên điều trị sẽ bị xoá khỏi lịch. Thao tác này không thể hoàn tác."
-        confirmLabel="Xoá phiên điều trị"
-        pendingLabel="Đang xoá…"
-        pending={isSaving}
-        destructive
-      />
+        onOpenChange={(open) => {
+          if (!isSaving) setConfirmDeleteOpen(open)
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>Hủy lịch hẹn</DialogTitle>
+          <p className="text-sm text-slate-500">
+            Lịch hẹn được giữ trong lịch sử. Khách hàng sẽ nhận thông báo hủy.
+          </p>
+          <label htmlFor="schedule-cancel-reason">Lý do hủy lịch</label>
+          <textarea
+            id="schedule-cancel-reason"
+            maxLength={2000}
+            value={cancellationReason}
+            onChange={(event) => setCancellationReason(event.target.value)}
+            className="min-h-24 rounded-xl border p-3"
+          />
+          {saveError && (
+            <p role="alert" className="text-sm text-red-700">
+              {saveError}
+            </p>
+          )}
+          <Button
+            disabled={!cancellationReason.trim() || isSaving || session.status === 'completed'}
+            onClick={handleDelete}
+          >
+            {isSaving ? 'Đang hủy…' : 'Xác nhận hủy và thông báo'}
+          </Button>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

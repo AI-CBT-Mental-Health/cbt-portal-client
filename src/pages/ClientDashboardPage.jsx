@@ -10,6 +10,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { formatDateTime } from '@/core/format'
 import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
@@ -318,6 +319,7 @@ export function ClientDashboardPage() {
       {isCrisis && <CrisisNotice />}
 
       <ConnectionRequestsBanner />
+      <ContextAssistant capability="overview" title="Bản tin cá nhân cùng AI" />
 
       <section aria-label="Tổng quan" className="cbt-reveal grid gap-4 sm:grid-cols-3">
         <CounselorTile

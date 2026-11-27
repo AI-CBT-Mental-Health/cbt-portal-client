@@ -38,6 +38,7 @@ import {
 } from '@/components/ui'
 import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { mergeHomework } from '@/features/exercises/domain/homeworkNormalize'
 import { useAssignQuiz, useCreateQuiz } from '@/features/quiz/data/useQuizzes'
@@ -90,6 +91,12 @@ export function LearningWorkspace({
   const [editingLesson, setEditingLesson] = useState(null)
   const [lessonError, setLessonError] = useState('')
   const [deletingLesson, setDeletingLesson] = useState(null)
+  const [selectedLessons, setSelectedLessons] = useState([])
+  const [lessonSearch, setLessonSearch] = useState('')
+  const [cancelAppointment, setCancelAppointment] = useState(null)
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelError, setCancelError] = useState('')
   const update = useUpdateCurriculum()
   const user = useAuthStore((s) => s.user)
   const lesson = sessions.find((s) => s.number === number) || sessions[0]
@@ -111,13 +118,33 @@ export function LearningWorkspace({
       await cache.invalidateQueries({ queryKey: ['learning'] })
       setEditingLesson(null)
       setDeletingLesson(null)
+      setSelectedLessons([])
     } catch (error) {
       setLessonError(error.message || 'Không lưu được buổi. Vui lòng thử lại.')
     }
   }
-  const hasLinkedWork = (sessionNumber) =>
-    appointments.some((item) => item.sessionNumber === sessionNumber) ||
-    quizzes.some((item) => item.courseId === curriculum.id && item.sessionNumber === sessionNumber)
+  const isLessonCompleted = (sessionNumber) =>
+    appointments.some((item) => item.sessionNumber === sessionNumber && item.status === 'completed')
+  const pendingAppointments = (sessionNumber) =>
+    appointments.filter(
+      (item) =>
+        item.sessionNumber === sessionNumber && ['scheduled', 'proposed'].includes(item.status),
+    )
+  const isDeletionBlocked = (sessionNumber) =>
+    isLessonCompleted(sessionNumber) || pendingAppointments(sessionNumber).length > 0
+  const visibleSessions = sessions.filter((session) =>
+    [
+      session.title,
+      ...(session.objectives || []),
+      ...(session.agenda || []).map((item) => (typeof item === 'string' ? item : item.item)),
+    ]
+      .join(' ')
+      .toLocaleLowerCase('vi')
+      .includes(lessonSearch.trim().toLocaleLowerCase('vi')),
+  )
+  const removable = sessions
+    .filter((session) => !isDeletionBlocked(session.number))
+    .map((session) => session.number)
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
       <Link
@@ -134,7 +161,7 @@ export function LearningWorkspace({
       <header className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0 flex-1 sm:min-w-64">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-700">
+            <p className="mb-2 text-xs font-semibold tracking-wider text-brand-700">
               Lộ trình điều trị{client?.nickname ? ` · ${client.nickname}` : ''}
             </p>
             <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">
@@ -181,34 +208,102 @@ export function LearningWorkspace({
           </ul>
         </section>
       )}
-      {editingLesson && (
-        <InlineLessonEditor
-          key={editingLesson.number}
-          lesson={editingLesson}
-          pending={update.isPending}
-          error={lessonError}
-          onCancel={() => setEditingLesson(null)}
-          onSave={(draft) =>
-            saveLessons(
-              sessions.some((item) => item.number === draft.number)
-                ? sessions.map((item) => (item.number === draft.number ? draft : item))
-                : [...sessions, draft],
-            )
-          }
-        />
-      )}
+      <Dialog
+        open={!!editingLesson}
+        onOpenChange={(open) => {
+          if (!open && !update.isPending) setEditingLesson(null)
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingLesson?.title ? `Sửa buổi ${editingLesson.number}` : 'Thêm buổi'}
+            </DialogTitle>
+            <DialogDescription>Cập nhật nội dung, kế hoạch và tài liệu của buổi.</DialogDescription>
+          </DialogHeader>
+          {editingLesson && (
+            <InlineLessonEditor
+              key={editingLesson.number}
+              lesson={editingLesson}
+              pending={update.isPending}
+              error={lessonError}
+              onCancel={() => setEditingLesson(null)}
+              onSave={(draft) =>
+                saveLessons(
+                  sessions.some((item) => item.number === draft.number)
+                    ? sessions.map((item) => (item.number === draft.number ? draft : item))
+                    : [...sessions, draft],
+                )
+              }
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={!!cancelAppointment}
+        onOpenChange={(open) => {
+          if (!open && !cancelling) setCancelAppointment(null)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hủy lịch hẹn buổi {cancelAppointment?.sessionNumber}</DialogTitle>
+            <DialogDescription>
+              Lịch hẹn được giữ trong lịch sử với trạng thái đã hủy. Khách hàng sẽ nhận thông báo
+              hủy lịch.
+            </DialogDescription>
+          </DialogHeader>
+          <label htmlFor="appointment-cancel-reason" className="text-sm font-medium">
+            Lý do hủy lịch
+          </label>
+          <textarea
+            id="appointment-cancel-reason"
+            maxLength={2000}
+            value={cancelReason}
+            onChange={(event) => setCancelReason(event.target.value)}
+            className="min-h-28 rounded-xl border p-3"
+          />
+          {cancelError && (
+            <p role="alert" className="text-sm text-red-700">
+              {cancelError}
+            </p>
+          )}
+          <Button
+            disabled={!cancelReason.trim() || cancelling}
+            onClick={async () => {
+              setCancelling(true)
+              setCancelError('')
+              try {
+                await apiFetch(`/schedule/sessions/${encodeURIComponent(cancelAppointment.id)}`, {
+                  method: 'PATCH',
+                  body: { status: 'cancelled', cancellationReason: cancelReason.trim() },
+                })
+                await Promise.all(
+                  ['learning', 'schedule', 'learning-room'].map((key) =>
+                    cache.invalidateQueries({ queryKey: [key] }),
+                  ),
+                )
+                setCancelAppointment(null)
+              } catch (error) {
+                setCancelError(error.message || 'Không hủy được lịch hẹn.')
+              } finally {
+                setCancelling(false)
+              }
+            }}
+          >
+            {cancelling ? 'Đang hủy…' : 'Xác nhận hủy và thông báo'}
+          </Button>
+        </DialogContent>
+      </Dialog>
       {deletingLesson && (
         <section className="cbt-surface space-y-3 p-5" role="alert">
-          <p>
-            Xóa buổi {deletingLesson.number} — {deletingLesson.title}? Số của các buổi khác được giữ
-            nguyên.
-          </p>
+          <p>Xóa {deletingLesson.length} buổi đã chọn? Số của các buổi khác được giữ nguyên.</p>
           {lessonError && <p className="text-red-700">{lessonError}</p>}
           <div className="flex gap-3">
             <Button
               disabled={update.isPending}
               onClick={() =>
-                saveLessons(sessions.filter((item) => item.number !== deletingLesson.number))
+                saveLessons(sessions.filter((item) => !deletingLesson.includes(item.number)))
               }
             >
               Xác nhận xóa buổi
@@ -221,6 +316,27 @@ export function LearningWorkspace({
               Giữ lại
             </Button>
           </div>
+        </section>
+      )}
+      {appointments.some((item) => item.status === 'cancelled') && (
+        <section
+          aria-label="Lịch hẹn đã hủy"
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
+        >
+          <h3 className="font-semibold text-amber-900">Lịch hẹn đã hủy</h3>
+          <ul className="mt-2 space-y-2 text-sm text-amber-900">
+            {appointments
+              .filter((item) => item.status === 'cancelled')
+              .map((item) => (
+                <li key={item.id}>
+                  Buổi {item.sessionNumber}
+                  {item.scheduledAt
+                    ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
+                    : ''}{' '}
+                  — Đã hủy. Lịch này không còn diễn ra.
+                </li>
+              ))}
+          </ul>
         </section>
       )}
       <div>
@@ -256,6 +372,50 @@ export function LearningWorkspace({
                 )}
               </div>
             </div>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              <input
+                type="search"
+                aria-label="Tìm nội dung chương trình"
+                placeholder="Tìm tên buổi, mục tiêu, hoạt động…"
+                value={lessonSearch}
+                onChange={(event) => setLessonSearch(event.target.value)}
+                className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              />
+              {canEdit && (
+                <>
+                  <span className="text-sm text-slate-500">Đã chọn {selectedLessons.length}</span>
+                  <Button
+                    variant="outline"
+                    disabled={!selectedLessons.length || update.isPending}
+                    onClick={() => {
+                      setLessonError('')
+                      setDeletingLesson(selectedLessons)
+                    }}
+                  >
+                    <Trash2 size={15} /> Xóa đã chọn
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    disabled={!removable.length || update.isPending}
+                    onClick={() => {
+                      setLessonError('')
+                      setDeletingLesson(removable)
+                    }}
+                  >
+                    Xóa tất cả buổi chưa hoàn thành
+                  </Button>
+                </>
+              )}
+            </div>
+            {canEdit && (
+              <p className="text-xs text-slate-500">
+                Buổi đã hoàn thành không thể xóa. Cần hủy lịch hẹn và thông báo cho khách hàng trước
+                khi xóa buổi còn lịch.
+              </p>
+            )}
+            {visibleSessions.length === 0 && sessions.length > 0 && (
+              <p className="p-5 text-sm text-slate-500">Không tìm thấy buổi phù hợp.</p>
+            )}
             {sessions.length === 0 && (
               <p className="rounded-xl bg-white p-6 text-sm text-slate-500">
                 Chương trình chưa có nội dung.
@@ -267,8 +427,48 @@ export function LearningWorkspace({
               tabIndex={0}
               className="grid gap-3 md:grid-cols-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
-              {sessions.map((s, i) => (
-                <li key={s.number} className="space-y-2">
+              {visibleSessions.map((s) => (
+                <li
+                  key={s.number}
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-brand-300 focus-within:border-brand-300"
+                >
+                  {canEdit && (
+                    <div className="flex h-12 items-center justify-between px-4 pt-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Chọn buổi ${s.number}`}
+                        disabled={isDeletionBlocked(s.number)}
+                        title={
+                          isLessonCompleted(s.number)
+                            ? 'Buổi đã hoàn thành, không thể xóa.'
+                            : pendingAppointments(s.number).length
+                              ? 'Cần hủy lịch hẹn trước khi xóa buổi.'
+                              : undefined
+                        }
+                        checked={selectedLessons.includes(s.number)}
+                        onChange={(event) =>
+                          setSelectedLessons((previous) =>
+                            event.target.checked
+                              ? [...previous, s.number]
+                              : previous.filter((number) => number !== s.number),
+                          )
+                        }
+                        className="h-4 w-4 accent-brand-600"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                        aria-label={`Sửa buổi ${s.number}`}
+                        onClick={() => {
+                          setLessonError('')
+                          setEditingLesson(s)
+                        }}
+                      >
+                        <Pencil size={14} /> Sửa buổi
+                      </Button>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -278,10 +478,13 @@ export function LearningWorkspace({
                       setAppointmentId(null)
                       setTab('content')
                     }}
-                    className="group flex h-full w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-brand-300 hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                    className="flex w-full flex-1 items-start gap-4 p-5 text-left transition-colors hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-semibold tabular-nums text-slate-600">
-                      {((i + 1) / Math.max(sessions.length, 1)) * 100 <= enrollment.progress ? (
+                      {((sessions.findIndex((item) => item.number === s.number) + 1) /
+                        Math.max(sessions.length, 1)) *
+                        100 <=
+                      enrollment.progress ? (
                         <CheckCircle2 size={18} />
                       ) : (
                         String(s.number).padStart(2, '0')
@@ -303,38 +506,39 @@ export function LearningWorkspace({
                       </span>
                     </span>
                   </button>
-                  {canEdit && (
-                    <div className="flex gap-2 px-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setLessonError('')
-                          setEditingLesson(s)
-                        }}
-                        aria-label={`Sửa buổi ${s.number}`}
+                  {appointments
+                    .filter((item) => item.sessionNumber === s.number)
+                    .map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3 text-sm"
                       >
-                        <Pencil size={14} /> Sửa buổi
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={sessions.length <= 1 || hasLinkedWork(s.number)}
-                        title={
-                          hasLinkedWork(s.number)
-                            ? 'Buổi đã có lịch hẹn hoặc bài tập, cần giữ để bảo toàn lịch sử.'
-                            : undefined
-                        }
-                        onClick={() => {
-                          setLessonError('')
-                          setDeletingLesson(s)
-                        }}
-                        aria-label={`Xóa buổi ${s.number}`}
-                      >
-                        <Trash2 size={14} /> Xóa buổi
-                      </Button>
-                    </div>
-                  )}
+                        <span>
+                          <Calendar size={14} className="mr-2 inline" />
+                          {item.status === 'cancelled'
+                            ? 'Đã hủy lịch'
+                            : item.status === 'completed'
+                              ? 'Đã hoàn thành'
+                              : 'Có lịch hẹn'}
+                          {item.scheduledAt
+                            ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
+                            : ''}
+                        </span>
+                        {canEdit && ['scheduled', 'proposed'].includes(item.status) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setCancelError('')
+                              setCancelReason('')
+                              setCancelAppointment(item)
+                            }}
+                          >
+                            Hủy lịch hẹn
+                          </Button>
+                        )}
+                      </div>
+                    ))}
                 </li>
               ))}
             </ol>
@@ -390,7 +594,17 @@ export function LearningWorkspace({
                         <Pencil size={16} /> Sửa nội dung buổi này
                       </Button>
                     )}
-                    {!editingLesson && <LessonContent lesson={lesson} />}
+                    {!editingLesson && (
+                      <>
+                        <LessonContent lesson={lesson} />
+                        <ContextAssistant
+                          capability="lesson"
+                          resourceId={curriculum.id}
+                          sessionNumber={lesson.number}
+                          title="Hỏi đáp nội dung buổi học cùng AI"
+                        />
+                      </>
+                    )}
                   </>
                 )}
                 {tab === 'room' && (

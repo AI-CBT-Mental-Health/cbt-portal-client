@@ -13,6 +13,7 @@ import {
   EditorialStat,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useTherapistDashboard } from '@/features/dashboard/data/useDashboard'
 import { formatTime } from '@/features/schedule/domain/calendarUtils'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
@@ -299,6 +300,8 @@ export function TherapistDashboardPage() {
         em={isLoading ? '…' : 'đây là hôm nay'}
         description="Buổi hẹn kế tiếp và những gì cần bạn xử lý."
       />
+
+      <ContextAssistant capability="overview" title="Chuẩn bị công việc cùng AI" />
 
       <section aria-label="Hôm nay" className="ed-rise grid gap-4 sm:grid-cols-3">
         <NextSessionTile session={nextSession} isLoading={isLoading} />

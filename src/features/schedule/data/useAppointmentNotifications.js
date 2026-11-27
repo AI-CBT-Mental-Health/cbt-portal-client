@@ -22,6 +22,15 @@ export function useAppointmentNotifications(userId) {
           cache.invalidateQueries({ queryKey: [key] })
         return
       }
+      if (notification.eventType === 'session_cancelled') {
+        const date = notification.data?.scheduledAt
+        toast.info(
+          `Lịch hẹn${date ? ` lúc ${new Date(date).toLocaleString('vi-VN')}` : ''} đã bị hủy. ${notification.data?.reason || ''}`,
+        )
+        for (const key of ['learning', 'schedule', 'dashboard', 'learning-room', 'notifications'])
+          cache.invalidateQueries({ queryKey: [key] })
+        return
+      }
       if (notification.eventType !== 'session_confirmed') return
       const date = notification.data?.scheduledAt
       toast.info(

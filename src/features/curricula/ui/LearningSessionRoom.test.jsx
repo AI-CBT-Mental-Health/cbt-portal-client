@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LearningSessionRoom } from './LearningSessionRoom'
 
 const state = vi.hoisted(() => ({
+  messages: [],
+  historyLoading: false,
+  historyError: null,
   room: null,
   error: null,
   loading: false,
@@ -11,6 +14,13 @@ const state = vi.hoisted(() => ({
   hangup: vi.fn(),
   endSession: vi.fn(),
   callState: { status: 'idle', threadId: null },
+}))
+vi.mock('@/features/chat/data/useChatSocket', () => ({
+  useChatHistory: () => ({
+    data: { messages: state.messages },
+    isLoading: state.historyLoading,
+    error: state.historyError,
+  }),
 }))
 vi.mock('@/features/schedule/data/useSchedule', () => ({
   useUpdateSession: () => ({ mutate: state.endSession, isPending: false, error: null }),
@@ -41,6 +51,9 @@ beforeEach(() => {
     session: { clientId: 'client', counselorId: 'therapist' },
     recordings: [],
   }
+  state.messages = [{ id: 'm1', content: 'Trao đổi' }]
+  state.historyLoading = false
+  state.historyError = null
   state.error = null
   state.loading = false
   state.callState = { status: 'idle', threadId: null }
@@ -58,7 +71,7 @@ describe('learning session room', () => {
   it.each(['scheduled', 'closed'])('locks communication for %s appointments', (status) => {
     state.room = { ...state.room, canInteract: false, status }
     render(<LearningSessionRoom sessionId="s1" />)
-    expect(screen.getByRole('button', { name: 'Gọi thoại' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Gọi thoại' })).toBeNull()
     expect(screen.getByText('Chat chỉ đọc')).toBeTruthy()
   })
   it('requires therapist confirmation to end the session', () => {
@@ -84,6 +97,45 @@ describe('learning session room', () => {
     const audio = container.querySelector('audio')
     expect(audio.getAttribute('src')).toContain('/sessions/s1/recordings/r1')
     expect(audio.getAttribute('crossorigin')).toBe('use-credentials')
+  })
+  it('shows a compact honest empty state after a session with no activity', () => {
+    state.room = { ...state.room, canInteract: false, status: 'closed', calls: [] }
+    state.messages = []
+    render(<LearningSessionRoom sessionId="s1" />)
+    expect(screen.getByText('Buổi này chưa có nội dung trao đổi')).toBeTruthy()
+    expect(screen.queryByText('Chat chỉ đọc')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Gọi thoại' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Lịch sử cuộc gọi' })).toBeNull()
+  })
+  it('keeps chat available when the open room has no messages yet', () => {
+    state.messages = []
+    render(<LearningSessionRoom sessionId="s1" />)
+    expect(screen.getByText('Chat đang mở')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Gọi thoại' })).toBeEnabled()
+  })
+  it('shows call history without an empty chat panel', () => {
+    state.room = {
+      ...state.room,
+      canInteract: false,
+      status: 'closed',
+      calls: [{ id: 'call1', startedAt: '2026-11-27T02:00:00Z' }],
+    }
+    state.messages = []
+    render(<LearningSessionRoom sessionId="s1" />)
+    expect(screen.getByText('Không có tin nhắn trong buổi này.')).toBeTruthy()
+    expect(screen.queryByText('Chat chỉ đọc')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Lịch sử cuộc gọi' })).toBeTruthy()
+  })
+  it('does not report empty history while loading or on failure', () => {
+    state.room = { ...state.room, canInteract: false, status: 'closed' }
+    state.messages = []
+    state.historyLoading = true
+    const { rerender } = render(<LearningSessionRoom sessionId="s1" />)
+    expect(screen.queryByText('Buổi này chưa có nội dung trao đổi')).toBeNull()
+    state.historyLoading = false
+    state.historyError = new Error('Mất kết nối')
+    rerender(<LearningSessionRoom sessionId="s1" />)
+    expect(screen.queryByText('Buổi này chưa có nội dung trao đổi')).toBeNull()
   })
   it('shows loading and failures explicitly', () => {
     state.loading = true

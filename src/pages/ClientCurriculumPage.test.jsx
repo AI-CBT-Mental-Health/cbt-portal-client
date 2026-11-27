@@ -73,6 +73,7 @@ describe('ClientCurriculumPage LMS', () => {
     state.programs = [program('A'), program('B')]
     open('/client/sessions?invitation=e-B')
     expect(await screen.findByRole('heading', { name: 'Chương trình B' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     expect(screen.getByRole('heading', { name: 'Buổi đầu' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Vào chương trình/ })).toBeNull()
   })

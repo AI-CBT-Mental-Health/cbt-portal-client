@@ -143,7 +143,7 @@ describe('client therapy learning journey', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sửa nội dung buổi này' }))
     expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('Nhận diện cảm xúc')
     expect(screen.getByText('Trình soạn kế hoạch và tài liệu')).toBeTruthy()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('dialog')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Hủy chỉnh sửa' }))
     expect(screen.getByRole('button', { name: 'Sửa nội dung buổi này' })).toBeTruthy()
   })
@@ -171,6 +171,46 @@ describe('client therapy learning journey', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thêm buổi' }))
     expect(screen.getByRole('heading', { name: 'Chỉnh sửa buổi 3' })).toBeTruthy()
     expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('')
+  })
+  it('filters lesson content and opens lesson editing in a popup', () => {
+    open('/therapist/clients/c1/courses/depression')
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm nội dung chương trình' }), {
+      target: { value: 'ABC' },
+    })
+    expect(screen.queryByRole('button', { name: /Nhận diện cảm xúc/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /Mô hình ABC/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa buổi 2' }))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('Mô hình ABC')
+  })
+  it('deletes selected lessons after confirmation without renumbering the remaining lesson', async () => {
+    open('/therapist/clients/c1/courses/depression')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn buổi 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa đã chọn' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận xóa buổi' }))
+    expect(saveCurriculum).toHaveBeenLastCalledWith({
+      id: 'depression',
+      patch: { ...fixture.programs[0].curriculum, sessions: [fixture.programs[0].sessions[1]] },
+    })
+    await screen.findByRole('button', { name: 'Xóa đã chọn' })
+  })
+  it('protects appointments from lesson deletion and offers cancellation', () => {
+    const program = fixture.programs[0]
+    program.appointments = [
+      { id: 'scheduled-1', sessionNumber: 1, status: 'scheduled' },
+      { id: 'completed-2', sessionNumber: 2, status: 'completed' },
+    ]
+    try {
+      open('/therapist/clients/c1/courses/depression')
+      expect(screen.getByRole('checkbox', { name: 'Chọn buổi 1' }).disabled).toBe(true)
+      expect(screen.getByRole('checkbox', { name: 'Chọn buổi 2' }).disabled).toBe(true)
+      expect(screen.getByText('Có lịch hẹn')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Hủy lịch hẹn' }))
+      expect(screen.getByRole('textbox', { name: 'Lý do hủy lịch' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Xác nhận hủy và thông báo' }).disabled).toBe(true)
+    } finally {
+      program.appointments = []
+    }
   })
   it('opens assignment composition in a dialog', () => {
     open('/therapist/clients/c1/courses/depression?sessionNumber=1')

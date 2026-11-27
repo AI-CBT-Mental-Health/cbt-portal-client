@@ -66,6 +66,7 @@ import {
   useSupervisorReviewQueue,
 } from '@/features/connection-requests/data/useConnectionRequests'
 import { useCounselors, useRankedCounselors } from '@/features/counselors/data/useCounselors'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { cn } from '@/lib/utils'
 
 const TABS = [
@@ -354,6 +355,15 @@ function ReviewRow({ request }) {
         <p className="mt-3 text-[13px] text-slate-600">
           <span className="font-semibold text-slate-700">Ghi chú:</span> {request.reviewNote}
         </p>
+      )}
+
+      {isActionable && request.intake && (
+        <ContextAssistant
+          capability="intake"
+          clientId={request.clientId}
+          resourceId={request.id}
+          title="Tóm tắt đánh giá ban đầu cùng AI"
+        />
       )}
 
       {/* Hành động */}

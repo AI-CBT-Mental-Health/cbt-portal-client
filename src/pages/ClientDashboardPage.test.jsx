@@ -47,6 +47,10 @@ describe('ClientDashboardPage — Apple-style bento', () => {
     dashboardState.isLoading = false
   })
 
+  it('có trợ lý tổng quan từ ngữ cảnh server', () => {
+    expect(render()).toContain('Bản tin cá nhân cùng AI')
+  })
+
   it('chào bằng tên cuối của người dùng', () => {
     const html = render()
     expect(html).toMatch(/<h1[^>]*>[^<]*, <!-- -->An<\/h1>|<h1[^>]*>.*An<\/h1>/s)

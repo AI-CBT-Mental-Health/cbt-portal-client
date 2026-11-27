@@ -113,7 +113,8 @@ describe('TherapistDashboardPage — Apple HIG', () => {
   it('hành động là shadcn Button (tinted capsule) bọc Link', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
     expect(html).toMatch(/<a[^>]*bg-brand-600\/10[^>]*href="\/therapist\/schedule"/)
-    expect(html).not.toContain('<button')
+    expect(html).not.toMatch(/<button[^>]*>Mở lịch hẹn/)
+    expect(html).toContain('Tạo gợi ý AI')
   })
 
   it('hiện callout lỗi khi tải thất bại', () => {
