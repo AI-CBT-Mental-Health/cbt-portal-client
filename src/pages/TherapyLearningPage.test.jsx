@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { TherapyLearningPage } from './TherapyLearningPage'
 
 const auth = vi.hoisted(() => ({ role: 'therapist' }))
+const saveCurriculum = vi.hoisted(() => vi.fn().mockResolvedValue({}))
 const fixture = {
   client: { id: 'c1', nickname: 'Bông', uniqueCode: '@bong' },
   assignments: [],
@@ -13,7 +14,7 @@ const fixture = {
   programs: [
     {
       enrollment: { id: 'e1', progress: 25, status: 'active' },
-      curriculum: { id: 'depression', title: 'Trầm cảm' },
+      curriculum: { id: 'depression', title: 'Trầm cảm', authorCounselorId: 't1' },
       sessions: [
         {
           number: 1,
@@ -46,7 +47,7 @@ vi.mock('@/stores/authStore', () => ({
   useAuthStore: (select) => select({ user: { id: 't1', role: auth.role } }),
 }))
 vi.mock('@/features/curricula/data/useMyCurricula', () => ({
-  useUpdateCurriculum: () => ({ mutateAsync: vi.fn() }),
+  useUpdateCurriculum: () => ({ mutateAsync: saveCurriculum }),
   fromCurriculumApi: (v) => v,
 }))
 vi.mock('./TherapistCoursesPage', () => ({
@@ -57,6 +58,12 @@ vi.mock('./TherapistCoursesPage', () => ({
   ),
 }))
 vi.mock('@/components/curriculum/course-editor-modal', () => ({ CourseEditorModal: () => null }))
+vi.mock('@/features/curricula/ui/SessionContentEditor', () => ({
+  SessionContentEditor: () => <p>Trình soạn kế hoạch và tài liệu</p>,
+}))
+vi.mock('@/features/treatment/ui/SubmissionInbox', () => ({
+  SubmissionInbox: () => <p>Bài nộp</p>,
+}))
 vi.mock('@/features/curricula/ui/LearningSessionRoom', () => ({
   LearningSessionRoom: () => <p>Phòng phiên</p>,
 }))
@@ -129,6 +136,48 @@ describe('client therapy learning journey', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Nội dung chương trình' }))
     expect(screen.getByRole('region', { name: 'Danh sách phiên điều trị' })).toBeTruthy()
     expect(screen.queryByText('Học ABC')).toBeNull()
+  })
+  it('edits the current lesson inline and can cancel without a program popup', () => {
+    auth.role = 'therapist'
+    open('/therapist/clients/c1/courses/depression?sessionNumber=1')
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa nội dung buổi này' }))
+    expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('Nhận diện cảm xúc')
+    expect(screen.getByText('Trình soạn kế hoạch và tài liệu')).toBeTruthy()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy chỉnh sửa' }))
+    expect(screen.getByRole('button', { name: 'Sửa nội dung buổi này' })).toBeTruthy()
+  })
+  it('saves only the edited lesson while preserving the other lesson numbers and content', async () => {
+    open('/therapist/clients/c1/courses/depression?sessionNumber=1')
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa nội dung buổi này' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên buổi' }), {
+      target: { value: 'Mục tiêu mới' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu buổi' }))
+    expect(saveCurriculum).toHaveBeenLastCalledWith({
+      id: 'depression',
+      patch: {
+        ...fixture.programs[0].curriculum,
+        sessions: [
+          { ...fixture.programs[0].sessions[0], title: 'Mục tiêu mới' },
+          fixture.programs[0].sessions[1],
+        ],
+      },
+    })
+    await screen.findByRole('button', { name: 'Sửa nội dung buổi này' })
+  })
+  it('adds a lesson from the catalog without leaving the page', () => {
+    open('/therapist/clients/c1/courses/depression')
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm buổi' }))
+    expect(screen.getByRole('heading', { name: 'Chỉnh sửa buổi 3' })).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('')
+  })
+  it('opens assignment composition in a dialog', () => {
+    open('/therapist/clients/c1/courses/depression?sessionNumber=1')
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Giao bài tập' }))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Giao bài tập · Buổi 1' })).toBeTruthy()
   })
   it('shows an unscheduled session with no communication room', () => {
     open('/therapist/clients/c1/courses/depression?sessionNumber=1')

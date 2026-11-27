@@ -4,16 +4,20 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Clock,
   FileText,
   MessageCircle,
   Pencil,
+  Plus,
+  Trash2,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
+import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonWorksheet } from './LessonWorksheet'
 import { CancellationInfo } from './ProgramCatalog'
@@ -21,6 +25,11 @@ import { CancellationInfo } from './ProgramCatalog'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
   Select,
   SelectContent,
   SelectItem,
@@ -37,7 +46,6 @@ import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
-import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
@@ -79,6 +87,9 @@ export function LearningWorkspace({
   const assignQuiz = useAssignQuiz()
   const cache = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const [editingLesson, setEditingLesson] = useState(null)
+  const [lessonError, setLessonError] = useState('')
+  const [deletingLesson, setDeletingLesson] = useState(null)
   const update = useUpdateCurriculum()
   const user = useAuthStore((s) => s.user)
   const lesson = sessions.find((s) => s.number === number) || sessions[0]
@@ -93,8 +104,22 @@ export function LearningWorkspace({
     (q) => q.courseId === curriculum.id && q.sessionNumber === lesson?.number,
   )
   const homework = mergeHomework(sessionAssignments, sessionQuizzes)
+  async function saveLessons(next) {
+    setLessonError('')
+    try {
+      await update.mutateAsync({ id: curriculum.id, patch: { ...curriculum, sessions: next } })
+      await cache.invalidateQueries({ queryKey: ['learning'] })
+      setEditingLesson(null)
+      setDeletingLesson(null)
+    } catch (error) {
+      setLessonError(error.message || 'Không lưu được buổi. Vui lòng thử lại.')
+    }
+  }
+  const hasLinkedWork = (sessionNumber) =>
+    appointments.some((item) => item.sessionNumber === sessionNumber) ||
+    quizzes.some((item) => item.courseId === curriculum.id && item.sessionNumber === sessionNumber)
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
       <Link
         to={showLesson ? `${base}/courses/${encodeURIComponent(curriculum.id)}` : base}
         className="inline-flex items-center gap-2 text-sm text-slate-500"
@@ -106,16 +131,28 @@ export function LearningWorkspace({
             ? `Các chương trình · ${client?.nickname || ''}`
             : 'Các chương trình'}
       </Link>
-      <div className="space-y-6">
+      <header className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-5">
-          <ClientPageHeader title={curriculum.title} description={curriculum.summary} />
-          {canEdit && (
+          <div className="min-w-0 flex-1 sm:min-w-64">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-700">
+              Lộ trình điều trị{client?.nickname ? ` · ${client.nickname}` : ''}
+            </p>
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+              {curriculum.title}
+            </h1>
+            {curriculum.summary && (
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-500">
+                {curriculum.summary}
+              </p>
+            )}
+          </div>
+          {canEdit && !showLesson && (
             <Button variant="outline" onClick={() => setEditing(true)}>
               <Pencil size={16} /> Chỉnh sửa chương trình
             </Button>
           )}
         </div>
-        <div className="cbt-surface p-5">
+        <div className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
             <BookOpen size={17} />
             <span>{sessions.length} buổi</span>
@@ -123,12 +160,12 @@ export function LearningWorkspace({
             <span>{enrollment.progress}% hoàn thành</span>
           </div>
           <Progress
-            className="mt-4 h-1.5"
+            className="h-1.5 w-full sm:max-w-56"
             value={enrollment.progress}
             aria-label="Tiến độ chương trình"
           />
         </div>
-      </div>
+      </header>
       <CancellationInfo enrollment={enrollment} />
       {enrollment.cancelledAt && (
         <section className="cbt-surface p-5">
@@ -144,20 +181,94 @@ export function LearningWorkspace({
           </ul>
         </section>
       )}
+      {editingLesson && (
+        <InlineLessonEditor
+          key={editingLesson.number}
+          lesson={editingLesson}
+          pending={update.isPending}
+          error={lessonError}
+          onCancel={() => setEditingLesson(null)}
+          onSave={(draft) =>
+            saveLessons(
+              sessions.some((item) => item.number === draft.number)
+                ? sessions.map((item) => (item.number === draft.number ? draft : item))
+                : [...sessions, draft],
+            )
+          }
+        />
+      )}
+      {deletingLesson && (
+        <section className="cbt-surface space-y-3 p-5" role="alert">
+          <p>
+            Xóa buổi {deletingLesson.number} — {deletingLesson.title}? Số của các buổi khác được giữ
+            nguyên.
+          </p>
+          {lessonError && <p className="text-red-700">{lessonError}</p>}
+          <div className="flex gap-3">
+            <Button
+              disabled={update.isPending}
+              onClick={() =>
+                saveLessons(sessions.filter((item) => item.number !== deletingLesson.number))
+              }
+            >
+              Xác nhận xóa buổi
+            </Button>
+            <Button
+              variant="outline"
+              disabled={update.isPending}
+              onClick={() => setDeletingLesson(null)}
+            >
+              Giữ lại
+            </Button>
+          </div>
+        </section>
+      )}
       <div>
         {!showLesson && (
-          <section className="cbt-surface overflow-hidden">
-            <h2 className="border-b border-brand-200 p-5 text-sm font-semibold">
-              Nội dung chương trình
-            </h2>
+          <section className="space-y-4">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Nội dung chương trình</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Chọn một buổi để xem nội dung và làm việc.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="shrink-0 text-sm text-slate-500">{sessions.length} buổi</span>
+                {canEdit && (
+                  <Button
+                    variant="brand"
+                    onClick={() => {
+                      setLessonError('')
+                      setEditingLesson({
+                        number: Math.max(0, ...sessions.map((item) => item.number)) + 1,
+                        title: '',
+                        durationMin: curriculum.sessionDurationMin || 50,
+                        objectives: [],
+                        agenda: [],
+                        materials: [],
+                        lessonPlan: '',
+                      })
+                    }}
+                  >
+                    <Plus size={16} /> Thêm buổi
+                  </Button>
+                )}
+              </div>
+            </div>
+            {sessions.length === 0 && (
+              <p className="rounded-xl bg-white p-6 text-sm text-slate-500">
+                Chương trình chưa có nội dung.
+              </p>
+            )}
             <ol
               role="region"
               aria-label="Danh sách phiên điều trị"
               tabIndex={0}
-              className="max-h-[min(70dvh,640px)] divide-y divide-slate-100 overflow-y-auto overscroll-contain ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+              className="grid gap-3 md:grid-cols-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               {sessions.map((s, i) => (
-                <li key={s.number}>
+                <li key={s.number} className="space-y-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -167,24 +278,63 @@ export function LearningWorkspace({
                       setAppointmentId(null)
                       setTab('content')
                     }}
-                    aria-current={lesson?.number === s.number ? 'step' : undefined}
-                    className={`flex w-full items-start gap-3 p-5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${lesson?.number === s.number ? 'bg-brand-50 text-brand-800' : 'hover:bg-slate-50'}`}
+                    className="group flex h-full w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-brand-300 hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
-                    <span className="mt-0.5 text-slate-400">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-semibold tabular-nums text-slate-600">
                       {((i + 1) / Math.max(sessions.length, 1)) * 100 <= enrollment.progress ? (
                         <CheckCircle2 size={18} />
                       ) : (
                         String(s.number).padStart(2, '0')
                       )}
                     </span>
-                    <span>
-                      <span className="block text-sm font-medium">{s.title}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="mb-1.5 block text-xs font-medium text-slate-400">
+                        Buổi {s.number}
+                      </span>
+                      <span className="block text-[15px] font-semibold leading-relaxed text-slate-900">
+                        {s.title.replace(/^Buổi\s+\d+\s*[—–:-]?\s*/i, '')}
+                      </span>
                       <span className="mt-1 block text-xs text-slate-500">
                         {s.durationMin || curriculum.sessionDurationMin} phút ·{' '}
                         {(s.agenda || []).length} hoạt động
                       </span>
+                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                        Mở buổi <ChevronRight size={14} aria-hidden="true" />
+                      </span>
                     </span>
                   </button>
+                  {canEdit && (
+                    <div className="flex gap-2 px-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setLessonError('')
+                          setEditingLesson(s)
+                        }}
+                        aria-label={`Sửa buổi ${s.number}`}
+                      >
+                        <Pencil size={14} /> Sửa buổi
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={sessions.length <= 1 || hasLinkedWork(s.number)}
+                        title={
+                          hasLinkedWork(s.number)
+                            ? 'Buổi đã có lịch hẹn hoặc bài tập, cần giữ để bảo toàn lịch sử.'
+                            : undefined
+                        }
+                        onClick={() => {
+                          setLessonError('')
+                          setDeletingLesson(s)
+                        }}
+                        aria-label={`Xóa buổi ${s.number}`}
+                      >
+                        <Trash2 size={14} /> Xóa buổi
+                      </Button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>
@@ -227,7 +377,22 @@ export function LearningWorkspace({
                     ))}
                   </div>
                 </section>
-                {tab === 'content' && <LessonContent lesson={lesson} />}
+                {tab === 'content' && (
+                  <>
+                    {canEdit && !editingLesson && (
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setLessonError('')
+                          setEditingLesson(lesson)
+                        }}
+                      >
+                        <Pencil size={16} /> Sửa nội dung buổi này
+                      </Button>
+                    )}
+                    {!editingLesson && <LessonContent lesson={lesson} />}
+                  </>
+                )}
                 {tab === 'room' && (
                   <>
                     <section className="cbt-surface p-5">
@@ -368,11 +533,24 @@ export function LearningWorkspace({
                     )}
                     {therapist && (
                       <div className="space-y-4 border-t pt-4">
-                        <Button variant="brand" onClick={() => setComposing(!composing)}>
-                          {composing ? 'Đóng soạn bài' : 'Giao bài tập'}
+                        <Button variant="brand" onClick={() => setComposing(true)}>
+                          Giao bài tập
                         </Button>
-                        {composing && (
-                          <>
+                        <Dialog
+                          open={composing}
+                          onOpenChange={(open) => {
+                            if (!assigning && !createQuiz.isPending && !assignQuiz.isPending)
+                              setComposing(open)
+                          }}
+                        >
+                          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
+                            <DialogHeader>
+                              <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
+                              <DialogDescription>
+                                Soạn bài tự luận hoặc bài kiểm tra cho{' '}
+                                {client.nickname || 'khách hàng'}.
+                              </DialogDescription>
+                            </DialogHeader>
                             <label className="block text-sm font-medium">
                               Hạn nộp (để trống nếu không giới hạn)
                               <input
@@ -478,8 +656,8 @@ export function LearningWorkspace({
                                 }}
                               />
                             </fieldset>
-                          </>
-                        )}
+                          </DialogContent>
+                        </Dialog>
                       </div>
                     )}
                   </section>
