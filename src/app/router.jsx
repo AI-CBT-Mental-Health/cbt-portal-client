@@ -38,7 +38,7 @@ import { ClientChatPage } from '@/pages/ClientChatPage'
 import { ClientChatThreadPage } from '@/pages/ClientChatThreadPage'
 import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
 import { ClientCrisisSupportPage } from '@/pages/ClientCrisisSupportPage'
-import { ClientCurriculumPage } from '@/pages/ClientCurriculumPage'
+import { LegacyCurriculumRedirect } from '@/pages/ClientCurriculumPage'
 import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientIntakePage } from '@/pages/ClientIntakePage'
@@ -46,7 +46,6 @@ import { ClientMoodPage } from '@/pages/ClientMoodPage'
 import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
 import { ClientProfilePage } from '@/pages/ClientProfilePage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
-import { ClientQuizPage } from '@/pages/ClientQuizPage'
 import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
 import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
@@ -63,15 +62,15 @@ import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
 import { SupervisorQueuePage } from '@/pages/SupervisorQueuePage'
 import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
 import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
-import { TherapistAssignmentsPage } from '@/pages/TherapistAssignmentsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
 import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
 import { TherapistDashboardPage } from '@/pages/TherapistDashboardPage'
 import { TherapistInboxPage } from '@/pages/TherapistInboxPage'
+import { TherapistLearningResourcesPage } from '@/pages/TherapistLearningResourcesPage'
 import { TherapistNotesPage } from '@/pages/TherapistNotesPage'
 import { TherapistProfilePage } from '@/pages/TherapistProfilePage'
-import { TherapistQuestionBankPage } from '@/pages/TherapistQuestionBankPage'
 import { TherapistSchedulePage } from '@/pages/TherapistSchedulePage'
+import { TherapyLearningPage } from '@/pages/TherapyLearningPage'
 import { AuthLayout } from '@/shared/components/AuthLayout'
 import { DashboardShell } from '@/shared/components/DashboardShell'
 import { IntakeGuard } from '@/shared/components/IntakeGuard'
@@ -125,8 +124,10 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'counselors/:id', element: <CounselorDetailPage context="client" /> },
-      { path: 'curriculum', element: <ClientCurriculumPage /> },
+      { path: 'curriculum', element: <LegacyCurriculumRedirect /> },
+      { path: 'curriculum/courses/:courseId', element: <LegacyCurriculumRedirect /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
+      { path: 'sessions/courses/:courseId', element: <TherapyLearningPage /> },
       { path: 'chat', element: <ClientChatInboxPage /> },
       { path: 'chat/ai', element: <ClientChatPage /> },
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
@@ -135,7 +136,7 @@ export const router = createBrowserRouter([
       { path: 'exercises', element: <ClientExercisesPage /> },
       // Ôn tập tự do offline (sinh câu hỏi trên máy) — KHÁC bản chất với "bài
       // được giao" nên vẫn giữ route riêng.
-      { path: 'quiz', element: <ClientQuizPage /> },
+      { path: 'quiz', element: <Navigate to="/client/exercises?tab=practice" replace /> },
       // Bài kiểm tra được giao nằm chung với bài tập ở `/client/exercises`.
       { path: 'exercises/quiz/:assignmentId', element: <ClientQuizAttemptPage /> },
       // Bookmark cũ → về trang bài tập (gộp 2 nguồn).
@@ -165,9 +166,11 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <TherapistDashboardPage /> },
       { path: 'inbox', element: <TherapistInboxPage /> },
       { path: 'clients', element: <TherapistClientsPage /> },
+      { path: 'clients/:clientId', element: <TherapyLearningPage /> },
+      { path: 'clients/:clientId/courses/:courseId', element: <TherapyLearningPage /> },
       { path: 'schedule', element: <TherapistSchedulePage /> },
-      { path: 'assignments', element: <TherapistAssignmentsPage /> },
-      { path: 'quiz-bank', element: <TherapistQuestionBankPage /> },
+      { path: 'assignments', element: <TherapistLearningResourcesPage /> },
+      { path: 'quiz-bank', element: <Navigate to="/therapist/assignments?tab=bank" replace /> },
       { path: 'notes', element: <TherapistNotesPage /> },
       { path: 'profile', element: <TherapistProfilePage /> },
       // Chat inbox + thread (Phase 7)
@@ -212,6 +215,8 @@ export const router = createBrowserRouter([
       { path: 'inbox', element: <Navigate to="/supervisor/queue" replace /> },
       { path: 'reports', element: <SupervisorReportsPage /> },
       { path: 'clients', element: <SupervisorClientsPage /> },
+      { path: 'clients/:clientId', element: <TherapyLearningPage /> },
+      { path: 'clients/:clientId/courses/:courseId', element: <TherapyLearningPage /> },
     ],
   },
 

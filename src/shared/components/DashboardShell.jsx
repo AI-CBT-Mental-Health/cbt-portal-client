@@ -123,14 +123,10 @@ const SUPPORT_GROUP = {
 /** Group "Học tập" — chương trình CBT, bài tập, ôn tập, bài viết. */
 const LEARNING_GROUP = {
   id: 'learning',
-  label: 'Học tập',
+  label: 'Thực hành CBT',
   icon: BookOpen,
   children: [
-    { to: '/client/curriculum', label: 'Chương trình CBT', icon: GraduationCap },
-    { to: '/client/exercises', label: 'Bài tập', icon: BookOpen },
-    // Ôn tập tự do offline — KHÁC bản chất với "bài được giao" (không hạn,
-    // không chấm điểm) nên vẫn là 1 mục riêng, nhưng cùng nhóm Học tập.
-    { to: '/client/quiz', label: 'Ôn tập nhanh', icon: Brain },
+    { to: '/client/exercises', label: 'Bài tập & ôn tập', icon: BookOpen },
     { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
   ],
 }
@@ -150,8 +146,7 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-  { to: '/therapist/assignments', label: 'Bài tập', icon: FileQuestion },
-  { to: '/therapist/quiz-bank', label: 'Ngân hàng câu hỏi', icon: Library },
+  { to: '/therapist/assignments', label: 'Bài tập & câu hỏi', icon: FileQuestion },
   // Phase E — kho chương trình giảng dạy (kho chung + kho của tôi).
   { to: '/therapist/courses', label: 'Kho chương trình giảng dạy', icon: GraduationCap },
 ]

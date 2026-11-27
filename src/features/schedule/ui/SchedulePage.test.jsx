@@ -95,7 +95,8 @@ describe('SchedulePage — Apple Calendar layout (lịch là nhân vật chính)
   it('lưới lịch nằm trên một bề mặt cbt-surface, có vùng cuộn', () => {
     const html = renderWithRouter(<SchedulePage />)
     expect(html).toContain('cbt-surface')
-    expect(html).toMatch(/scrollbar-hide/)
+    expect(html).toContain('overflow-auto')
+    expect(html).not.toContain('scrollbar-hide')
   })
 
   it('xuất ICS là nút tinted của shadcn Button', () => {

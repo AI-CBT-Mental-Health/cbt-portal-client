@@ -287,7 +287,13 @@ function ClientRow({ client, onReassign, onUnassign }) {
 
         {/* Name + meta */}
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-semibold text-slate-900">{displayName}</div>
+          <button
+            type="button"
+            onClick={() => navigate(`/supervisor/clients/${encodeURIComponent(client.id)}`)}
+            className="truncate rounded text-left text-[15px] font-semibold text-slate-900 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            {displayName}
+          </button>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
             {client.assignedCounselorId ? (
               <span className="truncate">

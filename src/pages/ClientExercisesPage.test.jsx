@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 
 import { ClientExercisesPage } from './ClientExercisesPage'
 
@@ -84,7 +85,11 @@ describe('ClientExercisesPage', () => {
   })
 
   it('mở ở tab "Của tôi" chỉ với bài cần làm, đếm đúng theo dữ liệu thật', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(screen.getByRole('tab', { name: /Của tôi/, selected: true })).toHaveTextContent('2')
     expect(screen.getByRole('tab', { name: /Thư viện/ })).toHaveTextContent('2')
     expect(screen.getByRole('tab', { name: /Đã nộp/ })).toHaveTextContent('2')
@@ -98,7 +103,11 @@ describe('ClientExercisesPage', () => {
   })
 
   it('hero là bài đang làm trước, kèm tiến độ cả liệu trình', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     const hero = screen.getByRole('region', { name: 'Thought Record' })
     expect(within(hero).getByText(/Bài tiếp theo · Buổi 3/)).toBeInTheDocument()
     expect(
@@ -120,7 +129,11 @@ describe('ClientExercisesPage', () => {
         dueDate: iso,
       },
     ]
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     const hero = screen.getByRole('region', { name: 'Sắp đến hạn' })
     expect(within(hero).getByText('ngày còn lại').previousSibling).toHaveTextContent('2')
   })
@@ -132,7 +145,11 @@ describe('ClientExercisesPage', () => {
     homeworkState.homework = [
       { ...base, id: 'x', source: 'exercise', title: 'Trễ rồi', status: 'assigned', dueDate: iso },
     ]
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     const hero = screen.getByRole('region', { name: 'Trễ rồi' })
     expect(within(hero).getByText('ngày quá hạn').previousSibling).toHaveTextContent('3')
   })
@@ -141,20 +158,32 @@ describe('ClientExercisesPage', () => {
     homeworkState.homework = homeworkState.homework.filter(
       (e) => e.status !== 'assigned' && e.status !== 'in_progress',
     )
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(screen.getByRole('region', { name: 'Bạn đã làm xong mọi bài tập' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Sau đó' })).not.toBeInTheDocument()
   })
 
   it('đánh dấu quá hạn và hiện số buổi', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(screen.getByText(/Buổi 3/)).toBeInTheDocument()
     expect(screen.getByText(/Quá hạn/)).toBeInTheDocument()
     expect(screen.getAllByText(/^Hạn /)).toHaveLength(1)
   })
 
   it('tab "Đã nộp" hiện điểm và nhận xét thật, không còn dữ liệu mẫu cứng', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     expect(screen.getByText('88')).toBeInTheDocument()
     expect(screen.getByText('Hiểu đúng mô hình cơ bản.')).toBeInTheDocument()
@@ -164,7 +193,11 @@ describe('ClientExercisesPage', () => {
   })
 
   it('bài nộp xếp mới nhất lên trước', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     const titles = within(screen.getByRole('list'))
       .getAllByRole('heading', { level: 3 })
@@ -174,14 +207,22 @@ describe('ClientExercisesPage', () => {
 
   it('tab rỗng có thông điệp riêng', () => {
     homeworkState.homework = []
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(screen.getByText('Bạn chưa có bài tập nào cần làm.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     expect(screen.getByText('Chưa có bài nào được nộp.')).toBeInTheDocument()
   })
 
   it('thư viện nằm trong khung cuộn phân trang, không trải dài card ra trang', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     fireEvent.click(screen.getByRole('tab', { name: /Thư viện/ }))
 
     // Vùng cuộn của ScrollView — `role="region"` + aria-label.
@@ -198,7 +239,11 @@ describe('ClientExercisesPage', () => {
   })
 
   it('thư viện tìm theo từ khoá và hiện nhãn danh mục tiếng Việt', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     fireEvent.click(screen.getByRole('tab', { name: /Thư viện/ }))
     expect(screen.getByText('Thư giãn')).toBeInTheDocument()
     expect(screen.getByText('Nhận thức')).toBeInTheDocument()
@@ -216,7 +261,11 @@ describe('ClientExercisesPage', () => {
   })
 
   it('segmented control điều hướng bằng phím mũi tên và liên kết tab với panel', () => {
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     const mine = screen.getByRole('tab', { name: /Của tôi/ })
     mine.focus()
     fireEvent.keyDown(mine, { key: 'ArrowRight' })
@@ -227,13 +276,18 @@ describe('ClientExercisesPage', () => {
     expect(library).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id)
 
     fireEvent.keyDown(library, { key: 'End' })
-    expect(screen.getByRole('tab', { name: /Đã nộp/, selected: true })).toHaveFocus()
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Đã nộp/ }), { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: /Ôn tập nhanh/, selected: true })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Chọn chế độ ôn tập' })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Ôn tập nhanh/ }), { key: 'ArrowRight' })
     expect(screen.getByRole('tab', { name: /Của tôi/, selected: true })).toHaveFocus()
   })
 
   it('không còn <style> nhúng hay nút "Mở bài tập" không làm gì', () => {
-    const { container } = render(<ClientExercisesPage />)
+    const { container } = render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(container.querySelector('style')).toBeNull()
     expect(
       screen.queryByRole('button', { name: /Mở bài tập|Mở worksheet/ }),
@@ -247,7 +301,11 @@ describe('ClientExercisesPage', () => {
       { ...base, id: 'e1', source: 'exercise', title: 'Thought Record', status: 'assigned' },
       { ...base, id: 'q1', source: 'quiz', title: 'Trắc nghiệm tuần 3', status: 'assigned' },
     ]
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(screen.getByText('Trắc nghiệm tuần 3')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /Của tôi/, selected: true })).toHaveTextContent('2')
   })
@@ -257,7 +315,11 @@ describe('ClientExercisesPage', () => {
       { ...base, id: 'e1', source: 'exercise', title: 'Thought Record', status: 'assigned' },
       { ...base, id: 'q1', source: 'quiz', title: 'Trắc nghiệm tuần 3', status: 'assigned' },
     ]
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     expect(screen.getByText('Bài tập')).toBeInTheDocument()
     expect(screen.getByText('Bài kiểm tra')).toBeInTheDocument()
   })
@@ -284,7 +346,11 @@ describe('ClientExercisesPage', () => {
         submittedAt: '2026-09-25T10:00:00Z',
       },
     ]
-    render(<ClientExercisesPage />)
+    render(
+      <MemoryRouter>
+        <ClientExercisesPage />
+      </MemoryRouter>,
+    )
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     expect(screen.getByText('92')).toBeInTheDocument()
     expect(screen.getByText('88')).toBeInTheDocument()

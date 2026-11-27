@@ -17,6 +17,10 @@ import { io } from 'socket.io-client'
 
 import { CALL_IDLE, callReducer, isCallBusy } from '../domain/callState.js'
 
+import { prepareSessionRecording } from './sessionCallRecorder.js'
+
+import { useToastStore } from '@/app/providers/toastStore'
+
 /** Thời gian đổ chuông tối đa trước khi coi là nhỡ. */
 export const RING_TIMEOUT_MS = 30_000
 /** Màn "đã kết thúc" hiển thị bao lâu trước khi đóng. */
@@ -59,6 +63,8 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
     setState(next)
   }, [])
 
+  const recordingRef = useRef(null)
+  const deadlineRef = useRef(null)
   const socketRef = useRef(/** @type {import('socket.io-client').Socket|null} */ (null))
   const pcRef = useRef(/** @type {RTCPeerConnection|null} */ (null))
   const localStreamRef = useRef(/** @type {MediaStream|null} */ (null))
@@ -76,6 +82,10 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
   }, [])
 
   const cleanupMedia = useCallback(() => {
+    recordingRef.current?.stop()
+    recordingRef.current = null
+    if (deadlineRef.current) clearTimeout(deadlineRef.current)
+    deadlineRef.current = null
     if (ringTimerRef.current) clearTimeout(ringTimerRef.current)
     ringTimerRef.current = null
     pcRef.current?.close()
@@ -104,6 +114,34 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
     }
     pc.ontrack = (e) => {
       if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0]
+      const current = stateRef.current
+      prepareSessionRecording(
+        current.threadId,
+        localStreamRef.current,
+        e.streams[0],
+        current.callId,
+        (message) => useToastStore.getState().push('danger', message),
+      )
+        .then((recording) => {
+          if (stateRef.current.callId !== current.callId || !isCallBusy(stateRef.current)) {
+            recording?.stop()
+            return
+          }
+          recordingRef.current = recording
+          if (recording?.closesAt)
+            deadlineRef.current = setTimeout(
+              () => {
+                emit('call:end', { reason: 'session-ended' })
+                finish('hangup')
+              },
+              Math.max(0, Date.parse(recording.closesAt) - Date.now()),
+            )
+        })
+        .catch((error) => {
+          useToastStore.getState().push('danger', error.message)
+          emit('call:end', { reason: 'failed' })
+          finish('failed')
+        })
     }
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') {

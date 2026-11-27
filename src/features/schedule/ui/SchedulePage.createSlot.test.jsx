@@ -13,6 +13,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SchedulePage } from './SchedulePage'
 
+vi.mock('@/core/http/httpClient', () => ({
+  apiFetch: vi.fn(async () => ({
+    enrollments: [
+      { id: 'e1', curriculumId: 'course1', counselorId: 'u-therapist', status: 'active' },
+    ],
+  })),
+}))
+vi.mock('@/features/curricula/data/useCurricula', () => ({
+  useCurricula: () => ({
+    data: {
+      curricula: [{ id: 'course1', title: 'CBT', sessions: [{ number: 1, title: 'Làm quen' }] }],
+    },
+  }),
+}))
+
 const createSession = vi.fn()
 const updateSession = vi.fn()
 const deleteSession = vi.fn()
@@ -92,6 +107,7 @@ function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  HTMLElement.prototype.scrollIntoView = vi.fn()
   createSession.mockImplementation((_body, { onSuccess }) => onSuccess?.({ id: 'new-1' }))
 })
 
@@ -129,7 +145,7 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     fireEvent.change(screen.getByLabelText(/Tiêu đề/), { target: { value: 'Buổi tư vấn' } })
     fireEvent.click(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ }))
 
-    await waitFor(() => expect(screen.getByText('Vui lòng chọn khách hàng.')).toBeTruthy())
+    expect(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ })).toBeDisabled()
     expect(createSession).not.toHaveBeenCalled()
   })
 
@@ -147,6 +163,10 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     fireEvent.change(screen.getByLabelText(/Tiêu đề/), { target: { value: 'Buổi tư vấn' } })
     fireEvent.click(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ }))
 
+    expect(createSession).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('combobox', { name: /Chương trình điều trị/ }))
+    fireEvent.click(await screen.findByRole('option', { name: 'CBT' }))
+    fireEvent.click(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ }))
     await waitFor(() => expect(createSession).toHaveBeenCalled())
     const [body] = createSession.mock.calls[0]
     expect(body.clientId).toBe('c1')

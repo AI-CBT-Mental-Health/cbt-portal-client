@@ -46,6 +46,30 @@ vi.mock('@/features/articles/data/useArticles', () => ({
   useArticles: () => ({ data: ARTICLES, isLoading: false }),
 }))
 
+vi.mock('@/features/curricula/data/useLearning', () => ({
+  useLearning: () => ({
+    data: {
+      client: { id: 'u1' },
+      assignments: [],
+      quizzes: [],
+      programs: [
+        {
+          enrollment: { id: 'e1', status: 'active', progress: 34 },
+          curriculum: { ...CURRICULUM, id: 'c1' },
+          sessions: CURRICULUM.sessions,
+          appointments: [],
+        },
+      ],
+    },
+  }),
+}))
+vi.mock('@/features/curricula/data/useMyCurricula', () => ({
+  useUpdateCurriculum: () => ({ mutateAsync: vi.fn() }),
+  fromCurriculumApi: (value) => value,
+}))
+vi.mock('@/features/curricula/ui/LearningSessionRoom', () => ({ LearningSessionRoom: () => null }))
+vi.mock('@/components/curriculum/course-editor-modal', () => ({ CourseEditorModal: () => null }))
+
 vi.mock('@/features/curricula/data/useClientEnrollments', () => ({
   useClientEnrollments: () => ({
     data: { enrollments: [{ id: 'e1', curriculumId: 'c1', status: 'active', progress: 34 }] },
@@ -86,23 +110,20 @@ describe('ClientCurriculumPage', () => {
     const html = render(<ClientCurriculumPage />)
     expect(html).toContain('Chương trình lo âu')
     expect(html).toContain('34%')
-    expect(html).toContain('aria-label="Lộ trình các buổi"')
-    expect(html).toContain('Buổi 3: Thực hành')
-    expect(html).toContain('Ghi nhật ký suy nghĩ')
+    expect(html).toContain('href="/client/sessions/courses/c1"')
+    expect(html).toContain('3 buổi')
   })
 
-  it('đánh dấu buổi hiện tại bằng aria-current="step"', () => {
+  it('có thanh tiến độ gắn nhãn chương trình', () => {
     const html = render(<ClientCurriculumPage />)
-    expect(html.match(/aria-current="step"/g)).toHaveLength(1)
+    expect(html).toContain('aria-label="Tiến độ Chương trình lo âu"')
   })
 
   it('thứ bậc heading không nhảy cấp (h1 → h2 → h3)', () => {
     const html = render(<ClientCurriculumPage />)
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toContain('<h2')
-    expect(html).toContain('<h3')
     expect(html).not.toContain('<h4')
     expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('<h2'))
-    expect(html.indexOf('<h2')).toBeLessThan(html.indexOf('<h3'))
   })
 })

@@ -1,5 +1,5 @@
 import { MessageCircle, ShieldCheck, UserPlus, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -17,10 +17,7 @@ import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
-import { ClientDossierDrawer } from '@/features/clients/ui/ClientDossierDrawer'
-import { useCurricula } from '@/features/curricula/data/useCurricula'
-import { useMyClients, useQuizzes } from '@/features/quiz/data/useQuizzes'
-import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
+import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { getCurrentUser } from '@/stores/authStore'
@@ -60,10 +57,10 @@ const ALL_TABS = [
 
 export function TherapistClientsPage() {
   const [tab, setTab] = useState('mine')
-  const [selectedId, setSelectedId] = useState(null)
   const [filter, setFilter] = useState('all')
   const [claimTarget, setClaimTarget] = useState(null)
   const navigate = useNavigate()
+  const openClient = (id) => navigate(`/therapist/clients/${encodeURIComponent(id)}`)
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const {
     clients: clientsData,
@@ -79,12 +76,6 @@ export function TherapistClientsPage() {
     hasNextPage: hasNextUnassigned,
     isFetchingNextPage: isFetchingNextUnassigned,
   } = useUnassignedClients()
-  const { data: quizData } = useQuizzes()
-  const { data: curriculaData } = useCurricula()
-  // Hook này tự nạp seed vào store — trước đây trang này đọc store trực tiếp
-  // mà store chưa được nạp (chỉ trang Lịch mới gọi setSeed) nên hồ sơ luôn
-  // báo 0 buổi học.
-  const { sessions } = useScheduleSessions()
   // Map clientId → threadId để hiển thị nút "Mở chat" ngay trong danh sách.
   const { threads: chatData } = useChatThreads()
 
@@ -119,12 +110,12 @@ export function TherapistClientsPage() {
    */
   const openClientId = useDossierStore((s) => s.openClientId)
   const clearDossier = useDossierStore((s) => s.clear)
-  const [prevOpenId, setPrevOpenId] = useState(null)
-  if (openClientId && openClientId !== prevOpenId) {
-    setPrevOpenId(openClientId)
-    setSelectedId(openClientId)
-    clearDossier()
-  }
+  useEffect(() => {
+    if (openClientId) {
+      clearDossier()
+      navigate(`/therapist/clients/${encodeURIComponent(openClientId)}`)
+    }
+  }, [openClientId, clearDossier, navigate])
 
   const clients = useMemo(() => {
     const list = (clientsData || []).map((c) => ({ ...c }))
@@ -154,8 +145,6 @@ export function TherapistClientsPage() {
     if (filter === 'attention') return clients.filter(needsSafetyWatch)
     return clients.filter((c) => c.status === filter)
   }, [clients, filter])
-
-  const selected = clients.find((c) => c.id === selectedId) || null
 
   const attentionCount = clients.filter(needsSafetyWatch).length
 
@@ -249,7 +238,7 @@ export function TherapistClientsPage() {
                     })
                     navigate('/therapist/chat')
                   } else {
-                    setSelectedId(c.id)
+                    openClient(c.id)
                   }
                 }
                 const handleKeyDown = (e) => {
@@ -257,7 +246,7 @@ export function TherapistClientsPage() {
                   if (e.target !== e.currentTarget) return
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
-                    setSelectedId(c.id)
+                    openClient(c.id)
                   }
                 }
                 return (
@@ -266,7 +255,7 @@ export function TherapistClientsPage() {
                       role="button"
                       tabIndex={0}
                       aria-label={`Mở hồ sơ ${clientDisplayName(c)}`}
-                      onClick={() => setSelectedId(c.id)}
+                      onClick={() => openClient(c.id)}
                       onKeyDown={handleKeyDown}
                       className="flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     >
@@ -335,15 +324,6 @@ export function TherapistClientsPage() {
           isLoadingMore={isFetchingNextUnassigned}
         />
       )}
-
-      <ClientDossierDrawer
-        open={!!selected}
-        client={selected}
-        onClose={() => setSelectedId(null)}
-        sessions={sessions}
-        assignments={quizData?.assignments || []}
-        curricula={curriculaData?.curricula || []}
-      />
 
       <AssignCounselorModal
         open={!!claimTarget}

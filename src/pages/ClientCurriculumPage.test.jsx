@@ -1,92 +1,76 @@
-import { renderToString } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientCurriculumPage } from './ClientCurriculumPage'
 
-const state = vi.hoisted(() => ({ enrollments: [], loading: false }))
-
-vi.mock('@/features/curricula/data/useClientEnrollments', () => ({
-  useClientEnrollments: () => ({
-    data: { enrollments: state.enrollments },
+const state = vi.hoisted(() => ({ programs: [], loading: false }))
+vi.mock('@/features/curricula/data/useLearning', () => ({
+  useLearning: () => ({
+    data: { client: { id: 'c-1' }, programs: state.programs, assignments: [], quizzes: [] },
     isLoading: state.loading,
   }),
 }))
-
-vi.mock('@/features/curricula/data/useCurricula', () => ({
-  useCurriculum: (id) => ({
-    isLoading: false,
-    data: {
-      title: `Chương trình ${id}`,
-      shortTitle: id,
-      sessions: [
-        { number: 1, title: 'Buổi đầu', objectives: [] },
-        { number: 2, title: 'Buổi hai', objectives: [] },
-      ],
-      techniques: [],
-    },
-  }),
+vi.mock('@/features/curricula/data/useMyCurricula', () => ({
+  useUpdateCurriculum: () => ({ mutateAsync: vi.fn() }),
+  fromCurriculumApi: (value) => value,
 }))
-
-vi.mock('@/features/curricula/data/useSessionStudy', () => ({
-  useSessionReviews: () => ({ data: [], isLoading: false }),
-  useSessionStudyContent: () => ({ data: undefined, isLoading: false }),
-  useSubmitSessionReview: () => ({ mutate: vi.fn(), isPending: false }),
-}))
-
+vi.mock('@/features/curricula/ui/LearningSessionRoom', () => ({ LearningSessionRoom: () => null }))
+vi.mock('@/components/curriculum/course-editor-modal', () => ({ CourseEditorModal: () => null }))
 vi.mock('@/stores/authStore', () => ({
-  useAuthStore: (selector) => selector({ user: { id: 'c-1' } }),
+  useAuthStore: (selector) => selector({ user: { id: 'c-1', role: 'client' } }),
 }))
 
-const render = () =>
-  renderToString(
-    <MemoryRouter>
-      <ClientCurriculumPage />
+function program(id, status = 'active', progress = 0) {
+  return {
+    enrollment: { id: `e-${id}`, status, progress },
+    curriculum: { id, title: `Chương trình ${id}` },
+    sessions: [
+      { number: 1, title: 'Buổi đầu', objectives: [], agenda: [], materials: [] },
+      { number: 2, title: 'Buổi hai', objectives: [], agenda: [], materials: [] },
+    ],
+    appointments: [],
+  }
+}
+function open(path = '/client/sessions') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/client/sessions" element={<ClientCurriculumPage />} />
+        <Route path="/client/sessions/courses/:courseId" element={<ClientCurriculumPage />} />
+      </Routes>
     </MemoryRouter>,
-  ).replace(/<!--.*?-->/g, '')
+  )
+}
 
-describe('ClientCurriculumPage', () => {
+describe('ClientCurriculumPage LMS', () => {
   beforeEach(() => {
-    state.enrollments = []
+    state.programs = []
     state.loading = false
   })
-
-  it('đang tải thì hiện trạng thái tải', () => {
+  it('hiển thị trạng thái tải', () => {
     state.loading = true
-    expect(render()).toContain('Đang tải chương trình')
+    open()
+    expect(screen.getByRole('status').textContent).toContain('Đang tải')
   })
-
-  it('chưa có enrollment thì hiện trạng thái rỗng kèm lối vào chat', () => {
-    const html = render()
-    expect(html).toContain('Chưa có chương trình')
-    expect(html).toContain('href="/client/chat"')
+  it('hiển thị trạng thái chưa được giao chương trình', () => {
+    open()
+    expect(screen.getByText('Chưa có chương trình điều trị được giao.')).toBeTruthy()
   })
-
-  it('mỗi enrollment là một roadmap, đếm đúng số chương trình', () => {
-    state.enrollments = [
-      { id: 'e1', curriculumId: 'A', status: 'active', progress: 0, createdAt: '2026-01-01' },
-      { id: 'e2', curriculumId: 'B', status: 'active', progress: 50, createdAt: '2026-02-01' },
-    ]
-    const html = render()
-    expect(html).toContain('2 chương trình do tham vấn viên giao')
-    expect((html.match(/<article/g) ?? []).length).toBe(2)
+  it('hiển thị chương trình đang điều trị và đã hoàn thành độc lập', () => {
+    state.programs = [program('A'), program('B', 'completed', 100)]
+    open()
+    expect(screen.getByRole('link', { name: /Chương trình A/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Chương trình B/ })).toBeTruthy()
+    expect(screen.getByText('Đã hoàn thành')).toBeTruthy()
   })
-
-  it('gộp enrollment trùng curriculum, ưu tiên active', () => {
-    state.enrollments = [
-      { id: 'e1', curriculumId: 'A', status: 'completed', progress: 100, createdAt: '2026-03-01' },
-      { id: 'e2', curriculumId: 'A', status: 'active', progress: 0, createdAt: '2026-01-01' },
-    ]
-    const html = render()
-    expect((html.match(/<article/g) ?? []).length).toBe(1)
-    expect(html).toContain('1 chương trình do tham vấn viên giao')
-  })
-
-  it('dùng progress từ enrollment để xác định buổi hiện tại', () => {
-    state.enrollments = [
-      { id: 'e1', curriculumId: 'A', status: 'active', progress: 50, createdAt: '2026-01-01' },
-    ]
-    const html = render()
-    expect(html).toMatch(/<h3[^>]*>Buổi hai<\/h3>/)
+  it('mở khóa học và chọn nội dung buổi trong cùng không gian học', () => {
+    state.programs = [program('A', 'active', 50)]
+    open()
+    fireEvent.click(screen.getByRole('link', { name: /Chương trình A/ }))
+    expect(screen.getByRole('progressbar', { name: 'Tiến độ chương trình' }).value).toBe(50)
+    fireEvent.click(screen.getByRole('button', { name: /Buổi hai/ }))
+    expect(screen.getByRole('heading', { name: 'Buổi hai' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Chỉnh sửa chương trình/ })).toBeNull()
   })
 })

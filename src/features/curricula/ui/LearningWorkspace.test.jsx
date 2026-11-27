@@ -1,0 +1,102 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
+
+import { LearningWorkspace } from './LearningWorkspace'
+
+const save = vi.hoisted(() => vi.fn().mockResolvedValue({}))
+vi.mock('../data/useMyCurricula', () => ({
+  useUpdateCurriculum: () => ({ mutateAsync: save }),
+  fromCurriculumApi: (value) => value,
+}))
+vi.mock('./LearningSessionRoom', () => ({
+  LearningSessionRoom: ({ sessionId }) => <p>Phòng {sessionId}</p>,
+}))
+vi.mock('@/components/curriculum/course-editor-modal', () => ({
+  CourseEditorModal: ({ onSave }) => (
+    <button onClick={() => onSave({ title: 'Updated' })}>Lưu thay đổi</button>
+  ),
+}))
+vi.mock('@/stores/authStore', () => ({
+  useAuthStore: (select) => select({ user: { id: 't1', role: 'client' } }),
+}))
+
+function open(therapist = true) {
+  const program = {
+    curriculum: { id: 'c1', title: 'Trầm cảm', authorCounselorId: 't1', sessionDurationMin: 50 },
+    enrollment: { progress: 50 },
+    sessions: [
+      {
+        number: 1,
+        title: 'Buổi đầu',
+        objectives: ['Mục tiêu'],
+        agenda: [{ item: 'Thảo luận' }],
+        materials: [{ url: 'https://example.org/a', name: 'Tài liệu' }],
+        lessonPlan: '<p>Giáo án</p>',
+      },
+    ],
+    appointments: [
+      { id: 's1', sessionNumber: 1, status: 'completed', scheduledAt: '2026-11-26T00:00:00Z' },
+      { id: 's2', sessionNumber: 1, status: 'scheduled', scheduledAt: '2026-11-27T00:00:00Z' },
+    ],
+  }
+  return render(
+    <MemoryRouter>
+      <LearningWorkspace
+        program={program}
+        client={{ id: 'client' }}
+        base="/client/curriculum"
+        therapist={therapist}
+        quizzes={[
+          {
+            id: 'q1',
+            courseId: 'c1',
+            sessionNumber: 1,
+            title: 'Kiểm tra',
+            status: 'completed',
+            score: 8,
+            maxScore: 10,
+          },
+        ]}
+        assignments={[
+          { id: 'a1', sessionId: 's1', title: 'Nhật ký', gradeScore: 90, dueDate: '2026-11-28' },
+        ]}
+      />
+    </MemoryRouter>,
+  )
+}
+describe('learning workspace actions', () => {
+  it('shows materials and changes appointment rooms', () => {
+    open()
+    expect(screen.getByRole('link', { name: 'Tài liệu' }).href).toBe('https://example.org/a')
+    fireEvent.click(screen.getByRole('button', { name: 'Phòng phiên' }))
+    expect(screen.getByText('Phòng s2')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Chọn lịch hẹn'), { target: { value: 's1' } })
+    expect(screen.getByText('Phòng s1')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Tạo hoặc xem lịch hẹn/ })).toBeTruthy()
+  })
+  it('saves course edits through the curriculum mutation', async () => {
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa chương trình' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith({ id: 'c1', patch: { title: 'Updated' } }),
+    )
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Lưu thay đổi' })).toBeNull())
+  })
+  it('shows assigned exercises and quiz results in the session', () => {
+    open()
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập' }))
+    expect(screen.getByText('Nhật ký')).toBeTruthy()
+    expect(screen.getByText('Kiểm tra')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Giao bài tập/ })).toBeTruthy()
+  })
+  it('lets clients open their quiz without editing the course', () => {
+    open(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập' }))
+    expect(screen.getByRole('link', { name: /Mở bài kiểm tra/ }).getAttribute('href')).toBe(
+      '/client/exercises/quiz/q1',
+    )
+    expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
+  })
+})

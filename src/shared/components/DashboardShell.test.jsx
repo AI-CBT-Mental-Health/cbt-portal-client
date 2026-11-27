@@ -49,7 +49,7 @@ const GROUPS = {
     '/client/sessions',
   ],
   'Hỗ trợ': ['/client/chat/ai', '/client/crisis-support'],
-  'Học tập': ['/client/curriculum', '/client/exercises', '/client/quiz', '/client/articles'],
+  'Thực hành CBT': ['/client/exercises', '/client/articles'],
 }
 
 function hrefsOf(menu) {

@@ -53,14 +53,14 @@ export function SendCurriculumDialog({ course, onClose }) {
     setError(null)
     try {
       const { apiFetch } = await import('@/core/http/httpClient')
-      await apiFetch('/curricula/enroll', {
+      const enrollment = await apiFetch('/curricula/enroll', {
         method: 'POST',
         body: JSON.stringify({ curriculumId: course.id, clientId, counselorId: user.id }),
       })
       await addSystemEvent.mutateAsync({
         kind: 'curriculum',
         title: course.title,
-        linkTarget: '/client/curriculum',
+        linkTarget: `/client/sessions?invitation=${encodeURIComponent(enrollment.id)}`,
       })
       setActiveThread({
         threadId: activeRecipient.thread.id,
@@ -85,8 +85,8 @@ export function SendCurriculumDialog({ course, onClose }) {
             Gửi vào chat
           </DialogTitle>
           <DialogDescription>
-            {course?.title} sẽ được thêm vào lộ trình của client và hiển thị thành liên kết trong
-            cuộc trò chuyện.
+            Gửi lời mời tham gia {course?.title} vào chat. Khách hàng cần tự xác nhận tham gia trước
+            khi bạn có thể đặt lịch cho chương trình này.
           </DialogDescription>
         </DialogHeader>
         {clientsLoading ? (

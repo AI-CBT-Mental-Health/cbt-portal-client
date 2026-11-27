@@ -26,6 +26,8 @@
  * cuộn. Truyền `hideScrollbar={false}` nếu cần thấy thanh (ví dụ để debug).
  */
 
+import { useEffect, useRef } from 'react'
+
 import { cn } from '@/lib/utils'
 
 /**
@@ -42,9 +44,22 @@ export function ScrollRegion({
   ariaLabel = 'Khu vực xem lịch',
   hideScrollbar = true,
   className,
+  scrollToEventsKey,
 }) {
+  const regionRef = useRef(null)
+  useEffect(() => {
+    if (!scrollToEventsKey) return
+    const region = regionRef.current
+    const events = [...region.querySelectorAll('[data-calendar-event]')]
+    const positions = events
+      .map((event) => Number.parseFloat(event.style.top))
+      .filter(Number.isFinite)
+    region.scrollTop = positions.length ? Math.max(0, Math.min(...positions) - 60) : 0
+  }, [scrollToEventsKey])
+
   return (
     <div
+      ref={regionRef}
       // `tabIndex` để vùng cuộn bằng bàn phím được (WCAG 2.1.1) — không có nó
       // thì người dùng không cuộn nổi vùng này nếu không dùng chuột. ESLint mặc
       // định cấm tabIndex trên phần tử không tương tác, nhưng `role="region"`
@@ -55,10 +70,10 @@ export function ScrollRegion({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        'overflow-auto overscroll-contain',
         hideScrollbar && 'scrollbar-hide',
         maxHeight,
         className,
+        'overflow-auto overscroll-contain',
       )}
     >
       {children}

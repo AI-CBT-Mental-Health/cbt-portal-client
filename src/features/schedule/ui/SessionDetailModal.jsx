@@ -9,12 +9,13 @@
  * schema BE. Trước đây còn hỗ trợ video call / tại phòng — đã gỡ ở Phase 7b.
  */
 
+import { useQuery } from '@tanstack/react-query'
 import {
   AlertCircle,
   Calendar,
   Clock,
   Edit,
-  FileQuestion,
+  BookOpen,
   MapPin,
   Paperclip,
   Save,
@@ -23,6 +24,7 @@ import {
   X,
 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { ClientPickerField } from './ClientPickerField'
 import { RecurringRuleEditor } from './RecurringRuleEditor'
@@ -49,15 +51,15 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { clientDisplayName } from '@/core/format/displayIdentity'
+import { apiFetch } from '@/core/http/httpClient'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
-import { useQuizAssignment } from '@/features/quiz/data/useQuizAssignment'
-import { QuizAssignmentDialog } from '@/features/quiz/ui/QuizAssignmentDialog'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
   detectConflictsForSession,
   detectSeverity,
 } from '@/features/schedule/domain/conflictDetector'
 import { formatConflictReason } from '@/features/schedule/domain/conflictMessages'
+import { useAuthStore } from '@/stores/authStore'
 
 /**
  * Tra curriculum theo `courseId` của buổi hẹn.
@@ -107,11 +109,25 @@ export function SessionDetailModal({
   const [saveError, setSaveError] = useState('')
   const [clientError, setClientError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
-  const [quizDialogOpen, setQuizDialogOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const { data: curriculaData } = useCurricula()
-  const { handleQuizSubmit } = useQuizAssignment()
-
+  const user = useAuthStore((s) => s.user)
+  const {
+    data: enrollmentData,
+    isLoading: enrollmentsLoading,
+    isError: enrollmentsError,
+  } = useQuery({
+    queryKey: ['enrollments', draft?.clientId],
+    queryFn: () => apiFetch(`/curricula/enrollments/client/${encodeURIComponent(draft.clientId)}`),
+    enabled: open && !!draft?.clientId,
+    staleTime: 0,
+    refetchInterval: open ? 10000 : false,
+  })
+  const availableCurricula = (curriculaData?.curricula || []).filter((course) =>
+    enrollmentData?.enrollments?.some(
+      (e) => e.curriculumId === course.id && e.status === 'active' && e.counselorId === user?.id,
+    ),
+  )
   /**
    * Reset form khi đổi buổi được chọn.
    *
@@ -136,7 +152,6 @@ export function SessionDetailModal({
       setClientError('')
       setIsSaving(false)
     }
-    setQuizDialogOpen(false)
   }
 
   if (!open || !session || !draft) return null
@@ -166,6 +181,12 @@ export function SessionDetailModal({
       return
     }
     setClientError('')
+    if (!availableCurricula.some((c) => c.id === draft.courseId) || !draft.sessionNumber) {
+      setSaveError(
+        'Chọn chương trình khách hàng đã xác nhận tham gia và buổi điều trị trước khi lưu.',
+      )
+      return
+    }
 
     // Chặn lưu khi trùng lịch — theo yêu cầu nghiệp vụ: "trùng thì không cho
     // tạo và báo lý do luôn", không phải để BE tạo xong rồi mới báo.
@@ -308,24 +329,29 @@ export function SessionDetailModal({
                 {/* Buổi học đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
                 {readPreview && <SessionPreview session={readPreview} />}
 
-                {/* Ghi chú lâm sàng: bài tập KHÔNG nằm trong giáo trình. Bác sĩ giao
-                  riêng cho bệnh nhân này ở buổi này, tuỳ tình trạng họ — xem
-                  `src/features/treatment/domain/homeworkPolicy.js`. */}
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
-                  <div className="text-xs font-semibold text-blue-800">Bài tập buổi này</div>
-                  <p className="mt-0.5 text-[11px] text-blue-700">
-                    Chưa gán bài tập sẵn. Soạn và giao riêng cho {session.clientName || 'bệnh nhân'}{' '}
-                    dựa trên đánh giá tình trạng họ.
-                  </p>
-                  <Button
-                    variant="brand"
-                    size="sm"
-                    className="mt-2"
-                    onClick={() => setQuizDialogOpen(true)}
+                {session.clientId && session.courseId ? (
+                  <Link
+                    to={`/therapist/clients/${encodeURIComponent(session.clientId)}/courses/${encodeURIComponent(session.courseId)}?sessionNumber=${session.sessionNumber || 1}&appointmentId=${encodeURIComponent(session.id)}`}
+                    onClick={onClose}
+                    className="flex items-center gap-3 rounded-2xl bg-brand-50 p-4 text-brand-800 hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
-                    <FileQuestion className="mr-1.5 h-4 w-4" /> Soạn &amp; giao bài tập
-                  </Button>
-                </div>
+                    <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>
+                      <span className="block text-sm font-semibold">
+                        Mở buổi học trong eLearning →
+                      </span>
+                      <span className="mt-1 block text-xs">
+                        {readCurriculum?.title || 'Chương trình điều trị'} · Buổi{' '}
+                        {session.sessionNumber || 1}
+                      </span>
+                    </span>
+                  </Link>
+                ) : (
+                  <p className="text-sm text-slate-500">
+                    Chưa gắn chương trình eLearning. Chọn “Chỉnh sửa” để gắn chương trình và buổi
+                    học.
+                  </p>
+                )}
 
                 {session.notes && (
                   <div>
@@ -513,6 +539,8 @@ export function SessionDetailModal({
                       update({
                         clientId: client?.id ?? null,
                         clientName: client ? clientDisplayName(client) : '',
+                        courseId: '',
+                        sessionNumber: undefined,
                       })
                     }
                     fallbackLabel={draft.clientName || ''}
@@ -538,10 +566,7 @@ export function SessionDetailModal({
                   nội dung dạy và cho người dùng xem trước tài liệu. */}
                 <div className="space-y-1.5">
                   <label htmlFor="sd-course" className="text-[11px] font-medium text-slate-500">
-                    Gắn buổi học{' '}
-                    <span className="font-normal normal-case text-slate-400">
-                      (tuỳ chọn — để xem trước tài liệu)
-                    </span>
+                    Chương trình điều trị <span className="text-rose-500">*</span>
                   </label>
                   <Select
                     id="sd-course"
@@ -549,7 +574,8 @@ export function SessionDetailModal({
                     onValueChange={(courseId) => {
                       update({
                         courseId,
-                        sessionNumber: courseId ? draft.sessionNumber || 1 : undefined,
+                        sessionNumber: (availableCurricula.find((c) => c.id === courseId)
+                          ?.sessions || [])[0]?.number,
                       })
                     }}
                   >
@@ -560,8 +586,7 @@ export function SessionDetailModal({
                       <SelectValue placeholder="— Chưa gắn —" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">— Chưa gắn —</SelectItem>
-                      {(curriculaData?.curricula || []).map((c) => (
+                      {availableCurricula.map((c) => (
                         <SelectItem key={c.id} value={c.id}>
                           {c.shortTitle || c.title}
                         </SelectItem>
@@ -569,6 +594,29 @@ export function SessionDetailModal({
                     </SelectContent>
                   </Select>
                 </div>
+
+                {draft.clientId &&
+                  (enrollmentsLoading ? (
+                    <p className="text-sm text-slate-500">Đang tải chương trình của khách hàng…</p>
+                  ) : enrollmentsError ? (
+                    <p role="alert" className="text-sm text-red-600">
+                      Không tải được chương trình của khách hàng.
+                    </p>
+                  ) : availableCurricula.length === 0 ? (
+                    <div className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+                      <p>
+                        Khách hàng chưa có chương trình đang tham gia. Gửi lời mời từ kho chương
+                        trình vào chat và chờ họ xác nhận tham gia.
+                      </p>
+                      <Link
+                        to="/therapist/courses?tab=personal"
+                        onClick={onClose}
+                        className="mt-2 inline-block font-semibold underline"
+                      >
+                        Mở kho chương trình →
+                      </Link>
+                    </div>
+                  ) : null)}
 
                 {draft.courseId && linkedSession && (
                   <div className="space-y-1.5">
@@ -689,7 +737,13 @@ export function SessionDetailModal({
                     variant="brand"
                     className="rounded-full"
                     onClick={handleSave}
-                    disabled={isSaving || conflicts.length > 0}
+                    disabled={
+                      isSaving ||
+                      conflicts.length > 0 ||
+                      enrollmentsLoading ||
+                      !availableCurricula.some((c) => c.id === draft.courseId) ||
+                      !draft.sessionNumber
+                    }
                     title={
                       conflicts.length > 0 ? 'Buổi học đang trùng lịch với buổi khác' : undefined
                     }
@@ -703,32 +757,6 @@ export function SessionDetailModal({
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* Giao bài tập riêng cho buổi hẹn này — bài tập phụ thuộc tình trạng
-          bệnh nhân nên không bao giờ soạn sẵn trong curriculum.
-
-          Buổi hẹn đã mang sẵn `courseId` + `sessionNumber`, nên dialog tự gắn
-          đúng chương trình và đúng buổi — bác sĩ không phải chọn lại. */}
-      <QuizAssignmentDialog
-        open={quizDialogOpen}
-        onClose={() => setQuizDialogOpen(false)}
-        courseContext={{
-          // Tên chương trình để bác sĩ thấy mình đang giao cho ai, học khoá nào.
-          title: readCurriculum
-            ? `${readCurriculum.shortTitle || readCurriculum.title} — Buổi ${session.sessionNumber || 1}`
-            : session.title,
-          courseId: readCurriculum?.id,
-          sessions: readCurriculum?.sessions || [],
-          clientId: session.clientId,
-          clientName: session.clientName,
-          // Đường chính xác nhất: gắn sẵn chương trình + buổi của chính buổi hẹn
-          // này, ghi đè giá trị suy ra từ lịch.
-          enrollment: readCurriculum
-            ? { courseId: readCurriculum.id, sessionNumber: session.sessionNumber || null }
-            : null,
-        }}
-        onSubmit={handleQuizSubmit}
-      />
 
       <ConfirmDialog
         open={confirmDeleteOpen}

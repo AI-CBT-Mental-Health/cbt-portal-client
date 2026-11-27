@@ -66,7 +66,10 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
     addSystemEvent.mutate({
       kind,
       title: item.title,
-      linkTarget: kind === 'quiz' ? '/client/exercises' : '/client/curriculum',
+      linkTarget:
+        kind === 'quiz'
+          ? '/client/exercises'
+          : `/client/sessions?invitation=${encodeURIComponent(item.enrollmentId)}`,
     })
     onAssigned?.(item, kind)
   }
@@ -158,7 +161,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
     if (submitting) return
     setSubmitting(course.id)
     try {
-      await apiFetch('/curricula/enroll', {
+      const enrollment = await apiFetch('/curricula/enroll', {
         method: 'POST',
         body: JSON.stringify({
           curriculumId: course.id,
@@ -167,7 +170,12 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
         }),
       })
       notify.success(`Đã giao "${course.title}" cho bệnh nhân.`)
-      onAssigned({ id: course.id, title: course.title, kind: 'curriculum' })
+      onAssigned({
+        id: course.id,
+        title: course.title,
+        kind: 'curriculum',
+        enrollmentId: enrollment.id,
+      })
     } catch (err) {
       notify.error(err?.message || 'Không giao được chương trình giảng dạy.')
     } finally {
@@ -399,7 +407,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
           })),
         }),
       })
-      await apiFetch('/curricula/enroll', {
+      const enrollment = await apiFetch('/curricula/enroll', {
         method: 'POST',
         body: JSON.stringify({
           curriculumId: created.id,
@@ -408,7 +416,12 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
         }),
       })
       notify.success(`Đã tạo & giao "${meta.title}" (${sessions.length} buổi).`)
-      onAssigned({ id: created.id, title: meta.title, kind: 'curriculum' })
+      onAssigned({
+        id: created.id,
+        title: meta.title,
+        kind: 'curriculum',
+        enrollmentId: enrollment.id,
+      })
     } catch (err) {
       notify.error(err?.message || 'Không tạo được chương trình giảng dạy.')
     } finally {

@@ -41,7 +41,7 @@ const SHORTCUTS = [
     icon: ListChecks,
   },
   {
-    to: '/client/curriculum',
+    to: '/client/sessions',
     label: 'Chương trình CBT',
     sub: 'Bài tập hàng tuần',
     icon: BookOpen,

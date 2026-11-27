@@ -1,3 +1,4 @@
+import { render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -12,6 +13,22 @@ function renderAttrs(element) {
 }
 
 describe('ScrollRegion — editorial style', () => {
+  it('cuộn tới lịch hẹn đầu tiên và không đặt lại khi render cùng ngày', () => {
+    const content = (
+      <div data-calendar-event style={{ top: '720px' }}>
+        Buổi hẹn 18:00
+      </div>
+    )
+    const { rerender } = render(<ScrollRegion scrollToEventsKey="week-1">{content}</ScrollRegion>)
+    const region = screen.getByRole('region')
+    expect(region.scrollTop).toBe(660)
+    region.scrollTop = 300
+    rerender(<ScrollRegion scrollToEventsKey="week-1">{content}</ScrollRegion>)
+    expect(region.scrollTop).toBe(300)
+    rerender(<ScrollRegion scrollToEventsKey="week-2">{content}</ScrollRegion>)
+    expect(region.scrollTop).toBe(660)
+  })
+
   it('ẩn thanh cuộn mặc định', () => {
     const attrs = renderAttrs(<ScrollRegion>Nội dung</ScrollRegion>)
     expect(attrs.class).toContain('scrollbar-hide')
@@ -55,6 +72,14 @@ describe('ScrollRegion — editorial style', () => {
   it('nối thêm className của caller', () => {
     const attrs = renderAttrs(<ScrollRegion className="bg-transparent">x</ScrollRegion>)
     expect(attrs.class).toContain('bg-transparent')
+  })
+
+  it('giữ cuộn khi bề mặt ngoài có overflow-hidden', () => {
+    const attrs = renderAttrs(
+      <ScrollRegion className="cbt-surface overflow-hidden">Lịch tuần</ScrollRegion>,
+    )
+    expect(attrs.class).toContain('overflow-auto')
+    expect(attrs.class).not.toContain('overflow-hidden')
   })
 
   it('render children', () => {

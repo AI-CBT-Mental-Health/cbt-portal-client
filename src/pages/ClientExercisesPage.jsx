@@ -1,4 +1,7 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+
+import { ClientQuizPage } from './ClientQuizPage'
 
 import {
   Input,
@@ -268,7 +271,11 @@ function Submitted({ exercises, isLoading }) {
  * đây là 2 loại bài khác nhau nhưng cùng nằm ở chỗ "bài được giao".
  */
 export function ClientExercisesPage() {
-  const [view, setView] = useState('mine')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const view = ['mine', 'library', 'submitted', 'practice'].includes(searchParams.get('tab'))
+    ? searchParams.get('tab')
+    : 'mine'
+  const setView = (tab) => setSearchParams({ tab }, { replace: true })
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { data } = useHandouts()
@@ -306,12 +313,13 @@ export function ClientExercisesPage() {
     { id: 'mine', label: 'Của tôi', count: active.length },
     { id: 'library', label: 'Thư viện', count: allHandouts.length },
     { id: 'submitted', label: 'Đã nộp', count: done.length },
+    { id: 'practice', label: 'Ôn tập nhanh' },
   ]
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
       <ClientPageHeader
-        title="Bài tập CBT"
+        title="Bài tập & ôn tập"
         description="Luyện tập đều đặn giúp những điều học trong buổi trị liệu thành thói quen."
       >
         <SegmentedControl
@@ -350,6 +358,7 @@ export function ClientExercisesPage() {
           />
         )}
         {view === 'submitted' && <Submitted exercises={done} isLoading={isLoading} />}
+        {view === 'practice' && <ClientQuizPage embedded />}
       </div>
     </div>
   )

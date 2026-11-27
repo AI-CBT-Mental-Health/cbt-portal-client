@@ -70,7 +70,13 @@ function dayNumber(d) {
   return format(d, 'dd')
 }
 
-export function ChatThread({ threadId, currentUserId, authToken, localSystemMessages = [] }) {
+export function ChatThread({
+  threadId,
+  currentUserId,
+  authToken,
+  localSystemMessages = [],
+  readOnlyOverride = false,
+}) {
   const [input, setInput] = useState('')
   const [showJumpButton, setShowJumpButton] = useState(false)
   const [keyDialogOpen, setKeyDialogOpen] = useState(false)
@@ -78,7 +84,7 @@ export function ChatThread({ threadId, currentUserId, authToken, localSystemMess
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
 
   const { data: thread } = useChatThread(threadId)
-  const readOnly = isObserverThread(thread)
+  const readOnly = readOnlyOverride || isObserverThread(thread)
   const { data: history, isLoading: historyLoading } = useChatHistory(threadId)
   const { data: systemEvents } = useSystemEvents(threadId)
   const {

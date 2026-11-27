@@ -28,6 +28,7 @@
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { ConflictWarning } from './ConflictWarning'
 import { DateNavigator } from './DateNavigator'
@@ -66,6 +67,7 @@ const DEFAULT_CREATE_HOUR = 9
 const DEFAULT_DURATION_MIN = 50
 
 export function SchedulePage() {
+  const [context] = useSearchParams()
   const { sessions: allSessions, isLoading } = useScheduleSessions()
   const { data: rulesData } = useRecurringRules()
   const [view, setView] = useState('week')
@@ -155,7 +157,9 @@ export function SchedulePage() {
       // Hệ thống hiện chỉ hỗ trợ 1 hình thức: chat ẩn danh (xem `sessionTypes.js`).
       type: 'chat',
       status: 'scheduled',
-      clientId: null,
+      clientId: context.get('clientId') || null,
+      courseId: context.get('courseId') || null,
+      sessionNumber: context.get('sessionNumber') ? Number(context.get('sessionNumber')) : null,
       clientName: '',
       counselorId: getCurrentUser()?.id ?? null,
       notes: '',
@@ -291,7 +295,7 @@ export function SchedulePage() {
     )
   }
 
-  const gridClass = 'cbt-surface overflow-hidden'
+  const gridClass = 'cbt-surface'
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -338,6 +342,8 @@ export function SchedulePage() {
             <ScrollRegion
               maxHeight="max-h-[calc(100vh-19rem)]"
               ariaLabel="Lịch tuần"
+              scrollToEventsKey={`week-${date.toDateString()}-${visibleSessionList.map((s) => `${s.id}:${s.scheduledAt}`).join(',')}`}
+              hideScrollbar={false}
               className={gridClass}
             >
               <WeekView
@@ -353,6 +359,8 @@ export function SchedulePage() {
             <ScrollRegion
               maxHeight="max-h-[calc(100vh-19rem)]"
               ariaLabel="Lịch ngày"
+              scrollToEventsKey={`day-${date.toDateString()}-${visibleSessionList.map((s) => `${s.id}:${s.scheduledAt}`).join(',')}`}
+              hideScrollbar={false}
               className={gridClass}
             >
               <DayView

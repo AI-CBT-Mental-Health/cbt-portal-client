@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { resolveSystemEventLink } from './systemEventLink.js'
 
 describe('resolveSystemEventLink', () => {
-  it('client + curriculum → /client/curriculum', () => {
+  it('client + curriculum → /client/sessions', () => {
     expect(resolveSystemEventLink({ kind: 'curriculum', viewerRole: 'client' })).toBe(
-      '/client/curriculum',
+      '/client/sessions',
     )
   })
 
@@ -13,14 +13,14 @@ describe('resolveSystemEventLink', () => {
     expect(resolveSystemEventLink({ kind: 'quiz', viewerRole: 'client' })).toBe('/client/exercises')
   })
 
-  it('client + linkTarget hợp lệ (/client/curriculum) → giữ nguyên', () => {
+  it('client + linkTarget hợp lệ (/client/sessions) → giữ nguyên', () => {
     expect(
       resolveSystemEventLink({
         kind: 'curriculum',
-        linkTarget: '/client/curriculum',
+        linkTarget: '/client/sessions',
         viewerRole: 'client',
       }),
-    ).toBe('/client/curriculum')
+    ).toBe('/client/sessions')
   })
 
   it('client + linkTarget hợp lệ (/client/exercises) → giữ nguyên', () => {
@@ -40,7 +40,7 @@ describe('resolveSystemEventLink', () => {
         linkTarget: '/client/sessions/sess-003',
         viewerRole: 'client',
       }),
-    ).toBe('/client/curriculum')
+    ).toBe('/client/sessions')
   })
 
   it('client + URL ngoài → bị từ chối', () => {
@@ -69,7 +69,7 @@ describe('resolveSystemEventLink', () => {
     expect(
       resolveSystemEventLink({
         kind: 'curriculum',
-        linkTarget: '/client/curriculum',
+        linkTarget: '/client/sessions',
         viewerRole: 'therapist',
       }),
     ).toBe('/therapist/courses?tab=personal')
@@ -100,7 +100,7 @@ describe('resolveSystemEventLink', () => {
 
   it('kind lạ → coi như curriculum', () => {
     expect(resolveSystemEventLink({ kind: 'unknown', viewerRole: 'client' })).toBe(
-      '/client/curriculum',
+      '/client/sessions',
     )
   })
 })

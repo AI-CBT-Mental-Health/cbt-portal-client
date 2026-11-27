@@ -13,6 +13,7 @@
  *  - SystemMessage: EditorialCallout tone=brand với icon box gradient brand,
  *    serif title, "MỚI" badge, footer "Bấm để mở →"
  */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format, isToday, isYesterday } from 'date-fns'
 import { BookOpen, Check, CheckCheck, FileQuestion, GraduationCap, Sparkles } from 'lucide-react'
 import { memo } from 'react'
@@ -20,7 +21,10 @@ import { Link } from 'react-router-dom'
 
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 
+import { Button } from '@/components/ui'
+import { apiFetch } from '@/core/http/httpClient'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/authStore'
 
 /** Placeholder cho tin nhắn mã hoá chưa giải mã được vì vault đang khoá. */
 export const ENCRYPTED_LOCKED_PLACEHOLDER = 'Tin nhắn mã hoá — mở khoá để xem'
@@ -219,7 +223,7 @@ function isReadByPeer(message, peerReadAt) {
 function SystemMessage({ message, viewerRole }) {
   const isQuiz = message.subKind === 'quiz'
   const Icon = isQuiz ? FileQuestion : BookOpen
-  const label = isQuiz ? 'Quiz đã giao' : 'Chương trình giảng dạy đã giao'
+  const label = isQuiz ? 'Quiz đã giao' : 'Lời mời tham gia chương trình'
   const time = format(new Date(message.createdAt), 'HH:mm')
   const linkTarget = resolveSystemEventLink({
     kind: message.subKind,
@@ -230,7 +234,10 @@ function SystemMessage({ message, viewerRole }) {
   const isClientViewer = viewerRole === 'client'
 
   return (
-    <div className="my-5 flex animate-fade-in-up justify-center" data-testid="chat-system-message">
+    <div
+      className="my-5 flex animate-fade-in-up flex-col items-center justify-center"
+      data-testid="chat-system-message"
+    >
       <Link
         to={linkTarget}
         className="group flex w-full max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-brand-200 bg-white px-4 py-3 shadow-sm transition-all hover:border-brand-400 hover:shadow-glow-brand"
@@ -265,6 +272,46 @@ function SystemMessage({ message, viewerRole }) {
           →
         </span>
       </Link>
+      {!isQuiz && isClientViewer && <EnrollmentAcceptance linkTarget={message.linkTarget} />}
+    </div>
+  )
+}
+
+function EnrollmentAcceptance({ linkTarget }) {
+  const invitation = new URL(linkTarget || '/', 'http://localhost').searchParams.get('invitation')
+  const clientId = useAuthStore((s) => s.user?.id)
+  const cache = useQueryClient()
+  const { data } = useQuery({
+    queryKey: ['enrollments', clientId],
+    queryFn: () => apiFetch(`/curricula/enrollments/client/${encodeURIComponent(clientId)}`),
+    enabled: !!invitation && !!clientId,
+  })
+  const enrollment = data?.enrollments?.find((e) => e.id === invitation)
+  const accept = useMutation({
+    mutationFn: () =>
+      apiFetch(`/curricula/enrollments/${encodeURIComponent(invitation)}/accept`, {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      cache.invalidateQueries({ queryKey: ['enrollments'] })
+      cache.invalidateQueries({ queryKey: ['learning'] })
+    },
+  })
+  if (!invitation) return null
+  return (
+    <div className="mt-2 text-center">
+      {enrollment?.status === 'pending' ? (
+        <Button variant="brand" disabled={accept.isPending} onClick={() => accept.mutate()}>
+          {accept.isPending ? 'Đang xác nhận…' : 'Xác nhận tham gia'}
+        </Button>
+      ) : enrollment?.status === 'active' ? (
+        <p className="text-sm text-emerald-700">Bạn đã xác nhận tham gia</p>
+      ) : null}
+      {accept.isError && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          {accept.error.message}
+        </p>
+      )}
     </div>
   )
 }

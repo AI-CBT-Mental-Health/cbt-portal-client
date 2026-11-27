@@ -29,7 +29,7 @@
 
 /** Route client hợp lệ — chỉ 2 route này tồn tại ở khu vực `/client`. */
 const CLIENT_ROUTES = {
-  curriculum: '/client/curriculum',
+  curriculum: '/client/sessions',
   // Bài kiểm tra được giao đã gộp vào trang bài tập.
   quiz: '/client/exercises',
 }
@@ -73,7 +73,11 @@ function isAllowedClientLink(linkTarget) {
   if (typeof linkTarget !== 'string') return false
   const target = linkTarget.trim()
   if (!target.startsWith('/')) return false
-  return Object.values(CLIENT_ROUTES).some((route) => route === target)
+  if (/^\/client\/sessions\?invitation=[a-zA-Z0-9%_-]+$/.test(target)) return true
+  return (
+    target === '/client/curriculum' ||
+    Object.values(CLIENT_ROUTES).some((route) => route === target)
+  )
 }
 
 /**

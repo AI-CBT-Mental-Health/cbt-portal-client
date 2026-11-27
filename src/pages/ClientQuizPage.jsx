@@ -160,7 +160,7 @@ function ScoreSummary({ quiz, answers, result, onRestart }) {
  * Nhân vật chính thay đổi theo bước: chế độ (khi chọn), câu hỏi (khi làm),
  * phần trăm điểm (khi xong).
  */
-export function ClientQuizPage() {
+export function ClientQuizPage({ embedded = false }) {
   const [mode, setMode] = useState('random')
   const [category, setCategory] = useState(null)
   const [quiz, setQuiz] = useState(null)
@@ -202,10 +202,12 @@ export function ClientQuizPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 py-6 sm:py-8">
-      <ClientPageHeader
-        title="Ôn tập nhanh"
-        description="Ôn tập tự do với câu hỏi AI tạo từ tài liệu và chương trình của bạn. Kết quả không tính vào bài được giao và không lưu lại."
-      />
+      {!embedded && (
+        <ClientPageHeader
+          title="Ôn tập nhanh"
+          description="Ôn tập tự do với câu hỏi AI tạo từ tài liệu và chương trình của bạn. Kết quả không tính vào bài được giao và không lưu lại."
+        />
+      )}
 
       {!quiz ? (
         <section className="cbt-surface ed-rise space-y-6 p-5 sm:p-7" aria-label="Chọn chế độ quiz">

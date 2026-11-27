@@ -56,7 +56,11 @@ vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
     refetch: vi.fn(),
   }),
   useCancelConnectionRequest: () => ({ mutateAsync: vi.fn(), isPending: false, variables: null }),
-  useTerminateConnectionRequest: () => ({ mutateAsync: vi.fn(), isPending: false, variables: null }),
+  useTerminateConnectionRequest: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    variables: null,
+  }),
   useClientAcceptSuggestion: () => ({ mutateAsync: vi.fn(), isPending: false, variables: null }),
   useClientRejectSuggestion: () => ({ mutateAsync: vi.fn(), isPending: false, variables: null }),
 }))

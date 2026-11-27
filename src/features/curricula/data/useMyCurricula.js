@@ -117,6 +117,7 @@ export function useCloneCurriculum() {
 
 /** @param {import('@tanstack/react-query').QueryClient} queryClient */
 function invalidateCurricula(queryClient) {
+  queryClient.invalidateQueries({ queryKey: ['learning'] })
   queryClient.invalidateQueries({ queryKey: LIST_KEY })
   queryClient.invalidateQueries({ queryKey: MINE_KEY })
   queryClient.invalidateQueries({ queryKey: GLOBAL_KEY })

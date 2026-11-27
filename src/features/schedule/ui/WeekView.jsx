@@ -193,6 +193,7 @@ function DraggableSession({ session, isConflicting, onClick, style }) {
       {...listeners}
       {...attributes}
       style={style}
+      data-calendar-event
       className={cn('absolute inset-x-0.5 z-10', isDragging && 'opacity-50')}
     >
       <SessionEvent
