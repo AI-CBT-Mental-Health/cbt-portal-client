@@ -288,7 +288,7 @@ export function SchedulePage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-6xl space-y-6">
         {title}
         <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
@@ -298,7 +298,7 @@ export function SchedulePage() {
   const gridClass = 'cbt-surface'
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       {title}
 
       {visibleConflicts.length > 0 && (

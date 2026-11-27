@@ -274,9 +274,11 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
           <Section title="Chương trình điều trị đang theo" icon={<BookOpen className="h-4 w-4" />}>
             <div className="flex flex-wrap gap-1.5">
               {d.courses.map((c) => (
-                // Phase E — route per-id `/therapist/courses/:id` đã bỏ (trang chỉ
-                // có 2 tab kho chung / kho của tôi). Trỏ về tab kho của tôi.
-                <Link key={c.id} to="/therapist/courses?tab=personal" onClick={onClose}>
+                <Link
+                  key={c.id}
+                  to={`/therapist/clients/${encodeURIComponent(client.id)}/courses/${encodeURIComponent(c.id)}`}
+                  onClick={onClose}
+                >
                   <Badge variant="brand" className="hover:opacity-80">
                     {c.shortTitle || c.title}
                   </Badge>

@@ -132,7 +132,6 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-  // Phase E — kho chương trình điều trị (kho chung + kho của tôi).
   { to: '/therapist/courses', label: 'Kho chương trình điều trị', icon: GraduationCap },
 ]
 

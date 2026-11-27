@@ -49,6 +49,13 @@ vi.mock('@/features/curricula/data/useMyCurricula', () => ({
   useUpdateCurriculum: () => ({ mutateAsync: vi.fn() }),
   fromCurriculumApi: (v) => v,
 }))
+vi.mock('./TherapistCoursesPage', () => ({
+  TherapistCoursesPage: ({ clientId, embedded }) => (
+    <p>
+      Kho điều trị {clientId} {embedded ? 'tích hợp' : ''}
+    </p>
+  ),
+}))
 vi.mock('@/components/curriculum/course-editor-modal', () => ({ CourseEditorModal: () => null }))
 vi.mock('@/features/curricula/ui/LearningSessionRoom', () => ({
   LearningSessionRoom: () => <p>Phòng phiên</p>,
@@ -87,6 +94,17 @@ describe('client therapy learning journey', () => {
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
     auth.role = 'therapist'
   })
+  it('keeps the program library outside the client treatment page', () => {
+    auth.role = 'therapist'
+    open('/therapist/clients/c1')
+    expect(screen.queryByText('Kho điều trị c1 tích hợp')).toBeNull()
+  })
+  it('does not expose the program library to supervisors', () => {
+    auth.role = 'supervisor'
+    open('/supervisor/clients/c1')
+    expect(screen.queryByText(/Kho điều trị/)).toBeNull()
+    auth.role = 'therapist'
+  })
   it('lists parallel and completed treatments independently', () => {
     open('/therapist/clients/c1')
     expect(screen.getByRole('heading', { name: 'Trầm cảm' })).toBeTruthy()
@@ -100,8 +118,20 @@ describe('client therapy learning journey', () => {
     expect(screen.getByText('Học ABC')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
-  it('shows an unscheduled session with no communication room', () => {
+  it('shows only the session catalog until a lesson is opened, then returns to it', () => {
     open('/therapist/clients/c1/courses/depression')
+    expect(screen.getByRole('region', { name: 'Danh sách phiên điều trị' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Phòng phiên' })).toBeNull()
+    expect(screen.queryByText('Học ABC')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Mô hình ABC/ }))
+    expect(screen.getByText('Học ABC')).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Danh sách phiên điều trị' })).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: 'Nội dung chương trình' }))
+    expect(screen.getByRole('region', { name: 'Danh sách phiên điều trị' })).toBeTruthy()
+    expect(screen.queryByText('Học ABC')).toBeNull()
+  })
+  it('shows an unscheduled session with no communication room', () => {
+    open('/therapist/clients/c1/courses/depression?sessionNumber=1')
     fireEvent.click(screen.getByRole('button', { name: 'Phòng phiên' }))
     expect(screen.getByText(/Chưa có lịch hẹn/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Gọi thoại' })).toBeNull()

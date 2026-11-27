@@ -16,10 +16,10 @@
  * Pattern: Editorial (hero + tab bar + row list) — đồng bộ
  * `TherapistAssignmentsPage`.
  */
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, Copy, Layers, Pencil, Plus, Send, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
@@ -33,6 +33,8 @@ import {
   EditorialSection,
   EditorialTabBar,
 } from '@/components/ui'
+import { apiFetch } from '@/core/http/httpClient'
+import { SendCurriculumDialog } from '@/features/chat/ui/SendCurriculumDialog'
 import {
   useCloneCurriculum,
   useCreateCurriculum,
@@ -42,7 +44,7 @@ import {
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
 import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
-import { SendCurriculumDialog } from '@/features/chat/ui/SendCurriculumDialog'
+import { useMyClients } from '@/features/quiz/data/useQuizzes'
 
 const PAGE_TABS = [
   { id: 'global', label: 'Kho chung' },
@@ -61,20 +63,23 @@ const SEVERITY_LABEL = {
 /**
  * @returns {import('react').JSX.Element}
  */
-export function TherapistCoursesPage() {
+export function TherapistCoursesPage({ embedded = false, clientId }) {
+  const { id: selectedId } = useParams()
   const push = useToastStore((s) => s.push)
   const queryClient = useQueryClient()
   const [sendingCourse, setSendingCourse] = useState(null)
   // Đọc `?tab=personal` để link từ hồ sơ bệnh nhân mở đúng tab.
   const [searchParams, setSearchParams] = useSearchParams()
   const [tab, setTabState] = useState(
-    searchParams.get('tab') === 'personal' ? 'personal' : 'global',
+    searchParams.get(embedded ? 'library' : 'tab') === 'personal' ? 'personal' : 'global',
   )
 
   /** Đổi tab + đồng bộ query string để link chia sẻ giữ nguyên trạng thái. */
   const setTab = (next) => {
     setTabState(next)
-    setSearchParams(next === 'personal' ? { tab: 'personal' } : {}, { replace: true })
+    const params = new URLSearchParams(searchParams)
+    params.set(embedded ? 'library' : 'tab', next)
+    setSearchParams(params, { replace: true })
   }
 
   const { data: globalData, isLoading: loadingGlobal } = useGlobalCurricula()
@@ -168,16 +173,25 @@ export function TherapistCoursesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
-      <EditorialHero
-        className="max-w-none"
-        title="Chương trình"
-        em="điều trị"
-        description="Sao chép từ kho chung hoặc tự soạn chương trình riêng để giao cho khách hàng."
-        actions={
+    <section
+      id={embedded ? 'program-library' : undefined}
+      aria-label="Kho chương trình điều trị"
+      className={
+        embedded
+          ? 'space-y-6 border-t border-slate-200 pt-8'
+          : 'mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8'
+      }
+    >
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold text-slate-900">Kho chương trình điều trị</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Chọn chương trình mẫu hoặc soạn kế hoạch điều trị để gửi cho khách hàng này.
+            </p>
+          </div>
           <Button
             variant="brand"
-            className="rounded-full"
             onClick={() => {
               setTab('personal')
               handleOpenCreate()
@@ -186,8 +200,28 @@ export function TherapistCoursesPage() {
           >
             <Plus aria-hidden="true" /> Soạn chương trình mới
           </Button>
-        }
-      />
+        </div>
+      ) : (
+        <EditorialHero
+          className="max-w-none"
+          title="Chương trình"
+          em="điều trị"
+          description="Sao chép từ kho chung hoặc tự soạn chương trình riêng để giao cho khách hàng."
+          actions={
+            <Button
+              variant="brand"
+              className="rounded-full"
+              onClick={() => {
+                setTab('personal')
+                handleOpenCreate()
+              }}
+              disabled={createMutation.isPending}
+            >
+              <Plus aria-hidden="true" /> Soạn chương trình mới
+            </Button>
+          }
+        />
+      )}
 
       <EditorialTabBar
         tabs={PAGE_TABS.map((t) => ({
@@ -261,8 +295,15 @@ export function TherapistCoursesPage() {
         )}
       </EditorialSection>
 
+      {selectedId && <ProgramParticipants key={selectedId} curriculumId={selectedId} />}
+
       {/* Modal edit — dùng chung với trang admin. */}
-      <SendCurriculumDialog course={sendingCourse} onClose={() => setSendingCourse(null)} />
+      <SendCurriculumDialog
+        key={sendingCourse?.id || 'closed'}
+        course={sendingCourse}
+        targetClientId={clientId}
+        onClose={() => setSendingCourse(null)}
+      />
 
       <CourseEditorModal
         open={!!editing}
@@ -283,7 +324,58 @@ export function TherapistCoursesPage() {
           destructive
         />
       )}
-    </div>
+    </section>
+  )
+}
+
+function ProgramParticipants({ curriculumId }) {
+  const {
+    clients = [],
+    isLoading: clientsLoading,
+    isError: clientsError,
+  } = useMyClients({ limit: 500 })
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['curricula', curriculumId, 'participants'],
+    queryFn: () => apiFetch(`curricula/${encodeURIComponent(curriculumId)}`),
+  })
+  const assignedIds = new Set(clients.map((client) => client.id))
+  const participants = (data?.enrollments || []).filter(
+    (item) => item.status === 'active' && assignedIds.has(item.clientId),
+  )
+  return (
+    <section
+      id="participants"
+      aria-label="Khách hàng tham gia"
+      className="cbt-surface scroll-mt-6 space-y-4 p-6"
+    >
+      <h2 className="text-xl font-semibold">
+        {data?.curriculum?.title || 'Chương trình điều trị'}
+      </h2>
+      <h3 className="font-medium text-slate-600">Khách hàng đang tham gia</h3>
+      {isLoading || clientsLoading ? (
+        <p role="status">Đang tải khách hàng…</p>
+      ) : isError || clientsError ? (
+        <p role="alert">Không tải được danh sách khách hàng.</p>
+      ) : participants.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          Chưa có khách hàng bạn phụ trách đang tham gia chương trình này.
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-200">
+          {participants.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <Link
+                className="font-medium text-brand-700 hover:underline"
+                to={`/therapist/clients/${encodeURIComponent(item.clientId)}/courses/${encodeURIComponent(curriculumId)}`}
+              >
+                {item.clientName || 'Khách hàng'}
+              </Link>
+              <span className="text-sm text-slate-500">Tiến độ {item.progress || 0}%</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 
@@ -308,7 +400,12 @@ function CurriculumRow({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="truncate text-[15px] font-semibold text-slate-900">{c.title}</span>
+            <Link
+              to={`/therapist/courses/${encodeURIComponent(c.id)}?tab=${readOnly ? 'global' : 'personal'}#participants`}
+              className="text-[15px] font-semibold text-slate-900 hover:text-brand-700 hover:underline"
+            >
+              {c.title}
+            </Link>
             {c.shortTitle && c.shortTitle !== c.title && (
               <Badge variant="info" className="text-[11px]">
                 {c.shortTitle}

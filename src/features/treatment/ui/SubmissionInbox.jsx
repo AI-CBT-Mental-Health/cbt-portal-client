@@ -40,6 +40,7 @@ import {
 } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { useAiThoughtCoach } from '@/features/ai/data/useAi'
+import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useGradeSubmission, useSubmissions } from '@/features/treatment/data/useSubmissions'
 import { generateRubric } from '@/features/treatment/domain/handoutEngine'
 import { cn } from '@/lib/utils'
@@ -134,9 +135,9 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 2xl:grid-cols-[240px_minmax(0,1fr)]">
         {/* List */}
-        <div className="cbt-stagger space-y-2 lg:col-span-1">
+        <div className="cbt-stagger min-w-0 space-y-2">
           {filtered.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center text-[var(--color-muted)]">
@@ -182,7 +183,7 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
         </div>
 
         {/* Detail — key bắt buộc để reset state khi đổi người (bug P0) */}
-        <div className="lg:col-span-2">
+        <div className="min-w-0">
           {selected ? (
             <SubmissionDetail
               key={selected.id}
@@ -309,14 +310,26 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
         {submission.formData && (
           <div>
             <h3 className="mb-2 font-bold">Nội dung bài nộp</h3>
-            <div className="space-y-2 rounded-lg bg-brand-50 p-4 text-sm">
-              {Object.entries(submission.formData).map(([k, v]) => (
-                <div key={k}>
-                  <strong className="text-[var(--color-muted)]">{k}:</strong>{' '}
-                  {String(v).substring(0, 200)}
-                  {String(v).length > 200 && '...'}
-                </div>
-              ))}
+            <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 text-sm">
+              {Object.entries(submission.formData)
+                .filter(([key]) => key !== 'text' || !submission.formData.html)
+                .map(([key, value]) => (
+                  <div key={key} className="min-w-0">
+                    {!['text', 'html'].includes(key) && (
+                      <h4 className="mb-2 font-medium text-slate-600">{key}</h4>
+                    )}
+                    {typeof value === 'string' ? (
+                      <div
+                        className="article-content whitespace-pre-wrap break-words"
+                        dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(value) }}
+                      />
+                    ) : (
+                      <pre className="whitespace-pre-wrap break-words font-sans">
+                        {JSON.stringify(value, null, 2)}
+                      </pre>
+                    )}
+                  </div>
+                ))}
             </div>
           </div>
         )}

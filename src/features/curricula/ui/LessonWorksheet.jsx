@@ -3,24 +3,33 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
+import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
+import { RichTextEditor } from '@/features/articles/ui/editor/RichTextEditor'
 
 export function LessonWorksheet({ exercise }) {
   const [answer, setAnswer] = useState(() => {
     if (typeof exercise.answer === 'string') {
       try {
-        return JSON.parse(exercise.answer)?.text || ''
+        const saved = JSON.parse(exercise.answer)
+        return saved?.html || saved?.text || ''
       } catch {
         return ''
       }
     }
-    return exercise.answer?.text || ''
+    return exercise.answer?.html || exercise.answer?.text || ''
   })
   const cache = useQueryClient()
   const submit = useMutation({
     mutationFn: () =>
       apiFetch(`/exercises/${encodeURIComponent(exercise.id)}/submit`, {
         method: 'POST',
-        body: { answer: { text: answer } },
+        body: {
+          answer: {
+            html: sanitizeArticleHtml(answer),
+            text: new DOMParser().parseFromString(sanitizeArticleHtml(answer), 'text/html').body
+              .textContent,
+          },
+        },
       }),
     onSuccess: () => {
       cache.invalidateQueries({ queryKey: ['learning'] })
@@ -40,15 +49,23 @@ export function LessonWorksheet({ exercise }) {
         <p className="whitespace-pre-wrap text-sm text-slate-600">{exercise.description}</p>
       )}
       {exercise.dueDate && <p className="text-sm text-slate-500">Hạn nộp: {exercise.dueDate}</p>}
-      <label className="block text-sm font-medium">
-        Nội dung bài làm
-        <textarea
-          className="mt-2 min-h-40 w-full rounded-xl border p-3"
-          value={answer}
-          onChange={(event) => setAnswer(event.target.value)}
-          disabled={submitted || closed || submit.isPending}
-        />
-      </label>
+      <div className="space-y-2">
+        <h4 className="text-sm font-medium">Nội dung bài làm</h4>
+        {submitted || closed || submit.isPending ? (
+          <div
+            className="article-content whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-5"
+            dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(answer) }}
+          />
+        ) : (
+          <RichTextEditor
+            value={answer}
+            onChange={setAnswer}
+            ariaLabel="Nội dung bài làm"
+            placeholder="Viết bài làm của bạn…"
+            maxLength={50000}
+          />
+        )}
+      </div>
       {submitted ? (
         <p role="status" className="text-sm text-emerald-700">
           Đã nộp bài
@@ -56,7 +73,13 @@ export function LessonWorksheet({ exercise }) {
       ) : (
         <Button
           variant="brand"
-          disabled={!answer.trim() || closed || submit.isPending}
+          disabled={
+            !new DOMParser()
+              .parseFromString(sanitizeArticleHtml(answer), 'text/html')
+              .body.textContent.trim() ||
+            closed ||
+            submit.isPending
+          }
           onClick={() => submit.mutate()}
         >
           {submit.isPending ? 'Đang nộp…' : 'Nộp bài tập'}

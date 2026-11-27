@@ -27,8 +27,8 @@ import { useMyClients } from '@/features/quiz/data/useQuizzes'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { useAuthStore } from '@/stores/authStore'
 
-export function SendCurriculumDialog({ course, onClose }) {
-  const [clientId, setClientId] = useState('')
+export function SendCurriculumDialog({ course, onClose, targetClientId }) {
+  const [clientId, setClientId] = useState(targetClientId || '')
   const [search, setSearch] = useState('')
   const [error, setError] = useState(null)
   const [sending, setSending] = useState(false)
@@ -43,9 +43,13 @@ export function SendCurriculumDialog({ course, onClose }) {
       threads.filter((thread) => thread.kind === 'care').map((thread) => [thread.clientId, thread]),
     )
     return clients
-      .filter((client) => client.assignedCounselorId === user?.id)
+      .filter(
+        (client) =>
+          client.assignedCounselorId === user?.id &&
+          (!targetClientId || client.id === targetClientId),
+      )
       .map((client) => ({ client, thread: threadsByClient.get(client.id) }))
-  }, [clients, threads, user?.id])
+  }, [clients, threads, user?.id, targetClientId])
   const normalize = (value) =>
     String(value || '')
       .normalize('NFD')
@@ -127,7 +131,7 @@ export function SendCurriculumDialog({ course, onClose }) {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
-            <Select value={clientId} onValueChange={setClientId}>
+            <Select value={clientId} onValueChange={setClientId} disabled={!!targetClientId}>
               <SelectTrigger id="send-curriculum-client">
                 <SelectValue placeholder="Chọn khách hàng">
                   {activeRecipient

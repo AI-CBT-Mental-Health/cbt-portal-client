@@ -36,6 +36,19 @@ describe('SendCurriculumDialog recipient search', () => {
     expect(screen.getByRole('option', { name: /Bông · @bong-a/ })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: /Bông · @bong-b/ })).toBeInTheDocument()
   })
+  it('locks the recipient to the client whose treatment page is open', () => {
+    render(
+      <MemoryRouter>
+        <SendCurriculumDialog
+          targetClientId="client-002"
+          course={{ id: 'c1', title: 'CBT' }}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('combobox')).toBeDisabled()
+    expect(screen.getByRole('combobox')).toHaveTextContent('@bong-b')
+  })
   it('filters by identity code', () => {
     render(
       <MemoryRouter>
