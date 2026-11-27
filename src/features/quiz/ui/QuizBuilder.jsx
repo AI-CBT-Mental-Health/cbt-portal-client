@@ -399,7 +399,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
        * prompt cho AI". Layout mới:
        *
        *   ┌─ Hero prompt (serif 18px textarea, lớn) ──────────────┐
-       *   │ "Dán objectives + agenda của buổi học..."            │
+       *   │ "Dán objectives + agenda của phiên điều trị..."            │
        *   └────────────────────────────────────────────────────────┘
        *   Hoặc thử:  [Buổi 1 — CBT intro]  [Buổi 4 — Thinking] …
        *
@@ -417,13 +417,13 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
             {/* Hero — prompt textarea lớn, serif, làm điểm nhấn */}
             <div className="space-y-2">
               <label htmlFor={aiPromptId} className="text-[11px] font-medium text-slate-500">
-                Prompt · Ngữ cảnh buổi học
+                Prompt · Ngữ cảnh phiên điều trị
               </label>
               <Textarea
                 id={aiPromptId}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="Dán objectives + agenda của buổi học, hoặc ghi chú tình trạng bệnh nhân muốn kiểm tra..."
+                placeholder="Dán objectives + agenda của phiên điều trị, hoặc ghi chú tình trạng bệnh nhân muốn kiểm tra..."
                 rows={5}
                 className="resize-y text-[18px] leading-relaxed"
               />

@@ -134,7 +134,7 @@ export function SchedulePage() {
    * Bấm ô TRỐNG trên lịch → mở form tạo buổi hẹn mới ở giờ đó.
    *
    * VÌ SAO CẦN: trước đây `/therapist/schedule` KHÔNG có đường tạo nào — đường
-   * duy nhất là `/therapist/clients` → drawer hồ sơ → "Tạo buổi học". Người dùng
+   * duy nhất là `/therapist/clients` → drawer hồ sơ → "Tạo phiên điều trị". Người dùng
    * nhìn lịch thấy chỗ trống thì không có cách nào đặt lịch ngay tại đó.
    *
    * `counselorId` phải gắn từ đầu — `detectConflictsForSession` lọc
@@ -176,13 +176,13 @@ export function SchedulePage() {
         { ...draft, id: undefined },
         {
           onSuccess: () => {
-            push('success', 'Đã tạo buổi học.')
+            push('success', 'Đã tạo phiên điều trị.')
             setCreateDraft(null)
             setModalOpen(false)
             resolve()
           },
           onError: (err) => {
-            push('danger', err?.message || 'Không tạo được buổi học.')
+            push('danger', err?.message || 'Không tạo được phiên điều trị.')
             reject(err)
           },
         },
@@ -195,7 +195,7 @@ export function SchedulePage() {
    */
   const handleSave = (patch) =>
     new Promise((resolve, reject) => {
-      const title = patch.title || 'buổi học'
+      const title = patch.title || 'phiên điều trị'
       const onSuccess = (result) => {
         push('success', `Đã cập nhật: ${title}`)
         const saved = Array.isArray(result) ? result[0] : result
@@ -216,11 +216,11 @@ export function SchedulePage() {
         { id },
         {
           onSuccess: () => {
-            push('info', 'Đã xoá buổi học khỏi lịch.')
+            push('info', 'Đã xoá phiên điều trị khỏi lịch.')
             resolve()
           },
           onError: (err) => {
-            push('danger', err?.message || 'Không xoá được buổi học.')
+            push('danger', err?.message || 'Không xoá được phiên điều trị.')
             reject(err)
           },
         },
@@ -245,7 +245,7 @@ export function SchedulePage() {
 
     updateSession(
       { id: sessionId, scheduledAt: newDate.toISOString() },
-      { onError: (err) => push('danger', err?.message || 'Không dời được buổi học.') },
+      { onError: (err) => push('danger', err?.message || 'Không dời được phiên điều trị.') },
     )
   }
 
@@ -373,7 +373,10 @@ export function SchedulePage() {
             </ScrollRegion>
           )}
           {view === 'list' && (
-            <ScrollRegion maxHeight="max-h-[calc(100vh-19rem)]" ariaLabel="Danh sách buổi học">
+            <ScrollRegion
+              maxHeight="max-h-[calc(100vh-19rem)]"
+              ariaLabel="Danh sách phiên điều trị"
+            >
               <ListView
                 sessions={visibleSessionList}
                 conflicts={visibleConflicts}

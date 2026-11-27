@@ -2,7 +2,7 @@
  * @file SchedulePage.createSlot.test — bấm ô trống trên lịch để tạo buổi hẹn.
  *
  * Trước đây `/therapist/schedule` KHÔNG có đường tạo: đường duy nhất là
- * `/therapist/clients` → drawer hồ sơ → "Tạo buổi học". Người dùng nhìn thấy
+ * `/therapist/clients` → drawer hồ sơ → "Tạo phiên điều trị". Người dùng nhìn thấy
  * chỗ trống trên lịch nhưng không đặt lịch được ngay tại đó.
  */
 
@@ -118,13 +118,13 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     expect(slots.length).toBeGreaterThan(0)
   })
 
-  it('bấm ô trống → mở form tạo buổi học mới', async () => {
+  it('bấm ô trống → mở form tạo phiên điều trị mới', async () => {
     renderPage()
 
     const slot = screen.getAllByLabelText('Tạo buổi hẹn lúc 09:00')[0]
     fireEvent.click(slot)
 
-    await waitFor(() => expect(screen.getByText('Tạo buổi học mới')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Tạo phiên điều trị mới')).toBeTruthy())
   })
 
   it('bấm ô trống → form tạo mở với ô "Khách hàng" là PICKER (không phải text input)', async () => {
@@ -132,7 +132,7 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
 
     fireEvent.click(screen.getAllByLabelText('Tạo buổi hẹn lúc 09:00')[0])
 
-    await waitFor(() => expect(screen.getByText('Tạo buổi học mới')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Tạo phiên điều trị mới')).toBeTruthy())
     expect(screen.getByRole('combobox', { name: /Khách hàng/ })).toBeTruthy()
   })
 
@@ -140,12 +140,12 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     renderPage()
 
     fireEvent.click(screen.getAllByLabelText('Tạo buổi hẹn lúc 09:00')[0])
-    await waitFor(() => expect(screen.getByText('Tạo buổi học mới')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Tạo phiên điều trị mới')).toBeTruthy())
 
     fireEvent.change(screen.getByLabelText(/Tiêu đề/), { target: { value: 'Buổi tư vấn' } })
-    fireEvent.click(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ }))
 
-    expect(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ })).toBeDisabled()
     expect(createSession).not.toHaveBeenCalled()
   })
 
@@ -153,7 +153,7 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     renderPage()
 
     fireEvent.click(screen.getAllByLabelText('Tạo buổi hẹn lúc 09:00')[0])
-    await waitFor(() => expect(screen.getByText('Tạo buổi học mới')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Tạo phiên điều trị mới')).toBeTruthy())
 
     // Mở picker → chọn 1 bệnh nhân.
     fireEvent.click(screen.getByRole('combobox', { name: /Khách hàng/ }))
@@ -161,12 +161,15 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     fireEvent.click(screen.getByRole('option', { name: /Minh Anh/ }))
 
     fireEvent.change(screen.getByLabelText(/Tiêu đề/), { target: { value: 'Buổi tư vấn' } })
-    fireEvent.click(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ }))
 
     expect(createSession).not.toHaveBeenCalled()
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /Chương trình điều trị/ })).not.toBeDisabled(),
+    )
     fireEvent.click(screen.getByRole('combobox', { name: /Chương trình điều trị/ }))
     fireEvent.click(await screen.findByRole('option', { name: 'CBT' }))
-    fireEvent.click(screen.getByRole('button', { name: /Tạo buổi học|Lưu/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ }))
     await waitFor(() => expect(createSession).toHaveBeenCalled())
     const [body] = createSession.mock.calls[0]
     expect(body.clientId).toBe('c1')

@@ -3,6 +3,7 @@ import {
   BarChart3,
   ClipboardList,
   LayoutDashboard,
+  Calendar,
   MessageCircle,
   Users,
 } from 'lucide-react'
@@ -25,6 +26,7 @@ export const SUPERVISOR_CORE_NAV = [
   { to: '/supervisor/queue', label: 'Hàng đợi yêu cầu', icon: ClipboardList },
   { to: '/supervisor/threads', label: 'Cảnh báo', icon: AlertTriangle },
   { to: '/supervisor/chat', label: 'Hội thoại giám sát', icon: MessageCircle },
+  { to: '/supervisor/sessions', label: 'Phiên điều trị', icon: Calendar },
   { to: '/supervisor/clients', label: 'Phân công tham vấn viên', icon: Users },
   { to: '/supervisor/reports', label: 'Báo cáo', icon: BarChart3 },
 ]

@@ -213,7 +213,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     // Empty messages
     expect(html).toContain('Chưa có phiên nào trong tuần này')
     expect(html).toContain('Chưa có dữ liệu PHQ-9')
-    expect(html).toContain('Chưa có chương trình giảng dạy nào được gán cho bệnh nhân')
+    expect(html).toContain('Chưa có chương trình điều trị nào được gán cho bệnh nhân')
   })
 
   it('loading state: "Tải..." ở các section có data, KPI hiển thị "—"', () => {

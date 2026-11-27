@@ -159,14 +159,14 @@ async function fetchRecipients(threadId) {
  * @returns {Promise<SendStrategy>}
  */
 export async function pickSendStrategy(thread, currentUserId) {
+  if (thread?.encryptionMode === 'plaintext')
+    return { kind: 'plaintext', reason: 'learning-session' }
   if (!thread) return { kind: 'plaintext', reason: 'no-key' }
 
   const isCounselor = thread.counselorId === currentUserId
   const isClient = thread.clientId === currentUserId
   const isSupervisor = thread.supervisorId === currentUserId
-  if (!isCounselor && !isClient && !isSupervisor) {
-    return { kind: 'plaintext', reason: 'no-key' }
-  }
+  const observer = !isCounselor && !isClient && !isSupervisor
 
   const [serverHasKey, vaultExists] = await Promise.all([
     fetchServerKeyStatus(currentUserId),
@@ -188,6 +188,11 @@ export async function pickSendStrategy(thread, currentUserId) {
 
   const myKeys = await loadPrivateKey(currentUserId)
   if (!myKeys) return { kind: 'plaintext', reason: 'no-key' }
+
+  // Observers can unwrap only messages for which the server grants their own wrap.
+  // Reading does not grant sending rights or require the peer to be online/keyed.
+  if (observer)
+    return { kind: 'encrypted', myKeys, myPubkeyId: myKeys.keyId, recipients: [], readOnly: true }
 
   const recipientData = await fetchRecipients(thread.id)
   if (!recipientData || recipientData.recipients.length === 0) {
@@ -234,6 +239,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
   const counselorId = thread?.counselorId
   const supervisorId = thread?.supervisorId
   const threadKind = thread?.kind
+  const encryptionMode = thread?.encryptionMode
 
   useEffect(() => {
     // Không có thread/user → không xác định được strategy. Giữ nguyên
@@ -248,6 +254,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
       counselorId,
       supervisorId,
       kind: threadKind,
+      encryptionMode,
     }
     pickSendStrategy(snapshot, currentUserId).then((next) => {
       if (!cancelled) setStrategy(next)
@@ -255,7 +262,16 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
     return () => {
       cancelled = true
     }
-  }, [threadId, currentUserId, clientId, counselorId, supervisorId, threadKind, resolveToken])
+  }, [
+    threadId,
+    currentUserId,
+    clientId,
+    counselorId,
+    supervisorId,
+    threadKind,
+    encryptionMode,
+    resolveToken,
+  ])
 
   /** Chạy lại việc xác định strategy (dùng sau khi mở khoá vault). */
   const refreshStrategy = useCallback(() => setResolveToken((n) => n + 1), [])
@@ -273,7 +289,8 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
    */
   const send = useCallback(
     (body, clientMessageId) => {
-      if (!socket || !connected || !thread) return { ok: false, status: 'offline' }
+      if (!socket || !connected || !thread || strategy.readOnly)
+        return { ok: false, status: 'offline' }
       if (strategy.kind === 'locked') {
         return { ok: false, status: 'locked' }
       }

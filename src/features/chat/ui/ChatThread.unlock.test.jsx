@@ -92,6 +92,20 @@ beforeEach(() => {
 })
 
 describe('ChatThread — vault đang khoá (fail-closed)', () => {
+  it('phòng eLearning gửi tin mà không hiện công cụ khóa', async () => {
+    sendMessage.mockReturnValue(true)
+    render(<ChatThread threadId="t-1" currentUserId="counselor-1" learningRoom />)
+    fireEvent.change(screen.getByTestId('chat-input'), {
+      target: { value: 'Trao đổi trong phiên' },
+    })
+    await waitFor(() => expect(screen.getByTestId('chat-send-button')).not.toBeDisabled())
+    expect(screen.queryByTestId('chat-unlock-gate')).toBeNull()
+    expect(screen.queryByTestId('chat-key-button')).toBeNull()
+    expect(screen.queryByTestId('chat-key-setup-banner')).toBeNull()
+    fireEvent.click(screen.getByTestId('chat-send-button'))
+    expect(sendMessage).toHaveBeenCalledWith('Trao đổi trong phiên', expect.any(String))
+    expect(apiFetch).not.toHaveBeenCalled()
+  })
   it('hiện cổng mở khoá và gợi ý tiếng Việt, không cho gửi plaintext', async () => {
     render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
 

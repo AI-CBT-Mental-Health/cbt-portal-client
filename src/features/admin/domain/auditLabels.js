@@ -93,8 +93,8 @@ const ENTITY_LABELS = {
   quiz_questions: 'Ngân hàng câu hỏi',
   quiz_assignment: 'Bài kiểm tra được giao',
 
-  treatment_curriculum: 'Chương trình giảng dạy',
-  treatment_curricula: 'Chương trình giảng dạy',
+  treatment_curriculum: 'Chương trình điều trị',
+  treatment_curricula: 'Chương trình điều trị',
   curriculum_template: 'Mẫu chương trình',
   enrollment: 'Ghi danh',
 

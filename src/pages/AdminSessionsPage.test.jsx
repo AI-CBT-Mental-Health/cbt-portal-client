@@ -155,7 +155,7 @@ describe('AdminSessionsPage — editorial + real data', () => {
     // 2 Select trigger (Radix render <button role="combobox">)
     expect(html).toContain('role="combobox"')
     expect(html).toContain('aria-label="Trạng thái"')
-    expect(html).toContain('aria-label="Chương trình giảng dạy"')
+    expect(html).toContain('aria-label="Chương trình điều trị"')
     // SelectContent (Portal) không render trong renderToString — text option
     // ("Tất cả trạng thái", "CBT Trầm cảm", ...) chỉ xuất hiện khi user mở popover
     // trên browser thật. Đã assert aria-label ở trên để chứng minh đúng trigger.

@@ -44,7 +44,7 @@ const ROW_BUTTON =
   'group h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-none px-4 py-3 text-left font-normal hover:bg-slate-900/[0.035] active:scale-[0.99] disabled:opacity-60'
 
 /**
- * @file AssignDialog — counselor giao chương trình giảng dạy / bài tập / quiz ngay trong
+ * @file AssignDialog — counselor giao chương trình điều trị / bài tập / quiz ngay trong
  * session chat, không phải mở trang courses riêng (đã bỏ `/therapist/courses`).
  *
  * UI dùng Shadcn primitives: `Dialog` + `Tabs` (3 tab) + `Card` + `Badge`.
@@ -79,7 +79,7 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
         <Button
           size="sm"
           variant="brand"
-          title="Giao chương trình giảng dạy, bài tập hoặc quiz cho bệnh nhân đang chat"
+          title="Giao chương trình điều trị, bài tập hoặc quiz cho bệnh nhân đang chat"
           data-testid="btn-assign-open"
         >
           <Send className="h-4 w-4" /> Giao bài
@@ -99,7 +99,7 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
         <Tabs defaultValue="curriculum" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="curriculum" data-testid="tab-curriculum">
-              <BookOpen className="h-3.5 w-3.5" /> Chương trình giảng dạy
+              <BookOpen className="h-3.5 w-3.5" /> Chương trình điều trị
             </TabsTrigger>
             <TabsTrigger value="quiz" data-testid="tab-quiz">
               <FileQuestion className="h-3.5 w-3.5" /> Quiz
@@ -177,7 +177,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
         enrollmentId: enrollment.id,
       })
     } catch (err) {
-      notify.error(err?.message || 'Không giao được chương trình giảng dạy.')
+      notify.error(err?.message || 'Không giao được chương trình điều trị.')
     } finally {
       setSubmitting(null)
     }
@@ -185,7 +185,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--color-muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải chương trình giảng dạy...
+        <Loader2 className="h-4 w-4 animate-spin" /> Đang tải chương trình điều trị...
       </div>
     )
   }
@@ -194,7 +194,7 @@ function CurriculumTab({ clientId, counselorId, onAssigned }) {
       <Card>
         <CardContent className="p-6 text-center">
           <p className="text-sm text-[var(--color-muted)]">
-            Bạn chưa có chương trình giảng dạy nào trong kho. Chuyển sang tab{' '}
+            Bạn chưa có chương trình điều trị nào trong kho. Chuyển sang tab{' '}
             <strong>Tạo nhanh</strong> để soạn mới.
           </p>
         </CardContent>
@@ -376,11 +376,11 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
   const handleSubmit = async (e) => {
     e?.preventDefault?.()
     if (!meta.title.trim()) {
-      notify.warning('Nhập tên chương trình giảng dạy trước.')
+      notify.warning('Nhập tên chương trình điều trị trước.')
       return
     }
     if (sessions.length === 0) {
-      notify.warning('Cần ít nhất 1 buổi học.')
+      notify.warning('Cần ít nhất 1 phiên điều trị.')
       return
     }
     if (submitting) return
@@ -423,7 +423,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
         enrollmentId: enrollment.id,
       })
     } catch (err) {
-      notify.error(err?.message || 'Không tạo được chương trình giảng dạy.')
+      notify.error(err?.message || 'Không tạo được chương trình điều trị.')
     } finally {
       setSubmitting(false)
     }
@@ -432,8 +432,8 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <p className="text-xs text-[var(--color-muted)]">
-        Soạn giáo trình rút gọn rồi tự động giao cho bệnh nhân — bạn có thể sửa chi tiết sau từ
-        trang chương trình.
+        Soạn chương trình điều trị rút gọn rồi tự động giao cho bệnh nhân — bạn có thể sửa chi tiết
+        sau từ trang chương trình.
       </p>
 
       {/* Step 1: metadata */}
@@ -444,7 +444,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="qc-title" className="text-xs font-medium">
-            Tên chương trình giảng dạy <span className="text-red-500">*</span>
+            Tên chương trình điều trị <span className="text-red-500">*</span>
           </Label>
           <Input
             id="qc-title"
@@ -463,7 +463,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
             value={meta.summary}
             onChange={(e) => setMeta((m) => ({ ...m, summary: e.target.value }))}
             rows={2}
-            placeholder="Tóm tắt giúp bệnh nhân hiểu chương trình giảng dạy này nhằm mục đích gì..."
+            placeholder="Tóm tắt giúp bệnh nhân hiểu chương trình điều trị này nhằm mục đích gì..."
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -492,7 +492,7 @@ function CreateCurriculumTab({ clientId, counselorId, onAssigned }) {
         </div>
       </div>
 
-      {/* Step 2: buổi học */}
+      {/* Step 2: phiên điều trị */}
       <div className="space-y-2 rounded-2xl bg-slate-900/[0.035] p-4">
         <div className="flex items-baseline justify-between">
           <span className="text-[11px] font-semibold text-brand-700">Bước 2</span>

@@ -29,14 +29,14 @@ import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 
 /**
- * @file AdminCoursesMarketingPage — quản lý chương trình giảng dạy **landing** (marketing).
+ * @file AdminCoursesMarketingPage — quản lý chương trình điều trị **landing** (marketing).
  *
  * ## Vì sao tách khỏi `AdminCoursesPage`
  *
  * `AdminCoursesPage` quản lý **curriculum mẫu** (`treatment_curricula` với
  * `is_listing = 0`) — thư viện mà bác sĩ clone về khoá của mình.
  *
- * Trang này quản lý **chương trình giảng dạy landing** (`is_listing = 1`) — nội dung hiển
+ * Trang này quản lý **chương trình điều trị landing** (`is_listing = 1`) — nội dung hiển
  * thị trên trang chủ qua `GET /courses`. Cùng bảng DB nhưng khác mục đích,
  * khác bộ field, khác quyền (chỉ admin/supervisor được ghi).
  *
@@ -64,9 +64,9 @@ export function AdminCoursesMarketingPage() {
   const handleDelete = async (course) => {
     try {
       await deleteMut.mutateAsync({ id: course.id })
-      notify.success('Đã xoá chương trình giảng dạy.')
+      notify.success('Đã xoá chương trình điều trị.')
     } catch (err) {
-      notify.error(err?.message || 'Không xoá được chương trình giảng dạy.')
+      notify.error(err?.message || 'Không xoá được chương trình điều trị.')
     } finally {
       setPendingDelete(null)
     }
@@ -78,7 +78,7 @@ export function AdminCoursesMarketingPage() {
         <EditorialHero
           eyebrow="CMS"
           title="Quản lý"
-          em="chương trình giảng dạy landing"
+          em="chương trình điều trị landing"
           description="Chương trình trị liệu hiển thị trên trang chủ."
         />
         <Button
@@ -88,21 +88,21 @@ export function AdminCoursesMarketingPage() {
           className="rounded-full"
         >
           <Plus className="h-4 w-4" />
-          Thêm chương trình giảng dạy
+          Thêm chương trình điều trị
         </Button>
       </div>
 
       <EditorialSection
-        title="Danh sách chương trình giảng dạy"
-        meta={`${items.length} chương trình giảng dạy`}
+        title="Danh sách chương trình điều trị"
+        meta={`${items.length} chương trình điều trị`}
         animationDelay={120}
       >
         {isLoading ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy chương trình giảng dạy." />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy chương trình điều trị." />
         ) : items.length === 0 ? (
           <EditorialEmpty
             eyebrow="Mới."
-            message="Chưa có chương trình giảng dạy nào. Bấm 'Thêm chương trình giảng dạy' để bắt đầu."
+            message="Chưa có chương trình điều trị nào. Bấm 'Thêm chương trình điều trị' để bắt đầu."
           />
         ) : (
           <>
@@ -117,11 +117,7 @@ export function AdminCoursesMarketingPage() {
               isDeleting={bulk.isPending}
               itemLabel="chương trình"
             />
-            <EditorialRowList
-              stagger={140}
-              increment={50}
-              scroll="Danh sách chương trình giảng dạy"
-            >
+            <EditorialRowList stagger={140} increment={50} scroll="Danh sách chương trình điều trị">
               {items.map((c) => (
                 <EditorialRow key={c.id}>
                   <div className="flex items-center gap-4">
@@ -195,8 +191,8 @@ export function AdminCoursesMarketingPage() {
         open={!!pendingDelete}
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => handleDelete(pendingDelete)}
-        title="Xoá chương trình giảng dạy"
-        prompt={pendingDelete ? `Xoá chương trình giảng dạy "${pendingDelete.title}"?` : ''}
+        title="Xoá chương trình điều trị"
+        prompt={pendingDelete ? `Xoá chương trình điều trị "${pendingDelete.title}"?` : ''}
         hint="Chương trình sẽ biến mất khỏi tab “Chương trình trị liệu” ở trang chủ. Thao tác này không thể hoàn tác."
         confirmLabel="Xoá chương trình"
         pendingLabel="Đang xoá…"
@@ -226,7 +222,7 @@ function formatPrice(value) {
 }
 
 /**
- * Modal tạo/sửa chương trình giảng dạy landing.
+ * Modal tạo/sửa chương trình điều trị landing.
  *
  * `outcomes` nhập dạng text nhiều dòng → tách theo newline → gửi array (BE
  * serialize thành JSON string trong cột `ntext`). Ngược lại khi sửa, BE trả
@@ -270,7 +266,7 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
     ? [
         {
           id: form.imagePublicId || 'existing',
-          name: 'Ảnh chương trình giảng dạy',
+          name: 'Ảnh chương trình điều trị',
           url: form.image,
           publicId: form.imagePublicId,
           mime: 'image/*',
@@ -282,7 +278,7 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.title.trim()) {
-      notify.error('Vui lòng nhập tên chương trình giảng dạy.')
+      notify.error('Vui lòng nhập tên chương trình điều trị.')
       return
     }
     const outcomes = form.outcomesText
@@ -313,11 +309,11 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
       if (isNew) await createMut.mutateAsync(body)
       else await updateMut.mutateAsync({ id: initial.id, ...body })
       notify.success(
-        isNew ? 'Đã thêm chương trình giảng dạy.' : 'Đã cập nhật chương trình giảng dạy.',
+        isNew ? 'Đã thêm chương trình điều trị.' : 'Đã cập nhật chương trình điều trị.',
       )
       onClose()
     } catch (err) {
-      notify.error(err?.message || 'Không lưu được chương trình giảng dạy.')
+      notify.error(err?.message || 'Không lưu được chương trình điều trị.')
     }
   }
 
@@ -326,7 +322,7 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {isNew ? 'Thêm chương trình giảng dạy' : 'Sửa chương trình giảng dạy'}
+            {isNew ? 'Thêm chương trình điều trị' : 'Sửa chương trình điều trị'}
           </DialogTitle>
           <DialogDescription>
             Nội dung hiển thị trên tab "Chương trình trị liệu" ở trang chủ.
@@ -335,7 +331,7 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="ct">Tên chương trình giảng dạy *</Label>
+            <Label htmlFor="ct">Tên chương trình điều trị *</Label>
             <Input
               id="ct"
               value={form.title}
@@ -502,7 +498,7 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
                 onCheckedChange={(v) => update({ featured: v })}
               />
               <Label htmlFor="course-featured" className="text-[13px] font-normal text-slate-700">
-                Chương trình giảng dạy nổi bật
+                Chương trình điều trị nổi bật
               </Label>
             </div>
           </div>

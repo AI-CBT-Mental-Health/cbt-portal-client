@@ -119,7 +119,7 @@ function StudyContent({ content, onPreview }) {
       {objectives.length > 0 ? (
         <section aria-labelledby="study-objectives">
           <h3 id="study-objectives" className="text-sm font-semibold text-slate-900">
-            Mục tiêu buổi học
+            Mục tiêu phiên điều trị
           </h3>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-700" role="list">
             {objectives.map((o) => (

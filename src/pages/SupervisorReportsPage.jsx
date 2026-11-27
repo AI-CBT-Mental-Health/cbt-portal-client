@@ -127,7 +127,7 @@ export function SupervisorReportsPage() {
         eyebrow="Báo cáo"
         title="Hiệu suất"
         em="lâm sàng"
-        description="Hiệu suất điều trị, xu hướng PHQ-9, kết quả theo chương trình giảng dạy."
+        description="Hiệu suất điều trị, xu hướng PHQ-9, kết quả theo chương trình điều trị."
       />
 
       {/* KPIs — outcome tile leads, operational stats follow */}
@@ -225,19 +225,19 @@ export function SupervisorReportsPage() {
       </EditorialSection>
 
       {/* Curriculum outcomes */}
-      <EditorialSection title="Hiệu quả theo chương trình giảng dạy" animationDelay={420}>
+      <EditorialSection title="Hiệu quả theo chương trình điều trị" animationDelay={420}>
         {isLoading ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy hiệu quả chương trình giảng dạy." />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy hiệu quả chương trình điều trị." />
         ) : curriculumCompletion.length === 0 ? (
           <EditorialEmpty
             eyebrow="Trống."
-            message="Chưa có chương trình giảng dạy nào được gán cho bệnh nhân."
+            message="Chưa có chương trình điều trị nào được gán cho bệnh nhân."
           />
         ) : (
           <EditorialRowList
             stagger={440}
             increment={50}
-            scroll="Danh sách hiệu quả theo chương trình giảng dạy"
+            scroll="Danh sách hiệu quả theo chương trình điều trị"
           >
             {curriculumCompletion.map((c) => {
               const completionPct =

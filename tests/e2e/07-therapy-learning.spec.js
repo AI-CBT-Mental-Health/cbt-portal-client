@@ -83,6 +83,122 @@ for (const viewport of [
     ).toBe(true)
   })
 
+  test(`LMS: tìm chương trình, hủy có lý do và thẩm tra phiên (${viewport.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    let role = 'client'
+    let dropped = false
+    const reason = 'Cần thay đổi lịch sinh hoạt'
+    const program = (i) => ({
+      curriculum: { id: `course-${i}`, title: `Chương trình ${i}`, summary: 'Thực hành CBT' },
+      enrollment: {
+        id: `en-${i}`,
+        status: i === 0 && dropped ? 'dropped' : 'active',
+        progress: 0,
+        ...(i === 0 && dropped
+          ? { cancelledAt: '2026-11-27T01:00:00Z', cancellationReason: reason }
+          : {}),
+      },
+      sessions: [lesson(1, 'Buổi đầu')],
+      appointments: Array.from({ length: 4 }, (_, j) => ({
+        id: `a-${i}-${j}`,
+        courseId: `course-${i}`,
+        sessionNumber: 1,
+        scheduledAt: `2099-01-${String(j + 1).padStart(2, '0')}T01:00:00Z`,
+        durationMin: 50,
+        status: i === 0 && dropped ? 'cancelled' : 'scheduled',
+      })),
+    })
+    await page.route('**/api/v1/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+      let body = {}
+      if (path.endsWith('/auth/me'))
+        body = {
+          id: role === 'client' ? 'c-flow' : role === 'therapist' ? 't-flow' : 's-flow',
+          role,
+          nickname: 'Người dùng',
+        }
+      else if (path.endsWith('/auth/csrf')) body = { csrfToken: 'test-token' }
+      else if (path.endsWith('/sessions/learning/c-flow'))
+        body = {
+          client: { id: 'c-flow', nickname: 'Khách hàng' },
+          programs: Array.from({ length: 12 }, (_, i) => program(i)),
+          assignments: [],
+          quizzes: [],
+        }
+      else if (path.endsWith('/curricula/enrollments/en-0/cancel')) {
+        expect(route.request().postDataJSON().reason).toBe(reason)
+        dropped = true
+        body = { changed: true, enrollment: program(0).enrollment, cancelledSessionIds: ['a-0-0'] }
+      } else if (path.endsWith('/sessions/inspections'))
+        body = {
+          sessions: [
+            {
+              id: 'a-0-0',
+              courseTitle: 'Chương trình 0',
+              clientName: 'Khách hàng',
+              therapistName: 'Tham vấn viên',
+              sessionNumber: 1,
+              status: 'cancelled',
+              durationMin: 50,
+              scheduledAt: '2099-01-01T01:00:00Z',
+            },
+          ],
+          total: 1,
+        }
+      else if (path.endsWith('/sessions/inspections/a-0-0'))
+        body = {
+          session: {
+            id: 'a-0-0',
+            clientId: 'c-flow',
+            courseId: 'course-0',
+            sessionNumber: 1,
+            status: 'cancelled',
+            durationMin: 50,
+          },
+          curriculum: { title: 'Chương trình 0' },
+          client: { nickname: 'Khách hàng' },
+          therapist: { nickname: 'Tham vấn viên' },
+          enrollment: program(0).enrollment,
+          room: null,
+          calls: [
+            { id: 'call-1', startedAt: '2026-11-26T01:00:00Z', endedAt: '2026-11-26T01:01:00Z' },
+          ],
+          recordings: [],
+        }
+      await route.fulfill({ json: body })
+    })
+    await page.goto('/client/sessions')
+    const catalog = page.getByRole('region', { name: 'Danh sách chương trình', exact: true })
+    await expect(catalog).toBeVisible()
+    expect(await catalog.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    const appointments = page.getByRole('region', { name: 'Danh sách lịch hẹn', exact: true })
+    expect(await appointments.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    await page.getByRole('textbox', { name: 'Tìm chương trình' }).fill('Chương trình 0')
+    await expect(page.getByRole('heading', { name: 'Chương trình 1', exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Hủy chương trình', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Xác nhận hủy chương trình' })).toBeDisabled()
+    await page.getByLabel('Lý do hủy (bắt buộc)').fill(reason)
+    await page.getByRole('button', { name: 'Xác nhận hủy chương trình' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByText(`Lý do: ${reason}`)).toBeVisible()
+    role = 'therapist'
+    await page.goto('/therapist/clients/c-flow/courses/course-0')
+    await expect(page.getByText(`Lý do: ${reason}`)).toBeVisible()
+    role = 'supervisor'
+    await page.goto('/supervisor/sessions')
+    await page.getByRole('link', { name: /Chương trình 0 · Buổi 1/ }).click()
+    await expect(page.getByText(`Lý do: ${reason}`)).toBeVisible()
+    await expect(page.getByText('Phiên này chưa có phòng hội thoại được mở.')).toBeVisible()
+    await expect(page.getByText('Cuộc gọi này chưa có bản ghi âm.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Gọi thoại' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Giao bài tập' })).toHaveCount(0)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  })
+
   test(`LMS: chọn chương trình, chọn buổi và lưu chỉnh sửa (${viewport.width}px)`, async ({
     page,
   }) => {

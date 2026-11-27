@@ -15,9 +15,9 @@ vi.mock('react-router-dom', async () => {
 })
 
 /**
- * Chương trình giảng dạy landing (marketing) — 2 nguồn dữ liệu khác nhau:
+ * Chương trình điều trị landing (marketing) — 2 nguồn dữ liệu khác nhau:
  *  - `GET /courses` (public) trả `{ courses: [...] }`
- *  - `GET /content-admin/courses` (admin write path) trả chương trình giảng dạy đầy đủ.
+ *  - `GET /content-admin/courses` (admin write path) trả chương trình điều trị đầy đủ.
  *
  * Trang dùng hook generic `useContentAdmin('courses')` → list đọc public
  * endpoint, write đi qua `/content-admin/courses`.
@@ -86,13 +86,13 @@ function renderPage() {
   )
 }
 
-describe('AdminCoursesMarketingPage — quản lý chương trình giảng dạy landing', () => {
+describe('AdminCoursesMarketingPage — quản lý chương trình điều trị landing', () => {
   it('dùng hook generic với key "courses" (contract với BE)', () => {
     renderPage()
     expect(useContentAdminMock).toHaveBeenCalledWith('courses')
   })
 
-  it('render danh sách chương trình giảng dạy với title, category, level', () => {
+  it('render danh sách chương trình điều trị với title, category, level', () => {
     const html = renderPage()
     expect(html).toContain('CBT Trầm cảm')
     expect(html).toContain('CBT Lo âu')
@@ -100,23 +100,23 @@ describe('AdminCoursesMarketingPage — quản lý chương trình giảng dạy
     expect(html).toContain('Cơ bản')
   })
 
-  it('chương trình giảng dạy featured hiện badge "Nổi bật"', () => {
+  it('chương trình điều trị featured hiện badge "Nổi bật"', () => {
     expect(renderPage()).toContain('Nổi bật')
   })
 
-  it('format giá vi-VN; chương trình giảng dạy miễn phí hiện "Miễn phí"', () => {
+  it('format giá vi-VN; chương trình điều trị miễn phí hiện "Miễn phí"', () => {
     const html = renderPage()
     expect(html).toContain('1.200.000')
     expect(html).toContain('Miễn phí')
   })
 
-  it('meta hiển thị số lượng chương trình giảng dạy', () => {
+  it('meta hiển thị số lượng chương trình điều trị', () => {
     expect(renderPage()).toContain('2')
   })
 
-  it('render hero + nút thêm chương trình giảng dạy', () => {
+  it('render hero + nút thêm chương trình điều trị', () => {
     const html = renderPage()
-    expect(html).toContain('Thêm chương trình giảng dạy')
+    expect(html).toContain('Thêm chương trình điều trị')
     expect(html).toContain('Quản lý')
   })
 })
@@ -139,7 +139,7 @@ describe('AdminCoursesMarketingPage — loading & empty', () => {
         <mod.AdminCoursesMarketingPage />
       </MemoryRouter>,
     )
-    expect(html).toContain('Đang lấy chương trình giảng dạy')
+    expect(html).toContain('Đang lấy chương trình điều trị')
   })
 
   it('empty state', async () => {
@@ -159,6 +159,6 @@ describe('AdminCoursesMarketingPage — loading & empty', () => {
         <mod.AdminCoursesMarketingPage />
       </MemoryRouter>,
     )
-    expect(html).toContain('Chưa có chương trình giảng dạy nào')
+    expect(html).toContain('Chưa có chương trình điều trị nào')
   })
 })

@@ -177,7 +177,7 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
     <div>
       <p className="mb-4 text-sm leading-relaxed text-slate-600">
         Các mẫu worksheet để tham khảo và tìm ý tưởng thực hành CBT theo danh mục. Đây là danh mục
-        mô tả; bài cần làm và nộp cho buổi học nằm ở “Của tôi”.
+        mô tả; bài cần làm và nộp cho phiên điều trị nằm ở “Của tôi”.
       </p>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <Input
@@ -377,7 +377,7 @@ export function ClientExercisesPage({ embedded = false, scopedHomework, onOpenQu
       {embedded ? (
         <section className="cbt-surface sticky top-0 z-20 space-y-5 bg-white p-6">
           <div>
-            <h3 className="text-xl font-semibold text-slate-900">Bài tập & ôn tập</h3>
+            <h3 className="text-xl font-semibold text-slate-900">Bài tập trị liệu</h3>
             <p className="mt-2 text-sm text-slate-600">
               Bài được giao cho buổi này, thư viện thực hành và câu hỏi ôn tập.
             </p>
@@ -386,7 +386,7 @@ export function ClientExercisesPage({ embedded = false, scopedHomework, onOpenQu
         </section>
       ) : (
         <ClientPageHeader
-          title="Bài tập & ôn tập"
+          title="Bài tập trị liệu"
           description="Luyện tập đều đặn giúp những điều học trong buổi trị liệu thành thói quen."
         >
           {controls}

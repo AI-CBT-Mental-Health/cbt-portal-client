@@ -7,10 +7,10 @@
  * `console.log`. Nay thành wizard 3 bước thật:
  *
  *   1. Dựng bài        → QuizBuilder (soạn câu hỏi)
- *   2. Chọn bệnh nhân  → danh sách client + hạn nộp + chương trình/buổi học
+ *   2. Chọn bệnh nhân  → danh sách client + hạn nộp + chương trình/phiên điều trị
  *   3. Xác nhận        → tóm tắt trước khi giao
  *
- * Bài tập LUÔN đi kèm chương trình + buổi học của bệnh nhân (quy tắc lâm sàng
+ * Bài tập LUÔN đi kèm chương trình + phiên điều trị của bệnh nhân (quy tắc lâm sàng
  * xem `@/features/treatment/domain/homeworkPolicy.js`): mỗi bệnh nhân đang
  * chữa trị chương trình riêng, ở buổi riêng — nên bước 2 hiển thị chương trình
  * đang trị của từng người và khoá theo nó, bác sĩ không giao lệch.
@@ -74,7 +74,7 @@ const STEPS = [
  * @param {function} props.onSubmit - (quiz, assignment) => void
  * @param {object} props.courseContext - {
  *   title?, courseId?,
- *   sessions?,            // danh sách buổi để gợi ý (khi mở từ trang chương trình giảng dạy)
+ *   sessions?,            // danh sách buổi để gợi ý (khi mở từ trang chương trình điều trị)
  *   enrollment?,          // { courseId, sessionNumber } — gắn sẵn (khi mở từ lịch)
  *   clientId?,            // bệnh nhân duy nhất (khi mở từ buổi hẹn)
  * }
@@ -453,7 +453,7 @@ export function QuizAssignmentDialog({ open, onClose, onSubmit, courseContext })
 }
 
 /**
- * Chọn chương trình + buổi học cho 1 bệnh nhân.
+ * Chọn chương trình + phiên điều trị cho 1 bệnh nhân.
  *
  * Mặc định đã khoá theo chương trình đang trị (primary trong `rows`). Bác sĩ
  * vẫn đổi được khi bệnh nhân chuyển khoá giữa chừng, nhưng luôn thấy rõ họ
@@ -516,7 +516,7 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
         className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-muted)]"
       >
         <BookOpen className="h-3 w-3" aria-hidden="true" />
-        Buổi học
+        Phiên điều trị
       </label>
       <Select
         id={`${baseId}-session`}
@@ -545,7 +545,7 @@ function EnrollmentPicker({ rows, fallbackSessions, value, onChange, label }) {
 function NoEnrollmentHint() {
   return (
     <p className="text-[11px] text-amber-800">
-      Bệnh nhân mới chưa có lịch hẹn nào gắn chương trình. Hãy gán chương trình giảng dạy ở trang
+      Bệnh nhân mới chưa có lịch hẹn nào gắn chương trình. Hãy gán chương trình điều trị ở trang
       Lịch trước, hoặc giao bài không gắn buổi.
     </p>
   )

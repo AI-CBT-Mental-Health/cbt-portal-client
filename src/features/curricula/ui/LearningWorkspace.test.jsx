@@ -90,13 +90,13 @@ function open(therapist = true) {
 describe('learning workspace actions', () => {
   it('bounds the session list and exercise workspace with keyboard-accessible scroll regions', () => {
     open(false)
-    const sessions = screen.getByRole('region', { name: 'Danh sách buổi học' })
+    const sessions = screen.getByRole('region', { name: 'Danh sách phiên điều trị' })
     expect(sessions.tabIndex).toBe(0)
     expect(sessions.className).toContain('overflow-y-auto')
     expect(sessions.className).toContain('max-h-[min(70dvh,640px)]')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bài tập & ôn tập' }))
-    const exercises = screen.getByRole('region', { name: 'Bài tập và ôn tập của buổi' })
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
+    const exercises = screen.getByRole('region', { name: 'Bài tập trị liệu của phiên' })
     expect(exercises.tabIndex).toBe(0)
     expect(exercises.className).toContain('overflow-y-auto')
     expect(exercises.className).toContain('max-h-[min(70dvh,720px)]')
@@ -128,14 +128,14 @@ describe('learning workspace actions', () => {
   })
   it('shows assigned exercises and quiz results in the session', () => {
     open()
-    fireEvent.click(screen.getByRole('button', { name: 'Bài tập & ôn tập' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     expect(screen.getByText('Nhật ký')).toBeTruthy()
     expect(screen.getByText('Kiểm tra')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Giao bài tập' })).toBeTruthy()
   })
   it('lets clients open their quiz without editing the course', () => {
     open(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Bài tập & ôn tập' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     fireEvent.click(screen.getByRole('tab', { name: /Đã nộp/ }))
     fireEvent.click(screen.getByRole('button', { name: /Xem bài kiểm tra: Kiểm tra/ }))
     expect(screen.getByText('Đang làm q1')).toBeTruthy()

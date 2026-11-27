@@ -16,6 +16,7 @@ import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
 import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonWorksheet } from './LessonWorksheet'
+import { CancellationInfo } from './ProgramCatalog'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import {
@@ -122,12 +123,29 @@ export function LearningWorkspace({
           />
         </div>
       </div>
+      <CancellationInfo enrollment={enrollment} />
+      {enrollment.cancelledAt && (
+        <section className="cbt-surface p-5">
+          <h2 className="font-semibold">Lịch hẹn đã hủy</h2>
+          <ul className="mt-3 space-y-2 text-sm text-slate-600">
+            {appointments
+              .filter((a) => a.status === 'cancelled')
+              .map((a) => (
+                <li key={a.id}>
+                  Buổi {a.sessionNumber} · {new Date(a.scheduledAt).toLocaleString('vi-VN')}
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
         <aside className="cbt-surface overflow-hidden lg:sticky lg:top-4">
-          <h2 className="border-b p-5 text-sm font-semibold">Nội dung chương trình</h2>
+          <h2 className="border-b border-brand-200 p-5 text-sm font-semibold">
+            Nội dung chương trình
+          </h2>
           <ol
             role="region"
-            aria-label="Danh sách buổi học"
+            aria-label="Danh sách phiên điều trị"
             tabIndex={0}
             className="max-h-[min(70dvh,640px)] divide-y divide-slate-100 overflow-y-auto overscroll-contain ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
           >
@@ -183,9 +201,9 @@ export function LearningWorkspace({
                   aria-label="Nội dung buổi"
                 >
                   {[
-                    ['content', 'Học liệu', FileText],
+                    ['content', 'Nội dung trị liệu', FileText],
                     ['room', 'Phòng phiên', MessageCircle],
-                    ['assignments', 'Bài tập & ôn tập', BookOpen],
+                    ['assignments', 'Bài tập trị liệu', BookOpen],
                   ].map(([id, label, Icon]) => (
                     <Button
                       variant="ghost"
@@ -242,9 +260,17 @@ export function LearningWorkspace({
                       </Link>
                     )}
                   </section>
-                  {appointment && (
-                    <LearningSessionRoom key={appointment.id} sessionId={appointment.id} />
-                  )}
+                  {appointment &&
+                    (user?.role === 'supervisor' ? (
+                      <Link
+                        className="cbt-surface block p-5 font-semibold text-brand-700"
+                        to={`/supervisor/sessions/${encodeURIComponent(appointment.id)}`}
+                      >
+                        Thẩm tra chat, cuộc gọi và bản ghi của phiên →
+                      </Link>
+                    ) : (
+                      <LearningSessionRoom key={appointment.id} sessionId={appointment.id} />
+                    ))}
                 </>
               )}
               {tab === 'assignments' && user?.role === 'client' && !therapist ? (
@@ -257,7 +283,7 @@ export function LearningWorkspace({
                 ) : (
                   <div
                     role="region"
-                    aria-label="Bài tập và ôn tập của buổi"
+                    aria-label="Bài tập trị liệu của phiên"
                     tabIndex={0}
                     className="min-h-0 max-h-[min(70dvh,720px)] space-y-5 overflow-y-auto overscroll-contain rounded-2xl ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                   >
@@ -469,7 +495,7 @@ function LessonContent({ lesson }) {
   return (
     <div className="space-y-5">
       <section className="cbt-surface p-6 sm:p-8">
-        <h3 className="font-semibold">Mục tiêu buổi học</h3>
+        <h3 className="font-semibold">Mục tiêu phiên điều trị</h3>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           {lesson.objectives.map((o, i) => (
             <li key={i}>{o}</li>
@@ -488,18 +514,18 @@ function LessonContent({ lesson }) {
         </ol>
       </section>
       <section className="cbt-surface p-6 sm:p-8">
-        <h3 className="mb-5 font-semibold">Giáo án & hướng dẫn</h3>
+        <h3 className="mb-5 font-semibold">Kế hoạch can thiệp & hướng dẫn</h3>
         {lesson.lessonPlan ? (
           <div
             className="article-content"
             dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(lesson.lessonPlan) }}
           />
         ) : (
-          <p className="text-sm text-slate-500">Giáo án đang được chuẩn bị.</p>
+          <p className="text-sm text-slate-500">Kế hoạch can thiệp đang được chuẩn bị.</p>
         )}
       </section>
       <section className="cbt-surface p-6">
-        <h3 className="mb-4 font-semibold">Tài liệu học tập</h3>
+        <h3 className="mb-4 font-semibold">Tài liệu trị liệu</h3>
         {lesson.materials.map((m) => (
           <a
             key={m.url}

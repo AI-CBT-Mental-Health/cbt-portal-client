@@ -2,7 +2,7 @@
  * @file TherapistAssignmentsPage — trung tâm bài tập cho tham vấn viên.
  *
  * LÝ DO TÁCH RA KHỎI TRANG "CHƯƠNG TRÌNH GIẢNG DẠY":
- * Giao bài tập là việc độc lập với chương trình giảng dạy — tham vấn viên có thể giao bài
+ * Giao bài tập là việc độc lập với chương trình điều trị — tham vấn viên có thể giao bài
  * cho bệnh nhân bất kể bệnh nhân có đang theo chương trình nào hay không. Trước
  * đây nút giao chỉ nằm trong `/therapist/courses` nên tìm rất khó, và không
  * có chỗ nào xem lại "đã giao gì, ai làm được mấy điểm".
@@ -241,11 +241,11 @@ function AssignmentsBody({
           </div>
           <div className="max-w-[220px]">
             <Select value={courseId} onValueChange={setCourseId}>
-              <SelectTrigger aria-label="Lọc theo chương trình giảng dạy" className="w-full">
-                <SelectValue placeholder="— Mọi chương trình giảng dạy —" />
+              <SelectTrigger aria-label="Lọc theo chương trình điều trị" className="w-full">
+                <SelectValue placeholder="— Mọi chương trình điều trị —" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">— Mọi chương trình giảng dạy —</SelectItem>
+                <SelectItem value="">— Mọi chương trình điều trị —</SelectItem>
                 {curricula.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.shortTitle || c.title}
@@ -288,7 +288,7 @@ function ComposeTab({ onOpenWizard }) {
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-brand-900">Giao cho nhiều người</div>
           <p className="text-sm text-slate-700">
-            Ba bước: dựng bài, chọn khách hàng, xác nhận. Có hạn nộp và buổi học tương ứng.
+            Ba bước: dựng bài, chọn khách hàng, xác nhận. Có hạn nộp và phiên điều trị tương ứng.
           </p>
         </div>
         <Button variant="tinted" size="sm" onClick={onOpenWizard}>

@@ -1,9 +1,4 @@
-import {
-  Heart,
-  ShieldAlert,
-  TrendingUp,
-  Users,
-} from 'lucide-react'
+import { Heart, ShieldAlert, TrendingUp, Users } from 'lucide-react'
 
 import {
   EditorialCallout,
@@ -59,8 +54,7 @@ export function AdminReportsPage() {
   const curriculumCompletion = data?.curriculumCompletion ?? []
 
   /** Mod-severe + severe — tính tổng 2 bucket cuối cho callout high-risk. */
-  const highRisk =
-    (phq9Distribution[3]?.count ?? 0) + (phq9Distribution[4]?.count ?? 0)
+  const highRisk = (phq9Distribution[3]?.count ?? 0) + (phq9Distribution[4]?.count ?? 0)
 
   const totalPhq9 = phq9Distribution.reduce((sum, b) => sum + b.count, 0)
   const totalGrowth = growth6m.reduce((sum, g) => sum + g.value, 0)
@@ -69,8 +63,7 @@ export function AdminReportsPage() {
   const avgRate =
     curriculumCompletion.length > 0
       ? Math.round(
-          curriculumCompletion.reduce((sum, c) => sum + c.rate, 0) /
-            curriculumCompletion.length,
+          curriculumCompletion.reduce((sum, c) => sum + c.rate, 0) / curriculumCompletion.length,
         )
       : null
 
@@ -116,19 +109,20 @@ export function AdminReportsPage() {
       <EditorialHero
         title="Phân tích"
         em="lâm sàng"
-        description="Tăng trưởng người dùng, phân bố PHQ-9, completion rate theo chương trình giảng dạy và chỉ số khủng hoảng."
+        description="Tăng trưởng người dùng, phân bố PHQ-9, completion rate theo chương trình điều trị và chỉ số khủng hoảng."
       />
 
       {/* KPIs */}
-      <EditorialSection
-        title="Chỉ số tổng quan"
-        animationDelay={120}
-      >
+      <EditorialSection title="Chỉ số tổng quan" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {kpiCards.map((k) => {
             const Icon = k.Icon
             return (
-              <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+              <div
+                key={k.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
@@ -158,7 +152,11 @@ export function AdminReportsPage() {
             message="Chưa có lượt đăng ký nào trong 6 tháng gần nhất."
           />
         ) : (
-          <EditorialRowList stagger={240} increment={50} scroll="Danh sách tăng trưởng người dùng 6 tháng">
+          <EditorialRowList
+            stagger={240}
+            increment={50}
+            scroll="Danh sách tăng trưởng người dùng 6 tháng"
+          >
             {growth6m.map((d) => {
               const pct = Math.round((d.value / growthMax) * 100)
               return (
@@ -170,9 +168,7 @@ export function AdminReportsPage() {
                     >
                       {d.month}
                     </span>
-                    <span
-                      className="text-[20px] font-medium tabular-nums text-slate-900"
-                    >
+                    <span className="text-[20px] font-medium tabular-nums text-slate-900">
                       {d.value}
                     </span>
                     <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
@@ -198,10 +194,7 @@ export function AdminReportsPage() {
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy phân bố PHQ-9." />
         ) : totalPhq9 === 0 ? (
-          <EditorialEmpty
-            eyebrow="Mới."
-            message="Chưa có dữ liệu PHQ-9."
-          />
+          <EditorialEmpty eyebrow="Mới." message="Chưa có dữ liệu PHQ-9." />
         ) : (
           <>
             <EditorialRowList stagger={340} increment={50} scroll="Danh sách phân bố phq-9">
@@ -211,9 +204,7 @@ export function AdminReportsPage() {
                     <span className="w-44 shrink-0 text-[12px] font-medium text-slate-700">
                       {b.bucket}
                     </span>
-                    <span
-                      className="text-[20px] font-medium tabular-nums text-slate-900"
-                    >
+                    <span className="text-[20px] font-medium tabular-nums text-slate-900">
                       {b.count}
                       <span className="ml-2 text-sm text-slate-400">{b.percent}%</span>
                     </span>
@@ -242,29 +233,28 @@ export function AdminReportsPage() {
 
       {/* Curriculum Completion */}
       <EditorialSection
-        title="Tỷ lệ hoàn thành chương trình giảng dạy"
+        title="Tỷ lệ hoàn thành chương trình điều trị"
         meta={avgRate != null ? `Trung bình: ${avgRate}%` : undefined}
         animationDelay={420}
       >
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy tỷ lệ hoàn thành." />
         ) : curriculumCompletion.length === 0 ? (
-          <EditorialEmpty
-            eyebrow="Mới."
-            message="Chưa có lượt đăng ký nào trong hệ thống."
-          />
+          <EditorialEmpty eyebrow="Mới." message="Chưa có lượt đăng ký nào trong hệ thống." />
         ) : (
           <>
-            <EditorialRowList stagger={440} increment={50} scroll="Danh sách tỷ lệ hoàn thành chương trình giảng dạy">
+            <EditorialRowList
+              stagger={440}
+              increment={50}
+              scroll="Danh sách tỷ lệ hoàn thành chương trình điều trị"
+            >
               {curriculumCompletion.map((c) => (
                 <EditorialRow key={c.curriculumId}>
                   <div className="flex items-center gap-4">
                     <span className="w-44 shrink-0 text-[13px] font-medium text-slate-700">
                       {c.curriculumName}
                     </span>
-                    <span
-                      className="text-[20px] font-medium tabular-nums text-slate-900"
-                    >
+                    <span className="text-[20px] font-medium tabular-nums text-slate-900">
                       {c.completed}
                       <span className="ml-2 text-sm text-slate-400">
                         / {c.enrolled} ({c.rate}%)
@@ -285,7 +275,7 @@ export function AdminReportsPage() {
                 <EditorialCallout
                   tone="amber"
                   label="Cần xem lại"
-                  message="Một số chương trình giảng dạy có tỷ lệ hoàn thành dưới 50% — cần xem lại giáo trình và khối lượng bài tập."
+                  message="Một số chương trình điều trị có tỷ lệ hoàn thành dưới 50% — cần xem lại kế hoạch can thiệp và khối lượng bài tập."
                 />
               </div>
             )}

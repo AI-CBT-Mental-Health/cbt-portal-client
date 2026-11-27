@@ -8,7 +8,7 @@ import {
   UserX,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import {
   Button,
@@ -276,7 +276,7 @@ function ClientRow({ client, onReassign, onUnassign }) {
   const displayName = clientDisplayName(client)
   return (
     <EditorialRow>
-      <div className="flex items-center gap-4">
+      <div className="relative flex items-center gap-4">
         {/* Avatar theo severity color (đồng bộ TherapistClientsPage) */}
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium text-white"
@@ -287,13 +287,12 @@ function ClientRow({ client, onReassign, onUnassign }) {
 
         {/* Name + meta */}
         <div className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={() => navigate(`/supervisor/clients/${encodeURIComponent(client.id)}`)}
-            className="truncate rounded text-left text-[15px] font-semibold text-slate-900 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-600"
+          <Link
+            to={`/supervisor/clients/${encodeURIComponent(client.id)}`}
+            className="truncate rounded text-left text-[15px] font-semibold text-slate-900 after:absolute after:inset-0 after:content-[''] hover:text-brand-700 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-brand-600"
           >
             {displayName}
-          </button>
+          </Link>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
             {client.assignedCounselorId ? (
               <span className="truncate">
@@ -316,7 +315,7 @@ function ClientRow({ client, onReassign, onUnassign }) {
           {severityLabel(sev)}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="relative z-10 flex shrink-0 items-center gap-1.5">
           <SupervisorClientChatButton client={client} navigate={navigate} />
           {client.assignedCounselorId ? (
             <>

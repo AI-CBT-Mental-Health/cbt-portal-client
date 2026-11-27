@@ -8,7 +8,7 @@ export function LegacyExerciseRedirect() {
   if (assignmentId && isLoading)
     return (
       <p role="status" className="p-6">
-        Đang mở bài tập trong khóa học…
+        Đang mở bài tập trong chương trình điều trị…
       </p>
     )
   const assignment = data?.assignment

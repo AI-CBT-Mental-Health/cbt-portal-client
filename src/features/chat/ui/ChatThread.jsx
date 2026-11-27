@@ -76,6 +76,7 @@ export function ChatThread({
   authToken,
   localSystemMessages = [],
   readOnlyOverride = false,
+  learningRoom = false,
 }) {
   const [input, setInput] = useState('')
   const [showJumpButton, setShowJumpButton] = useState(false)
@@ -83,7 +84,13 @@ export function ChatThread({
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
 
-  const { data: thread } = useChatThread(threadId)
+  const { data: threadData } = useChatThread(threadId)
+  const isLearningRoom = learningRoom || threadData?.encryptionMode === 'plaintext'
+  const thread = useMemo(
+    () =>
+      isLearningRoom ? { ...threadData, id: threadId, encryptionMode: 'plaintext' } : threadData,
+    [threadData, threadId, isLearningRoom],
+  )
   const readOnly = readOnlyOverride || isObserverThread(thread)
   const { data: history, isLoading: historyLoading } = useChatHistory(threadId)
   const { data: systemEvents } = useSystemEvents(threadId)
@@ -103,7 +110,9 @@ export function ChatThread({
     send: sendE2E,
     refreshStrategy,
   } = useE2EChat(thread, currentUserId, socket, connected)
-  const { state: keyStatus, refresh: refreshKeyStatus } = useE2EKeyStatus(currentUserId)
+  const { state: keyStatus, refresh: refreshKeyStatus } = useE2EKeyStatus(
+    isLearningRoom ? null : currentUserId,
+  )
   const markReadMut = useMarkThreadRead()
   const viewerRole = useAuthStore((s) => s.user?.role || null)
 
@@ -120,10 +129,11 @@ export function ChatThread({
         senderRole: 'system',
         kind: 'system',
         subKind: ev.kind,
-        body:
-          ev.kind === 'quiz'
+        body: ev.title?.startsWith('Khách hàng đã hủy:')
+          ? ev.title
+          : ev.kind === 'quiz'
             ? `Đã giao quiz: ${ev.title}`
-            : `Đã giao chương trình giảng dạy: ${ev.title}`,
+            : `Đã giao chương trình điều trị: ${ev.title}`,
         linkTarget: ev.linkTarget,
         createdAt: ev.createdAt,
       })
@@ -296,7 +306,7 @@ export function ChatThread({
       <div
         ref={listRef}
         onScroll={handleScroll}
-        className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-5"
+        className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-6 sm:py-5"
         data-testid="chat-message-list"
       >
         {historyLoading && allMessages.length === 0 ? (
@@ -320,8 +330,9 @@ export function ChatThread({
               Bắt đầu <em className="not-italic text-brand-600">câu chuyện</em>.
             </h3>
             <p className="mt-3 max-w-md text-[14px] leading-relaxed text-slate-600">
-              Gửi tin nhắn đầu tiên — toàn bộ nội dung sẽ được mã hoá đầu cuối giữa bạn và bệnh
-              nhân, không ai khác đọc được.
+              {isLearningRoom
+                ? 'Trao đổi trong buổi hẹn. Nội dung được lưu cùng phiên để người tham gia và giám sát viên có quyền xem lại.'
+                : 'Gửi tin nhắn đầu tiên để bắt đầu cuộc trao đổi.'}
             </p>
             <div className="mt-6 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
               <span className="h-px w-8 bg-slate-300" />
@@ -396,7 +407,23 @@ export function ChatThread({
       </div>
 
       {readOnly ? (
-        <ObserverBanner thread={thread} />
+        <div className="space-y-2 border-t border-slate-900/[0.06] p-3">
+          <ObserverBanner thread={thread} />
+          {!isLearningRoom && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>
+                {strategy.kind === 'locked'
+                  ? 'Cần mở kho khóa để đọc tin mã hóa.'
+                  : strategy.kind === 'encrypted'
+                    ? 'Chỉ giải mã tin có khóa được cấp cho tài khoản của bạn.'
+                    : 'Tin không mã hóa có thể đọc trực tiếp; tin mã hóa cần khóa hợp lệ.'}
+              </span>
+              <Button variant="outline" size="sm" onClick={() => setKeyDialogOpen(true)}>
+                Mở / quản lý khóa E2E
+              </Button>
+            </div>
+          )}
+        </div>
       ) : (
         /* Input area — white with hairline, brand send button */
         <div
@@ -419,16 +446,18 @@ export function ChatThread({
                   </span>
                 )}
                 {/* Quản lý khoá ngay trong khung chat — không cần trang riêng. */}
-                <button
-                  type="button"
-                  onClick={() => setKeyDialogOpen(true)}
-                  className="inline-flex items-center gap-1 text-slate-500 transition-colors hover:text-brand-700"
-                  title="Quản lý khoá mã hoá E2E"
-                  data-testid="chat-key-button"
-                >
-                  <KeyRound className="h-2.5 w-2.5" aria-hidden="true" />
-                  Khoá E2E
-                </button>
+                {!isLearningRoom && (
+                  <button
+                    type="button"
+                    onClick={() => setKeyDialogOpen(true)}
+                    className="inline-flex items-center gap-1 text-slate-500 transition-colors hover:text-brand-700"
+                    title="Quản lý khoá mã hoá E2E"
+                    data-testid="chat-key-button"
+                  >
+                    <KeyRound className="h-2.5 w-2.5" aria-hidden="true" />
+                    Khoá E2E
+                  </button>
+                )}
               </div>
               <div className="flex items-center gap-2.5">
                 {vaultLocked && (
@@ -460,7 +489,7 @@ export function ChatThread({
             )}
 
             {/* Chưa thiết lập khoá E2E → mời thiết lập ngay tại chỗ. */}
-            {keyStatus.status === 'none' && !readOnly && (
+            {!isLearningRoom && keyStatus.status === 'none' && !readOnly && (
               <div
                 className="mb-2.5 flex flex-col gap-2 rounded-2xl border border-amber-200 bg-amber-50/60 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                 data-testid="chat-key-setup-banner"
@@ -500,7 +529,7 @@ export function ChatThread({
                 aria-label="Tin nhắn"
                 disabled={!connected}
                 maxLength={MAX_MESSAGE_BODY_LENGTH}
-                className="max-h-28 min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent px-0 py-1.5 leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
+                className="max-h-40 min-h-9 min-w-0 flex-1 resize-none overflow-x-hidden overflow-y-auto [overflow-wrap:anywhere] rounded-none border-0 bg-transparent px-0 py-1.5 leading-relaxed text-slate-900 placeholder:text-slate-400 focus-visible:ring-0 [field-sizing:content]"
                 rows={1}
                 data-testid="chat-input"
               />
@@ -522,15 +551,17 @@ export function ChatThread({
       )}
 
       {/* Trung tâm quản lý khoá E2E — thiết lập / mở khoá / khôi phục / xoay. */}
-      <ChatKeyDialog
-        open={keyDialogOpen}
-        onOpenChange={setKeyDialogOpen}
-        userId={currentUserId}
-        onKeyReady={() => {
-          refreshKeyStatus()
-          refreshStrategy()
-        }}
-      />
+      {!isLearningRoom && (
+        <ChatKeyDialog
+          open={keyDialogOpen}
+          onOpenChange={setKeyDialogOpen}
+          userId={currentUserId}
+          onKeyReady={() => {
+            refreshKeyStatus()
+            refreshStrategy()
+          }}
+        />
+      )}
     </div>
   )
 }

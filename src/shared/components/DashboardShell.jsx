@@ -132,8 +132,8 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
-  // Phase E — kho chương trình giảng dạy (kho chung + kho của tôi).
-  { to: '/therapist/courses', label: 'Kho chương trình giảng dạy', icon: GraduationCap },
+  // Phase E — kho chương trình điều trị (kho chung + kho của tôi).
+  { to: '/therapist/courses', label: 'Kho chương trình điều trị', icon: GraduationCap },
 ]
 
 const THERAPIST_SECONDARY_NAV = [
@@ -183,10 +183,10 @@ const ADMIN_NAV_GROUPS = [
     label: 'Đối tác & Tiếp thị',
     icon: Handshake,
     children: [
-      { to: '/admin/courses', label: 'Chương trình giảng dạy (mẫu)', icon: GraduationCap },
+      { to: '/admin/courses', label: 'Chương trình điều trị (mẫu)', icon: GraduationCap },
       {
         to: '/admin/courses-marketing',
-        label: 'Chương trình giảng dạy (landing)',
+        label: 'Chương trình điều trị (landing)',
         icon: GraduationCap,
       },
       { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
@@ -251,13 +251,13 @@ export function DashboardShell({ role }) {
   // Đọc từ store để component re-render khi user đổi (đăng nhập/đăng xuất),
   // thay vì đọc localStorage một lần rồi giữ giá trị cũ.
   const user = useAuthStore((s) => s.user)
-  useAppointmentNotifications(role === 'client' ? user?.id : null)
+  useAppointmentNotifications(['client', 'therapist'].includes(role) ? user?.id : null)
   const nav = ROLE_NAV[role] || { core: [], secondary: [] }
   const isStaff = role === 'therapist' || role === 'supervisor' || role === 'admin'
 
   // Lọc nav items theo `scope`:
   //  - 'active-thread' chỉ hiển thị khi counselor đang chat với 1 thread (vd
-  //    "Chương trình giảng dạy" — không có client = không có ngữ cảnh để giao chương trình giảng dạy).
+  //    "Chương trình điều trị" — không có client = không có ngữ cảnh để giao chương trình điều trị).
   //  - thiếu `scope` → luôn hiện.
   const activeThread = useActiveThreadStore((s) => s.activeThread)
   const hasActiveThread = !!activeThread

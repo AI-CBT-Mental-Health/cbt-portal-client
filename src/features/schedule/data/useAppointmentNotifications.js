@@ -14,6 +14,14 @@ export function useAppointmentNotifications(userId) {
       transports: ['polling', 'websocket'],
     })
     socket.on('notification:in_app', (notification) => {
+      if (notification.eventType === 'enrollment_cancelled') {
+        toast.info(
+          'Khách hàng đã hủy chương trình điều trị. Xem lý do trong chương trình của khách hàng.',
+        )
+        for (const key of ['learning', 'schedule', 'dashboard', 'chat'])
+          cache.invalidateQueries({ queryKey: [key] })
+        return
+      }
       if (notification.eventType !== 'session_confirmed') return
       const date = notification.data?.scheduledAt
       toast.info(

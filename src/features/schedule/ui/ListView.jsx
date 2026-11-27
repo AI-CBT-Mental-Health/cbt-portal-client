@@ -30,15 +30,15 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
       .map(([key, items]) => ({
         key,
         date: new Date(items[0].scheduledAt),
-        items: items.sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()),
+        items: items.sort(
+          (a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
+        ),
       }))
       .sort((a, b) => a.date.getTime() - b.date.getTime())
   }, [sessions])
 
   if (groups.length === 0) {
-    return (
-      <EditorialEmpty message="Chưa có buổi học nào trong khoảng thời gian này." />
-    )
+    return <EditorialEmpty message="Chưa có phiên điều trị nào trong khoảng thời gian này." />
   }
 
   return (
@@ -46,7 +46,12 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
       {groups.map((group) => (
         <div key={group.key} className="space-y-2">
           <h4 className="text-[15px] font-semibold capitalize text-slate-900">
-            {group.date.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            {group.date.toLocaleDateString('vi-VN', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
             <span className="ml-2 text-xs font-normal text-slate-500">
               · {group.items.length} buổi
             </span>

@@ -169,7 +169,12 @@ export function useUpdateSession() {
         method: 'PATCH',
         body: toSessionApiBody(body),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['learning-room'] }),
+        queryClient.invalidateQueries({ queryKey: ['learning'] }),
+      ]),
   })
 }
 

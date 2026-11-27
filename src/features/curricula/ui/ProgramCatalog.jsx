@@ -1,0 +1,292 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import {
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Progress,
+} from '@/components/ui'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
+import { useGridColumns } from '@/shared/hooks/useGridColumns'
+
+const PROGRAM_STATUS = {
+  pending: 'Chờ xác nhận',
+  active: 'Đang điều trị',
+  completed: 'Đã hoàn thành',
+  paused: 'Tạm dừng',
+  dropped: 'Đã hủy',
+}
+const APPOINTMENT_STATUS = {
+  scheduled: 'Đã lên lịch',
+  in_progress: 'Đang diễn ra',
+  completed: 'Đã hoàn thành',
+  cancelled: 'Đã hủy',
+  'no-show': 'Vắng mặt',
+}
+const dateLabel = (value) =>
+  value
+    ? new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+    : 'Chưa đặt giờ'
+function programAppointments(programs) {
+  return programs.flatMap((p) =>
+    (p.appointments || []).map((a) => ({
+      ...a,
+      courseId: p.curriculum.id,
+      courseTitle: p.curriculum.title,
+    })),
+  )
+}
+function isUpcoming(a, now = Date.now()) {
+  return (
+    ['scheduled', 'in_progress'].includes(a.status) &&
+    Date.parse(a.scheduledAt) + a.durationMin * 60000 > now
+  )
+}
+function Filter({ label, value, onChange, options }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label={label} className="sm:w-52">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {Object.entries(options).map(([id, text]) => (
+          <SelectItem key={id} value={id}>
+            {text}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+export function CancellationInfo({ enrollment }) {
+  if (!enrollment.cancelledAt) return null
+  return (
+    <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
+      <p className="font-semibold">Chương trình đã hủy · {dateLabel(enrollment.cancelledAt)}</p>
+      <p className="mt-1 whitespace-pre-wrap break-words">Lý do: {enrollment.cancellationReason}</p>
+      <p className="mt-1">
+        Người hủy: {enrollment.cancelledByName || 'Khách hàng'}
+        {enrollment.cancelledBy ? ` · ${enrollment.cancelledBy}` : ''}
+      </p>
+    </div>
+  )
+}
+export function ProgramOverview({ programs }) {
+  const appointments = programAppointments(programs)
+  const next = appointments
+    .filter((a) => isUpcoming(a))
+    .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))[0]
+  const stats = [
+    ['Đang điều trị', programs.filter((p) => p.enrollment.status === 'active').length],
+    ['Chương trình hoàn thành', programs.filter((p) => p.enrollment.status === 'completed').length],
+    ['Buổi đã hoàn thành', appointments.filter((a) => a.status === 'completed').length],
+  ]
+  return (
+    <section aria-label="Tổng quan chương trình" className="grid gap-4 sm:grid-cols-3">
+      {stats.map(([label, value]) => (
+        <div key={label} className="cbt-surface p-5">
+          <p className="text-sm text-slate-500">{label}</p>
+          <p className="mt-3 text-3xl font-semibold tabular-nums text-brand-700">{value}</p>
+        </div>
+      ))}
+      <div className="cbt-surface p-5 sm:col-span-3">
+        <p className="text-sm font-medium text-slate-500">Lịch hẹn gần nhất</p>
+        <p className="mt-2 font-semibold">
+          {next ? `${next.courseTitle} · Buổi ${next.sessionNumber}` : 'Chưa có lịch hẹn sắp tới'}
+        </p>
+        {next && (
+          <p className="mt-1 text-sm text-slate-600">
+            {dateLabel(next.scheduledAt)} · {next.durationMin} phút
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('all')
+  const columns = useGridColumns({ sm: 2 })
+  const filtered = programs.filter(
+    ({ curriculum: c, enrollment: e }) =>
+      (status === 'all' || e.status === status) &&
+      `${c.title} ${c.summary || ''}`
+        .toLocaleLowerCase('vi')
+        .includes(search.trim().toLocaleLowerCase('vi')),
+  )
+  return (
+    <section aria-label="Các chương trình điều trị" className="space-y-4">
+      <h2 className="text-xl font-semibold">Chương trình điều trị</h2>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Input
+          aria-label="Tìm chương trình"
+          placeholder="Tìm tên hoặc mô tả chương trình"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Filter
+          label="Trạng thái chương trình"
+          value={status}
+          onChange={setStatus}
+          options={{ all: 'Tất cả trạng thái', ...PROGRAM_STATUS }}
+        />
+      </div>
+      <div className="flex items-center justify-between text-sm text-slate-500">
+        <p>
+          {filtered.length} / {programs.length} chương trình
+        </p>
+        {(search || status !== 'all') && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSearch('')
+              setStatus('all')
+            }}
+          >
+            Xóa bộ lọc
+          </Button>
+        )}
+      </div>
+      {filtered.length ? (
+        <ScrollView
+          label="Danh sách chương trình"
+          height="min(65dvh, 640px)"
+          items={filtered}
+          columns={columns}
+          renderPage={(items) => (
+            <div className="grid gap-5 sm:grid-cols-2">
+              {items.map(({ curriculum: c, enrollment: e, sessions }) => (
+                <article key={e.id} className="cbt-surface flex min-w-0 flex-col gap-4 p-6">
+                  <p className="text-xs font-semibold text-brand-700">
+                    {PROGRAM_STATUS[e.status] || e.status}
+                  </p>
+                  <Link
+                    className="text-xl font-semibold hover:text-brand-700 focus-visible:outline-brand-600"
+                    to={`${base}/courses/${encodeURIComponent(c.id)}${mine ? '?tab=mine' : ''}`}
+                  >
+                    <h3>{c.title}</h3>
+                  </Link>
+                  <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-slate-500">
+                    {c.summary || 'Lộ trình được tham vấn viên xây dựng dành cho bạn.'}
+                  </p>
+                  <div className="flex justify-between text-xs text-slate-500">
+                    <span>{sessions.length} buổi</span>
+                    <span>{e.progress}% hoàn thành</span>
+                  </div>
+                  <Progress value={e.progress} aria-label={`Tiến độ ${c.title}`} />
+                  <CancellationInfo enrollment={e} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link
+                      className="text-sm font-semibold text-brand-700"
+                      to={`${base}/courses/${encodeURIComponent(c.id)}${mine ? '?tab=mine' : ''}`}
+                    >
+                      {['completed', 'dropped'].includes(e.status)
+                        ? 'Xem lại hành trình'
+                        : 'Vào chương trình'}{' '}
+                      →
+                    </Link>
+                    {canCancel && ['active', 'paused'].includes(e.status) && (
+                      <Button
+                        variant="ghost"
+                        className="text-rose-700"
+                        onClick={() => onCancel({ curriculum: c, enrollment: e })}
+                      >
+                        Hủy chương trình
+                      </Button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        />
+      ) : (
+        <p className="cbt-surface p-8 text-center text-slate-500">
+          {programs.length
+            ? 'Không tìm thấy chương trình phù hợp.'
+            : 'Chưa có chương trình điều trị được giao.'}
+        </p>
+      )}
+    </section>
+  )
+}
+export function AppointmentCatalog({ programs, base }) {
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('upcoming')
+  const filtered = programAppointments(programs)
+    .filter(
+      (a) =>
+        a.courseTitle.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')) &&
+        (status === 'all' ||
+          (status === 'upcoming'
+            ? isUpcoming(a)
+            : status === 'cancelled'
+              ? a.status === 'cancelled'
+              : a.status !== 'cancelled' && !isUpcoming(a))),
+    )
+    .sort((a, b) =>
+      status === 'upcoming'
+        ? Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt)
+        : Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt),
+    )
+  return (
+    <section aria-label="Lịch hẹn với tham vấn viên" className="cbt-surface space-y-4 p-6">
+      <h2 className="text-lg font-semibold">Lịch hẹn với tham vấn viên</h2>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Input
+          aria-label="Tìm lịch hẹn"
+          placeholder="Tìm theo chương trình"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Filter
+          label="Trạng thái lịch hẹn"
+          value={status}
+          onChange={setStatus}
+          options={{
+            upcoming: 'Sắp tới / đang diễn ra',
+            past: 'Đã kết thúc',
+            cancelled: 'Đã hủy',
+            all: 'Tất cả lịch hẹn',
+          }}
+        />
+      </div>
+      <p className="text-sm text-slate-500">{filtered.length} lịch hẹn</p>
+      {filtered.length ? (
+        <ScrollView
+          label="Danh sách lịch hẹn"
+          height="min(45dvh, 400px)"
+          items={filtered}
+          renderPage={(items) => (
+            <ul className="space-y-3">
+              {items.map((a) => (
+                <li key={a.id}>
+                  <Link
+                    className="block rounded-xl border p-4 transition-colors hover:bg-slate-50"
+                    to={`${base}/courses/${encodeURIComponent(a.courseId)}?sessionNumber=${a.sessionNumber}&appointmentId=${encodeURIComponent(a.id)}`}
+                  >
+                    <p className="font-medium">
+                      {a.courseTitle} · Buổi {a.sessionNumber}
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {dateLabel(a.scheduledAt)} · {a.durationMin} phút ·{' '}
+                      {APPOINTMENT_STATUS[a.status] || a.status}
+                      {a.status === 'scheduled' && !isUpcoming(a) ? ' · Đã qua giờ hẹn' : ''}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        />
+      ) : (
+        <p className="py-6 text-sm text-slate-500">Không có lịch hẹn phù hợp.</p>
+      )}
+    </section>
+  )
+}

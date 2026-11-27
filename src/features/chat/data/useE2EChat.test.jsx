@@ -103,6 +103,15 @@ beforeEach(() => {
 })
 
 describe('pickSendStrategy — phân biệt 3 trạng thái', () => {
+  it('phòng eLearning gửi trực tiếp dù kho khóa đang khóa', async () => {
+    hasVault.mockResolvedValue(true)
+    apiFetch.mockResolvedValue({ hasKey: true })
+    expect(
+      await pickSendStrategy({ ...THREAD, encryptionMode: 'plaintext' }, 'counselor-1'),
+    ).toEqual({ kind: 'plaintext', reason: 'learning-session' })
+    expect(apiFetch).not.toHaveBeenCalled()
+    expect(hasVault).not.toHaveBeenCalled()
+  })
   it('locked khi có vault record local nhưng chưa mở khoá', async () => {
     hasVault.mockResolvedValue(true)
     isVaultUnlocked.mockReturnValue(false)
@@ -157,6 +166,22 @@ describe('pickSendStrategy — phân biệt 3 trạng thái', () => {
     expect(strategy.myPubkeyId).toBe('key-1')
     expect(strategy.recipients).toHaveLength(2)
     expect(strategy.recipients[0].publicKey).toBeInstanceOf(Uint8Array)
+  })
+
+  it('allows an observer with unlocked keys to decrypt only and blocks sending', async () => {
+    hasVault.mockResolvedValue(true)
+    isVaultUnlocked.mockReturnValue(true)
+    routeApiFetch({ hasKey: { hasKey: true } })
+    loadPrivateKey.mockResolvedValue({ ...MY_KEYS, keyId: 'observer-key' })
+    const strategy = await pickSendStrategy(THREAD, 'observer-1')
+    expect(strategy.kind).toBe('encrypted')
+    expect(strategy.readOnly).toBe(true)
+    expect(strategy.recipients).toEqual([])
+    const socket = { emit: vi.fn() }
+    const { result } = renderHook(() => useE2EChat(THREAD, 'observer-1', socket, true))
+    await waitFor(() => expect(result.current.strategy.readOnly).toBe(true))
+    expect(result.current.send('forbidden', 'm1').ok).toBe(false)
+    expect(socket.emit).not.toHaveBeenCalled()
   })
 
   it('thread giám sát CŨNG được mã hoá đầu-cuối (client ↔ giám sát viên)', async () => {

@@ -1,11 +1,4 @@
-import {
-  Activity,
-  MessageSquare,
-  Search,
-  TrendingDown,
-  TrendingUp,
-  Video,
-} from 'lucide-react'
+import { Activity, MessageSquare, Search, TrendingDown, TrendingUp, Video } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -117,7 +110,7 @@ export function AdminSessionsPage() {
       <EditorialHero
         title="Phiên trị"
         em="liệu"
-        description="Tổng quan tất cả phiên trị liệu với filter lâm sàng theo trạng thái và chương trình giảng dạy."
+        description="Tổng quan tất cả phiên trị liệu với filter lâm sàng theo trạng thái và chương trình điều trị."
       />
 
       {/* KPIs */}
@@ -126,7 +119,11 @@ export function AdminSessionsPage() {
           {stats.map((k) => {
             const Icon = k.Icon
             return (
-              <div key={k.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+              <div
+                key={k.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
@@ -161,19 +158,23 @@ export function AdminSessionsPage() {
               </SelectTrigger>
               <SelectContent>
                 {STATUS_FILTER_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="min-w-[200px]">
             <Select value={filterCurriculum} onValueChange={setFilterCurriculum}>
-              <SelectTrigger aria-label="Chương trình giảng dạy" className="h-9 text-[13px]">
+              <SelectTrigger aria-label="Chương trình điều trị" className="h-9 text-[13px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {CURRICULUM_FILTER_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -193,10 +194,7 @@ export function AdminSessionsPage() {
         {isLoading ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách phiên." />
         ) : filtered.length === 0 ? (
-          <EditorialEmpty
-            eyebrow="Trống."
-            message="Không có phiên nào khớp bộ lọc."
-          />
+          <EditorialEmpty eyebrow="Trống." message="Không có phiên nào khớp bộ lọc." />
         ) : (
           <EditorialRowList stagger={340} increment={50} scroll="Danh sách phiên">
             {filtered.map((s) => {
@@ -211,12 +209,12 @@ export function AdminSessionsPage() {
 
                     {/* Client + counselor */}
                     <div className="min-w-0 w-40 shrink-0">
-                      <div
-                        className="truncate text-[14px] font-medium text-slate-900"
-                      >
+                      <div className="truncate text-[14px] font-medium text-slate-900">
                         {s.clientName ?? '—'}
                       </div>
-                      <div className="truncate text-[11px] text-slate-500">{s.counselorName ?? '—'}</div>
+                      <div className="truncate text-[11px] text-slate-500">
+                        {s.counselorName ?? '—'}
+                      </div>
                     </div>
 
                     {/* Curriculum */}

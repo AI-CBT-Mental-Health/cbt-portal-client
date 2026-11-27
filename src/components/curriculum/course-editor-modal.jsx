@@ -7,7 +7,7 @@
  * lâm sàng + course marketing). Sau khi gộp 2 hệ về 1 bảng
  * `treatment_curricula`, chỉ còn 5 nhóm thông tin thực sự dùng trong CBT:
  *
- *   1. **Tên chương trình giảng dạy** — `title`.
+ *   1. **Tên chương trình điều trị** — `title`.
  *   2. **Mục tiêu lâm sàng** — `summary` (mô tả ngắn chương trình dành cho
  *      bệnh nhân).
  *   3. **Mức độ PHQ-9** — `minSeverity` / `maxSeverity` (thang điểm, dùng để
@@ -94,7 +94,7 @@ const SPECIALTY_OPTIONS = [
   'Căng thẳng công việc',
 ]
 
-/** Một buổi học trống. KHÔNG có `homework` — xem header file. */
+/** Một phiên điều trị trống. KHÔNG có `homework` — xem header file. */
 function blankSession(number, durationMin) {
   return {
     number,
@@ -214,7 +214,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
   const handleSave = async () => {
     if (isSaving) return
     if (!draft.title.trim()) {
-      setError('Tên chương trình giảng dạy không được để trống.')
+      setError('Tên chương trình điều trị không được để trống.')
       return
     }
     const untitled = draft.sessions.filter((s) => !s.title.trim()).length
@@ -260,7 +260,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       onClose()
     } catch (err) {
       // Giữ modal mở để không mất phần đã nhập — lỗi hiển thị ngay dưới form.
-      setError(err?.message || 'Không lưu được chương trình giảng dạy.')
+      setError(err?.message || 'Không lưu được chương trình điều trị.')
     } finally {
       setIsSaving(false)
     }
@@ -284,11 +284,11 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         <div className="flex items-start justify-between border-b border-slate-900/[0.06] p-4">
           <div>
             <DialogTitle className="text-lg font-semibold tracking-[-0.01em]">
-              {isNew ? 'Soạn chương trình giảng dạy mới' : 'Chỉnh sửa chương trình giảng dạy'}
+              {isNew ? 'Soạn chương trình điều trị mới' : 'Chỉnh sửa chương trình điều trị'}
             </DialogTitle>
             <DialogDescription id={descId} className="mt-1 text-xs">
-              Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các buổi học. Bài tập giao riêng
-              cho từng bệnh nhân ở từng buổi.
+              Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các phiên điều trị. Bài tập giao
+              riêng cho từng bệnh nhân ở từng buổi.
             </DialogDescription>
           </div>
           <Button
@@ -305,10 +305,10 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
           {/* 1. Tên + 2. Mục tiêu lâm sàng */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold text-[var(--color-muted)]">Chương trình giảng dạy</h4>
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">Chương trình điều trị</h4>
             <div className="space-y-1.5">
               <label htmlFor={`${baseId}-name`} className="text-sm font-medium">
-                Tên chương trình giảng dạy
+                Tên chương trình điều trị
               </label>
               <Input
                 id={`${baseId}-name`}
@@ -510,7 +510,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
   )
 }
 
-/** Một buổi học có sẵn để sửa nhanh trong modal. */
+/** Một phiên điều trị có sẵn để sửa nhanh trong modal. */
 function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRemove }) {
   const objectives = session.objectives || []
   const agenda = session.agenda || []
@@ -573,7 +573,7 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
             </TabsTrigger>
             <TabsTrigger value="content" className="gap-1.5 text-xs">
               <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
-              Giáo án & tài liệu
+              Kế hoạch can thiệp & tài liệu
               {session.lessonPlan || session.materials?.length ? (
                 <>
                   <span className="ml-1 h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true" />
@@ -590,7 +590,7 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
               <div className="flex items-center justify-between">
                 <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
                   <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                  Mục tiêu buổi học
+                  Mục tiêu phiên điều trị
                 </legend>
                 <Button
                   variant="ghost"
@@ -603,7 +603,7 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
               </div>
               {objectives.length === 0 && (
                 <p className="text-xs italic text-[var(--color-muted)]">
-                  Chưa có mục tiêu — bệnh nhân sẽ không biết buổi học nhằm mục đích gì.
+                  Chưa có mục tiêu — bệnh nhân sẽ không biết phiên điều trị nhằm mục đích gì.
                 </p>
               )}
               <div className="space-y-1.5">
@@ -641,7 +641,7 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
               <div className="flex items-center justify-between">
                 <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
                   <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                  Chương trình buổi học (agenda)
+                  Chương trình phiên điều trị (agenda)
                 </legend>
                 <Button
                   variant="ghost"

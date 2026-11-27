@@ -40,7 +40,7 @@ import { useGridColumns } from '@/shared/hooks/useGridColumns'
 export function AdminCoursesPage() {
   const push = useToastStore((s) => s.push)
   // Phase E — admin quản lý KHO CHUNG (scope='global'). Kho riêng của từng bác
-  // sĩ không hiển thị ở đây; chương trình giảng dạy landing đọc qua endpoint `/courses`.
+  // sĩ không hiển thị ở đây; chương trình điều trị landing đọc qua endpoint `/courses`.
   const { data } = useCurricula({ scope: 'global' })
   const curricula = data?.curricula || []
 
@@ -105,16 +105,16 @@ export function AdminCoursesPage() {
                 },
               ]
         await createMutation.mutateAsync({ ...patch, sessions })
-        push('success', 'Đã tạo chương trình giảng dạy mới.')
+        push('success', 'Đã tạo chương trình điều trị mới.')
       } else {
         await updateMutation.mutateAsync({ id: editing.id, patch })
-        push('success', 'Đã lưu thay đổi chương trình giảng dạy.')
+        push('success', 'Đã lưu thay đổi chương trình điều trị.')
       }
       setEditing(null)
     } catch (err) {
       // Giữ modal mở — `CourseEditorModal` đã hiển thị lỗi qua prop `error`,
       // nhưng ta cũng đẩy toast để user có notification ngay cả khi đã đóng.
-      push('error', err?.message || 'Không lưu được chương trình giảng dạy.')
+      push('error', err?.message || 'Không lưu được chương trình điều trị.')
       throw err
     }
   }
@@ -125,9 +125,9 @@ export function AdminCoursesPage() {
     setDeletingId(null)
     try {
       await deleteMutation.mutateAsync(id)
-      push('success', 'Đã xoá chương trình giảng dạy.')
+      push('success', 'Đã xoá chương trình điều trị.')
     } catch (err) {
-      push('error', err?.message || 'Không xoá được chương trình giảng dạy.')
+      push('error', err?.message || 'Không xoá được chương trình điều trị.')
     }
   }
 
@@ -136,7 +136,7 @@ export function AdminCoursesPage() {
       await cloneMutation.mutateAsync(source)
       push('success', `Đã nhân bản "${source.title}".`)
     } catch (err) {
-      push('error', err?.message || 'Không nhân bản được chương trình giảng dạy.')
+      push('error', err?.message || 'Không nhân bản được chương trình điều trị.')
     }
   }
 
@@ -145,7 +145,7 @@ export function AdminCoursesPage() {
       <EditorialHero
         eyebrow="CMS"
         title="Quản lý"
-        em="giảng dạy"
+        em="điều trị"
         description="Thư viện mẫu treatment outline — tham vấn viên sẽ clone về khoá của mình."
       />
 
@@ -153,7 +153,7 @@ export function AdminCoursesPage() {
         <Alert variant="info">
           <p className="mb-1 font-semibold">Bạn là chủ sở hữu thư viện mẫu</p>
           <p>
-            Chương trình giảng dạy bạn thêm / sửa / xoá ở đây hiển thị cho mọi tham vấn viên ở tab{' '}
+            Chương trình điều trị bạn thêm / sửa / xoá ở đây hiển thị cho mọi tham vấn viên ở tab{' '}
             <strong>Thư viện mẫu</strong> (chế độ chỉ đọc). Khi tham vấn viên cần dùng trong phác đồ
             riêng, họ clone về khoá của mình — bản gốc của bạn không bị ảnh hưởng.
           </p>
@@ -161,7 +161,7 @@ export function AdminCoursesPage() {
       </EditorialSection>
 
       <EditorialSection
-        title="Chương trình giảng dạy mẫu"
+        title="Chương trình điều trị mẫu"
         animationDelay={220}
         meta={
           <div className="flex items-center gap-3">
@@ -174,19 +174,19 @@ export function AdminCoursesPage() {
               data-testid="admin-courses-add"
             >
               <Plus aria-hidden="true" />
-              Thêm chương trình giảng dạy mới
+              Thêm chương trình điều trị mới
             </Button>
           </div>
         }
       >
         {curricula.length === 0 ? (
           <Alert variant="info">
-            Chưa có curriculum nào. Bấm <strong>Thêm chương trình giảng dạy mới</strong> ở trên để
+            Chưa có curriculum nào. Bấm <strong>Thêm chương trình điều trị mới</strong> ở trên để
             bắt đầu.
           </Alert>
         ) : (
           <ScrollView
-            label="Danh sách chương trình giảng dạy mẫu"
+            label="Danh sách chương trình điều trị mẫu"
             height="min(70vh, 760px)"
             items={curricula}
             columns={gridColumns}
@@ -292,9 +292,9 @@ export function AdminCoursesPage() {
                       <ConfirmAction
                         open
                         onCancel={() => setDeletingId(null)}
-                        confirmLabel="Xoá chương trình giảng dạy"
+                        confirmLabel="Xoá chương trình điều trị"
                         prompt={`Xoá "${c.title}" khỏi thư viện mẫu?`}
-                        hint="Chương trình giảng dạy sẽ được xoá mềm — nếu đã có tham vấn viên sao chép về kho của họ, bản sao chép vẫn dùng được."
+                        hint="Chương trình điều trị sẽ được xoá mềm — nếu đã có tham vấn viên sao chép về kho của họ, bản sao chép vẫn dùng được."
                         onConfirm={handleConfirmDelete}
                         destructive
                       />

@@ -92,6 +92,15 @@ function isAllowedClientLink(linkTarget) {
 export function resolveSystemEventLink({ kind, linkTarget, viewerRole } = {}) {
   const eventKind = normalizeKind(kind)
   const role = typeof viewerRole === 'string' ? viewerRole : ''
+  // Durable course notices point to the exact client/course, translated for each viewer.
+  const course =
+    typeof linkTarget === 'string' &&
+    linkTarget.match(/^\/therapist\/clients\/([a-zA-Z0-9%_-]+)\/courses\/([a-zA-Z0-9%_-]+)$/)
+  if (course) {
+    if (role === 'client') return `/client/sessions/courses/${course[2]}`
+    if (role === 'therapist' || role === 'supervisor')
+      return `/${role}/clients/${course[1]}/courses/${course[2]}`
+  }
 
   // Client: ưu tiên link do backend gửi nếu nó trỏ tới route client thật.
   if (role === 'client') {

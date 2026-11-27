@@ -64,8 +64,10 @@ export function toIcs(sessions, options = {}) {
     lines.push(`UID:${s.id || `evt-${Date.now()}`}@cbt-portal.local`)
     lines.push(`DTSTAMP:${toIcsDateTime(new Date())}`)
     lines.push(`DTSTART:${toIcsDateTime(s.scheduledAt)}`)
-    lines.push(`DTEND:${toIcsDateTime(new Date(new Date(s.scheduledAt).getTime() + (s.duration || 60) * 60000))}`)
-    lines.push(`SUMMARY:${escapeIcs(s.title || 'Buổi học')}`)
+    lines.push(
+      `DTEND:${toIcsDateTime(new Date(new Date(s.scheduledAt).getTime() + (s.duration || 60) * 60000))}`,
+    )
+    lines.push(`SUMMARY:${escapeIcs(s.title || 'Phiên điều trị')}`)
     if (s.description || s.title) {
       lines.push(`DESCRIPTION:${escapeIcs(s.description || s.title)}`)
     }
@@ -77,7 +79,9 @@ export function toIcs(sessions, options = {}) {
     }
     lines.push(`ORGANIZER;CN=${escapeIcs(organizer)}:mailto:${organizer}`)
     if (s.clientName) {
-      lines.push(`ATTENDEE;CN=${escapeIcs(s.clientName)};ROLE=REQ-PARTICIPANT:mailto:${s.clientId || 'unknown'}@client.local`)
+      lines.push(
+        `ATTENDEE;CN=${escapeIcs(s.clientName)};ROLE=REQ-PARTICIPANT:mailto:${s.clientId || 'unknown'}@client.local`,
+      )
     }
     if (s.status) {
       const statusMap = {

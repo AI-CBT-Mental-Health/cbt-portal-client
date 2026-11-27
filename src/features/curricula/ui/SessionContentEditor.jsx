@@ -42,7 +42,7 @@ export function SessionContentEditor({ session, onChange }) {
           className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]"
         >
           <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
-          Giáo án / tài liệu học cho bệnh nhân
+          Kế hoạch can thiệp / tài liệu học cho bệnh nhân
         </label>
         <p className="text-[11px] text-[var(--color-muted)]">
           Bệnh nhân đọc nội dung này khi học và khi ôn lại buổi.
@@ -53,7 +53,7 @@ export function SessionContentEditor({ session, onChange }) {
           onChange={(html) => onChange({ lessonPlan: html })}
           placeholder="Soạn nội dung bài học: khái niệm chính, ví dụ, câu hỏi tự kiểm tra…"
           maxLength={LESSON_PLAN_MAX_CHARS}
-          ariaLabel={`Giáo án buổi ${session.number}`}
+          ariaLabel={`Kế hoạch can thiệp buổi ${session.number}`}
         />
       </div>
 

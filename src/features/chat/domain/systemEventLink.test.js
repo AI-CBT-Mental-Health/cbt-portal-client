@@ -77,6 +77,19 @@ describe('resolveSystemEventLink', () => {
     ).toBe('/therapist/courses?tab=personal')
   })
 
+  it('routes durable cancellation notices to the exact course for each viewer', () => {
+    const linkTarget = '/therapist/clients/client-1/courses/course-1'
+    expect(
+      resolveSystemEventLink({ kind: 'curriculum', linkTarget, viewerRole: 'therapist' }),
+    ).toBe(linkTarget)
+    expect(resolveSystemEventLink({ kind: 'curriculum', linkTarget, viewerRole: 'client' })).toBe(
+      '/client/sessions/courses/course-1',
+    )
+    expect(
+      resolveSystemEventLink({ kind: 'curriculum', linkTarget, viewerRole: 'supervisor' }),
+    ).toBe('/supervisor/clients/client-1/courses/course-1')
+  })
+
   it('supervisor → /supervisor/clients', () => {
     expect(resolveSystemEventLink({ kind: 'curriculum', viewerRole: 'supervisor' })).toBe(
       '/supervisor/clients',

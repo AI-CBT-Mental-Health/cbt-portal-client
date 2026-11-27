@@ -56,7 +56,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   // được hiện ở đây.
   const displayName = clientDisplayName(client)
 
-  // Pre-fill buổi học mới với client hiện tại: mặc định thứ Hai tuần sau 09:00
+  // Pre-fill phiên điều trị mới với client hiện tại: mặc định thứ Hai tuần sau 09:00
   // (tránh tạo buổi trong quá khứ / trùng giờ hiện tại). Counselor chỉ cần
   // sửa title + chọn curriculum nếu muốn.
   //
@@ -65,7 +65,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   // newSession.counselorId` so sánh `existing.counselorId === undefined`
   // (existing luôn có counselorId, draft thì null/undefined) → false → bị
   // loại hết → conflicts luôn `[]` → modal không hiện banner đỏ, nút
-  // "Tạo buổi học" không bị disable, bấm vẫn lưu bình thường dù trùng.
+  // "Tạo phiên điều trị" không bị disable, bấm vẫn lưu bình thường dù trùng.
   //
   // Đây là lý do vừa sửa modal xong mà vẫn tạo trùng được: modal logic
   // đúng, nhưng input vào modal sai.
@@ -76,7 +76,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
     start.setHours(9, 0, 0, 0)
     return {
       id: null,
-      title: `Buổi học với ${displayName}`,
+      title: `Phiên điều trị với ${displayName}`,
       description: '',
       scheduledAt: start.toISOString(),
       duration: 50,
@@ -97,10 +97,10 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       { ...patch, id: undefined },
       {
         onSuccess: () => {
-          push('success', `Đã tạo buổi học cho ${displayName}.`)
+          push('success', `Đã tạo phiên điều trị cho ${displayName}.`)
           setCreateOpen(false)
         },
-        onError: (err) => push('danger', err?.message || 'Không tạo được buổi học.'),
+        onError: (err) => push('danger', err?.message || 'Không tạo được phiên điều trị.'),
       },
     )
 
@@ -136,7 +136,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
             onClick={() => setCreateOpen(true)}
             data-testid="create-session-button"
           >
-            <CalendarPlus aria-hidden="true" /> Tạo buổi học
+            <CalendarPlus aria-hidden="true" /> Tạo phiên điều trị
           </Button>
         </div>
       }
@@ -189,15 +189,15 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
 
         {/* Thống kê bài tập */}
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label="Buổi học" value={d.sessions.length} />
+          <Stat label="Phiên điều trị" value={d.sessions.length} />
           <Stat label="Bài đã nộp" value={`${d.completedCount}/${d.assignments.length}`} />
           <Stat label="Điểm trung bình" value={d.avgScore != null ? `${d.avgScore}%` : '—'} />
         </div>
 
-        {/* Buổi học gần đây */}
-        <Section title="Buổi học gần đây" icon={<Calendar className="h-4 w-4" />}>
+        {/* Phiên điều trị gần đây */}
+        <Section title="Phiên điều trị gần đây" icon={<Calendar className="h-4 w-4" />}>
           {d.sessions.length === 0 ? (
-            <Empty>Chưa có buổi học nào trên lịch.</Empty>
+            <Empty>Chưa có phiên điều trị nào trên lịch.</Empty>
           ) : (
             <ul className="space-y-1.5">
               {d.sessions.slice(0, 6).map((s) => (
@@ -269,9 +269,9 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
           )}
         </Section>
 
-        {/* Chương trình giảng dạy đang theo */}
+        {/* Chương trình điều trị đang theo */}
         {d.courses.length > 0 && (
-          <Section title="Chương trình giảng dạy đang theo" icon={<BookOpen className="h-4 w-4" />}>
+          <Section title="Chương trình điều trị đang theo" icon={<BookOpen className="h-4 w-4" />}>
             <div className="flex flex-wrap gap-1.5">
               {d.courses.map((c) => (
                 // Phase E — route per-id `/therapist/courses/:id` đã bỏ (trang chỉ
@@ -305,7 +305,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   )
 }
 
-/** Modal tạo buổi học pre-filled cho client trong drawer.
+/** Modal tạo phiên điều trị pre-filled cho client trong drawer.
  *
  * Nhận `allSessions` từ drawer (đã được lọc theo counselor đang đăng nhập qua
  * `useScheduleSessions` ở `TherapistClientsPage`) để detector so được với

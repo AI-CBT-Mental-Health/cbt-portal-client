@@ -1,5 +1,5 @@
 /**
- * @file TherapistCoursesPage — kho chương trình giảng dạy cho tham vấn viên (2 tab).
+ * @file TherapistCoursesPage — kho chương trình điều trị cho tham vấn viên (2 tab).
  *
  * ## Vì sao khôi phục trang này
  *
@@ -130,16 +130,16 @@ export function TherapistCoursesPage() {
                 },
               ]
         await createMutation.mutateAsync({ ...patch, sessions })
-        push('success', 'Đã tạo chương trình giảng dạy mới.')
+        push('success', 'Đã tạo chương trình điều trị mới.')
       } else {
         await updateMutation.mutateAsync({ id: editing.id, patch })
-        push('success', 'Đã lưu thay đổi chương trình giảng dạy.')
+        push('success', 'Đã lưu thay đổi chương trình điều trị.')
       }
       await queryClient.invalidateQueries({ queryKey: ['curricula', 'mine'] })
       setEditing(null)
     } catch (err) {
       // Giữ modal mở — `CourseEditorModal` tự hiển thị lỗi qua prop `error`.
-      push('error', err?.message || 'Không lưu được chương trình giảng dạy.')
+      push('error', err?.message || 'Không lưu được chương trình điều trị.')
       throw err
     }
   }
@@ -150,9 +150,9 @@ export function TherapistCoursesPage() {
     setDeletingId(null)
     try {
       await deleteMutation.mutateAsync(id)
-      push('success', 'Đã xoá chương trình giảng dạy.')
+      push('success', 'Đã xoá chương trình điều trị.')
     } catch (err) {
-      push('error', err?.message || 'Không xoá được chương trình giảng dạy.')
+      push('error', err?.message || 'Không xoá được chương trình điều trị.')
     }
   }
 
@@ -163,7 +163,7 @@ export function TherapistCoursesPage() {
       // Chuyển sang tab kho riêng để user thấy kết quả ngay.
       setTab('personal')
     } catch (err) {
-      push('error', err?.message || 'Không sao chép được chương trình giảng dạy.')
+      push('error', err?.message || 'Không sao chép được chương trình điều trị.')
     }
   }
 
@@ -172,7 +172,7 @@ export function TherapistCoursesPage() {
       <EditorialHero
         className="max-w-none"
         title="Chương trình"
-        em="giảng dạy"
+        em="điều trị"
         description="Sao chép từ kho chung hoặc tự soạn chương trình riêng để giao cho khách hàng."
         actions={
           <Button
@@ -225,15 +225,15 @@ export function TherapistCoursesPage() {
         }
       >
         {isLoading ? (
-          <EditorialEmpty eyebrow="Đang tải" message="Đang lấy danh sách chương trình giảng dạy." />
+          <EditorialEmpty eyebrow="Đang tải" message="Đang lấy danh sách chương trình điều trị." />
         ) : visible.length === 0 ? (
           <EditorialEmpty
             icon={Layers}
             eyebrow={isGlobalTab ? 'Kho chung trống' : 'Chưa có chương trình riêng'}
             message={
               isGlobalTab
-                ? 'Kho chung hiện chưa có chương trình giảng dạy nào.'
-                : 'Bạn chưa có chương trình giảng dạy riêng. Sao chép từ kho chung hoặc tự soạn mới.'
+                ? 'Kho chung hiện chưa có chương trình điều trị nào.'
+                : 'Bạn chưa có chương trình điều trị riêng. Sao chép từ kho chung hoặc tự soạn mới.'
             }
             cta={
               isGlobalTab ? null : (
@@ -276,9 +276,9 @@ export function TherapistCoursesPage() {
         <ConfirmAction
           open
           onCancel={() => setDeletingId(null)}
-          confirmLabel="Xoá chương trình giảng dạy"
-          prompt="Xoá chương trình giảng dạy khỏi kho của tôi?"
-          hint="Chương trình giảng dạy sẽ được xoá mềm — bệnh nhân đã giao vẫn xem được."
+          confirmLabel="Xoá chương trình điều trị"
+          prompt="Xoá chương trình điều trị khỏi kho của tôi?"
+          hint="Chương trình điều trị sẽ được xoá mềm — bệnh nhân đã giao vẫn xem được."
           onConfirm={handleConfirmDelete}
           destructive
         />

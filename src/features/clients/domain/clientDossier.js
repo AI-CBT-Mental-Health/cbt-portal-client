@@ -3,7 +3,7 @@
  *
  * VÌ SAO CẦN MODULE NÀY:
  * Thông tin của bệnh nhân nằm ở 4 nguồn khác nhau — `clients.json` (hồ sơ),
- * `schedule.json` (buổi học đã diễn ra), `quiz-assignments.json` (bài đã giao)
+ * `schedule.json` (phiên điều trị đã diễn ra), `quiz-assignments.json` (bài đã giao)
  * và `moods.json` (nhật ký cảm xúc). Drawer chi tiết cần tất cả, nhưng việc
  * ghép phải nằm ở domain chứ không ở component: (1) test được không cần DOM,
  * (2) 2 chỗ khác nhau cũng cần cùng cách tính.
@@ -106,13 +106,13 @@ export function buildRiskFlags(client, sessions = [], assignments = [], now = ne
     if (days > 21) {
       items.push({
         id: 'inactive',
-        text: `Đã ${days} ngày chưa có buổi học. Cân nhắc liên hệ chủ động trước khi bệnh nhân tự rút lui.`,
+        text: `Đã ${days} ngày chưa có phiên điều trị. Cân nhắc liên hệ chủ động trước khi bệnh nhân tự rút lui.`,
       })
     }
   } else {
     items.push({
       id: 'no-session',
-      text: 'Chưa có buổi học nào được ghi nhận trên lịch.',
+      text: 'Chưa có phiên điều trị nào được ghi nhận trên lịch.',
     })
   }
 
@@ -130,10 +130,7 @@ export function buildRiskFlags(client, sessions = [], assignments = [], now = ne
   // PHQ-9 từ 15 trở lên (vừa–nặng hoặc nặng) đều cần can thiệp an toàn tích cực
   // ở mỗi buổi, nên xếp ngang hàng "danger" chứ không phải chỉ "cảnh báo".
   const level =
-    needsSafetyWatch(client) || overdue.length > 0
-      ? 'danger'
-      : items.length > 0 ? 'warning'
-        : 'ok'
+    needsSafetyWatch(client) || overdue.length > 0 ? 'danger' : items.length > 0 ? 'warning' : 'ok'
 
   return { level, items }
 }

@@ -1,8 +1,11 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+
 import { TherapyLearningPage } from './TherapyLearningPage'
 
+const auth = vi.hoisted(() => ({ role: 'therapist' }))
 const fixture = {
   client: { id: 'c1', nickname: 'Bông', uniqueCode: '@bong' },
   assignments: [],
@@ -40,7 +43,7 @@ const fixture = {
 }
 vi.mock('@/features/curricula/data/useLearning', () => ({ useLearning: () => ({ data: fixture }) }))
 vi.mock('@/stores/authStore', () => ({
-  useAuthStore: (select) => select({ user: { id: 't1', role: 'therapist' } }),
+  useAuthStore: (select) => select({ user: { id: 't1', role: auth.role } }),
 }))
 vi.mock('@/features/curricula/data/useMyCurricula', () => ({
   useUpdateCurriculum: () => ({ mutateAsync: vi.fn() }),
@@ -53,18 +56,37 @@ vi.mock('@/features/curricula/ui/LearningSessionRoom', () => ({
 
 function open(path) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/therapist/clients/:clientId" element={<TherapyLearningPage />} />
-        <Route
-          path="/therapist/clients/:clientId/courses/:courseId"
-          element={<TherapyLearningPage />}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/supervisor/clients/:clientId" element={<TherapyLearningPage />} />
+          <Route
+            path="/supervisor/clients/:clientId/courses/:courseId"
+            element={<TherapyLearningPage />}
+          />
+          <Route path="/therapist/clients/:clientId" element={<TherapyLearningPage />} />
+          <Route
+            path="/therapist/clients/:clientId/courses/:courseId"
+            element={<TherapyLearningPage />}
+          />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 describe('client therapy learning journey', () => {
+  it('lets supervisors open a client program and read its lessons without editing', () => {
+    auth.role = 'supervisor'
+    open('/supervisor/clients/c1')
+    expect(screen.getByRole('link', { name: /Trầm cảm/ }).getAttribute('href')).toBe(
+      '/supervisor/clients/c1/courses/depression',
+    )
+    fireEvent.click(screen.getByRole('link', { name: /Trầm cảm/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Mô hình ABC/ }))
+    expect(screen.getByText('Học ABC')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
+    auth.role = 'therapist'
+  })
   it('lists parallel and completed treatments independently', () => {
     open('/therapist/clients/c1')
     expect(screen.getByRole('heading', { name: 'Trầm cảm' })).toBeTruthy()

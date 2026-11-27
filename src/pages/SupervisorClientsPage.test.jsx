@@ -127,6 +127,14 @@ describe('SupervisorClientsPage — filter mức độ', () => {
    * Quy tắc ẩn danh: giám sát viên thấy BIỆT DANH của client, không thấy tên
    * pháp lý. Chưa đặt biệt danh → fallback tên (đã mask ở BE cho therapist).
    */
+  it('links each client to their treatment programs and eLearning', () => {
+    renderPage()
+    expect(screen.getByRole('link', { name: 'Bông' })).toHaveAttribute(
+      'href',
+      '/supervisor/clients/c1',
+    )
+  })
+
   it('hiển thị biệt danh thay vì tên pháp lý', () => {
     renderPage()
     expect(screen.getByText('Bông')).toBeInTheDocument()

@@ -9,7 +9,11 @@ const state = vi.hoisted(() => ({
   loading: false,
   startCall: vi.fn(),
   hangup: vi.fn(),
+  endSession: vi.fn(),
   callState: { status: 'idle', threadId: null },
+}))
+vi.mock('@/features/schedule/data/useSchedule', () => ({
+  useUpdateSession: () => ({ mutate: state.endSession, isPending: false, error: null }),
 }))
 vi.mock('../data/useLearning', () => ({
   useLearningRoom: () => ({ data: state.room, error: state.error, isLoading: state.loading }),
@@ -56,6 +60,13 @@ describe('learning session room', () => {
     render(<LearningSessionRoom sessionId="s1" />)
     expect(screen.getByRole('button', { name: 'Gọi thoại' })).toBeDisabled()
     expect(screen.getByText('Chat chỉ đọc')).toBeTruthy()
+  })
+  it('requires therapist confirmation to end the session', () => {
+    render(<LearningSessionRoom sessionId="s1" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Kết thúc phiên' }))
+    expect(state.endSession).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận kết thúc' }))
+    expect(state.endSession).toHaveBeenCalledWith({ id: 's1', status: 'completed' })
   })
   it('hangs up when an active appointment closes', () => {
     state.room = { ...state.room, canInteract: false, status: 'closed' }

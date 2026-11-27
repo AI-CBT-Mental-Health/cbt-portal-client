@@ -81,7 +81,7 @@ export const ChatMessage = memo(function ChatMessage({
         data-testid="chat-message"
         data-message-own="true"
       >
-        <article className="relative max-w-[78%] rounded-2xl rounded-br-md bg-eduwell px-4 py-2.5 text-white shadow-glow-brand">
+        <article className="relative min-w-0 max-w-[78%] [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-eduwell px-4 py-2.5 text-white shadow-glow-brand">
           {isEncrypted && (
             <div
               className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-white/80"
@@ -156,7 +156,7 @@ export const ChatMessage = memo(function ChatMessage({
           </div>
         )}
 
-        <article className="relative max-w-[78%] rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
+        <article className="relative min-w-0 max-w-[78%] [overflow-wrap:anywhere] rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
           {/* Brand accent stripe on the left */}
           <span
             className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-eduwell"
@@ -230,7 +230,7 @@ function SystemMessage({ message, viewerRole }) {
     linkTarget: message.linkTarget,
     viewerRole,
   })
-  const linkLabel = message.body || (isQuiz ? 'Mở quiz' : 'Mở chương trình giảng dạy')
+  const linkLabel = message.body || (isQuiz ? 'Mở quiz' : 'Mở chương trình điều trị')
   const isClientViewer = viewerRole === 'client'
 
   return (

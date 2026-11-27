@@ -115,7 +115,7 @@ describe('buildRiskFlags', () => {
     expect(items.some((i) => i.id === 'inactive')).toBe(false)
   })
 
-  it('báo khi chưa có buổi học nào', () => {
+  it('báo khi chưa có phiên điều trị nào', () => {
     const { items } = buildRiskFlags(CLIENT, [], [], NOW)
     expect(items.some((i) => i.id === 'no-session')).toBe(true)
   })
@@ -153,7 +153,7 @@ describe('buildClientDossier', () => {
     expect(buildClientDossier({ client: null }, NOW)).toBeNull()
   })
 
-  it('gắn chương trình giảng dạy có buổi học tương ứng', () => {
+  it('gắn chương trình giảng dạy có phiên điều trị tương ứng', () => {
     const sessions = [
       { id: 's1', clientName: 'Nguyễn Minh Anh', courseId: 'curriculum-depression-001' },
     ]

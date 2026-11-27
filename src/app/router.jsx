@@ -60,6 +60,7 @@ import { SupervisorClientsPage } from '@/pages/SupervisorClientsPage'
 import { SupervisorDashboardPage } from '@/pages/SupervisorDashboardPage'
 import { SupervisorQueuePage } from '@/pages/SupervisorQueuePage'
 import { SupervisorReportsPage } from '@/pages/SupervisorReportsPage'
+import { SupervisorSessionsPage } from '@/pages/SupervisorSessionsPage'
 import { SupervisorThreadsPage } from '@/pages/SupervisorThreadsPage'
 import { TherapistClientsPage } from '@/pages/TherapistClientsPage'
 import { TherapistCoursesPage } from '@/pages/TherapistCoursesPage'
@@ -210,6 +211,8 @@ export const router = createBrowserRouter([
       { path: 'review', element: <Navigate to="/supervisor/queue" replace /> },
       { path: 'inbox', element: <Navigate to="/supervisor/queue" replace /> },
       { path: 'reports', element: <SupervisorReportsPage /> },
+      { path: 'sessions', element: <SupervisorSessionsPage /> },
+      { path: 'sessions/:sessionId', element: <SupervisorSessionsPage /> },
       { path: 'clients', element: <SupervisorClientsPage /> },
       { path: 'clients/:clientId', element: <TherapyLearningPage /> },
       { path: 'clients/:clientId/courses/:courseId', element: <TherapyLearningPage /> },

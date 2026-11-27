@@ -166,7 +166,7 @@ export function SessionDetailModal({
   const handleSave = async () => {
     if (isSaving) return
     if (!draft.title || !draft.title.trim()) {
-      setTitleError('Vui lòng nhập tiêu đề buổi học.')
+      setTitleError('Vui lòng nhập tiêu đề phiên điều trị.')
       return
     }
 
@@ -199,7 +199,9 @@ export function SessionDetailModal({
     //     giây trước khi BE rollback.
     if (conflicts.length > 0) {
       const reason = conflicts.map(formatConflictReason).join(' ')
-      setSaveError(`Không thể ${isCreating ? 'tạo' : 'lưu'} buổi học vì trùng lịch. ${reason}`)
+      setSaveError(
+        `Không thể ${isCreating ? 'tạo' : 'lưu'} phiên điều trị vì trùng lịch. ${reason}`,
+      )
       return
     }
 
@@ -209,7 +211,7 @@ export function SessionDetailModal({
       await onSave?.(draft)
       setMode('read')
     } catch (err) {
-      setSaveError(err?.message || 'Không lưu được buổi học. Thử lại.')
+      setSaveError(err?.message || 'Không lưu được phiên điều trị. Thử lại.')
     } finally {
       setIsSaving(false)
     }
@@ -227,7 +229,7 @@ export function SessionDetailModal({
       setConfirmDeleteOpen(false)
       onClose?.()
     } catch (err) {
-      setSaveError(err?.message || 'Không xoá được buổi học.')
+      setSaveError(err?.message || 'Không xoá được phiên điều trị.')
       setIsSaving(false)
     }
   }
@@ -236,7 +238,7 @@ export function SessionDetailModal({
 
   // Curriculum gắn với buổi hẹn đang soạn (dùng cho dropdown + xem trước).
   const linkedSession = findCurriculumForSession(draft, curriculaData)
-  // Chi tiết buổi học tương ứng sessionNumber, để xem trước tài liệu.
+  // Chi tiết phiên điều trị tương ứng sessionNumber, để xem trước tài liệu.
   const linkedSessionDetail = linkedSession
     ? (linkedSession.sessions || []).find((s) => s.number === (draft.sessionNumber || 1))
     : null
@@ -266,10 +268,10 @@ export function SessionDetailModal({
               <Calendar className="h-5 w-5 text-brand-600" aria-hidden="true" />
               <DialogTitle className="text-[17px] font-semibold leading-tight text-slate-900">
                 {mode === 'read'
-                  ? 'Chi tiết buổi học'
+                  ? 'Chi tiết phiên điều trị'
                   : isCreating
-                    ? 'Tạo buổi học mới'
-                    : 'Chỉnh sửa buổi học'}
+                    ? 'Tạo phiên điều trị mới'
+                    : 'Chỉnh sửa phiên điều trị'}
               </DialogTitle>
               <Badge
                 variant={
@@ -326,7 +328,7 @@ export function SessionDetailModal({
                   </InfoRow>
                 </div>
 
-                {/* Buổi học đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
+                {/* Phiên điều trị đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
                 {readPreview && <SessionPreview session={readPreview} />}
 
                 {session.clientId && session.courseId ? (
@@ -338,7 +340,7 @@ export function SessionDetailModal({
                     <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>
                       <span className="block text-sm font-semibold">
-                        Mở buổi học trong eLearning →
+                        Mở không gian trị liệu của phiên →
                       </span>
                       <span className="mt-1 block text-xs">
                         {readCurriculum?.title || 'Chương trình điều trị'} · Buổi{' '}
@@ -348,8 +350,8 @@ export function SessionDetailModal({
                   </Link>
                 ) : (
                   <p className="text-sm text-slate-500">
-                    Chưa gắn chương trình eLearning. Chọn “Chỉnh sửa” để gắn chương trình và buổi
-                    học.
+                    Chưa liên kết chương trình điều trị. Chọn “Chỉnh sửa” để liên kết chương trình
+                    và phiên học.
                   </p>
                 )}
 
@@ -463,7 +465,9 @@ export function SessionDetailModal({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-medium text-slate-500">Thời lượng</div>
+                      <div className="text-[11px] font-medium text-slate-500">
+                        Thời lượng dự kiến (phút)
+                      </div>
                       <div className="flex flex-wrap gap-1">
                         {[30, 45, 50, 60, 90].map((preset) => {
                           const isActive = draft.duration === preset
@@ -562,7 +566,7 @@ export function SessionDetailModal({
                   </div>
                 </div>
 
-                {/* Gắn buổi hẹn vào 1 buổi học trong curriculum để kiểm soát
+                {/* Gắn buổi hẹn vào 1 phiên điều trị trong curriculum để kiểm soát
                   nội dung dạy và cho người dùng xem trước tài liệu. */}
                 <div className="space-y-1.5">
                   <label htmlFor="sd-course" className="text-[11px] font-medium text-slate-500">
@@ -688,7 +692,7 @@ export function SessionDetailModal({
                             value={draft.notes || ''}
                             onChange={(e) => update({ notes: e.target.value })}
                             rows={3}
-                            placeholder="Mục tiêu buổi học, dặn dò đặc biệt, hoặc context cần nhớ…"
+                            placeholder="Mục tiêu phiên điều trị, dặn dò đặc biệt, hoặc context cần nhớ…"
                             className="text-sm"
                           />
                         </div>
@@ -756,11 +760,13 @@ export function SessionDetailModal({
                       !draft.sessionNumber
                     }
                     title={
-                      conflicts.length > 0 ? 'Buổi học đang trùng lịch với buổi khác' : undefined
+                      conflicts.length > 0
+                        ? 'Phiên điều trị đang trùng lịch với buổi khác'
+                        : undefined
                     }
                   >
                     <Save aria-hidden="true" />{' '}
-                    {isSaving ? 'Đang lưu…' : isCreating ? 'Tạo buổi học' : 'Lưu'}
+                    {isSaving ? 'Đang lưu…' : isCreating ? 'Tạo phiên điều trị' : 'Lưu'}
                   </Button>
                 </div>
               </>
@@ -773,10 +779,10 @@ export function SessionDetailModal({
         open={confirmDeleteOpen}
         onCancel={() => setConfirmDeleteOpen(false)}
         onConfirm={handleDelete}
-        title="Xoá buổi học"
+        title="Xoá phiên điều trị"
         prompt={`Xóa buổi "${session?.title || ''}"?`}
-        hint="Buổi học sẽ bị xoá khỏi lịch. Thao tác này không thể hoàn tác."
-        confirmLabel="Xoá buổi học"
+        hint="Phiên điều trị sẽ bị xoá khỏi lịch. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá phiên điều trị"
         pendingLabel="Đang xoá…"
         pending={isSaving}
         destructive
@@ -798,7 +804,7 @@ function InfoRow({ icon, label, children }) {
 }
 
 /**
- * Xem trước nội dung buổi học đã gắn: mục tiêu + phân bổ thời gian +
+ * Xem trước nội dung phiên điều trị đã gắn: mục tiêu + phân bổ thời gian +
  * tài liệu đính kèm. Cho người dùng biết buổi sắp tới dạy cái gì trước khi
  * vào học.
  *
@@ -858,7 +864,7 @@ function SessionPreview({ session }) {
 
       {objectives.length === 0 && agenda.length === 0 && attachments.length === 0 && (
         <p className="text-xs text-[var(--color-muted)]">
-          Buổi học này chưa có mục tiêu, agenda hay tài liệu.
+          Phiên điều trị này chưa có mục tiêu, agenda hay tài liệu.
         </p>
       )}
     </div>

@@ -85,6 +85,12 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   const viewerRole = useAuthStore((s) => s.user?.role || null)
   const [filter, setFilter] = useState(/** @type {'all' | 'unread' | 'assigned'} */ ('all'))
   const [search, setSearch] = useState('')
+  const [selectedSection, setSelectedSection] = useState(null)
+  const supervisorSection =
+    selectedSection ||
+    (allThreads?.find((thread) => thread.id === activeThreadId)?.kind === 'care'
+      ? 'care'
+      : 'supervision')
 
   const isClient = viewpoint === 'client'
   const isSupervisor = viewpoint === 'supervisor'
@@ -92,7 +98,9 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
   const query = search.trim().toLocaleLowerCase('vi')
   const messageSearch = useInboxMessageSearch(allThreads || [], isClient ? query : '')
   const threads = useMemo(() => {
-    const all = allThreads || []
+    const all = (allThreads || []).filter(
+      (thread) => !isSupervisor || thread.kind === supervisorSection,
+    )
     const filtered =
       filter === 'unread'
         ? all.filter((t) => unreadCountFor(t, viewpoint) > 0)
@@ -108,7 +116,16 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
         ? [{ ...thread, searchMatchTypes: matchTypes, searchMatchMessage: messageMatch }]
         : []
     })
-  }, [allThreads, filter, viewpoint, isClient, query, messageSearch.matches])
+  }, [
+    allThreads,
+    filter,
+    viewpoint,
+    isClient,
+    isSupervisor,
+    supervisorSection,
+    query,
+    messageSearch.matches,
+  ])
 
   // Total unread cho viewpoint hiện tại.
   //
@@ -163,6 +180,48 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="chat-inbox-list">
+      {isSupervisor && (
+        <>
+          <div
+            role="group"
+            aria-label="Loại hội thoại"
+            className="mx-3 mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1"
+          >
+            {[
+              ['supervision', 'Chat riêng'],
+              ['care', 'Quan sát điều trị'],
+            ].map(([kind, label]) => (
+              <Button
+                key={kind}
+                variant="ghost"
+                aria-pressed={supervisorSection === kind}
+                className={cn(
+                  'h-11 min-w-0 gap-1.5 rounded-lg px-2 text-xs',
+                  supervisorSection === kind
+                    ? 'bg-white font-semibold text-brand-700 shadow-sm hover:bg-white'
+                    : 'text-slate-500',
+                )}
+                onClick={() => {
+                  if (kind === supervisorSection) return
+                  setSelectedSection(kind)
+                  setFilter('all')
+                  setActiveThread(null)
+                }}
+              >
+                {label}
+                <span className="tabular-nums text-slate-400">
+                  {allThreads.filter((thread) => thread.kind === kind).length}
+                </span>
+              </Button>
+            ))}
+          </div>
+          <p className="px-4 pb-1 pt-2 text-xs leading-relaxed text-slate-500">
+            {supervisorSection === 'care'
+              ? 'Theo dõi hội thoại khách hàng và tham vấn viên · Chỉ đọc'
+              : 'Trao đổi riêng giữa bạn và khách hàng'}
+          </p>
+        </>
+      )}
       {isClient && (
         <div className="mx-3 mb-1 mt-2 flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 text-slate-400 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/15">
           <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -187,14 +246,20 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
           active={filter === 'all'}
           onClick={() => setFilter('all')}
           label="Tất cả"
-          count={allCount}
+          count={
+            isSupervisor
+              ? (allThreads || []).filter((thread) => thread.kind === supervisorSection).length
+              : allCount
+          }
         />
-        <FilterChip
-          active={filter === 'unread'}
-          onClick={() => setFilter('unread')}
-          label="Chưa đọc"
-          count={totalUnread}
-        />
+        {(!isSupervisor || supervisorSection === 'supervision') && (
+          <FilterChip
+            active={filter === 'unread'}
+            onClick={() => setFilter('unread')}
+            label="Chưa đọc"
+            count={totalUnread}
+          />
+        )}
         {!isClient && !isSupervisor && (
           <FilterChip
             active={filter === 'assigned'}
