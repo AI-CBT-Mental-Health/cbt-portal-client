@@ -58,15 +58,12 @@ function hrefsOf(menu) {
 }
 
 describe('DashboardShell — client top nav', () => {
-  it('chia thành 3 nhóm và đặt Bài viết trực tiếp trên header', () => {
+  it('chia thành 3 nhóm và không hiển thị Bài viết trên header', () => {
     renderClientShell()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
     expect(within(nav).getAllByRole('button', { expanded: false })).toHaveLength(3)
     expect(within(nav).getByRole('link', { name: /Bảng điều khiển/ })).toBeInTheDocument()
-    expect(within(nav).getByRole('link', { name: 'Bài viết' })).toHaveAttribute(
-      'href',
-      '/client/articles',
-    )
+    expect(within(nav).queryByRole('link', { name: 'Bài viết' })).toBeNull()
     expect(within(nav).queryByRole('link', { name: 'Bài tập & ôn tập' })).toBeNull()
     expect(within(nav).queryByRole('button', { name: 'Thực hành CBT' })).toBeNull()
   })

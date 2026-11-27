@@ -66,7 +66,6 @@ import { useAuthStore } from '@/stores/authStore'
 // Hồ sơ, thông báo và xoá tài khoản thuộc nhóm thiết lập trong avatar dropdown.
 const CLIENT_TOP_LEVEL_NAV = [
   { to: '/client/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
-  { to: '/client/articles', label: 'Bài viết', icon: Newspaper },
 ]
 
 /** Group "Đánh giá" — PHQ-9 intake, screening định kỳ, mood log. */

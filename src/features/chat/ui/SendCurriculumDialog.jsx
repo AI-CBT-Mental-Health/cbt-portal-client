@@ -18,6 +18,7 @@ import {
   Alert,
   Label,
   Skeleton,
+  Input,
 } from '@/components/ui'
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
@@ -28,6 +29,7 @@ import { useAuthStore } from '@/stores/authStore'
 
 export function SendCurriculumDialog({ course, onClose }) {
   const [clientId, setClientId] = useState('')
+  const [search, setSearch] = useState('')
   const [error, setError] = useState(null)
   const [sending, setSending] = useState(false)
   const navigate = useNavigate()
@@ -44,6 +46,25 @@ export function SendCurriculumDialog({ course, onClose }) {
       .filter((client) => client.assignedCounselorId === user?.id)
       .map((client) => ({ client, thread: threadsByClient.get(client.id) }))
   }, [clients, threads, user?.id])
+  const normalize = (value) =>
+    String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .trim()
+  const filteredRecipients = recipients.filter(({ client }) =>
+    normalize(
+      [
+        clientDisplayName(client),
+        client.id,
+        client.uniqueCode,
+        client.anonCode,
+        client.displayName,
+      ].join(' '),
+    ).includes(normalize(search)),
+  )
   const activeRecipient = recipients.find((recipient) => recipient.client.id === clientId)
   const addSystemEvent = useAddSystemEvent(activeRecipient?.thread?.id)
 
@@ -100,16 +121,30 @@ export function SendCurriculumDialog({ course, onClose }) {
             <Label htmlFor="send-curriculum-client" className="text-slate-700">
               Khách hàng được phân công
             </Label>
+            <Input
+              aria-label="Tìm khách hàng theo biệt danh hoặc mã định danh"
+              placeholder="Tìm theo biệt danh hoặc @mã định danh…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
             <Select value={clientId} onValueChange={setClientId}>
               <SelectTrigger id="send-curriculum-client">
-                <SelectValue placeholder="Chọn client" />
+                <SelectValue placeholder="Chọn khách hàng">
+                  {activeRecipient
+                    ? `${clientDisplayName(activeRecipient.client)}${activeRecipient.client.uniqueCode ? ` · ${activeRecipient.client.uniqueCode}` : ''}`
+                    : undefined}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {recipients.map(({ client }) => (
+                {filteredRecipients.map(({ client }) => (
                   <SelectItem key={client.id} value={client.id}>
                     {clientDisplayName(client)}
+                    {client.uniqueCode ? ` · ${client.uniqueCode}` : ''}
                   </SelectItem>
                 ))}
+                {!filteredRecipients.length && (
+                  <p className="p-3 text-sm text-slate-500">Không tìm thấy khách hàng phù hợp.</p>
+                )}
               </SelectContent>
             </Select>
           </div>
