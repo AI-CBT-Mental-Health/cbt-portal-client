@@ -47,11 +47,14 @@ import { cn } from '@/lib/utils'
 /**
  * @returns {import('react').ReactElement}
  */
-export function SubmissionInbox() {
+export function SubmissionInbox({ exerciseIds, clientId } = {}) {
   const [tab, setTab] = useState('pending')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
-  const { submissions, isLoading, isError, refetch } = useSubmissions()
+  const { submissions: allSubmissions, isLoading, isError, refetch } = useSubmissions()
+  const submissions = allSubmissions.filter(
+    (s) => (!clientId || s.clientId === clientId) && (!exerciseIds || exerciseIds.includes(s.id)),
+  )
   const gradeMutation = useGradeSubmission()
   const push = useToastStore((s) => s.push)
 

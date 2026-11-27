@@ -571,6 +571,9 @@ export function SessionDetailModal({
                   <Select
                     id="sd-course"
                     value={draft.courseId || ''}
+                    disabled={
+                      !draft.clientId || enrollmentsLoading || availableCurricula.length === 0
+                    }
                     onValueChange={(courseId) => {
                       update({
                         courseId,
@@ -583,7 +586,15 @@ export function SessionDetailModal({
                       id="sd-course"
                       className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
-                      <SelectValue placeholder="— Chưa gắn —" />
+                      <SelectValue
+                        placeholder={
+                          !draft.clientId
+                            ? 'Chọn khách hàng trước'
+                            : enrollmentsLoading
+                              ? 'Đang tải chương trình…'
+                              : 'Chọn chương trình đang điều trị'
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {availableCurricula.map((c) => (

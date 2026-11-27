@@ -68,7 +68,7 @@ export function AssignDialog({ threadId, clientId, counselorId, onAssigned }) {
       title: item.title,
       linkTarget:
         kind === 'quiz'
-          ? '/client/exercises'
+          ? '/client/sessions?tab=mine'
           : `/client/sessions?invitation=${encodeURIComponent(item.enrollmentId)}`,
     })
     onAssigned?.(item, kind)

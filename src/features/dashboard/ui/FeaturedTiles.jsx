@@ -28,7 +28,7 @@ const TILES = [
     image: dashboardImages.screening,
   },
   {
-    to: '/client/exercises',
+    to: '/client/sessions?tab=mine',
     label: 'Bài tập CBT',
     sub: 'Thực hành mỗi ngày',
     icon: BookOpen,

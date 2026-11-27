@@ -7,7 +7,6 @@ import {
   Newspaper,
   Calendar,
   GraduationCap,
-  FileText,
   User as UserIcon,
   UserPlus,
   AlertTriangle,
@@ -47,6 +46,7 @@ import {
 import { useLogout } from '@/features/auth/data/useAuth'
 import { VoiceCallProvider } from '@/features/chat/ui/VoiceCallProvider'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
+import { useAppointmentNotifications } from '@/features/schedule/data/useAppointmentNotifications'
 import { cn } from '@/lib/utils'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
@@ -131,7 +131,6 @@ const THERAPIST_CORE_NAV = [
   { to: '/therapist/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
   { to: '/therapist/chat', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/therapist/clients', label: 'Khách hàng', icon: Users },
-  { to: '/therapist/notes', label: 'Ghi chú', icon: FileText },
   { to: '/therapist/schedule', label: 'Lịch', icon: Calendar },
   // Phase E — kho chương trình giảng dạy (kho chung + kho của tôi).
   { to: '/therapist/courses', label: 'Kho chương trình giảng dạy', icon: GraduationCap },
@@ -252,6 +251,7 @@ export function DashboardShell({ role }) {
   // Đọc từ store để component re-render khi user đổi (đăng nhập/đăng xuất),
   // thay vì đọc localStorage một lần rồi giữ giá trị cũ.
   const user = useAuthStore((s) => s.user)
+  useAppointmentNotifications(role === 'client' ? user?.id : null)
   const nav = ROLE_NAV[role] || { core: [], secondary: [] }
   const isStaff = role === 'therapist' || role === 'supervisor' || role === 'admin'
 

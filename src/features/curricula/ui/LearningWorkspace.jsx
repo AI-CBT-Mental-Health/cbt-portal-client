@@ -33,6 +33,7 @@ import { mergeHomework } from '@/features/exercises/domain/homeworkNormalize'
 import { useAssignQuiz, useCreateQuiz } from '@/features/quiz/data/useQuizzes'
 import { toQuizApiBody } from '@/features/quiz/domain/quizSchema'
 import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
+import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
@@ -56,7 +57,17 @@ export function LearningWorkspace({
       ? 'assignments'
       : 'content',
   )
-  const [attemptId, setAttemptId] = useState(null)
+  const [attemptId, setAttemptId] = useState(() => {
+    const id = searchParams.get('assignmentId')
+    return quizzes.some(
+      (q) =>
+        q.id === id &&
+        q.courseId === curriculum.id &&
+        q.sessionNumber === (Number(searchParams.get('sessionNumber')) || sessions[0]?.number),
+    )
+      ? id
+      : null
+  })
   const [composing, setComposing] = useState(false)
   const [dueDate, setDueDate] = useState('')
   const [allowLateSubmission, setAllowLateSubmission] = useState(false)
@@ -253,7 +264,14 @@ export function LearningWorkspace({
                 )
               ) : tab === 'assignments' ? (
                 <section className="space-y-3 cbt-surface p-6">
-                  <h3 className="font-semibold">Bài tập của buổi</h3>
+                  <h3 className="font-semibold">Bài tập & chấm điểm của buổi</h3>
+                  {therapist && (
+                    <SubmissionInbox
+                      key={`${curriculum.id}-${lesson.number}`}
+                      clientId={client.id}
+                      exerciseIds={sessionAssignments.map((a) => a.id)}
+                    />
+                  )}
                   {quizzes
                     .filter(
                       (q) => q.courseId === curriculum.id && q.sessionNumber === lesson.number,
@@ -274,12 +292,13 @@ export function LearningWorkspace({
                           {q.score != null ? ` · ${q.score}/${q.maxScore}` : ''}
                         </p>
                         {!therapist && user?.role === 'client' && (
-                          <Link
+                          <button
+                            type="button"
                             className="mt-2 inline-block text-sm text-brand-700"
-                            to={`/client/exercises/quiz/${q.id}`}
+                            onClick={() => setAttemptId(q.id)}
                           >
                             Mở bài kiểm tra →
-                          </Link>
+                          </button>
                         )}
                       </div>
                     ))}

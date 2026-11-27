@@ -40,12 +40,10 @@ import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
 import { ClientCrisisSupportPage } from '@/pages/ClientCrisisSupportPage'
 import { LegacyCurriculumRedirect } from '@/pages/ClientCurriculumPage'
 import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
-import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientIntakePage } from '@/pages/ClientIntakePage'
 import { ClientMoodPage } from '@/pages/ClientMoodPage'
 import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
 import { ClientProfilePage } from '@/pages/ClientProfilePage'
-import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
 import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
 import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
@@ -54,6 +52,7 @@ import { CounselorChatThreadPage } from '@/pages/CounselorChatThreadPage'
 import { CounselorDetailPage } from '@/pages/CounselorDetailPage'
 import { CounselorsPage } from '@/pages/CounselorsPage'
 import { HomePage } from '@/pages/HomePage'
+import { LegacyExerciseRedirect } from '@/pages/LegacyExerciseRedirect'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -133,15 +132,12 @@ export const router = createBrowserRouter([
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
       { path: 'screening', element: <ClientScreeningPage /> },
-      { path: 'exercises', element: <ClientExercisesPage /> },
-      // Ôn tập tự do offline (sinh câu hỏi trên máy) — KHÁC bản chất với "bài
-      // được giao" nên vẫn giữ route riêng.
-      { path: 'quiz', element: <Navigate to="/client/exercises?tab=practice" replace /> },
-      // Bài kiểm tra được giao nằm chung với bài tập ở `/client/exercises`.
-      { path: 'exercises/quiz/:assignmentId', element: <ClientQuizAttemptPage /> },
-      // Bookmark cũ → về trang bài tập (gộp 2 nguồn).
-      { path: 'quizzes', element: <Navigate to="/client/exercises" replace /> },
-      { path: 'quizzes/:assignmentId', element: <ClientQuizAttemptPage /> },
+      // Liên kết cũ chuyển vào e-learning; bài tập chỉ hiển thị trong khóa học.
+      { path: 'exercises', element: <Navigate to="/client/sessions?tab=mine" replace /> },
+      { path: 'quiz', element: <Navigate to="/client/sessions?tab=mine" replace /> },
+      { path: 'exercises/quiz/:assignmentId', element: <LegacyExerciseRedirect /> },
+      { path: 'quizzes', element: <Navigate to="/client/sessions?tab=mine" replace /> },
+      { path: 'quizzes/:assignmentId', element: <LegacyExerciseRedirect /> },
       { path: 'articles', element: <ClientArticlesPage /> },
       { path: 'articles/:id', element: <ArticleDetailPage /> },
       { path: 'my-requests', element: <ClientMyRequestsPage /> },

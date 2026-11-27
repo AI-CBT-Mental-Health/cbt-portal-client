@@ -140,11 +140,43 @@ export function TherapyLearningPage() {
           <span>{data?.client?.totalSessions || 0} buổi đã hoàn thành</span>
         </section>
       )}
+      {user?.role === 'client' && (
+        <section aria-label="Lịch hẹn với tham vấn viên" className="cbt-surface space-y-4 p-6">
+          <h2 className="text-lg font-semibold">Lịch hẹn với tham vấn viên</h2>
+          {programs
+            .flatMap((p) =>
+              p.appointments
+                .filter((a) => a.status !== 'cancelled')
+                .map((a) => ({ ...a, courseTitle: p.curriculum.title })),
+            )
+            .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+            .map((a) => (
+              <Link
+                key={a.id}
+                className="block rounded-xl border p-4 hover:bg-slate-50"
+                to={`${base}/courses/${encodeURIComponent(a.courseId)}?sessionNumber=${a.sessionNumber}&appointmentId=${encodeURIComponent(a.id)}`}
+              >
+                <p className="font-medium">
+                  {a.courseTitle} · Buổi {a.sessionNumber}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {new Date(a.scheduledAt).toLocaleString('vi-VN')} · {a.durationMin} phút ·{' '}
+                  {a.status === 'completed' ? 'Đã hoàn thành' : 'Đã lên lịch'}
+                </p>
+              </Link>
+            ))}
+          {!programs.some((p) => p.appointments.some((a) => a.status !== 'cancelled')) && (
+            <p className="text-sm text-slate-500">
+              Bạn chưa có lịch hẹn. Lịch mới từ tham vấn viên sẽ hiển thị tại đây.
+            </p>
+          )}
+        </section>
+      )}
       <section aria-label="Các chương trình điều trị" className="grid gap-5 sm:grid-cols-2">
         {programs.map(({ curriculum: c, enrollment: e, sessions }) => (
           <Link
             key={e.id}
-            to={`${base}/courses/${encodeURIComponent(c.id)}`}
+            to={`${base}/courses/${encodeURIComponent(c.id)}${searchParams.get('tab') === 'mine' ? '?tab=mine' : ''}`}
             className="cbt-surface group flex flex-col overflow-hidden transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             <div className="flex items-center justify-between px-6 pt-6 text-brand-700">

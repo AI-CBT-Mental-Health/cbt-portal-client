@@ -57,6 +57,10 @@ function hrefsOf(menu) {
     .map((a) => a.getAttribute('href'))
 }
 
+vi.mock('@/features/schedule/data/useAppointmentNotifications', () => ({
+  useAppointmentNotifications: vi.fn(),
+}))
+
 describe('DashboardShell — client top nav', () => {
   it('chia thành 3 nhóm và không hiển thị Bài viết trên header', () => {
     renderClientShell()

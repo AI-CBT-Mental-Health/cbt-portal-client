@@ -64,7 +64,7 @@ export function ClientPickerField({
     if (!q) return clients
     return clients.filter((c) => {
       const label = clientDisplayName(c).toLowerCase()
-      const code = (c.anonCode || '').toLowerCase()
+      const code = (c.uniqueCode || '').toLowerCase()
       return label.includes(q) || code.includes(q)
     })
   }, [clients, search])
@@ -75,7 +75,9 @@ export function ClientPickerField({
     setSearch('')
   }
 
-  const selectedLabel = selected ? clientDisplayName(selected) : (fallbackLabel ?? '')
+  const selectedLabel = selected
+    ? `${clientDisplayName(selected)}${selected.uniqueCode ? ` · ${selected.uniqueCode}` : ''}`
+    : (fallbackLabel ?? '')
 
   const triggerLabel = selectedLabel
     ? selectedLabel
@@ -113,7 +115,7 @@ export function ClientPickerField({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo tên hoặc mã ẩn danh…"
+              placeholder="Tìm theo biệt danh hoặc @mã định danh…"
               aria-label="Tìm khách hàng"
               className="h-8 border-0 px-0 text-sm shadow-none focus-visible:ring-0"
             />
@@ -153,9 +155,9 @@ export function ClientPickerField({
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1 truncate">{clientDisplayName(c)}</span>
-                      {c.anonCode ? (
+                      {c.uniqueCode ? (
                         <Badge variant="info" className="shrink-0 font-mono text-[11px]">
-                          {c.anonCode}
+                          {c.uniqueCode}
                         </Badge>
                       ) : null}
                     </button>

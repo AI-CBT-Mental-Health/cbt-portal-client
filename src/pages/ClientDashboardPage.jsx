@@ -35,7 +35,7 @@ const SHORTCUTS = [
     icon: Newspaper,
   },
   {
-    to: '/client/exercises',
+    to: '/client/sessions?tab=mine',
     label: 'Bài tập của tôi',
     sub: 'Bài được giao & đã nộp',
     icon: ListChecks,

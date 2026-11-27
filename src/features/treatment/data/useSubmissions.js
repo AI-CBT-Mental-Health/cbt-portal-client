@@ -37,6 +37,9 @@ export function useGradeSubmission() {
         method: 'POST',
         body: { score, feedback: feedback || null },
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+      queryClient.invalidateQueries({ queryKey: ['learning'] })
+    },
   })
 }
