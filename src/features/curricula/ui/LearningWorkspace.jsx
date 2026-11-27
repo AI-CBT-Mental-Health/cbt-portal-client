@@ -125,7 +125,12 @@ export function LearningWorkspace({
       <div className="grid items-start gap-6 lg:grid-cols-[290px_minmax(0,1fr)]">
         <aside className="cbt-surface overflow-hidden lg:sticky lg:top-4">
           <h2 className="border-b p-5 text-sm font-semibold">Nội dung chương trình</h2>
-          <ol className="divide-y divide-slate-100">
+          <ol
+            role="region"
+            aria-label="Danh sách buổi học"
+            tabIndex={0}
+            className="max-h-[min(70dvh,640px)] divide-y divide-slate-100 overflow-y-auto overscroll-contain ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+          >
             {sessions.map((s, i) => (
               <li key={s.number}>
                 <button
@@ -250,7 +255,12 @@ export function LearningWorkspace({
                     onBack={() => setAttemptId(null)}
                   />
                 ) : (
-                  <div className="space-y-5">
+                  <div
+                    role="region"
+                    aria-label="Bài tập và ôn tập của buổi"
+                    tabIndex={0}
+                    className="min-h-0 max-h-[min(70dvh,720px)] space-y-5 overflow-y-auto overscroll-contain rounded-2xl ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                  >
                     <ClientExercisesPage
                       key={`${curriculum.id}-${lesson.number}`}
                       embedded

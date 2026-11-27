@@ -15,6 +15,74 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
+  test(`LMS: cuộn danh sách buổi, thư viện và câu hỏi trong khung (${viewport.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    const user = { id: 'c-scroll', role: 'client', nickname: 'Khách hàng' }
+    await page.route('**/api/v1/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+      let body = {}
+      if (path.endsWith('/auth/me')) body = user
+      else if (path.endsWith('/sessions/learning/c-scroll'))
+        body = {
+          client: user,
+          assignments: [],
+          quizzes: [],
+          programs: [
+            {
+              enrollment: { id: 'e-scroll', status: 'active', progress: 0 },
+              curriculum: {
+                id: 'scroll-course',
+                title: 'Chương trình cuộn',
+                sessionDurationMin: 50,
+              },
+              sessions: Array.from({ length: 20 }, (_, i) => lesson(i + 1, `Buổi học ${i + 1}`)),
+              appointments: [],
+            },
+          ],
+        }
+      else if (path.endsWith('/handouts'))
+        body = {
+          handouts: Array.from({ length: 21 }, (_, i) => ({
+            id: `h-${i}`,
+            title: `Mẫu thực hành ${i + 1}`,
+            category: 'cognitive',
+            description: 'Hướng dẫn tham khảo cho bài thực hành CBT.',
+          })),
+        }
+      await route.fulfill({ json: body })
+    })
+    await page.goto('/client/sessions/courses/scroll-course?tab=library')
+    const sessions = page.getByRole('region', { name: 'Danh sách buổi học' })
+    const exercises = page.getByRole('region', { name: 'Bài tập và ôn tập của buổi' })
+    const assertScrollable = async (region) => {
+      expect(
+        await region.evaluate((el) => {
+          const height = el.clientHeight
+          el.scrollTop = el.scrollHeight
+          return el.scrollHeight > height && el.scrollTop > 0 && height <= window.innerHeight * 0.71
+        }),
+      ).toBe(true)
+    }
+    await expect(sessions).toBeVisible()
+    await assertScrollable(sessions)
+    await expect(page.getByText('Mẫu thực hành 21', { exact: true })).toBeAttached()
+    await assertScrollable(exercises)
+    await exercises.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    await page.getByRole('tab', { name: 'Ôn tập nhanh' }).click()
+    await page.getByRole('button', { name: /Bắt đầu ôn tập/ }).click()
+    await expect(
+      page.getByRole('list', { name: 'Câu hỏi quiz' }).locator(':scope > li'),
+    ).toHaveCount(5)
+    await assertScrollable(exercises)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  })
+
   test(`LMS: chọn chương trình, chọn buổi và lưu chỉnh sửa (${viewport.width}px)`, async ({
     page,
   }) => {

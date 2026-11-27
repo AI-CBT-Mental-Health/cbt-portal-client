@@ -88,6 +88,24 @@ function open(therapist = true) {
   )
 }
 describe('learning workspace actions', () => {
+  it('bounds the session list and exercise workspace with keyboard-accessible scroll regions', () => {
+    open(false)
+    const sessions = screen.getByRole('region', { name: 'Danh sách buổi học' })
+    expect(sessions.tabIndex).toBe(0)
+    expect(sessions.className).toContain('overflow-y-auto')
+    expect(sessions.className).toContain('max-h-[min(70dvh,640px)]')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập & ôn tập' }))
+    const exercises = screen.getByRole('region', { name: 'Bài tập và ôn tập của buổi' })
+    expect(exercises.tabIndex).toBe(0)
+    expect(exercises.className).toContain('overflow-y-auto')
+    expect(exercises.className).toContain('max-h-[min(70dvh,720px)]')
+    expect(exercises).toContainElement(screen.getByText('Bài làm Nhật ký'))
+    fireEvent.click(screen.getByRole('tab', { name: 'Ôn tập nhanh' }))
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ôn tập/ }))
+    expect(exercises).toContainElement(screen.getByRole('list', { name: 'Câu hỏi quiz' }))
+  })
+
   it('shows materials and changes appointment rooms', () => {
     open()
     expect(screen.getByRole('link', { name: 'Tài liệu' }).href).toBe('https://example.org/a')

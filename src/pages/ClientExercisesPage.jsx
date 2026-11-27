@@ -143,7 +143,7 @@ function MyExercises({ active, total, done, isLoading, onOpenQuiz }) {
 }
 
 /* ──────────── Thư viện ──────────── */
-function Library({ filtered, search, setSearch, category, setCategory, categories }) {
+function Library({ filtered, search, setSearch, category, setCategory, categories, embedded }) {
   /**
    * Số cột HIỆU LỰC của grid — phải khớp CHÍNH XÁC với class grid bên dưới
    * (`sm:grid-cols-2`). `ScrollView` cần biết số cột để chia trang theo HÀNG
@@ -154,8 +154,31 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
    */
   const gridColumns = useGridColumns({ sm: 2 })
 
+  const renderHandouts = (handouts, _pageIndex = 0, offset = 0) => (
+    <ul className="grid gap-4 sm:grid-cols-2" role="list">
+      {handouts.map((h, i) => (
+        <li
+          key={h.id}
+          className="cbt-surface ed-rise flex min-w-0 flex-col break-words p-5"
+          style={{ animationDelay: `${offset + i * 50}ms` }}
+        >
+          <span className="text-xs font-semibold text-brand-700">{categoryLabel(h.category)}</span>
+          <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em] text-slate-900">
+            {h.title}
+          </h3>
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{h.description}</p>
+          {h.duration ? <p className="mt-4 text-xs text-slate-500">{h.duration}</p> : null}
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <div>
+      <p className="mb-4 text-sm leading-relaxed text-slate-600">
+        Các mẫu worksheet để tham khảo và tìm ý tưởng thực hành CBT theo danh mục. Đây là danh mục
+        mô tả; bài cần làm và nộp cho buổi học nằm ở “Của tôi”.
+      </p>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <Input
           type="search"
@@ -186,34 +209,15 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
         <EmptyState title="Không tìm thấy worksheet phù hợp.">
           Thử từ khoá khác hoặc chọn lại danh mục.
         </EmptyState>
+      ) : embedded ? (
+        renderHandouts(filtered)
       ) : (
         <ScrollView
           label="Thư viện worksheet"
           height="min(70vh, 640px)"
           items={filtered}
           columns={gridColumns}
-          renderPage={(pageHandouts, _pageIndex, offset) => (
-            <ul className="grid gap-4 sm:grid-cols-2" role="list">
-              {pageHandouts.map((h, i) => (
-                <li
-                  key={h.id}
-                  className="cbt-surface ed-rise flex flex-col p-5"
-                  style={{ animationDelay: `${offset + i * 50}ms` }}
-                >
-                  <span className="text-xs font-semibold text-brand-700">
-                    {categoryLabel(h.category)}
-                  </span>
-                  <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em] text-slate-900">
-                    {h.title}
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                    {h.description}
-                  </p>
-                  {h.duration ? <p className="mt-4 text-xs text-slate-500">{h.duration}</p> : null}
-                </li>
-              ))}
-            </ul>
-          )}
+          renderPage={renderHandouts}
         />
       )}
     </div>
@@ -371,7 +375,7 @@ export function ClientExercisesPage({ embedded = false, scopedHomework, onOpenQu
   return (
     <div className={embedded ? 'space-y-6' : 'mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8'}>
       {embedded ? (
-        <section className="cbt-surface space-y-5 p-6">
+        <section className="cbt-surface sticky top-0 z-20 space-y-5 bg-white p-6">
           <div>
             <h3 className="text-xl font-semibold text-slate-900">Bài tập & ôn tập</h3>
             <p className="mt-2 text-sm text-slate-600">
@@ -407,6 +411,7 @@ export function ClientExercisesPage({ embedded = false, scopedHomework, onOpenQu
         )}
         {view === 'library' && (
           <Library
+            embedded={embedded}
             filtered={filtered}
             search={search}
             setSearch={setSearch}

@@ -84,6 +84,17 @@ describe('ClientExercisesPage', () => {
     }
   })
 
+  it('explains the library and avoids nesting a scroll view when embedded', () => {
+    render(
+      <MemoryRouter initialEntries={['/?tab=library']}>
+        <ClientExercisesPage embedded />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/Các mẫu worksheet để tham khảo/)).toBeInTheDocument()
+    expect(screen.getByText('Hít thở sâu')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Thư viện worksheet' })).toBeNull()
+  })
+
   it('mở ở tab "Của tôi" chỉ với bài cần làm, đếm đúng theo dữ liệu thật', () => {
     render(
       <MemoryRouter>
