@@ -90,6 +90,20 @@ describe('ClientCurriculumPage LMS', () => {
     open('/client/sessions?invitation=missing')
     expect(screen.getByRole('link', { name: /Chương trình A/ })).toBeTruthy()
   })
+  it('chuyển buổi bằng dàn ý và điều hướng trước sau', () => {
+    state.programs = [program('A')]
+    open('/client/sessions/courses/A?sessionNumber=1')
+    expect(
+      screen.getByRole('button', { name: 'Chuyển đến buổi 1' }).getAttribute('aria-current'),
+    ).toBe('page')
+    fireEvent.click(screen.getByRole('button', { name: /Buổi tiếp theo/ }))
+    expect(screen.getByRole('heading', { name: 'Buổi hai' })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Chuyển đến buổi 2' }).getAttribute('aria-current'),
+    ).toBe('page')
+    fireEvent.click(screen.getByRole('button', { name: /Buổi trước/ }))
+    expect(screen.getByRole('heading', { name: 'Buổi đầu' })).toBeTruthy()
+  })
   it('mở khóa học và chọn nội dung buổi trong cùng không gian học', () => {
     state.programs = [program('A', 'active', 50)]
     open()

@@ -17,6 +17,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
+import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonWorksheet } from './LessonWorksheet'
@@ -145,8 +146,18 @@ export function LearningWorkspace({
   const removable = sessions
     .filter((session) => !isDeletionBlocked(session.number))
     .map((session) => session.number)
+  const openLesson = (sessionNumber) => {
+    setSearchParams({ sessionNumber: String(sessionNumber) })
+    setAttemptId(null)
+    setComposing(false)
+    setAppointmentId(null)
+    setTab('content')
+  }
+  const openOverview = () => setSearchParams({})
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
+    <div
+      className={`course-workspace mx-auto w-full space-y-6 py-6 sm:py-8 ${showLesson ? 'is-studying' : ''}`}
+    >
       <Link
         to={showLesson ? `${base}/courses/${encodeURIComponent(curriculum.id)}` : base}
         className="inline-flex items-center gap-2 text-sm text-slate-500"
@@ -339,547 +350,563 @@ export function LearningWorkspace({
           </ul>
         </section>
       )}
-      <div>
-        {!showLesson && (
-          <section className="space-y-4">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">Nội dung chương trình</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Chọn một buổi để xem nội dung và làm việc.
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="shrink-0 text-sm text-slate-500">{sessions.length} buổi</span>
-                {canEdit && (
-                  <Button
-                    variant="brand"
-                    onClick={() => {
-                      setLessonError('')
-                      setEditingLesson({
-                        number: Math.max(0, ...sessions.map((item) => item.number)) + 1,
-                        title: '',
-                        durationMin: curriculum.sessionDurationMin || 50,
-                        objectives: [],
-                        agenda: [],
-                        materials: [],
-                        lessonPlan: '',
-                      })
-                    }}
-                  >
-                    <Plus size={16} /> Thêm buổi
-                  </Button>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-              <input
-                type="search"
-                aria-label="Tìm nội dung chương trình"
-                placeholder="Tìm tên buổi, mục tiêu, hoạt động…"
-                value={lessonSearch}
-                onChange={(event) => setLessonSearch(event.target.value)}
-                className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-              />
-              {canEdit && (
-                <>
-                  <span className="text-sm text-slate-500">Đã chọn {selectedLessons.length}</span>
-                  <Button
-                    variant="outline"
-                    disabled={!selectedLessons.length || update.isPending}
-                    onClick={() => {
-                      setLessonError('')
-                      setDeletingLesson(selectedLessons)
-                    }}
-                  >
-                    <Trash2 size={15} /> Xóa đã chọn
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    disabled={!removable.length || update.isPending}
-                    onClick={() => {
-                      setLessonError('')
-                      setDeletingLesson(removable)
-                    }}
-                  >
-                    Xóa tất cả buổi chưa hoàn thành
-                  </Button>
-                </>
-              )}
-            </div>
-            {canEdit && (
-              <p className="text-xs text-slate-500">
-                Buổi đã hoàn thành không thể xóa. Cần hủy lịch hẹn và thông báo cho khách hàng trước
-                khi xóa buổi còn lịch.
-              </p>
-            )}
-            {visibleSessions.length === 0 && sessions.length > 0 && (
-              <p className="p-5 text-sm text-slate-500">Không tìm thấy buổi phù hợp.</p>
-            )}
-            {sessions.length === 0 && (
-              <p className="rounded-xl bg-white p-6 text-sm text-slate-500">
-                Chương trình chưa có nội dung.
-              </p>
-            )}
-            <ol
-              role="region"
-              aria-label="Danh sách phiên điều trị"
-              tabIndex={0}
-              className="grid gap-3 md:grid-cols-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-            >
-              {visibleSessions.map((s) => (
-                <li
-                  key={s.number}
-                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-brand-300 focus-within:border-brand-300"
-                >
+      <div className="course-study-layout">
+        <CourseOutline
+          curriculum={curriculum}
+          sessions={sessions}
+          progress={enrollment.progress}
+          selectedNumber={number}
+          onSelect={openLesson}
+          onOverview={openOverview}
+          isCompleted={isLessonCompleted}
+        />
+        <div className="course-study-content">
+          {!showLesson && (
+            <section className="space-y-4">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-slate-900">Nội dung chương trình</h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Chọn một buổi để xem nội dung và làm việc.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="shrink-0 text-sm text-slate-500">{sessions.length} buổi</span>
                   {canEdit && (
-                    <div className="flex h-12 items-center justify-between px-4 pt-2">
-                      <input
-                        type="checkbox"
-                        aria-label={`Chọn buổi ${s.number}`}
-                        disabled={isDeletionBlocked(s.number)}
-                        title={
-                          isLessonCompleted(s.number)
-                            ? 'Buổi đã hoàn thành, không thể xóa.'
-                            : pendingAppointments(s.number).length
-                              ? 'Cần hủy lịch hẹn trước khi xóa buổi.'
-                              : undefined
-                        }
-                        checked={selectedLessons.includes(s.number)}
-                        onChange={(event) =>
-                          setSelectedLessons((previous) =>
-                            event.target.checked
-                              ? [...previous, s.number]
-                              : previous.filter((number) => number !== s.number),
-                          )
-                        }
-                        className="h-4 w-4 accent-brand-600"
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-                        aria-label={`Sửa buổi ${s.number}`}
-                        onClick={() => {
-                          setLessonError('')
-                          setEditingLesson(s)
-                        }}
-                      >
-                        <Pencil size={14} /> Sửa buổi
-                      </Button>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchParams({ sessionNumber: String(s.number) })
-                      setAttemptId(null)
-                      setComposing(false)
-                      setAppointmentId(null)
-                      setTab('content')
-                    }}
-                    className="flex w-full flex-1 items-start gap-4 p-5 text-left transition-colors hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-semibold tabular-nums text-slate-600">
-                      {((sessions.findIndex((item) => item.number === s.number) + 1) /
-                        Math.max(sessions.length, 1)) *
-                        100 <=
-                      enrollment.progress ? (
-                        <CheckCircle2 size={18} />
-                      ) : (
-                        String(s.number).padStart(2, '0')
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="mb-1.5 block text-xs font-medium text-slate-400">
-                        Buổi {s.number}
-                      </span>
-                      <span className="block text-[15px] font-semibold leading-relaxed text-slate-900">
-                        {s.title.replace(/^Buổi\s+\d+\s*[—–:-]?\s*/i, '')}
-                      </span>
-                      <span className="mt-1 block text-xs text-slate-500">
-                        {s.durationMin || curriculum.sessionDurationMin} phút ·{' '}
-                        {(s.agenda || []).length} hoạt động
-                      </span>
-                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
-                        Mở buổi <ChevronRight size={14} aria-hidden="true" />
-                      </span>
-                    </span>
-                  </button>
-                  {appointments
-                    .filter((item) => item.sessionNumber === s.number)
-                    .map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3 text-sm"
-                      >
-                        <span>
-                          <Calendar size={14} className="mr-2 inline" />
-                          {item.status === 'cancelled'
-                            ? 'Đã hủy lịch'
-                            : item.status === 'completed'
-                              ? 'Đã hoàn thành'
-                              : 'Có lịch hẹn'}
-                          {item.scheduledAt
-                            ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
-                            : ''}
-                        </span>
-                        {canEdit && ['scheduled', 'proposed'].includes(item.status) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setCancelError('')
-                              setCancelReason('')
-                              setCancelAppointment(item)
-                            }}
-                          >
-                            Hủy lịch hẹn
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-        {showLesson && (
-          <main className="min-w-0 space-y-5">
-            {!lesson ? (
-              <p>Chương trình chưa có nội dung.</p>
-            ) : (
-              <>
-                <section className="cbt-surface p-6 sm:p-8">
-                  <p className="text-xs font-semibold tracking-widest text-brand-700">
-                    Buổi {lesson.number}
-                  </p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-tight">{lesson.title}</h2>
-                  <p className="mt-3 flex items-center gap-2 text-sm text-slate-500">
-                    <Clock size={15} /> {lesson.durationMin || curriculum.sessionDurationMin} phút
-                  </p>
-                  <div
-                    className="mt-6 flex flex-wrap gap-2 border-t border-slate-900/[0.06] pt-5"
-                    role="group"
-                    aria-label="Nội dung buổi"
-                  >
-                    {[
-                      ['content', 'Nội dung trị liệu', FileText],
-                      ['room', 'Phòng phiên', MessageCircle],
-                      ['assignments', 'Bài tập trị liệu', BookOpen],
-                    ].map(([id, label, Icon]) => (
-                      <Button
-                        variant="ghost"
-                        key={id}
-                        onClick={() => setTab(id)}
-                        aria-pressed={tab === id}
-                        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-brand-600 ${tab === id ? 'bg-brand-50 text-brand-800' : 'text-slate-500 hover:bg-slate-50'}`}
-                      >
-                        <Icon size={16} />
-                        {label}
-                      </Button>
-                    ))}
-                  </div>
-                </section>
-                {tab === 'content' && (
-                  <>
-                    {canEdit && !editingLesson && (
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setLessonError('')
-                          setEditingLesson(lesson)
-                        }}
-                      >
-                        <Pencil size={16} /> Sửa nội dung buổi này
-                      </Button>
-                    )}
-                    {!editingLesson && (
-                      <>
-                        <LessonContent lesson={lesson} />
-                        <ContextAssistant
-                          capability="lesson"
-                          resourceId={curriculum.id}
-                          sessionNumber={lesson.number}
-                          title="Hỏi đáp nội dung buổi học cùng AI"
-                        />
-                      </>
-                    )}
-                  </>
-                )}
-                {tab === 'room' && (
-                  <>
-                    <section className="cbt-surface p-5">
-                      <h3 className="flex items-center gap-2 font-semibold">
-                        <Calendar size={17} /> Lịch hẹn của buổi
-                      </h3>
-                      {scheduled.length ? (
-                        <Select value={appointment?.id || ''} onValueChange={setAppointmentId}>
-                          <SelectTrigger
-                            aria-label="Chọn lịch hẹn"
-                            className="mt-3 min-h-12 rounded-xl bg-slate-50/80 text-left font-medium transition-colors active:bg-slate-100 motion-reduce:transition-none"
-                          >
-                            <SelectValue placeholder="Chọn lịch hẹn" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-xl shadow-lg origin-[var(--radix-select-content-transform-origin)] motion-reduce:animate-none">
-                            {scheduled.map((s) => (
-                              <SelectItem key={s.id} value={s.id} className="min-h-11 rounded-lg">
-                                {new Date(s.scheduledAt).toLocaleString('vi-VN')} ·{' '}
-                                {s.status === 'completed'
-                                  ? 'Đã kết thúc'
-                                  : s.status === 'cancelled'
-                                    ? 'Đã hủy'
-                                    : 'Lịch hẹn'}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <p className="mt-3 text-sm text-slate-500">
-                          Chưa có lịch hẹn. Phòng chat và cuộc gọi sẽ mở theo lịch tham vấn viên
-                          đặt.
-                        </p>
-                      )}
-                      {therapist && (
-                        <Link
-                          to={`/therapist/schedule?clientId=${encodeURIComponent(client.id)}&courseId=${encodeURIComponent(curriculum.id)}&sessionNumber=${lesson.number}`}
-                          className="mt-4 inline-block text-sm font-semibold text-brand-700"
-                        >
-                          Tạo hoặc xem lịch hẹn →
-                        </Link>
-                      )}
-                    </section>
-                    {appointment &&
-                      (user?.role === 'supervisor' ? (
-                        <Link
-                          className="cbt-surface block p-5 font-semibold text-brand-700"
-                          to={`/supervisor/sessions/${encodeURIComponent(appointment.id)}`}
-                        >
-                          Thẩm tra chat, cuộc gọi và bản ghi của phiên →
-                        </Link>
-                      ) : (
-                        <LearningSessionRoom key={appointment.id} sessionId={appointment.id} />
-                      ))}
-                  </>
-                )}
-                {tab === 'assignments' && user?.role === 'client' && !therapist ? (
-                  attemptId ? (
-                    <ClientQuizAttemptPage
-                      key={attemptId}
-                      assignmentId={attemptId}
-                      onBack={() => setAttemptId(null)}
-                    />
-                  ) : (
-                    <div
-                      role="region"
-                      aria-label="Bài tập trị liệu của phiên"
-                      tabIndex={0}
-                      className="min-h-0 max-h-[min(70dvh,720px)] space-y-5 overflow-y-auto overscroll-contain rounded-2xl ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                    <Button
+                      variant="brand"
+                      onClick={() => {
+                        setLessonError('')
+                        setEditingLesson({
+                          number: Math.max(0, ...sessions.map((item) => item.number)) + 1,
+                          title: '',
+                          durationMin: curriculum.sessionDurationMin || 50,
+                          objectives: [],
+                          agenda: [],
+                          materials: [],
+                          lessonPlan: '',
+                        })
+                      }}
                     >
-                      <ClientExercisesPage
-                        key={`${curriculum.id}-${lesson.number}`}
-                        embedded
-                        scopedHomework={homework}
-                        onOpenQuiz={setAttemptId}
-                      />
-                      {sessionAssignments.map((exercise) => (
-                        <LessonWorksheet key={exercise.id} exercise={exercise} />
-                      ))}
-                    </div>
-                  )
-                ) : tab === 'assignments' ? (
-                  <section className="space-y-3 cbt-surface p-6">
-                    <h3 className="font-semibold">Bài tập & chấm điểm của buổi</h3>
-                    {therapist && (
-                      <SubmissionInbox
-                        key={`${curriculum.id}-${lesson.number}`}
-                        clientId={client.id}
-                        exerciseIds={sessionAssignments.map((a) => a.id)}
-                      />
-                    )}
-                    {quizzes
-                      .filter(
-                        (q) => q.courseId === curriculum.id && q.sessionNumber === lesson.number,
-                      )
-                      .map((q) => (
-                        <div key={q.id} className="rounded-xl bg-brand-50 p-4">
-                          <p className="font-medium">{q.title}</p>
-                          {q.dueDate && (
-                            <p className="mt-1 text-sm text-slate-600">
-                              Hạn nộp: {new Date(q.dueDate).toLocaleString('vi-VN')} ·{' '}
-                              {q.allowLateSubmission === false
-                                ? 'Không cho phép nộp trễ'
-                                : 'Cho phép nộp trễ'}
-                            </p>
-                          )}
-                          <p className="mt-1 text-sm text-slate-500">
-                            {q.status === 'completed' ? 'Đã nộp' : 'Chờ nộp'}
-                            {q.score != null ? ` · ${q.score}/${q.maxScore}` : ''}
-                          </p>
-                          {!therapist && user?.role === 'client' && (
-                            <button
-                              type="button"
-                              className="mt-2 inline-block text-sm text-brand-700"
-                              onClick={() => setAttemptId(q.id)}
-                            >
-                              Mở bài kiểm tra →
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    {assignments
-                      .filter((a) => scheduled.some((s) => s.id === a.sessionId))
-                      .map((a) => (
-                        <div key={a.id} className="rounded-xl bg-slate-50 p-4">
-                          <p className="font-medium">{a.title}</p>
-                          <p className="mt-1 text-sm text-slate-500">
-                            {a.gradeScore != null
-                              ? `${a.gradeScore}%`
-                              : a.status === 'submitted'
-                                ? 'Đã nộp'
-                                : 'Chờ hoàn thành'}
-                            {a.dueDate ? ` · Hạn ${a.dueDate}` : ''}
-                          </p>
-                        </div>
-                      ))}
-                    {!assignments.some((a) => scheduled.some((s) => s.id === a.sessionId)) && (
-                      <p className="text-sm text-slate-500">Chưa giao bài cho buổi này.</p>
-                    )}
-                    {therapist && (
-                      <div className="space-y-4 border-t pt-4">
-                        <Button variant="brand" onClick={() => setComposing(true)}>
-                          Giao bài tập
-                        </Button>
-                        <Dialog
-                          open={composing}
-                          onOpenChange={(open) => {
-                            if (!assigning && !createQuiz.isPending && !assignQuiz.isPending)
-                              setComposing(open)
+                      <Plus size={16} /> Thêm buổi
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+                <input
+                  type="search"
+                  aria-label="Tìm nội dung chương trình"
+                  placeholder="Tìm tên buổi, mục tiêu, hoạt động…"
+                  value={lessonSearch}
+                  onChange={(event) => setLessonSearch(event.target.value)}
+                  className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                />
+                {canEdit && (
+                  <>
+                    <span className="text-sm text-slate-500">Đã chọn {selectedLessons.length}</span>
+                    <Button
+                      variant="outline"
+                      disabled={!selectedLessons.length || update.isPending}
+                      onClick={() => {
+                        setLessonError('')
+                        setDeletingLesson(selectedLessons)
+                      }}
+                    >
+                      <Trash2 size={15} /> Xóa đã chọn
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={!removable.length || update.isPending}
+                      onClick={() => {
+                        setLessonError('')
+                        setDeletingLesson(removable)
+                      }}
+                    >
+                      Xóa tất cả buổi chưa hoàn thành
+                    </Button>
+                  </>
+                )}
+              </div>
+              {canEdit && (
+                <p className="text-xs text-slate-500">
+                  Buổi đã hoàn thành không thể xóa. Cần hủy lịch hẹn và thông báo cho khách hàng
+                  trước khi xóa buổi còn lịch.
+                </p>
+              )}
+              {visibleSessions.length === 0 && sessions.length > 0 && (
+                <p className="p-5 text-sm text-slate-500">Không tìm thấy buổi phù hợp.</p>
+              )}
+              {sessions.length === 0 && (
+                <p className="rounded-xl bg-white p-6 text-sm text-slate-500">
+                  Chương trình chưa có nội dung.
+                </p>
+              )}
+              <ol
+                role="region"
+                aria-label="Danh sách phiên điều trị"
+                tabIndex={0}
+                className="course-module-list focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              >
+                {visibleSessions.map((s) => (
+                  <li
+                    key={s.number}
+                    className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-brand-300 focus-within:border-brand-300"
+                  >
+                    {canEdit && (
+                      <div className="flex h-12 items-center justify-between px-4 pt-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Chọn buổi ${s.number}`}
+                          disabled={isDeletionBlocked(s.number)}
+                          title={
+                            isLessonCompleted(s.number)
+                              ? 'Buổi đã hoàn thành, không thể xóa.'
+                              : pendingAppointments(s.number).length
+                                ? 'Cần hủy lịch hẹn trước khi xóa buổi.'
+                                : undefined
+                          }
+                          checked={selectedLessons.includes(s.number)}
+                          onChange={(event) =>
+                            setSelectedLessons((previous) =>
+                              event.target.checked
+                                ? [...previous, s.number]
+                                : previous.filter((number) => number !== s.number),
+                            )
+                          }
+                          className="h-4 w-4 accent-brand-600"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                          aria-label={`Sửa buổi ${s.number}`}
+                          onClick={() => {
+                            setLessonError('')
+                            setEditingLesson(s)
                           }}
                         >
-                          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
-                            <DialogHeader>
-                              <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
-                              <DialogDescription>
-                                Soạn bài tự luận hoặc bài kiểm tra cho{' '}
-                                {client.nickname || 'khách hàng'}.
-                              </DialogDescription>
-                            </DialogHeader>
-                            <label className="block text-sm font-medium">
-                              Hạn nộp (để trống nếu không giới hạn)
-                              <input
-                                type="datetime-local"
-                                value={dueDate}
-                                onChange={(e) => setDueDate(e.target.value)}
-                                className="mt-2 block rounded-xl border p-3"
-                              />
-                            </label>
-                            <label className="flex items-center gap-2 text-sm">
-                              <input
-                                type="checkbox"
-                                checked={allowLateSubmission}
-                                onChange={(e) => setAllowLateSubmission(e.target.checked)}
-                              />{' '}
-                              Cho phép nộp trễ
-                            </label>
-                            {assignmentError && (
-                              <p role="alert" className="text-sm text-red-600">
-                                {assignmentError}
-                              </p>
-                            )}
-                            <div className="space-y-3 rounded-xl border p-4">
-                              <h4 className="font-semibold">Bài tập tự luận</h4>
-                              <p className="text-sm text-slate-500">
-                                Hạn nộp bài tự luận tính đến 23:59 ngày đã chọn (giờ Việt Nam).
-                              </p>
-                              <label className="block text-sm">
-                                Tên bài tập
-                                <input
-                                  className="mt-1 w-full rounded-lg border p-2"
-                                  value={worksheetTitle}
-                                  onChange={(e) => setWorksheetTitle(e.target.value)}
-                                />
-                              </label>
-                              <label className="block text-sm">
-                                Hướng dẫn làm bài
-                                <textarea
-                                  className="mt-1 min-h-24 w-full rounded-lg border p-2"
-                                  value={worksheetDescription}
-                                  onChange={(e) => setWorksheetDescription(e.target.value)}
-                                />
-                              </label>
-                              <Button
-                                disabled={!worksheetTitle.trim() || !appointment || assigning}
-                                onClick={async () => {
-                                  setAssigning(true)
-                                  setAssignmentError('')
-                                  try {
-                                    await apiFetch('/exercises', {
-                                      method: 'POST',
-                                      body: {
-                                        clientId: client.id,
-                                        title: worksheetTitle,
-                                        description: worksheetDescription,
-                                        sessionId: appointment.id,
-                                        dueDate: dueDate ? dueDate.slice(0, 10) : null,
-                                        allowLateSubmission,
-                                      },
-                                    })
-                                    await cache.invalidateQueries({ queryKey: ['learning'] })
-                                    setComposing(false)
-                                    setWorksheetTitle('')
-                                    setWorksheetDescription('')
-                                  } catch (error) {
-                                    setAssignmentError(error.message)
-                                  } finally {
-                                    setAssigning(false)
-                                  }
-                                }}
-                              >
-                                {assigning ? 'Đang giao…' : 'Giao bài tự luận'}
-                              </Button>
-                              {!appointment && (
-                                <p className="text-sm text-slate-500">
-                                  Tạo lịch hẹn của buổi để giao bài tự luận. Bạn vẫn có thể giao bài
-                                  kiểm tra bên dưới.
-                                </p>
-                              )}
-                            </div>
-                            <fieldset disabled={createQuiz.isPending || assignQuiz.isPending}>
-                              <QuizBuilder
-                                courseContext={{ courseId: curriculum.id, title: curriculum.title }}
-                                onAssign={async (quiz) => {
-                                  setAssignmentError('')
-                                  try {
-                                    const created = await createQuiz.mutateAsync(
-                                      toQuizApiBody(quiz),
-                                    )
-                                    await assignQuiz.mutateAsync({
-                                      quizId: created.id,
-                                      clientIds: [client.id],
-                                      courseId: curriculum.id,
-                                      sessionId: lesson.number,
-                                      dueDate: dueDate ? new Date(dueDate).toISOString() : null,
-                                      allowLateSubmission,
-                                    })
-                                    await cache.invalidateQueries({ queryKey: ['learning'] })
-                                    setComposing(false)
-                                  } catch (error) {
-                                    setAssignmentError(error.message || 'Không giao được bài tập.')
-                                  }
-                                }}
-                              />
-                            </fieldset>
-                          </DialogContent>
-                        </Dialog>
+                          <Pencil size={14} /> Sửa buổi
+                        </Button>
                       </div>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => openLesson(s.number)}
+                      className="flex w-full flex-1 items-start gap-4 p-5 text-left transition-colors hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-semibold tabular-nums text-slate-600">
+                        {((sessions.findIndex((item) => item.number === s.number) + 1) /
+                          Math.max(sessions.length, 1)) *
+                          100 <=
+                        enrollment.progress ? (
+                          <CheckCircle2 size={18} />
+                        ) : (
+                          String(s.number).padStart(2, '0')
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="mb-1.5 block text-xs font-medium text-slate-400">
+                          Buổi {s.number}
+                        </span>
+                        <span className="block text-[15px] font-semibold leading-relaxed text-slate-900">
+                          {s.title.replace(/^Buổi\s+\d+\s*[—–:-]?\s*/i, '')}
+                        </span>
+                        <span className="mt-1 block text-xs text-slate-500">
+                          {s.durationMin || curriculum.sessionDurationMin} phút ·{' '}
+                          {(s.agenda || []).length} hoạt động
+                        </span>
+                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                          Mở buổi <ChevronRight size={14} aria-hidden="true" />
+                        </span>
+                      </span>
+                    </button>
+                    {appointments
+                      .filter((item) => item.sessionNumber === s.number)
+                      .map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3 text-sm"
+                        >
+                          <span>
+                            <Calendar size={14} className="mr-2 inline" />
+                            {item.status === 'cancelled'
+                              ? 'Đã hủy lịch'
+                              : item.status === 'completed'
+                                ? 'Đã hoàn thành'
+                                : 'Có lịch hẹn'}
+                            {item.scheduledAt
+                              ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
+                              : ''}
+                          </span>
+                          {canEdit && ['scheduled', 'proposed'].includes(item.status) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setCancelError('')
+                                setCancelReason('')
+                                setCancelAppointment(item)
+                              }}
+                            >
+                              Hủy lịch hẹn
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {showLesson && (
+            <section aria-label="Buổi trị liệu đang mở" className="course-lesson min-w-0 space-y-5">
+              {!lesson ? (
+                <p>Chương trình chưa có nội dung.</p>
+              ) : (
+                <>
+                  <section className="cbt-surface p-6 sm:p-8">
+                    <p className="text-xs font-semibold tracking-widest text-brand-700">
+                      Buổi {lesson.number}
+                    </p>
+                    <h2 className="mt-2 text-2xl font-semibold tracking-tight">{lesson.title}</h2>
+                    <p className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+                      <Clock size={15} /> {lesson.durationMin || curriculum.sessionDurationMin} phút
+                    </p>
+                    <div
+                      className="mt-6 flex flex-wrap gap-2 border-t border-slate-900/[0.06] pt-5"
+                      role="group"
+                      aria-label="Nội dung buổi"
+                    >
+                      {[
+                        ['content', 'Nội dung trị liệu', FileText],
+                        ['room', 'Phòng phiên', MessageCircle],
+                        ['assignments', 'Bài tập trị liệu', BookOpen],
+                      ].map(([id, label, Icon]) => (
+                        <Button
+                          variant="ghost"
+                          key={id}
+                          onClick={() => setTab(id)}
+                          aria-pressed={tab === id}
+                          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-brand-600 ${tab === id ? 'bg-brand-50 text-brand-800' : 'text-slate-500 hover:bg-slate-50'}`}
+                        >
+                          <Icon size={16} />
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
                   </section>
-                ) : null}
-              </>
-            )}
-          </main>
-        )}
+                  {tab === 'content' && (
+                    <>
+                      {canEdit && !editingLesson && (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setLessonError('')
+                            setEditingLesson(lesson)
+                          }}
+                        >
+                          <Pencil size={16} /> Sửa nội dung buổi này
+                        </Button>
+                      )}
+                      {!editingLesson && (
+                        <>
+                          <LessonContent lesson={lesson} />
+                          <ContextAssistant
+                            capability="lesson"
+                            resourceId={curriculum.id}
+                            sessionNumber={lesson.number}
+                            title="Hỏi đáp nội dung buổi học cùng AI"
+                          />
+                        </>
+                      )}
+                    </>
+                  )}
+                  {tab === 'room' && (
+                    <>
+                      <section className="cbt-surface p-5">
+                        <h3 className="flex items-center gap-2 font-semibold">
+                          <Calendar size={17} /> Lịch hẹn của buổi
+                        </h3>
+                        {scheduled.length ? (
+                          <Select value={appointment?.id || ''} onValueChange={setAppointmentId}>
+                            <SelectTrigger
+                              aria-label="Chọn lịch hẹn"
+                              className="mt-3 min-h-12 rounded-xl bg-slate-50/80 text-left font-medium transition-colors active:bg-slate-100 motion-reduce:transition-none"
+                            >
+                              <SelectValue placeholder="Chọn lịch hẹn" />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-xl shadow-lg origin-[var(--radix-select-content-transform-origin)] motion-reduce:animate-none">
+                              {scheduled.map((s) => (
+                                <SelectItem key={s.id} value={s.id} className="min-h-11 rounded-lg">
+                                  {new Date(s.scheduledAt).toLocaleString('vi-VN')} ·{' '}
+                                  {s.status === 'completed'
+                                    ? 'Đã kết thúc'
+                                    : s.status === 'cancelled'
+                                      ? 'Đã hủy'
+                                      : 'Lịch hẹn'}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <p className="mt-3 text-sm text-slate-500">
+                            Chưa có lịch hẹn. Phòng chat và cuộc gọi sẽ mở theo lịch tham vấn viên
+                            đặt.
+                          </p>
+                        )}
+                        {therapist && (
+                          <Link
+                            to={`/therapist/schedule?clientId=${encodeURIComponent(client.id)}&courseId=${encodeURIComponent(curriculum.id)}&sessionNumber=${lesson.number}`}
+                            className="mt-4 inline-block text-sm font-semibold text-brand-700"
+                          >
+                            Tạo hoặc xem lịch hẹn →
+                          </Link>
+                        )}
+                      </section>
+                      {appointment &&
+                        (user?.role === 'supervisor' ? (
+                          <Link
+                            className="cbt-surface block p-5 font-semibold text-brand-700"
+                            to={`/supervisor/sessions/${encodeURIComponent(appointment.id)}`}
+                          >
+                            Thẩm tra chat, cuộc gọi và bản ghi của phiên →
+                          </Link>
+                        ) : (
+                          <LearningSessionRoom key={appointment.id} sessionId={appointment.id} />
+                        ))}
+                    </>
+                  )}
+                  {tab === 'assignments' && user?.role === 'client' && !therapist ? (
+                    attemptId ? (
+                      <ClientQuizAttemptPage
+                        key={attemptId}
+                        assignmentId={attemptId}
+                        onBack={() => setAttemptId(null)}
+                      />
+                    ) : (
+                      <div
+                        role="region"
+                        aria-label="Bài tập trị liệu của phiên"
+                        tabIndex={0}
+                        className="min-h-0 max-h-[min(70dvh,720px)] space-y-5 overflow-y-auto overscroll-contain rounded-2xl ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+                      >
+                        <ClientExercisesPage
+                          key={`${curriculum.id}-${lesson.number}`}
+                          embedded
+                          scopedHomework={homework}
+                          onOpenQuiz={setAttemptId}
+                        />
+                        {sessionAssignments.map((exercise) => (
+                          <LessonWorksheet key={exercise.id} exercise={exercise} />
+                        ))}
+                      </div>
+                    )
+                  ) : tab === 'assignments' ? (
+                    <section className="space-y-3 cbt-surface p-6">
+                      <h3 className="font-semibold">Bài tập & chấm điểm của buổi</h3>
+                      {therapist && (
+                        <SubmissionInbox
+                          key={`${curriculum.id}-${lesson.number}`}
+                          clientId={client.id}
+                          exerciseIds={sessionAssignments.map((a) => a.id)}
+                        />
+                      )}
+                      {quizzes
+                        .filter(
+                          (q) => q.courseId === curriculum.id && q.sessionNumber === lesson.number,
+                        )
+                        .map((q) => (
+                          <div key={q.id} className="rounded-xl bg-brand-50 p-4">
+                            <p className="font-medium">{q.title}</p>
+                            {q.dueDate && (
+                              <p className="mt-1 text-sm text-slate-600">
+                                Hạn nộp: {new Date(q.dueDate).toLocaleString('vi-VN')} ·{' '}
+                                {q.allowLateSubmission === false
+                                  ? 'Không cho phép nộp trễ'
+                                  : 'Cho phép nộp trễ'}
+                              </p>
+                            )}
+                            <p className="mt-1 text-sm text-slate-500">
+                              {q.status === 'completed' ? 'Đã nộp' : 'Chờ nộp'}
+                              {q.score != null ? ` · ${q.score}/${q.maxScore}` : ''}
+                            </p>
+                            {!therapist && user?.role === 'client' && (
+                              <button
+                                type="button"
+                                className="mt-2 inline-block text-sm text-brand-700"
+                                onClick={() => setAttemptId(q.id)}
+                              >
+                                Mở bài kiểm tra →
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      {assignments
+                        .filter((a) => scheduled.some((s) => s.id === a.sessionId))
+                        .map((a) => (
+                          <div key={a.id} className="rounded-xl bg-slate-50 p-4">
+                            <p className="font-medium">{a.title}</p>
+                            <p className="mt-1 text-sm text-slate-500">
+                              {a.gradeScore != null
+                                ? `${a.gradeScore}%`
+                                : a.status === 'submitted'
+                                  ? 'Đã nộp'
+                                  : 'Chờ hoàn thành'}
+                              {a.dueDate ? ` · Hạn ${a.dueDate}` : ''}
+                            </p>
+                          </div>
+                        ))}
+                      {!assignments.some((a) => scheduled.some((s) => s.id === a.sessionId)) && (
+                        <p className="text-sm text-slate-500">Chưa giao bài cho buổi này.</p>
+                      )}
+                      {therapist && (
+                        <div className="space-y-4 border-t pt-4">
+                          <Button variant="brand" onClick={() => setComposing(true)}>
+                            Giao bài tập
+                          </Button>
+                          <Dialog
+                            open={composing}
+                            onOpenChange={(open) => {
+                              if (!assigning && !createQuiz.isPending && !assignQuiz.isPending)
+                                setComposing(open)
+                            }}
+                          >
+                            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
+                              <DialogHeader>
+                                <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
+                                <DialogDescription>
+                                  Soạn bài tự luận hoặc bài kiểm tra cho{' '}
+                                  {client.nickname || 'khách hàng'}.
+                                </DialogDescription>
+                              </DialogHeader>
+                              <label className="block text-sm font-medium">
+                                Hạn nộp (để trống nếu không giới hạn)
+                                <input
+                                  type="datetime-local"
+                                  value={dueDate}
+                                  onChange={(e) => setDueDate(e.target.value)}
+                                  className="mt-2 block rounded-xl border p-3"
+                                />
+                              </label>
+                              <label className="flex items-center gap-2 text-sm">
+                                <input
+                                  type="checkbox"
+                                  checked={allowLateSubmission}
+                                  onChange={(e) => setAllowLateSubmission(e.target.checked)}
+                                />{' '}
+                                Cho phép nộp trễ
+                              </label>
+                              {assignmentError && (
+                                <p role="alert" className="text-sm text-red-600">
+                                  {assignmentError}
+                                </p>
+                              )}
+                              <div className="space-y-3 rounded-xl border p-4">
+                                <h4 className="font-semibold">Bài tập tự luận</h4>
+                                <p className="text-sm text-slate-500">
+                                  Hạn nộp bài tự luận tính đến 23:59 ngày đã chọn (giờ Việt Nam).
+                                </p>
+                                <label className="block text-sm">
+                                  Tên bài tập
+                                  <input
+                                    className="mt-1 w-full rounded-lg border p-2"
+                                    value={worksheetTitle}
+                                    onChange={(e) => setWorksheetTitle(e.target.value)}
+                                  />
+                                </label>
+                                <label className="block text-sm">
+                                  Hướng dẫn làm bài
+                                  <textarea
+                                    className="mt-1 min-h-24 w-full rounded-lg border p-2"
+                                    value={worksheetDescription}
+                                    onChange={(e) => setWorksheetDescription(e.target.value)}
+                                  />
+                                </label>
+                                <Button
+                                  disabled={!worksheetTitle.trim() || !appointment || assigning}
+                                  onClick={async () => {
+                                    setAssigning(true)
+                                    setAssignmentError('')
+                                    try {
+                                      await apiFetch('/exercises', {
+                                        method: 'POST',
+                                        body: {
+                                          clientId: client.id,
+                                          title: worksheetTitle,
+                                          description: worksheetDescription,
+                                          sessionId: appointment.id,
+                                          dueDate: dueDate ? dueDate.slice(0, 10) : null,
+                                          allowLateSubmission,
+                                        },
+                                      })
+                                      await cache.invalidateQueries({ queryKey: ['learning'] })
+                                      setComposing(false)
+                                      setWorksheetTitle('')
+                                      setWorksheetDescription('')
+                                    } catch (error) {
+                                      setAssignmentError(error.message)
+                                    } finally {
+                                      setAssigning(false)
+                                    }
+                                  }}
+                                >
+                                  {assigning ? 'Đang giao…' : 'Giao bài tự luận'}
+                                </Button>
+                                {!appointment && (
+                                  <p className="text-sm text-slate-500">
+                                    Tạo lịch hẹn của buổi để giao bài tự luận. Bạn vẫn có thể giao
+                                    bài kiểm tra bên dưới.
+                                  </p>
+                                )}
+                              </div>
+                              <fieldset disabled={createQuiz.isPending || assignQuiz.isPending}>
+                                <QuizBuilder
+                                  courseContext={{
+                                    courseId: curriculum.id,
+                                    title: curriculum.title,
+                                  }}
+                                  onAssign={async (quiz) => {
+                                    setAssignmentError('')
+                                    try {
+                                      const created = await createQuiz.mutateAsync(
+                                        toQuizApiBody(quiz),
+                                      )
+                                      await assignQuiz.mutateAsync({
+                                        quizId: created.id,
+                                        clientIds: [client.id],
+                                        courseId: curriculum.id,
+                                        sessionId: lesson.number,
+                                        dueDate: dueDate ? new Date(dueDate).toISOString() : null,
+                                        allowLateSubmission,
+                                      })
+                                      await cache.invalidateQueries({ queryKey: ['learning'] })
+                                      setComposing(false)
+                                    } catch (error) {
+                                      setAssignmentError(
+                                        error.message || 'Không giao được bài tập.',
+                                      )
+                                    }
+                                  }}
+                                />
+                              </fieldset>
+                            </DialogContent>
+                          </Dialog>
+                        </div>
+                      )}
+                    </section>
+                  ) : null}
+                </>
+              )}
+              <CourseLessonNavigation
+                sessions={sessions}
+                selectedNumber={lesson?.number}
+                onSelect={openLesson}
+                onOverview={openOverview}
+              />
+            </section>
+          )}
+        </div>
       </div>
       {editing && (
         <CourseEditorModal
