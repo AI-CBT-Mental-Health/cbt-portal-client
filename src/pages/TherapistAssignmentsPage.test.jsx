@@ -84,7 +84,7 @@ describe('TherapistAssignmentsPage — editorial style', () => {
 
   it('tab dùng EditorialTabBar underline', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toContain('border-b border-slate-200')
     expect(html).toContain('Bài tập đã giao')
     expect(html).toContain('Soạn mới')
   })

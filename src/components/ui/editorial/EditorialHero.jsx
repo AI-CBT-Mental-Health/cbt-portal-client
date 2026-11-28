@@ -44,7 +44,7 @@ export function EditorialHero({
     <section className={cn('ed-rise mx-auto w-full max-w-4xl', className)} {...props}>
       {eyebrow && <div className="mb-2 text-sm font-semibold text-brand-700">{eyebrow}</div>}
 
-      <h1 className="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-slate-900 sm:text-5xl">
+      <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">
         {title}
         {em && (
           <>
@@ -55,7 +55,7 @@ export function EditorialHero({
       </h1>
 
       {description && (
-        <p className="mt-3 max-w-2xl text-pretty text-lg leading-snug text-slate-600">
+        <p className="mt-2 max-w-2xl text-pretty text-base leading-relaxed text-slate-600">
           {description}
         </p>
       )}

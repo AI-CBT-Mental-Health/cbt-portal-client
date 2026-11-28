@@ -158,7 +158,7 @@ export function LearningWorkspace({
             ? `Các chương trình · ${client?.nickname || ''}`
             : 'Các chương trình'}
       </Link>
-      <header className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+      <header className="care-course-header">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0 flex-1 sm:min-w-64">
             <p className="mb-2 text-xs font-semibold tracking-wider text-brand-700">

@@ -15,7 +15,7 @@ import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
  */
 function ArticleMeta({ author, readTime }) {
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-600">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
       <span className="font-medium text-slate-800">{author}</span>
       <span aria-hidden="true">·</span>
       <span>{readTime} phút đọc</span>
@@ -120,7 +120,10 @@ export function ClientArticlesPage() {
         <>
           {hero && <FeaturedArticle article={hero} />}
           {rest.length > 0 && (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+            <ul
+              className="grid auto-rows-fr items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              role="list"
+            >
               {rest.map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}

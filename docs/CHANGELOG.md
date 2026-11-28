@@ -8,11 +8,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Trợ lý AI theo ngữ cảnh cho 4 vai trò** (`/ai/assist` của BE):
+  - `features/ai/ui/ContextAssistant.jsx` — panel dùng chung: nhập câu hỏi,
+    tuỳ chọn chia sẻ nội dung, hiển thị nguồn + thời điểm dữ liệu, nút
+    "Đưa bản nháp vào trình soạn thảo".
+  - Mapping capability theo vai trò: client (`overview`, `progress`, `lesson`,
+    `worksheet`, `conversation`), therapist (`overview`, `soap`), supervisor
+    (`operations`, `intake`, `safety`), admin (`operations`, `content`).
+  - Xử lý 6 trạng thái trả về bằng thông điệp tiếng Việt: `ready`,
+    `disabled`, `insufficient_data`, `quota_exceeded`, `stale`, `unavailable`.
+    Khi không `ready`, các thao tác gốc của trang vẫn dùng được.
+  - `core/ai/aiClient.js` — wrapper gọi BE (không gọi provider trực tiếp);
+    retry tối đa 2 lần với ngân sách thời gian 75s, trả `null` khi fail để
+    caller fallback. `/ai/crisis/detect` **không** retry (đường an toàn).
+- **Bản nháp SOAP có version + duyệt** (`features/ai/ui/SoapDraftPanel.jsx`):
+  tạo draft, lưu bản sửa (optimistic lock theo `version`), duyệt, xem lịch
+  sử phiên bản. Bản đã duyệt không sửa được ở UI.
+- **Đề xuất lịch bằng tiếng Việt** (`features/schedule/ui/ScheduleAssistant.jsx`):
+  gọi `/ai/schedule-draft`, trả đề xuất **chưa lưu** để therapist kiểm tra
+  và xung đột trước khi xác nhận.
 - ESLint plugin: `eslint-plugin-jsx-a11y` cho accessibility trên Radix components.
 - ESLint plugin: `eslint-config-prettier` để lint không đụng format.
 - Scripts: `format`, `format:check`, `lint:fix`.
 - File `.env.development` mặc định cho dev (không chứa secret).
 - Section "Nova preset quy ước" và section "Semantic Versioning" trong README.
+- Section "Trợ lý AI theo ngữ cảnh (4 vai trò)" trong README.
+- Tài liệu: `docs/AI_REDIS.md` — chuyên đề AI + Redis phía frontend.
 - **Tìm kiếm trong hộp thư chat** (`/client/chat`) — ô tìm kiếm trên sidebar
   khớp theo biệt danh, mã định danh (`@unique-code`) và nội dung tin nhắn cũ.
   - Domain `features/chat/domain/inboxSearch.js`: `matchInboxIdentity` +

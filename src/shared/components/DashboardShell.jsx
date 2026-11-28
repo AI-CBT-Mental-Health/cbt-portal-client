@@ -737,7 +737,7 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
   // Admin render dạng groups; therapist/supervisor render flat core.
   const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
-    <div className="flex h-screen bg-[var(--color-bg)]">
+    <div className="learning-staff flex h-dvh min-w-0 bg-[var(--color-bg)]">
       {/* Sidebar glassmorphism (607 pattern) */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-black/[0.06] bg-slate-50/90 backdrop-blur-xl backdrop-saturate-150 md:flex md:flex-col">
         <div className="px-5 pb-3 pt-5">

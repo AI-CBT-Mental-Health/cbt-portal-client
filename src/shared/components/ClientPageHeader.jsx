@@ -11,12 +11,12 @@
 export function ClientPageHeader({ title, description, children }) {
   return (
     <header>
-      <h1 className="ed-rise text-balance text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-slate-900 sm:text-5xl">
+      <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">
         {title}
       </h1>
       {description ? (
         <p
-          className="ed-rise mt-3 max-w-2xl text-pretty text-lg leading-snug text-slate-600"
+          className="mt-2 max-w-2xl text-pretty text-base leading-relaxed text-slate-600"
           style={{ animationDelay: '60ms' }}
         >
           {description}

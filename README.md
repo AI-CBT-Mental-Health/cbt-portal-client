@@ -104,6 +104,7 @@ cbt-portal-client/
 │   │
 │   ├── core/                        # Cross-cutting concerns
 │   │   ├── http/                    # httpClient (axios) + apiError
+│   │   ├── ai/                      # aiClient.js — wrapper gọi BE /ai/* (không gọi provider trực tiếp)
 │   │   ├── config/env.js            # Zod-validated env (VITE_API_URL, Cloudinary, Firebase, ...)
 │   │   └── errors/ErrorBoundary.jsx
 │   │
@@ -139,7 +140,7 @@ cbt-portal-client/
 │   │   ├── connection-requests/     # Connection request flow (client ↔ counselor ↔ supervisor)
 │   │   ├── account-deletion/        # Right-to-delete (Phase 10)
 │   │   ├── notification-preferences/# Notification settings (Phase 9)
-│   │   ├── ai/                      # AI suggestion panel (Vilao LLM)
+│   │   ├── ai/                      # Trợ lý AI: ContextAssistant (4 vai trò) + SoapDraftPanel + hook useAi
 │   │   ├── alerts/, articles/, clients/, counselors/, crisis/
 │   │   ├── content/, curricula/, gad7/, handouts/, home/
 │   │   ├── phq9/, questionBank/, quiz/, schedule/, treatment/
@@ -332,6 +333,86 @@ sàng, một số feature vẫn có `useMock*Repository` fallback trong
 **Thuật toán**: Weighted sum 5 yếu tố — specialty (40%) + experience
 (25%) + age (15%) + gender (10%) + rating (10%). Chi tiết tại
 [`docs/MATCHING.md`](./docs/MATCHING.md).
+
+---
+
+## Trợ lý AI theo ngữ cảnh (4 vai trò)
+
+FE **không** gọi provider AI trực tiếp. Mọi lời gọi đi qua BE
+(`/api/v1/ai/*`) để giữ secret, audit, quota và kiểm soát quyền ở server.
+
+### Thành phần
+
+| File | Vai trò |
+| --- | --- |
+| `src/core/ai/aiClient.js` | Wrapper gọi BE. Mọi hàm trả `result \| null` — `null` = AI fail, caller fallback |
+| `src/features/ai/data/useAi.js` | Hook TanStack Query cho các endpoint AI trực tiếp (crisis, chat, thought record, matching, SOAP, quiz) |
+| `src/features/ai/ui/ContextAssistant.jsx` | Panel trợ lý theo ngữ cảnh — dùng chung cho 4 vai trò |
+| `src/features/ai/ui/SoapDraftPanel.jsx` | Panel soạn/lưu/duyệt bản nháp SOAP có version |
+| `src/features/schedule/ui/ScheduleAssistant.jsx` | Đề xuất lịch bằng tiếng Việt (therapist) |
+
+### `ContextAssistant` — nơi dùng theo vai trò
+
+| Vai trò | Nơi dùng | `capability` |
+| --- | --- | --- |
+| Client | `ClientDashboardPage` | `overview` — bản tin cá nhân |
+| Client | `ClientMoodPage` | `progress` — diễn giải nhật ký mood |
+| Client | `ClientScreeningPage` | `progress` — giải thích PHQ-9/GAD-7 |
+| Client | `LearningWorkspace` (buổi học) | `lesson` — hỏi đáp nội dung buổi học |
+| Client | `LessonWorksheet` | `worksheet` — gợi mở từng bước khi làm bài tập |
+| Client | `ChatThread` | `conversation` — soạn nháp từ nội dung **tự chủ động chia sẻ** |
+| Therapist | `TherapistDashboardPage` | `overview` — chuẩn bị công việc |
+| Therapist | `TherapyLearningPage` | `overview` + `clientId` — chuẩn bị buổi gặp |
+| Therapist | `TherapistNotesPage` + `SoapDraftPanel` | `soap` — soạn SOAP có duyệt |
+| Therapist | `ScheduleAssistant` (`/ai/schedule-draft`) | (endpoint riêng) — đề xuất lịch bằng tiếng Việt |
+| Supervisor | `SupervisorDashboardPage` | `operations` — tổng hợp vận hành |
+| Supervisor | `SupervisorQueuePage` | `intake` + `clientId` + `resourceId` — tóm tắt intake |
+| Supervisor | `SupervisorThreadsPage` | `safety` + `clientId` — soạn nháp ghi chú xử lý cảnh báo |
+| Admin | `AdminReportsPage` | `operations` — diễn giải số liệu |
+| Admin | `ArticleEditorModal` | `content` — soạn nội dung quản trị (bản nháp, chưa publish) |
+
+> `contextVersion` (nếu truyền) dùng làm phần của `key` để React remount
+> panel khi ngữ cảnh đổi (đổi client, đổi thread, đổi bộ kết quả) → tránh
+> hiển thị gợi ý cũ.
+
+### Trạng thái trả về
+
+Panel hiển thị thông điệp tiếng Việt cho từng `status` (không dùng raw
+error):
+
+| `status` | Ý nghĩa | Hành động của người dùng |
+| --- | --- | --- |
+| `ready` | Có kết quả + nguồn | Đọc / chấp nhận bản nháp |
+| `disabled` | Tính năng bị tắt bằng cờ | Dùng tiếp luồng gốc |
+| `insufficient_data` | Chưa đủ dữ liệu nguồn | Dùng tiếp luồng gốc |
+| `quota_exceeded` | Hết hạn mức AI | Dùng tiếp luồng gốc |
+| `stale` | Dữ liệu đổi trong lúc gọi | Tạo lại gợi ý |
+| `unavailable` | Provider lỗi / output bị từ chối | Dùng tiếp luồng gốc |
+
+Khi `status !== 'ready'`, panel **không** chặn các thao tác gốc của trang.
+
+### Bản nháp SOAP có version
+
+`SoapDraftPanel` gọi chuỗi endpoint có version:
+
+1. `POST /ai/soap-drafts` → tạo bản nháp (version 1).
+2. `POST /ai/soap-drafts/:id/save` với `version` hiện tại → lưu bản sửa
+   (version + 1). Nếu BE trả `422` "Bản nháp đã thay đổi" → phải tải lại.
+3. `POST /ai/soap-drafts/:id/approve` → duyệt; BE ghi `therapy_sessions.notes`
+   và phát event outbox `soap.approved`.
+
+Bản đã duyệt **không sửa được** ở FE lẫn BE. Nội dung rỗng bị từ chối ở
+BE (HTTP 422) — panel hiển thị message tiếng Việt.
+
+### Cấu hình liên quan
+
+FE **không** có biến env cho AI. Các cờ bật/tắt và hạn mức nằm ở BE
+(`AI_ASSISTANT_ENABLED`, `AI_ASSISTANT_DISABLED_CAPABILITIES`,
+`AI_ASSISTANT_DISABLED_ROLES`, `AI_MONTHLY_BUDGET_VND`) — xem
+[README của BE](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md).
+
+> Chi tiết kiến trúc backend, giới hạn chưa xác minh đầy đủ và lịch sử thay
+> đổi: [`docs/AI_REDIS.md`](./docs/AI_REDIS.md).
 
 ---
 
@@ -692,14 +773,15 @@ Cả hai OK. KHÔNG tự sửa import path trong file shadcn-generated.
 - **Tài liệu nội bộ repo này**:
   - [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) —
     E2E full-flow.
+  - [`docs/AI_REDIS.md`](./docs/AI_REDIS.md) — Trợ lý AI + Redis phía frontend:
+    mapping 4 vai trò, `ContextAssistant`, `SoapDraftPanel`,
+    `ScheduleAssistant`, trạng thái trả về, giới hạn chưa xác minh đầy đủ.
   - [`docs/MATCHING.md`](./docs/MATCHING.md) — Thuật toán AI matching.
   - [`docs/CHAT_SEARCH.md`](./docs/CHAT_SEARCH.md) — Tìm kiếm trong hộp thư chat
     (`/client/chat`): khớp theo biệt danh / mã định danh / tin nhắn cũ, nhãn
     kết quả, tìm trong tin nhắn mã hoá và hành vi khi vault bị khoá.
   - [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) — Lịch sử thay đổi (Keep a
     Changelog 1.1.0).
-  - [`docs/DEMO_VIDEO_PLAN.md`](./docs/DEMO_VIDEO_PLAN.md) — Kế hoạch quay
-    video demo.
   - [`docs/REPOSITORY.md`](./docs/REPOSITORY.md) — cấu trúc mono-repo và
     cách trỏ link giữa các repo.
 - **Rule workspace** (chỉ có ở local, không push GitHub):

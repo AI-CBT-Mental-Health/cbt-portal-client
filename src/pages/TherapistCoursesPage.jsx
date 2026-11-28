@@ -401,16 +401,14 @@ function CurriculumRow({
   onRequestDelete,
 }) {
   return (
-    <EditorialRow>
-      <img
-        src="/images/dashboard/therapist-course-planning.webp"
-        alt=""
-        width="480"
-        height="240"
-        loading="lazy"
-        className="care-program-cover mb-4"
-      />
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <EditorialRow className="flex h-full min-w-0 flex-col">
+      <div
+        className="mb-4 flex aspect-[2/1] items-end rounded-md border border-slate-200 bg-brand-50 p-5"
+        aria-hidden="true"
+      >
+        <Layers className="h-10 w-10 text-brand-700" />
+      </div>
+      <div className="flex flex-1 flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link

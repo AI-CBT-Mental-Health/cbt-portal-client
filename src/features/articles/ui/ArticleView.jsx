@@ -5,98 +5,56 @@ import { sanitizeArticleHtml } from '../domain/articleContent'
 import { initials } from '@/core/format/initials'
 import { SmartImage } from '@/core/uploads/SmartImage'
 
-function BackLink({ to, className, children }) {
-  if (!to) return null
-  return (
-    <Link to={to} className={className}>
-      {children}
-    </Link>
-  )
-}
-
-/**
- * Article presentation shared by the public page and the admin preview, so the
- * preview is exactly what readers will see. Body HTML is sanitised here, at the
- * single place it is injected into the DOM.
- *
- * @param {object} props
- * @param {{title: string, category?: string, author?: string|null, readTime?: number,
- *   excerpt?: string|null, body?: string|null, image?: string|null}} props.article
- * @param {string} [props.backTo] - back link target; omitted in preview
- */
+/** Article presentation shared by the reading page and admin preview. */
 export function ArticleView({ article, backTo }) {
   return (
-    <div className="mx-auto max-w-3xl">
-      <section className="ed-rise relative overflow-hidden">
-        <div className="relative h-72 w-full overflow-hidden bg-slate-100 sm:h-96">
-          <SmartImage
-            src={article.image}
-            alt={article.title}
-            fallbackInitials={initials(article.title)}
-            w={1200}
-            h={600}
-            crop="fill"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/70" />
-        </div>
-
-        <div className="absolute inset-0 flex flex-col justify-end px-6 pb-8 sm:px-10 sm:pb-10">
-          <BackLink
+    <div className="mx-auto w-full max-w-4xl py-8 sm:py-10">
+      <header className="px-4 sm:px-8">
+        {backTo && (
+          <Link
             to={backTo}
-            className="mb-4 inline-flex items-center gap-1 text-[12px] text-white/80 transition hover:text-white"
+            className="mb-6 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 hover:underline"
           >
-            <svg
-              viewBox="0 0 16 16"
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M13 8H3M7 4l-4 4 4 4" />
-            </svg>
-            Quay lại
-          </BackLink>
-
-          <div className="text-[11px] font-medium text-white/60">{article.category}</div>
-          <h1 className="mt-2 text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-white">
-            {article.title}
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-white/70">
-            {article.author && (
-              <>
-                <span>{article.author}</span>
-                <span aria-hidden="true">·</span>
-              </>
-            )}
-            <span>{article.readTime} phút đọc</span>
-          </div>
+            ← Quay lại thư viện
+          </Link>
+        )}
+        <p className="text-sm font-semibold text-brand-700">{article.category}</p>
+        <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-[40px]">
+          {article.title}
+        </h1>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+          {article.author && <span>{article.author}</span>}
+          <span>{article.readTime} phút đọc</span>
         </div>
-      </section>
+      </header>
 
-      <section
-        className="ed-fade border-t border-slate-200 px-6 py-10 sm:px-10"
-        style={{ animationDelay: '120ms' }}
-      >
+      <div className="mx-4 mt-8 overflow-hidden rounded-lg bg-slate-100 sm:mx-8">
+        <SmartImage
+          src={article.image}
+          alt={article.title}
+          fallbackInitials={initials(article.title)}
+          w={1200}
+          h={600}
+          crop="fill"
+          className="aspect-[2/1] w-full object-cover"
+        />
+      </div>
+
+      <section className="px-4 py-8 sm:px-8 sm:py-10">
         {article.excerpt && (
-          <blockquote className="mb-8 border-l-4 border-slate-300 pl-5 text-[17px] italic leading-relaxed text-slate-600">
+          <blockquote className="mb-8 border-l-4 border-brand-600 bg-brand-50 py-4 pl-5 pr-4 text-base leading-relaxed text-slate-700">
             {article.excerpt}
           </blockquote>
         )}
-
         <div
           className="article-content"
           dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.body) }}
         />
-
         {backTo && (
-          <div className="mt-12 border-t border-slate-200 pt-6 text-center">
+          <div className="mt-10 border-t border-slate-200 pt-6">
             <Link
               to={backTo}
-              className="inline-flex items-center gap-1 border-b-2 border-slate-900 pb-0.5 text-[14px] font-medium text-slate-900 transition hover:border-brand-600 hover:text-brand-700"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 hover:underline"
             >
               ← Xem thêm bài viết
             </Link>

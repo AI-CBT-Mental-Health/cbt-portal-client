@@ -70,7 +70,7 @@ export function CounselorsPage() {
                 Chưa có ai trong chuyên môn này. Hãy chọn &quot;Tất cả&quot; hoặc quay lại sau.
               </p>
             ) : (
-              <ul className="cbt-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="cbt-stagger grid auto-rows-fr items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((c) => (
                   <li key={c.id} className="flex">
                     <CounselorCard counselor={c} />

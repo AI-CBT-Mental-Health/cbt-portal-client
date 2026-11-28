@@ -122,7 +122,12 @@ describe('client therapy learning journey', () => {
     open('/therapist/clients/c1')
     expect(screen.getByRole('heading', { name: 'Trầm cảm' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Vượt qua chia tay' })).toBeTruthy()
-    expect(screen.getByText('Đã hoàn thành')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Đã hoàn thành/, pressed: false })).toBeTruthy()
+    expect(screen.getAllByText('Đã hoàn thành').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: /Đã hoàn thành/, pressed: false }))
+    expect(screen.getByRole('button', { name: /Đã hoàn thành/, pressed: true })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Trầm cảm' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Vượt qua chia tay' })).toBeTruthy()
   })
   it('navigates into a course and switches sessions without a dossier popup', () => {
     open('/therapist/clients/c1')

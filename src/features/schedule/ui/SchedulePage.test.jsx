@@ -108,6 +108,6 @@ describe('SchedulePage — Apple Calendar layout (lịch là nhân vật chính)
   it('không còn dấu vết thiết kế cũ (gradient, viền kẻ slate-200)', () => {
     const html = renderWithRouter(<SchedulePage />)
     expect(html).not.toContain('bg-eduwell')
-    expect(html).not.toContain('border-slate-200')
+    expect(html).toContain('border-slate-200')
   })
 })

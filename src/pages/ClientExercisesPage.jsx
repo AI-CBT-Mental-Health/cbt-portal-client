@@ -155,7 +155,7 @@ function Library({ filtered, search, setSearch, category, setCategory, categorie
   const gridColumns = useGridColumns({ sm: 2 })
 
   const renderHandouts = (handouts, _pageIndex = 0, offset = 0) => (
-    <ul className="grid gap-4 sm:grid-cols-2" role="list">
+    <ul className="grid auto-rows-fr items-stretch gap-4 sm:grid-cols-2" role="list">
       {handouts.map((h, i) => (
         <li
           key={h.id}

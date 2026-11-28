@@ -182,7 +182,7 @@ export function AdminLibraryPage() {
           items={handouts}
           columns={gridColumns}
           renderPage={(pageHandouts, _pageIndex, offset) => (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid auto-rows-fr items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
               {pageHandouts.map((h, i) => {
                 const meta = CATEGORY_META[h.category] || CATEGORY_META.general
                 const Icon = h.format === 'interactive' ? ClipboardList : FileText

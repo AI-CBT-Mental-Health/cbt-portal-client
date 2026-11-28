@@ -123,7 +123,7 @@ export function ClientCounselorsPage() {
         </section>
       ) : null}
       {compareIds.length > 0 ? (
-        <div className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-white px-5 py-2 shadow-xl">
+        <div className="fixed bottom-4 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-lg">
           <span className="text-sm">
             Đã chọn {compareIds.length}/{MAX_COMPARE}
           </span>

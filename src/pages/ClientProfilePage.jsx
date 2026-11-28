@@ -189,7 +189,7 @@ export function ClientProfilePage() {
     )
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 py-6 sm:py-8">
+    <div className="care-profile-page mx-auto grid w-full max-w-6xl items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
       <ProfileHero profile={profile} />
       <form onSubmit={submit} className="space-y-6">
         <section className="cbt-surface cbt-reveal space-y-5 p-6 sm:p-8">

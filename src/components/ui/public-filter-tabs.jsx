@@ -4,7 +4,7 @@ export function PublicFilterTabs({ tabs = [], active, onChange, count, className
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-3', className)}>
       <div
-        className="inline-flex max-w-full flex-wrap gap-1 rounded-2xl bg-slate-100 p-1"
+        className="inline-flex max-w-full gap-6 overflow-x-auto border-b border-slate-200"
         role="tablist"
         aria-label="Bộ lọc"
       >
@@ -18,10 +18,10 @@ export function PublicFilterTabs({ tabs = [], active, onChange, count, className
               aria-selected={selected}
               onClick={() => onChange?.(tab.id)}
               className={cn(
-                'min-h-10 rounded-xl px-3.5 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97]',
+                'min-h-12 shrink-0 border-b-3 px-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-600',
                 selected
-                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5'
-                  : 'text-slate-600 hover:bg-white/70 hover:text-slate-900',
+                  ? 'border-brand-700 font-semibold text-brand-700'
+                  : 'border-transparent text-slate-600 hover:text-brand-700',
               )}
             >
               {tab.label}

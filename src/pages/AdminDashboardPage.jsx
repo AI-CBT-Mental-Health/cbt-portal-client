@@ -81,15 +81,16 @@ export function AdminDashboardPage() {
       />
 
       {/* Stats — 4 EditorialStat */}
-      <EditorialSection
-        title="Số liệu nền tảng"
-        animationDelay={120}
-      >
+      <EditorialSection title="Số liệu nền tảng" animationDelay={120}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s) => {
             const Icon = s.Icon
             return (
-              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+              <div
+                key={s.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
@@ -111,10 +112,7 @@ export function AdminDashboardPage() {
         animationDelay={220}
       >
         {loadingCohorts || severityTotal === 0 ? (
-          <EditorialEmpty
-            eyebrow="Mới."
-            message="Chưa có dữ liệu đánh giá."
-          />
+          <EditorialEmpty eyebrow="Mới." message="Chưa có dữ liệu đánh giá." />
         ) : (
           <EditorialRowList stagger={240} increment={50} scroll="Danh sách mức độ trầm cảm">
             {SEVERITY_ORDER.map((key) => {
@@ -126,13 +124,11 @@ export function AdminDashboardPage() {
                     <span className="w-32 shrink-0 text-[11px] text-slate-500">
                       {severityLabel(key)}
                     </span>
-                    <span
-                      className="text-[20px] font-medium tabular-nums text-slate-900"
-                    >
+                    <span className="text-[20px] font-medium tabular-nums text-slate-900">
                       {count}
                       <span className="ml-2 text-sm text-slate-400">{pct}%</span>
                     </span>
-                    <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
+                    <div className="ml-auto h-2 w-40 min-w-0 shrink overflow-hidden rounded-full bg-slate-100">
                       <div
                         className={`h-full rounded-full ${SEVERITY_BAR[key]}`}
                         style={{ width: `${pct}%` }}
@@ -147,27 +143,17 @@ export function AdminDashboardPage() {
       </EditorialSection>
 
       {/* Thống kê quiz */}
-      <EditorialSection
-        title="Đào tạo & quiz"
-        animationDelay={320}
-      >
+      <EditorialSection title="Đào tạo & quiz" animationDelay={320}>
         {loadingCohorts ? (
           <EditorialEmpty eyebrow="Tải..." message="Đang lấy số liệu quiz." />
         ) : quiz.total === 0 ? (
-          <EditorialEmpty
-            eyebrow="Trống."
-            message="Chưa có bài quiz nào được giao."
-          />
+          <EditorialEmpty eyebrow="Trống." message="Chưa có bài quiz nào được giao." />
         ) : (
           <EditorialRowList stagger={340} increment={50} scroll="Danh sách đào tạo & quiz">
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] text-slate-500">
-                  Tổng giao
-                </span>
-                <span
-                  className="text-[20px] font-medium tabular-nums text-slate-900"
-                >
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">Tổng giao</span>
+                <span className="text-[20px] font-medium tabular-nums text-slate-900">
                   {quiz.total}
                 </span>
                 <span className="text-[12px] text-slate-400">bài</span>
@@ -175,12 +161,8 @@ export function AdminDashboardPage() {
             </EditorialRow>
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] text-slate-500">
-                  Đang làm
-                </span>
-                <span
-                  className="text-[20px] font-medium tabular-nums text-slate-900"
-                >
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">Đang làm</span>
+                <span className="text-[20px] font-medium tabular-nums text-slate-900">
                   {quiz.inProgress}
                 </span>
                 <span className="text-[12px] text-slate-400">bài</span>
@@ -188,16 +170,14 @@ export function AdminDashboardPage() {
             </EditorialRow>
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] text-slate-500">
-                  Hoàn thành
-                </span>
-                <span
-                  className="text-[20px] font-medium tabular-nums text-slate-900"
-                >
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">Hoàn thành</span>
+                <span className="text-[20px] font-medium tabular-nums text-slate-900">
                   {quiz.completed}
-                  <span className="ml-2 text-sm text-slate-400">/ {quiz.total} ({completionPct}%)</span>
+                  <span className="ml-2 text-sm text-slate-400">
+                    / {quiz.total} ({completionPct}%)
+                  </span>
                 </span>
-                <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
+                <div className="ml-auto h-2 w-40 min-w-0 shrink overflow-hidden rounded-full bg-slate-100">
                   <div
                     className="h-full rounded-full bg-emerald-500"
                     style={{ width: `${completionPct}%` }}
@@ -207,16 +187,12 @@ export function AdminDashboardPage() {
             </EditorialRow>
             <EditorialRow>
               <div className="flex items-center gap-4">
-                <span className="w-32 shrink-0 text-[11px] text-slate-500">
-                  Điểm TB
-                </span>
-                <span
-                  className="text-[20px] font-medium tabular-nums text-brand-700"
-                >
+                <span className="w-32 shrink-0 text-[11px] text-slate-500">Điểm TB</span>
+                <span className="text-[20px] font-medium tabular-nums text-brand-700">
                   {quiz.averageScore}
                   <span className="ml-1 text-sm text-slate-400">%</span>
                 </span>
-                <div className="ml-auto h-2 w-40 overflow-hidden rounded-full bg-slate-100">
+                <div className="ml-auto h-2 w-40 min-w-0 shrink overflow-hidden rounded-full bg-slate-100">
                   <div
                     className="h-full rounded-full bg-brand-600"
                     style={{ width: `${quiz.averageScore}%` }}

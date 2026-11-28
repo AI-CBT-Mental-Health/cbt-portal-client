@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 const buttonVariants = cva(
   cn(
     'inline-flex items-center justify-center gap-2 font-medium',
-    'rounded-xl whitespace-nowrap select-none',
+    'rounded-lg whitespace-nowrap select-none',
     'transition-[background-color,color,border-color,transform] duration-150 ease-out',
     'active:scale-[0.97]',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2',
@@ -31,12 +31,12 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-brand-600 text-white hover:bg-brand-700',
         brand: 'bg-brand-600 text-white hover:bg-brand-700',
-        pill: 'rounded-full px-8 py-3 bg-brand-600 text-white hover:bg-brand-700 font-semibold',
+        pill: 'rounded-lg px-8 py-3 bg-brand-600 text-white hover:bg-brand-700 font-semibold',
         tinted:
-          'rounded-full bg-brand-600/10 font-semibold text-brand-700 hover:bg-brand-600/[0.16]',
+          'rounded-lg bg-brand-600/10 font-semibold text-brand-700 hover:bg-brand-600/[0.16]',
         destructive: 'bg-red-600 text-white hover:bg-red-700',
         'destructive-tinted':
-          'rounded-full bg-red-600/10 font-semibold text-red-700 hover:bg-red-600/[0.16]',
+          'rounded-lg bg-red-600/10 font-semibold text-red-700 hover:bg-red-600/[0.16]',
         outline:
           'border border-slate-300 bg-transparent text-brand-700 hover:bg-brand-50 hover:border-brand-500',
         secondary: 'bg-surface-2 text-text hover:bg-border',

@@ -63,12 +63,12 @@
   --color-slate-950: #0a0a0c;
 
   /* === Surfaces === */
-  --color-bg: #f5f5f7;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #f2f2f7;
-  --color-border: rgba(0, 0, 0, 0.08);
-  --color-text: #1d1d1f;
-  --color-muted: #6e6e73;
+  --color-surface-2: #f5f7f8;
+  --color-border: #dbe0e5;
+  --color-text: #0d0f12;
+  --color-muted: #5b626b;
 
   /* === Risk levels (PHQ-9 + crisis) — Apple system colours === */
   --color-risk-low: #34c759;
@@ -83,13 +83,13 @@
   --color-emergency-bg: #fff1f0;
 
   /* === Radii: continuous, generous === */
-  --radius-card: 20px;
-  --radius-pill: 9999px;
-  --radius-btn: 12px;
+  --radius-card: 8px;
+  --radius-pill: 8px;
+  --radius-btn: 8px;
 
   /* === Elevation: soft ambient, never coloured, never harsh === */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 0 0 transparent;
+  --shadow-card-hover: 0 3px 12px rgba(13, 15, 18, 0.08);
   --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.08);
   /* Legacy name kept (33 usages): now a neutral contact shadow, no glow. */
   --shadow-glow-brand: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -588,8 +588,9 @@
      canvas, separated by a hairline ring instead of a drop shadow. === */
   .cbt-surface {
     background: var(--color-surface);
-    border-radius: 1.5rem;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: none;
   }
   @media (prefers-contrast: more) {
     .cbt-surface {

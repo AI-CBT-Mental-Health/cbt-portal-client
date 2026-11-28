@@ -1,11 +1,139 @@
-/* Shared treatment portal, inspired by editorial learning platforms. */
+/* Shared learning-platform design across public, care, auth and staff pages. */
+.learning-public,
+.learning-auth,
+.learning-staff {
+  color: var(--color-text);
+  font-family: 'Geist Variable', 'Segoe UI', sans-serif;
+}
+.learning-public :is(.max-w-6xl, .max-w-7xl),
+.learning-auth > header > div {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 3.34vw, 48px);
+}
+.learning-public > header,
+.learning-auth > header {
+  background: #fff;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: none;
+}
+.learning-public > header > div,
+.learning-auth > header > div {
+  min-height: 76px;
+}
+.learning-public :is(.rounded-3xl, .rounded-2xl),
+.learning-auth :is(.rounded-3xl, .rounded-2xl),
+.learning-staff :is(.rounded-3xl, .rounded-2xl),
+.care-portal :is(.rounded-3xl, .rounded-2xl) {
+  border-radius: 8px;
+}
+.learning-public :is(a, button).rounded-full,
+.learning-auth :is(a, button).rounded-full {
+  border-radius: 8px;
+}
+.learning-public .cbt-material {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.learning-public :is(.shadow-xl, .shadow-lg) {
+  box-shadow: none;
+}
+.learning-public main h2 {
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.learning-public #home-hero-title {
+  font-size: clamp(32px, 3.5vw, 48px);
+  line-height: 1.16;
+  font-weight: 600;
+}
+.learning-public > main > section:first-child {
+  background: #f2f7f8;
+}
+.learning-public footer {
+  background: #f5f7f8;
+}
+.learning-auth > main > div {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+.learning-auth > main > div > div:first-child {
+  background: #fff;
+}
+.learning-auth > main > div > div:first-child > div {
+  border: 0;
+  box-shadow: none;
+  padding-block: 24px;
+}
+.learning-staff > aside {
+  background: #f7f9fa;
+  backdrop-filter: none;
+  border-color: var(--color-border);
+}
+.learning-staff .cbt-bar {
+  min-height: 64px;
+  background: #fff;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--color-border);
+}
+.learning-staff main > div {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 3vw, 40px);
+}
+.learning-staff main > div > * {
+  width: 100%;
+  min-width: 0;
+}
+.learning-staff main h1 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.learning-staff table th {
+  background: #f5f7f8;
+  color: #454c55;
+  font-size: 12px;
+  font-weight: 600;
+}
+.learning-staff table :is(td, th) {
+  border-color: var(--color-border);
+}
+.learning-staff table td {
+  font-size: 14px;
+}
+.care-course-header {
+  border: 1px solid #d9e8eb;
+  border-radius: 8px;
+  background: #eff7f8;
+  padding: 24px;
+}
+@media (max-width: 767px) {
+  .learning-public > header > div,
+  .learning-auth > header > div {
+    min-height: 64px;
+  }
+  .learning-public :is(.py-20, .py-24, .py-28) {
+    padding-block: 40px;
+  }
+  .care-course-header {
+    padding: 18px;
+  }
+}
+
 .care-portal {
   --color-bg: #fff;
   --color-background: #fff;
   --color-surface-2: #f2f6f7;
   --color-border: #dfe5e8;
-  --radius-card: 12px;
-  --radius-btn: 6px;
+  --radius-card: 8px;
+  --radius-btn: 8px;
   background: #fff;
   color: #172d35;
   font-family: 'Geist Variable', 'Segoe UI', sans-serif;
@@ -14,7 +142,40 @@
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline: 48px;
+}
+.care-status-filters {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  border-bottom: 1px solid #dfe5e8;
+}
+.care-status-filters button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 0;
+  color: #52636a;
+  font-size: 14px;
+  cursor: pointer;
+}
+.care-status-filters button[aria-pressed='true'] {
+  border-bottom-color: #006674;
+  color: #006674;
+  font-weight: 600;
+}
+.care-status-filters button span {
+  border-radius: 4px;
+  background: #f2f6f7;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.care-status-filters button:focus-visible {
+  outline: 2px solid #006674;
+  outline-offset: -3px;
 }
 .care-audience-bar {
   background: #163b45;
@@ -128,7 +289,6 @@
 }
 .care-main > .care-container > * {
   width: 100%;
-  max-width: none;
   min-width: 0;
 }
 .care-portal .cbt-surface {
@@ -147,7 +307,7 @@
   color: #172d35;
 }
 .care-portal .care-main > .care-container > div > header > h1 {
-  font-size: clamp(26px, 2.6vw, 36px);
+  font-size: clamp(24px, 2.2vw, 30px);
   line-height: 1.2;
 }
 .care-portal .care-main > .care-container > div > header > p {
@@ -394,7 +554,7 @@
   line-height: 1.4;
 }
 .care-card-body p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
   color: #728087;
   margin-top: 5px;
@@ -475,6 +635,8 @@
 }
 .care-program-library ol {
   display: grid;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
@@ -501,7 +663,22 @@
 }
 .care-program-library li > div > div:last-child {
   margin-top: auto;
+  min-height: 36px;
 }
+.care-program-library li > div > div:first-child {
+  flex: 0 1 auto;
+}
+.care-program-card > :last-child > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+@media (max-width: 639px) {
+  .care-program-grid {
+    grid-auto-rows: auto;
+  }
+}
+
 @media (max-width: 1023px) {
   .care-container {
     padding-inline: 24px;
@@ -583,10 +760,10 @@
     font-size: 14px;
   }
   .care-card-body p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .care-card-footer {
-    font-size: 8px;
+    font-size: 11px;
     padding-top: 16px;
   }
   .care-card-image-label {

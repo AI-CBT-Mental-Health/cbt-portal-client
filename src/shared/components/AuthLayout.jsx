@@ -17,7 +17,7 @@ const BENEFITS = [
  */
 export function AuthLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="learning-auth flex min-h-screen flex-col bg-white">
       <TopNav />
       <main id="main-content" className="relative flex flex-1 items-stretch overflow-hidden">
         <div className="grid w-full lg:grid-cols-2">

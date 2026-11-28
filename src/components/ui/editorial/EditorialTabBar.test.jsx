@@ -11,7 +11,7 @@ const tabs = [
 describe('EditorialTabBar (segmented control)', () => {
   it('render track dạng capsule xám', () => {
     const html = renderToString(<EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />)
-    expect(html).toMatch(/<nav[^>]*rounded-full[^>]*bg-slate-900\/\[0\.05\]/)
+    expect(html).toMatch(/<nav[^>]*overflow-x-auto[^>]*border-b[^>]*border-slate-200/)
   })
 
   it('render một shadcn Button cho mỗi segment', () => {
@@ -19,12 +19,12 @@ describe('EditorialTabBar (segmented control)', () => {
     expect(html).toContain('Của tôi')
     expect(html).toContain('Bệnh nhân chờ')
     expect(html.match(/<button/g)?.length).toBe(2)
-    expect(html).toContain('active:scale-[0.97]')
+    expect(html).toContain('active:scale-100')
   })
 
   it('segment đang chọn là pill trắng nổi + aria-pressed', () => {
     const html = renderToString(<EditorialTabBar tabs={tabs} active="a" onChange={() => {}} />)
-    expect(html).toMatch(/<button[^>]*bg-white[^>]*aria-pressed="true"[^>]*>Của tôi/)
+    expect(html).toMatch(/<button[^>]*border-brand-700[^>]*aria-pressed="true"[^>]*>Của tôi/)
     expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>Bệnh nhân chờ/)
   })
 

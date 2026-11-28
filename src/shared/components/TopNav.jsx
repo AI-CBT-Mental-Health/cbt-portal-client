@@ -51,7 +51,7 @@ export function TopNav({ variant = 'editorial' }) {
         'sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-200',
         overHero
           ? 'border-transparent bg-transparent text-white'
-          : 'border-slate-200/70 bg-white/80 text-slate-900 backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-white',
+          : 'border-slate-200 bg-white text-slate-900',
         isScrolled && !overHero && 'shadow-[0_1px_0_rgba(0,0,0,0.06)]',
       )}
     >
@@ -74,7 +74,7 @@ export function TopNav({ variant = 'editorial' }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97]',
+                  'rounded-lg px-3 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97]',
                   overHero
                     ? isActive
                       ? 'bg-white/15 text-white'
@@ -94,7 +94,7 @@ export function TopNav({ variant = 'editorial' }) {
           <Link
             to="/login"
             className={cn(
-              'rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97]',
+              'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97]',
               overHero
                 ? 'text-white hover:bg-white/10'
                 : 'text-slate-700 hover:bg-slate-900/5 hover:text-slate-900',
@@ -111,7 +111,7 @@ export function TopNav({ variant = 'editorial' }) {
           variant="ghost"
           size="icon"
           className={cn(
-            'ml-auto h-10 w-10 rounded-full active:scale-95 md:hidden [&_svg]:size-5',
+            'ml-auto h-10 w-10 rounded-lg active:scale-95 md:hidden [&_svg]:size-5',
             overHero ? 'text-white hover:bg-white/10' : 'text-slate-900 hover:bg-slate-900/5',
           )}
           aria-expanded={isMenuOpen}
@@ -154,7 +154,7 @@ function MobileMenu() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Link
           to="/login"
-          className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-800 transition-transform active:scale-[0.97]"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 text-sm font-semibold text-slate-800 transition-transform active:scale-[0.97]"
         >
           Đăng nhập
         </Link>

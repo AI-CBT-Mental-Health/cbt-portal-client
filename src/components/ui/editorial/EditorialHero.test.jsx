@@ -33,7 +33,7 @@ describe('EditorialHero', () => {
     const html = renderToStaticMarkup(
       <EditorialHero eyebrow="e" title="Xin chào bạn" />,
     )
-    expect(html).toMatch(/<h1[^>]*font-bold[^>]*tracking-\[-0\.025em\]/)
+    expect(html).toMatch(/<h1[^>]*text-2xl[^>]*font-semibold[^>]*tracking-tight/)
     expect(html).not.toContain('var(--font-serif)')
     expect(html).toContain('Xin chào bạn')
   })

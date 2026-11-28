@@ -77,7 +77,7 @@ export function ClientScreeningPage() {
 
       <section aria-labelledby="screening-latest" className="cbt-reveal">
         <SectionTitle id="screening-latest">Kết quả gần nhất</SectionTitle>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid auto-rows-fr items-stretch gap-4 md:grid-cols-2">
           {SCALE_KEYS.map((key) => (
             <ResultCard
               key={key}

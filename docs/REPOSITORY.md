@@ -58,7 +58,7 @@ update link trong README của cả 2 repo.
 
 | Repo | Path local | URL GitHub | README |
 | --- | --- | --- | --- |
-| **FE — Portal** (repo này) | `cbt-portal-client/` | https://github.com/ai-cbt-mental-health/cbt-portal-client | [`./README.md`](./README.md) |
+| **FE — Portal** (repo này) | `cbt-portal-client/` | https://github.com/ai-cbt-mental-health/cbt-portal-client | [`../README.md`](../README.md) |
 | **BE — API** | `../api-cbt-portal-client/` | https://github.com/ai-cbt-mental-health/api-cbt-portal-client | [README trên GitHub](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md) |
 
 ## Workflow dev khi cần cả 2 repo cùng lúc
@@ -72,12 +72,22 @@ update link trong README của cả 2 repo.
 
 ## Tài liệu nội bộ repo này
 
-- [`./README.md`](./README.md) — tổng quan FE.
+- [`../README.md`](../README.md) — tổng quan FE.
 - [`./MATCHING.md`](./MATCHING.md) — thuật toán AI therapist matching.
+- [`./AI_REDIS.md`](./AI_REDIS.md) — trợ lý AI + Redis phía frontend:
+  mapping capability theo 4 vai trò, `ContextAssistant`, `SoapDraftPanel`,
+  `ScheduleAssistant`, xử lý trạng thái AI, giới hạn chưa xác minh đầy đủ.
 - [`./CHAT_SEARCH.md`](./CHAT_SEARCH.md) — tìm kiếm trong hộp thư chat
   (`/client/chat`): biệt danh / mã định danh / tin nhắn cũ, nhãn kết quả,
   tìm trong tin nhắn mã hoá, hành vi khi vault bị khoá, layout sidebar cuộn
   độc lập.
 - [`./CHANGELOG.md`](./CHANGELOG.md) — lịch sử thay đổi (Keep a Changelog 1.1.0).
-- [`./DEMO_VIDEO_PLAN.md`](./DEMO_VIDEO_PLAN.md) — kế hoạch quay video demo.
-- [`./tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) — E2E full-flow.
+- [`../tests/e2e-full-flow/README.md`](../tests/e2e-full-flow/README.md) — E2E full-flow.
+
+## Tài liệu ở repo BE
+
+- [AI & Redis — chuyên đề backend](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/docs/AI_REDIS.md)
+  → kiến trúc AI, Redis 2 instance, single-flight, quota, outbox/BullMQ, SOAP
+  version/approval, giới hạn chưa xác minh đầy đủ.
+- [README của BE](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/README.md)
+  → stack, biến môi trường, migration, danh sách endpoint.

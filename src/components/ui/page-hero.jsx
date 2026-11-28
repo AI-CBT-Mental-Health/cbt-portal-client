@@ -16,7 +16,7 @@ export function PageHero({ id, eyebrow, title, em, description, aside, className
     <section aria-labelledby={id} className={cn('bg-white', className)}>
       <div
         className={cn(
-          'mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 lg:px-8 lg:pb-20 lg:pt-24',
+          'care-container pb-10 pt-10 lg:pb-12 lg:pt-12',
           aside && 'grid gap-10 lg:grid-cols-12 lg:items-end',
         )}
       >
@@ -24,7 +24,7 @@ export function PageHero({ id, eyebrow, title, em, description, aside, className
           {eyebrow && <p className="text-sm font-semibold text-brand-700">{eyebrow}</p>}
           <h1
             id={id}
-            className="mt-3 max-w-4xl text-balance text-[length:clamp(2.5rem,5.5vw,4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-slate-900"
+            className="mt-3 max-w-4xl text-balance text-[length:clamp(2rem,3.2vw,2.75rem)] font-semibold leading-[1.16] tracking-[-0.025em] text-slate-900"
           >
             {title}
             {em && (

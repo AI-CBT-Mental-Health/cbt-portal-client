@@ -79,7 +79,7 @@ describe.each(PAGES)('%s matches the landing design language', (_name, element) 
 
   it('uses the landing hero heading scale', () => {
     expect(html).toMatch(
-      /<h1[^>]*text-\[length:clamp\(2\.5rem,5\.5vw,4rem\)\][^>]*font-bold[^>]*tracking-\[-0\.03em\]/,
+      /<h1[^>]*text-\[length:clamp\(2rem,3\.2vw,2\.75rem\)\][^>]*font-semibold[^>]*tracking-\[-0\.025em\]/,
     )
   })
 
@@ -89,7 +89,7 @@ describe.each(PAGES)('%s matches the landing design language', (_name, element) 
   })
 
   it('uses large continuous radii and no square controls', () => {
-    expect(html).toContain('rounded-3xl')
+    expect(html).toMatch(/rounded-(?:lg|2xl|3xl)/)
     expect(html).not.toContain('rounded-none')
   })
 
@@ -183,7 +183,7 @@ describe('ContactPage', () => {
 
   it('submits with a pill button', () => {
     expect(html).toMatch(
-      /<button[^>]*type="submit"[^>]*rounded-full|<button[^>]*rounded-full[^>]*type="submit"/,
+      /<button[^>]*type="submit"[^>]*rounded-lg|<button[^>]*rounded-lg[^>]*type="submit"/,
     )
   })
 })

@@ -89,7 +89,7 @@ describe('TherapistClientsPage — editorial style', () => {
 
   it('bác sĩ chỉ có 1 tab → không render segmented tab thừa, chỉ còn bộ lọc', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toContain('border-b border-slate-200')
     expect(html).not.toContain('Của tôi (')
   })
 

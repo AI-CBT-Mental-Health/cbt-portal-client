@@ -170,7 +170,7 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
     expect(html).toContain('Bị chặn')
     // EditorialTabBar is a segmented control: one pressed segment on a tinted track
     expect(html.match(/aria-pressed="true"/g)?.length).toBeGreaterThanOrEqual(1)
-    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toContain('border-b border-slate-200')
   })
 
   it('render list user với name + email + role badge', () => {

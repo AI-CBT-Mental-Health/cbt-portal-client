@@ -86,7 +86,7 @@ describe('QuestionBankPage (therapist) — editorial style', () => {
 
   it('tab dùng EditorialTabBar segmented control', () => {
     const html = renderWithRouter(<QuestionBankPage userRole="therapist" counselorId="t-001" />)
-    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toContain('border-b border-slate-200')
     expect(html).toMatch(/aria-pressed="true"[^>]*>Kho của tôi</)
     expect(html).toContain('Kho chung')
   })

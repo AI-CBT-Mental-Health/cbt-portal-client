@@ -191,11 +191,11 @@ export function AdminCoursesPage() {
             items={curricula}
             columns={gridColumns}
             renderPage={(pageCurricula, _pageIndex, offset) => (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid auto-rows-fr items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {pageCurricula.map((c, i) => (
                   <div
                     key={c.id}
-                    className="ed-rise cbt-surface space-y-3 p-5"
+                    className="ed-rise cbt-surface flex h-full min-w-0 flex-col gap-3 p-5"
                     style={{ animationDelay: `${240 + (offset + i) * 60}ms` }}
                   >
                     <div className="flex min-w-0 flex-wrap items-start gap-2">
@@ -259,7 +259,7 @@ export function AdminCoursesPage() {
 
                     {/* Action group — inline-link underline pattern (giống
                     QuestionBankPage). Xoá dùng text-rose-700 cho cảnh báo. */}
-                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-900/[0.06] pt-3">
+                    <div className="mt-auto flex min-h-12 flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
                       <Button
                         variant="tinted"
                         size="sm"

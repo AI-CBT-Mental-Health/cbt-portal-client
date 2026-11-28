@@ -110,7 +110,7 @@ export function ArticlesPage() {
               )}
 
               {rest.length > 0 && (
-                <ul className="cbt-stagger mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="cbt-stagger mt-6 grid auto-rows-fr items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {rest.map((a) => (
                     <li key={a.id} className="flex">
                       <Link

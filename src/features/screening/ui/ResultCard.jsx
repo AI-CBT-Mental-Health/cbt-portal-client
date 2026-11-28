@@ -16,7 +16,7 @@ const CHANGE_STYLE = {
 
 function EmptyResult({ scale, onStart }) {
   return (
-    <div className="cbt-surface flex flex-col p-6 sm:p-7">
+    <div className="cbt-surface flex h-full min-w-0 flex-col p-6 sm:p-7">
       <h3 className="text-sm font-semibold text-slate-500">
         {scale.label} · {scale.name}
       </h3>
@@ -55,8 +55,8 @@ export function ResultCard({ scale, history, onStart }) {
   const changeStyle = change ? CHANGE_STYLE[change.direction] : null
 
   return (
-    <div className="cbt-surface flex flex-col p-6 sm:p-7">
-      <div className="flex items-baseline justify-between gap-3">
+    <div className="cbt-surface flex h-full min-w-0 flex-col p-6 sm:p-7">
+      <div className="flex min-h-10 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-sm font-semibold text-slate-500">
           {scale.label} · {scale.name}
         </h3>

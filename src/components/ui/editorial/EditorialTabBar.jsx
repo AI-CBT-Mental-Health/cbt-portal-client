@@ -17,7 +17,7 @@ export function EditorialTabBar({ tabs = [], active, onChange, counter, classNam
   return (
     <div className={cn('flex items-center gap-3', className)}>
       <nav
-        className="flex min-w-0 max-w-full flex-nowrap items-center gap-0.5 overflow-x-auto rounded-full bg-slate-900/[0.05] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 max-w-full flex-nowrap items-center gap-5 overflow-x-auto border-b border-slate-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Bộ lọc"
       >
         {tabs.map((t) => {
@@ -30,10 +30,10 @@ export function EditorialTabBar({ tabs = [], active, onChange, counter, classNam
               aria-pressed={selected}
               onClick={() => onChange?.(t.id)}
               className={cn(
-                'h-8 shrink-0 rounded-full px-3.5 text-[13px]',
+                'h-12 shrink-0 rounded-none border-b-3 px-1 text-sm active:scale-100',
                 selected
-                  ? 'bg-white font-semibold text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.04)] hover:bg-white'
-                  : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-900',
+                  ? 'border-brand-700 bg-transparent font-semibold text-brand-700 hover:bg-brand-50'
+                  : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-brand-700',
               )}
             >
               {t.label}

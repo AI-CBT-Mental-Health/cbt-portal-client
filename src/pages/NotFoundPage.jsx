@@ -4,7 +4,7 @@ import { EditorialKeyframes } from '@/components/ui/editorial'
 
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center">
+    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-5 py-12">
       <EditorialKeyframes />
       <div className="ed-rise mx-auto max-w-md text-center">
         <div className="inline-flex items-center gap-3 text-[11px] font-medium text-slate-500">
@@ -12,14 +12,10 @@ export function NotFoundPage() {
           Lạc đường
           <span aria-hidden="true" className="h-px w-6 bg-slate-400" />
         </div>
-        <div
-          className="mt-6 text-[120px] font-medium leading-[0.85] tracking-[-0.04em] text-slate-900"
-        >
+        <h1 className="mt-6 text-[100px] font-semibold leading-none tracking-tight text-slate-900">
           404
-        </div>
-        <p
-          className="mt-4 text-[20px] leading-relaxed text-slate-700"
-        >
+        </h1>
+        <p className="mt-4 text-[20px] leading-relaxed text-slate-700">
           Trang này không có — hoặc đã chuyển nhà.
         </p>
         <div className="mt-8 flex items-center justify-center gap-3">
@@ -37,6 +33,6 @@ export function NotFoundPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

@@ -74,7 +74,7 @@ describe('TherapistInboxPage — editorial style', () => {
 
   it('tab dùng EditorialTabBar underline + counter', () => {
     const html = renderWithRouter(<TherapistInboxPage />)
-    expect(html).toContain('bg-slate-900/[0.05]')
+    expect(html).toContain('border-b border-slate-200')
     expect(html).toContain('Yêu cầu mới')
     expect(html).toContain('Lịch sử')
   })

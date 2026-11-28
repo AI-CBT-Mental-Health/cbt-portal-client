@@ -14,19 +14,22 @@ export function ProfileHero({ profile }) {
   const name = profile.fullName?.trim() || 'Chưa đặt tên'
 
   return (
-    <section aria-labelledby="profile-hero-name" className="cbt-surface ed-rise p-6 sm:p-8">
-      <div className="flex items-center gap-5">
+    <section
+      aria-labelledby="profile-hero-name"
+      className="cbt-surface ed-rise min-w-0 p-6 lg:sticky lg:top-6"
+    >
+      <div className="flex flex-wrap items-center gap-4 lg:flex-col lg:items-start">
         <div
           aria-hidden="true"
           className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-brand-600 text-3xl font-semibold tracking-[-0.02em] text-white"
         >
           {initials(profile.fullName ?? '')}
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-full flex-1">
           <p className="text-sm font-semibold text-brand-700">Tài khoản</p>
           <h1
             id="profile-hero-name"
-            className="mt-1 truncate text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-slate-900 sm:text-4xl"
+            className="mt-1 break-words text-2xl font-semibold leading-tight tracking-tight text-slate-900"
           >
             {name}
           </h1>

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -67,7 +67,8 @@ describe('ClientCurriculumPage LMS', () => {
     open()
     expect(screen.getByRole('link', { name: /Chương trình A/ })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Chương trình B/ })).toBeTruthy()
-    expect(screen.getByText('Đã hoàn thành')).toBeTruthy()
+    const completedCard = screen.getByRole('link', { name: /Chương trình B/ }).closest('article')
+    expect(within(completedCard).getByText('Đã hoàn thành')).toBeTruthy()
   })
   it('mở thẳng khóa tương ứng với lời mời trong chat', async () => {
     state.programs = [program('A'), program('B')]

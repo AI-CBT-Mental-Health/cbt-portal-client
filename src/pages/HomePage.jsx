@@ -96,7 +96,7 @@ export function HomePage() {
               name="atmosphere-cozy"
               priority
               sizes="(min-width: 1024px) 560px, 100vw"
-              className="rounded-[2rem] shadow-xl ring-1 ring-slate-900/5"
+              className="rounded-lg ring-1 ring-slate-900/5"
             />
             {/* Translucent material floating over the photo. */}
             <div className="cbt-material absolute inset-x-4 bottom-0 rounded-2xl p-4 sm:inset-x-auto sm:right-6 sm:max-w-xs">

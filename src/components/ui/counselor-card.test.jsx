@@ -26,8 +26,9 @@ describe('CounselorCard', () => {
   it('links to the counselor profile with press feedback', () => {
     const html = render(counselor)
     expect(html).toContain('href="/counselors/c-9"')
-    expect(html).toContain('active:scale-[0.985]')
-    expect(html).toContain('rounded-3xl')
+    expect(html).toContain('h-full')
+    expect(html).toContain('hover:border-brand-500')
+    expect(html).toContain('rounded-lg')
   })
 
   it('shows name, title and at most two specialties', () => {

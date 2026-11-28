@@ -87,14 +87,17 @@ export function ProgramOverview({ programs }) {
     ['Buổi đã hoàn thành', appointments.filter((a) => a.status === 'completed').length],
   ]
   return (
-    <section aria-label="Tổng quan chương trình" className="grid gap-4 sm:grid-cols-3">
+    <section
+      aria-label="Tổng quan chương trình"
+      className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6"
+    >
       {stats.map(([label, value]) => (
-        <div key={label} className="cbt-surface p-5">
+        <div key={label} className="cbt-surface p-4">
           <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-3 text-3xl font-semibold tabular-nums text-brand-700">{value}</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums text-brand-700">{value}</p>
         </div>
       ))}
-      <div className="cbt-surface p-5 sm:col-span-3">
+      <div className="cbt-surface p-4 sm:col-span-3">
         <p className="text-sm font-medium text-slate-500">Lịch hẹn gần nhất</p>
         <p className="mt-2 font-semibold">
           {next ? `${next.courseTitle} · Buổi ${next.sessionNumber}` : 'Chưa có lịch hẹn sắp tới'}
@@ -129,6 +132,26 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
   return (
     <section aria-label="Các chương trình điều trị" className="space-y-4">
       <h2 className="text-xl font-semibold">Chương trình điều trị</h2>
+      <div className="care-status-filters" role="group" aria-label="Lọc nhanh chương trình">
+        {[
+          ['all', 'Tất cả'],
+          ['active', 'Đang điều trị'],
+          ['completed', 'Đã hoàn thành'],
+          ['paused', 'Tạm dừng'],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={status === value}
+            onClick={() => setStatus(value)}
+          >
+            {label}
+            <span>
+              {programs.filter((p) => value === 'all' || p.enrollment.status === value).length}
+            </span>
+          </button>
+        ))}
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
           aria-label="Tìm chương trình"
@@ -166,28 +189,31 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
           items={filtered}
           columns={columns}
           renderPage={(items) => (
-            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="care-program-grid grid auto-rows-fr items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map(({ curriculum: c, enrollment: e, sessions }) => (
-                <article key={e.id} className="cbt-surface flex min-w-0 flex-col gap-3 p-4">
+                <article
+                  key={e.id}
+                  className="care-program-card cbt-surface flex h-full min-w-0 flex-col gap-3 p-4"
+                >
                   <p className="text-xs font-semibold text-brand-700">
                     {PROGRAM_STATUS[e.status] || e.status}
                   </p>
                   <Link
-                    className="text-base font-semibold leading-snug hover:text-brand-700 focus-visible:outline-brand-600"
+                    className="min-h-[2.75rem] text-base font-semibold leading-snug hover:text-brand-700 focus-visible:outline-brand-600"
                     to={`${base}/courses/${encodeURIComponent(c.id)}${mine ? '?tab=mine' : ''}`}
                   >
                     <h3>{c.title}</h3>
                   </Link>
-                  <p className="line-clamp-2 text-sm leading-relaxed text-slate-500">
+                  <p className="line-clamp-2 min-h-[2.875rem] text-sm leading-relaxed text-slate-500">
                     {c.summary || 'Lộ trình được tham vấn viên xây dựng dành cho bạn.'}
                   </p>
-                  <div className="flex justify-between text-xs text-slate-500">
+                  <div className="mt-auto flex justify-between gap-2 text-xs text-slate-500">
                     <span>{sessions.length} buổi</span>
                     <span>{e.progress}% hoàn thành</span>
                   </div>
                   <Progress value={e.progress} aria-label={`Tiến độ ${c.title}`} />
                   <CancellationInfo enrollment={e} />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
                     <Link
                       className="text-sm font-semibold text-brand-700"
                       to={`${base}/courses/${encodeURIComponent(c.id)}${mine ? '?tab=mine' : ''}`}

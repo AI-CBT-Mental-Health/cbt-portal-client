@@ -289,7 +289,7 @@ export function SchedulePage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
         {title}
         <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
@@ -299,7 +299,7 @@ export function SchedulePage() {
   const gridClass = 'cbt-surface'
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
       {title}
 
       <ScheduleAssistant

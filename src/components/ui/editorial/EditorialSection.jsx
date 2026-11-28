@@ -35,7 +35,7 @@ export function EditorialSection({
       style={animationDelay != null ? { animationDelay: `${animationDelay}ms` } : undefined}
       {...props}
     >
-      <header className="mb-3 flex items-end justify-between gap-4 px-1">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           {eyebrow && <div className="mb-0.5 text-sm font-semibold text-brand-700">{eyebrow}</div>}
           <h2 className="text-balance text-xl font-semibold leading-tight tracking-[-0.01em] text-slate-900 sm:text-2xl">
@@ -46,7 +46,7 @@ export function EditorialSection({
           )}
         </div>
         {meta && (
-          <div className="flex shrink-0 items-center gap-2 text-xs text-slate-500 tabular-nums">
+          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
             {meta}
           </div>
         )}

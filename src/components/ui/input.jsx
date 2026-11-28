@@ -11,7 +11,7 @@ export const Input = forwardRef(function Input({ className, type = 'text', ...pr
       type={type}
       ref={ref}
       className={cn(
-        'flex h-11 w-full rounded-xl border border-slate-300 bg-[var(--color-surface)] px-3.5 py-2 text-base sm:text-sm',
+        'flex h-11 w-full rounded-lg border border-slate-300 bg-[var(--color-surface)] px-3.5 py-2 text-base sm:text-sm',
         'placeholder:text-[var(--color-muted)]',
         'transition-[border-color,box-shadow] duration-150',
         'focus-visible:outline-none focus-visible:border-brand-600 focus-visible:ring-4 focus-visible:ring-brand-600/20',
@@ -32,7 +32,7 @@ export const Textarea = forwardRef(function Textarea({ className, ...props }, re
     <textarea
       ref={ref}
       className={cn(
-        'flex min-h-[88px] w-full rounded-xl border border-slate-300 bg-[var(--color-surface)] px-3.5 py-2.5 text-base sm:text-sm',
+        'flex min-h-[88px] w-full rounded-lg border border-slate-300 bg-[var(--color-surface)] px-3.5 py-2.5 text-base sm:text-sm',
         'placeholder:text-[var(--color-muted)]',
         'transition-[border-color,box-shadow] duration-150',
         'focus-visible:outline-none focus-visible:border-brand-600 focus-visible:ring-4 focus-visible:ring-brand-600/20',
