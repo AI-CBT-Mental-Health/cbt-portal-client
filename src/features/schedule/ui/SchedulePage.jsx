@@ -35,6 +35,7 @@ import { DateNavigator } from './DateNavigator'
 import { DayView } from './DayView'
 import { ListView } from './ListView'
 import { MonthView } from './MonthView'
+import { ScheduleAssistant } from './ScheduleAssistant'
 import { ScrollRegion } from './ScrollRegion'
 import { SessionDetailModal } from './SessionDetailModal'
 import { WeekView } from './WeekView'
@@ -300,6 +301,25 @@ export function SchedulePage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
       {title}
+
+      <ScheduleAssistant
+        onAccept={(draft) => {
+          setCreateDraft({
+            id: null,
+            title: draft.title,
+            scheduledAt: draft.scheduledAt,
+            duration: draft.durationMin,
+            clientId: draft.clientId,
+            counselorId: getCurrentUser()?.id ?? null,
+            type: 'chat',
+            status: 'scheduled',
+            courseId: null,
+            sessionNumber: null,
+            notes: '',
+          })
+          setModalOpen(true)
+        }}
+      />
 
       {visibleConflicts.length > 0 && (
         <ConflictWarning

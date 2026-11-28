@@ -34,6 +34,7 @@ import {
 } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
 import { notify } from '@/components/ui/notify'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 
 /** Radix Select cannot use '' as an item value. */
 const NO_AUTHOR = '__none__'
@@ -191,6 +192,23 @@ export function ArticleEditorModal({
             Soạn nội dung như trên Word. Bấm “Xem trước” để xem bài hiển thị ra sao.
           </DialogDescription>
         </DialogHeader>
+
+        <details className="rounded-lg border p-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            Hỗ trợ soạn bài viết với AI
+          </summary>
+          <ContextAssistant
+            capability="content"
+            title="Bản nháp nội dung bài viết"
+            allowSharedText
+            onAccept={(text) =>
+              update({
+                body: `<p>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\n', '</p><p>')}</p>`,
+                published: false,
+              })
+            }
+          />
+        </details>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">

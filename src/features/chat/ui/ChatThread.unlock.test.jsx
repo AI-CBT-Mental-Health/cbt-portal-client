@@ -91,7 +91,25 @@ beforeEach(() => {
   }
 })
 
+vi.mock('@/features/ai/ui/ContextAssistant', () => ({
+  ContextAssistant: ({ capability, allowSharedText, onAccept }) => (
+    <button onClick={() => onAccept('Bản nháp đã chọn')} data-testid="chat-ai-assistant">
+      {capability}:{String(allowSharedText)}
+    </button>
+  ),
+}))
+
 describe('ChatThread — vault đang khoá (fail-closed)', () => {
+  it('accepts explicitly shared AI text into the composer without sending it', async () => {
+    render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
+    fireEvent.click(screen.getByText('Hỗ trợ soạn tin nhắn với AI'))
+    expect(screen.getByTestId('chat-ai-assistant')).toHaveTextContent('conversation:true')
+    fireEvent.click(screen.getByTestId('chat-ai-assistant'))
+    expect(screen.getByTestId('chat-input')).toHaveValue('Bản nháp đã chọn')
+    expect(sendMessage).not.toHaveBeenCalled()
+    expect(socketEmit).not.toHaveBeenCalledWith('message:send', expect.anything())
+  })
+
   it('phòng eLearning gửi tin mà không hiện công cụ khóa', async () => {
     sendMessage.mockReturnValue(true)
     render(<ChatThread threadId="t-1" currentUserId="counselor-1" learningRoom />)

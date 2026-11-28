@@ -8,13 +8,14 @@
  * Hai lớp này chạy song song với keyword detector local, không phải thay thế.
  */
 import { test, expect } from '@playwright/test'
+
 import { loginAs, expectAiSuccess } from './_helpers.js'
 
 test.describe.serial('ClientChatPage — AI Integration', () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page, 'client')
-    await page.goto('/client/chat')
-    await expect(page).toHaveTitle(/CBT Portal/)
+    await page.goto('/client/chat/ai')
+    await expect(page).toHaveTitle(/MIND/)
     // Đợi textarea sẵn sàng.
     await expect(page.locator('textarea[placeholder*="Nhập tin nhắn"]')).toBeVisible()
   })
@@ -70,7 +71,9 @@ test.describe.serial('ClientChatPage — AI Integration', () => {
     expect(crisisResult.severity).toBe('high')
 
     // Banner HIGH crisis + hotline phải hiển thị.
-    await expect(page.getByText(/khủng hoảng nghiêm trọng/i)).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByRole('alert', { name: 'Hỗ trợ khẩn cấp' })).toBeVisible({
+      timeout: 10_000,
+    })
     await expect(page.getByText(/1900|Đường dây khẩn cấp|hotline/i).first()).toBeVisible()
 
     // Chat analyze có thể fail do keyword quá nặng — không assert cứng.

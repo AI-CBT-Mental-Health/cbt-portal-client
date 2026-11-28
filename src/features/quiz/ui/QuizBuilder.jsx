@@ -102,7 +102,7 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
   const [aiCount, setAiCount] = useState(5)
   const [aiTypes, setAiTypes] = useState(['mcq'])
   const aiQuizGen = useAiQuizGen()
-  const { addToast } = useToastStore()
+  const pushToast = useToastStore((state) => state.push)
 
   const uid = useId()
   const titleId = `${uid}-title`
@@ -196,11 +196,10 @@ export function QuizBuilder({ initialQuiz, onSave, onAssign, courseContext }) {
               return { ...base, ...normalizeLlmQuestion(q, quiz.questions.length + i) }
             })
             updateQuiz({ questions: [...quiz.questions, ...newQuestions] })
-            addToast({
-              type: 'success',
-              title: `AI đã tạo ${newQuestions.length} câu hỏi`,
-              description: 'Vui lòng review trước khi lưu.',
-            })
+            pushToast(
+              'success',
+              `AI đã tạo ${newQuestions.length} câu hỏi. Vui lòng review trước khi lưu.`,
+            )
             return
           }
           // AI không trả về → fallback seed bank.

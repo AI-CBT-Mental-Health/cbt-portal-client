@@ -9,7 +9,14 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 
 export default defineConfig([
-  globalIgnores(['dist', 'node_modules', 'e2e/**', 'playwright-report/**']),
+  globalIgnores([
+    'dist',
+    'node_modules',
+    '.cursor/**',
+    'public/vendor/**',
+    'e2e/**',
+    'playwright-report/**',
+  ]),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -70,10 +77,7 @@ export default defineConfig([
       //
       // Khuyến nghị chuẩn (WebKit/Safari accessibility): khai báo role tường
       // minh để khôi phục semantics. Option của rule key theo **tên element**.
-      'jsx-a11y/no-redundant-roles': [
-        'error',
-        { ol: ['list'], li: ['listitem'], ul: ['list'] },
-      ],
+      'jsx-a11y/no-redundant-roles': ['error', { ol: ['list'], li: ['listitem'], ul: ['list'] }],
 
       // ─── `no-noninteractive-tabindex` + vùng cuộn ─────────────────────
       //
@@ -85,10 +89,7 @@ export default defineConfig([
       //
       // Rule mặc định cấm `tabIndex` trên role không interactive (region,
       // group, …) → cho phép riêng `region` để dùng cho khung cuộn.
-      'jsx-a11y/no-noninteractive-tabindex': [
-        'error',
-        { tags: [], roles: ['region'] },
-      ],
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['region'] }],
     },
   },
   {

@@ -5,6 +5,7 @@
  * click "Generate với AI" → LLM (`/ai/quiz/generate`) trả về ≥3 câu hỏi.
  */
 import { test, expect } from '@playwright/test'
+
 import { loginAs, expectAiSuccess } from './_helpers.js'
 
 const SAMPLE_TOPIC = `Buổi 5: Nhận diện nhận thức méo mó (cognitive distortions).
@@ -24,19 +25,17 @@ test.describe.serial('QuizBuilder — AI Quiz Generation', () => {
     await page.getByRole('button', { name: /AI tạo/i }).click()
 
     // Fill prompt.
-    const promptArea = page.locator(
-      'textarea[placeholder*="Dán objectives"]',
-    )
+    const promptArea = page.locator('textarea[placeholder*="Dán objectives"]')
     await expect(promptArea).toBeVisible()
     await promptArea.fill(SAMPLE_TOPIC)
 
     // Set count = 3 để nhanh + rẻ (mỗi quiz gen tốn vài nghìn VND).
-    const countInput = page.locator('input[type="number"]').first()
+    const countInput = page.getByLabel('Số câu', { exact: true })
     await countInput.fill('3')
 
     const quizPromise = expectAiSuccess(page, '/ai/quiz/generate')
 
-    await page.getByRole('button', { name: /Generate với AI|AI đang tạo/i }).click()
+    await page.getByRole('button', { name: 'Generate →', exact: true }).click()
 
     const result = await quizPromise
 

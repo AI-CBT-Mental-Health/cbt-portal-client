@@ -43,6 +43,7 @@ import { ChatUnlockGate } from './ChatUnlockGate.jsx'
 import { EscrowDisclosureGate } from './EscrowDisclosureGate.jsx'
 
 import { Button, Textarea } from '@/components/ui'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useAuthStore } from '@/stores/authStore.js'
 function groupMessagesByDay(messages) {
   const groups = []
@@ -514,6 +515,21 @@ export function ChatThread({
                   Thiết lập khoá
                 </Button>
               </div>
+            )}
+
+            {!isLearningRoom && (
+              <details className="mb-3 rounded-lg border p-3">
+                <summary className="cursor-pointer text-sm font-medium">
+                  Hỗ trợ soạn tin nhắn với AI
+                </summary>
+                <ContextAssistant
+                  capability="conversation"
+                  contextVersion={threadId}
+                  title="Soạn nháp từ nội dung bạn chia sẻ"
+                  allowSharedText
+                  onAccept={setInput}
+                />
+              </details>
             )}
 
             {/* iOS-style pill composer: the field and the round send button share

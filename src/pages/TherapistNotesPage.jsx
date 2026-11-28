@@ -18,12 +18,14 @@
 import { useState } from 'react'
 
 import { EditorialHero, EditorialTabBar } from '@/components/ui'
+import { SoapDraftPanel } from '@/features/ai/ui/SoapDraftPanel'
 import { QuizResultInbox } from '@/features/quiz/ui/QuizResultInbox'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 
 const PAGE_TABS = [
   { id: 'submissions', label: 'Bài nộp' },
   { id: 'quiz-results', label: 'Kết quả quiz' },
+  { id: 'soap', label: 'Ghi chú SOAP' },
 ]
 
 /**
@@ -45,7 +47,15 @@ export function TherapistNotesPage() {
 
       {/* Chỉ render tab đang chọn: giữ 2 tab độc lập về state, chuyển qua lại không
           mất điểm đã chấm dở. */}
-      <div>{tab === 'submissions' ? <SubmissionInbox /> : <QuizResultInbox />}</div>
+      <div>
+        {tab === 'submissions' ? (
+          <SubmissionInbox />
+        ) : tab === 'soap' ? (
+          <SoapDraftPanel />
+        ) : (
+          <QuizResultInbox />
+        )}
+      </div>
     </div>
   )
 }
