@@ -85,7 +85,7 @@ export function TherapyLearningPage() {
       />
     )
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8 py-6 sm:py-8">
+    <div className="care-learning-page mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8">
       {routeClientId && (
         <Link
           to={therapist ? '/therapist/clients' : '/supervisor/clients'}

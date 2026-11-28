@@ -1,0 +1,41 @@
+{
+  "license": "https://unsplash.com/license",
+  "downloadedAt": "2026-11-28",
+  "photos": {
+    "cbt-guided-writing.webp": {
+      "source": "https://images.unsplash.com/photo-1681396059172-7532b1ef8b47",
+      "subject": "Writing in a notebook beside a window",
+      "placement": "Client dashboard: guided CBT exercises"
+    },
+    "mood-reflection.webp": {
+      "source": "https://images.unsplash.com/photo-1550592704-6c76defa9985",
+      "subject": "Personal journal writing",
+      "placement": "Client dashboard: mood journal"
+    },
+    "screening-personal-notes.webp": {
+      "source": "https://images.unsplash.com/photo-1516979187457-637abb4f9353",
+      "subject": "Journal and pen for personal reflection",
+      "placement": "Client dashboard: screening"
+    },
+    "chat-reaching-out.webp": {
+      "source": "https://images.unsplash.com/photo-1710339664983-9be993ebfba4",
+      "subject": "A person holding a phone",
+      "placement": "Client dashboard: AI chat"
+    },
+    "welcome-mindful-pause.webp": {
+      "source": "https://images.unsplash.com/photo-1506126613408-eca07ce68773",
+      "subject": "Mindfulness practice",
+      "placement": "Client dashboard: welcome"
+    },
+    "therapist-course-planning.webp": {
+      "source": "https://images.unsplash.com/photo-1499591934245-40b55745b905",
+      "subject": "Pencil and planning notes",
+      "placement": "Therapist courses"
+    },
+    "therapist-workspace.webp": {
+      "source": "https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81",
+      "subject": "Notebook and personal workspace",
+      "placement": "Therapist dashboard"
+    }
+  }
+}

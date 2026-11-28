@@ -62,11 +62,12 @@ vi.mock('@/features/schedule/domain/sessionTypes', () => ({
 }))
 
 describe('TherapistDashboardPage — Apple HIG', () => {
-  it('large title với từ nhấn màu thương hiệu, không gradient chữ', () => {
+  it('có không gian chuyên môn và lối vào quản lý chương trình', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    expect(html).toContain('tracking-[-0.025em]')
-    expect(html).toMatch(/<em[^>]*text-brand-600/)
-    expect(html).not.toContain('bg-clip-text')
+    expect(html).toContain('Không gian chuyên môn')
+    expect(html).toContain('Quản lý chương trình')
+    expect(html).toContain('href="/therapist/courses?tab=personal"')
+    expect(html).toContain('care-dashboard')
   })
 
   it('nhân vật chính: tile buổi hẹn kế tiếp đứng đầu, kèm nút mở lịch', () => {

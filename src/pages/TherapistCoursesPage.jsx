@@ -98,7 +98,10 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
   const globalCourses = globalData?.curricula || []
   const myCourses = mineData?.curricula || []
   const isGlobalTab = tab === 'global'
-  const visible = isGlobalTab ? globalCourses : myCourses
+  const search = (searchParams.get('q') || '').trim().toLocaleLowerCase('vi')
+  const visible = (isGlobalTab ? globalCourses : myCourses).filter((course) =>
+    `${course.title} ${course.summary || ''}`.toLocaleLowerCase('vi').includes(search),
+  )
   const isLoading = isGlobalTab ? loadingGlobal : loadingMine
 
   /** Mở modal tạo mới — chỉ dùng ở tab "Kho của tôi". */
@@ -179,7 +182,7 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
       className={
         embedded
           ? 'space-y-6 border-t border-slate-200 pt-8'
-          : 'mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8'
+          : 'care-course-page mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8'
       }
     >
       {embedded ? (
@@ -278,20 +281,22 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
             }
           />
         ) : (
-          <EditorialRowList stagger={200} increment={50} scroll="Danh sách chương trình">
-            {visible.map((c) => (
-              <CurriculumRow
-                key={c.id}
-                curriculum={c}
-                readOnly={isGlobalTab}
-                isPending={cloneMutation.isPending}
-                onClone={() => handleClone(c)}
-                onEdit={() => setEditing(c)}
-                onSend={() => setSendingCourse(c)}
-                onRequestDelete={() => setDeletingId(c.id)}
-              />
-            ))}
-          </EditorialRowList>
+          <div className="care-program-library">
+            <EditorialRowList stagger={0} increment={0} aria-label="Danh sách chương trình">
+              {visible.map((c) => (
+                <CurriculumRow
+                  key={c.id}
+                  curriculum={c}
+                  readOnly={isGlobalTab}
+                  isPending={cloneMutation.isPending}
+                  onClone={() => handleClone(c)}
+                  onEdit={() => setEditing(c)}
+                  onSend={() => setSendingCourse(c)}
+                  onRequestDelete={() => setDeletingId(c.id)}
+                />
+              ))}
+            </EditorialRowList>
+          </div>
         )}
       </EditorialSection>
 
@@ -397,6 +402,14 @@ function CurriculumRow({
 }) {
   return (
     <EditorialRow>
+      <img
+        src="/images/dashboard/therapist-course-planning.webp"
+        alt=""
+        width="480"
+        height="240"
+        loading="lazy"
+        className="care-program-cover mb-4"
+      />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

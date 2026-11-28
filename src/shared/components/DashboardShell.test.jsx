@@ -23,6 +23,7 @@ vi.mock('@/stores/authStore', () => ({
 // `role` ở đây là vai trò người dùng, không phải ARIA role; truyền qua biến
 // để rule jsx-a11y/aria-role không nhầm (router.jsx cũng làm vậy).
 const CLIENT_ROLE = 'client'
+const THERAPIST_ROLE = 'therapist'
 
 function renderClientShell() {
   return render(
@@ -66,10 +67,73 @@ describe('DashboardShell — client top nav', () => {
     renderClientShell()
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' })
     expect(within(nav).getAllByRole('button', { expanded: false })).toHaveLength(3)
-    expect(within(nav).getByRole('link', { name: /Bảng điều khiển/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dành cho bạn' })).toHaveAttribute(
+      'href',
+      '/client/dashboard',
+    )
+    expect(screen.getByRole('link', { name: 'Chương trình của tôi' })).toHaveAttribute(
+      'href',
+      '/client/sessions',
+    )
     expect(within(nav).queryByRole('link', { name: 'Bài viết' })).toBeNull()
     expect(within(nav).queryByRole('link', { name: 'Bài tập & ôn tập' })).toBeNull()
     expect(within(nav).queryByRole('button', { name: 'Thực hành CBT' })).toBeNull()
+  })
+
+  it('tìm chương trình từ header và chuyển đến danh sách đã lọc', () => {
+    render(
+      <MemoryRouter initialEntries={['/client/dashboard']}>
+        <Routes>
+          <Route path="/client/*" element={<DashboardShell role={CLIENT_ROLE} />}>
+            <Route path="sessions" element={<p>Danh sách đã tìm</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm chương trình điều trị' }), {
+      target: { value: 'lo âu' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm chương trình', exact: true }))
+    expect(screen.getByText('Danh sách đã tìm')).toBeInTheDocument()
+  })
+
+  it('mở menu di động và điều hướng đến đánh giá ban đầu', () => {
+    renderClientShell()
+    fireEvent.click(screen.getByRole('button', { name: 'Mở menu', exact: true }))
+    const mobile = screen.getByRole('navigation', { name: 'Điều hướng di động' })
+    expect(within(mobile).getByRole('link', { name: 'Đánh giá ban đầu' })).toHaveAttribute(
+      'href',
+      '/client/intake',
+    )
+    fireEvent.click(within(mobile).getByRole('link', { name: 'Đánh giá ban đầu' }))
+    expect(screen.queryByRole('navigation', { name: 'Điều hướng di động' })).toBeNull()
+  })
+
+  it('therapist có điều hướng chuyên môn và tìm kiếm kho chương trình', () => {
+    render(
+      <MemoryRouter initialEntries={['/therapist/dashboard']}>
+        <Routes>
+          <Route path="/therapist/*" element={<DashboardShell role={THERAPIST_ROLE} />}>
+            <Route path="courses" element={<p>Kho đã tìm</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng chuyên môn' })
+    expect(within(nav).getByRole('link', { name: 'Chương trình điều trị' })).toHaveAttribute(
+      'href',
+      '/therapist/courses',
+    )
+    expect(within(nav).getByRole('link', { name: 'Khách hàng' })).toHaveAttribute(
+      'href',
+      '/therapist/clients',
+    )
+    fireEvent.submit(screen.getByRole('search'))
+    expect(screen.getByText('Kho đã tìm')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Mở menu', exact: true }))
+    const mobile = screen.getByRole('navigation', { name: 'Điều hướng di động' })
+    fireEvent.click(within(mobile).getByRole('link', { name: 'Lịch hẹn' }))
+    expect(screen.queryByRole('navigation', { name: 'Điều hướng di động' })).toBeNull()
   })
 
   it.each(Object.entries(GROUPS))('nhóm "%s" có đúng các mục dự kiến', (label, expected) => {

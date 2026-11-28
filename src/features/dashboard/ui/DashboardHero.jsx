@@ -1,105 +1,68 @@
-import { ArrowRight, MessageCircle } from 'lucide-react'
+import { ArrowRight, CalendarDays, HeartHandshake } from 'lucide-react'
 import { Link } from 'react-router-dom'
-
-import { dashboardImages } from '../data/dashboardImages'
 
 import { formatDateTime } from '@/core/format'
 
-/** Next appointment on a frosted card; the only translucent layer over the photo. */
-function NextSessionCard({ session }) {
-  return (
-    <aside
-      aria-label="Buổi hẹn kế tiếp"
-      className="cbt-material ed-scale-in w-full rounded-3xl p-5 text-slate-900 lg:w-80"
-      style={{ animationDelay: '260ms' }}
-    >
-      <p className="text-xs font-semibold text-slate-600">Buổi hẹn kế tiếp</p>
-      {session ? (
-        <>
-          <p className="mt-2 text-lg font-semibold leading-snug">{session.title}</p>
-          <p className="mt-1 text-sm text-slate-700">{formatDateTime(session.scheduledAt)}</p>
-          <Link to="/client/sessions" className="cbt-action mt-4">
-            Xem lịch
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="mt-2 text-base leading-snug text-slate-800">
-            Chưa có buổi hẹn nào sắp tới.
-          </p>
-          <Link to="/client/counselors" className="cbt-action mt-4">
-            Tìm tham vấn viên
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </>
-      )}
-    </aside>
-  )
-}
-
-/**
- * Full-width photographic hero. The photo drifts slower than the page
- * (`cbt-parallax`, scroll-driven, off under reduced motion) and the headline
- * and cards rise in on a short stagger.
- */
 export function DashboardHero({ dateLabel, greeting, nextSession }) {
   return (
-    <section
-      aria-label="Chào mừng"
-      className="relative isolate overflow-hidden rounded-[2rem] bg-slate-900 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.45)]"
-    >
-      <div className="ed-zoom absolute inset-0 -z-10" aria-hidden="true">
-        <img
-          src={dashboardImages.hero.src}
-          alt=""
-          width={dashboardImages.hero.width}
-          height={dashboardImages.hero.height}
-          fetchPriority="high"
-          decoding="sync"
-          draggable={false}
-          className="cbt-parallax h-full w-full object-cover will-change-transform"
-        />
+    <section aria-label="Chào mừng" className="care-welcome">
+      <div className="care-welcome-heading">
+        <div>
+          <p className="care-eyebrow">HÀNH TRÌNH CHĂM SÓC CỦA BẠN</p>
+          <h1>{greeting}</h1>
+          <p>Mỗi bước nhỏ hôm nay đều có ý nghĩa. Hãy bắt đầu theo nhịp của bạn.</p>
+        </div>
+        <span className="care-date">{dateLabel}</span>
       </div>
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/35 to-black/10"
-      />
-
-      <div className="flex min-h-[24rem] flex-col justify-end gap-8 p-6 sm:min-h-[30rem] sm:p-10 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-xl text-white [text-shadow:0_1px_28px_rgba(0,0,0,0.4)]">
-          <p className="ed-rise text-sm font-medium text-white/90">{dateLabel}</p>
-          <h1
-            className="ed-rise mt-2 text-balance text-4xl font-bold leading-[1.03] sm:text-6xl"
-            style={{ animationDelay: '60ms' }}
-          >
-            {greeting}
-          </h1>
-          <p className="ed-rise mt-3 text-lg text-white/90" style={{ animationDelay: '120ms' }}>
-            Hôm nay bạn cảm thấy thế nào?
-          </p>
-          <div
-            className="ed-rise mt-6 flex flex-wrap gap-3 [text-shadow:none]"
-            style={{ animationDelay: '180ms' }}
-          >
+      <div className="care-intention-banner">
+        <span className="care-intention-icon">
+          <HeartHandshake size={27} aria-hidden="true" />
+        </span>
+        <div className="flex-1">
+          <h2>Hôm nay bạn cảm thấy thế nào?</h2>
+          <p>Dành một phút lắng nghe và ghi lại cảm xúc của mình.</p>
+        </div>
+        <Link to="/client/mood" className="care-primary-link">
+          Ghi tâm trạng hôm nay <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="care-section-heading">
+        <h2>Tiếp tục hành trình của bạn</h2>
+        <Link to="/client/sessions">
+          Chương trình của tôi <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="care-resume-grid">
+        <Link to="/client/sessions?tab=mine" className="care-resume-card">
+          <img src="/images/dashboard/welcome-mindful-pause.webp" width="112" height="86" alt="" />
+          <div>
+            <span>KHÔNG GIAN THỰC HÀNH</span>
+            <h3>Chương trình và bài tập của bạn</h3>
+            <p>Tiếp nối lộ trình cùng tham vấn viên</p>
+          </div>
+          <ArrowRight size={19} aria-hidden="true" />
+        </Link>
+        <aside aria-label="Buổi hẹn kế tiếp" className="care-resume-card">
+          <span className="care-calendar-icon">
+            <CalendarDays size={29} aria-hidden="true" />
+          </span>
+          <div>
+            <span>BUỔI HẸN KẾ TIẾP</span>
+            <h3>{nextSession?.title || 'Chưa có buổi hẹn nào sắp tới.'}</h3>
+            <p>
+              {nextSession
+                ? formatDateTime(nextSession.scheduledAt)
+                : 'Kết nối để được đồng hành theo nhu cầu của bạn.'}
+            </p>
             <Link
-              to="/client/mood"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-slate-900 transition-[transform,background-color] duration-100 hover:bg-white/90 active:scale-[0.97]"
+              to={nextSession ? '/client/sessions' : '/client/counselors'}
+              className="care-text-link"
             >
-              Ghi tâm trạng hôm nay
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/client/chat/ai"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-white/35 backdrop-blur-xl transition-[transform,background-color] duration-100 hover:bg-white/25 active:scale-[0.97]"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Trò chuyện với AI
+              {nextSession ? 'Xem lịch' : 'Tìm tham vấn viên'}{' '}
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
-        </div>
-
-        <NextSessionCard session={nextSession} />
+        </aside>
       </div>
     </section>
   )

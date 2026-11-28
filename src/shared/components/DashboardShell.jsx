@@ -48,6 +48,7 @@ import { VoiceCallProvider } from '@/features/chat/ui/VoiceCallProvider'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
 import { useAppointmentNotifications } from '@/features/schedule/data/useAppointmentNotifications'
 import { cn } from '@/lib/utils'
+import { CarePortalShell } from '@/shared/components/CarePortalShell'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
 import { ROLE_LABELS, ROLE_HOME_PATH } from '@/shared/constants/roles'
@@ -275,7 +276,15 @@ export function DashboardShell({ role }) {
   // Gọi thoại gắn ở cấp shell để chuông gọi đến hiện ở mọi trang.
   return (
     <VoiceCallProvider enabled={!!user}>
-      {isStaff ? (
+      {role === 'client' || role === 'therapist' ? (
+        <CarePortalShell
+          role={role}
+          navGroups={nav.groups || []}
+          secondaryItems={nav.secondary || []}
+          user={user}
+          onLogout={handleLogout}
+        />
+      ) : isStaff ? (
         <StaffDashboardShell
           role={role}
           coreItems={filteredCore}

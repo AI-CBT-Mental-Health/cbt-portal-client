@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import {
   Button,
@@ -109,9 +109,16 @@ export function ProgramOverview({ programs }) {
   )
 }
 export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
-  const [search, setSearch] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const search = searchParams.get('q') || ''
+  const setSearch = (value) => {
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set('q', value)
+    else next.delete('q')
+    setSearchParams(next, { replace: true })
+  }
   const [status, setStatus] = useState('all')
-  const columns = useGridColumns({ sm: 2 })
+  const columns = useGridColumns({ sm: 2, md: 2, lg: 3 })
   const filtered = programs.filter(
     ({ curriculum: c, enrollment: e }) =>
       (status === 'all' || e.status === status) &&
@@ -155,23 +162,23 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
       {filtered.length ? (
         <ScrollView
           label="Danh sách chương trình"
-          height="min(65dvh, 640px)"
+          height="min(60dvh, 560px)"
           items={filtered}
           columns={columns}
           renderPage={(items) => (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map(({ curriculum: c, enrollment: e, sessions }) => (
-                <article key={e.id} className="cbt-surface flex min-w-0 flex-col gap-4 p-6">
+                <article key={e.id} className="cbt-surface flex min-w-0 flex-col gap-3 p-4">
                   <p className="text-xs font-semibold text-brand-700">
                     {PROGRAM_STATUS[e.status] || e.status}
                   </p>
                   <Link
-                    className="text-xl font-semibold hover:text-brand-700 focus-visible:outline-brand-600"
+                    className="text-base font-semibold leading-snug hover:text-brand-700 focus-visible:outline-brand-600"
                     to={`${base}/courses/${encodeURIComponent(c.id)}${mine ? '?tab=mine' : ''}`}
                   >
                     <h3>{c.title}</h3>
                   </Link>
-                  <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-slate-500">
+                  <p className="line-clamp-2 text-sm leading-relaxed text-slate-500">
                     {c.summary || 'Lộ trình được tham vấn viên xây dựng dành cho bạn.'}
                   </p>
                   <div className="flex justify-between text-xs text-slate-500">

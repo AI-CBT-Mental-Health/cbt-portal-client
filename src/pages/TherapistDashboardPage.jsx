@@ -6,7 +6,6 @@ import {
   Button,
   EditorialCallout,
   EditorialEmpty,
-  EditorialHero,
   EditorialRow,
   EditorialRowList,
   EditorialSection,
@@ -123,7 +122,7 @@ function UpcomingList({ sessions }) {
     )
   }
   return (
-    <EditorialRowList stagger={300} increment={60} scroll="Danh sách buổi hẹn sắp tới">
+    <EditorialRowList stagger={300} increment={60}>
       {sessions.map((item) => {
         const status = STATUS_LABEL[item.status] || { text: 'Sắp tới', className: 'text-brand-700' }
         return (
@@ -167,7 +166,7 @@ function AlertList({ alerts }) {
     )
   }
   return (
-    <EditorialRowList stagger={400} increment={50} scroll="Danh sách cảnh báo cần xử lý">
+    <EditorialRowList stagger={400} increment={50}>
       {alerts.map((a) => {
         const isHigh = a.severity === 'high' || a.severity === 'severe'
         return (
@@ -209,7 +208,7 @@ function ClientSeverityList({ clients }) {
     )
   }
   return (
-    <EditorialRowList stagger={500} increment={50} scroll="Danh sách khách hàng theo mức độ">
+    <EditorialRowList stagger={500} increment={50}>
       {clients.map((c) => {
         const phq = c.phq9Score
         const severity = c.severity || (phq != null ? phq9LevelFromScore(phq) : null)
@@ -292,16 +291,30 @@ export function TherapistDashboardPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-10 py-6 sm:py-8">
-      <EditorialHero
-        className="max-w-none"
-        eyebrow={dateLabel}
-        title={`Chào ${firstName},`}
-        em={isLoading ? '…' : 'đây là hôm nay'}
-        description="Buổi hẹn kế tiếp và những gì cần bạn xử lý."
-      />
-
-      <ContextAssistant capability="overview" title="Chuẩn bị công việc cùng AI" />
+    <div className="care-dashboard care-therapist-dashboard mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8">
+      <header className="care-welcome-heading">
+        <div>
+          <p className="care-eyebrow">Không gian chuyên môn</p>
+          <h1>Chào {firstName}, một ngày đồng hành mới</h1>
+          <p>Chăm sóc khách hàng, phát triển chương trình và theo dõi tiến trình tại một nơi.</p>
+        </div>
+        <span className="care-date">{dateLabel}</span>
+      </header>
+      <section className="care-studio-banner" aria-label="Quản lý chương trình">
+        <div>
+          <span className="care-studio-kicker">MIND · DÀNH CHO THAM VẤN VIÊN</span>
+          <h2>
+            Chuyên môn của bạn.
+            <br />
+            Hành trình riêng của mỗi người.
+          </h2>
+          <p>Xây dựng chương trình CBT và điều chỉnh nội dung theo nhu cầu của khách hàng.</p>
+          <Link to="/therapist/courses?tab=personal" className="care-primary-link">
+            Quản lý chương trình <ChevronRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+        <img src="/images/dashboard/therapist-workspace.webp" alt="" width="480" height="300" />
+      </section>
 
       <section aria-label="Hôm nay" className="ed-rise grid gap-4 sm:grid-cols-3">
         <NextSessionTile session={nextSession} isLoading={isLoading} />
@@ -345,6 +358,8 @@ export function TherapistDashboardPage() {
       >
         <ClientSeverityList clients={clients} />
       </EditorialSection>
+
+      <ContextAssistant capability="overview" title="Chuẩn bị công việc cùng AI" />
 
       {pendingAlerts.length === 0 && (
         <EditorialSection title="Cảnh báo cần xử lý">

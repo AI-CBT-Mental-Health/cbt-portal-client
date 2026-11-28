@@ -10,8 +10,8 @@ import {
 import { Link, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { formatDateTime } from '@/core/format'
+import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
@@ -305,7 +305,7 @@ export function ClientDashboardPage() {
   const firstName = user?.fullName?.split(' ').pop() ?? 'bạn'
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-10 py-6 sm:py-8">
+    <div className="care-dashboard mx-auto w-full max-w-6xl space-y-8 py-6 sm:py-8">
       <DashboardHero
         dateLabel={now.toLocaleDateString('vi-VN', {
           weekday: 'long',
@@ -319,8 +319,6 @@ export function ClientDashboardPage() {
       {isCrisis && <CrisisNotice />}
 
       <ConnectionRequestsBanner />
-      <ContextAssistant capability="overview" title="Bản tin cá nhân cùng AI" />
-
       <section aria-label="Tổng quan" className="cbt-reveal grid gap-4 sm:grid-cols-3">
         <CounselorTile
           counselor={data?.counselor}
@@ -336,7 +334,7 @@ export function ClientDashboardPage() {
           id="featured-heading"
           className="mb-4 px-1 text-2xl font-bold text-slate-900 sm:text-3xl"
         >
-          Điều bạn có thể làm
+          Một chút thực hành, mỗi ngày
         </h2>
         <FeaturedTiles />
       </section>
@@ -361,6 +359,7 @@ export function ClientDashboardPage() {
       <div className="cbt-reveal">
         <UpcomingSessions sessions={upcomingSessions} />
       </div>
+      <ContextAssistant capability="overview" title="Bản tin cá nhân cùng AI" />
     </div>
   )
 }

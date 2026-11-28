@@ -13,17 +13,20 @@ vi.mock('@/features/chat/data/useChatSocket', () => ({
   useChatThreads: () => ({ threads: [] }),
   useCreateThread: () => ({ mutate: vi.fn(), isPending: false }),
 }))
+const scheduleState = vi.hoisted(() => ({ empty: false }))
 vi.mock('@/features/schedule/data/useSchedule', () => ({
   useScheduleSessions: () => ({
-    sessions: [
-      {
-        id: 's1',
-        title: 'Buổi tham vấn tuần 3',
-        scheduledAt: '2999-05-15T15:00:00Z',
-        durationMin: 50,
-        status: 'scheduled',
-      },
-    ],
+    sessions: scheduleState.empty
+      ? []
+      : [
+          {
+            id: 's1',
+            title: 'Buổi tham vấn tuần 3',
+            scheduledAt: '2999-05-15T15:00:00Z',
+            durationMin: 50,
+            status: 'scheduled',
+          },
+        ],
   }),
 }))
 vi.mock('@/features/connection-requests/ui/ConnectionRequestsBanner', () => ({
@@ -41,10 +44,26 @@ function render() {
   )
 }
 
-describe('ClientDashboardPage — Apple-style bento', () => {
+describe('ClientDashboardPage — không gian trị liệu', () => {
   beforeEach(() => {
     dashboardState.data = { counselor: null, phq9History: [], counts: { moodLogs: 0 } }
     dashboardState.isLoading = false
+    scheduleState.empty = false
+  })
+
+  it('chưa có lịch hẹn thì hiển thị lối tìm người đồng hành', () => {
+    scheduleState.empty = true
+    const html = render()
+    expect(html).toContain('Chưa có buổi hẹn nào sắp tới.')
+    expect(html).toContain('Kết nối để được đồng hành theo nhu cầu của bạn.')
+  })
+
+  it('đưa hành trình và thẻ thực hành lên trang chủ', () => {
+    const html = render()
+    expect(html).toContain('Tiếp tục hành trình của bạn')
+    expect(html).toContain('Một chút thực hành, mỗi ngày')
+    expect(html).toContain('Chương trình của tôi')
+    expect(html).toContain('care-dashboard')
   })
 
   it('có trợ lý tổng quan từ ngữ cảnh server', () => {
