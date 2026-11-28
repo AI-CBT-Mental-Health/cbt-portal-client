@@ -10,6 +10,7 @@ import { Navigate } from 'react-router-dom'
 import { LoadingScreen } from './LoadingScreen'
 
 import { useCurrentUser } from '@/features/auth/data/useAuth'
+import { IdentitySetup } from '@/features/auth/ui/IdentitySetup'
 import { useAuthStore } from '@/stores/authStore'
 
 export function RoleGuard({ role, children }) {
@@ -24,5 +25,7 @@ export function RoleGuard({ role, children }) {
   if (isError || !user) return <Navigate to="/login" replace />
   if (user.role !== role) return <Navigate to="/login" replace />
 
+  if (['client', 'therapist'].includes(user.role) && !user.identityConfirmedAt)
+    return <IdentitySetup user={user} />
   return children || <LoadingScreen />
 }

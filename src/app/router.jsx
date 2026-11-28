@@ -5,6 +5,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
+import { NotificationInboxPage } from '@/features/notification-preferences/ui/NotificationInboxPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
@@ -144,7 +145,8 @@ export const router = createBrowserRouter([
       { path: 'my-requests', element: <ClientMyRequestsPage /> },
       { path: 'profile', element: <ClientProfilePage /> },
       // Notification settings (Phase 9)
-      { path: 'notifications', element: <NotificationSettingsPage /> },
+      { path: 'notifications', element: <NotificationInboxPage /> },
+      { path: 'notification-settings', element: <NotificationSettingsPage /> },
       // Right-to-delete (Phase 10)
       { path: 'delete-account', element: <AccountDeletionPage /> },
     ],
@@ -182,7 +184,8 @@ export const router = createBrowserRouter([
       { path: 'crypto-recovery', element: <Navigate to="/therapist/chat" replace /> },
       { path: 'crypto-rotate', element: <Navigate to="/therapist/chat" replace /> },
       // Notification settings (Phase 9)
-      { path: 'notifications', element: <NotificationSettingsPage /> },
+      { path: 'notifications', element: <NotificationInboxPage /> },
+      { path: 'notification-settings', element: <NotificationSettingsPage /> },
       // Right-to-delete (Phase 10)
       { path: 'delete-account', element: <AccountDeletionPage /> },
     ],

@@ -62,6 +62,7 @@ export function LearningWorkspace({
   const [searchParams, setSearchParams] = useSearchParams()
   const number = Number(searchParams.get('sessionNumber')) || null
   const showLesson = number !== null
+  const [viewedAt] = useState(() => Date.now())
   const [tab, setTab] = useState(() =>
     ['mine', 'library', 'submitted', 'practice'].includes(searchParams.get('tab'))
       ? 'assignments'
@@ -907,6 +908,49 @@ export function LearningWorkspace({
             </section>
           )}
         </div>
+        <aside className="course-support-rail" aria-label="Tiến độ và lịch chương trình">
+          <section className="cbt-surface p-5">
+            <h2 className="font-semibold">Hành trình của bạn</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              {enrollment.progress}% hoàn thành · {sessions.length} buổi
+            </p>
+            <Progress
+              className="mt-4"
+              value={enrollment.progress}
+              aria-label="Tiến độ hành trình"
+            />
+            <p className="mt-3 text-sm text-slate-600">
+              Thực hành theo nhịp phù hợp với bạn và hướng dẫn của tham vấn viên.
+            </p>
+          </section>
+          <section className="cbt-surface p-5">
+            <h2 className="font-semibold">Lịch hẹn tiếp theo</h2>
+            {appointments
+              .filter(
+                (a) =>
+                  ['scheduled', 'proposed'].includes(a.status) &&
+                  new Date(a.scheduledAt).getTime() >= viewedAt,
+              )
+              .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+              .slice(0, 1)
+              .map((a) => (
+                <div key={a.id} className="mt-3 text-sm">
+                  <p className="font-medium">Buổi {a.sessionNumber}</p>
+                  <p className="mt-1 text-slate-600">
+                    {new Date(a.scheduledAt).toLocaleString('vi-VN')}
+                  </p>
+                </div>
+              ))}
+            <p className="mt-3 text-sm text-slate-500">
+              Theo dõi và xác nhận thời gian cùng tham vấn viên trong tin nhắn.
+            </p>
+            <Button asChild variant="outline" className="mt-4 w-full">
+              <Link to={therapist ? '/therapist/chat' : '/client/chat'}>
+                Trao đổi với người đồng hành
+              </Link>
+            </Button>
+          </section>
+        </aside>
       </div>
       {editing && (
         <CourseEditorModal

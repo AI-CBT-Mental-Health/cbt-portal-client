@@ -129,15 +129,20 @@ export function CounselorDetailPage({ context }) {
               className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-semibold tracking-[-0.01em] text-brand-700 sm:h-20 sm:w-20 sm:text-2xl"
               aria-hidden="true"
             >
-              {counselorInitials(counselor.fullName)}
+              {counselorInitials(counselor.nickname || 'Tham vấn viên')}
             </div>
             <div className="min-w-0">
               <h1
                 id="counselor-name"
                 className="text-balance text-3xl font-bold leading-[1.05] tracking-[-0.025em] text-slate-900 sm:text-4xl"
               >
-                {counselor.fullName}
+                {counselor.nickname || 'Tham vấn viên'}
               </h1>
+              {counselor.uniqueCode ? (
+                <p className="mt-2 text-sm text-slate-500">
+                  @{counselor.uniqueCode.replace(/^@/, '')}
+                </p>
+              ) : null}
               {counselor.title ? (
                 <p className="mt-1.5 text-[15px] leading-snug text-slate-600">{counselor.title}</p>
               ) : null}

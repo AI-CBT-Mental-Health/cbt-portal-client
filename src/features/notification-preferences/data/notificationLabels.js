@@ -1,0 +1,24 @@
+export const notificationLabels = {
+  session_confirmed: 'Lịch hẹn đã được xác nhận',
+  session_proposed: 'Bạn có đề xuất lịch hẹn mới',
+  session_cancelled: 'Lịch hẹn đã được hủy',
+  therapy_session_reminder: 'Nhắc buổi tham vấn sắp tới',
+  session_reminder_1h: 'Buổi tham vấn sẽ bắt đầu sau khoảng 1 giờ',
+  session_reminder_15m: 'Buổi tham vấn sẽ bắt đầu sau khoảng 15 phút',
+  connection_request_new: 'Có yêu cầu kết nối mới',
+  connection_accepted: 'Yêu cầu kết nối đã được chấp thuận',
+  connection_declined: 'Yêu cầu kết nối chưa được chấp thuận',
+  chat_message_new: 'Bạn có tin nhắn mới',
+  crisis_alert: 'Có thông báo cần được hỗ trợ',
+  enrollment_cancelled: 'Chương trình đã được hủy',
+  crypto_setup_required: 'Hoàn tất thiết lập tin nhắn riêng tư',
+}
+export const notificationChannels = {
+  email: 'Qua email',
+  in_app: 'Trong ứng dụng',
+  web_push: 'Qua trình duyệt',
+  sms: 'Qua SMS',
+}
+export function notificationTitle(event) {
+  return notificationLabels[event] || 'Cập nhật từ MIND'
+}

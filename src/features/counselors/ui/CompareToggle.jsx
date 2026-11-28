@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 /** Round checkmark used to pick counselors for the compare sheet. */
 export function CompareToggle({ checked, onToggle }) {
@@ -12,7 +12,7 @@ export function CompareToggle({ checked, onToggle }) {
       aria-label="Chọn để so sánh"
       aria-pressed={checked}
       className={cn(
-        'h-6 w-6 shrink-0 rounded-full border text-transparent hover:bg-transparent',
+        '!h-5 !w-5 shrink-0 rounded border !p-0 text-transparent hover:bg-transparent',
         checked
           ? 'border-brand-600 bg-brand-600 text-white hover:bg-brand-600'
           : 'border-slate-300 bg-white hover:border-slate-400',

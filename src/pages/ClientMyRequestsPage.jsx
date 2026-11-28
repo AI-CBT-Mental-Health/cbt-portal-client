@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button, ConfirmDialog } from '@/components/ui'
-import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
+import { useCreateThread, useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import {
   filterPending,
   useCancelConnectionRequest,
@@ -42,9 +42,18 @@ export function ClientMyRequestsPage() {
   const acceptSuggestion = useClientAcceptSuggestion()
   const rejectSuggestion = useClientRejectSuggestion()
   const createSupervisionThread = useCreateSupervisionThread()
-  const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
+  const createThread = useCreateThread()
   const pushToast = useToastStore((s) => s.push)
   const navigate = useNavigate()
+  const openCounselorChat = async (counselorId) => {
+    try {
+      const thread = await createThread.mutateAsync({ counselorId })
+      navigate(`/client/chat/${encodeURIComponent(thread.id)}`)
+    } catch (err) {
+      pushToast('error', err.message || 'Không mở được cuộc trò chuyện.')
+    }
+  }
+  const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
 
   // Hành động phá huỷ đang chờ xác nhận:
   // { type: 'cancel' | 'terminate' | 'reject', id, displayName, reason }
@@ -194,6 +203,8 @@ export function ClientMyRequestsPage() {
               <RequestRow
                 key={r.id}
                 request={r}
+                onOpenChat={openCounselorChat}
+                isOpeningChat={createThread.isPending}
                 onCancel={(id) => setPendingAction({ type: 'cancel', id })}
                 onTerminate={(id, displayName) =>
                   setPendingAction({ type: 'terminate', id, displayName, reason: '' })

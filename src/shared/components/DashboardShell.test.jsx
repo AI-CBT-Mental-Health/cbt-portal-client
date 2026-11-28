@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { DashboardShell } from './DashboardShell'
 
+vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: { items: [] } }) }))
 vi.mock('@/features/auth/data/useAuth', () => ({
   useLogout: () => ({ mutate: vi.fn() }),
 }))

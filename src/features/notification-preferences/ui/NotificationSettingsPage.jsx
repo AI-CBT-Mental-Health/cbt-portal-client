@@ -1,6 +1,8 @@
 import { Bell, Clock3, Globe2, History, Mail, MessageSquare, MonitorSmartphone } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { notificationTitle, notificationChannels } from '../data/notificationLabels'
+
 import {
   Button,
   Label,
@@ -397,10 +399,11 @@ export function NotificationSettingsPage() {
                 >
                   <div className="min-w-0">
                     <div className="truncate text-base font-medium text-slate-900">
-                      {log.eventType}
+                      {notificationTitle(log.eventType)}
                     </div>
                     <div className="mt-0.5 text-sm text-slate-600">
-                      {log.channel} · {new Date(log.createdAt).toLocaleString('vi-VN')}
+                      {notificationChannels[log.channel] || 'Thông báo'} ·{' '}
+                      {new Date(log.createdAt).toLocaleString('vi-VN')}
                     </div>
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.tone}`}>

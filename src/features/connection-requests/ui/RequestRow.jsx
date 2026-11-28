@@ -24,6 +24,8 @@ function Note({ tone = 'slate', children }) {
 /** One request in the inset grouped list; actions depend on status. */
 export function RequestRow({
   request,
+  onOpenChat,
+  isOpeningChat,
   onCancel,
   onTerminate,
   onAcceptSuggestion,
@@ -116,8 +118,13 @@ export function RequestRow({
           ) : null}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {isApproved ? (
-              <Button asChild variant="brand" size="sm">
-                <Link to="/client/chat">Mở tin nhắn</Link>
+              <Button
+                variant="brand"
+                size="sm"
+                disabled={isOpeningChat}
+                onClick={() => onOpenChat?.(request.counselorId)}
+              >
+                {isOpeningChat ? 'Đang mở…' : 'Mở cuộc trò chuyện'}
               </Button>
             ) : null}
             {isSuggestion ? (
