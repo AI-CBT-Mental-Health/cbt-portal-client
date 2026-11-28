@@ -25,7 +25,12 @@ export function matchInboxIdentity(thread, viewpoint, query) {
           ...identityCode(counterpartName),
           thread.kind === 'supervision' ? thread.supervisorId : thread.counselorId,
         ]
-      : [thread.clientId, ...identityCode(thread.clientName)]
+      : [
+          thread.clientId,
+          thread.clientUniqueCode,
+          ...identityCode(thread.clientName),
+          ...identityCode(thread.clientAlias),
+        ]
   const matches = []
   if (names.some((name) => normalize(visibleName(name)).includes(needle))) matches.push('nickname')
   if (ids.some((id) => normalize(id).replace(/^@/, '').includes(needle.replace(/^@/, ''))))

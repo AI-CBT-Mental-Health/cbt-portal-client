@@ -688,108 +688,47 @@ function StaffNavLink({ item, depth = 0, onNavigate }) {
  *
  * @param {{id: string, label: string, icon: any, children: Array}} props.group
  */
-function CollapsibleNavGroup({ group }) {
-  const GroupIcon = group.icon
-  const childrenPaths = group.children.map((c) => c.to)
-  const hasActiveChild = childrenPaths.some(
-    (to) => window.location.pathname === to || window.location.pathname.startsWith(to + '/'),
-  )
-  const [openGroups, setOpenGroups] = useState(() => new Set(hasActiveChild ? [group.id] : []))
-  const isOpen = openGroups.has(group.id)
-  const toggle = () => {
-    setOpenGroups((prev) => {
-      const next = new Set(prev)
-      if (next.has(group.id)) next.delete(group.id)
-      else next.add(group.id)
-      return next
-    })
-  }
-  return (
-    <div>
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={toggle}
-        aria-expanded={isOpen}
-        className="h-auto min-h-10 w-full justify-start gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--color-muted)] hover:bg-slate-900/5 hover:text-[var(--color-text)] active:scale-[0.98]"
-      >
-        {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
-        <span className="flex-1">{group.label}</span>
-        <ChevronDown
-          className={cn(
-            'h-3.5 w-3.5 transition-transform duration-200',
-            isOpen ? 'rotate-0' : '-rotate-90',
-          )}
-        />
-      </Button>
-      {isOpen && (
-        <div className="mt-0.5 space-y-0.5">
-          {group.children.map((item) => (
-            <StaffNavLink key={item.to} item={item} depth={1} />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user, onLogout }) {
-  // Admin render dạng groups; therapist/supervisor render flat core.
   const isGrouped = Array.isArray(navGroups) && navGroups.length > 0
   return (
-    <div className="learning-staff flex h-dvh min-w-0 bg-[var(--color-bg)]">
-      {/* Sidebar glassmorphism (607 pattern) */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-black/[0.06] bg-slate-50/90 backdrop-blur-xl backdrop-saturate-150 md:flex md:flex-col">
-        <div className="px-5 pb-3 pt-5">
-          <NavLink
-            to={ROLE_HOME_PATH[role]}
-            className="flex items-center justify-between gap-3"
-            aria-label="MIND — Trang chính"
-          >
+    <div className="learning-staff care-portal flex h-dvh min-w-0 flex-col">
+      <div className="care-audience-bar">
+        <div className="care-container">
+          MIND · {ROLE_LABELS[role]} · Không gian quản lý chăm sóc
+        </div>
+      </div>
+      <header className="care-header">
+        <div className="care-container flex min-h-[76px] items-center gap-5">
+          <NavLink to={ROLE_HOME_PATH[role]} aria-label="MIND — Trang chính" className="shrink-0">
             <img
               src="/images/header-logo.png"
               alt=""
-              className="h-8 w-auto"
+              className="h-11 w-auto sm:h-12"
               width="120"
               height="32"
             />
-            <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
-              {ROLE_LABELS[role]}
-            </span>
           </NavLink>
-        </div>
-        <nav className="flex-1 overflow-y-auto p-3">
-          {isGrouped ? (
-            <div className="space-y-1">
-              {navGroups.map((group) => (
-                <CollapsibleNavGroup key={group.id} group={group} />
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-1">
-              {coreItems.map((item) => (
-                <StaffNavLink key={item.to} item={item} depth={0} />
-              ))}
-            </div>
-          )}
-        </nav>
-        {/* User card cuối sidebar → giờ dùng UserAvatarDropdown 'sidebar' variant.
-            Click avatar để mở dropdown chứa secondary items + logout. */}
-        <div className="border-t border-black/[0.06] p-3">
-          <UserAvatarDropdown
-            user={user}
-            role={role}
-            items={secondaryItems}
-            onLogout={onLogout}
-            variant="sidebar"
-          />
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar */}
-        <header className="cbt-bar sticky top-0 z-40 flex h-12 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="hidden border-l border-[var(--color-border)] pl-5 md:block">
+            <p className="text-base font-semibold">
+              {role === 'admin' ? 'Quản trị nền tảng' : 'Giám sát chuyên môn'}
+            </p>
+            <p className="text-xs text-[var(--color-muted)]">
+              {role === 'admin'
+                ? 'Người dùng, nội dung và vận hành'
+                : 'An toàn lâm sàng và chất lượng điều trị'}
+            </p>
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden text-sm text-[var(--color-muted)] lg:inline">
+              {user?.fullName}
+            </span>
+            <UserAvatarDropdown
+              user={user}
+              role={role}
+              items={secondaryItems}
+              onLogout={onLogout}
+              variant="header"
+            />
             <StaffMobileMenu
               coreItems={coreItems}
               navGroups={navGroups}
@@ -797,43 +736,32 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
               onLogout={onLogout}
               role={role}
             />
-            <h2 className="text-base font-semibold text-[var(--color-text)] md:hidden">
-              {ROLE_LABELS[role]}
-            </h2>
           </div>
-          <div className="ml-auto flex items-center gap-3">
-            {/* Desktop: hiển thị tên + avatar dropdown ở header. Trên mobile
-                avatar chính đã nằm trong sidebar (biến mất khi md:flex ẩn),
-                nên cần thêm 1 avatar nữa để user luôn truy cập được menu. */}
-            <span className="hidden text-sm text-[var(--color-muted)] md:inline">
-              {user?.fullName}
-            </span>
-            <div className="md:hidden">
-              <UserAvatarDropdown
-                user={user}
-                role={role}
-                items={secondaryItems}
-                onLogout={onLogout}
-                variant="header"
-              />
-            </div>
-            <div className="hidden md:block">
-              <UserAvatarDropdown
-                user={user}
-                role={role}
-                items={secondaryItems}
-                onLogout={onLogout}
-                variant="header"
-              />
-            </div>
-          </div>
-        </header>
-        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+        </div>
+        <nav
+          className="care-container staff-primary-nav hidden md:flex"
+          aria-label="Điều hướng quản lý"
+        >
+          {isGrouped
+            ? navGroups.map((group) => (
+                <MegaMenu key={group.id} group={group} parentPath={`/${role}`} />
+              ))
+            : coreItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) => cn('staff-primary-link', isActive && 'is-active')}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+        </nav>
+      </header>
+      <main id="staff-main" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="care-container flex min-h-0 w-full flex-1 flex-col">
+          <Outlet />
+        </div>
+      </main>
     </div>
   )
 }

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { clientDisplayName, formatDisplayIdentity } from './displayIdentity'
 
-describe('nickname outside chat', () => {
-  it('shows nickname without code in client lists', () => {
+describe('client list identity', () => {
+  it('shows nickname and unique code in client lists', () => {
     expect(
       clientDisplayName({
         nickname: 'Bông',
@@ -11,7 +11,7 @@ describe('nickname outside chat', () => {
         uniqueCode: '@ABC',
         fullName: 'Tên thật',
       }),
-    ).toBe('Bông')
+    ).toBe('Bông (@ABC)')
   })
   it('keeps codes available for chat identities', () => {
     expect(formatDisplayIdentity('Bông', '@ABC')).toBe('Bông (@ABC)')

@@ -62,6 +62,46 @@ vi.mock('@/features/schedule/data/useAppointmentNotifications', () => ({
   useAppointmentNotifications: vi.fn(),
 }))
 
+describe('DashboardShell — staff navigation', () => {
+  it('admin exposes every management group in the shared header', () => {
+    const staffRole = 'admin'
+    render(
+      <MemoryRouter initialEntries={['/admin/users']}>
+        <Routes>
+          <Route path="/admin/*" element={<DashboardShell role={staffRole} />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng quản lý' })
+    fireEvent.click(within(nav).getByRole('button', { name: 'Con người' }))
+    expect(
+      within(screen.getByRole('menu', { name: 'Con người' })).getByRole('menuitem', {
+        name: /Người dùng/,
+      }),
+    ).toHaveAttribute('href', '/admin/users')
+    expect(within(nav).getByRole('button', { name: 'Con người' })).toHaveAttribute(
+      'data-active',
+      'true',
+    )
+  })
+  it('supervisor keeps its workflow links accessible in the shared header', () => {
+    const staffRole = 'supervisor'
+    render(
+      <MemoryRouter initialEntries={['/supervisor/dashboard']}>
+        <Routes>
+          <Route path="/supervisor/*" element={<DashboardShell role={staffRole} />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng quản lý' })
+    expect(within(nav).getAllByRole('link').length).toBeGreaterThan(3)
+    expect(within(nav).getByRole('link', { current: 'page' })).toHaveAttribute(
+      'href',
+      '/supervisor/dashboard',
+    )
+  })
+})
+
 describe('DashboardShell — client top nav', () => {
   it('chia thành 3 nhóm và không hiển thị Bài viết trên header', () => {
     renderClientShell()

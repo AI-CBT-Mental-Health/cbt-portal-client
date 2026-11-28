@@ -8,13 +8,16 @@ import { formatVND } from '@/core/format'
  * non-staff, so the API returns none). Shared by the landing `TeamGrid`, the
  * About page and `/counselors` so the three never drift apart.
  */
-export function CounselorCard({ counselor: c }) {
+export function CounselorCard({ counselor: c, nicknameOnly = false }) {
+  const name = nicknameOnly
+    ? c.nickname?.trim() || c.displayName?.replace(/\s*\(\s*@[^)]*\)/g, '').trim() || 'Tham vấn viên'
+    : c.fullName
   return (
     <Link
       to={`/counselors/${c.id}`}
       className="group flex h-full min-w-0 w-full flex-col rounded-lg border border-slate-200 bg-white p-6 transition-colors hover:border-brand-500 focus-visible:outline-2 focus-visible:outline-brand-600"
     >
-      <h3 className="text-lg font-semibold leading-snug text-slate-900">{c.fullName}</h3>
+      <h3 className="text-lg font-semibold leading-snug text-slate-900">{name}</h3>
       <p className="mt-0.5 text-sm text-slate-600">{c.title}</p>
 
       {c.specialty?.length > 0 && (

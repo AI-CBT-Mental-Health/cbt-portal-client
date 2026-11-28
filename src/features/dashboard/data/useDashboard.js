@@ -58,7 +58,8 @@ export function useTherapistDashboard() {
   return useQuery({
     queryKey: key('therapist'),
     queryFn: () => apiFetch(`${RESOURCE}/therapist`),
-    staleTime: 30 * 1000,
+    staleTime: 0,
+    refetchInterval: 30000,
   })
 }
 

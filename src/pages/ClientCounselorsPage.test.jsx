@@ -4,11 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientCounselorsPage } from './ClientCounselorsPage'
 
-const mocks = vi.hoisted(() => ({ result: {}, refetch: vi.fn() }))
+const mocks = vi.hoisted(() => ({ result: {}, connections: { requests: [] }, refetch: vi.fn() }))
 vi.mock('@/features/counselors/data/useCounselors', () => ({
   useAiCounselorRecommendations: () => ({ ...mocks.result, refetch: mocks.refetch }),
   useRankedCounselors: () => ({ ...mocks.result, refetch: mocks.refetch }),
   useCounselorFallback: () => ({ data: { counselors: [] } }),
+}))
+vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
+  useMyConnectionRequests: () => ({ data: mocks.connections }),
 }))
 vi.mock('@/features/ai/data/useAi', () => ({ useAiMatching: () => ({}) }))
 vi.mock('@/features/chat/ui/SupervisorChatCard', () => ({ SupervisorChatCard: () => null }))
@@ -26,6 +29,7 @@ const renderPage = () =>
     </MemoryRouter>,
   )
 beforeEach(() => {
+  mocks.connections = { requests: [] }
   mocks.result = {
     data: {
       status: 'ready',
@@ -37,6 +41,41 @@ beforeEach(() => {
 })
 
 describe('Client counselor AI recommendations', () => {
+  it('shows the approved connection and message action', () => {
+    mocks.connections = {
+      assignedCounselorId: '1',
+      requests: [{ id: 'r', counselorId: '1', counselorName: 'Cô Linh', status: 'approved' }],
+    }
+    renderPage()
+    expect(screen.getByRole('region', { name: 'Tham vấn viên đang đồng hành' })).toHaveTextContent(
+      'Cô Linh',
+    )
+    expect(screen.getByRole('link', { name: 'Mở tin nhắn' })).toHaveAttribute(
+      'href',
+      '/client/chat',
+    )
+  })
+  it('shows supervisor suggestions with a decision link', () => {
+    mocks.connections = {
+      requests: [
+        {
+          id: 'r',
+          counselorId: '1',
+          counselorName: 'Cô Linh',
+          status: 'awaiting_client',
+          reviewNote: 'Phù hợp mục tiêu của bạn',
+        },
+      ],
+    }
+    renderPage()
+    expect(screen.getByRole('region', { name: 'Đề xuất từ giám sát viên' })).toHaveTextContent(
+      'Phù hợp mục tiêu của bạn',
+    )
+    expect(screen.getByRole('link', { name: 'Xem đề xuất và phản hồi' })).toHaveAttribute(
+      'href',
+      '/client/my-requests',
+    )
+  })
   it('shows three recommendations and AI explanation for each', () => {
     renderPage()
     expect(

@@ -12,7 +12,7 @@ import { useCounselors } from '@/features/counselors/data/useCounselors'
  * so cards are text-led (see `CounselorCard`). The section has a single pill
  * button ("Xem tất cả") instead of seven.
  */
-export function TeamGrid() {
+export function TeamGrid({ nicknameOnly = false }) {
   const { data, isLoading } = useCounselors()
   const counselors = (data?.counselors || []).slice(0, 6)
 
@@ -34,7 +34,7 @@ export function TeamGrid() {
           <ul className="cbt-stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {counselors.map((c) => (
               <li key={c.id} className="flex">
-                <CounselorCard counselor={c} />
+                <CounselorCard counselor={c} nicknameOnly={nicknameOnly} />
               </li>
             ))}
           </ul>

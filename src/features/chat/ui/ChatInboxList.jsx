@@ -222,19 +222,25 @@ export function ChatInboxList({ viewpoint = 'counselor' }) {
           </p>
         </>
       )}
-      {isClient && (
+      {
         <div className="mx-3 mb-1 mt-2 flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 text-slate-400 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/15">
           <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
           <Input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Tìm biệt danh, ID hoặc tin nhắn cũ"
-            aria-label="Tìm cuộc trò chuyện theo biệt danh, ID hoặc tin nhắn cũ"
+            placeholder={
+              isClient ? 'Tìm biệt danh, ID hoặc tin nhắn cũ' : 'Tìm biệt danh hoặc @mã định danh'
+            }
+            aria-label={
+              isClient
+                ? 'Tìm cuộc trò chuyện theo biệt danh, ID hoặc tin nhắn cũ'
+                : 'Tìm cuộc trò chuyện theo biệt danh hoặc @mã định danh'
+            }
             className="h-full min-w-0 border-0 bg-transparent px-0 py-0 text-sm shadow-none focus-visible:border-0 focus-visible:ring-0"
           />
         </div>
-      )}
+      }
 
       {/* Sticky filter bar — EditorialTabBar-style underline */}
       <div

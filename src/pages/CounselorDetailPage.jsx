@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
 import { formatVND } from '@/core/format'
+import { useMyConnectionRequests } from '@/features/connection-requests/data/useConnectionRequests'
+import { connectionEligibility } from '@/features/connection-requests/domain/connectionEligibility'
 import { RequestConnectionModal } from '@/features/connection-requests/ui/RequestConnectionModal'
 import { useCounselor } from '@/features/counselors/data/useCounselors'
 import {
@@ -57,6 +59,12 @@ export function CounselorDetailPage({ context }) {
 
   const user = getCurrentUser()
   const canRequest = user?.role === 'client'
+  const requestsQuery = useMyConnectionRequests({ enabled: canRequest })
+  const eligibility = connectionEligibility(
+    requestsQuery.data?.requests,
+    id,
+    requestsQuery.data?.assignedCounselorId,
+  )
 
   if (isLoading) {
     return (
@@ -186,17 +194,39 @@ export function CounselorDetailPage({ context }) {
           {canRequest ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-md text-[13px] leading-relaxed text-slate-600">
-                Yêu cầu của bạn sẽ được giám sát viên xem xét trước khi kết nối.
+                {requestsQuery.isLoading
+                  ? 'Đang kiểm tra trạng thái kết nối…'
+                  : requestsQuery.isError
+                    ? 'Chưa kiểm tra được trạng thái kết nối. Vui lòng tải lại trước khi gửi.'
+                    : eligibility.message}
               </p>
-              <Button
-                variant="brand"
-                size="lg"
-                onClick={() => setRequestOpen(true)}
-                className="shrink-0 rounded-full"
-              >
-                Yêu cầu kết nối
-                <ArrowRight aria-hidden="true" />
-              </Button>
+              {eligibility.allowed ? (
+                <Button
+                  variant="brand"
+                  size="lg"
+                  disabled={requestsQuery.isLoading || requestsQuery.isError}
+                  onClick={() => setRequestOpen(true)}
+                  className="shrink-0 rounded-full"
+                >
+                  {eligibility.label}
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="brand">
+                    <Link
+                      to={
+                        eligibility.status === 'connected' ? '/client/chat' : '/client/my-requests'
+                      }
+                    >
+                      {eligibility.status === 'connected' ? 'Mở tin nhắn' : 'Xem yêu cầu của tôi'}
+                    </Link>
+                  </Button>
+                  <span className="self-center text-sm font-semibold text-brand-700">
+                    {eligibility.label}
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

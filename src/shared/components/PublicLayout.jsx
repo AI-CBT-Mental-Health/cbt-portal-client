@@ -38,6 +38,14 @@ export function PublicLayout() {
       >
         Bỏ qua điều hướng
       </a>
+      <div className="care-audience-bar">
+        <div className="care-container flex flex-wrap items-center justify-between gap-2">
+          <span>MIND · Chăm sóc sức khỏe tinh thần</span>
+          <Link to="/counselors" className="hover:underline">
+            Kết nối tham vấn viên
+          </Link>
+        </div>
+      </div>
       <TopNav />
       <main id="main-content" className="flex-1">
         <Outlet />

@@ -80,9 +80,10 @@ export function SupervisorDashboardPage() {
   const severityTotal = SEVERITY_ORDER.reduce((sum, key) => sum + (severity[key] ?? 0), 0)
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-10 py-6 sm:py-8">
+    <div className="staff-overview mx-auto w-full space-y-8 py-6 sm:py-8">
       <EditorialHero
-        className="max-w-none"
+        className="staff-page-header"
+        eyebrow="Giám sát chuyên môn"
         title="Tổng quan"
         em="điều trị"
         description="Phát hiện khủng hoảng sớm và theo dõi mức độ toàn hệ thống."

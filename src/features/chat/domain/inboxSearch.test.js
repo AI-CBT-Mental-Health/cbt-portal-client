@@ -25,6 +25,19 @@ describe('inbox search', () => {
     ])
   })
 
+  it('finds therapist inbox clients by explicit unique code or alias code', () => {
+    expect(
+      matchInboxIdentity(
+        { clientName: 'Bông', clientUniqueCode: '@bong-123' },
+        'counselor',
+        '@bong-123',
+      ),
+    ).toEqual(['id'])
+    expect(
+      matchInboxIdentity({ clientAlias: 'Bông (@bong-123)' }, 'counselor', '@bong-123'),
+    ).toEqual(['id'])
+  })
+
   it('matches old messages rather than only the latest preview', () => {
     const messages = [
       { id: 'old', body: 'Hôm trước em khó ngủ' },

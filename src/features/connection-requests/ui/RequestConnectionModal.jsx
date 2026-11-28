@@ -32,6 +32,7 @@ import {
   useCreateConnectionRequest,
   useMyConnectionRequests,
 } from '@/features/connection-requests/data/useConnectionRequests'
+import { connectionEligibility } from '@/features/connection-requests/domain/connectionEligibility'
 import { counselorInitials } from '@/features/counselors/domain/matchTone'
 import { cn } from '@/lib/utils'
 import { getCurrentUser } from '@/stores/authStore'
@@ -78,7 +79,16 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
   const [errorMsg, setErrorMsg] = useState('')
   const [success, setSuccess] = useState(false)
 
-  const { data: myReqData } = useMyConnectionRequests()
+  const {
+    data: myReqData,
+    isLoading: requestsLoading,
+    isError: requestsError,
+  } = useMyConnectionRequests()
+  const eligibility = connectionEligibility(
+    myReqData?.requests,
+    counselor.id,
+    myReqData?.assignedCounselorId,
+  )
   const pendingCount = useMemo(() => filterPending(myReqData?.requests).length, [myReqData])
   const remaining = Math.max(0, MAX_PENDING - pendingCount)
   const quotaFull = remaining <= 0
@@ -88,6 +98,12 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setErrorMsg('')
+    if (requestsLoading || requestsError || !eligibility.allowed) {
+      setErrorMsg(
+        requestsError ? 'Chưa kiểm tra được trạng thái. Vui lòng thử lại.' : eligibility.message,
+      )
+      return
+    }
     if (quotaFull) {
       setErrorMsg(
         `Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Huỷ bớt một yêu cầu trước khi gửi yêu cầu mới.`,
@@ -175,6 +191,16 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
             </p>
           </div>
 
+          <div role="status" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-700">
+            {requestsLoading
+              ? 'Đang kiểm tra trạng thái…'
+              : requestsError
+                ? 'Chưa tải được trạng thái kết nối. Vui lòng thử lại.'
+                : eligibility.message}
+            <p className="mt-2">
+              Sau từ chối: tối đa 2 lần gửi lại, mỗi lần cách quyết định từ chối ít nhất 24 giờ.
+            </p>
+          </div>
           <QuotaBlock pendingCount={pendingCount} remaining={remaining} />
 
           <div className="flex items-start gap-2.5 rounded-2xl bg-brand-50 p-4">
@@ -200,7 +226,13 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
           <Button
             type="submit"
             variant="brand"
-            disabled={createMutation.isPending || quotaFull}
+            disabled={
+              createMutation.isPending ||
+              quotaFull ||
+              requestsLoading ||
+              requestsError ||
+              !eligibility.allowed
+            }
             className="h-11 w-full rounded-full text-[15px]"
           >
             {createMutation.isPending ? (

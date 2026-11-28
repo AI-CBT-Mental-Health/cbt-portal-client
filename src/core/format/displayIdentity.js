@@ -49,16 +49,16 @@ export function displayNameOf(user) {
 /**
  * Tên hiển thị cho client trong danh sách của bác sĩ.
  *
- * Prefer nickname outside chat. Identity codes are reserved for chat labels.
+ * Include the unique code so clients sharing a nickname remain distinguishable.
  *
  * @param {{displayName?: string|null, nickname?: string|null, uniqueCode?: string|null, fullName?: string|null, anonCode?: string|null}|null|undefined} client
  * @returns {string}
  */
 export function clientDisplayName(client) {
   if (!client) return 'Bệnh nhân #????'
-  const nickname = client.nickname?.trim()
-  if (nickname) return nickname
-  if (client.displayName) return client.displayName.replace(/\s*\(\s*@[^)]*\)/g, '').trim()
-
-  return client.fullName || client.anonCode || 'Bệnh nhân #????'
+  if (client.uniqueCode?.trim()) {
+    return formatDisplayIdentity(client.nickname || client.fullName, client.uniqueCode)
+  }
+  if (client.displayName) return client.displayName
+  return client.nickname?.trim() || client.fullName || client.anonCode || 'Bệnh nhân #????'
 }

@@ -36,6 +36,14 @@ function phq9LevelFromScore(score) {
   return 'severe'
 }
 
+function sessionDateLabel(value) {
+  return new Date(value).toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
 function sessionTypeLabel(type) {
   return SESSION_TYPES.find((t) => t.value === type)?.label || type
 }
@@ -52,6 +60,9 @@ function NextSessionTile({ session, isLoading }) {
         <div className="flex items-center gap-5">
           <div className="text-5xl font-semibold leading-none tracking-[-0.03em] text-slate-900 tabular-nums">
             {formatTime(session.scheduledAt)}
+            <span className="mt-2 block text-sm font-medium tracking-normal text-slate-500">
+              {sessionDateLabel(session.scheduledAt)}
+            </span>
           </div>
           <div className="min-w-0 border-l border-slate-900/[0.08] pl-5">
             <div className="truncate text-xl font-semibold leading-tight text-slate-900">
@@ -128,12 +139,13 @@ function UpcomingList({ sessions }) {
         return (
           <EditorialRow key={item.id}>
             <div className="flex items-center gap-4">
-              <div className="w-14 shrink-0">
+              <div className="w-24 shrink-0">
                 <div className="text-[17px] font-semibold leading-tight tabular-nums text-slate-900">
                   {formatTime(item.scheduledAt)}
                 </div>
                 <div className="text-xs text-slate-500 tabular-nums">
-                  {item.durationMin ? `${item.durationMin} phút` : '—'}
+                  {sessionDateLabel(item.scheduledAt)}
+                  {item.durationMin ? ` · ${item.durationMin} phút` : ''}
                 </div>
               </div>
               <div className="min-w-0 flex-1">
@@ -180,6 +192,12 @@ function AlertList({ alerts }) {
                 <div className="text-[15px] font-medium text-slate-900">
                   {a.title || 'Cảnh báo'}
                 </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  {a.type === 'crisis' || a.type === 'chat_risk'
+                    ? 'Phát hiện tự động · Cần xác minh'
+                    : 'Cảnh báo lâm sàng'}
+                  {a.createdAt ? ` · ${new Date(a.createdAt).toLocaleString('vi-VN')}` : ''}
+                </p>
                 {a.description && (
                   <p className="mt-0.5 text-[13px] leading-relaxed text-slate-600">
                     {a.description}

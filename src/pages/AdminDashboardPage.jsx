@@ -72,9 +72,11 @@ export function AdminDashboardPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-4xl space-y-12">
+    <div className="staff-overview mx-auto w-full space-y-8 py-6 sm:py-8">
       {/* Hero */}
       <EditorialHero
+        eyebrow="Quản trị nền tảng"
+        className="staff-page-header"
         title="Tổng quan"
         em="vận hành"
         description="Quy mô người dùng, phân bố mức độ trầm cảm và thống kê đào tạo trên toàn hệ thống MIND."
@@ -82,24 +84,17 @@ export function AdminDashboardPage() {
 
       {/* Stats — 4 EditorialStat */}
       <EditorialSection title="Số liệu nền tảng" animationDelay={120}>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s) => {
             const Icon = s.Icon
             return (
-              <div
+              <EditorialStat
                 key={s.caption}
-                className="ed-rise text-center"
-                style={{ animationDelay: '140ms' }}
-              >
-                <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
-                <div className="mt-3">
-                  <EditorialStat
-                    value={loadingOverview ? null : s.value}
-                    caption={s.caption}
-                    severity={s.severity}
-                  />
-                </div>
-              </div>
+                icon={Icon}
+                value={loadingOverview ? null : s.value}
+                caption={s.caption}
+                severity={s.severity}
+              />
             )
           })}
         </div>

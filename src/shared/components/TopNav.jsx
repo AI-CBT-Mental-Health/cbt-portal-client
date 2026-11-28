@@ -60,13 +60,16 @@ export function TopNav({ variant = 'editorial' }) {
           <img
             src="/images/header-logo.png"
             alt=""
-            className="h-8 w-auto"
+            className="public-brand-logo h-16 w-auto sm:h-[76px]"
             width="120"
             height="32"
           />
         </Link>
 
-        <nav aria-label="Điều hướng chính" className="hidden flex-1 items-center gap-1 md:flex">
+        <nav
+          aria-label="Điều hướng chính"
+          className="public-primary-nav hidden flex-1 items-center gap-1 md:flex"
+        >
           {PUBLIC_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}

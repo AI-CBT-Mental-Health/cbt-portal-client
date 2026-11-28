@@ -93,6 +93,7 @@ export function MegaMenu({ group, parentPath }) {
         variant="ghost"
         onClick={handleClick}
         aria-haspopup="menu"
+        data-active={groupHighlighted || undefined}
         aria-expanded={open}
         className={cn(
           'h-auto gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium [&_svg]:size-auto',

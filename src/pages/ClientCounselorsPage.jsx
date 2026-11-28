@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
+import { useMyConnectionRequests } from '@/features/connection-requests/data/useConnectionRequests'
 import { SupervisorChatCard } from '@/features/chat/ui/SupervisorChatCard'
 import { useAiCounselorRecommendations } from '@/features/counselors/data/useCounselors'
 import { CompareSheet } from '@/features/counselors/ui/CompareSheet'
@@ -26,6 +27,13 @@ const NOTICES = {
 
 export function ClientCounselorsPage() {
   const { data, isLoading, isFetching, isError, refetch } = useAiCounselorRecommendations()
+  const { data: connectionData } = useMyConnectionRequests()
+  const connected = connectionData?.requests?.find(
+    (r) =>
+      ['approved', 'accepted'].includes(r.status) &&
+      (!connectionData.assignedCounselorId || r.counselorId === connectionData.assignedCounselorId),
+  )
+  const suggestions = connectionData?.requests?.filter((r) => r.status === 'awaiting_client') ?? []
   const [compareIds, setCompareIds] = useState([])
   const [showCompare, setShowCompare] = useState(false)
   const loading = isLoading || isFetching
@@ -54,6 +62,53 @@ export function ClientCounselorsPage() {
         title="Người phù hợp với bạn"
         description="AI lựa chọn tối đa 3 chuyên gia dựa trên hồ sơ đánh giá và kết quả PHQ-9 mới nhất của bạn, rồi giải thích riêng cho từng người. Khi bạn làm lại đánh giá, gợi ý sẽ được cập nhật theo kết quả mới."
       />
+      {connected || connectionData?.assignedCounselorId ? (
+        <section
+          className="cbt-surface border-brand-200 bg-brand-50 p-5"
+          aria-label="Tham vấn viên đang đồng hành"
+        >
+          <p className="text-xs font-semibold text-brand-700">ĐÃ ĐƯỢC GIÁM SÁT VIÊN DUYỆT</p>
+          <h2 className="mt-2 text-xl font-semibold">
+            {connected?.counselorName || 'Bạn đã có tham vấn viên đồng hành'}
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Bạn đã được kết nối, không cần gửi lại yêu cầu. Nếu muốn thay đổi người đồng hành, hãy
+            trao đổi với giám sát viên trước.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button asChild variant="brand">
+              <Link to="/client/chat">Mở tin nhắn</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link
+                to={`/client/counselors/${connectionData.assignedCounselorId || connected.counselorId}`}
+              >
+                Xem hồ sơ
+              </Link>
+            </Button>
+          </div>
+        </section>
+      ) : null}
+      {suggestions.length ? (
+        <section
+          className="cbt-surface border-sky-200 bg-sky-50 p-5"
+          aria-label="Đề xuất từ giám sát viên"
+        >
+          <h2 className="text-lg font-semibold">Giám sát viên đang chờ bạn xác nhận</h2>
+          {suggestions.map((r) => (
+            <div key={r.id} className="mt-3">
+              <p className="font-medium">{r.counselorName}</p>
+              <p className="mt-1 text-sm text-slate-600">
+                {r.reviewNote ||
+                  'Xem hồ sơ và quyết định xem người đồng hành này có phù hợp với bạn.'}
+              </p>
+            </div>
+          ))}
+          <Button asChild variant="brand" className="mt-4">
+            <Link to="/client/my-requests">Xem đề xuất và phản hồi</Link>
+          </Button>
+        </section>
+      ) : null}
       {loading ? (
         <p role="status" className="cbt-surface p-6 text-slate-600">
           AI đang chọn tối đa 3 chuyên gia phù hợp nhất và giải thích cho bạn…

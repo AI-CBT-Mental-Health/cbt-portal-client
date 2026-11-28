@@ -39,7 +39,7 @@ export function RequestRow({
   const canCancel = request?.status === 'pending'
   const canTerminate = request?.status === 'accepted'
   const isSuggestion = request?.status === 'awaiting_client'
-  const isApproved = request?.status === 'approved'
+  const isApproved = request?.status === 'approved' || request?.status === 'accepted'
   const fromSupervisor = request?.origin === 'supervisor'
   const suggestionBusy = isAcceptingSuggestion || isRejectingSuggestion
 
@@ -107,7 +107,19 @@ export function RequestRow({
             </Note>
           ) : null}
 
+          {request.status === 'declined' ? (
+            <Note tone="amber">
+              Sau từ chối, bạn được gửi lại tối đa 2 lần cho cùng tham vấn viên, cách quyết định từ
+              chối ít nhất 24 giờ. Xem hồ sơ để kiểm tra lượt còn lại hoặc trao đổi với giám sát
+              viên.
+            </Note>
+          ) : null}
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            {isApproved ? (
+              <Button asChild variant="brand" size="sm">
+                <Link to="/client/chat">Mở tin nhắn</Link>
+              </Button>
+            ) : null}
             {isSuggestion ? (
               <>
                 <Button
