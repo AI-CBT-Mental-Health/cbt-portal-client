@@ -25,7 +25,6 @@ import {
   User as UserIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-
 import { VersionedSubmissionReview } from './VersionedSubmissionReview'
 
 import { useToastStore } from '@/app/providers/toastStore'
@@ -58,7 +57,9 @@ import { cn } from '@/lib/utils'
 export function SubmissionInbox({ exerciseIds, clientId } = {}) {
   const [tab, setTab] = useState('pending')
   const [search, setSearch] = useState('')
-  const [selectedId, setSelectedId] = useState(null)
+  const [selectedId, setSelectedId] = useState(() =>
+    new URLSearchParams(window.location.search).get('exerciseId'),
+  )
   const [sessionFilter, setSessionFilter] = useState('')
   const { submissions: allSubmissions, isLoading, isError, refetch } = useSubmissions()
   const submissions = allSubmissions.filter(
