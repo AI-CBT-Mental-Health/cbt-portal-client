@@ -34,8 +34,9 @@ const THERAPIST_LINKS = [
 export function CarePortalShell({ role, navGroups = [], secondaryItems = [], user, onLogout }) {
   const location = useLocation()
   const courseMode = /\/(sessions\/courses|clients\/[^/]+\/courses)\//.test(location.pathname)
+  const chatMode = /^\/(client|therapist|supervisor)\/chat(?:\/|$)/.test(location.pathname)
   const therapist = role === 'therapist'
-  const root = therapist ? '/therapist' : '/client'
+  const root = `/${role}`
   const links = therapist ? THERAPIST_LINKS : CLIENT_LINKS
   const navigate = useNavigate()
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -55,12 +56,12 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
   const searchPrograms = (event) => {
     event.preventDefault()
     navigate(
-      `${root}/${therapist ? 'courses' : 'sessions'}${search.trim() ? `?q=${encodeURIComponent(search.trim())}` : ''}`,
+      `${root}/${role === 'supervisor' ? 'clients' : therapist ? 'courses' : 'sessions'}${search.trim() ? `?q=${encodeURIComponent(search.trim())}` : ''}`,
     )
   }
   return (
     <div
-      className={`care-portal flex h-dvh min-w-0 flex-col ${courseMode ? 'care-course-mode' : ''}`}
+      className={`care-portal flex h-dvh min-w-0 flex-col ${courseMode || chatMode ? 'care-course-mode' : ''} ${chatMode ? 'care-chat-mode' : ''}`}
       data-care-role={role}
     >
       <a href="#care-main" className="care-skip-link">

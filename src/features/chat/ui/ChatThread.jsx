@@ -84,6 +84,7 @@ export function ChatThread({
   const [keyDialogOpen, setKeyDialogOpen] = useState(false)
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
+  const assistantRef = useRef(null)
 
   const { data: threadData } = useChatThread(threadId)
   const isLearningRoom = learningRoom || threadData?.encryptionMode === 'plaintext'
@@ -428,7 +429,7 @@ export function ChatThread({
       ) : (
         /* Input area — white with hairline, brand send button */
         <div
-          className="cbt-bar border-t border-slate-900/[0.06] px-3 py-2.5 sm:px-6 sm:py-3"
+          className="cbt-bar max-h-[65%] shrink-0 overflow-y-auto overscroll-contain border-t border-slate-900/[0.06] px-3 py-2.5 sm:px-6 sm:py-3"
           data-testid="chat-input-area"
         >
           {' '}
@@ -518,7 +519,10 @@ export function ChatThread({
             )}
 
             {!isLearningRoom && (
-              <details className="mb-3 rounded-lg border p-3">
+              <details
+                ref={assistantRef}
+                className="mb-3 max-h-[25dvh] overflow-y-auto overscroll-contain rounded-lg border p-3"
+              >
                 <summary className="cursor-pointer text-sm font-medium">
                   Hỗ trợ soạn tin nhắn với AI
                 </summary>
@@ -527,7 +531,14 @@ export function ChatThread({
                   contextVersion={threadId}
                   title="Soạn nháp từ nội dung bạn chia sẻ"
                   allowSharedText
-                  onAccept={setInput}
+                  onAccept={(draft) => {
+                    setInput(draft)
+                    if (assistantRef.current) assistantRef.current.open = false
+                    requestAnimationFrame(() => {
+                      inputRef.current?.focus({ preventScroll: true })
+                      inputRef.current?.scrollIntoView({ block: 'nearest' })
+                    })
+                  }}
                 />
               </details>
             )}

@@ -71,7 +71,10 @@ export function CounselorChatThreadPanel({ threadId }) {
   }
 
   return (
-    <div className="flex h-full flex-col" data-testid="counselor-chat-thread">
+    <div
+      className="flex h-full min-h-0 overflow-hidden flex-col"
+      data-testid="counselor-chat-thread"
+    >
       <ChatThreadHeader
         thread={thread}
         currentUserRole={user?.role}

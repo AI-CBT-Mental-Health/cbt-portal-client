@@ -245,6 +245,7 @@ const ROLE_NAV = {
  *   <UserAvatarDropdown /> ở góc phải header (cả desktop lẫn mobile drawer).
  */
 export function DashboardShell({ role }) {
+  const supervisorChatMode = useMatch('/supervisor/chat/*')
   const navigate = useNavigate()
   const logout = useLogout()
   // Đọc từ store để component re-render khi user đổi (đăng nhập/đăng xuất),
@@ -275,7 +276,9 @@ export function DashboardShell({ role }) {
   // Gọi thoại gắn ở cấp shell để chuông gọi đến hiện ở mọi trang.
   return (
     <VoiceCallProvider enabled={!!user}>
-      {role === 'client' || role === 'therapist' ? (
+      {role === 'client' ||
+      role === 'therapist' ||
+      (role === 'supervisor' && supervisorChatMode) ? (
         <CarePortalShell
           role={role}
           navGroups={nav.groups || []}
