@@ -223,7 +223,10 @@ export function ClientProfilePage() {
               <Label htmlFor="profile-nickname">Biệt danh (hiển thị trong hộp chat)</Label>
               <Input
                 id="profile-nickname"
-                disabled={Boolean(profile.nicknameChangeAvailableAt && new Date(profile.nicknameChangeAvailableAt).getTime() > now)}
+                disabled={Boolean(
+                  profile.nicknameChangeAvailableAt &&
+                  new Date(profile.nicknameChangeAvailableAt).getTime() > now,
+                )}
                 maxLength={100}
                 placeholder="Ví dụ: Bông"
                 value={form.nickname}

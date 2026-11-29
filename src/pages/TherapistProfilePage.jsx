@@ -1,7 +1,6 @@
 import { Award, Briefcase, GraduationCap, Shield, Sparkles, Star, Users, Video } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-
 import {
   parseCurrencyInput,
   sanitizeLegacyList,
