@@ -9,11 +9,14 @@ import { SubmissionHistory } from './SubmissionHistory'
 import { Button } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { apiFetch } from '@/core/http/httpClient'
+import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 
 export function LessonWorksheet({ exercise }) {
   const cache = useQueryClient()
   const [files, setFiles] = useState([])
   const [uploading, setUploading] = useState(false)
+  const [replacing, setReplacing] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const workKey = ['exercise-work', exercise.id]
   const work = useQuery({
     queryKey: workKey,
@@ -21,7 +24,9 @@ export function LessonWorksheet({ exercise }) {
   })
   const latest = work.data?.versions?.[0]
   const revision = latest?.review?.action === 'revision'
-  const latestFiles = (latest?.answer?.attachments || [])
+  const answer =
+    latest?.answer || (work.data?.assignment ? work.data.assignment.answer : exercise.answer)
+  const latestFiles = (answer?.attachments || [])
     .map((item) => work.data?.files?.find((file) => file.id === item.id))
     .filter(Boolean)
   const submit = useMutation({
@@ -31,6 +36,25 @@ export function LessonWorksheet({ exercise }) {
         body: { attachments: files.map((file) => ({ id: file.id })) },
       }),
     onSuccess: () => {
+      setReplacing(false)
+      setFiles([])
+      for (const queryKey of [workKey, ['exercises'], ['learning'], ['homework']])
+        cache.invalidateQueries({ queryKey })
+    },
+  })
+  const withdraw = useMutation({
+    mutationFn: () =>
+      apiFetch(`/exercises/${encodeURIComponent(exercise.id)}/work`, { method: 'DELETE' }),
+    onSuccess: () => {
+      submit.reset()
+      setReplacing(false)
+      setConfirmDelete(false)
+      setFiles([])
+      cache.setQueryData(workKey, (data) => ({
+        ...data,
+        versions: [],
+        assignment: { ...data?.assignment, status: 'assigned', answer: null },
+      }))
       for (const queryKey of [workKey, ['exercises'], ['learning'], ['homework']])
         cache.invalidateQueries({ queryKey })
     },
@@ -41,7 +65,11 @@ export function LessonWorksheet({ exercise }) {
     exercise.dueDate &&
     openedAt > new Date(`${exercise.dueDate.slice(0, 10)}T23:59:59.999+07:00`).getTime()
   const submitted =
-    !revision && (['submitted', 'graded'].includes(exercise.status) || submit.isSuccess)
+    !replacing &&
+    !revision &&
+    (Boolean(latest) ||
+      ['submitted', 'graded'].includes(work.data?.assignment?.status || exercise.status) ||
+      submit.isSuccess)
   return (
     <article className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <header className="border-b border-slate-200 px-6 py-7 sm:px-8">
@@ -78,6 +106,26 @@ export function LessonWorksheet({ exercise }) {
           <h4 className="mb-4 text-base font-semibold">
             2. {submitted ? 'Tệp đã nộp' : 'Thêm tệp bài làm'}
           </h4>
+          {work.isLoading && <p role="status">Đang tải bài đã nộp…</p>}
+          {answer?.html ? (
+            <div
+              className="article-content"
+              dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(answer.html) }}
+            />
+          ) : answer?.text ? (
+            <p className="whitespace-pre-wrap text-sm leading-7">{answer.text}</p>
+          ) : null}
+          {submitted &&
+            !work.isLoading &&
+            !work.error &&
+            !latestFiles.length &&
+            !answer?.text &&
+            !answer?.html && (
+              <p role="status" className="text-sm text-amber-800">
+                Bài tập được ghi nhận đã nộp nhưng chưa có nội dung hoặc tệp bài làm được lưu. Hãy
+                liên hệ tham vấn viên để kiểm tra.
+              </p>
+            )}
           <SubmissionFiles
             exerciseId={exercise.id}
             files={submitted ? latestFiles : files}
@@ -130,6 +178,66 @@ export function LessonWorksheet({ exercise }) {
             </p>
           )}
         </section>
+        {submitted && (
+          <div className="space-y-3 border-t border-slate-200 pt-4">
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="outline"
+                disabled={closed || withdraw.isPending || !!work.error || work.isLoading}
+                onClick={() => {
+                  submit.reset()
+                  setReplacing(true)
+                  setFiles([])
+                }}
+              >
+                Nộp bài khác
+              </Button>
+              <Button
+                variant="outline"
+                disabled={withdraw.isPending}
+                onClick={() => setConfirmDelete(true)}
+              >
+                Huỷ / xoá bài nộp
+              </Button>
+            </div>
+            {confirmDelete && (
+              <div
+                className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4"
+                role="alert"
+              >
+                <p>
+                  Xoá nội dung, lịch sử nộp và điểm của bài này? Bài tập sẽ trở về chưa nộp. Tệp tải
+                  lên được giữ để bạn có thể dùng lại.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>
+                    {withdraw.isPending ? 'Đang xoá…' : 'Xác nhận xoá bài nộp'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={withdraw.isPending}
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Giữ bài nộp
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {replacing && (
+          <Button
+            variant="outline"
+            disabled={submit.isPending}
+            onClick={() => {
+              setReplacing(false)
+              setFiles([])
+            }}
+          >
+            Huỷ thay bài — giữ bài đã nộp
+          </Button>
+        )}
+        {withdraw.isError && <p role="alert">{withdraw.error.message}</p>}
         {work.data?.versions?.length > 0 && (
           <SubmissionHistory
             exerciseId={exercise.id}

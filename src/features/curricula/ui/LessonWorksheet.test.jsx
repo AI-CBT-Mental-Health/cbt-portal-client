@@ -59,6 +59,40 @@ describe('LessonWorksheet file submissions', () => {
     expect(await screen.findByText(/Đã nộp bài/)).toBeInTheDocument()
   })
 
+  it('shows an older text submission without a version record', async () => {
+    request.mockResolvedValue({
+      versions: [],
+      files: [],
+      assignment: { status: 'submitted', answer: { text: 'Nội dung bài làm đã lưu' } },
+    })
+    open({ status: 'submitted' })
+    expect(await screen.findByText('Nội dung bài làm đã lưu')).toBeInTheDocument()
+  })
+
+  it('explains when a submitted status has no saved answer', async () => {
+    open({ status: 'submitted' })
+    expect(
+      await screen.findByText(/chưa có nội dung hoặc tệp bài làm được lưu/),
+    ).toBeInTheDocument()
+  })
+
+  it('lets the client replace a submitted assignment or confirm withdrawal', async () => {
+    request.mockResolvedValue({
+      versions: [{ answer: { attachments: [{ id: 'file-1' }] } }],
+      files: [{ id: 'file-1', name: 'Bài làm.docx' }],
+    })
+    open({ status: 'submitted' })
+    await screen.findByText('Bài làm.docx')
+    fireEvent.click(screen.getByRole('button', { name: 'Nộp bài khác' }))
+    expect(screen.getByRole('button', { name: 'Chọn tệp kiểm thử' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Huỷ thay bài — giữ bài đã nộp' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Huỷ / xoá bài nộp' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận xoá bài nộp' }))
+    await waitFor(() =>
+      expect(request).toHaveBeenCalledWith('/exercises/e1/work', { method: 'DELETE' }),
+    )
+  })
+
   it('shows submitted files and history without an upload control', async () => {
     request.mockResolvedValue({
       versions: [{ answer: { attachments: [{ id: 'file-1' }] } }],
