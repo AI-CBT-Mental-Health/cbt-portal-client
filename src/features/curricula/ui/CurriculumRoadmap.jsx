@@ -5,6 +5,8 @@ import { roadmapState } from '../domain/roadmap'
 
 import { ReviewBadge } from './ReviewBadge'
 
+import { Button } from '@/components/ui/button'
+
 function SegmentedRoadmap({ completedCount, total, percent }) {
   return (
     <div className="mt-8">
@@ -71,7 +73,8 @@ function SessionRow({ session, state, review, onOpen }) {
         <ReviewBadge review={review} className="hidden sm:inline-flex" />
       ) : null}
       {canOpen ? (
-        <button
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => onOpen(session)}
           className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -79,7 +82,7 @@ function SessionRow({ session, state, review, onOpen }) {
           <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
           {state === 'done' ? 'Ôn lại' : 'Học'}
           <span className="sr-only"> buổi {session.number}</span>
-        </button>
+        </Button>
       ) : null}
     </li>
   )

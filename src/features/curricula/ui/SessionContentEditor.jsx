@@ -11,6 +11,7 @@
 import { BookOpenText, Paperclip } from 'lucide-react'
 import { useMemo } from 'react'
 
+import { Button, Textarea } from '@/components/ui'
 import { FileUpload } from '@/components/ui/file-upload'
 import { RichTextEditor } from '@/features/articles/ui/editor/RichTextEditor'
 
@@ -82,7 +83,8 @@ export function SessionContentEditor({ session, onChange }) {
               {index + 1}. {material.name}
             </p>
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 disabled={index === 0}
                 className="cbt-action"
@@ -95,8 +97,9 @@ export function SessionContentEditor({ session, onChange }) {
                 }
               >
                 Đưa lên
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 type="button"
                 disabled={index === materials.length - 1}
                 className="cbt-action"
@@ -109,11 +112,15 @@ export function SessionContentEditor({ session, onChange }) {
                 }
               >
                 Đưa xuống
-              </button>
+              </Button>
             </div>
-            <label className="block text-sm">
+            <label
+              htmlFor={`material-instructions-${session.number}-${index}`}
+              className="block text-sm"
+            >
               Hướng dẫn học liệu
-              <textarea
+              <Textarea
+                id={`material-instructions-${session.number}-${index}`}
                 maxLength={2000}
                 className="mt-1 w-full rounded border p-2"
                 value={material.instructions || ''}

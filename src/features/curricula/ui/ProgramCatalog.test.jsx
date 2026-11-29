@@ -78,12 +78,14 @@ describe('program catalog', () => {
     expect(screen.getByText('Chăm sóc lo âu · Buổi 2')).toBeTruthy()
     expect(screen.getByText('Buổi đã hoàn thành')).toBeTruthy()
   })
-  it('shows all appointments on every fresh visit and links to the exact session', () => {
+  it('defaults to upcoming appointments on every fresh visit and links to the exact session', () => {
     const firstVisit = mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
-    expect(screen.getByText('Chăm sóc lo âu · Buổi 1')).toBeTruthy()
+    expect(screen.queryByText('Chăm sóc lo âu · Buổi 1')).toBeNull()
     firstVisit.unmount()
     mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
-    expect(screen.getByText('Chăm sóc lo âu · Buổi 1')).toBeTruthy()
+    expect(screen.queryByText('Chăm sóc lo âu · Buổi 1')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Từ ngày' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Đến ngày' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Buổi 2/ }).getAttribute('href')).toContain(
       'appointmentId=next',
     )
@@ -104,11 +106,13 @@ describe('program catalog', () => {
   it('opens appointment details and filters by date', () => {
     mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
     fireEvent.click(
-      screen.getByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 1' }),
+      screen.getByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 2' }),
     )
     expect(screen.getByRole('dialog')).toBeTruthy()
     expect(screen.getByText('Thời lượng: 50 phút')).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2098-01-01' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Từ ngày' }))
+    expect(screen.getByRole('grid')).toBeTruthy()
     expect(
       screen.queryByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 1' }),
     ).toBeNull()

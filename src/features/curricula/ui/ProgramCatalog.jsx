@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui'
+import { DatePicker } from '@/components/ui/date-picker'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
@@ -144,7 +145,8 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
           ['completed', 'Đã hoàn thành'],
           ['paused', 'Tạm dừng'],
         ].map(([value, label]) => (
-          <button
+          <Button
+            variant="ghost"
             key={value}
             type="button"
             aria-pressed={status === value}
@@ -154,7 +156,7 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
             <span>
               {programs.filter((p) => value === 'all' || p.enrollment.status === value).length}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -264,7 +266,9 @@ export function AppointmentCatalog({ programs, base }) {
   const requestedStatus = params.get('appointments')
   const status =
     selectedStatus ||
-    (['upcoming', 'past', 'cancelled'].includes(requestedStatus) ? requestedStatus : 'all')
+    (['upcoming', 'past', 'cancelled', 'all'].includes(requestedStatus)
+      ? requestedStatus
+      : 'upcoming')
   const filtered = programAppointments(programs)
     .filter(
       (a) =>
@@ -318,32 +322,19 @@ export function AppointmentCatalog({ programs, base }) {
         />
       </div>
       <div className="flex flex-wrap items-end gap-3">
-        <label htmlFor="appointment-from-date" className="space-y-1 text-sm">
-          Từ ngày
-          <Input
-            id="appointment-from-date"
-            type="date"
-            aria-label="Từ ngày"
-            value={fromDate}
-            onChange={(event) => setFromDate(event.target.value)}
-          />
-        </label>
-        <label htmlFor="appointment-to-date" className="space-y-1 text-sm">
-          Đến ngày
-          <Input
-            id="appointment-to-date"
-            type="date"
-            aria-label="Đến ngày"
-            min={fromDate || undefined}
-            value={toDate}
-            onChange={(event) => setToDate(event.target.value)}
-          />
-        </label>
+        <div className="space-y-1 text-sm">
+          <p>Từ ngày</p>
+          <DatePicker label="Từ ngày" value={fromDate} onChange={setFromDate} />
+        </div>
+        <div className="space-y-1 text-sm">
+          <p>Đến ngày</p>
+          <DatePicker label="Đến ngày" value={toDate} onChange={setToDate} min={fromDate} />
+        </div>
         <Button
           variant="outline"
           onClick={() => {
             setSearch('')
-            setStatus('all')
+            setStatus('upcoming')
             setFromDate('')
             setToDate('')
           }}

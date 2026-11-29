@@ -1,6 +1,7 @@
 import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, FileText } from 'lucide-react'
 import { useState } from 'react'
 
+import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 
 export function CourseOutline({
@@ -25,7 +26,8 @@ export function CourseOutline({
         </p>
         <Progress value={progress} aria-label="Tiến độ trong dàn ý" />
       </div>
-      <button
+      <Button
+        variant="ghost"
         type="button"
         className="course-outline-toggle"
         aria-expanded={expanded}
@@ -33,22 +35,24 @@ export function CourseOutline({
         onClick={() => setExpanded(!expanded)}
       >
         Dàn ý chương trình <span>{expanded ? 'Thu gọn' : 'Mở danh sách'}</span>
-      </button>
+      </Button>
       <nav
         id="course-outline-items"
         className={`course-outline-items ${expanded ? 'is-expanded' : ''}`}
         aria-label="Điều hướng chương trình"
       >
-        <button
+        <Button
+          variant="ghost"
           type="button"
           aria-current={selectedNumber === null ? 'page' : undefined}
           onClick={onOverview}
         >
           <BookOpen size={18} aria-hidden="true" />
           <span>Tổng quan chương trình</span>
-        </button>
+        </Button>
         {sessions.map((session) => (
-          <button
+          <Button
+            variant="ghost"
             key={session.number}
             type="button"
             aria-label={`Chuyển đến buổi ${session.number}`}
@@ -71,7 +75,7 @@ export function CourseOutline({
                 {(session.agenda || []).length} hoạt động
               </small>
             </span>
-          </button>
+          </Button>
         ))}
       </nav>
     </aside>
@@ -84,21 +88,25 @@ export function CourseLessonNavigation({ sessions, selectedNumber, onSelect, onO
   const next = sessions[index + 1]
   return (
     <nav className="course-lesson-navigation" aria-label="Chuyển buổi trị liệu">
-      <button type="button" onClick={() => (previous ? onSelect(previous.number) : onOverview())}>
+      <Button
+        variant="ghost"
+        type="button"
+        onClick={() => (previous ? onSelect(previous.number) : onOverview())}
+      >
         <ChevronLeft size={18} aria-hidden="true" />
         <span>
           <small>{previous ? 'Buổi trước' : 'Quay lại'}</small>
           <strong>{previous?.title || 'Tổng quan chương trình'}</strong>
         </span>
-      </button>
+      </Button>
       {next && (
-        <button type="button" onClick={() => onSelect(next.number)}>
+        <Button variant="ghost" type="button" onClick={() => onSelect(next.number)}>
           <span>
             <small>Buổi tiếp theo</small>
             <strong>{next.title}</strong>
           </span>
           <ChevronRight size={18} aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </nav>
   )

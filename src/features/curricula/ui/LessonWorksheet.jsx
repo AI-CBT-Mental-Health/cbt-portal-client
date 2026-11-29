@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, FileText, Send } from 'lucide-react'
 import { useState } from 'react'
 
+import { AssignmentMaterials } from './AssignmentMaterials'
 import { SubmissionFiles } from './SubmissionFiles'
 import { SubmissionHistory } from './SubmissionHistory'
+
 import { Button } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { apiFetch } from '@/core/http/httpClient'
@@ -61,6 +63,7 @@ export function LessonWorksheet({ exercise }) {
               'Thực hiện bài tập theo hướng dẫn trong buổi trị liệu. Lưu kết quả thành tài liệu, ảnh hoặc video rồi tải lên bên dưới. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.'}
           </p>
         </section>
+        <AssignmentMaterials materials={exercise.materials || []} />
         {work.error && <p role="alert">Không tải được bài nộp. Vui lòng thử lại.</p>}
         {revision && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

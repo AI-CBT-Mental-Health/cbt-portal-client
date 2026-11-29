@@ -9,7 +9,8 @@
  * dùng thật sự mở một tài liệu văn phòng.
  */
 import { Download, FileQuestion, Loader2 } from 'lucide-react'
-import { Component, lazy, Suspense } from 'react'
+import { Component, lazy, Suspense, useRef } from 'react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
 
 import { materialExtension, materialKind } from '../domain/sessionStudy'
 
@@ -52,6 +53,7 @@ function ViewerFallback() {
  */
 export function MaterialViewer({ material, position = 0, onProgress }) {
   const kind = materialKind(material)
+  const videoRef = useRef(null)
 
   if (kind === 'image') {
     return (
@@ -66,25 +68,29 @@ export function MaterialViewer({ material, position = 0, onProgress }) {
   if (kind === 'video') {
     return (
       <div className="space-y-2">
-        <label className="flex items-center gap-2 text-sm">
-          Tốc độ phát
-          <select
-            aria-label="Tốc độ phát"
+        <div className="flex items-center gap-2 text-sm">
+          <span>Tốc độ phát</span>
+          <Select
             defaultValue="1"
-            onChange={(event) => {
-              const video = event.currentTarget.closest('div').querySelector('video')
-              if (video) video.playbackRate = Number(event.target.value)
+            onValueChange={(value) => {
+              if (videoRef.current) videoRef.current.playbackRate = Number(value)
             }}
           >
-            {[0.5, 0.75, 1, 1.25, 1.5, 2].map((speed) => (
-              <option key={speed} value={speed}>
-                {speed}×
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger aria-label="Tốc độ phát" className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[0.5, 0.75, 1, 1.25, 1.5, 2].map((speed) => (
+                <SelectItem key={speed} value={String(speed)}>
+                  {speed}×
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         {/* eslint-disable-next-line jsx-a11y/media-has-caption -- therapist-uploaded video has no caption asset. */}
         <video
+          ref={videoRef}
           src={material.url}
           controls
           preload="metadata"

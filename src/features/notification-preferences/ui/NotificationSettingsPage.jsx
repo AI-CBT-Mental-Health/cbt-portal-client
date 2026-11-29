@@ -309,7 +309,8 @@ export function NotificationSettingsPage() {
               <Clock3 className="h-5 w-5" strokeWidth={1.75} />
             </span>
             <p className="min-w-0 flex-1 pt-2 text-sm leading-snug text-slate-600">
-              Thông báo không khẩn cấp được tạm dừng trong khoảng thời gian này.
+              Email và thông báo trình duyệt không khẩn cấp được tạm dừng theo giờ Việt Nam. Hộp thư
+              trong ứng dụng vẫn lưu thông báo. Nhắc lịch trước 15 phút vẫn được gửi.
             </p>
           </div>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">

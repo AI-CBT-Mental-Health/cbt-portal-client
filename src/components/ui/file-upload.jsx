@@ -120,6 +120,7 @@ export function FileUpload({
   cropOutputSize,
   value = [],
   onChange,
+  onBusy,
   editableName = false,
   className,
 }) {
@@ -131,7 +132,9 @@ export function FileUpload({
   const [pendingPreview, setPendingPreview] = useState('') // object URL preview khi chờ crop
   const [pendingDims, setPendingDims] = useState(null) // {width, height} của file gốc
   const [cropOpen, setCropOpen] = useState(false)
-  const { upload, uploading, progress, error: uploadError } = useFileUpload()
+  const { upload, status, progress, error: uploadError } = useFileUpload()
+  const [batchUploading, setBatchUploading] = useState(false)
+  const uploading = status === 'uploading' || batchUploading
 
   // items: danh sách file đã upload thành công (controlled từ parent qua value)
   const items = value
@@ -159,10 +162,10 @@ export function FileUpload({
    * @param {object} [extra] - thêm metadata (vd width, height từ crop)
    */
   const uploadOne = useCallback(
-    async (file, extra = {}) => {
-      const dims = await readImageDimensions(file)
+    async (file, extra = {}, previousItems = items) => {
+      const dims = file.type.startsWith('image/') ? await readImageDimensions(file) : null
       const result = await upload(file, { scope, publicId: scopeId, kind })
-      const nextItems = [...items, {
+      const nextItems = [...previousItems, {
         id: result.publicId,
         name: file.name,
         url: result.secureUrl ?? result.url,
@@ -174,6 +177,7 @@ export function FileUpload({
         ...extra, // override nếu caller muốn
       }]
       emitChange(nextItems)
+      return nextItems
     },
     [emitChange, items, kind, scope, scopeId, upload],
   )
@@ -223,19 +227,21 @@ export function FileUpload({
         return
       }
 
-      // Upload tuần tự để tránh spam BE; có thể parallel nếu cần tốc độ.
-      for (const file of files) {
-        try {
-          await uploadOne(file)
-        } catch (err) {
-          setError(err?.message || 'Không tải lên được tệp.')
-          break
-        }
+      setBatchUploading(true)
+      onBusy?.(true)
+      try {
+        let uploadedItems = items
+        for (const file of files) uploadedItems = await uploadOne(file, {}, uploadedItems)
+      } catch (err) {
+        setError(err?.message || 'Không tải lên được tệp.')
+      } finally {
+        setBatchUploading(false)
+        onBusy?.(false)
       }
       // Reset input để chọn lại cùng tệp vẫn trigger onChange
       if (inputRef.current) inputRef.current.value = ''
     },
-    [maxSizeMb, multiple, openCropFor, uploadOne, useCrop],
+    [items, maxSizeMb, multiple, onBusy, openCropFor, uploadOne, useCrop],
   )
 
   /** Callback khi user xác nhận crop xong trong ImageCropModal. */

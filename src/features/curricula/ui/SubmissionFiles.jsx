@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { MaterialViewer } from './MaterialViewer'
 
-import { Button } from '@/components/ui'
+import { Button, Input } from '@/components/ui'
 import { httpClient } from '@/core/http/httpClient'
 
 export function PrivateFileViewer({ exerciseId, file, onPosition }) {
@@ -91,7 +91,10 @@ export function SubmissionFiles({ exerciseId, files, onChange, readOnly, onBusy 
     <div className="space-y-3">
       <h4 className="font-medium">Tệp bài làm ({files.length}/10)</h4>
       {!readOnly && (
-        <label className="group relative flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm transition-colors hover:border-brand-500 hover:bg-brand-50 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+        <label
+          htmlFor={`submission-files-${exerciseId}`}
+          className="group relative flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm transition-colors hover:border-brand-500 hover:bg-brand-50 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50"
+        >
           <span className="mb-4 flex items-center gap-2 text-brand-600" aria-hidden="true">
             <FileText size={28} />
             <CloudUpload size={44} />
@@ -105,7 +108,8 @@ export function SubmissionFiles({ exerciseId, files, onChange, readOnly, onBusy 
           <span className="mt-1 text-xs text-slate-500">
             Tối đa 10 tệp · 50 MB mỗi tệp · Có thể chọn nhiều tệp cùng lúc
           </span>
-          <input
+          <Input
+            id={`submission-files-${exerciseId}`}
             aria-label="Tải tệp bài làm"
             type="file"
             accept=".pdf,.docx,.pptx,.xlsx,.mp4,.webm,.jpg,.jpeg,.png,.txt"
@@ -155,13 +159,14 @@ export function SubmissionFiles({ exerciseId, files, onChange, readOnly, onBusy 
       <ul className="space-y-2">
         {files.map((file) => (
           <li key={file.id} className="flex items-center gap-2 rounded-lg bg-slate-50 p-3">
-            <button
+            <Button
+              variant="link"
               type="button"
               className="min-w-0 flex-1 cursor-pointer truncate rounded px-2 py-1 text-left font-medium text-brand-700 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand-600"
               onClick={() => setSelected(file)}
             >
               {file.name}
-            </button>
+            </Button>
             {!readOnly && (
               <Button
                 size="sm"

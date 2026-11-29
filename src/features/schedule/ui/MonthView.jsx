@@ -27,6 +27,8 @@ export function MonthView({
   onSessionClick,
   onDayClick,
   onEmptySlotClick,
+  readOnly = false,
+  itemLabel = 'buổi hẹn',
 }) {
   const days = useMemo(() => monthGrid(date), [date])
 
@@ -91,7 +93,7 @@ export function MonthView({
                   onEmptySlotClick?.(day)
                 }
               }}
-              aria-label={`Ngày ${day.getDate()}/${day.getMonth() + 1}, ${daySessions.length} buổi hẹn`}
+              aria-label={`Ngày ${day.getDate()}/${day.getMonth() + 1}, ${daySessions.length} ${itemLabel}`}
             >
               <div
                 className={cn(
@@ -105,17 +107,29 @@ export function MonthView({
                 {day.getDate()}
               </div>
               <div className="space-y-0.5">
-                {visible.map((s) => (
-                  <DraggableSession
-                    key={s.id}
-                    session={s}
-                    isConflicting={conflictingIds.has(s.id)}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onSessionClick?.(s)
-                    }}
-                  />
-                ))}
+                {visible.map((s) =>
+                  readOnly ? (
+                    <SessionEvent
+                      key={s.id}
+                      session={s}
+                      variant="compact"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onSessionClick?.(s)
+                      }}
+                    />
+                  ) : (
+                    <DraggableSession
+                      key={s.id}
+                      session={s}
+                      isConflicting={conflictingIds.has(s.id)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onSessionClick?.(s)
+                      }}
+                    />
+                  ),
+                )}
                 {hidden > 0 && (
                   <Button
                     variant="ghost"
@@ -125,7 +139,7 @@ export function MonthView({
                     }}
                     className="h-auto w-full justify-start rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-600/[0.08]"
                   >
-                    +{hidden} buổi nữa
+                    +{hidden} {itemLabel} nữa
                   </Button>
                 )}
               </div>

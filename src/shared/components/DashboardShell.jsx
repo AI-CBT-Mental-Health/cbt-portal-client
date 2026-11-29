@@ -123,7 +123,7 @@ const CLIENT_NAV_GROUPS = [ASSESSMENT_GROUP, COUNSELORS_GROUP, SUPPORT_GROUP]
 
 const CLIENT_SECONDARY_NAV = [
   { to: '/client/profile', label: 'Hồ sơ cá nhân', icon: UserIcon },
-  { to: '/client/notifications', label: 'Thông báo & Email', icon: Bell },
+  { to: '/client/notification-settings', label: 'Thông báo & Email', icon: Bell },
   { to: '/client/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
 ]
 
@@ -139,7 +139,7 @@ const THERAPIST_CORE_NAV = [
 const THERAPIST_SECONDARY_NAV = [
   { to: '/therapist/profile', label: 'Hồ sơ', icon: UserIcon },
   // Khoá E2E được quản lý ngay trong khung chat (/therapist/chat) — nút "Khoá E2E".
-  { to: '/therapist/notifications', label: 'Thông báo & Email', icon: Bell },
+  { to: '/therapist/notification-settings', label: 'Thông báo & Email', icon: Bell },
   { to: '/therapist/delete-account', label: 'Xóa tài khoản', icon: Trash2 },
 ]
 

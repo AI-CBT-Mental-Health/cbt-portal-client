@@ -27,6 +27,9 @@ import { CancellationInfo } from './ProgramCatalog'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import {
   Button,
+  Checkbox,
+  Input,
+  Textarea,
   Dialog,
   DialogContent,
   DialogHeader,
@@ -39,6 +42,7 @@ import {
   SelectValue,
 } from '@/components/ui'
 import { DatePicker } from '@/components/ui/date-picker'
+import { FileUpload } from '@/components/ui/file-upload'
 import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
 import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
@@ -91,6 +95,8 @@ export function LearningWorkspace({
   const [worksheetTitle, setWorksheetTitle] = useState('')
   const [worksheetDescription, setWorksheetDescription] = useState('')
   const [worksheetRubric, setWorksheetRubric] = useState([])
+  const [worksheetMaterials, setWorksheetMaterials] = useState([])
+  const [materialsUploading, setMaterialsUploading] = useState(false)
   const [assigning, setAssigning] = useState(false)
 
   const cache = useQueryClient()
@@ -269,7 +275,7 @@ export function LearningWorkspace({
           <label htmlFor="appointment-cancel-reason" className="text-sm font-medium">
             Lý do hủy lịch
           </label>
-          <textarea
+          <Textarea
             id="appointment-cancel-reason"
             maxLength={2000}
             value={cancelReason}
@@ -403,7 +409,7 @@ export function LearningWorkspace({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-                <input
+                <Input
                   type="search"
                   aria-label="Tìm nội dung chương trình"
                   placeholder="Tìm tên buổi, mục tiêu, hoạt động…"
@@ -464,8 +470,7 @@ export function LearningWorkspace({
                   >
                     {canEdit && (
                       <div className="flex h-12 items-center justify-between px-4 pt-2">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           aria-label={`Chọn buổi ${s.number}`}
                           disabled={isDeletionBlocked(s.number)}
                           title={
@@ -476,9 +481,9 @@ export function LearningWorkspace({
                                 : undefined
                           }
                           checked={selectedLessons.includes(s.number)}
-                          onChange={(event) =>
+                          onCheckedChange={(checked) =>
                             setSelectedLessons((previous) =>
-                              event.target.checked
+                              checked === true
                                 ? [...previous, s.number]
                                 : previous.filter((number) => number !== s.number),
                             )
@@ -499,7 +504,8 @@ export function LearningWorkspace({
                         </Button>
                       </div>
                     )}
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={() => openLesson(s.number)}
                       className="flex w-full flex-1 items-start gap-4 p-5 text-left transition-colors hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
@@ -526,7 +532,7 @@ export function LearningWorkspace({
                           Mở buổi <ChevronRight size={14} aria-hidden="true" />
                         </span>
                       </span>
-                    </button>
+                    </Button>
                     {appointments
                       .filter((item) => item.sessionNumber === s.number)
                       .map((item) => (
@@ -759,10 +765,11 @@ export function LearningWorkspace({
                                 />
                               </div>
                               <label className="flex items-center gap-2 text-sm">
-                                <input
-                                  type="checkbox"
+                                <Checkbox
                                   checked={allowLateSubmission}
-                                  onChange={(e) => setAllowLateSubmission(e.target.checked)}
+                                  onCheckedChange={(checked) =>
+                                    setAllowLateSubmission(checked === true)
+                                  }
                                 />{' '}
                                 Cho phép nộp trễ
                               </label>
@@ -777,28 +784,43 @@ export function LearningWorkspace({
                                   Thân chủ tải tệp bài làm lên để nộp. Hạn nộp tính đến 23:59 ngày
                                   đã chọn (giờ Việt Nam).
                                 </p>
-                                <label className="block text-sm">
+                                <label htmlFor="worksheet-title" className="block text-sm">
                                   Tên bài tập
-                                  <input
-                                    className="mt-1 w-full rounded-lg border p-2"
+                                  <Input
+                                    id="worksheet-title"
+                                    maxLength={500}
+                                    className="mt-1"
                                     value={worksheetTitle}
                                     onChange={(e) => setWorksheetTitle(e.target.value)}
                                   />
                                 </label>
-                                <label className="block text-sm">
+                                <label htmlFor="worksheet-description" className="block text-sm">
                                   Hướng dẫn làm bài
-                                  <textarea
-                                    className="mt-1 min-h-24 w-full rounded-lg border p-2"
+                                  <Textarea
+                                    id="worksheet-description"
+                                    maxLength={2000}
+                                    className="mt-1 min-h-24"
                                     value={worksheetDescription}
                                     onChange={(e) => setWorksheetDescription(e.target.value)}
                                   />
                                 </label>
+                                <FileUpload
+                                  scope="handouts"
+                                  label="Tài liệu bài tập"
+                                  hint="Word, PowerPoint, Excel, PDF, ảnh hoặc video; tối đa 20 tệp, 50 MB mỗi tệp."
+                                  maxSizeMb={50}
+                                  editableName
+                                  value={worksheetMaterials}
+                                  onBusy={setMaterialsUploading}
+                                  onChange={(items) => setWorksheetMaterials(items.slice(0, 20))}
+                                />
                                 <AssignmentRubricEditor
                                   value={worksheetRubric}
                                   onChange={setWorksheetRubric}
                                 />
                                 <Button
                                   disabled={
+                                    materialsUploading ||
                                     !worksheetTitle.trim() ||
                                     !appointment ||
                                     assigning ||
@@ -815,6 +837,7 @@ export function LearningWorkspace({
                                           title: worksheetTitle,
                                           description: worksheetDescription,
                                           rubric: worksheetRubric,
+                                          materials: worksheetMaterials,
                                           sessionId: appointment.id,
                                           dueDate: dueDate ? dueDate.slice(0, 10) : null,
                                           allowLateSubmission,
@@ -825,6 +848,7 @@ export function LearningWorkspace({
                                       setWorksheetTitle('')
                                       setWorksheetDescription('')
                                       setWorksheetRubric([])
+                                      setWorksheetMaterials([])
                                     } catch (error) {
                                       setAssignmentError(error.message)
                                     } finally {
