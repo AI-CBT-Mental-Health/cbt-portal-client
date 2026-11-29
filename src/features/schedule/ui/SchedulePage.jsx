@@ -47,6 +47,7 @@ import {
   useDeleteSession,
   useRecurringRules,
   useScheduleSessions,
+  useSession,
   useUpdateSession,
 } from '@/features/schedule/data/useSchedule'
 import {
@@ -102,8 +103,9 @@ export function SchedulePage() {
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const requestedSessionId = context.get('sessionId')
+  const { data: requestedSession } = useSession(requestedSessionId)
   const linkedSession = requestedSessionId
-    ? allSessions.find((session) => session.id === requestedSessionId)
+    ? allSessions.find((session) => session.id === requestedSessionId) || requestedSession?.session
     : null
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
   // Draft của buổi hẹn đang soạn (tạo từ ô trống trên lịch). Tách khỏi

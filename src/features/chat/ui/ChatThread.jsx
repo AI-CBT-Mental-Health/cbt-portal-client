@@ -36,13 +36,16 @@ import {
   peerDisplayName,
   senderDisplayName,
 } from '../domain/threadParticipants.js'
+import { encryptVoice, encodeVoiceMessage } from '../domain/voiceMessage'
 
 import { ChatKeyDialog } from './ChatKeyDialog.jsx'
 import { ChatMessage } from './ChatMessage.jsx'
 import { ChatUnlockGate } from './ChatUnlockGate.jsx'
 import { EscrowDisclosureGate } from './EscrowDisclosureGate.jsx'
+import { VoiceRecorder } from './VoiceRecorder'
 
 import { Button, Textarea } from '@/components/ui'
+import { httpClient } from '@/core/http/httpClient'
 import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useAuthStore } from '@/stores/authStore.js'
 function groupMessagesByDay(messages) {
@@ -573,6 +576,51 @@ export function ChatThread({
                 <Send aria-hidden="true" />
               </Button>
             </div>
+            <VoiceRecorder
+              key={threadId}
+              disabled={
+                !connected || (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext')
+              }
+              onSend={async (blob, duration) => {
+                if (!connected || (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext'))
+                  return false
+                const encrypted = await encryptVoice(await blob.arrayBuffer())
+                const form = new FormData()
+                form.append(
+                  'file',
+                  new Blob([encrypted.content], { type: 'application/octet-stream' }),
+                  'voice.bin',
+                )
+                const file = await httpClient.post(
+                  `/chat/threads/${encodeURIComponent(threadId)}/voice`,
+                  form,
+                  { headers: { 'Content-Type': undefined } },
+                )
+                const body = encodeVoiceMessage({
+                  id: file.id,
+                  mime: blob.type,
+                  duration,
+                  key: encrypted.key,
+                  iv: encrypted.iv,
+                })
+                const clientMessageId = crypto.randomUUID()
+                return new Promise((resolve, reject) => {
+                  const timer = setTimeout(
+                    () => reject(new Error('Chưa nhận được xác nhận gửi. Hãy kiểm tra kết nối.')),
+                    15000,
+                  )
+                  const sent = sendE2E(body, clientMessageId, (ack) => {
+                    clearTimeout(timer)
+                    if (ack?.ok) resolve(true)
+                    else reject(new Error(ack?.error || 'Không gửi được bản ghi âm.'))
+                  })
+                  if (!sent.ok) {
+                    clearTimeout(timer)
+                    resolve(false)
+                  }
+                })
+              }}
+            />
           </div>
         </div>
       )}

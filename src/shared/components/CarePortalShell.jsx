@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, ChevronRight, HeartHandshake, Menu, Search, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sheet'
 import { apiFetch } from '@/core/http/httpClient'
 import { notificationTitle } from '@/features/notification-preferences/data/notificationLabels'
+import { notificationTarget } from '@/features/notification-preferences/data/notificationTarget'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
 
@@ -49,6 +50,31 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
     queryKey: ['notifications', 'inbox'],
     queryFn: () => apiFetch('/notifications/inbox'),
     refetchInterval: 30000,
+  })
+  const cache = useQueryClient()
+  const readNotification = useMutation({
+    mutationFn: (id) =>
+      apiFetch(
+        id
+          ? `/notifications/inbox/${encodeURIComponent(id)}/read`
+          : '/notifications/inbox/read-all',
+        { method: 'POST' },
+      ),
+    onSuccess: (_data, id) => {
+      cache.setQueryData(['notifications', 'inbox'], (previous) =>
+        previous
+          ? {
+              ...previous,
+              items: previous.items.map((item) =>
+                !id || item.id === id
+                  ? { ...item, readAt: item.readAt || new Date().toISOString() }
+                  : item,
+              ),
+            }
+          : previous,
+      )
+      cache.invalidateQueries({ queryKey: ['notifications', 'inbox'] })
+    },
   })
   const unreadCount = (notifications?.items || []).filter((n) => !n.readAt).length
   const [search, setSearch] = useState('')
@@ -143,7 +169,22 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
                 className="w-[min(380px,calc(100vw-24px))] gap-0 overflow-hidden rounded-2xl p-0"
               >
                 <div className="border-b border-slate-200 px-4 py-3">
-                  <h2 className="font-semibold">Thông báo</h2>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-semibold">Thông báo</h2>
+                    <button
+                      type="button"
+                      className="cursor-pointer text-xs font-semibold text-brand-700 disabled:opacity-50"
+                      disabled={!unreadCount || readNotification.isPending}
+                      onClick={() => readNotification.mutate(null)}
+                    >
+                      Đọc tất cả
+                    </button>
+                  </div>
+                  {readNotification.isError && (
+                    <p role="alert" className="text-xs text-rose-700">
+                      Chưa lưu được trạng thái đã đọc. Hãy thử lại.
+                    </p>
+                  )}
                   <p className="mt-1 text-xs text-slate-500">{unreadCount} thông báo chưa đọc</p>
                 </div>
                 <div className="max-h-[min(420px,60dvh)] overflow-y-auto overscroll-contain">
@@ -165,18 +206,28 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
                           key={item.id}
                           className={`px-4 py-3 ${item.readAt ? '' : 'bg-brand-50/60'}`}
                         >
-                          <p className="flex items-start gap-2 text-sm font-medium">
-                            {!item.readAt && (
-                              <span
-                                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600"
-                                aria-label="Chưa đọc"
-                              />
-                            )}
-                            {notificationTitle(item.eventType)}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {new Date(item.createdAt).toLocaleString('vi-VN')}
-                          </p>
+                          <Link
+                            to={notificationTarget(item, root)}
+                            className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                            onClick={() => {
+                              if (!item.readAt) readNotification.mutate(item.id)
+                              setNotificationsOpen(false)
+                            }}
+                          >
+                            <p className="flex items-start gap-2 text-sm font-medium">
+                              {!item.readAt && (
+                                <span
+                                  className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600"
+                                  aria-label="Chưa đọc"
+                                />
+                              )}
+                              {notificationTitle(item.eventType)}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {new Date(item.createdAt).toLocaleString('vi-VN')} ·{' '}
+                              {item.readAt ? 'Đã đọc' : 'Chưa đọc'}
+                            </p>
+                          </Link>
                         </li>
                       ))}
                     </ul>

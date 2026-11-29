@@ -347,7 +347,14 @@ export function LearningWorkspace({
           onOverview={openOverview}
           isCompleted={isLessonCompleted}
         />
-        <div className="course-study-content">
+        <div
+          className={`course-study-content ${searchParams.get('notificationTarget') ? 'ring-2 ring-brand-500 ring-inset' : ''}`}
+        >
+          {searchParams.get('notificationTarget') && (
+            <p role="status" className="mb-3 rounded-lg bg-brand-50 p-3 text-sm text-brand-800">
+              Đang hiển thị buổi hẹn được nhắc trong thông báo.
+            </p>
+          )}
           {!showLesson && (
             <section className="space-y-4">
               <div className="flex items-end justify-between gap-3">
@@ -669,7 +676,11 @@ export function LearningWorkspace({
                   )}
                   {tab === 'assignments' && user?.role === 'client' && !therapist ? (
                     <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
-                      <ClientExercisesPage key={`${curriculum.id}-${lesson.number}`} embedded scopedHomework={sessionAssignments} />
+                      <ClientExercisesPage
+                        key={`${curriculum.id}-${lesson.number}`}
+                        embedded
+                        scopedHomework={sessionAssignments}
+                      />
                     </div>
                   ) : tab === 'assignments' ? (
                     <section className="space-y-3 cbt-surface p-6">
@@ -744,7 +755,8 @@ export function LearningWorkspace({
                               <div className="space-y-3 rounded-xl border p-4">
                                 <h4 className="font-semibold">Yêu cầu bài nộp</h4>
                                 <p className="text-sm text-slate-500">
-                                  Thân chủ tải tệp bài làm lên để nộp. Hạn nộp tính đến 23:59 ngày đã chọn (giờ Việt Nam).
+                                  Thân chủ tải tệp bài làm lên để nộp. Hạn nộp tính đến 23:59 ngày
+                                  đã chọn (giờ Việt Nam).
                                 </p>
                                 <label className="block text-sm">
                                   Tên bài tập
@@ -809,7 +821,6 @@ export function LearningWorkspace({
                                   </p>
                                 )}
                               </div>
-
                             </DialogContent>
                           </Dialog>
                         </div>

@@ -288,7 +288,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
    * @returns {SendResult}
    */
   const send = useCallback(
-    (body, clientMessageId) => {
+    (body, clientMessageId, onAck) => {
       if (!socket || !connected || !thread || strategy.readOnly)
         return { ok: false, status: 'offline' }
       if (strategy.kind === 'locked') {
@@ -298,7 +298,7 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
         return { ok: false, status: 'pending' }
       }
       if (strategy.kind === 'plaintext') {
-        socket.emit('message:send', { threadId: thread.id, body, clientMessageId })
+        socket.emit('message:send', { threadId: thread.id, body, clientMessageId }, onAck)
         return { ok: true, status: 'sent' }
       }
 
@@ -312,11 +312,15 @@ export function useE2EChat(thread, currentUserId, socket, connected) {
         senderPubkeyId: strategy.myPubkeyId,
       })
 
-      socket.emit('message:send', {
-        threadId: thread.id,
-        envelope,
-        clientMessageId,
-      })
+      socket.emit(
+        'message:send',
+        {
+          threadId: thread.id,
+          envelope,
+          clientMessageId,
+        },
+        onAck,
+      )
       return { ok: true, status: 'sent' }
     },
     [socket, connected, strategy, thread],

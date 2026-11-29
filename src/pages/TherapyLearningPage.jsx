@@ -49,6 +49,23 @@ export function TherapyLearningPage() {
         to={`${base}/courses/${encodeURIComponent(invitedProgram.curriculum.id)}`}
       />
     )
+  const notificationSessionId = searchParams.get('sessionId')
+  const notificationProgram =
+    notificationSessionId &&
+    programs.find((program) =>
+      program.appointments.some((appointment) => appointment.id === notificationSessionId),
+    )
+  if (!courseId && notificationProgram) {
+    const appointment = notificationProgram.appointments.find(
+      (item) => item.id === notificationSessionId,
+    )
+    return (
+      <Navigate
+        replace
+        to={`${base}/courses/${encodeURIComponent(notificationProgram.curriculum.id)}?sessionNumber=${appointment.sessionNumber}&appointmentId=${encodeURIComponent(appointment.id)}&notificationTarget=${encodeURIComponent(appointment.id)}`}
+      />
+    )
+  }
   const selected = programs.find((p) => p.curriculum.id === courseId)
   if (courseId && !selected)
     return (

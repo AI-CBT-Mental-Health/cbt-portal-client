@@ -20,6 +20,9 @@ import { memo } from 'react'
 import { Link } from 'react-router-dom'
 
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
+import { parseVoiceMessage } from '../domain/voiceMessage'
+
+import { VoiceMessage } from './VoiceMessage'
 
 import { Button } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
@@ -69,6 +72,7 @@ export const ChatMessage = memo(function ChatMessage({
   const bodyText = isEncrypted
     ? (decryptedBody ?? (vaultLocked ? ENCRYPTED_LOCKED_PLACEHOLDER : '[Không giải mã được]'))
     : message.body
+  const voice = !isPlaceholder ? parseVoiceMessage(bodyText) : null
   const time = formatSmart(message.createdAt)
   // Tin của mình được coi là đã đọc khi: server đã set `readAt`, HOẶC peer
   // đã báo đọc (`peerReadAt`) và tin được gửi trước mốc đó.
@@ -104,7 +108,11 @@ export const ChatMessage = memo(function ChatMessage({
           )}
 
           <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed">
-            <span className={cn(isPlaceholder && 'italic opacity-90')}>{bodyText}</span>
+            {voice ? (
+              <VoiceMessage voice={voice} threadId={message.threadId} />
+            ) : (
+              <span className={cn(isPlaceholder && 'italic opacity-90')}>{bodyText}</span>
+            )}
           </div>
 
           <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/85">
@@ -185,7 +193,11 @@ export const ChatMessage = memo(function ChatMessage({
           )}
 
           <div className="whitespace-pre-wrap pl-2 text-[14.5px] leading-relaxed text-slate-900">
-            <span className={cn(isPlaceholder && 'italic opacity-75')}>{bodyText}</span>
+            {voice ? (
+              <VoiceMessage voice={voice} threadId={message.threadId} />
+            ) : (
+              <span className={cn(isPlaceholder && 'italic opacity-75')}>{bodyText}</span>
+            )}
           </div>
 
           <div className="mt-1 flex items-center gap-1.5 pl-2 text-[11px] text-slate-400 tabular-nums">

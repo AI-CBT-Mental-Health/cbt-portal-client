@@ -3,13 +3,17 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { notificationTitle } from '../data/notificationLabels'
+import { notificationTarget } from '../data/notificationTarget'
 
 import { Button } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
 import { useAuthStore } from '@/stores/authStore'
 
 export function NotificationInboxPage() {
-  const root = useAuthStore((s) => (s.user?.role === 'therapist' ? '/therapist' : '/client'))
+  const root = useAuthStore(
+    (s) =>
+      `/${['therapist', 'supervisor', 'admin'].includes(s.user?.role) ? s.user.role : 'client'}`,
+  )
   const [unreadOnly, setUnreadOnly] = useState(false)
   const cache = useQueryClient()
   const { data, isLoading, isError, refetch } = useQuery({
@@ -87,7 +91,10 @@ export function NotificationInboxPage() {
                 <div className="flex gap-2">
                   <Button asChild variant="outline" size="sm">
                     <Link
-                      to={`${root}/${item.eventType.startsWith('connection') ? (root === '/therapist' ? 'inbox' : 'my-requests') : item.eventType.startsWith('chat') || item.eventType.startsWith('crypto') ? 'chat' : root === '/therapist' ? 'schedule' : 'sessions'}`}
+                      to={notificationTarget(item, root)}
+                      onClick={() => {
+                        if (!item.readAt) read.mutate(item.id)
+                      }}
                     >
                       Xem chi tiết
                     </Link>
