@@ -254,7 +254,16 @@
   color: #172d35;
   font-family: 'Geist Variable', 'Segoe UI', sans-serif;
 }
+/* Let nested grids and flex content shrink within every portal layout. */
+:is(.care-portal, .learning-staff, .learning-public, .learning-auth) main,
+:is(.care-portal, .learning-staff, .learning-public, .learning-auth) main :is(.grid, .flex) > * {
+  min-width: 0;
+}
+:is(.care-portal, .learning-staff, .learning-public, .learning-auth) main :is(h1, h2, h3, p) {
+  overflow-wrap: anywhere;
+}
 .care-container {
+  min-width: 0;
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
@@ -950,6 +959,11 @@
 .course-outline-items button {
   display: flex;
   width: 100%;
+  height: auto;
+  min-height: 44px;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
   gap: 12px;
   align-items: flex-start;
   padding: 16px 20px;
@@ -1006,6 +1020,10 @@
   border-radius: 8px;
 }
 .course-module-list > li > button {
+  height: auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   padding: 24px;
 }
 .course-module-list > li > button > span:first-child {
@@ -1058,6 +1076,10 @@
 }
 .course-lesson-navigation button {
   display: flex;
+  height: auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 12px;
   max-width: 48%;

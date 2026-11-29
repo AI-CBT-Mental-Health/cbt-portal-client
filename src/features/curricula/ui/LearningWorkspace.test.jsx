@@ -125,8 +125,8 @@ describe('learning workspace actions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     expect(screen.getByRole('heading', { name: 'Bài tập của bạn' })).toBeTruthy()
     expect(screen.queryByRole('tab', { name: 'Ôn tập nhanh' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Nhật ký/ }))
     expect(screen.getByText('Bài làm Nhật ký')).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Lịch bài tập' })).toBeNull()
   })
 
   it.each([true, false])(
@@ -180,8 +180,8 @@ describe('learning workspace actions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     expect(screen.queryByRole('tab', { name: /Đã nộp/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Nhật ký/ }))
     expect(screen.getByText('Bài làm Nhật ký')).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Lịch bài tập' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
   })
 })

@@ -107,11 +107,11 @@ export const ChatMessage = memo(function ChatMessage({
 
           {plaintextTemp && (
             <div
-              className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-amber-100"
+              className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-amber-800"
               title="Tin nhắn này chưa được mã hoá vì phía bên kia chưa thiết lập khóa"
               data-testid="chat-plaintext-temp-badge"
             >
-              <span className="h-1 w-1 rounded-full bg-amber-200" />
+              <span className="h-1 w-1 rounded-full bg-amber-600" />
               <span>{PLAINTEXT_TEMP_LABEL}</span>
             </div>
           )}

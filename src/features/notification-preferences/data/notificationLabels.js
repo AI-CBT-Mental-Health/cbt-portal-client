@@ -1,4 +1,6 @@
 export const notificationLabels = {
+  curriculum_invited: 'Lời mời tham gia chương trình điều trị',
+  session_invited: 'Tham vấn viên mời bạn vào buổi trị liệu',
   exercise_assigned: 'Bạn có bài tập mới từ tham vấn viên',
   exercise_due_soon: 'Bài tập chưa nộp sắp đến hạn',
   curriculum_updated: 'Chương trình và học liệu vừa được cập nhật',

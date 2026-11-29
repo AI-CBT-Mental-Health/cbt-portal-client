@@ -50,7 +50,7 @@ import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useCreateThread } from '@/features/chat/data/useChatSocket'
 import { AppointmentResponse } from '@/features/schedule/ui/AppointmentResponse'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
-import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
+import { LessonWorksheet } from './LessonWorksheet'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
@@ -701,13 +701,18 @@ export function LearningWorkspace({
                     </>
                   )}
                   {tab === 'assignments' && user?.role === 'client' && !therapist ? (
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
-                      <ClientExercisesPage
-                        key={`${curriculum.id}-${lesson.number}`}
-                        embedded
-                        scopedHomework={sessionAssignments}
-                      />
-                    </div>
+                    <section aria-label="Bài tập của buổi" className="space-y-5">
+                      <h3 className="text-lg font-semibold">Bài tập của bạn</h3>
+                      {sessionAssignments.length === 0 ? (
+                        <p className="text-sm text-slate-500">
+                          Buổi này chưa có bài tập được giao.
+                        </p>
+                      ) : (
+                        sessionAssignments.map((exercise) => (
+                          <LessonWorksheet key={exercise.id} exercise={exercise} />
+                        ))
+                      )}
+                    </section>
                   ) : tab === 'assignments' ? (
                     <section className="space-y-3 cbt-surface p-6">
                       <h3 className="font-semibold">Bài tập & chấm điểm của buổi</h3>

@@ -26,6 +26,12 @@ import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import {
   Badge,
   Button,
+  Input,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
   EditorialEmpty,
   EditorialHero,
   EditorialRow,
@@ -99,9 +105,26 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
   const myCourses = mineData?.curricula || []
   const isGlobalTab = tab === 'global'
   const search = (searchParams.get('q') || '').trim().toLocaleLowerCase('vi')
-  const visible = (isGlobalTab ? globalCourses : myCourses).filter((course) =>
-    `${course.title} ${course.summary || ''}`.toLocaleLowerCase('vi').includes(search),
-  )
+  const severity = searchParams.get('severity') || 'all'
+  const length = searchParams.get('length') || 'all'
+  const updateFilter = (key, value) => {
+    const params = new URLSearchParams(searchParams)
+    if (value && value !== 'all') params.set(key, value)
+    else params.delete(key)
+    setSearchParams(params, { replace: true })
+  }
+  const severityOrder = Object.keys(SEVERITY_LABEL)
+  const visible = (isGlobalTab ? globalCourses : myCourses).filter((course) => {
+    const count = course.sessionCount || course.sessions?.length || 0
+    const level = severityOrder.indexOf(severity)
+    return (
+      `${course.title} ${course.summary || ''}`.toLocaleLowerCase('vi').includes(search) &&
+      (severity === 'all' ||
+        (level >= severityOrder.indexOf(course.minSeverity) &&
+          level <= severityOrder.indexOf(course.maxSeverity))) &&
+      (length === 'all' || (length === 'short' ? count <= 6 : count > 6))
+    )
+  })
   const isLoading = isGlobalTab ? loadingGlobal : loadingMine
 
   /** Mở modal tạo mới — chỉ dùng ở tab "Kho của tôi". */
@@ -190,7 +213,7 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Kho chương trình điều trị</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Chọn chương trình mẫu hoặc soạn kế hoạch điều trị để gửi cho khách hàng này.
+              Chọn chương trình mẫu hoặc soạn kế hoạch điều trị để gửi cho thân chủ này.
             </p>
           </div>
           <Button
@@ -209,7 +232,7 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
           className="max-w-none"
           title="Chương trình"
           em="điều trị"
-          description="Sao chép từ kho chung hoặc tự soạn chương trình riêng để giao cho khách hàng."
+          description="Sao chép từ kho chung hoặc tự soạn chương trình riêng để giao cho thân chủ."
           actions={
             <Button
               variant="brand"
@@ -238,12 +261,58 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
         onChange={setTab}
       />
 
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_200px_180px_auto]">
+        <Input
+          aria-label="Tìm chương trình"
+          placeholder="Tìm theo tên hoặc mô tả chương trình…"
+          value={searchParams.get('q') || ''}
+          onChange={(event) => updateFilter('q', event.target.value)}
+        />
+        <Select value={severity} onValueChange={(value) => updateFilter('severity', value)}>
+          <SelectTrigger aria-label="Mức độ phù hợp">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Mọi mức độ</SelectItem>
+            {Object.entries(SEVERITY_LABEL).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={length} onValueChange={(value) => updateFilter('length', value)}>
+          <SelectTrigger aria-label="Số buổi">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Mọi số buổi</SelectItem>
+            <SelectItem value="short">Tối đa 6 buổi</SelectItem>
+            <SelectItem value="long">Trên 6 buổi</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button
+          variant="outline"
+          disabled={!search && severity === 'all' && length === 'all'}
+          onClick={() => {
+            const params = new URLSearchParams(searchParams)
+            for (const key of ['q', 'severity', 'length']) params.delete(key)
+            setSearchParams(params, { replace: true })
+          }}
+        >
+          Xoá bộ lọc
+        </Button>
+      </div>
+      <p role="status" className="text-sm text-slate-500">
+        {visible.length} chương trình phù hợp
+      </p>
+
       <EditorialSection
         title={isGlobalTab ? 'Kho chung' : 'Kho của tôi'}
         description={
           isGlobalTab
             ? 'Chương trình mẫu theo chuẩn CBT. Sao chép về kho của tôi để sửa riêng.'
-            : 'Chương trình bạn sở hữu: sửa, xoá, hoặc gửi cho khách hàng trong phiên chat.'
+            : 'Chương trình bạn sở hữu: sửa, xoá, hoặc gửi cho thân chủ trong phiên chat.'
         }
         animationDelay={120}
         meta={
@@ -266,7 +335,13 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
         ) : visible.length === 0 ? (
           <EditorialEmpty
             icon={Layers}
-            eyebrow={isGlobalTab ? 'Kho chung trống' : 'Chưa có chương trình riêng'}
+            eyebrow={
+              search || severity !== 'all' || length !== 'all'
+                ? 'Không có kết quả phù hợp'
+                : isGlobalTab
+                  ? 'Kho chung trống'
+                  : 'Chưa có chương trình riêng'
+            }
             message={
               isGlobalTab
                 ? 'Kho chung hiện chưa có chương trình điều trị nào.'
@@ -350,20 +425,20 @@ function ProgramParticipants({ curriculumId }) {
   return (
     <section
       id="participants"
-      aria-label="Khách hàng tham gia"
+      aria-label="Thân chủ tham gia"
       className="cbt-surface scroll-mt-6 space-y-4 p-6"
     >
       <h2 className="text-xl font-semibold">
         {data?.curriculum?.title || 'Chương trình điều trị'}
       </h2>
-      <h3 className="font-medium text-slate-600">Khách hàng đang tham gia</h3>
+      <h3 className="font-medium text-slate-600">Thân chủ đang tham gia</h3>
       {isLoading || clientsLoading ? (
-        <p role="status">Đang tải khách hàng…</p>
+        <p role="status">Đang tải thân chủ…</p>
       ) : isError || clientsError ? (
-        <p role="alert">Không tải được danh sách khách hàng.</p>
+        <p role="alert">Không tải được danh sách thân chủ.</p>
       ) : participants.length === 0 ? (
         <p className="text-sm text-slate-500">
-          Chưa có khách hàng bạn phụ trách đang tham gia chương trình này.
+          Chưa có thân chủ bạn phụ trách đang tham gia chương trình này.
         </p>
       ) : (
         <ul className="divide-y divide-slate-200">
@@ -373,7 +448,7 @@ function ProgramParticipants({ curriculumId }) {
                 className="font-medium text-brand-700 hover:underline"
                 to={`/therapist/clients/${encodeURIComponent(item.clientId)}/courses/${encodeURIComponent(curriculumId)}`}
               >
-                {item.clientName || 'Khách hàng'}
+                {item.clientName || 'Thân chủ'}
               </Link>
               <span className="text-sm text-slate-500">Tiến độ {item.progress || 0}%</span>
             </li>
