@@ -38,7 +38,9 @@ export function IdentitySetup({ user }) {
         onSubmit={submit}
         className="w-full max-w-lg space-y-5 rounded-lg border border-slate-200 bg-white p-6 sm:p-8"
       >
-        <img src="/images/header-logo.png" alt="MIND" className="h-16 w-auto" />
+        <div className="care-logo-frame">
+          <img src="/images/header-logo.png" alt="MIND" />
+        </div>
         <h1 className="text-2xl font-semibold">Chọn danh tính của bạn</h1>
         <p className="text-sm leading-relaxed text-slate-600">
           Client và tham vấn viên chỉ nhìn thấy biệt danh và @id của nhau. Chọn biệt danh không chứa

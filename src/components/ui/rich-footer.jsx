@@ -64,7 +64,7 @@ export function RichFooter() {
   return (
     <footer
       className="cbt-footer relative overflow-hidden"
-      aria-label="Site footer"
+      aria-label="Chân trang"
     >
       <DecorativeBlob color="primary" size="lg" position="top-left" opacity={0.12} />
       <DecorativeBlob color="secondary" size="md" position="bottom-right" opacity={0.08} />
@@ -73,11 +73,11 @@ export function RichFooter() {
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Brand column */}
           <div className="lg:col-span-4">
-            <Link to="/" className="flex items-center gap-2">
+            <Link to="/" className="care-logo-frame">
               <img
                 src="/images/header-logo.png"
                 alt="MIND"
-                className="h-32 w-auto py-2"
+                className="w-auto"
                 width="146"
                 height="36"
               />

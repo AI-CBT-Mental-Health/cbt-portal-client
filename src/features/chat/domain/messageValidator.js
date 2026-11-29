@@ -18,10 +18,10 @@ export const MESSAGE_LENGTH_WARN_THRESHOLD = 2000
  */
 export function validateMessageBody(body) {
   if (!body || !body.trim()) {
-    return { valid: false, error: 'Tin nhan rong' }
+    return { valid: false, error: 'Tin nhắn rỗng' }
   }
   if (body.length > MAX_MESSAGE_BODY_LENGTH) {
-    return { valid: false, error: `Tin nhan qua dai (toi da ${MAX_MESSAGE_BODY_LENGTH} ky tu)` }
+    return { valid: false, error: `Tin nhắn quá dài (tối đa ${MAX_MESSAGE_BODY_LENGTH} ký tự)` }
   }
   if (body.length > MESSAGE_LENGTH_WARN_THRESHOLD) {
     return { valid: true, warn: true }

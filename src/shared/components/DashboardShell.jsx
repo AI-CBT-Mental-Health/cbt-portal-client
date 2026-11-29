@@ -436,10 +436,10 @@ function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, 
       {/* One translucent bar (Apple toolbar): brand, navigation, account. The
           greeting lives in the page hero, not in a second strip of chrome. */}
       <header className="cbt-bar sticky top-0 z-40">
-        <div className="mx-auto flex h-12 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-[76px] max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
           <NavLink
             to={ROLE_HOME_PATH[role]}
-            className="flex shrink-0 items-center transition-opacity duration-150 active:opacity-60"
+            className="care-logo-frame shrink-0 transition-opacity duration-150 active:opacity-60"
             aria-label="MIND — Trang chính"
           >
             <img
@@ -699,7 +699,11 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
       </div>
       <header className="care-header">
         <div className="care-container flex min-h-[76px] items-center gap-5">
-          <NavLink to={ROLE_HOME_PATH[role]} aria-label="MIND — Trang chính" className="shrink-0">
+          <NavLink
+            to={ROLE_HOME_PATH[role]}
+            aria-label="MIND — Trang chính"
+            className="care-logo-frame shrink-0"
+          >
             <img
               src="/images/header-logo.png"
               alt=""
@@ -778,13 +782,15 @@ function StaffMobileMenu({ coreItems, navGroups, secondaryItems, onLogout, role 
         className="w-[min(18rem,85vw)] gap-0 overflow-y-auto border-r-0 bg-white/95 p-4 backdrop-blur-2xl backdrop-saturate-150 md:hidden"
       >
         <SheetHeader className="gap-2 px-1 pb-4 pt-1">
-          <img
-            src="/images/header-logo.png"
-            alt="MIND"
-            className="h-8 w-fit"
-            width="146"
-            height="36"
-          />
+          <span className="care-logo-frame">
+            <img
+              src="/images/header-logo.png"
+              alt="MIND"
+              className="h-8 w-fit"
+              width="146"
+              height="36"
+            />
+          </span>
           <SheetTitle asChild>
             <span className="w-fit rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
               {ROLE_LABELS[role]}

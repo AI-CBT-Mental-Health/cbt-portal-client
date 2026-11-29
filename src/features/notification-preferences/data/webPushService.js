@@ -61,7 +61,7 @@ export async function registerServiceWorker() {
  */
 export async function enableBrowserPush() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    throw new Error('Browser khong ho tro Web Push')
+    throw new Error('Trình duyệt không hỗ trợ thông báo đẩy')
   }
 
   const permission = await Notification.requestPermission()

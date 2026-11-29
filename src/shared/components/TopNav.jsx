@@ -56,7 +56,7 @@ export function TopNav({ variant = 'editorial' }) {
       )}
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center" aria-label="MIND — Trang chủ">
+        <Link to="/" className="care-logo-frame shrink-0" aria-label="MIND — Trang chủ">
           <img
             src="/images/header-logo.png"
             alt=""

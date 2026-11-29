@@ -110,7 +110,7 @@ export function getHandout(input) {
  */
 export function validateSubmission(handout, formData) {
   if (!handout) {
-    return { valid: false, errors: ['Khong tim thay bai tap'] }
+    return { valid: false, errors: ['Không tìm thấy bài tập'] }
   }
   if (!handout.fields) {
     return { valid: true, errors: [] }
@@ -121,7 +121,7 @@ export function validateSubmission(handout, formData) {
       const key = field.id ?? field.key
       const value = formData?.[key]
       if (value == null || value === '' || (Array.isArray(value) && value.length === 0)) {
-        errors.push(`Thieu truong bat buoc: ${field.label || key}`)
+        errors.push(`Thiếu trường bắt buộc: ${field.label || key}`)
       }
     }
   }

@@ -211,7 +211,13 @@ function AlertList({ alerts }) {
                 )}
               </div>
               <Badge variant={isHigh ? 'destructive' : 'warning'} className="shrink-0">
-                {a.severity}
+                {{
+                  critical: 'Nghiêm trọng',
+                  high: 'Cao',
+                  medium: 'Trung bình',
+                  moderate: 'Trung bình',
+                  low: 'Thấp',
+                }[a.severity] || 'Chưa xác định'}
               </Badge>
             </div>
           </EditorialRow>

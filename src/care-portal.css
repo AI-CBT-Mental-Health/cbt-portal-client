@@ -1543,8 +1543,8 @@
   height: 76px;
   overflow: hidden;
 }
-.care-logo-frame .care-portal-logo,
-.care-course-mode .care-logo-frame .care-portal-logo {
+.care-logo-frame img,
+.care-course-mode .care-logo-frame img {
   width: 240px;
   max-width: none;
   height: auto;
@@ -1552,8 +1552,8 @@
 }
 @media (max-width: 639px) {
   .care-logo-frame { width: 120px; height: 64px; }
-  .care-logo-frame .care-portal-logo,
-  .care-course-mode .care-logo-frame .care-portal-logo { width: 190px; }
+  .care-logo-frame img,
+  .care-course-mode .care-logo-frame img { width: 190px; }
 }
 .care-course-mode .care-main {
   background: #f3f5f9;
