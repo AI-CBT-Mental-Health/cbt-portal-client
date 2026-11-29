@@ -1,75 +1,72 @@
-/**
- * @file ChatKeySetupFlow.test — thiết lập khoá E2E lần đầu trong khung chat.
- *
- * Bảo đảm:
- * - Bắt passphrase >= 8 ký tự và phải khớp xác nhận.
- * - Sai passphrase → hiện lỗi, không gọi API.
- */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ChatKeySetupFlow } from './ChatKeySetupFlow'
 
-const getSetupChallenge = vi.fn()
-const generateKeypair = vi.fn()
-
+const mocks = vi.hoisted(() => ({
+  challenge: vi.fn(),
+  generate: vi.fn(),
+  post: vi.fn(),
+  save: vi.fn(),
+}))
 vi.mock('@/core/http/httpClient', () => ({ apiFetch: vi.fn() }))
 vi.mock('@/features/chat/domain/cryptoClient', () => ({
-  bytesToBase64: vi.fn(() => 'x'),
-  generateKeypair: (...args) => generateKeypair(...args),
-  getSetupChallenge: (...args) => getSetupChallenge(...args),
-  postSetup: vi.fn(),
-  savePrivateKey: vi.fn(),
+  bytesToBase64: () => 'key',
+  generateKeypair: mocks.generate,
+  getSetupChallenge: mocks.challenge,
+  postSetup: mocks.post,
+  savePrivateKey: mocks.save,
 }))
-
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.challenge.mockResolvedValue({ mode: 'required' })
+  mocks.generate.mockResolvedValue({
+    mnemonic:
+      'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+    keys: { x25519: {}, ed25519: {} },
+    recoveryHash: new Uint8Array(32),
+  })
+  mocks.post.mockResolvedValue({ keyId: 'key-1' })
+})
 describe('ChatKeySetupFlow', () => {
-  it('passphrase quá ngắn → báo lỗi, không gọi server', async () => {
-    render(<ChatKeySetupFlow userId="u-1" onDone={vi.fn()} />)
-
-    fireEvent.change(screen.getByTestId('chat-key-setup-passphrase'), {
-      target: { value: 'short' },
-    })
-    fireEvent.change(screen.getByTestId('chat-key-setup-passphrase-confirm'), {
-      target: { value: 'short' },
-    })
+  it('rejects invalid PIN without creating a key', async () => {
+    render(<ChatKeySetupFlow userId="u1" />)
+    fireEvent.change(screen.getByLabelText('Mã PIN 6 chữ số'), { target: { value: 'abc123' } })
     fireEvent.click(screen.getByTestId('chat-key-setup-next'))
-
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('ít nhất 8 ký tự'))
-    expect(getSetupChallenge).not.toHaveBeenCalled()
-    expect(generateKeypair).not.toHaveBeenCalled()
+    expect(await screen.findByRole('alert')).toHaveTextContent('đúng 6 chữ số')
+    expect(mocks.generate).not.toHaveBeenCalled()
   })
-
-  it('xác nhận không khớp → báo lỗi', async () => {
-    render(<ChatKeySetupFlow userId="u-1" onDone={vi.fn()} />)
-
-    fireEvent.change(screen.getByTestId('chat-key-setup-passphrase'), {
-      target: { value: 'mat-khau-1' },
-    })
-    fireEvent.change(screen.getByTestId('chat-key-setup-passphrase-confirm'), {
-      target: { value: 'mat-khau-2' },
-    })
-    fireEvent.click(screen.getByTestId('chat-key-setup-next'))
-
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('không khớp'))
-    expect(getSetupChallenge).not.toHaveBeenCalled()
+  it('accepts a pasted PIN and keeps only six digits in the OTP-style control', () => {
+    render(<ChatKeySetupFlow userId="u1" />)
+    const pin = screen.getByLabelText('Mã PIN 6 chữ số')
+    fireEvent.change(pin, { target: { value: '01a234567' } })
+    expect(pin).toHaveValue('012345')
+    expect(pin).toHaveAttribute('inputmode', 'numeric')
+    expect(pin).toHaveAttribute('type', 'password')
+    fireEvent.change(pin, { target: { value: '01234' } })
+    expect(pin).toHaveValue('01234')
   })
-
-  it('server tắt mã hoá → báo lỗi rõ ràng, không sinh khoá', async () => {
-    getSetupChallenge.mockResolvedValue({ mode: 'off' })
-
-    render(<ChatKeySetupFlow userId="u-1" onDone={vi.fn()} />)
-
-    fireEvent.change(screen.getByTestId('chat-key-setup-passphrase'), {
-      target: { value: 'mat-khau-1' },
-    })
-    fireEvent.change(screen.getByTestId('chat-key-setup-passphrase-confirm'), {
-      target: { value: 'mat-khau-1' },
-    })
+  it('rejects a mismatched PIN confirmation before generating keys', async () => {
+    render(<ChatKeySetupFlow userId="u1" />)
+    fireEvent.change(screen.getByLabelText('Mã PIN 6 chữ số'), { target: { value: '012345' } })
+    fireEvent.change(screen.getByLabelText('Nhập lại mã PIN'), { target: { value: '012346' } })
     fireEvent.click(screen.getByTestId('chat-key-setup-next'))
-
+    expect(await screen.findByRole('alert')).toHaveTextContent('không khớp')
+    expect(mocks.generate).not.toHaveBeenCalled()
+  })
+  it('confirms the six digit PIN, generates recovery characters and finishes after backup confirmation', async () => {
+    render(<ChatKeySetupFlow userId="u1" />)
+    fireEvent.change(screen.getByLabelText('Mã PIN 6 chữ số'), { target: { value: '012345' } })
+    fireEvent.change(screen.getByLabelText('Nhập lại mã PIN'), { target: { value: '012345' } })
+    fireEvent.click(screen.getByTestId('chat-key-setup-next'))
+    expect(await screen.findByText('00000000-00000000-00000000-00000000')).toBeTruthy()
+    expect(mocks.generate).toHaveBeenCalledWith('012345')
+    expect(screen.getByRole('button', { name: 'Tải bộ mã khôi phục (.txt)' })).toBeTruthy()
+    expect(screen.getByTestId('chat-key-setup-finish')).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getByTestId('chat-key-setup-finish'))
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Máy chủ đang tắt mã hoá E2E'),
+      expect(mocks.save).toHaveBeenCalledWith('u1', expect.anything(), 'key-1', '012345'),
     )
-    expect(generateKeypair).not.toHaveBeenCalled()
   })
 })

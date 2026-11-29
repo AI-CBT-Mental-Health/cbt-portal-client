@@ -122,6 +122,14 @@ describe('ChatThread — vault đang khoá (fail-closed)', () => {
     expect(screen.queryByTestId('chat-key-setup-banner')).toBeNull()
     fireEvent.click(screen.getByTestId('chat-send-button'))
     expect(sendMessage).toHaveBeenCalledWith('Trao đổi trong phiên', expect.any(String))
+    expect(screen.getByRole('button', { name: 'Ghi âm tin nhắn' })).not.toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Biểu cảm, sticker và GIF' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sticker', exact: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sticker Vui vẻ' }))
+    expect(sendMessage).toHaveBeenLastCalledWith(
+      expect.stringContaining('chat-media'),
+      expect.any(String),
+    )
     expect(apiFetch).not.toHaveBeenCalled()
   })
   it('hiện cổng mở khoá và gợi ý tiếng Việt, không cho gửi plaintext', async () => {
@@ -174,7 +182,7 @@ describe('ChatThread — vault đang khoá (fail-closed)', () => {
 
     // Mở khoá thành công → vault giờ unlocked, strategy chạy lại.
     isVaultUnlocked.mockReturnValue(true)
-    fireEvent.change(screen.getByLabelText('Mật khẩu bảo vệ'), {
+    fireEvent.change(screen.getByLabelText('PIN 6 số hoặc mật khẩu cũ'), {
       target: { value: 'mat-khau-toi' },
     })
     fireEvent.click(screen.getByRole('button', { name: /Mở khoá/ }))

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { notificationTarget } from './notificationTarget'
 describe('notification destinations', () => {
   it('opens the exact appointment even outside the visible calendar range', () => {
@@ -34,7 +35,7 @@ describe('notification destinations', () => {
         { eventType: 'session_confirmed', context: { actionUrl: 'https://evil.invalid' } },
         '/client',
       ),
-    ).toBe('/client/sessions')
+    ).toBe('/client/sessions?appointments=all&notification=legacy#appointment-history')
   })
   it('opens the matching chat', () => {
     expect(

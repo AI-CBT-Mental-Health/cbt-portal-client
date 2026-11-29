@@ -5,7 +5,7 @@ import { Button } from '@/components/ui'
 
 const LIMIT_SECONDS = 300
 
-export function VoiceRecorder({ disabled = false, onSend }) {
+export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
   const [phase, setPhase] = useState('idle')
   const [recording, setRecording] = useState(null)
   const [elapsed, setElapsed] = useState(0)
@@ -118,22 +118,35 @@ export function VoiceRecorder({ disabled = false, onSend }) {
     }
   }
   return (
-    <div className="mt-2 space-y-2">
+    <div className={compact ? 'shrink-0' : 'mt-2 space-y-2'}>
       {phase === 'idle' || phase === 'requesting' ? (
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size={compact ? 'icon' : 'sm'}
+          className={compact ? 'h-9 w-9 rounded-full text-slate-500' : undefined}
+          title="Ghi âm tin nhắn · Tối đa 5 phút"
           disabled={disabled || phase === 'requesting'}
           onClick={start}
           aria-label="Ghi âm tin nhắn"
         >
           <Mic size={16} />
-          {phase === 'requesting' ? 'Đang mở micro…' : 'Ghi âm'}
-          <span className="text-xs text-slate-500">Tối đa 5 phút</span>
+          {!compact && (
+            <>
+              {phase === 'requesting' ? 'Đang mở micro…' : 'Ghi âm'}
+              <span className="text-xs text-slate-500">Tối đa 5 phút</span>
+            </>
+          )}
         </Button>
       ) : phase === 'recording' ? (
-        <div className="flex items-center gap-3" role="status">
+        <div
+          className={
+            compact
+              ? 'absolute bottom-full left-0 right-0 mb-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-lg'
+              : 'flex items-center gap-3'
+          }
+          role="status"
+        >
           <span className="text-sm text-rose-700">
             Đang ghi âm · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
           </span>
@@ -149,7 +162,9 @@ export function VoiceRecorder({ disabled = false, onSend }) {
           </Button>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 p-2">
+        <div
+          className={`${compact ? 'absolute bottom-full left-0 right-0 mb-2 bg-white shadow-lg' : ''} flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 p-2`}
+        >
           {/* Voice messages have no generated transcript. */}
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <audio
@@ -185,7 +200,14 @@ export function VoiceRecorder({ disabled = false, onSend }) {
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p
+          role="alert"
+          className={
+            compact
+              ? 'absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-rose-200 bg-white p-3 text-sm text-rose-700 shadow-lg'
+              : 'text-sm text-rose-700'
+          }
+        >
           {error}
         </p>
       )}

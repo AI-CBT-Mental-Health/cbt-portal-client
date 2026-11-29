@@ -79,7 +79,7 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
       <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <Label htmlFor="chat-unlock-pass" className="text-[12px] text-slate-600">
-            Mật khẩu bảo vệ
+            PIN 6 số hoặc mật khẩu cũ
           </Label>
           <Input
             id="chat-unlock-pass"
@@ -93,7 +93,7 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
               }
             }}
             autoComplete="current-password"
-            placeholder="Mật khẩu bảo vệ bạn đã đặt khi thiết lập"
+            placeholder="Nhập PIN hoặc mật khẩu đã thiết lập"
             className="mt-1 h-9 text-[13px]"
             data-testid="chat-unlock-input"
           />

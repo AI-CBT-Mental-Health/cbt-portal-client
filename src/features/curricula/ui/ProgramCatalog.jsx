@@ -10,6 +10,11 @@ import {
   SelectTrigger,
   SelectValue,
   Progress,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
@@ -249,12 +254,25 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
   )
 }
 export function AppointmentCatalog({ programs, base }) {
+  const [params] = useSearchParams()
+  const legacyNotification = params.get('notification') === 'legacy'
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('upcoming')
+  const [selectedStatus, setStatus] = useState(null)
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
+  const [detail, setDetail] = useState(null)
+  const requestedStatus = params.get('appointments')
+  const status =
+    selectedStatus ||
+    (['upcoming', 'past', 'cancelled'].includes(requestedStatus) ? requestedStatus : 'all')
   const filtered = programAppointments(programs)
     .filter(
       (a) =>
-        a.courseTitle.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')) &&
+        `${a.courseTitle} ${a.title || ''} Buổi ${a.sessionNumber}`
+          .toLocaleLowerCase('vi')
+          .includes(search.trim().toLocaleLowerCase('vi')) &&
+        (!fromDate || Date.parse(a.scheduledAt) >= new Date(`${fromDate}T00:00:00`).getTime()) &&
+        (!toDate || Date.parse(a.scheduledAt) <= new Date(`${toDate}T23:59:59.999`).getTime()) &&
         (status === 'all' ||
           (status === 'upcoming'
             ? isUpcoming(a)
@@ -268,8 +286,18 @@ export function AppointmentCatalog({ programs, base }) {
         : Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt),
     )
   return (
-    <section aria-label="Lịch hẹn với tham vấn viên" className="cbt-surface space-y-4 p-6">
+    <section
+      id="appointment-history"
+      aria-label="Lịch hẹn với tham vấn viên"
+      className={`cbt-surface space-y-4 p-6 ${legacyNotification ? 'ring-2 ring-brand-500' : ''}`}
+    >
       <h2 className="text-lg font-semibold">Lịch hẹn với tham vấn viên</h2>
+      {legacyNotification && (
+        <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-900">
+          Thông báo cũ chưa lưu lịch hẹn cụ thể. Danh sách đang hiển thị tất cả lịch hẹn, gồm lịch
+          đã kết thúc và đã hủy, để bạn đối chiếu.
+        </p>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
           aria-label="Tìm lịch hẹn"
@@ -289,7 +317,48 @@ export function AppointmentCatalog({ programs, base }) {
           }}
         />
       </div>
-      <p className="text-sm text-slate-500">{filtered.length} lịch hẹn</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <label htmlFor="appointment-from-date" className="space-y-1 text-sm">
+          Từ ngày
+          <Input
+            id="appointment-from-date"
+            type="date"
+            aria-label="Từ ngày"
+            value={fromDate}
+            onChange={(event) => setFromDate(event.target.value)}
+          />
+        </label>
+        <label htmlFor="appointment-to-date" className="space-y-1 text-sm">
+          Đến ngày
+          <Input
+            id="appointment-to-date"
+            type="date"
+            aria-label="Đến ngày"
+            min={fromDate || undefined}
+            value={toDate}
+            onChange={(event) => setToDate(event.target.value)}
+          />
+        </label>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setSearch('')
+            setStatus('all')
+            setFromDate('')
+            setToDate('')
+          }}
+        >
+          Xóa bộ lọc lịch hẹn
+        </Button>
+      </div>
+      {fromDate && toDate && fromDate > toDate && (
+        <p role="alert" className="text-sm text-rose-700">
+          Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.
+        </p>
+      )}
+      <p className="text-sm text-slate-500">
+        {filtered.length} / {programAppointments(programs).length} lịch hẹn
+      </p>
       {filtered.length ? (
         <ScrollView
           label="Danh sách lịch hẹn"
@@ -312,6 +381,15 @@ export function AppointmentCatalog({ programs, base }) {
                       {a.status === 'scheduled' && !isUpcoming(a) ? ' · Đã qua giờ hẹn' : ''}
                     </p>
                   </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2 cursor-pointer"
+                    aria-label={`Xem chi tiết lịch hẹn ${a.courseTitle} · Buổi ${a.sessionNumber}`}
+                    onClick={() => setDetail(a)}
+                  >
+                    Xem chi tiết lịch hẹn
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -320,6 +398,37 @@ export function AppointmentCatalog({ programs, base }) {
       ) : (
         <p className="py-6 text-sm text-slate-500">Không có lịch hẹn phù hợp.</p>
       )}
+      <Dialog
+        open={!!detail}
+        onOpenChange={(open) => {
+          if (!open) setDetail(null)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Chi tiết lịch hẹn</DialogTitle>
+            <DialogDescription>
+              {detail?.courseTitle} · Buổi {detail?.sessionNumber}
+            </DialogDescription>
+          </DialogHeader>
+          {detail && (
+            <div className="space-y-3 text-sm">
+              {detail.title && <p className="font-semibold">{detail.title}</p>}
+              <p>Thời gian: {dateLabel(detail.scheduledAt)}</p>
+              <p>Thời lượng: {detail.durationMin} phút</p>
+              <p>Trạng thái: {APPOINTMENT_STATUS[detail.status] || 'Chưa xác định'}</p>
+              {detail.cancellationReason && <p>Lý do hủy: {detail.cancellationReason}</p>}
+              <Button asChild>
+                <Link
+                  to={`${base}/courses/${encodeURIComponent(detail.courseId)}?sessionNumber=${detail.sessionNumber}&appointmentId=${encodeURIComponent(detail.id)}`}
+                >
+                  Mở buổi trị liệu
+                </Link>
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

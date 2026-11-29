@@ -39,6 +39,7 @@ import {
 import { encryptVoice, encodeVoiceMessage } from '../domain/voiceMessage'
 
 import { ChatKeyDialog } from './ChatKeyDialog.jsx'
+import { ChatMediaPicker } from './ChatMediaPicker'
 import { ChatMessage } from './ChatMessage.jsx'
 import { ChatUnlockGate } from './ChatUnlockGate.jsx'
 import { EscrowDisclosureGate } from './EscrowDisclosureGate.jsx'
@@ -548,7 +549,7 @@ export function ChatThread({
 
             {/* iOS-style pill composer: the field and the round send button share
               one capsule; send only lights up once there is something to send. */}
-            <div className="flex items-end gap-2 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
+            <div className="relative flex items-end gap-1 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
               <Textarea
                 ref={inputRef}
                 value={input}
@@ -563,6 +564,74 @@ export function ChatThread({
                 rows={1}
                 data-testid="chat-input"
               />
+              <ChatMediaPicker
+                disabled={!connected || !['encrypted', 'plaintext'].includes(strategy.kind)}
+                onEmoji={(emoji) => {
+                  setInput((text) => (text + emoji).slice(0, MAX_MESSAGE_BODY_LENGTH))
+                  inputRef.current?.focus()
+                }}
+                onSendMedia={(body) => {
+                  if (!connected || !['encrypted', 'plaintext'].includes(strategy.kind))
+                    return false
+                  const id = crypto.randomUUID()
+                  return strategy.kind === 'encrypted'
+                    ? sendE2E(body, id).ok
+                    : sendMessage(body, id)
+                }}
+              />
+              <VoiceRecorder
+                compact
+                key={threadId}
+                disabled={
+                  !connected || (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext')
+                }
+                onSend={async (blob, duration) => {
+                  if (
+                    !connected ||
+                    (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext')
+                  )
+                    return false
+                  const encrypted = await encryptVoice(await blob.arrayBuffer())
+                  const form = new FormData()
+                  form.append(
+                    'file',
+                    new Blob([encrypted.content], { type: 'application/octet-stream' }),
+                    'voice.bin',
+                  )
+                  const file = await httpClient.post(
+                    `/chat/threads/${encodeURIComponent(threadId)}/voice`,
+                    form,
+                    { headers: { 'Content-Type': undefined } },
+                  )
+                  const body = encodeVoiceMessage({
+                    id: file.id,
+                    mime: blob.type,
+                    duration,
+                    key: encrypted.key,
+                    iv: encrypted.iv,
+                  })
+                  const clientMessageId = crypto.randomUUID()
+                  return new Promise((resolve, reject) => {
+                    const timer = setTimeout(
+                      () => reject(new Error('Chưa nhận được xác nhận gửi. Hãy kiểm tra kết nối.')),
+                      15000,
+                    )
+                    const acknowledge = (ack) => {
+                      clearTimeout(timer)
+                      if (ack?.ok) resolve(true)
+                      else reject(new Error(ack?.error || 'Không gửi được bản ghi âm.'))
+                    }
+                    const sent =
+                      strategy.kind === 'plaintext'
+                        ? sendMessage(body, clientMessageId, acknowledge)
+                        : sendE2E(body, clientMessageId, acknowledge).ok
+                    if (!sent) {
+                      clearTimeout(timer)
+                      resolve(false)
+                    }
+                  })
+                }}
+              />
               <Button
                 onClick={handleSend}
                 disabled={!canSend}
@@ -576,51 +645,6 @@ export function ChatThread({
                 <Send aria-hidden="true" />
               </Button>
             </div>
-            <VoiceRecorder
-              key={threadId}
-              disabled={
-                !connected || (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext')
-              }
-              onSend={async (blob, duration) => {
-                if (!connected || (strategy.kind !== 'encrypted' && strategy.kind !== 'plaintext'))
-                  return false
-                const encrypted = await encryptVoice(await blob.arrayBuffer())
-                const form = new FormData()
-                form.append(
-                  'file',
-                  new Blob([encrypted.content], { type: 'application/octet-stream' }),
-                  'voice.bin',
-                )
-                const file = await httpClient.post(
-                  `/chat/threads/${encodeURIComponent(threadId)}/voice`,
-                  form,
-                  { headers: { 'Content-Type': undefined } },
-                )
-                const body = encodeVoiceMessage({
-                  id: file.id,
-                  mime: blob.type,
-                  duration,
-                  key: encrypted.key,
-                  iv: encrypted.iv,
-                })
-                const clientMessageId = crypto.randomUUID()
-                return new Promise((resolve, reject) => {
-                  const timer = setTimeout(
-                    () => reject(new Error('Chưa nhận được xác nhận gửi. Hãy kiểm tra kết nối.')),
-                    15000,
-                  )
-                  const sent = sendE2E(body, clientMessageId, (ack) => {
-                    clearTimeout(timer)
-                    if (ack?.ok) resolve(true)
-                    else reject(new Error(ack?.error || 'Không gửi được bản ghi âm.'))
-                  })
-                  if (!sent.ok) {
-                    clearTimeout(timer)
-                    resolve(false)
-                  }
-                })
-              }}
-            />
           </div>
         </div>
       )}

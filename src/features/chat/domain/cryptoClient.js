@@ -165,8 +165,8 @@ async function deriveSeed(passphrase, salt) {
  * @returns {Promise<KeypairBundle>}
  */
 export async function generateKeypair(passphrase) {
-  if (!passphrase || passphrase.length < 8) {
-    throw new Error('Passphrase phải có ít nhất 8 ký tự')
+  if (!passphrase || (!/^\d{6}$/.test(passphrase) && passphrase.length < 8)) {
+    throw new Error('Nhập mã PIN đúng 6 chữ số hoặc mật khẩu cũ từ 8 ký tự')
   }
 
   // 1. Sinh mnemonic 12 từ — đây là nguồn "secret seed" chính.
@@ -216,8 +216,8 @@ export async function recoverKeypair(mnemonic, passphrase) {
   if (!validateMnemonic(mnemonic, englishWordlist)) {
     throw new Error('Mnemonic không hợp lệ (không đúng 12 từ BIP39)')
   }
-  if (!passphrase || passphrase.length < 8) {
-    throw new Error('Passphrase phải có ít nhất 8 ký tự')
+  if (!passphrase || (!/^\d{6}$/.test(passphrase) && passphrase.length < 8)) {
+    throw new Error('Nhập mã PIN đúng 6 chữ số hoặc mật khẩu cũ từ 8 ký tự')
   }
   const seed = mnemonicToSeedSync(mnemonic, passphrase)
   const xSeed = hkdf(sha256, seed.slice(0, 32), KEY_SALT, HKDF_INFO_ENCRYPT, 32)

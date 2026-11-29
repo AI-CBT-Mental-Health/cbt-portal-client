@@ -67,6 +67,13 @@ afterEach(() => {
 })
 
 describe('keyVault — wrap / unlock round trip', () => {
+  it('wraps and unlocks a vault with a six digit PIN', async () => {
+    await createVault({ userId: USER_ID, keyId: 'pin-key', keys: makeKeys(), passphrase: '012345' })
+    lockVault(USER_ID)
+    await expect(unlockVault(USER_ID, '999999')).rejects.toThrow()
+    await unlockVault(USER_ID, '012345')
+    expect(isVaultUnlocked(USER_ID)).toBe(true)
+  })
   it('tạo vault với record đúng shape và KHÔNG lưu plaintext', async () => {
     const record = await createVault({
       userId: USER_ID,

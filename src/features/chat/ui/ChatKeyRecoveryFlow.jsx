@@ -1,15 +1,6 @@
-/**
- * @file ChatKeyRecoveryFlow — khôi phục khoá E2E bằng 12 từ dự phòng, ngay
- * trong khung chat.
- *
- * Dùng khi người dùng mất thiết bị / quên passphrase: nhập 12 từ BIP39 +
- * passphrase ban đầu → derive lại keypair → gửi pubKey + recoveryHash lên BE
- * để đối chiếu, rồi lưu private key vào vault của trình duyệt hiện tại.
- *
- * @see features/chat/ui/ChatKeyDialog.jsx
- */
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+
+import { parseRecoveryFile } from '../domain/recoveryFile'
 
 import { Button, Input, Label } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
@@ -20,137 +11,118 @@ import {
   savePrivateKey,
 } from '@/features/chat/domain/cryptoClient'
 
-const MIN_PASSPHRASE_LENGTH = 8
-const MNEMONIC_WORD_COUNT = 12
-
-/**
- * @param {Object} props
- * @param {string} props.userId
- * @param {() => void} [props.onDone]
- */
 export function ChatKeyRecoveryFlow({ userId, onDone }) {
-  const [mnemonic, setMnemonic] = useState(Array(MNEMONIC_WORD_COUNT).fill(''))
+  const [recovery, setRecovery] = useState('')
   const [passphrase, setPassphrase] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState(/** @type {string|null} */ (null))
+  const [error, setError] = useState(null)
   const [done, setDone] = useState(false)
 
-  function updateWord(index, value) {
-    setMnemonic((prev) => {
-      const next = [...prev]
-      next[index] = value.trim().toLowerCase()
-      return next
-    })
+  async function importFile(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setRecovery('')
+    setError(null)
+    try {
+      if (!file.name.toLowerCase().endsWith('.txt') || file.size > 4096)
+        throw new Error('Chọn tệp .txt tối đa 4 KB.')
+      const phrase = parseRecoveryFile(await file.text())
+      setRecovery(phrase)
+    } catch (err) {
+      setError(err.message || 'Không đọc được tệp khôi phục.')
+    }
   }
 
-  const formValid =
-    mnemonic.every((w) => w.length > 0) && passphrase.length >= MIN_PASSPHRASE_LENGTH
-
   async function handleSubmit() {
-    if (!formValid) {
-      setError(
-        `Vui lòng nhập đủ ${MNEMONIC_WORD_COUNT} từ và mật khẩu bảo vệ (>= ${MIN_PASSPHRASE_LENGTH} ký tự)`,
-      )
-      return
-    }
     setError(null)
     setSubmitting(true)
     try {
-      const phrase = mnemonic.join(' ')
+      const phrase = parseRecoveryFile(recovery)
       const { recoveryHash, keys } = await recoverKeypair(phrase, passphrase)
       const { keyId } = await postRecovery(apiFetch, {
         publicKey: bytesToBase64(keys.x25519.publicKey),
         recoveryHash: bytesToBase64(recoveryHash),
       })
       await savePrivateKey(userId, keys, keyId, passphrase)
+      setRecovery('')
+      setPassphrase('')
       setDone(true)
       onDone?.()
-    } catch (e) {
-      setError(e?.message || 'Khôi phục thất bại')
+    } catch (err) {
+      setError(err.message || 'Khôi phục thất bại. Kiểm tra bộ mã và PIN ban đầu.')
     } finally {
       setSubmitting(false)
     }
   }
 
-  if (done) {
+  if (done)
     return (
-      <div
-        className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-800"
-        data-testid="chat-key-recovery-done"
-      >
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>Khoá đã được khôi phục và lưu trên trình duyệt này. Bạn có thể chat tiếp.</span>
-      </div>
+      <p role="status" data-testid="chat-key-recovery-done">
+        Khóa đã được khôi phục. Bạn có thể tiếp tục trò chuyện.
+      </p>
     )
-  }
 
   return (
-    <div className="space-y-3" data-testid="chat-key-recovery-flow">
-      {error && (
-        <p
-          className="flex items-start gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-[12.5px] font-medium text-red-700"
-          role="alert"
-        >
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {error}
-        </p>
-      )}
-
-      <div>
-        <Label className="text-[12px] text-slate-600">12 từ dự phòng (BIP39)</Label>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-          {mnemonic.map((word, i) => (
-            <div key={i} className="flex items-center gap-1">
-              <span className="w-4 text-right text-[11px] text-slate-500">{i + 1}.</span>
-              <Input
-                value={word}
-                onChange={(e) => updateWord(i, e.target.value)}
-                placeholder={`từ ${i + 1}`}
-                className="h-8 font-mono text-[12px]"
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </div>
-          ))}
-        </div>
+    <div className="space-y-4" data-testid="chat-key-recovery-flow">
+      <p className="text-sm text-slate-600">
+        Tải tệp khôi phục đã lưu và nhập PIN ban đầu. Tệp chỉ được đọc trên trình duyệt của bạn.
+      </p>
+      <div className="space-y-2">
+        <Label htmlFor="chat-recovery-file">Tệp bộ mã khôi phục (.txt)</Label>
+        <Input
+          id="chat-recovery-file"
+          type="file"
+          accept=".txt,text/plain"
+          onChange={importFile}
+          disabled={submitting}
+          className="h-auto cursor-pointer p-2 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-slate-300 file:bg-slate-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100"
+        />
+        {recovery && (
+          <p role="status" className="text-sm text-emerald-700">
+            Đã nhận bộ mã khôi phục.
+          </p>
+        )}
       </div>
-
-      <div>
-        <Label htmlFor="chat-recover-pass" className="text-[12px] text-slate-600">
-          Mật khẩu bảo vệ ban đầu
+      <details>
+        <summary className="cursor-pointer text-sm font-medium">
+          Nhập bộ mã thủ công hoặc dùng 12 từ cũ
+        </summary>
+        <Label htmlFor="chat-recovery-code" className="mt-2 block">
+          Bộ mã khôi phục
         </Label>
+        <Input
+          id="chat-recovery-code"
+          value={recovery}
+          onChange={(event) => setRecovery(event.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          disabled={submitting}
+        />
+      </details>
+      <div className="space-y-2">
+        <Label htmlFor="chat-recover-pass">PIN 6 số hoặc mật khẩu cũ</Label>
         <Input
           id="chat-recover-pass"
           type="password"
           value={passphrase}
-          onChange={(e) => setPassphrase(e.target.value)}
+          onChange={(event) => setPassphrase(event.target.value)}
           autoComplete="current-password"
-          placeholder={`Ít nhất ${MIN_PASSPHRASE_LENGTH} ký tự`}
-          className="mt-1 h-9 text-[13px]"
+          disabled={submitting}
         />
       </div>
-
-      <p className="rounded-lg bg-amber-50 px-3 py-2 text-[12.5px] leading-relaxed text-amber-900">
-        Mỗi lần nhập sai đều được ghi log. Nếu sai nhiều lần, giám sát viên có thể được thông báo.
-      </p>
-
-      <div className="flex justify-end">
-        <Button
-          size="sm"
-          onClick={handleSubmit}
-          disabled={!formValid || submitting}
-          data-testid="chat-key-recovery-submit"
-        >
-          {submitting ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Đang khôi phục…
-            </>
-          ) : (
-            'Khôi phục khoá'
-          )}
-        </Button>
-      </div>
+      {error && (
+        <p role="alert" className="text-sm text-rose-700">
+          {error}
+        </p>
+      )}
+      <Button
+        onClick={handleSubmit}
+        disabled={submitting || !recovery || !passphrase}
+        data-testid="chat-key-recovery-submit"
+      >
+        {submitting ? 'Đang khôi phục…' : 'Khôi phục khóa'}
+      </Button>
     </div>
   )
 }

@@ -23,7 +23,7 @@ const DEMO_ACCOUNTS = [
   // 4 tai khoan demo CHUAN — nguon su that o BE:
   // api-cbt-portal-client/src/database/seeds/demo-accounts.ts
   // Doi email/o thu tu o day phai doi tuong ung o file do.
-  { role: 'Client', email: 'demo.client@cbt.vn' },
+  { role: 'Bông · Khách hàng', email: 'demo.client@cbt.vn', handle: '@bong-7x3k' },
   { role: 'Therapist', email: 'demo.therapist@cbt.vn' },
   { role: 'Supervisor', email: 'demo.supervisor@cbt.vn' },
   { role: 'Admin', email: 'demo.admin@cbt.vn' },
@@ -166,6 +166,7 @@ export function LoginPage() {
               >
                 <span className="block w-full">
                   <span className="block text-xs font-semibold text-slate-900">{acc.role}</span>
+                  {acc.handle && <span className="block text-xs text-slate-600">{acc.handle}</span>}
                   <span className="mt-0.5 block truncate font-mono text-[11px] text-slate-500 group-hover:text-slate-700">
                     {acc.email}
                   </span>

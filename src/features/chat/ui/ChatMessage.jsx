@@ -19,6 +19,7 @@ import { BookOpen, Check, CheckCheck, FileQuestion, GraduationCap, Sparkles } fr
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 
+import { parseChatMedia } from '../domain/chatMedia'
 import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 import { parseVoiceMessage } from '../domain/voiceMessage'
 
@@ -73,6 +74,7 @@ export const ChatMessage = memo(function ChatMessage({
     ? (decryptedBody ?? (vaultLocked ? ENCRYPTED_LOCKED_PLACEHOLDER : '[Không giải mã được]'))
     : message.body
   const voice = !isPlaceholder ? parseVoiceMessage(bodyText) : null
+  const media = !isPlaceholder ? parseChatMedia(bodyText) : null
   const time = formatSmart(message.createdAt)
   // Tin của mình được coi là đã đọc khi: server đã set `readAt`, HOẶC peer
   // đã báo đọc (`peerReadAt`) và tin được gửi trước mốc đó.
@@ -110,6 +112,16 @@ export const ChatMessage = memo(function ChatMessage({
           <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed">
             {voice ? (
               <VoiceMessage voice={voice} threadId={message.threadId} />
+            ) : media ? (
+              <img
+                src={media.url}
+                alt={`${media.kind === 'gif' ? 'GIF' : 'Sticker'} ${media.label}`}
+                width="160"
+                height="160"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="max-w-full object-contain"
+              />
             ) : (
               <span className={cn(isPlaceholder && 'italic opacity-90')}>{bodyText}</span>
             )}
@@ -195,6 +207,16 @@ export const ChatMessage = memo(function ChatMessage({
           <div className="whitespace-pre-wrap pl-2 text-[14.5px] leading-relaxed text-slate-900">
             {voice ? (
               <VoiceMessage voice={voice} threadId={message.threadId} />
+            ) : media ? (
+              <img
+                src={media.url}
+                alt={`${media.kind === 'gif' ? 'GIF' : 'Sticker'} ${media.label}`}
+                width="160"
+                height="160"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="max-w-full object-contain"
+              />
             ) : (
               <span className={cn(isPlaceholder && 'italic opacity-75')}>{bodyText}</span>
             )}

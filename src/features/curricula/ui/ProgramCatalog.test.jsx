@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+
 import {
   ProgramCatalog,
   ProgramOverview,
@@ -77,9 +78,12 @@ describe('program catalog', () => {
     expect(screen.getByText('Chăm sóc lo âu · Buổi 2')).toBeTruthy()
     expect(screen.getByText('Buổi đã hoàn thành')).toBeTruthy()
   })
-  it('shows upcoming appointments by default and links to the exact session', () => {
+  it('shows all appointments on every fresh visit and links to the exact session', () => {
+    const firstVisit = mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
+    expect(screen.getByText('Chăm sóc lo âu · Buổi 1')).toBeTruthy()
+    firstVisit.unmount()
     mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
-    expect(screen.queryByText('Chăm sóc lo âu · Buổi 1')).toBeNull()
+    expect(screen.getByText('Chăm sóc lo âu · Buổi 1')).toBeTruthy()
     expect(screen.getByRole('link', { name: /Buổi 2/ }).getAttribute('href')).toContain(
       'appointmentId=next',
     )
@@ -87,6 +91,27 @@ describe('program catalog', () => {
       target: { value: 'missing' },
     })
     expect(screen.getByText('Không có lịch hẹn phù hợp.')).toBeTruthy()
+  })
+  it('shows past appointments when a legacy notification opens the history', () => {
+    render(
+      <MemoryRouter initialEntries={['/client/sessions?appointments=all&notification=legacy']}>
+        <AppointmentCatalog programs={programs} base="/client/sessions" />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Chăm sóc lo âu · Buổi 1')).toBeTruthy()
+    expect(screen.getByText(/Thông báo cũ chưa lưu lịch hẹn cụ thể/)).toBeTruthy()
+  })
+  it('opens appointment details and filters by date', () => {
+    mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 1' }),
+    )
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByText('Thời lượng: 50 phút')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2098-01-01' } })
+    expect(
+      screen.queryByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 1' }),
+    ).toBeNull()
   })
   it('shows empty overview and catalog with no enrollment', () => {
     mount(

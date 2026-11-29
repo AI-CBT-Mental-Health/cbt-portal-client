@@ -67,7 +67,7 @@ export function ChatKeyDialog({ open, onOpenChange, userId, onKeyReady }) {
       ? [{ id: 'unlock', label: 'Mở khoá', icon: Lock }]
       : []),
     { id: 'recover', label: 'Khôi phục', icon: KeyRound },
-    { id: 'rotate', label: 'Xoay khoá', icon: RefreshCw },
+    ...(status !== 'none' ? [{ id: 'rotate', label: 'Xoay khoá', icon: RefreshCw }] : []),
   ]
 
   return (

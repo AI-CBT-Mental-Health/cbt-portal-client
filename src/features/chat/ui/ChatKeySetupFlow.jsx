@@ -6,14 +6,16 @@
  * viên đều thiết lập được ngay nơi họ đang chat.
  *
  * Bước:
- * 1. Nhập passphrase (>= 8 ký tự) + xác nhận.
- * 2. Hiện 12 từ BIP39 — bắt tích xác nhận đã lưu.
+ * 1. Enter a six-digit PIN.
+ * 2. Generate a recovery code and save the backup file.
  * 3. POST public key lên server + lưu private key vào vault mã hoá (IndexedDB).
  */
 import { AlertCircle, CheckCircle2, KeyRound, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { Button, Input, Label } from '@/components/ui'
+import { downloadRecoveryFile, recoveryCode } from '../domain/recoveryFile'
+
+import { Button, Label } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
 import {
   bytesToBase64,
@@ -23,7 +25,38 @@ import {
   savePrivateKey,
 } from '@/features/chat/domain/cryptoClient'
 
-const MIN_PASSPHRASE_LENGTH = 8
+function PinInput({ id, value, onChange, disabled, testId }) {
+  const [focused, setFocused] = useState(false)
+  return (
+    <div className="relative mt-2 w-full max-w-[320px]">
+      <div className="grid grid-cols-6 gap-2" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <span
+            key={index}
+            className={`flex h-12 items-center justify-center rounded-lg border bg-white text-xl font-semibold text-slate-900 transition-colors ${focused && index === Math.min(value.length, 5) ? 'border-brand-600 ring-2 ring-brand-600/20' : 'border-slate-300'}`}
+          >
+            {value[index] ? '●' : ''}
+          </span>
+        ))}
+      </div>
+      <input
+        id={id}
+        type="password"
+        inputMode="numeric"
+        pattern="[0-9]{6}"
+        maxLength={6}
+        autoComplete="new-password"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 6))}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className="absolute inset-0 h-full w-full cursor-text opacity-0"
+        data-testid={testId}
+      />
+    </div>
+  )
+}
 
 /**
  * @param {Object} props
@@ -34,7 +67,7 @@ const MIN_PASSPHRASE_LENGTH = 8
 export function ChatKeySetupFlow({ userId, onDone, onClose }) {
   const [step, setStep] = useState(/** @type {'passphrase'|'mnemonic'|'done'} */ ('passphrase'))
   const [passphrase, setPassphrase] = useState('')
-  const [passphraseConfirm, setPassphraseConfirm] = useState('')
+  const [pinConfirmation, setPinConfirmation] = useState('')
   const [mnemonic, setMnemonic] = useState('')
   const [confirmSaved, setConfirmSaved] = useState(false)
   const [bundle, setBundle] = useState(/** @type {any} */ (null))
@@ -42,12 +75,12 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
   const [error, setError] = useState(/** @type {string|null} */ (null))
 
   async function handlePassphraseNext() {
-    if (passphrase.length < MIN_PASSPHRASE_LENGTH) {
-      setError(`Mật khẩu bảo vệ phải có ít nhất ${MIN_PASSPHRASE_LENGTH} ký tự`)
+    if (!/^\d{6}$/.test(passphrase)) {
+      setError('Mã PIN phải gồm đúng 6 chữ số')
       return
     }
-    if (passphrase !== passphraseConfirm) {
-      setError('Mật khẩu bảo vệ và xác nhận không khớp')
+    if (passphrase !== pinConfirmation) {
+      setError('Mã PIN nhập lại không khớp')
       return
     }
     setError(null)
@@ -71,7 +104,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
 
   async function handleFinish() {
     if (!confirmSaved) {
-      setError('Vui lòng xác nhận đã lưu 12 từ trước khi tiếp tục')
+      setError('Vui lòng xác nhận đã lưu bộ mã khôi phục trước khi tiếp tục')
       return
     }
     if (!bundle) {
@@ -90,6 +123,8 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
       await savePrivateKey(userId, keys, keyId, passphrase)
       setBundle(null)
       setMnemonic('')
+      setPassphrase('')
+      setPinConfirmation('')
       setStep('done')
       onDone?.()
     } catch (e) {
@@ -114,36 +149,30 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
       {step === 'passphrase' && (
         <>
           <p className="text-[12.5px] leading-relaxed text-slate-600">
-            Đặt mật khẩu bảo vệ để mã hoá khoá riêng (private key) lưu trong trình duyệt này. Máy
-            chủ không bao giờ thấy mật khẩu này.
+            Đặt PIN 6 chữ số để mở khóa tin nhắn trên trình duyệt này. PIN có thể trùng với tài
+            khoản khác; khóa của mỗi tài khoản vẫn riêng biệt.
           </p>
           <div>
             <Label htmlFor="chat-setup-pass" className="text-[12px] text-slate-600">
-              Mật khẩu bảo vệ
+              Mã PIN 6 chữ số
             </Label>
-            <Input
+            <PinInput
               id="chat-setup-pass"
-              type="password"
               value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-              autoComplete="new-password"
-              placeholder={`Ít nhất ${MIN_PASSPHRASE_LENGTH} ký tự`}
-              className="mt-1 h-9 text-[13px]"
-              data-testid="chat-key-setup-passphrase"
+              onChange={setPassphrase}
+              disabled={submitting}
+              testId="chat-key-setup-passphrase"
             />
           </div>
           <div>
-            <Label htmlFor="chat-setup-pass-confirm" className="text-[12px] text-slate-600">
-              Xác nhận mật khẩu bảo vệ
+            <Label htmlFor="chat-setup-pin-confirm" className="text-[12px] text-slate-600">
+              Nhập lại mã PIN
             </Label>
-            <Input
-              id="chat-setup-pass-confirm"
-              type="password"
-              value={passphraseConfirm}
-              onChange={(e) => setPassphraseConfirm(e.target.value)}
-              autoComplete="new-password"
-              className="mt-1 h-9 text-[13px]"
-              data-testid="chat-key-setup-passphrase-confirm"
+            <PinInput
+              id="chat-setup-pin-confirm"
+              value={pinConfirmation}
+              onChange={setPinConfirmation}
+              disabled={submitting}
             />
           </div>
           <div className="flex justify-end">
@@ -169,17 +198,25 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
       {step === 'mnemonic' && (
         <>
           <p className="text-[12.5px] leading-relaxed text-slate-600">
-            Ghi lại 12 từ dự phòng — cách duy nhất để khôi phục khoá nếu mất thiết bị. Chỉ hiện một
-            lần.
+            Bộ mã khôi phục đã được tạo tự động. Lưu tệp và nhớ PIN để khôi phục trên thiết bị khác.
+            Giữ tệp riêng tư, không gửi cho người khác.
           </p>
-          <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px]">
-            {mnemonic.split(' ').map((word, i) => (
-              <div key={i} className="flex items-center gap-1.5 font-mono">
-                <span className="w-4 text-right text-[11px] text-slate-500">{i + 1}.</span>
-                <span className="font-medium">{word}</span>
-              </div>
-            ))}
-          </div>
+          <p className="break-all rounded-lg border border-amber-200 bg-amber-50 p-3 font-mono text-sm">
+            {recoveryCode(mnemonic)}
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              try {
+                downloadRecoveryFile(mnemonic)
+                setConfirmSaved(true)
+              } catch {
+                setError('Không tải được tệp. Vui lòng lưu bộ mã đang hiển thị.')
+              }
+            }}
+          >
+            Tải bộ mã khôi phục (.txt)
+          </Button>
           <label
             htmlFor="chat-setup-mnemonic-saved"
             className="flex items-center gap-2 text-[13px]"
@@ -190,7 +227,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
               checked={confirmSaved}
               onChange={(e) => setConfirmSaved(e.target.checked)}
             />
-            Tôi đã lưu 12 từ vào nơi an toàn
+            Tôi đã lưu bộ mã khôi phục vào nơi an toàn
           </label>
           <div className="flex justify-end">
             <Button

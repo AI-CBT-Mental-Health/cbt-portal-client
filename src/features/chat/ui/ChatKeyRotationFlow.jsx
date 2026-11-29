@@ -5,7 +5,7 @@
  * thời điểm này không đọc lại được. Vì vậy flow bắt buộc:
  *
  * 1. Xác nhận bằng cách gõ đúng `ROTATION_CONFIRM_WORD`.
- * 2. Nhập passphrase mới → sinh keypair MỚI + mnemonic 12 từ mới.
+ * 2. Nhập passphrase mới → sinh keypair MỚI + mnemonic bộ mã khôi phục mới.
  * 3. Gửi `POST /crypto/setup` với `isRotation: true` → BE soft-delete khoá cũ,
  *    audit `crypto_key_rotated`; FE lưu private key mới vào vault IndexedDB.
  *
@@ -15,6 +15,7 @@ import { AlertCircle, CheckCircle2, KeyRound } from 'lucide-react'
 import { useState } from 'react'
 
 import { ROTATION_CONFIRM_WORD, ROTATION_WARNINGS } from '../domain/keyRotation.js'
+import { downloadRecoveryFile, recoveryCode } from '../domain/recoveryFile'
 
 import { Button, Input, Label } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
@@ -25,8 +26,6 @@ import {
   postSetup,
   savePrivateKey,
 } from '@/features/chat/domain/cryptoClient'
-
-const MIN_PASSPHRASE_LENGTH = 8
 
 /**
  * @param {Object} props
@@ -50,8 +49,8 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
   const confirmed = typed.trim() === ROTATION_CONFIRM_WORD
 
   async function handleGenerateNewKey() {
-    if (passphrase.length < MIN_PASSPHRASE_LENGTH) {
-      setError(`Mật khẩu bảo vệ phải có ít nhất ${MIN_PASSPHRASE_LENGTH} ký tự`)
+    if (!/^\d{6}$/.test(passphrase)) {
+      setError('Mã PIN phải gồm đúng 6 chữ số')
       return
     }
     if (passphrase !== passphraseConfirm) {
@@ -79,7 +78,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
 
   async function handleSaveNewKey() {
     if (!confirmSaved) {
-      setError('Vui lòng xác nhận đã lưu 12 từ trước khi tiếp tục')
+      setError('Vui lòng xác nhận đã lưu bộ mã khôi phục trước khi tiếp tục')
       return
     }
     if (!bundle) {
@@ -180,6 +179,9 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
             </Label>
             <Input
               id="chat-rot-pass"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="PIN mới gồm 6 chữ số"
               type="password"
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
@@ -214,19 +216,27 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
       {step === 'mnemonic' && (
         <>
           <p className="text-[13px] leading-relaxed text-slate-700">
-            Ghi lại 12 từ dự phòng mới này. Từ cũ KHÔNG còn dùng được.
+            Ghi lại bộ mã khôi phục dự phòng mới này. Từ cũ KHÔNG còn dùng được.
           </p>
-          <div className="grid grid-cols-3 gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12.5px]">
-            {mnemonic.split(' ').map((word, i) => (
-              <div key={i} className="flex items-center gap-1.5 font-mono">
-                <span className="w-4 text-right text-[11px] text-slate-500">{i + 1}.</span>
-                <span className="font-medium">{word}</span>
-              </div>
-            ))}
-          </div>
+          <p className="break-all rounded-lg border border-amber-200 bg-amber-50 p-3 font-mono text-sm">
+            {recoveryCode(mnemonic)}
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              try {
+                downloadRecoveryFile(mnemonic)
+                setConfirmSaved(true)
+              } catch {
+                setError('Không tải được tệp. Vui lòng lưu bộ mã đang hiển thị.')
+              }
+            }}
+          >
+            Tải bộ mã khôi phục (.txt)
+          </Button>
           <p className="rounded-lg bg-amber-50 px-3 py-2 text-[12.5px] leading-relaxed text-amber-900">
-            12 từ này chỉ hiển thị <strong>một lần duy nhất</strong>. Không lưu lại thì bạn sẽ không
-            khôi phục được khoá.
+            bộ mã khôi phục này chỉ hiển thị <strong>một lần duy nhất</strong>. Không lưu lại thì
+            bạn sẽ không khôi phục được khoá.
           </p>
           <label htmlFor="chat-rot-mnemonic-saved" className="flex items-center gap-2 text-[13px]">
             <input
@@ -235,7 +245,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
               checked={confirmSaved}
               onChange={(e) => setConfirmSaved(e.target.checked)}
             />
-            Tôi đã lưu 12 từ vào nơi an toàn
+            Tôi đã lưu bộ mã khôi phục vào nơi an toàn
           </label>
           <div className="flex justify-end">
             <Button

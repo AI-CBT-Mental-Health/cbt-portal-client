@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { VoiceMessage } from './VoiceMessage'
 const get = vi.fn()
 const decrypt = vi.fn()
@@ -10,14 +11,18 @@ beforeEach(() => {
   vi.clearAllMocks()
   get.mockResolvedValue(new Uint8Array([1]))
   decrypt.mockResolvedValue(new Uint8Array([2]))
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   URL.createObjectURL = vi.fn(() => 'blob:audio')
   URL.revokeObjectURL = vi.fn()
 })
 describe('received voice playback', () => {
   it('downloads through authorized HTTP and decrypts before playback', async () => {
     const view = render(<VoiceMessage voice={voice} threadId="t-1" />)
-    fireEvent.click(screen.getByText('Nghe bản ghi âm'))
-    expect(await screen.findByLabelText('Bản ghi âm tin nhắn')).toHaveAttribute('src', 'blob:audio')
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
+    await waitFor(() =>
+      expect(screen.getByLabelText('Bản ghi âm tin nhắn')).toHaveAttribute('src', 'blob:audio'),
+    )
     expect(get).toHaveBeenCalledWith('/chat/threads/t-1/voice/file-1', {
       responseType: 'arraybuffer',
     })
@@ -25,12 +30,32 @@ describe('received voice playback', () => {
     view.unmount()
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:audio')
   })
+  it('updates playback position and pauses without downloading again', async () => {
+    render(<VoiceMessage voice={voice} threadId="t-1" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
+    await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalled())
+    const audio = screen.getByLabelText('Bản ghi âm tin nhắn')
+    fireEvent.play(audio)
+    expect(screen.getByRole('button', { name: 'Tạm dừng bản ghi âm' })).toBeTruthy()
+    audio.currentTime = 5
+    fireEvent.timeUpdate(audio)
+    expect(screen.getByText('0:05 / 0:12')).toBeTruthy()
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '8' } })
+    expect(audio.currentTime).toBe(8)
+    fireEvent.ended(audio)
+    expect(screen.getByRole('button', { name: 'Phát bản ghi âm' })).toBeTruthy()
+    expect(get).toHaveBeenCalledTimes(1)
+  })
   it('shows a retry when access or decryption fails', async () => {
     get.mockRejectedValueOnce(new Error('403'))
     render(<VoiceMessage voice={voice} threadId="t-1" />)
-    fireEvent.click(screen.getByText('Nghe bản ghi âm'))
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Không tải được'))
-    fireEvent.click(screen.getByText('Nghe bản ghi âm'))
-    expect(await screen.findByLabelText('Bản ghi âm tin nhắn')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Không tải hoặc phát được'),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
+    await waitFor(() =>
+      expect(screen.getByLabelText('Bản ghi âm tin nhắn')).toHaveAttribute('src', 'blob:audio'),
+    )
   })
 })

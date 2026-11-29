@@ -306,9 +306,10 @@ export function useChatSocket(threadId, currentUserId, authToken) {
   }, [threadId, currentUserId, qc])
 
   const sendMessage = useCallback(
-    (body, clientMessageId) => {
+    (body, clientMessageId, onAck) => {
       if (!socketRef.current || !connected) return false
-      socketRef.current.emit('message:send', { threadId, body, clientMessageId })
+      if (onAck) socketRef.current.emit('message:send', { threadId, body, clientMessageId }, onAck)
+      else socketRef.current.emit('message:send', { threadId, body, clientMessageId })
       return true
     },
     [threadId, connected],

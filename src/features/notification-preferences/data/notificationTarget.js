@@ -21,6 +21,16 @@ export function notificationTarget(item, root) {
   if (!target)
     target = `${root}/${item.eventType.startsWith('connection') ? (root === '/therapist' ? 'inbox' : 'my-requests') : /^(chat|crypto)/.test(item.eventType) ? 'chat' : root === '/therapist' ? 'schedule' : 'sessions'}`
   const url = new URL(target, 'https://local.invalid')
+  if (
+    item.eventType.startsWith('session') &&
+    !data.sessionId &&
+    root === '/client' &&
+    url.pathname === '/client/sessions'
+  ) {
+    url.searchParams.set('appointments', 'all')
+    url.searchParams.set('notification', 'legacy')
+    url.hash = 'appointment-history'
+  }
   if (data.sessionId) url.searchParams.set('notificationTarget', String(data.sessionId))
   else if (data.requestId) url.searchParams.set('notificationTarget', String(data.requestId))
   else if (data.threadId) url.searchParams.set('notificationTarget', String(data.threadId))

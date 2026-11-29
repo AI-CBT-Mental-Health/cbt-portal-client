@@ -30,6 +30,10 @@ vi.mock('@/features/exercises/data/useMyHomework', () => ({
   useMyHomework: () => ({ homework: [], isLoading: false }),
 }))
 
+const createChat = vi.hoisted(() => vi.fn().mockResolvedValue({ id: 'thread-managed' }))
+vi.mock('@/features/chat/data/useChatSocket', () => ({
+  useCreateThread: () => ({ mutateAsync: createChat, isPending: false }),
+}))
 const save = vi.hoisted(() => vi.fn().mockResolvedValue({}))
 vi.mock('../data/useMyCurricula', () => ({
   useUpdateCurriculum: () => ({ mutateAsync: save }),
@@ -50,7 +54,7 @@ vi.mock('@/stores/authStore', () => ({
 function open(therapist = true) {
   const program = {
     curriculum: { id: 'c1', title: 'Trầm cảm', authorCounselorId: 't1', sessionDurationMin: 50 },
-    enrollment: { progress: 50 },
+    enrollment: { progress: 50, counselorId: 'assigned-therapist' },
     sessions: [
       {
         number: 1,
@@ -92,6 +96,13 @@ function open(therapist = true) {
   )
 }
 describe('learning workspace actions', () => {
+  it('opens chat with the enrollment counselor instead of the curriculum author', async () => {
+    open(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Trao đổi với người đồng hành' }))
+    await waitFor(() =>
+      expect(createChat).toHaveBeenCalledWith({ counselorId: 'assigned-therapist' }),
+    )
+  })
   it('offers source-grounded AI help in the selected lesson', () => {
     open(false)
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))

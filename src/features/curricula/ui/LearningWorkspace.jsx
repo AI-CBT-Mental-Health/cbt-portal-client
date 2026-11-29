@@ -13,7 +13,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
@@ -21,7 +21,6 @@ import { AssignmentRubricEditor } from './AssignmentRubricEditor'
 import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
-
 import { LessonMaterials } from './LessonMaterials'
 import { CancellationInfo } from './ProgramCatalog'
 
@@ -43,10 +42,9 @@ import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
 import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
-
+import { useCreateThread } from '@/features/chat/data/useChatSocket'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
-
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
@@ -58,6 +56,18 @@ export function LearningWorkspace({
   therapist,
 }) {
   const { curriculum, enrollment, sessions, appointments } = program
+  const navigate = useNavigate()
+  const createChat = useCreateThread()
+  const [chatError, setChatError] = useState('')
+  const openCompanionChat = async () => {
+    setChatError('')
+    try {
+      const thread = await createChat.mutateAsync({ counselorId: enrollment.counselorId })
+      navigate(`/${therapist ? 'therapist' : 'client'}/chat/${encodeURIComponent(thread.id)}`)
+    } catch (error) {
+      setChatError(error.message || 'Không mở được cuộc trò chuyện. Vui lòng thử lại.')
+    }
+  }
   const [searchParams, setSearchParams] = useSearchParams()
   const number = Number(searchParams.get('sessionNumber')) || null
   const showLesson = number !== null
@@ -874,11 +884,25 @@ export function LearningWorkspace({
             <p className="mt-3 text-sm text-slate-500">
               Theo dõi và xác nhận thời gian cùng tham vấn viên trong tin nhắn.
             </p>
-            <Button asChild variant="outline" className="mt-4 w-full">
-              <Link to={therapist ? '/therapist/chat' : '/client/chat'}>
-                Trao đổi với người đồng hành
-              </Link>
-            </Button>
+            {therapist ? (
+              <Button asChild variant="outline" className="mt-4 w-full">
+                <Link to="/therapist/chat">Trao đổi với người đồng hành</Link>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="mt-4 w-full"
+                disabled={createChat.isPending || !enrollment.counselorId}
+                onClick={openCompanionChat}
+              >
+                {createChat.isPending ? 'Đang mở cuộc trò chuyện…' : 'Trao đổi với người đồng hành'}
+              </Button>
+            )}
+            {chatError && (
+              <p role="alert" className="mt-2 text-sm text-rose-700">
+                {chatError}
+              </p>
+            )}
           </section>
         </aside>
       </div>

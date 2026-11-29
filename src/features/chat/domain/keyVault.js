@@ -220,8 +220,8 @@ export async function getVaultRecord(userId) {
  */
 export async function createVault({ userId, keyId, keys, passphrase }) {
   if (!userId) throw new Error('Thiếu userId')
-  if (!passphrase || passphrase.length < 8) {
-    throw new Error('Passphrase phải có ít nhất 8 ký tự')
+  if (!passphrase || (!/^\d{6}$/.test(passphrase) && passphrase.length < 8)) {
+    throw new Error('Nhập mã PIN đúng 6 chữ số hoặc mật khẩu cũ từ 8 ký tự')
   }
   const k = normalizeKeys(keys)
 
