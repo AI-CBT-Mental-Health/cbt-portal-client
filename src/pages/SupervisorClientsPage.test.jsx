@@ -40,7 +40,7 @@ vi.mock('@/stores/activeThreadStore', () => ({
 vi.mock('@/features/counselors/data/useCounselors', () => ({
   useCounselors: () => ({ data: { counselors: [] } }),
 }))
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
+vi.mock('@/features/clients/data/useMyClients', () => ({
   useMyClients: () => ({
     clients: [
       // `moderately_severe` (gạch dưới) — chuẩn canonical của `clientSeverity()`.

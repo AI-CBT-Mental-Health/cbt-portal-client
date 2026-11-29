@@ -23,7 +23,7 @@ import {
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useAddSystemEvent } from '@/features/chat/data/useSystemEvents'
-import { useMyClients } from '@/features/quiz/data/useQuizzes'
+import { useMyClients } from '@/features/clients/data/useMyClients'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { useAuthStore } from '@/stores/authStore'
 

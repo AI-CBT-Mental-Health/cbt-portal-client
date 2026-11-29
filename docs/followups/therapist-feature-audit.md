@@ -1,5 +1,13 @@
 # Follow-up: feature audit SchedulePage + QuestionBankPage
 
+> ⚠️ **Lỗi thời — `QuestionBankPage` đã bị gỡ.**
+> Hệ thống quiz/question bank đã bị xoá khi bài tập chuyển sang mô hình
+> nộp tệp (tham vấn viên giao *hướng dẫn + hạn nộp*, client nộp file).
+> Tài liệu này được giữ lại làm **lịch sử** các quyết định thiết kế trước đây
+> — phần `SchedulePage` vẫn còn hiệu lực; phần `QuestionBankPage` không còn
+> áp dụng. Xem mục "Bài tập: mô hình nộp tệp" trong
+> [`../../README.md`](../../README.md).
+
 ## Context
 - Phase 1-3 đã redesign toàn bộ 6 page active của role `/therapist` (Dashboard,
   Clients, Inbox, Notes, Assignments, Profile) theo editorial pattern của

@@ -189,7 +189,6 @@ const ADMIN_NAV_GROUPS = [
         label: 'Chương trình điều trị (landing)',
         icon: GraduationCap,
       },
-      { to: '/admin/question-bank', label: 'Ngân hàng câu hỏi', icon: Library },
       { to: '/admin/partners', label: 'Đối tác', icon: Handshake },
       { to: '/admin/testimonials', label: 'Cảm nhận', icon: Quote },
     ],

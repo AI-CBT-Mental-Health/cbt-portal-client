@@ -1,5 +1,13 @@
 # Follow-up Phase 4: Audit SchedulePage + QuestionBankPage
 
+> ⚠️ **Lỗi thời — phần `QuestionBankPage` đã bị gỡ.**
+> Hệ thống quiz/question bank đã bị xoá khi bài tập chuyển sang mô hình
+> nộp tệp (tham vấn viên giao *hướng dẫn + hạn nộp*, client nộp file).
+> Tài liệu này được giữ lại làm **lịch sử** các quyết định thiết kế trước đây
+> — phần `SchedulePage` vẫn còn hiệu lực; phần `QuestionBankPage` không còn
+> áp dụng. Xem mục "Bài tập: mô hình nộp tệp" trong
+> [`../../README.md`](../../README.md).
+
 ## Quyết định: REDESIGN CẢ HAI
 
 Hai page này trông là "feature stub" ở layer `pages/` (16-19 dòng wrapper), nhưng

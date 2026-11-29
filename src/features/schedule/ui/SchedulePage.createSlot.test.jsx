@@ -50,7 +50,7 @@ vi.mock('@/features/schedule/data/useSchedule', () => ({
   useRecurringRules: () => ({ data: { recurringRules: [] } }),
 }))
 
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
+vi.mock('@/features/clients/data/useMyClients', () => ({
   useMyClients: () => ({
     clients: [
       { id: 'c1', nickname: 'Minh Anh', anonCode: 'A-01' },

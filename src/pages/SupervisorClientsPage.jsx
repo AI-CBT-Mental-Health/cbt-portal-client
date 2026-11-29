@@ -30,7 +30,7 @@ import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
-import { useMyClients } from '@/features/quiz/data/useQuizzes'
+import { useMyClients } from '@/features/clients/data/useMyClients'
 import {
   SEVERITY,
   SEVERITY_RANK,

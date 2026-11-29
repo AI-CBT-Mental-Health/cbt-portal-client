@@ -8,7 +8,7 @@ vi.mock('@/stores/authStore', () => ({ useAuthStore: (select) => select({ user: 
 vi.mock('@/stores/activeThreadStore', () => ({
   useActiveThreadStore: (select) => select({ setActiveThread: vi.fn() }),
 }))
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
+vi.mock('@/features/clients/data/useMyClients', () => ({
   useMyClients: () => ({
     clients: [
       { id: 'client-001', nickname: 'Bông', uniqueCode: '@bong-a', assignedCounselorId: 't1' },

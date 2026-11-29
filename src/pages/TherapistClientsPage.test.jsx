@@ -35,7 +35,7 @@ vi.mock('@/features/chat/data/useChatSocket', () => ({
     ],
   }),
 }))
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
+vi.mock('@/features/clients/data/useMyClients', () => ({
   useMyClients: () => ({
     clients: [
       {

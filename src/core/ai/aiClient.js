@@ -250,22 +250,7 @@ export async function draftSoapNoteLlm(transcript, opts = {}) {
  * @param {{ questionTypes?: string[], count?: number, difficulty?: 'easy'|'medium'|'hard' }} [opts]
  * @returns {Promise<QuizGenResult | null>}
  */
-export async function generateQuizLlm(topic, opts = {}) {
-  if (!topic || !topic.trim()) return null
-  return withRetry(async () => {
-    try {
-      const body = await httpClient.post(`${AI_PATH}/quiz/generate`, {
-        topic,
-        questionTypes: opts.questionTypes ?? ['mcq'],
-        count: opts.count ?? 5,
-        difficulty: opts.difficulty ?? 'medium',
-      })
-      return body?.result ?? null
-    } catch {
-      return null
-    }
-  })
-}
+
 
 /**
  * GET `/ai/status` — staff-only quota/cost.

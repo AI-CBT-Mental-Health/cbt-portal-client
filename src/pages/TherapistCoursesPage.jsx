@@ -43,8 +43,8 @@ import {
   useMyCurricula,
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
-import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
-import { useMyClients } from '@/features/quiz/data/useQuizzes'
+import { ConfirmAction } from '@/shared/components/ConfirmAction'
+import { useMyClients } from '@/features/clients/data/useMyClients'
 
 const PAGE_TABS = [
   { id: 'global', label: 'Kho chung' },

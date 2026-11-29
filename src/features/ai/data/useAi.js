@@ -12,7 +12,6 @@ import {
   coachThoughtRecord,
   detectCrisisLlm,
   draftSoapNoteLlm,
-  generateQuizLlm,
   getAiStatus,
   suggestMatchingLlm,
 } from '@/core/ai/aiClient'
@@ -122,16 +121,7 @@ export function useAiSoapDraft() {
  *   questions: Array<{type: string, content: string, options?: Array, correctAnswer?: string, explanation: string}>,
  * } | null>}
  */
-export function useAiQuizGen() {
-  return useMutation({
-    mutationFn: (/** @type {{ topic: string, questionTypes?: string[], count?: number, difficulty?: 'easy'|'medium'|'hard' }} */ input) =>
-      generateQuizLlm(input.topic, {
-        questionTypes: input.questionTypes,
-        count: input.count,
-        difficulty: input.difficulty,
-      }),
-  })
-}
+
 
 /**
  * AI status (staff-only) — quota + cost trong tháng.

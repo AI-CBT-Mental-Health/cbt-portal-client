@@ -1,27 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2, FileText, Send } from 'lucide-react'
 import { useState } from 'react'
 
 import { SubmissionFiles } from './SubmissionFiles'
 import { SubmissionHistory } from './SubmissionHistory'
-
 import { Button } from '@/components/ui'
+import { formatDate } from '@/core/format'
 import { apiFetch } from '@/core/http/httpClient'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
-import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
-import { RichTextEditor } from '@/features/articles/ui/editor/RichTextEditor'
 
 export function LessonWorksheet({ exercise }) {
-  const [answer, setAnswer] = useState(() => {
-    if (typeof exercise.answer === 'string') {
-      try {
-        const saved = JSON.parse(exercise.answer)
-        return saved?.html || saved?.text || ''
-      } catch {
-        return ''
-      }
-    }
-    return exercise.answer?.html || exercise.answer?.text || ''
-  })
   const cache = useQueryClient()
   const [files, setFiles] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -33,130 +20,122 @@ export function LessonWorksheet({ exercise }) {
   const latest = work.data?.versions?.[0]
   const revision = latest?.review?.action === 'revision'
   const latestFiles = (latest?.answer?.attachments || [])
-    .map((item) => work.data?.files?.find((f) => f.id === item.id))
+    .map((item) => work.data?.files?.find((file) => file.id === item.id))
     .filter(Boolean)
   const submit = useMutation({
     mutationFn: () =>
       apiFetch(`/exercises/${encodeURIComponent(exercise.id)}/work`, {
         method: 'POST',
-        body: {
-          html: sanitizeArticleHtml(answer),
-          text: new DOMParser().parseFromString(sanitizeArticleHtml(answer), 'text/html').body
-            .textContent,
-          attachments: files.map((file) => ({ id: file.id })),
-        },
+        body: { attachments: files.map((file) => ({ id: file.id })) },
       }),
     onSuccess: () => {
-      cache.invalidateQueries({ queryKey: workKey })
-      cache.invalidateQueries({ queryKey: ['exercises'] })
-      cache.invalidateQueries({ queryKey: ['learning'] })
-      cache.invalidateQueries({ queryKey: ['homework'] })
+      for (const queryKey of [workKey, ['exercises'], ['learning'], ['homework']])
+        cache.invalidateQueries({ queryKey })
     },
   })
   const [openedAt] = useState(() => Date.now())
   const closed =
     exercise.allowLateSubmission === false &&
     exercise.dueDate &&
-    openedAt > new Date(`${exercise.dueDate}T23:59:59.999+07:00`).getTime()
+    openedAt > new Date(`${exercise.dueDate.slice(0, 10)}T23:59:59.999+07:00`).getTime()
   const submitted =
     !revision && (['submitted', 'graded'].includes(exercise.status) || submit.isSuccess)
   return (
-    <section className="cbt-surface space-y-4 p-6">
-      <h3 className="font-semibold">{exercise.title}</h3>
-      {exercise.description && (
-        <p className="whitespace-pre-wrap text-sm text-slate-600">{exercise.description}</p>
-      )}
-      {exercise.dueDate && <p className="text-sm text-slate-500">Hạn nộp: {exercise.dueDate}</p>}
-      <div className="space-y-2">
-        <h4 className="text-sm font-medium">Nội dung bài làm</h4>
-        {submitted || closed || submit.isPending ? (
-          <div
-            className="article-content whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-5"
-            dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(answer) }}
+    <article className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <header className="border-b border-slate-200 px-6 py-7 sm:px-8">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-700">
+          <FileText size={16} /> Bài tập nộp tệp
+        </p>
+        <h3 className="mt-3 text-2xl font-semibold text-slate-900">{exercise.title}</h3>
+        <p className="mt-3 text-sm text-slate-500">
+          {exercise.dueDate
+            ? `Hạn nộp: ${formatDate(exercise.dueDate)} · 23:59 (giờ Việt Nam)`
+            : 'Không giới hạn hạn nộp'}
+        </p>
+      </header>
+      <div className="space-y-8 p-6 sm:p-8">
+        <section aria-label="Hướng dẫn làm bài">
+          <h4 className="text-base font-semibold">1. Đọc hướng dẫn</h4>
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">
+            {exercise.description ||
+              'Thực hiện bài tập theo hướng dẫn trong buổi trị liệu. Lưu kết quả thành tài liệu, ảnh hoặc video rồi tải lên bên dưới. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.'}
+          </p>
+        </section>
+        {work.error && <p role="alert">Không tải được bài nộp. Vui lòng thử lại.</p>}
+        {revision && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <strong>Cần chỉnh sửa bài làm</strong>
+            <p className="mt-2">{latest.review.feedback}</p>
+            <p className="mt-2">
+              Tải bản đã sửa lên và nộp lại. Bài nộp trước vẫn được lưu trong lịch sử.
+            </p>
+          </div>
+        )}
+        <section aria-label="Tải bài làm">
+          <h4 className="mb-4 text-base font-semibold">
+            2. {submitted ? 'Tệp đã nộp' : 'Thêm tệp bài làm'}
+          </h4>
+          <SubmissionFiles
+            exerciseId={exercise.id}
+            files={submitted ? latestFiles : files}
+            onChange={setFiles}
+            readOnly={submitted || closed || submit.isPending}
+            onBusy={setUploading}
           />
-        ) : (
-          <RichTextEditor
-            value={answer}
-            onChange={setAnswer}
-            ariaLabel="Nội dung bài làm"
-            placeholder="Viết bài làm của bạn…"
-            maxLength={50000}
+        </section>
+        <section className="border-t border-slate-200 pt-6" aria-label="Nộp bài">
+          {submitted ? (
+            <p role="status" className="flex items-center gap-2 font-medium text-emerald-700">
+              <CheckCircle2 size={20} /> Đã nộp bài.{' '}
+              {latest?.review?.action === 'publish'
+                ? 'Bạn có thể xem phản hồi bên dưới.'
+                : 'Tham vấn viên sẽ xem và gửi phản hồi cho bạn.'}
+            </p>
+          ) : (
+            <>
+              <h4 className="font-semibold">3. Kiểm tra và gửi bài</h4>
+              <p className="mb-4 mt-2 text-sm text-slate-500">
+                Kiểm tra đúng tệp trước khi gửi. Tệp của bạn chỉ được chia sẻ với người có quyền phụ
+                trách bài tập.
+              </p>
+              <Button
+                variant="brand"
+                className="min-h-11 cursor-pointer px-6"
+                disabled={
+                  !files.length ||
+                  uploading ||
+                  work.isLoading ||
+                  !!work.error ||
+                  closed ||
+                  submit.isPending
+                }
+                onClick={() => submit.mutate()}
+              >
+                <Send size={16} />
+                {submit.isPending ? 'Đang nộp…' : revision ? 'Nộp lại bài đã sửa' : 'Nộp bài tập'}
+              </Button>
+            </>
+          )}
+          {closed && !submitted && (
+            <p role="status" className="mt-3 text-sm text-amber-700">
+              Đã hết hạn nộp. Hãy liên hệ tham vấn viên để được hỗ trợ.
+            </p>
+          )}
+          {submit.isError && (
+            <p role="alert" className="mt-3 text-sm text-red-700">
+              {submit.error.message}
+            </p>
+          )}
+        </section>
+        {work.data?.versions?.length > 0 && (
+          <SubmissionHistory
+            exerciseId={exercise.id}
+            versions={work.data.versions}
+            files={work.data.files || []}
+            rubric={work.data.rubric || []}
           />
         )}
       </div>
-      {work.error && <p role="alert">Không tải được lịch sử bài nộp. Vui lòng thử lại.</p>}
-      {revision && (
-        <p className="text-amber-700">Tham vấn viên yêu cầu sửa: {latest.review.feedback}</p>
-      )}
-      <SubmissionFiles
-        exerciseId={exercise.id}
-        files={submitted ? latestFiles : files}
-        onChange={setFiles}
-        readOnly={submitted || closed}
-        onBusy={setUploading}
-      />
-      {latest?.review?.action === 'publish' && (
-        <div className="rounded-lg bg-brand-50 p-4">
-          <p>Điểm bài thực hành: {latest.review.score}/100</p>
-          <p>{latest.review.feedback}</p>
-          {latest.review.comments?.map((comment, index) => (
-            <p key={index}>
-              {comment.location}: {comment.text}
-            </p>
-          ))}
-        </div>
-      )}
-      {work.data?.versions?.length > 0 && (
-        <SubmissionHistory
-          exerciseId={exercise.id}
-          versions={work.data.versions}
-          files={work.data.files || []}
-          rubric={work.data.rubric || []}
-        />
-      )}
-      {submitted ? (
-        <p role="status" className="text-sm text-emerald-700">
-          Đã nộp bài
-        </p>
-      ) : (
-        <Button
-          variant="brand"
-          disabled={
-            (!new DOMParser()
-              .parseFromString(sanitizeArticleHtml(answer), 'text/html')
-              .body.textContent.trim() &&
-              !files.length) ||
-            uploading ||
-            work.isLoading ||
-            !!work.error ||
-            closed ||
-            submit.isPending
-          }
-          onClick={() => submit.mutate()}
-        >
-          {submit.isPending ? 'Đang nộp…' : 'Nộp bài tập'}
-        </Button>
-      )}
-      {closed && !submitted && (
-        <p role="status" className="text-sm text-amber-700">
-          Đã hết hạn nộp bài. Không cho phép nộp trễ.
-        </p>
-      )}
-      {submit.isError && (
-        <p role="alert" className="text-sm text-red-600">
-          {submit.error.message}
-        </p>
-      )}
-      {!submitted && !closed && (
-        <ContextAssistant
-          capability="worksheet"
-          resourceId={exercise.id}
-          title="Gợi mở từng bước cùng AI"
-        />
-      )}
-      {exercise.gradeFeedback && (
-        <p className="text-sm text-slate-600">Nhận xét: {exercise.gradeFeedback}</p>
-      )}
-    </section>
+    </article>
   )
 }

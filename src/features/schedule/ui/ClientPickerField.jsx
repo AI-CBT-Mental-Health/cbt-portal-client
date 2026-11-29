@@ -23,7 +23,7 @@ import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui'
 import { Button, Input, Popover, PopoverContent, PopoverTrigger } from '@/components/ui'
 import { clientDisplayName } from '@/core/format/displayIdentity'
-import { useMyClients } from '@/features/quiz/data/useQuizzes'
+import { useMyClients } from '@/features/clients/data/useMyClients'
 import { cn } from '@/lib/utils'
 
 /**

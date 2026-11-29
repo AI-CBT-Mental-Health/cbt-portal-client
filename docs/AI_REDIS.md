@@ -313,8 +313,11 @@ Khi `draft.status === 'approved'`:
 | `useAiThoughtCoach` | `coachThoughtRecord` | `POST /ai/thought-records/coach` | `withRetry` (tối đa 2 lần) |
 | `useAiMatching` | `suggestMatchingLlm` | `POST /ai/matching/suggest` | `withRetry` (tối đa 2 lần) |
 | `useAiSoapDraft` | `draftSoapNoteLlm` | `POST /ai/soap-note/draft` | `withRetry` (tối đa 2 lần) |
-| `useAiQuizGen` | `generateQuizLlm` | `POST /ai/quiz/generate` | `withRetry` (tối đa 2 lần) |
 | `useAiStatus` | `getAiStatus` | `GET /ai/status` | **Không** — gọi thẳng `httpClient.get`, không qua `withRetry` |
+
+> `useAiQuizGen` (`POST /ai/quiz/generate`) đã bị gỡ cùng hệ thống quiz —
+> xem mục "Bài tập: mô hình nộp tệp" trong
+> [`README.md`](../README.md).
 
 > `/ai/status` chỉ cho **staff** (`therapist`, `supervisor`, `admin`) — client
 > gọi sẽ nhận **403**.

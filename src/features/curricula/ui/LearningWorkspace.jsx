@@ -21,7 +21,7 @@ import { AssignmentRubricEditor } from './AssignmentRubricEditor'
 import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
-import { LessonWorksheet } from './LessonWorksheet'
+
 import { LessonMaterials } from './LessonMaterials'
 import { CancellationInfo } from './ProgramCatalog'
 
@@ -43,19 +43,16 @@ import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
 import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
-import { mergeHomework } from '@/features/exercises/domain/homeworkNormalize'
-import { useAssignQuiz, useCreateQuiz } from '@/features/quiz/data/useQuizzes'
-import { toQuizApiBody } from '@/features/quiz/domain/quizSchema'
-import { QuizBuilder } from '@/features/quiz/ui/QuizBuilder'
+
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
-import { ClientQuizAttemptPage } from '@/pages/ClientQuizAttemptPage'
+
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
   program,
   assignments = [],
-  quizzes = [],
+
   client,
   base,
   therapist,
@@ -70,17 +67,7 @@ export function LearningWorkspace({
       ? 'assignments'
       : 'content',
   )
-  const [attemptId, setAttemptId] = useState(() => {
-    const id = searchParams.get('assignmentId')
-    return quizzes.some(
-      (q) =>
-        q.id === id &&
-        q.courseId === curriculum.id &&
-        q.sessionNumber === (Number(searchParams.get('sessionNumber')) || sessions[0]?.number),
-    )
-      ? id
-      : null
-  })
+
   const [composing, setComposing] = useState(false)
   const [dueDate, setDueDate] = useState('')
   const [allowLateSubmission, setAllowLateSubmission] = useState(false)
@@ -89,8 +76,7 @@ export function LearningWorkspace({
   const [worksheetDescription, setWorksheetDescription] = useState('')
   const [worksheetRubric, setWorksheetRubric] = useState([])
   const [assigning, setAssigning] = useState(false)
-  const createQuiz = useCreateQuiz()
-  const assignQuiz = useAssignQuiz()
+
   const cache = useQueryClient()
   const [editing, setEditing] = useState(false)
   const [editingLesson, setEditingLesson] = useState(null)
@@ -112,10 +98,7 @@ export function LearningWorkspace({
   const appointment = scheduled.find((s) => s.id === appointmentId) || scheduled[0]
   const canEdit = therapist && curriculum.authorCounselorId === user?.id
   const sessionAssignments = assignments.filter((a) => scheduled.some((s) => s.id === a.sessionId))
-  const sessionQuizzes = quizzes.filter(
-    (q) => q.courseId === curriculum.id && q.sessionNumber === lesson?.number,
-  )
-  const homework = mergeHomework(sessionAssignments, sessionQuizzes)
+
   async function saveLessons(next) {
     setLessonError('')
     try {
@@ -152,7 +135,7 @@ export function LearningWorkspace({
     .map((session) => session.number)
   const openLesson = (sessionNumber) => {
     setSearchParams({ sessionNumber: String(sessionNumber) })
-    setAttemptId(null)
+
     setComposing(false)
     setAppointmentId(null)
     setTab('content')
@@ -685,30 +668,9 @@ export function LearningWorkspace({
                     </>
                   )}
                   {tab === 'assignments' && user?.role === 'client' && !therapist ? (
-                    attemptId ? (
-                      <ClientQuizAttemptPage
-                        key={attemptId}
-                        assignmentId={attemptId}
-                        onBack={() => setAttemptId(null)}
-                      />
-                    ) : (
-                      <div
-                        role="region"
-                        aria-label="Bài tập trị liệu của phiên"
-                        tabIndex={0}
-                        className="min-h-0 max-h-[min(70dvh,720px)] space-y-5 overflow-y-auto overscroll-contain rounded-2xl ed-scroll-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
-                      >
-                        <ClientExercisesPage
-                          key={`${curriculum.id}-${lesson.number}`}
-                          embedded
-                          scopedHomework={homework}
-                          onOpenQuiz={setAttemptId}
-                        />
-                        {sessionAssignments.map((exercise) => (
-                          <LessonWorksheet key={exercise.id} exercise={exercise} />
-                        ))}
-                      </div>
-                    )
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
+                      <ClientExercisesPage key={`${curriculum.id}-${lesson.number}`} embedded scopedHomework={sessionAssignments} />
+                    </div>
                   ) : tab === 'assignments' ? (
                     <section className="space-y-3 cbt-surface p-6">
                       <h3 className="font-semibold">Bài tập & chấm điểm của buổi</h3>
@@ -719,36 +681,7 @@ export function LearningWorkspace({
                           exerciseIds={sessionAssignments.map((a) => a.id)}
                         />
                       )}
-                      {quizzes
-                        .filter(
-                          (q) => q.courseId === curriculum.id && q.sessionNumber === lesson.number,
-                        )
-                        .map((q) => (
-                          <div key={q.id} className="rounded-xl bg-brand-50 p-4">
-                            <p className="font-medium">{q.title}</p>
-                            {q.dueDate && (
-                              <p className="mt-1 text-sm text-slate-600">
-                                Hạn nộp: {new Date(q.dueDate).toLocaleString('vi-VN')} ·{' '}
-                                {q.allowLateSubmission === false
-                                  ? 'Không cho phép nộp trễ'
-                                  : 'Cho phép nộp trễ'}
-                              </p>
-                            )}
-                            <p className="mt-1 text-sm text-slate-500">
-                              {q.status === 'completed' ? 'Đã nộp' : 'Chờ nộp'}
-                              {q.score != null ? ` · ${q.score}/${q.maxScore}` : ''}
-                            </p>
-                            {!therapist && user?.role === 'client' && (
-                              <button
-                                type="button"
-                                className="mt-2 inline-block text-sm text-brand-700"
-                                onClick={() => setAttemptId(q.id)}
-                              >
-                                Mở bài kiểm tra →
-                              </button>
-                            )}
-                          </div>
-                        ))}
+
                       {assignments
                         .filter((a) => scheduled.some((s) => s.id === a.sessionId))
                         .map((a) => (
@@ -775,22 +708,21 @@ export function LearningWorkspace({
                           <Dialog
                             open={composing}
                             onOpenChange={(open) => {
-                              if (!assigning && !createQuiz.isPending && !assignQuiz.isPending)
-                                setComposing(open)
+                              if (!assigning) setComposing(open)
                             }}
                           >
                             <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
                               <DialogHeader>
                                 <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
                                 <DialogDescription>
-                                  Soạn bài tự luận hoặc bài kiểm tra cho{' '}
+                                  Viết hướng dẫn và giao bài nộp tệp cho{' '}
                                   {client.nickname || 'khách hàng'}.
                                 </DialogDescription>
                               </DialogHeader>
                               <label className="block text-sm font-medium">
                                 Hạn nộp (để trống nếu không giới hạn)
                                 <input
-                                  type="datetime-local"
+                                  type="date"
                                   value={dueDate}
                                   onChange={(e) => setDueDate(e.target.value)}
                                   className="mt-2 block rounded-xl border p-3"
@@ -810,9 +742,9 @@ export function LearningWorkspace({
                                 </p>
                               )}
                               <div className="space-y-3 rounded-xl border p-4">
-                                <h4 className="font-semibold">Bài tập tự luận</h4>
+                                <h4 className="font-semibold">Yêu cầu bài nộp</h4>
                                 <p className="text-sm text-slate-500">
-                                  Hạn nộp bài tự luận tính đến 23:59 ngày đã chọn (giờ Việt Nam).
+                                  Thân chủ tải tệp bài làm lên để nộp. Hạn nộp tính đến 23:59 ngày đã chọn (giờ Việt Nam).
                                 </p>
                                 <label className="block text-sm">
                                   Tên bài tập
@@ -869,45 +801,15 @@ export function LearningWorkspace({
                                     }
                                   }}
                                 >
-                                  {assigning ? 'Đang giao…' : 'Giao bài tự luận'}
+                                  {assigning ? 'Đang giao…' : 'Giao bài tập'}
                                 </Button>
                                 {!appointment && (
                                   <p className="text-sm text-slate-500">
-                                    Tạo lịch hẹn của buổi để giao bài tự luận. Bạn vẫn có thể giao
-                                    bài kiểm tra bên dưới.
+                                    Tạo lịch hẹn của buổi trước khi giao bài tập.
                                   </p>
                                 )}
                               </div>
-                              <fieldset disabled={createQuiz.isPending || assignQuiz.isPending}>
-                                <QuizBuilder
-                                  courseContext={{
-                                    courseId: curriculum.id,
-                                    title: curriculum.title,
-                                  }}
-                                  onAssign={async (quiz) => {
-                                    setAssignmentError('')
-                                    try {
-                                      const created = await createQuiz.mutateAsync(
-                                        toQuizApiBody(quiz),
-                                      )
-                                      await assignQuiz.mutateAsync({
-                                        quizId: created.id,
-                                        clientIds: [client.id],
-                                        courseId: curriculum.id,
-                                        sessionId: lesson.number,
-                                        dueDate: dueDate ? new Date(dueDate).toISOString() : null,
-                                        allowLateSubmission,
-                                      })
-                                      await cache.invalidateQueries({ queryKey: ['learning'] })
-                                      setComposing(false)
-                                    } catch (error) {
-                                      setAssignmentError(
-                                        error.message || 'Không giao được bài tập.',
-                                      )
-                                    }
-                                  }}
-                                />
-                              </fieldset>
+
                             </DialogContent>
                           </Dialog>
                         </div>

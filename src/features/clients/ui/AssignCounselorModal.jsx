@@ -143,11 +143,6 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">{clientDisplayName(client)}</div>
-          {client.anonCode && (
-            <div className="text-[11px] text-[var(--color-muted)]">
-              Mã ẩn danh: {client.anonCode}
-            </div>
-          )}
         </div>
       </div>
 

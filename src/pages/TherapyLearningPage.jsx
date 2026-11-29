@@ -78,7 +78,6 @@ export function TherapyLearningPage() {
         key={selected.enrollment.id}
         program={selected}
         assignments={data.assignments}
-        quizzes={data.quizzes}
         client={data.client}
         base={base}
         therapist={therapist}
@@ -117,9 +116,6 @@ export function TherapyLearningPage() {
           className="flex flex-wrap gap-6 rounded-2xl border bg-white p-5 text-sm text-slate-600"
           aria-label="Hồ sơ khách hàng"
         >
-          <span>
-            Mã ẩn danh: <strong>{data?.client?.anonCode || '—'}</strong>
-          </span>
           <span>Tuổi: {data?.client?.age || '—'}</span>
           <span>Giới tính: {data?.client?.gender || '—'}</span>
           <span>{data?.client?.totalSessions || 0} buổi đã hoàn thành</span>

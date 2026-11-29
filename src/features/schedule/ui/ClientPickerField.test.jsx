@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest'
 
 import { ClientPickerField } from './ClientPickerField'
 
-vi.mock('@/features/quiz/data/useQuizzes', () => ({ useMyClients: () => ({ clients: [] }) }))
+vi.mock('@/features/clients/data/useMyClients', () => ({ useMyClients: () => ({ clients: [] }) }))
 const clients = [
   { id: 'c1', nickname: 'Bông', uniqueCode: '@bong-a', anonCode: 'CLIENT-AB12' },
   { id: 'c2', nickname: 'Bông', uniqueCode: '@bong-b', anonCode: 'CLIENT-GH78' },

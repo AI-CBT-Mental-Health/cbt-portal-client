@@ -24,12 +24,12 @@ const SEVERITY_BAR = {
  * @file AdminDashboardPage — editorial redesign (Phase 5B).
  *
  * Nguồn: `GET /dashboard/supervisor` (quy mô người dùng + cảnh báo) và
- * `GET /dashboard/cohorts` (phân bố mức độ + thống kê quiz).
+ * `GET /dashboard/cohorts` (phân bố mức độ + thống kê assignments).
  *
  * Thay đổi:
  *  - Hero `bg-eduwell` → EditorialHero serif 44px + em.
  *  - 4 ô `cbt-stat-card` + Counter → 4 EditorialStat grid 4-up.
- *  - 2 Card "Phân bố" / "Thống kê quiz" → 2 EditorialSection ruler-line.
+ *  - 2 Card "Phân bố" / "Thống kê assignments" → 2 EditorialSection ruler-line.
  *  - Quiz stats: tách thành EditorialRow trong EditorialRowList.
  *  - Bỏ Progress component riêng → editorial bar.
  */
@@ -40,9 +40,15 @@ export function AdminDashboardPage() {
   const totals = overview?.totals || { clients: 0, counselors: 0 }
   const alerts = overview?.alerts || { pending: 0, highSeverity: 0 }
   const severity = cohorts?.clientSeverity || {}
-  const quiz = cohorts?.quiz || { total: 0, completed: 0, inProgress: 0, averageScore: 0 }
+  const assignments = cohorts?.assignments || {
+    total: 0,
+    completed: 0,
+    inProgress: 0,
+    averageScore: 0,
+  }
   const severityTotal = SEVERITY_ORDER.reduce((sum, key) => sum + (severity[key] ?? 0), 0)
-  const completionPct = quiz.total > 0 ? Math.round((quiz.completed / quiz.total) * 100) : 0
+  const completionPct =
+    assignments.total > 0 ? Math.round((assignments.completed / assignments.total) * 100) : 0
 
   const stats = [
     {
@@ -137,19 +143,19 @@ export function AdminDashboardPage() {
         )}
       </EditorialSection>
 
-      {/* Thống kê quiz */}
-      <EditorialSection title="Đào tạo & quiz" animationDelay={320}>
+      {/* Thống kê assignments */}
+      <EditorialSection title="Bài tập trị liệu" animationDelay={320}>
         {loadingCohorts ? (
-          <EditorialEmpty eyebrow="Tải..." message="Đang lấy số liệu quiz." />
-        ) : quiz.total === 0 ? (
-          <EditorialEmpty eyebrow="Trống." message="Chưa có bài quiz nào được giao." />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy số liệu bài tập." />
+        ) : assignments.total === 0 ? (
+          <EditorialEmpty eyebrow="Trống." message="Chưa có bài tập nào được giao." />
         ) : (
-          <EditorialRowList stagger={340} increment={50} scroll="Danh sách đào tạo & quiz">
+          <EditorialRowList stagger={340} increment={50} scroll="Danh sách đào tạo & assignments">
             <EditorialRow>
               <div className="flex items-center gap-4">
                 <span className="w-32 shrink-0 text-[11px] text-slate-500">Tổng giao</span>
                 <span className="text-[20px] font-medium tabular-nums text-slate-900">
-                  {quiz.total}
+                  {assignments.total}
                 </span>
                 <span className="text-[12px] text-slate-400">bài</span>
               </div>
@@ -158,7 +164,7 @@ export function AdminDashboardPage() {
               <div className="flex items-center gap-4">
                 <span className="w-32 shrink-0 text-[11px] text-slate-500">Đang làm</span>
                 <span className="text-[20px] font-medium tabular-nums text-slate-900">
-                  {quiz.inProgress}
+                  {assignments.inProgress}
                 </span>
                 <span className="text-[12px] text-slate-400">bài</span>
               </div>
@@ -167,9 +173,9 @@ export function AdminDashboardPage() {
               <div className="flex items-center gap-4">
                 <span className="w-32 shrink-0 text-[11px] text-slate-500">Hoàn thành</span>
                 <span className="text-[20px] font-medium tabular-nums text-slate-900">
-                  {quiz.completed}
+                  {assignments.completed}
                   <span className="ml-2 text-sm text-slate-400">
-                    / {quiz.total} ({completionPct}%)
+                    / {assignments.total} ({completionPct}%)
                   </span>
                 </span>
                 <div className="ml-auto h-2 w-40 min-w-0 shrink overflow-hidden rounded-full bg-slate-100">
@@ -184,13 +190,13 @@ export function AdminDashboardPage() {
               <div className="flex items-center gap-4">
                 <span className="w-32 shrink-0 text-[11px] text-slate-500">Điểm TB</span>
                 <span className="text-[20px] font-medium tabular-nums text-brand-700">
-                  {quiz.averageScore}
+                  {assignments.averageScore}
                   <span className="ml-1 text-sm text-slate-400">%</span>
                 </span>
                 <div className="ml-auto h-2 w-40 min-w-0 shrink overflow-hidden rounded-full bg-slate-100">
                   <div
                     className="h-full rounded-full bg-brand-600"
-                    style={{ width: `${quiz.averageScore}%` }}
+                    style={{ width: `${assignments.averageScore}%` }}
                   />
                 </div>
               </div>
@@ -198,7 +204,7 @@ export function AdminDashboardPage() {
             <EditorialRow>
               <div className="flex items-center gap-2 text-[12px] text-emerald-700">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                Điểm được tính trên {quiz.total - quiz.inProgress} bài đã nộp
+                Điểm được tính trên {assignments.total - assignments.inProgress} bài đã nộp
               </div>
             </EditorialRow>
           </EditorialRowList>

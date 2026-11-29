@@ -19,6 +19,7 @@ IntakeGuard), kết nối BE ở
 - [Kiến trúc 4 layout](#kiến-trúc-4-layout)
 - [Pattern feature mẫu](#pattern-feature-mẫu)
 - [Routes theo role](#routes-theo-role)
+- [Bài tập: mô hình nộp tệp](#bài-tập-mô-hình-nộp-tệp-thay-cho-hệ-thống-quiz)
 - [Scripts tiện ích](#scripts-tiện-ích)
 - [Cấu hình môi trường](#cấu-hình-môi-trường)
 - [Mock JSON & Cloudinary](#mock-json--cloudinary)
@@ -143,16 +144,16 @@ cbt-portal-client/
 │   │   ├── ai/                      # Trợ lý AI: ContextAssistant (4 vai trò) + SoapDraftPanel + hook useAi
 │   │   ├── alerts/, articles/, clients/, counselors/, crisis/
 │   │   ├── content/, curricula/, gad7/, handouts/, home/
-│   │   ├── phq9/, questionBank/, quiz/, schedule/, treatment/
+│   │   ├── phq9/, schedule/, treatment/
 │   │   ├── clinical/                # Bài tập lâm sàng (ABC, thought record, exposure, ...)
 │   │   └── admin/                   # User mgmt, analytics, sessions
 │   │
 │   ├── pages/                       # 68 route-level pages (compose features)
 │   │   ├── HomePage.jsx, AboutPage.jsx, ContactPage.jsx, ...
-│   │   ├── client/  (Dashboard, Intake, Mood, Exercises, Quizzes, Articles, Counselors, Chat, ...)
+│   │   ├── client/  (Dashboard, Intake, Mood, Exercises, Articles, Counselors, Chat, ...)
 │   │   ├── therapist/  (Dashboard, Notes, Inbox, Clients, Assignments, Schedule, Profile, Chat, ...)
 │   │   ├── supervisor/  (Dashboard, Reports, Threads, Clients)
-│   │   ├── admin/  (Dashboard, Users, Counselors, Courses, QuestionBank, Articles, FAQ, HowItWorks,
+│   │   ├── admin/  (Dashboard, Users, Counselors, Courses, Articles, FAQ, HowItWorks,
 │   │   │             Partners, Testimonials, CoursesMarketing, CrisisResources, Stats, Library, Alerts,
 │   │   │             Sessions, Reports, HomeVideos)
 │   │   ├── NotFoundPage.jsx
@@ -169,7 +170,6 @@ cbt-portal-client/
 │   │   ├── 03-client-matching.spec.js
 │   │   ├── 04-submission-ai.spec.js
 │   │   ├── 05-soap-draft.spec.js
-│   │   ├── 06-quiz-ai.spec.js
 │   │   └── zz-debug-chat.spec.js
 │   ├── e2e-full-flow/               # Bộ E2E full-flow chuẩn doanh nghiệp
 │   │   ├── helpers/                 # global-setup, screenshot, api, auth
@@ -346,7 +346,7 @@ FE **không** gọi provider AI trực tiếp. Mọi lời gọi đi qua BE
 | File | Vai trò |
 | --- | --- |
 | `src/core/ai/aiClient.js` | Wrapper gọi BE. Mọi hàm trả `result \| null` — `null` = AI fail, caller fallback |
-| `src/features/ai/data/useAi.js` | Hook TanStack Query cho các endpoint AI trực tiếp (crisis, chat, thought record, matching, SOAP, quiz) |
+| `src/features/ai/data/useAi.js` | Hook TanStack Query cho các endpoint AI trực tiếp (crisis, chat, thought record, matching, SOAP) |
 | `src/features/ai/ui/ContextAssistant.jsx` | Panel trợ lý theo ngữ cảnh — dùng chung cho 4 vai trò |
 | `src/features/ai/ui/SoapDraftPanel.jsx` | Panel soạn/lưu/duyệt bản nháp SOAP có version |
 | `src/features/schedule/ui/ScheduleAssistant.jsx` | Đề xuất lịch bằng tiếng Việt (therapist) |
@@ -435,18 +435,39 @@ FE **không** có biến env cho AI. Các cờ bật/tắt và hạn mức nằm
 `curriculum` `sessions` `chat` `chat/ai` `chat/:threadId` `mood`
 `screening` `exercises` `quiz` `quizzes` `quizzes/:assignmentId`
 `articles` `articles/:id` `my-requests` `notifications` `delete-account`
+
+> **Bài tập của client đã đổi sang mô hình nộp tệp.** Trước đây client có
+> 2 loại bài song song: bài tự luận (`exercises`) và bài kiểm tra trắc nghiệm
+> (`quizzes`) — 2 nguồn dữ liệu, 2 bộ trạng thái, 2 kiểu nộp (gõ đáp án vs
+> tải tệp). Nay **chỉ còn 1 loại bài**: tham vấn viên giao *hướng dẫn + hạn
+> nộp*, client tải tệp lên và nộp; tham vấn viên chấm và gửi nhận xét; client
+> xem lịch sử các lần nộp.
+>
+> Route cũ `exercises` / `quiz` / `quizzes` / `quizzes/:assignmentId` được
+> giữ làm **redirect** về `/client/sessions?tab=mine` (bài tập chỉ hiển thị
+> trong khóa học) — không xoá hẳn để link cũ không chết.
+
 ### Therapist (`/therapist/*`)
 
-`dashboard` `inbox` `clients` `schedule` `assignments` `quiz-bank`
+`dashboard` `inbox` `clients` `schedule` `assignments`
 `notes` `profile` `chat` `chat/:threadId` `courses` `notifications`
 `delete-account`
+
+> **Đã bỏ `quiz-bank`.** Trang giao bài tập (`/therapist/assignments`) nay là
+> trang **"Bài tập và phản hồi"** — không còn tab "Ngân hàng câu hỏi", không
+> còn luồng soạn câu hỏi trắc nghiệm, cũng không còn bộ lọc/danh sách bài đã
+> giao (việc giao bài chuyển vào chương trình của thân chủ).
+>
+> URL cũ `/therapist/quiz-bank` phải redirect về `/therapist/assignments`
+> (**cần cập nhật `src/app/router.jsx`** — hiện vẫn trỏ tới
+> `?tab=bank`, vốn không còn tồn tại).
 
 > Quản lý khoá E2E (thiết lập / mở khoá / khôi phục / xoay khoá) nằm NGAY
 > TRONG khung chat — nút "Khoá E2E" ở khu vực soạn tin. Các route cũ
 > `/therapist/crypto-setup`, `/crypto-recovery`, `/crypto-rotate` tự redirect
 > về `/therapist/chat`.
 
-> `/therapist/courses` đã bỏ (Phase 10) — giao khoá học/bài tập/quiz
+> `/therapist/courses` đã bỏ (Phase 10) — giao khoá học/bài tập
 > giờ thực hiện trong session chat qua dialog. URL cũ `/therapist/courses*`
 > tự redirect về `/therapist/chat`.
 
@@ -456,14 +477,109 @@ FE **không** có biến env cho AI. Các cờ bật/tắt và hạn mức nằm
 
 ### Admin (`/admin/*`)
 
-`dashboard` `users` `counselors` `courses` `question-bank` `articles`
+`dashboard` `users` `counselors` `courses` `articles`
 `faq` `home-videos` `how-it-works` `partners` `testimonials`
 `courses-marketing` `crisis-resources` `stats` `library` `alerts`
 `sessions` `reports`
 
+> **Đã bỏ `question-bank`** cùng với hệ thống quiz — xem mục "Bài tập:
+> mô hình nộp tệp" ở dưới. Route `/admin/question-bank` phải được gỡ khỏi
+> `src/app/router.jsx` (**việc này chưa làm**).
+
 ### Catch-all
 
 `/404` (NotFoundPage) — mọi URL không match → redirect về đây.
+
+---
+
+## Bài tập: mô hình nộp tệp (thay cho hệ thống quiz)
+
+> **Trạng thái tài liệu:** mô hình này đang được triển khai. Mục này mô tả
+> luồng **đích**; các tên file/endpoint cuối cùng cần đối chiếu lại với code
+> sau khi nhánh giao bài tập được merge.
+
+### Vì sao bỏ hệ thống quiz
+
+Hệ thống quiz cũ có 3 vấn đề về mặt sản phẩm:
+
+1. **2 nguồn dữ liệu cho 1 khái niệm.** Bài tự luận nằm ở `GET /exercises`,
+   bài trắc nghiệm nằm ở `GET /quizzes/assignments`, với 2 bộ enum status
+   khác nhau (`assigned|in_progress|submitted|graded` vs
+   `assigned|in_progress|completed`). FE phải gộp thủ công
+   (`features/exercises/domain/homeworkNormalize.js`) mới hiển thị được.
+2. **Client bị ép làm trắc nghiệm.** Bài tập CBT thực tế là *tài liệu* (nhật
+   ký suy nghĩ, bảng theo dõi, bài tập về nhà) — nộp bằng file hợp lý hơn
+   nhiều so với chọn đáp án.
+3. **UI rối.** `ClientExercisesPage` có 4 tab: "Của tôi" / "Thư viện" /
+   "Đã nộp" / "Ôn tập nhanh". "Thư viện" là catalog worksheet tĩnh, "Ôn tập
+   nhanh" là quiz ngẫu nhiên — cả hai đều lệch với nhu cầu "bài tham vấn
+   viên giao cho mình" và làm mất đường dẫn tới bài cần làm.
+
+### Mô hình mới
+
+```
+Tham vấn viên                          Client
+─────────────                          ──────
+Giao bài:                              Mở task list
+  • tiêu đề                             • danh sách bài rõ ràng
+  • hướng dẫn (instructions)            • mở để đọc hướng dẫn
+  • hạn nộp (deadline)                  • tải tệp lên
+  • (tuỳ chọn) rubric tiêu chí          • nộp
+        │                                      │
+        │  POST /exercises                      │
+        └──────────────►  BE  ◄────────────────┘
+                         │
+                         ├── exercise_files       (tệp đính kèm)
+                         ├── exercise_versions    (lịch sử lần nộp)
+                         └── exercise_rubrics     (tiêu chí chấm)
+```
+
+**Vai trò tham vấn viên:**
+
+- **Giao bài** — thực hiện **trong chương trình của thân chủ**: mở
+  `/therapist/clients/:clientId/courses/:courseId`, chọn buổi, bấm "Giao bài
+  tập". Form gồm: hạn nộp, cho phép nộp trễ, tên bài, hướng dẫn, rubric
+  tiêu chí. Bài gắn với **lịch hẹn của buổi** (`sessionId`).
+- **Chấm bài** — `/therapist/assignments` giờ là trang **"Bài tập và phản
+  hồi"**: hộp thư bài nộp (`SubmissionInbox`) để mở tệp client nộp, chấm
+  theo rubric, ghi nhận xét, phát hành (`publish`) hoặc yêu cầu sửa
+  (`revision`).
+
+**Vai trò client** (`/client/sessions` → tab "Bài tập"):
+
+- Task list gọn: bài chờ nộp / đã nộp, kèm hạn nộp và trạng thái.
+- Mở bài → đọc hướng dẫn → tải tệp → nộp.
+- Sau khi nộp: xem điểm, nhận xét và lịch sử các lần nộp (version history).
+- Khi tham vấn viên yêu cầu sửa → client nộp lại được (tạo version mới).
+
+### API dùng lại (module `exercises` của BE)
+
+| Endpoint | Mô tả |
+| --- | --- |
+| `GET /exercises` | Danh sách bài (client chỉ thấy của mình) |
+| `POST /exercises` | Tham vấn viên giao bài (`title`, `description`, `dueDate`, `rubric`, `allowLateSubmission`) |
+| `POST /exercises/:id/files` | Client tải tệp lên (≤ 50 MB/tệp, ≤ 10 tệp/bài) |
+| `GET /exercises/:id/files/:fileId` | Tải tệp (private, `no-store`) |
+| `GET /exercises/:id/work` | Workspace: rubric + danh sách tệp + lịch sử version |
+| `POST /exercises/:id/work` | Nộp bài (tạo version mới) |
+| `PUT /exercises/:id/work/rubric` | Sửa rubric (chỉ khi chưa có bài nộp) |
+| `POST /exercises/:id/work/review` | Chấm: `draft` / `publish` / `revision` |
+| `POST /exercises/:id/grade` | Chấm kiểu cũ (điểm + feedback) |
+
+> Module `exercises` đã có sẵn toàn bộ phần này trước khi bỏ quiz — vì vậy
+> việc chuyển đổi chủ yếu là **xoá đường dẫn quiz** và **làm lại UI**, không
+> phải viết lại nghiệp vụ nộp bài từ đầu.
+
+### Component FE liên quan
+
+| File | Vai trò |
+| --- | --- |
+| `features/curricula/ui/LessonWorksheet.jsx` | Card bài tập cho client: đọc hướng dẫn, soạn, tải tệp, nộp |
+| `features/curricula/ui/SubmissionFiles.jsx` | Upload tệp + xem trước tệp riêng tư |
+| `features/curricula/ui/SubmissionHistory.jsx` | Lịch sử các lần nộp + nhận xét theo từng version |
+| `features/curricula/ui/AssignmentRubricEditor.jsx` | Soạn tiêu chí chấm (therapist) |
+| `features/treatment/ui/SubmissionInbox.jsx` | Hộp thư bài nộp để tham vấn viên chấm |
+| `features/exercises/domain/homeworkNormalize.js` | Chuẩn hoá bài về 1 shape (bỏ nguồn `quiz` sau khi gỡ) |
 
 ---
 
@@ -594,13 +710,17 @@ Toàn bộ upload ảnh (avatar, article, course) dùng Cloudinary. Cấu hình:
 > tích hợp API.
 >
 > Mock JSON giờ nằm **duy nhất trong repo BE** tại
-> `api-cbt-portal-client/src/database/seeds/fixtures/data/` (20 file JSON).
+> `api-cbt-portal-client/src/database/seeds/fixtures/data/` (21 file JSON).
 > Script BE `src/database/seeds/run-seeds.ts` đọc từ đó qua đường dẫn
 > filesystem local — **không** cần FE, 2 repo cũng không bắt buộc phải
 > nằm cạnh nhau để seed.
 >
 > Muốn cập nhật mock: sửa JSON trong `seeds/fixtures/data/` của BE, **không**
 > đụng vào repo FE.
+>
+> 2 fixture `question-bank.json` + `quiz-assignments.json` thuộc hệ thống quiz
+> cũ — sẽ bị gỡ cùng các bảng `quizzes` / `quiz_questions` /
+> `quiz_assignments` khi việc gỡ quiz hoàn tất.
 
 Khi muốn chạy FE với mock data thuần (không cần BE), đặt
 `VITE_USE_MOCK=true` — FE tự fallback về `useMock*Repository` trong các
@@ -626,8 +746,9 @@ FE có 2 bộ E2E:
 - `03-client-matching.spec.js` — matching + intake.
 - `04-submission-ai.spec.js` — submission AI.
 - `05-soap-draft.spec.js` — SOAP draft.
-- `06-quiz-ai.spec.js` — quiz AI.
 - `zz-debug-chat.spec.js` — debug helper.
+
+> `06-quiz-ai.spec.js` đã xoá cùng hệ thống quiz.
 
 ```bash
 npm run e2e:install   # 1 lần
@@ -680,13 +801,17 @@ Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, F
   - Recommendations page với risk flag detection (câu 9 PHQ-9).
   - 4 therapist profiles seed, sort theo match score 0-100.
 - **EPIC 2-6** (xem admin/therapist/client pages ở trên): chat realtime,
-  handouts, quizzes, AI suggestions, schedule, treatments, exercises,
+  handouts, AI suggestions, schedule, treatments, exercises,
   crisis resources, audit, dashboard metrics.
 - **Phase 7**: Connection-requests flow + chat inbox riêng
   cho client/therapist.
 - **Phase 8**: E2E chat encryption (thiết lập / mở khoá / khôi phục / xoay khoá trong khung chat).
 - **Phase 9**: Notification preferences + in-app/email/web-push.
 - **Phase 10**: Account deletion + retention archive.
+- **Bài tập nộp tệp** (đang triển khai): gỡ hệ thống quiz, giao bài chỉ còn
+  *hướng dẫn + hạn nộp*, client nộp bằng tệp, tham vấn viên chấm theo
+  rubric, client xem lịch sử các lần nộp — xem mục
+  ["Bài tập: mô hình nộp tệp"](#bài-tập-mô-hình-nộp-tệp-thay-cho-hệ-thống-quiz).
 
 **Đang MOCK và cần implement tiếp** (tùy thuộc backend state):
 

@@ -13,7 +13,7 @@ vi.mock('@/features/curricula/data/useMyCurricula', () => ({
   useDeleteCurriculum: () => ({}),
   useCloneCurriculum: () => ({}),
 }))
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
+vi.mock('@/features/clients/data/useMyClients', () => ({
   useMyClients: () => ({ clients: [{ id: 'c1' }, { id: 'c2' }] }),
 }))
 vi.mock('@/features/chat/ui/SendCurriculumDialog', () => ({ SendCurriculumDialog: () => null }))

@@ -12,7 +12,7 @@ import {
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
-import { ConfirmAction } from '@/features/questionBank/ui/ConfirmAction'
+import { ConfirmAction } from '@/shared/components/ConfirmAction'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
 /**

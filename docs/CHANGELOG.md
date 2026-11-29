@@ -7,7 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Trang bài tập của client** (`ClientExercisesPage`): bỏ các tab gây rối
+  "Thư viện" (catalog worksheet tĩnh) và "Ôn tập nhanh" (quiz ngẫu nhiên) —
+  giữ lại "Của tôi" (bài cần làm) và "Đã nộp" (bài + điểm + nhận xét).
+- **Trang giao bài tập của tham vấn viên** (`TherapistLearningResourcesPage`):
+  bỏ tab "Ngân hàng câu hỏi", chỉ còn tab "Bài tập đã giao".
+- Route `/therapist/quiz-bank` redirect về `/therapist/assignments`.
+- Route `/admin/question-bank` bị gỡ cùng hệ thống quiz.
+
+### Removed
+- **Hệ thống quiz** (FE): `features/quiz/` (builder, player, kết quả, chấm
+  điểm, timer, Excel parser, AI quiz adapter) và `features/questionBank/`.
+  - Gỡ `QuizBuilder`, `QuizAssignmentDialog`, `ClientQuizPage`,
+    `ClientQuizAttemptPage`, `NextQuizHero`, `QuizResultInbox`.
+  - Gỡ hook AI `useAiQuizGen` (`POST /ai/quiz/generate`).
+  - Gỡ E2E `tests/e2e/06-quiz-ai.spec.js`.
+- Gỡ khỏi `features/exercises/domain/homeworkNormalize.js` nguồn `quiz` — chỉ
+  còn nguồn `exercise`; 2 bộ enum status (`assigned|in_progress|completed` vs
+  `assigned|in_progress|submitted|graded`) được hợp nhất còn 1.
+
 ### Added
+- **Bài tập: mô hình nộp tệp (thay cho hệ thống quiz)** — đang triển khai.
+  - Tham vấn viên giao bài chỉ còn **hướng dẫn + hạn nộp** (kèm rubric tuỳ
+    chọn) — bỏ luồng soạn câu hỏi trắc nghiệm.
+  - Client: task list gọn trong khóa học → mở bài → đọc hướng dẫn → tải tệp
+    lên → nộp → xem điểm, nhận xét và **lịch sử các lần nộp**.
+  - Tái dùng module `exercises` của BE (`/exercises/:id/work`,
+    `/exercises/:id/work/review`, `/exercises/:id/files`) — đã có sẵn cơ chế
+    version + review + file upload.
+  - Tài liệu: mục "Bài tập: mô hình nộp tệp" trong
+    [`README.md`](./README.md).
 - **Trợ lý AI theo ngữ cảnh cho 4 vai trò** (`/ai/assist` của BE):
   - `features/ai/ui/ContextAssistant.jsx` — panel dùng chung: nhập câu hỏi,
     tuỳ chọn chia sẻ nội dung, hiển thị nguồn + thời điểm dữ liệu, nút

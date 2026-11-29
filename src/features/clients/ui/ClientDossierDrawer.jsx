@@ -117,7 +117,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       onClose={onClose}
       width="max-w-2xl"
       title={displayName}
-      description={`Mã ẩn danh: ${client.anonCode || '—'} · ${client.occupation || 'Chưa cập nhật'}`}
+      description={client.occupation || 'Chưa cập nhật nghề nghiệp'}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="tinted" size="sm" asChild>

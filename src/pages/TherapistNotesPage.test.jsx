@@ -26,7 +26,7 @@ describe('TherapistNotesPage — editorial style', () => {
     const html = renderWithRouter(<TherapistNotesPage />)
     expect(html).toContain('border-b border-slate-200')
     expect(html).toContain('Bài nộp')
-    expect(html).toContain('Kết quả quiz')
+    expect(html).not.toContain('Kết quả quiz')
   })
 
   it('KHÔNG dùng Card bao tab switcher (chỉ EditorialTabBar)', () => {

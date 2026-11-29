@@ -23,7 +23,6 @@ import { AdminHowItWorksPage } from '@/pages/AdminHowItWorksPage'
 import { AdminLibraryPage } from '@/pages/AdminLibraryPage'
 import { AdminMonitoringPage } from '@/pages/AdminMonitoringPage'
 import { AdminPartnersPage } from '@/pages/AdminPartnersPage'
-import { AdminQuestionBankPage } from '@/pages/AdminQuestionBankPage'
 import { AdminRateLimitPage } from '@/pages/AdminRateLimitPage'
 import { AdminReportsPage } from '@/pages/AdminReportsPage'
 import { AdminSessionsPage } from '@/pages/AdminSessionsPage'
@@ -238,7 +237,7 @@ export const router = createBrowserRouter([
       { path: 'counselors', element: <AdminCounselorsPage /> },
       { path: 'courses', element: <AdminCoursesPage /> },
       { path: 'courses-marketing', element: <AdminCoursesMarketingPage /> },
-      { path: 'question-bank', element: <AdminQuestionBankPage /> },
+      { path: 'question-bank', element: <Navigate to="/admin/library" replace /> },
       { path: 'articles', element: <AdminArticlesPage /> },
       { path: 'faq', element: <AdminFaqPage /> },
       { path: 'home-videos', element: <AdminHomeVideosPage /> },
