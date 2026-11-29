@@ -78,8 +78,11 @@ describe('learning session room', () => {
     render(<LearningSessionRoom sessionId="s1" />)
     fireEvent.click(screen.getByRole('button', { name: 'Kết thúc phiên' }))
     expect(state.endSession).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận kết thúc' }))
-    expect(state.endSession).toHaveBeenCalledWith({ id: 's1', status: 'completed' })
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận hoàn thành buổi điều trị' }))
+    expect(state.endSession).toHaveBeenCalledWith(
+      { id: 's1', status: 'completed' },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    )
   })
   it('hangs up when an active appointment closes', () => {
     state.room = { ...state.room, canInteract: false, status: 'closed' }

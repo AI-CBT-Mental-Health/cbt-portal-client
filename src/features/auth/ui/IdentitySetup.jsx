@@ -3,11 +3,12 @@ import { useState } from 'react'
 
 import { Button, Input, Label } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
+import { useAuthStore } from '@/stores/authStore'
 
 export function IdentitySetup({ user }) {
   const cache = useQueryClient()
   const [nickname, setNickname] = useState(user.nickname || '')
-  const [code, setCode] = useState(user.uniqueCode || '')
+  const [code, setCode] = useState((user.uniqueCode || '').trim().toLowerCase().replace(/^@/, ''))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function submit(event) {
@@ -15,10 +16,15 @@ export function IdentitySetup({ user }) {
     setBusy(true)
     setError('')
     try {
-      await apiFetch('/account/identity', {
+      const result = await apiFetch('/account/identity', {
         method: 'POST',
         body: { nickname: nickname.trim(), uniqueCode: code.toLowerCase().trim() },
       })
+      if (result.identity) {
+        const savedUser = { ...user, ...result.identity }
+        useAuthStore.getState().setUser(savedUser)
+        cache.setQueryData(['auth', 'me'], savedUser)
+      }
       await cache.invalidateQueries({ queryKey: ['auth', 'me'] })
     } catch (err) {
       setError(err.message || 'Không lưu được danh tính. Vui lòng thử lại.')
@@ -36,7 +42,8 @@ export function IdentitySetup({ user }) {
         <h1 className="text-2xl font-semibold">Chọn danh tính của bạn</h1>
         <p className="text-sm leading-relaxed text-slate-600">
           Client và tham vấn viên chỉ nhìn thấy biệt danh và @id của nhau. Chọn biệt danh không chứa
-          họ tên thật. Bạn cần hoàn tất bước này trước khi sử dụng MIND.
+          họ tên thật. Bạn chỉ cần thiết lập một lần. Biệt danh có thể đổi sau 7 ngày, @id sau 14
+          ngày trong hồ sơ tài khoản.
         </p>
         <div className="space-y-2">
           <Label htmlFor="identity-nickname">Biệt danh</Label>
@@ -56,16 +63,16 @@ export function IdentitySetup({ user }) {
             <Input
               id="identity-code"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => setCode(e.target.value.trim().toLowerCase().replace(/^@/, ''))}
               required
-              pattern="[a-z0-9][a-z0-9._-]{2,31}"
+              pattern="[a-z0-9][a-z0-9._-]{2,30}"
               minLength={3}
-              maxLength={32}
+              maxLength={31}
               aria-describedby="identity-code-help"
             />
           </div>
           <p id="identity-code-help" className="text-xs text-slate-500">
-            3–32 ký tự: chữ thường không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.
+            3–31 ký tự sau dấu @: chữ thường không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.
           </p>
         </div>
         <div className="rounded-lg bg-brand-50 p-4 text-brand-800">

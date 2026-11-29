@@ -76,7 +76,7 @@ export function ClientPickerField({
   }
 
   const selectedLabel = selected
-    ? `${clientDisplayName(selected)}${selected.uniqueCode ? ` · ${selected.uniqueCode}` : ''}`
+    ? `${selected.nickname || clientDisplayName(selected)}${selected.uniqueCode ? ` · ${selected.uniqueCode}` : ''}`
     : (fallbackLabel ?? '')
 
   const triggerLabel = selectedLabel

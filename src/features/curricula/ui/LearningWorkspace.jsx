@@ -17,10 +17,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
+import { AssignmentRubricEditor } from './AssignmentRubricEditor'
 import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonWorksheet } from './LessonWorksheet'
+import { LessonMaterials } from './LessonMaterials'
 import { CancellationInfo } from './ProgramCatalog'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
@@ -85,6 +87,7 @@ export function LearningWorkspace({
   const [assignmentError, setAssignmentError] = useState('')
   const [worksheetTitle, setWorksheetTitle] = useState('')
   const [worksheetDescription, setWorksheetDescription] = useState('')
+  const [worksheetRubric, setWorksheetRubric] = useState([])
   const [assigning, setAssigning] = useState(false)
   const createQuiz = useCreateQuiz()
   const assignQuiz = useAssignQuiz()
@@ -497,10 +500,7 @@ export function LearningWorkspace({
                       className="flex w-full flex-1 items-start gap-4 p-5 text-left transition-colors hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-semibold tabular-nums text-slate-600">
-                        {((sessions.findIndex((item) => item.number === s.number) + 1) /
-                          Math.max(sessions.length, 1)) *
-                          100 <=
-                        enrollment.progress ? (
+                        {isLessonCompleted(s.number) ? (
                           <CheckCircle2 size={18} />
                         ) : (
                           String(s.number).padStart(2, '0')
@@ -613,6 +613,12 @@ export function LearningWorkspace({
                       {!editingLesson && (
                         <>
                           <LessonContent lesson={lesson} />
+                          <LessonMaterials
+                            key={lesson.number}
+                            lesson={lesson}
+                            courseId={curriculum.id}
+                            therapist={therapist}
+                          />
                           <ContextAssistant
                             capability="lesson"
                             resourceId={curriculum.id}
@@ -824,8 +830,17 @@ export function LearningWorkspace({
                                     onChange={(e) => setWorksheetDescription(e.target.value)}
                                   />
                                 </label>
+                                <AssignmentRubricEditor
+                                  value={worksheetRubric}
+                                  onChange={setWorksheetRubric}
+                                />
                                 <Button
-                                  disabled={!worksheetTitle.trim() || !appointment || assigning}
+                                  disabled={
+                                    !worksheetTitle.trim() ||
+                                    !appointment ||
+                                    assigning ||
+                                    worksheetRubric.some((c) => !c.label.trim())
+                                  }
                                   onClick={async () => {
                                     setAssigning(true)
                                     setAssignmentError('')
@@ -836,6 +851,7 @@ export function LearningWorkspace({
                                           clientId: client.id,
                                           title: worksheetTitle,
                                           description: worksheetDescription,
+                                          rubric: worksheetRubric,
                                           sessionId: appointment.id,
                                           dueDate: dueDate ? dueDate.slice(0, 10) : null,
                                           allowLateSubmission,
@@ -845,6 +861,7 @@ export function LearningWorkspace({
                                       setComposing(false)
                                       setWorksheetTitle('')
                                       setWorksheetDescription('')
+                                      setWorksheetRubric([])
                                     } catch (error) {
                                       setAssignmentError(error.message)
                                     } finally {
@@ -998,24 +1015,6 @@ function LessonContent({ lesson }) {
           />
         ) : (
           <p className="text-sm text-slate-500">Kế hoạch can thiệp đang được chuẩn bị.</p>
-        )}
-      </section>
-      <section className="cbt-surface p-6">
-        <h3 className="mb-4 font-semibold">Tài liệu trị liệu</h3>
-        {lesson.materials.map((m) => (
-          <a
-            key={m.url}
-            href={/^https?:\/\//.test(m.url) ? m.url : undefined}
-            target="_blank"
-            rel="noreferrer"
-            className="mb-2 flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-brand-800"
-          >
-            <FileText size={17} />
-            {m.name}
-          </a>
-        ))}
-        {!lesson.materials.length && (
-          <p className="text-sm text-slate-500">Chưa có tài liệu đính kèm.</p>
         )}
       </section>
     </div>

@@ -39,8 +39,8 @@ describe('viewRange — phạm vi theo view', () => {
 
   it('month: rộng hơn tuần, phủ cả đầu và cuối tháng', () => {
     const { start, end } = viewRange(new Date(2026, 10, 12), 'month')
-    expect(start.getDate()).toBe(5)
-    expect(end.getDate()).toBe(24)
+    expect(start).toEqual(new Date(2026, 9, 26))
+    expect(end).toEqual(new Date(2026, 11, 7))
   })
 })
 

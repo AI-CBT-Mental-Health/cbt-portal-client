@@ -80,7 +80,13 @@ function NextSessionTile({ session, isLoading }) {
         </p>
       )}
       <Button asChild variant="tinted" size="sm" className="self-start rounded-full">
-        <Link to="/therapist/schedule">
+        <Link
+          to={
+            session
+              ? `/therapist/schedule?date=${new Date(session.scheduledAt).getFullYear()}-${String(new Date(session.scheduledAt).getMonth() + 1).padStart(2, '0')}-${String(new Date(session.scheduledAt).getDate()).padStart(2, '0')}&view=day&sessionId=${encodeURIComponent(session.id)}`
+              : '/therapist/schedule'
+          }
+        >
           Mở lịch hẹn
           <ChevronRight aria-hidden="true" />
         </Link>

@@ -4,7 +4,12 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { downloadIcs, exportSummary, groupByDate, toIcs } from '@/features/schedule/domain/icsExporter'
+import {
+  downloadIcs,
+  exportSummary,
+  groupByDate,
+  toIcs,
+} from '@/features/schedule/domain/icsExporter'
 
 const SAMPLE = [
   {
@@ -92,6 +97,12 @@ describe('toIcs', () => {
     expect(ics).toContain('URL:https://meet.example.com/abc')
   })
 
+  it('exports expanded recurring appointments without creating an infinite weekly series', () => {
+    const ics = toIcs([{ ...SAMPLE[0], recurringRuleId: 'rule-1' }])
+    expect(ics).not.toContain('RRULE:')
+    expect(ics).toContain('DTSTART:20261005T020000Z')
+  })
+
   it('handles empty sessions array', () => {
     const ics = toIcs([])
     expect(ics).toContain('BEGIN:VCALENDAR')
@@ -109,7 +120,9 @@ describe('groupByDate', () => {
   it('groups sessions by date', () => {
     const groups = groupByDate(SAMPLE)
     expect(groups.size).toBe(2) // 2 unique dates
-    expect(groups.get(SAMPLE[0].scheduledAt ? new Date(SAMPLE[0].scheduledAt).toDateString() : '')).toHaveLength(2)
+    expect(
+      groups.get(SAMPLE[0].scheduledAt ? new Date(SAMPLE[0].scheduledAt).toDateString() : ''),
+    ).toHaveLength(2)
   })
 })
 

@@ -17,7 +17,11 @@ vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useAssignQuiz: () => ({ mutateAsync: vi.fn() }),
   useCreateQuiz: () => ({ mutateAsync: vi.fn() }),
 }))
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }))
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQuery: () => ({ data: { materials: [] } }),
+  useMutation: () => ({ mutate: vi.fn() }),
+}))
 
 vi.mock('@/features/handouts/data/useHandouts', () => ({
   useHandouts: () => ({ data: { handouts: [] } }),
@@ -114,7 +118,8 @@ describe('learning workspace actions', () => {
   it('shows materials and changes appointment rooms', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
-    expect(screen.getByRole('link', { name: 'Tài liệu' }).href).toBe('https://example.org/a')
+    expect(screen.getByRole('button', { name: '1. Tài liệu' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Tải xuống/ }).href).toBe('https://example.org/a')
     fireEvent.click(screen.getByRole('button', { name: 'Phòng phiên' }))
     expect(screen.getByText('Phòng s2')).toBeTruthy()
     HTMLElement.prototype.scrollIntoView = vi.fn()

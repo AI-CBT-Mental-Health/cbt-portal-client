@@ -31,8 +31,8 @@ describe('DateNavigator — Apple Calendar toolbar', () => {
     expect(html).toContain('Hôm nay')
   })
 
-  it('ẩn prev/next ở view danh sách (danh sách không theo khoảng ngày)', () => {
+  it('cho phép chuyển khoảng ngày trong danh sách', () => {
     const html = renderToString(<DateNavigator {...props} view="list" />)
-    expect(html).not.toContain('aria-label="Trước"')
+    expect(html).toContain('aria-label="Trước"')
   })
 })

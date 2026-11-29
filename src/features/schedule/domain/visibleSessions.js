@@ -10,7 +10,12 @@
  * cuối khoảng sẽ bị loại khi mốc kết thúc mang giờ hiện tại (vd 18:20).
  */
 
-import { addDays, startOfDay, startOfWeek } from '@/features/schedule/domain/calendarUtils'
+import {
+  addDays,
+  monthGrid,
+  startOfDay,
+  startOfWeek,
+} from '@/features/schedule/domain/calendarUtils'
 
 /**
  * Khoảng thời gian hiển thị của 1 view.
@@ -42,7 +47,8 @@ export function viewRange(date, view) {
     return { start, end: addDays(start, 1) }
   }
   if (view === 'month') {
-    return { start: startOfDay(addDays(date, -7)), end: startOfDay(addDays(date, 42)) }
+    const start = monthGrid(date)[0]
+    return { start, end: addDays(start, 42) }
   }
   return { start: startOfDay(addDays(date, -30)), end: startOfDay(addDays(date, 90)) }
 }

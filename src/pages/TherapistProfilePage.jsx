@@ -1,6 +1,7 @@
 import { Award, Briefcase, GraduationCap, Shield, Sparkles, Star, Users, Video } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+
 import {
   parseCurrencyInput,
   sanitizeLegacyList,
@@ -27,6 +28,7 @@ import {
   useAccountProfile,
   useUpdateAccountProfile,
 } from '@/features/account/data/useAccountProfile'
+import { IdentityEditor } from '@/features/account/ui/IdentityEditor'
 import {
   useCounselors,
   useMyCounselorProfile,
@@ -208,6 +210,7 @@ export function TherapistProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
+      <IdentityEditor />
       <EditorialHero
         className="max-w-none"
         title="Hồ sơ"

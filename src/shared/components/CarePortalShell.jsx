@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Bell, ChevronRight, HeartHandshake, Menu, Search, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Sheet,
   SheetContent,
@@ -13,6 +14,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { apiFetch } from '@/core/http/httpClient'
+import { notificationTitle } from '@/features/notification-preferences/data/notificationLabels'
 import { MegaMenu } from '@/shared/components/MegaMenu'
 import { UserAvatarDropdown } from '@/shared/components/UserAvatarDropdown'
 
@@ -36,7 +38,13 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
   const root = therapist ? '/therapist' : '/client'
   const links = therapist ? THERAPIST_LINKS : CLIENT_LINKS
   const navigate = useNavigate()
-  const { data: notifications } = useQuery({
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const {
+    data: notifications,
+    isLoading: notificationsLoading,
+    isError: notificationsError,
+    refetch: reloadNotifications,
+  } = useQuery({
     queryKey: ['notifications', 'inbox'],
     queryFn: () => apiFetch('/notifications/inbox'),
     refetchInterval: 30000,
@@ -70,7 +78,11 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
       </div>
       <header className="care-header">
         <div className="care-container flex min-h-[76px] items-center gap-5">
-          <NavLink to={`${root}/dashboard`} aria-label="MIND — Trang chính" className="shrink-0">
+          <NavLink
+            to={`${root}/dashboard`}
+            aria-label="MIND — Trang chính"
+            className="care-logo-frame shrink-0"
+          >
             <img
               src="/images/header-logo.png"
               alt=""
@@ -109,17 +121,77 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
             </button>
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
-            <NavLink to={`${root}/notifications`} aria-label="Thông báo" className="care-icon-link">
-              <Bell size={20} aria-hidden="true" />
-              {unreadCount > 0 && (
-                <span
-                  className="rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white"
-                  aria-label={`${unreadCount} thông báo chưa đọc`}
+            <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+              <PopoverTrigger asChild>
+                <button type="button" aria-label="Thông báo" className="care-icon-link relative">
+                  <Bell size={20} aria-hidden="true" />
+                  {unreadCount > 0 && (
+                    <span
+                      className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white"
+                      aria-label={`${unreadCount} thông báo chưa đọc`}
+                    >
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                sideOffset={10}
+                aria-label="Thông báo gần đây"
+                className="w-[min(380px,calc(100vw-24px))] gap-0 overflow-hidden rounded-2xl p-0"
+              >
+                <div className="border-b border-slate-200 px-4 py-3">
+                  <h2 className="font-semibold">Thông báo</h2>
+                  <p className="mt-1 text-xs text-slate-500">{unreadCount} thông báo chưa đọc</p>
+                </div>
+                <div className="max-h-[min(420px,60dvh)] overflow-y-auto overscroll-contain">
+                  {notificationsLoading ? (
+                    <p role="status" className="p-5">
+                      Đang tải thông báo…
+                    </p>
+                  ) : notificationsError ? (
+                    <div className="space-y-2 p-5">
+                      <p role="alert">Không tải được thông báo.</p>
+                      <Button variant="outline" size="sm" onClick={() => reloadNotifications()}>
+                        Thử lại
+                      </Button>
+                    </div>
+                  ) : notifications?.items?.length ? (
+                    <ul className="divide-y divide-slate-100">
+                      {notifications.items.slice(0, 6).map((item) => (
+                        <li
+                          key={item.id}
+                          className={`px-4 py-3 ${item.readAt ? '' : 'bg-brand-50/60'}`}
+                        >
+                          <p className="flex items-start gap-2 text-sm font-medium">
+                            {!item.readAt && (
+                              <span
+                                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600"
+                                aria-label="Chưa đọc"
+                              />
+                            )}
+                            {notificationTitle(item.eventType)}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {new Date(item.createdAt).toLocaleString('vi-VN')}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="p-6 text-center text-slate-500">Chưa có thông báo mới.</p>
+                  )}
+                </div>
+                <Link
+                  to={`${root}/notifications`}
+                  onClick={() => setNotificationsOpen(false)}
+                  className="border-t border-slate-200 px-4 py-3 text-center text-sm font-semibold text-brand-700 hover:bg-brand-50"
                 >
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </NavLink>
+                  Xem tất cả thông báo
+                </Link>
+              </PopoverContent>
+            </Popover>
             <UserAvatarDropdown
               user={user}
               role={role}

@@ -26,6 +26,8 @@ export function toSubmission(exercise) {
     id: exercise.id,
     client: exercise.clientName || FALLBACK_CLIENT_NAME,
     clientId: exercise.clientId,
+    sessionId: exercise.sessionId,
+    sessionNumber: exercise.sessionNumber,
     handoutId,
     title: exercise.title,
     submittedAt: exercise.submittedAt,

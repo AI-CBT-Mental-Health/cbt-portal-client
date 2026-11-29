@@ -21,7 +21,7 @@ const VIEW_TABS = [
 ]
 
 export function DateNavigator({ onPrev, onNext, onToday, view, onViewChange }) {
-  const paged = view !== 'list'
+  const paged = true
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">

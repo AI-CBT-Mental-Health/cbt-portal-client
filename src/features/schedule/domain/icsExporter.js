@@ -92,10 +92,6 @@ export function toIcs(sessions, options = {}) {
       }
       lines.push(`STATUS:${statusMap[s.status] || 'CONFIRMED'}`)
     }
-    if (s.recurringRuleId) {
-      // Note: full RRULE expansion is non-trivial; embed a generic RRULE hint
-      lines.push(`RRULE:FREQ=WEEKLY`)
-    }
     lines.push('END:VEVENT')
   }
 

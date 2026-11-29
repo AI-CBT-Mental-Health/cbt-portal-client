@@ -76,7 +76,7 @@ describe('TherapistDashboardPage — Apple HIG', () => {
     expect(html).toContain('09:00')
     expect(html).toContain('Chat ẩn danh')
     expect(html).toContain(' · 50 phút')
-    expect(html).toContain('href="/therapist/schedule"')
+    expect(html).toContain('href="/therapist/schedule?date=2026-10-13&amp;view=day&amp;sessionId=')
     expect(html.indexOf('Buổi hẹn tiếp theo')).toBeLessThan(
       html.indexOf('Khách hàng đang theo dõi'),
     )
@@ -113,7 +113,7 @@ describe('TherapistDashboardPage — Apple HIG', () => {
 
   it('hành động là shadcn Button (tinted capsule) bọc Link', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
-    expect(html).toMatch(/<a[^>]*bg-brand-600\/10[^>]*href="\/therapist\/schedule"/)
+    expect(html).toMatch(/<a[^>]*bg-brand-600\/10[^>]*href="\/therapist\/schedule\?date=/)
     expect(html).not.toMatch(/<button[^>]*>Mở lịch hẹn/)
     expect(html).toContain('Tạo gợi ý AI')
   })

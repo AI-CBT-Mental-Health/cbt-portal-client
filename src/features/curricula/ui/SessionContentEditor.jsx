@@ -76,6 +76,58 @@ export function SessionContentEditor({ session, onChange }) {
           value={materials}
           onChange={(items) => onChange({ materials: items.slice(0, MAX_MATERIALS) })}
         />
+        {materials.map((material, index) => (
+          <div key={material.id} className="space-y-2 rounded-lg border p-3">
+            <p className="text-sm font-medium">
+              {index + 1}. {material.name}
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={index === 0}
+                className="cbt-action"
+                onClick={() =>
+                  onChange({
+                    materials: materials.map((m, i) =>
+                      i === index - 1 ? material : i === index ? materials[index - 1] : m,
+                    ),
+                  })
+                }
+              >
+                Đưa lên
+              </button>
+              <button
+                type="button"
+                disabled={index === materials.length - 1}
+                className="cbt-action"
+                onClick={() =>
+                  onChange({
+                    materials: materials.map((m, i) =>
+                      i === index + 1 ? material : i === index ? materials[index + 1] : m,
+                    ),
+                  })
+                }
+              >
+                Đưa xuống
+              </button>
+            </div>
+            <label className="block text-sm">
+              Hướng dẫn học liệu
+              <textarea
+                maxLength={2000}
+                className="mt-1 w-full rounded border p-2"
+                value={material.instructions || ''}
+                onChange={(event) =>
+                  onChange({
+                    materials: materials.map((m) =>
+                      m.id === material.id ? { ...m, instructions: event.target.value } : m,
+                    ),
+                  })
+                }
+              />
+            </label>
+          </div>
+        ))}
       </div>
     </div>
   )

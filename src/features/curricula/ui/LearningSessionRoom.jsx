@@ -80,9 +80,14 @@ export function LearningSessionRoom({ sessionId }) {
               <div className="flex gap-2">
                 <Button
                   disabled={updateSession.isPending}
-                  onClick={() => updateSession.mutate({ id: sessionId, status: 'completed' })}
+                  onClick={() =>
+                    updateSession.mutate(
+                      { id: sessionId, status: 'completed' },
+                      { onSuccess: () => setConfirmEnd(false) },
+                    )
+                  }
                 >
-                  Xác nhận kết thúc
+                  {updateSession.isPending ? 'Đang xác nhận…' : 'Xác nhận hoàn thành buổi điều trị'}
                 </Button>
                 <Button
                   variant="outline"
@@ -104,6 +109,11 @@ export function LearningSessionRoom({ sessionId }) {
             </p>
           )}
         </div>
+      )}
+      {updateSession.isSuccess && (
+        <p role="status" className="p-4 text-emerald-700">
+          Đã xác nhận hoàn thành buổi điều trị.
+        </p>
       )}
       {!room.canInteract && !emptyRoom && room.status !== 'scheduled' && (
         <p className="flex items-center gap-2 bg-slate-50 p-4 text-sm text-slate-500">

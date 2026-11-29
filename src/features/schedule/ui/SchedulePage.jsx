@@ -59,7 +59,7 @@ import {
 } from '@/features/schedule/domain/calendarUtils'
 import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
 import { downloadIcs } from '@/features/schedule/domain/icsExporter'
-import { visibleSessions } from '@/features/schedule/domain/visibleSessions'
+import { viewRange, visibleSessions } from '@/features/schedule/domain/visibleSessions'
 import { getCurrentUser } from '@/stores/authStore'
 
 /** Giờ mặc định khi bấm 1 ngày ở view Tháng (ô tháng không có khung giờ). */
@@ -68,13 +68,43 @@ const DEFAULT_CREATE_HOUR = 9
 const DEFAULT_DURATION_MIN = 50
 
 export function SchedulePage() {
-  const [context] = useSearchParams()
-  const { sessions: allSessions, isLoading } = useScheduleSessions()
+  const [context, setContext] = useSearchParams()
+  const view = ['month', 'week', 'day', 'list'].includes(context.get('view'))
+    ? context.get('view')
+    : 'week'
+  const requestedDate = context.get('date')
+  const date = useMemo(() => {
+    const parsed = requestedDate ? new Date(`${requestedDate}T12:00:00`) : new Date()
+    return Number.isNaN(parsed.getTime()) ? new Date() : parsed
+  }, [requestedDate])
+  const navigateCalendar = (nextDate, nextView = view) => {
+    const params = new URLSearchParams(context)
+    params.set(
+      'date',
+      `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}-${String(nextDate.getDate()).padStart(2, '0')}`,
+    )
+    params.set('view', nextView)
+    params.delete('sessionId')
+    setContext(params)
+  }
+  const setDate = (value) => navigateCalendar(value)
+  const setView = (value) => navigateCalendar(date, value)
+  const range = viewRange(date, view)
+  const {
+    sessions: allSessions,
+    isLoading,
+    isError,
+  } = useScheduleSessions({
+    from: range.start.toISOString(),
+    to: new Date(range.end.getTime() - 1).toISOString(),
+  })
   const { data: rulesData } = useRecurringRules()
-  const [view, setView] = useState('week')
-  const [date, setDate] = useState(() => new Date())
   const [selectedSession, setSelectedSession] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const requestedSessionId = context.get('sessionId')
+  const linkedSession = requestedSessionId
+    ? allSessions.find((session) => session.id === requestedSessionId)
+    : null
   const [dismissedConflicts, setDismissedConflicts] = useState(new Set())
   // Draft của buổi hẹn đang soạn (tạo từ ô trống trên lịch). Tách khỏi
   // `selectedSession` vì 2 trạng thái khác nhau: 1 cái là buổi CÓ SẴN (sửa/xem),
@@ -115,12 +145,14 @@ export function SchedulePage() {
     if (view === 'month') setDate(addMonths(date, -1))
     else if (view === 'week') setDate(addWeeks(date, -1))
     else if (view === 'day') setDate(addDays(date, -1))
+    else setDate(addMonths(date, -1))
   }
 
   const handleNext = () => {
     if (view === 'month') setDate(addMonths(date, 1))
     else if (view === 'week') setDate(addWeeks(date, 1))
     else if (view === 'day') setDate(addDays(date, 1))
+    else setDate(addMonths(date, 1))
   }
 
   const handleToday = () => setDate(new Date())
@@ -287,6 +319,13 @@ export function SchedulePage() {
     />
   )
 
+  if (isError)
+    return (
+      <p role="alert" className="p-6 text-rose-700">
+        Không tải được lịch hẹn. Vui lòng tải lại trang.
+      </p>
+    )
+
   if (isLoading) {
     return (
       <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
@@ -302,6 +341,11 @@ export function SchedulePage() {
     <div className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
       {title}
 
+      {requestedSessionId && !allSessions.some((session) => session.id === requestedSessionId) && (
+        <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-800">
+          Không tìm thấy buổi hẹn trong khoảng ngày này hoặc bạn không có quyền xem.
+        </p>
+      )}
       <ScheduleAssistant
         onAccept={(draft) => {
           setCreateDraft({
@@ -408,12 +452,17 @@ export function SchedulePage() {
       </section>
 
       <SessionDetailModal
-        open={modalOpen}
+        open={modalOpen || !!linkedSession}
         onClose={() => {
           setModalOpen(false)
           setCreateDraft(null)
+          if (requestedSessionId) {
+            const params = new URLSearchParams(context)
+            params.delete('sessionId')
+            setContext(params, { replace: true })
+          }
         }}
-        session={createDraft ?? selectedSession}
+        session={createDraft ?? linkedSession ?? selectedSession}
         allSessions={allSessions}
         onSave={createDraft ? handleCreate : handleSave}
         onDelete={handleDelete}

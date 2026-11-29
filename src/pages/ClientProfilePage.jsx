@@ -16,6 +16,7 @@ import {
   useAccountProfile,
   useUpdateAccountProfile,
 } from '@/features/account/data/useAccountProfile'
+import { IdentityEditor } from '@/features/account/ui/IdentityEditor'
 import { ProfileHero } from '@/features/account/ui/ProfileHero'
 
 const EMPTY_FORM = {
@@ -137,6 +138,7 @@ export function ClientProfilePage() {
   const updateProfile = useUpdateAccountProfile()
   const push = useToastStore((state) => state.push)
   const [draft, setDraft] = useState(null)
+  const [now] = useState(() => Date.now())
   const form =
     draft ??
     (profile
@@ -190,7 +192,10 @@ export function ClientProfilePage() {
 
   return (
     <div className="care-profile-page mx-auto grid w-full max-w-6xl items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-      <ProfileHero profile={profile} />
+      <div className="space-y-6">
+        <ProfileHero profile={profile} />
+        <IdentityEditor />
+      </div>
       <form onSubmit={submit} className="space-y-6">
         <section className="cbt-surface cbt-reveal space-y-5 p-6 sm:p-8">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em] text-slate-900">
@@ -218,6 +223,7 @@ export function ClientProfilePage() {
               <Label htmlFor="profile-nickname">Biệt danh (hiển thị trong hộp chat)</Label>
               <Input
                 id="profile-nickname"
+                disabled={Boolean(profile.nicknameChangeAvailableAt && new Date(profile.nicknameChangeAvailableAt).getTime() > now)}
                 maxLength={100}
                 placeholder="Ví dụ: Bông"
                 value={form.nickname}

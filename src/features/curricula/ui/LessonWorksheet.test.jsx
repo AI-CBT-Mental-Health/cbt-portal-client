@@ -43,11 +43,14 @@ describe('LessonWorksheet rich submissions', () => {
     fireEvent.change(screen.getByRole('textbox'), {
       target: { value: '<p><strong>Bài làm</strong></p><script>alert(1)</script>' },
     })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Nộp bài tập' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Nộp bài tập' }))
-    await waitFor(() => expect(request).toHaveBeenCalled())
-    const body = request.mock.calls.at(-1)[1].body
-    expect(body.answer.html).toBe('<p><strong>Bài làm</strong></p>')
-    expect(body.answer.text).toContain('Bài làm')
+    await waitFor(() =>
+      expect(request.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(true),
+    )
+    const body = request.mock.calls.find(([, options]) => options?.method === 'POST')[1].body
+    expect(body.html).toBe('<p><strong>Bài làm</strong></p>')
+    expect(body.text).toContain('Bài làm')
   })
   it('renders submitted formatting without editable controls or unsafe HTML', () => {
     open({

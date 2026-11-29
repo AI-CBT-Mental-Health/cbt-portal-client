@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientCurriculumPage } from './ClientCurriculumPage'
 
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }))
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQuery: () => ({ data: { materials: [] } }),
+  useMutation: () => ({ mutate: vi.fn() }),
+}))
 vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useAssignQuiz: () => ({ mutateAsync: vi.fn() }),
   useCreateQuiz: () => ({ mutateAsync: vi.fn() }),

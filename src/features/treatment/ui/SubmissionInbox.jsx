@@ -26,6 +26,8 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { VersionedSubmissionReview } from './VersionedSubmissionReview'
+
 import { useToastStore } from '@/app/providers/toastStore'
 import {
   Badge,
@@ -52,6 +54,7 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
   const [tab, setTab] = useState('pending')
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
+  const [sessionFilter, setSessionFilter] = useState('')
   const { submissions: allSubmissions, isLoading, isError, refetch } = useSubmissions()
   const submissions = allSubmissions.filter(
     (s) => (!clientId || s.clientId === clientId) && (!exerciseIds || exerciseIds.includes(s.id)),
@@ -62,7 +65,9 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
   const filtered = submissions.filter((s) => {
     if (tab === 'pending' && s.status !== 'pending') return false
     if (tab === 'graded' && s.status !== 'graded') return false
-    if (search && !s.client.toLowerCase().includes(search.toLowerCase())) return false
+    if (sessionFilter && String(s.sessionNumber ?? '') !== sessionFilter) return false
+    if (search && !`${s.client} ${s.title}`.toLowerCase().includes(search.toLowerCase()))
+      return false
     return true
   })
 
@@ -122,6 +127,31 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
               { id: 'all', label: `Tất cả · ${submissions.length}` },
             ]}
           />
+          {exerciseIds === undefined && (
+            <label className="text-sm">
+              Buổi{' '}
+              <select
+                className="rounded border p-2"
+                value={sessionFilter}
+                onChange={(event) => setSessionFilter(event.target.value)}
+              >
+                <option value="">Tất cả buổi</option>
+                {[
+                  ...new Set(
+                    submissions
+                      .map((item) => item.sessionNumber)
+                      .filter((number) => number != null),
+                  ),
+                ]
+                  .sort((a, b) => a - b)
+                  .map((number) => (
+                    <option key={number} value={number}>
+                      Buổi {number}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
           <div className="relative min-w-[200px] max-w-xs flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
             <Input
@@ -184,12 +214,38 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
 
         {/* Detail — key bắt buộc để reset state khi đổi người (bug P0) */}
         <div className="min-w-0">
+          {selected && (
+            <nav aria-label="Chuyển bài nộp" className="mb-3 flex justify-between gap-2">
+              <Button
+                variant="outline"
+                disabled={filtered.indexOf(selected) <= 0}
+                onClick={() => setSelectedId(filtered[filtered.indexOf(selected) - 1].id)}
+              >
+                Bài trước
+              </Button>
+              <span className="text-sm">
+                {filtered.indexOf(selected) + 1}/{filtered.length}
+              </span>
+              <Button
+                variant="outline"
+                disabled={filtered.indexOf(selected) >= filtered.length - 1}
+                onClick={() => setSelectedId(filtered[filtered.indexOf(selected) + 1].id)}
+              >
+                Bài tiếp
+              </Button>
+            </nav>
+          )}
           {selected ? (
-            <SubmissionDetail
+            <VersionedSubmissionReview
               key={selected.id}
-              submission={selected}
-              onSave={saveGrade}
-              isSaving={gradeMutation.isPending}
+              exerciseId={selected.id}
+              legacy={
+                <SubmissionDetail
+                  submission={selected}
+                  onSave={saveGrade}
+                  isSaving={gradeMutation.isPending}
+                />
+              }
             />
           ) : (
             <Card>

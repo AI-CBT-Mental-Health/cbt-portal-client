@@ -998,6 +998,9 @@
 .course-module-list {
   display: grid;
   gap: 16px;
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .course-module-list > li {
   border-radius: 8px;
@@ -1532,8 +1535,25 @@
 .care-course-mode .care-header > .care-container {
   min-height: 76px;
 }
-.care-course-mode .care-portal-logo {
-  height: 56px;
+.care-logo-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 168px;
+  height: 76px;
+  overflow: hidden;
+}
+.care-logo-frame .care-portal-logo,
+.care-course-mode .care-logo-frame .care-portal-logo {
+  width: 240px;
+  max-width: none;
+  height: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 639px) {
+  .care-logo-frame { width: 120px; height: 64px; }
+  .care-logo-frame .care-portal-logo,
+  .care-course-mode .care-logo-frame .care-portal-logo { width: 190px; }
 }
 .care-course-mode .care-main {
   background: #f3f5f9;

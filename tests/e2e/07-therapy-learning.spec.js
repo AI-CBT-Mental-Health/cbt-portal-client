@@ -11,6 +11,151 @@ const lesson = (number, title) => ({
   lessonPlan: '<p>Nội dung học liệu an toàn</p>',
 })
 
+test('Lịch ngày 20/12 hiển thị trong cả bốn chế độ và liên kết chi tiết', async ({ page }) => {
+  const session = {
+    id: 'schedule-dec20',
+    counselorId: 'therapist-calendar',
+    clientId: 'client-calendar',
+    clientName: 'Khách kiểm thử',
+    title: 'KIỂM THỬ SOAP',
+    status: 'scheduled',
+    scheduledAt: '2026-12-20T09:00:00.000Z',
+    durationMin: 50,
+  }
+  await page.route('**/api/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    let body = {}
+    if (path.endsWith('/auth/me'))
+      body = {
+        id: 'therapist-calendar',
+        role: 'therapist',
+        nickname: 'Tham vấn viên',
+        identityConfirmedAt: '2026-11-27T01:00:00Z',
+      }
+    else if (path.endsWith('/schedule/sessions')) {
+      const query = new URL(route.request().url()).searchParams
+      expect(new Date(query.get('from')).getTime()).toBeLessThanOrEqual(
+        new Date(session.scheduledAt).getTime(),
+      )
+      expect(new Date(query.get('to')).getTime()).toBeGreaterThanOrEqual(
+        new Date(session.scheduledAt).getTime(),
+      )
+      body = { sessions: [session], nextCursor: null }
+    } else if (path.endsWith('/schedule/recurring-rules')) body = { recurringRules: [] }
+    else if (path.endsWith('/curricula')) body = { curricula: [] }
+    else if (path.endsWith('/clients')) body = { clients: [] }
+    await route.fulfill({ json: body })
+  })
+  for (const view of ['month', 'week', 'day', 'list']) {
+    await page.goto(`/therapist/schedule?date=2026-12-20&view=${view}`)
+    await expect(page.getByText('KIỂM THỬ SOAP', { exact: true }).first()).toBeVisible()
+  }
+  await page.goto('/therapist/schedule?date=2026-12-20&view=day&sessionId=schedule-dec20')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('KIỂM THỬ SOAP', { exact: true })).toBeVisible()
+})
+
+test('Chuông mở bảng nhỏ, badge ở góc trên phải và Xem tất cả mở trang thông báo', async ({
+  page,
+}) => {
+  await page.route('**/api/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    let body = {}
+    if (path.endsWith('/auth/me'))
+      body = {
+        id: 'bell-therapist',
+        role: 'therapist',
+        nickname: 'Tham vấn viên',
+        identityConfirmedAt: '2026-11-27T01:00:00Z',
+      }
+    else if (path.endsWith('/notifications/inbox'))
+      body = {
+        items: [
+          {
+            id: 'bell-one',
+            eventType: 'session_confirmed',
+            createdAt: '2026-11-29T01:00:00Z',
+            readAt: null,
+          },
+        ],
+      }
+    else if (path.endsWith('/exercises')) body = { exercises: [] }
+    await route.fulfill({ json: body })
+  })
+  await page.goto('/therapist/notes')
+  const bell = page.getByRole('button', { name: 'Thông báo', exact: true })
+  const badge = page.getByLabel('1 thông báo chưa đọc', { exact: true })
+  await expect(badge).toBeVisible()
+  const bellBox = await bell.boundingBox()
+  const badgeBox = await badge.boundingBox()
+  expect(badgeBox.y).toBeLessThan(bellBox.y + bellBox.height / 2)
+  expect(badgeBox.x).toBeGreaterThan(bellBox.x + bellBox.width / 2)
+  await bell.click()
+  await expect(page.getByRole('dialog', { name: 'Thông báo gần đây' })).toBeVisible()
+  await expect(page).toHaveURL(/\/therapist\/notes$/)
+  await page.getByRole('link', { name: 'Xem tất cả thông báo' }).click()
+  await expect(page).toHaveURL(/\/therapist\/notifications$/)
+  await expect(page.getByRole('dialog', { name: 'Thông báo gần đây' })).toHaveCount(0)
+})
+
+test('Chấm bài theo tiêu chí: lưu nháp và công bố đúng phiên bản', async ({ page }) => {
+  let review = null
+  await page.route('**/api/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    let body = {}
+    if (path.endsWith('/auth/me'))
+      body = {
+        id: 'reviewer',
+        role: 'therapist',
+        nickname: 'Tham vấn viên',
+        identityConfirmedAt: '2026-11-27T01:00:00Z',
+      }
+    else if (path.endsWith('/exercises'))
+      body = {
+        exercises: [
+          {
+            id: 'review-exercise',
+            clientId: 'client-review',
+            clientName: 'Khách kiểm thử',
+            title: 'Bài thực hành kiểm thử',
+            status: review?.action === 'publish' ? 'graded' : 'submitted',
+            answer: { text: 'Nội dung bài làm kiểm thử' },
+            submittedAt: '2026-11-29T01:00:00Z',
+            gradeScore: 75,
+          },
+        ],
+      }
+    else if (path.endsWith('/work/review')) {
+      review = route.request().postDataJSON()
+      expect(review.version).toBe(1)
+      body = { saved: true }
+    } else if (path.endsWith('/review-exercise/work'))
+      body = {
+        rubric: [{ id: 'effort', label: 'Mức độ thực hành', maxScore: 20 }],
+        files: [],
+        versions: [
+          {
+            id: 'version-one',
+            version: 1,
+            submittedAt: '2026-11-29T01:00:00Z',
+            answer: { text: 'Nội dung bài làm kiểm thử', attachments: [] },
+            review,
+          },
+        ],
+      }
+    await route.fulfill({ json: body })
+  })
+  await page.goto('/therapist/notes')
+  await expect(page.getByText('Nội dung bài làm kiểm thử', { exact: true })).toBeVisible()
+  await page.getByRole('spinbutton', { name: /Mức độ thực hành/ }).fill('15')
+  await page.getByRole('textbox', { name: 'Nhận xét chung' }).fill('Đã thực hành đầy đủ')
+  await expect(page.getByText('Tổng: 75/100')).toBeVisible()
+  await page.getByRole('button', { name: 'Lưu nháp', exact: true }).click()
+  await expect.poll(() => review?.action).toBe('draft')
+  await page.getByRole('button', { name: 'Công bố kết quả', exact: true }).click()
+  await expect.poll(() => review?.action).toBe('publish')
+})
+
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
@@ -19,7 +164,12 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport)
-    const user = { id: 'c-scroll', role: 'client', nickname: 'Khách hàng' }
+    const user = {
+      id: 'c-scroll',
+      role: 'client',
+      nickname: 'Khách hàng',
+      identityConfirmedAt: '2026-11-27T01:00:00Z',
+    }
     await page.route('**/api/v1/**', async (route) => {
       const path = new URL(route.request().url()).pathname
       let body = {}
@@ -54,8 +204,7 @@ for (const viewport of [
       await route.fulfill({ json: body })
     })
     await page.goto('/client/sessions/courses/scroll-course?tab=library')
-    const sessions = page.getByRole('region', { name: 'Danh sách buổi học' })
-    const exercises = page.getByRole('region', { name: 'Bài tập và ôn tập của buổi' })
+    const sessions = page.getByRole('region', { name: 'Danh sách phiên điều trị' })
     const assertScrollable = async (region) => {
       expect(
         await region.evaluate((el) => {
@@ -67,17 +216,11 @@ for (const viewport of [
     }
     await expect(sessions).toBeVisible()
     await assertScrollable(sessions)
-    await expect(page.getByText('Mẫu thực hành 21', { exact: true })).toBeAttached()
-    await assertScrollable(exercises)
-    await exercises.evaluate((el) => {
-      el.scrollTop = 0
-    })
-    await page.getByRole('tab', { name: 'Ôn tập nhanh' }).click()
-    await page.getByRole('button', { name: /Bắt đầu ôn tập/ }).click()
-    await expect(
-      page.getByRole('list', { name: 'Câu hỏi quiz' }).locator(':scope > li'),
-    ).toHaveCount(5)
-    await assertScrollable(exercises)
+    if (viewport.width < 768) await page.getByRole('button', { name: /Dàn ý chương trình/ }).click()
+    await page.getByRole('button', { name: 'Chuyển đến buổi 20', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Buổi học 20', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Bài tập trị liệu', exact: true }).click()
+    await expect(page.getByRole('region', { name: 'Bài tập trị liệu của phiên' })).toBeVisible()
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true)
@@ -118,6 +261,7 @@ for (const viewport of [
           id: role === 'client' ? 'c-flow' : role === 'therapist' ? 't-flow' : 's-flow',
           role,
           nickname: 'Người dùng',
+          identityConfirmedAt: '2026-11-27T01:00:00Z',
         }
       else if (path.endsWith('/auth/csrf')) body = { csrfToken: 'test-token' }
       else if (path.endsWith('/sessions/learning/c-flow'))
@@ -208,6 +352,7 @@ for (const viewport of [
       role: 'therapist',
       nickname: 'Tham vấn viên',
       fullName: 'Tham vấn viên',
+      identityConfirmedAt: '2026-11-27T01:00:00Z',
     }
     let title = 'Trầm cảm'
     const payload = () => ({
@@ -256,10 +401,9 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Phòng phiên', exact: true }).click()
     await expect(page.getByText(/Chưa có lịch hẹn/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Gọi thoại' })).toHaveCount(0)
+    await page.getByRole('link', { name: 'Nội dung chương trình', exact: true }).click()
     await page.getByRole('button', { name: 'Chỉnh sửa chương trình' }).click()
-    await page
-      .getByLabel('Tên chương trình giảng dạy', { exact: true })
-      .fill('Trầm cảm đã cập nhật')
+    await page.getByLabel('Tên chương trình điều trị', { exact: true }).fill('Trầm cảm đã cập nhật')
     await page.getByRole('button', { name: /Lưu thay đổi/ }).click()
     await expect(
       page.getByRole('heading', { name: 'Trầm cảm đã cập nhật', exact: true }),

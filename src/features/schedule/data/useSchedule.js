@@ -45,8 +45,15 @@ export function useScheduleSessionsQuery(filters = {}) {
   return useQuery({
     queryKey: [...SESSIONS_KEY, filters],
     queryFn: async () => {
-      const data = await apiFetch(`${RESOURCE}/sessions`, { params: filters })
-      return { ...data, sessions: (data?.sessions || []).map(toSessionShape) }
+      const sessions = []
+      let cursor = {}
+      for (;;) {
+        const data = await apiFetch(`${RESOURCE}/sessions`, { params: { ...filters, ...cursor } })
+        sessions.push(...(data?.sessions || []).map(toSessionShape))
+        if (!data?.nextCursor) break
+        cursor = data.nextCursor
+      }
+      return { sessions }
     },
     staleTime: 30 * 1000,
   })
@@ -156,7 +163,13 @@ export function useCreateSession() {
   return useMutation({
     mutationFn: (/** @type {object} */ body) =>
       apiFetch(`${RESOURCE}/sessions`, { method: 'POST', body: toSessionApiBody(body) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['learning'] }),
+        queryClient.invalidateQueries({ queryKey: ['learning-room'] }),
+      ]),
   })
 }
 
@@ -172,6 +185,7 @@ export function useUpdateSession() {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
         queryClient.invalidateQueries({ queryKey: ['learning-room'] }),
         queryClient.invalidateQueries({ queryKey: ['learning'] }),
       ]),
@@ -184,6 +198,12 @@ export function useDeleteSession() {
   return useMutation({
     mutationFn: (/** @type {{id: string}} */ { id }) =>
       apiFetch(`${RESOURCE}/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SESSIONS_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['learning'] }),
+        queryClient.invalidateQueries({ queryKey: ['learning-room'] }),
+      ]),
   })
 }
