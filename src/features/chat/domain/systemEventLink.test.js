@@ -3,6 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { resolveSystemEventLink } from './systemEventLink.js'
 
 describe('resolveSystemEventLink', () => {
+  it('opens the exact appointment room for each participant role', () => {
+    const linkTarget =
+      '/therapist/clients/client-1/courses/course-1?sessionNumber=2&appointmentId=s1&tab=room'
+    expect(resolveSystemEventLink({ linkTarget, viewerRole: 'client' })).toBe(
+      '/client/sessions/courses/course-1?sessionNumber=2&appointmentId=s1&tab=room',
+    )
+    expect(resolveSystemEventLink({ linkTarget, viewerRole: 'therapist' })).toBe(linkTarget)
+  })
   it('client + curriculum → /client/sessions', () => {
     expect(resolveSystemEventLink({ kind: 'curriculum', viewerRole: 'client' })).toBe(
       '/client/sessions',

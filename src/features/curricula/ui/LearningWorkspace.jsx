@@ -38,11 +38,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
 import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useCreateThread } from '@/features/chat/data/useChatSocket'
+import { AppointmentResponse } from '@/features/schedule/ui/AppointmentResponse'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { useAuthStore } from '@/stores/authStore'
@@ -62,7 +64,9 @@ export function LearningWorkspace({
   const openCompanionChat = async () => {
     setChatError('')
     try {
-      const thread = await createChat.mutateAsync({ counselorId: enrollment.counselorId })
+      const thread = await createChat.mutateAsync(
+        therapist ? { clientId: client.id } : { counselorId: enrollment.counselorId },
+      )
       navigate(`/${therapist ? 'therapist' : 'client'}/chat/${encodeURIComponent(thread.id)}`)
     } catch (error) {
       setChatError(error.message || 'Không mở được cuộc trò chuyện. Vui lòng thử lại.')
@@ -75,7 +79,9 @@ export function LearningWorkspace({
   const [tab, setTab] = useState(() =>
     ['mine', 'library', 'submitted', 'practice'].includes(searchParams.get('tab'))
       ? 'assignments'
-      : 'content',
+      : ['room', 'assignments', 'content'].includes(searchParams.get('tab'))
+        ? searchParams.get('tab')
+        : 'content',
   )
 
   const [composing, setComposing] = useState(false)
@@ -650,7 +656,9 @@ export function LearningWorkspace({
                                     ? 'Đã kết thúc'
                                     : s.status === 'cancelled'
                                       ? 'Đã hủy'
-                                      : 'Lịch hẹn'}
+                                      : s.status === 'proposed'
+                                        ? 'Chờ xác nhận'
+                                        : 'Đã xác nhận'}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -660,6 +668,9 @@ export function LearningWorkspace({
                             Chưa có lịch hẹn. Phòng chat và cuộc gọi sẽ mở theo lịch tham vấn viên
                             đặt.
                           </p>
+                        )}
+                        {!therapist && appointment && (
+                          <AppointmentResponse key={appointment.id} appointment={appointment} />
                         )}
                         {therapist && (
                           <Link
@@ -739,15 +750,14 @@ export function LearningWorkspace({
                                   {client.nickname || 'khách hàng'}.
                                 </DialogDescription>
                               </DialogHeader>
-                              <label className="block text-sm font-medium">
+                              <div className="block text-sm font-medium">
                                 Hạn nộp (để trống nếu không giới hạn)
-                                <input
-                                  type="date"
+                                <DatePicker
                                   value={dueDate}
-                                  onChange={(e) => setDueDate(e.target.value)}
-                                  className="mt-2 block rounded-xl border p-3"
+                                  onChange={setDueDate}
+                                  label="Chọn hạn nộp"
                                 />
-                              </label>
+                              </div>
                               <label className="flex items-center gap-2 text-sm">
                                 <input
                                   type="checkbox"
@@ -883,20 +893,18 @@ export function LearningWorkspace({
             <p className="mt-3 text-sm text-slate-500">
               Theo dõi và xác nhận thời gian cùng tham vấn viên trong tin nhắn.
             </p>
-            {therapist ? (
-              <Button asChild variant="outline" className="mt-4 w-full">
-                <Link to="/therapist/chat">Trao đổi với người đồng hành</Link>
-              </Button>
-            ) : (
+            {
               <Button
                 variant="outline"
                 className="mt-4 w-full"
-                disabled={createChat.isPending || !enrollment.counselorId}
+                disabled={
+                  createChat.isPending || (therapist ? !client.id : !enrollment.counselorId)
+                }
                 onClick={openCompanionChat}
               >
                 {createChat.isPending ? 'Đang mở cuộc trò chuyện…' : 'Trao đổi với người đồng hành'}
               </Button>
-            )}
+            }
             {chatError && (
               <p role="alert" className="mt-2 text-sm text-rose-700">
                 {chatError}

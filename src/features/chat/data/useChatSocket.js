@@ -115,10 +115,10 @@ export function useChatHistory(threadId) {
 export function useCreateThread() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ counselorId }) => {
+    mutationFn: async ({ counselorId, clientId }) => {
       const data = await apiFetch('/chat/threads', {
         method: 'POST',
-        body: JSON.stringify({ counselorId }),
+        body: JSON.stringify({ counselorId, clientId }),
       })
       return /** @type {{thread: ChatThread}} */ (data).thread
     },

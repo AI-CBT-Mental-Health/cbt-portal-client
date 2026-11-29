@@ -34,6 +34,7 @@ export function useSystemEvents(threadId) {
     },
     enabled: !!threadId,
     staleTime: 30_000,
+    refetchInterval: 10_000,
   })
 }
 

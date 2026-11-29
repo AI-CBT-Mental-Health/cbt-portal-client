@@ -92,6 +92,17 @@ function isAllowedClientLink(linkTarget) {
 export function resolveSystemEventLink({ kind, linkTarget, viewerRole } = {}) {
   const eventKind = normalizeKind(kind)
   const role = typeof viewerRole === 'string' ? viewerRole : ''
+  const session =
+    typeof linkTarget === 'string' &&
+    linkTarget.match(
+      /^\/therapist\/clients\/([a-zA-Z0-9%_-]+)\/courses\/([a-zA-Z0-9%_-]+)\?sessionNumber=(\d+)&appointmentId=([a-zA-Z0-9%_-]+)&tab=room$/,
+    )
+  if (session) {
+    const query = `?sessionNumber=${session[3]}&appointmentId=${session[4]}&tab=room`
+    if (role === 'client') return `/client/sessions/courses/${session[2]}${query}`
+    if (role === 'therapist' || role === 'supervisor')
+      return `/${role}/clients/${session[1]}/courses/${session[2]}${query}`
+  }
   // Durable course notices point to the exact client/course, translated for each viewer.
   const course =
     typeof linkTarget === 'string' &&

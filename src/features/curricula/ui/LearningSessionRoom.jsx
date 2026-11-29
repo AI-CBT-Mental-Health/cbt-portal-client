@@ -1,3 +1,4 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Phone, LockKeyhole, MessageSquare } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -6,6 +7,7 @@ import { useLearningRoom } from '../data/useLearning'
 import { SessionHistory } from './SessionHistory'
 
 import { Button } from '@/components/ui'
+import { apiFetch } from '@/core/http/httpClient'
 import { useChatHistory } from '@/features/chat/data/useChatSocket'
 import { useVoiceCall } from '@/features/chat/data/voiceCallContext'
 import { ChatThread } from '@/features/chat/ui/ChatThread'
@@ -19,6 +21,12 @@ export function LearningSessionRoom({ sessionId }) {
   const call = useVoiceCall()
   const updateSession = useUpdateSession()
   const [confirmEnd, setConfirmEnd] = useState(false)
+  const cache = useQueryClient()
+  const invite = useMutation({
+    mutationFn: () =>
+      apiFetch(`/schedule/sessions/${encodeURIComponent(sessionId)}/invite`, { method: 'POST' }),
+    onSuccess: () => cache.invalidateQueries({ queryKey: ['chat'] }),
+  })
   useEffect(() => {
     if (
       !room?.canInteract &&
@@ -71,6 +79,19 @@ export function LearningSessionRoom({ sessionId }) {
       </header>
       {room.canInteract && user?.id === room.session.counselorId && (
         <div className="space-y-3 border-b border-slate-200 bg-slate-50 p-4">
+          <Button variant="outline" disabled={invite.isPending} onClick={() => invite.mutate()}>
+            {invite.isPending ? 'Đang gửi lời mời…' : 'Gửi lời mời vào phiên qua chat'}
+          </Button>
+          {invite.isSuccess && (
+            <p role="status" className="text-sm text-emerald-700">
+              Đã gửi thẻ vào phòng phiên trong hội thoại với thân chủ.
+            </p>
+          )}
+          {invite.error && (
+            <p role="alert" className="text-sm text-rose-700">
+              {invite.error.message}
+            </p>
+          )}
           {confirmEnd ? (
             <>
               <p className="text-sm text-slate-700">

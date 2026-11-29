@@ -38,6 +38,11 @@ import {
   Input,
   Label,
   Slider,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
   Textarea,
 } from '@/components/ui'
 import { formatDate } from '@/core/format'
@@ -130,26 +135,30 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
           {exerciseIds === undefined && (
             <label className="text-sm">
               Buổi{' '}
-              <select
-                className="rounded border p-2"
-                value={sessionFilter}
-                onChange={(event) => setSessionFilter(event.target.value)}
+              <Select
+                value={sessionFilter || 'all'}
+                onValueChange={(value) => setSessionFilter(value === 'all' ? '' : value)}
               >
-                <option value="">Tất cả buổi</option>
-                {[
-                  ...new Set(
-                    submissions
-                      .map((item) => item.sessionNumber)
-                      .filter((number) => number != null),
-                  ),
-                ]
-                  .sort((a, b) => a - b)
-                  .map((number) => (
-                    <option key={number} value={number}>
-                      Buổi {number}
-                    </option>
-                  ))}
-              </select>
+                <SelectTrigger aria-label="Lọc theo buổi">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tất cả buổi</SelectItem>
+                  {[
+                    ...new Set(
+                      submissions
+                        .map((item) => item.sessionNumber)
+                        .filter((number) => number != null),
+                    ),
+                  ]
+                    .sort((a, b) => a - b)
+                    .map((number) => (
+                      <SelectItem key={number} value={String(number)}>
+                        Buổi {number}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
             </label>
           )}
           <div className="relative min-w-[200px] max-w-xs flex-1">

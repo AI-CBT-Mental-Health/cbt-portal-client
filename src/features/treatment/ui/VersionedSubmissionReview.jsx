@@ -24,6 +24,27 @@ export function VersionedSubmissionReview({ exerciseId, legacy }) {
   return (
     <section className="mb-5 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
       <h3 className="font-semibold">Bài thực hành · xem và chấm theo phiên bản</h3>
+      {work.data.assignment && (
+        <section
+          aria-label="Đề bài đã giao"
+          className="space-y-2 rounded-xl border border-brand-200 bg-brand-50 p-4"
+        >
+          <h4 className="font-semibold">{work.data.assignment.title}</h4>
+          <div
+            className="article-content whitespace-pre-wrap text-sm"
+            dangerouslySetInnerHTML={{
+              __html: sanitizeArticleHtml(
+                work.data.assignment.description || 'Chưa có hướng dẫn bổ sung.',
+              ),
+            }}
+          />
+          {work.data.assignment.dueDate && (
+            <p className="text-sm">
+              Hạn nộp: {new Date(work.data.assignment.dueDate).toLocaleString('vi-VN')}
+            </p>
+          )}
+        </section>
+      )}
       <label className="block text-sm">
         Lần nộp{' '}
         <select

@@ -105,6 +105,11 @@ describe('learning workspace actions', () => {
       expect(createChat).toHaveBeenCalledWith({ counselorId: 'assigned-therapist' }),
     )
   })
+  it('opens the current client chat for therapists', async () => {
+    open(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Trao đổi với người đồng hành' }))
+    await waitFor(() => expect(createChat).toHaveBeenCalledWith({ clientId: 'client' }))
+  })
   it('offers source-grounded AI help in the selected lesson', () => {
     open(false)
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))

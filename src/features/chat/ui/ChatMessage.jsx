@@ -87,7 +87,14 @@ export const ChatMessage = memo(function ChatMessage({
         data-testid="chat-message"
         data-message-own="true"
       >
-        <article className="relative min-w-0 max-w-[78%] [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-eduwell px-4 py-2.5 text-white shadow-glow-brand">
+        <article
+          className={cn(
+            'relative min-w-0 max-w-[78%] [overflow-wrap:anywhere]',
+            voice
+              ? 'bg-transparent p-0 text-slate-900'
+              : 'rounded-2xl rounded-br-md bg-eduwell px-4 py-2.5 text-white shadow-glow-brand',
+          )}
+        >
           {isEncrypted && (
             <div
               className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-white/80"
@@ -127,7 +134,12 @@ export const ChatMessage = memo(function ChatMessage({
             )}
           </div>
 
-          <div className="mt-1 flex items-center justify-end gap-1.5 text-[11px] text-white/85">
+          <div
+            className={cn(
+              'mt-1 flex items-center justify-end gap-1.5 text-[11px]',
+              voice ? 'text-slate-500' : 'text-white/85',
+            )}
+          >
             <span className="tabular-nums">{time}</span>
             <span
               aria-label={read ? 'Đã đọc' : 'Đã gửi'}
@@ -176,10 +188,20 @@ export const ChatMessage = memo(function ChatMessage({
           </div>
         )}
 
-        <article className="relative min-w-0 max-w-[78%] [overflow-wrap:anywhere] rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
+        <article
+          className={cn(
+            'relative min-w-0 max-w-[78%] [overflow-wrap:anywhere]',
+            voice
+              ? 'bg-transparent p-0'
+              : 'rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-2.5 shadow-sm',
+          )}
+        >
           {/* Brand accent stripe on the left */}
           <span
-            className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-eduwell"
+            className={cn(
+              'absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-eduwell',
+              voice && 'hidden',
+            )}
             aria-hidden
           />
 
@@ -257,7 +279,12 @@ function isReadByPeer(message, peerReadAt) {
 function SystemMessage({ message, viewerRole }) {
   const isQuiz = message.subKind === 'quiz'
   const Icon = isQuiz ? FileQuestion : BookOpen
-  const label = isQuiz ? 'Quiz đã giao' : 'Lời mời tham gia chương trình'
+  const isSession = /[?&]tab=room(?:&|$)/.test(message.linkTarget || '')
+  const label = isSession
+    ? 'Lời mời vào phòng phiên'
+    : isQuiz
+      ? 'Quiz đã giao'
+      : 'Lời mời tham gia chương trình'
   const time = format(new Date(message.createdAt), 'HH:mm')
   const linkTarget = resolveSystemEventLink({
     kind: message.subKind,
@@ -294,7 +321,7 @@ function SystemMessage({ message, viewerRole }) {
           </div>
           {!isClientViewer && (
             <div className="mt-0.5 text-[11px] font-medium text-brand-700">
-              Bấm để mở kho của tôi →
+              {isSession ? 'Vào phòng phiên →' : 'Bấm để mở chương trình →'}
             </div>
           )}
         </div>
