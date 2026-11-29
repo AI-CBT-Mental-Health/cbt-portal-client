@@ -64,10 +64,12 @@ function open(therapist = true) {
         materials: [{ url: 'https://example.org/a', name: 'Tài liệu' }],
         lessonPlan: '<p>Giáo án</p>',
       },
+      { number: 2, title: 'Buổi tiếp theo', objectives: [], agenda: [], materials: [] },
     ],
     appointments: [
       { id: 's1', sessionNumber: 1, status: 'completed', scheduledAt: '2026-11-26T00:00:00Z' },
       { id: 's2', sessionNumber: 1, status: 'scheduled', scheduledAt: '2026-11-27T00:00:00Z' },
+      { id: 's3', sessionNumber: 2, status: 'scheduled', scheduledAt: '2026-11-28T00:00:00Z' },
     ],
   }
   return render(
@@ -122,6 +124,22 @@ describe('learning workspace actions', () => {
     expect(screen.getByText('Bài làm Nhật ký')).toBeTruthy()
   })
 
+  it.each([true, false])(
+    'keeps the session room tab when switching lessons (therapist: %s)',
+    (therapist) => {
+      open(therapist)
+      fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
+      fireEvent.click(screen.getByRole('button', { name: 'Phòng phiên' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Chuyển đến buổi 2' }))
+      expect(screen.getByRole('button', { name: 'Phòng phiên' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(screen.getByText('Phòng s3')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Chuyển đến buổi 1' }))
+      expect(screen.getByText('Phòng s2')).toBeTruthy()
+    },
+  )
   it('shows materials and changes appointment rooms', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))

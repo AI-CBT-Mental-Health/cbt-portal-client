@@ -148,7 +148,6 @@ export function LearningWorkspace({
 
     setComposing(false)
     setAppointmentId(null)
-    setTab('content')
   }
   const openOverview = () => setSearchParams({})
   return (
