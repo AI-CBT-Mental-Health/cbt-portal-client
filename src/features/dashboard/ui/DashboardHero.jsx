@@ -33,12 +33,12 @@ export function DashboardHero({ dateLabel, greeting, nextSession }) {
         </Link>
       </div>
       <div className="care-resume-grid">
-        <Link to="/client/sessions?tab=mine" className="care-resume-card">
+        <Link to="/client/exercises" className="care-resume-card">
           <img src="/images/dashboard/welcome-mindful-pause.webp" width="112" height="86" alt="" />
           <div>
             <span>KHÔNG GIAN THỰC HÀNH</span>
-            <h3>Chương trình và bài tập của bạn</h3>
-            <p>Tiếp nối lộ trình cùng tham vấn viên</p>
+            <h3>Bài tập của tôi</h3>
+            <p>Theo dõi hạn nộp và tiếp tục bài đang làm</p>
           </div>
           <ArrowRight size={19} aria-hidden="true" />
         </Link>

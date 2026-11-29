@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 const TILES = [
   {
-    to: '/client/sessions?tab=mine',
+    to: '/client/exercises',
     label: 'Bài tập CBT',
     sub: 'Hiểu suy nghĩ, thay đổi từng bước',
     kind: 'Thực hành có hướng dẫn',

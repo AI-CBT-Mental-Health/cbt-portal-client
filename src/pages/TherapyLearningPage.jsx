@@ -4,7 +4,6 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useLearning } from '@/features/curricula/data/useLearning'
-import { AssignmentCalendar } from '@/features/curricula/ui/AssignmentCalendar'
 import { CancelProgramDialog } from '@/features/curricula/ui/CancelProgramDialog'
 import { LearningWorkspace } from '@/features/curricula/ui/LearningWorkspace'
 import {
@@ -121,9 +120,6 @@ export function TherapyLearningPage() {
           clientId={clientId}
           title="Chuẩn bị buổi gặp cùng AI"
         />
-      )}
-      {user?.role === 'client' && searchParams.get('tab') === 'mine' && (
-        <AssignmentCalendar assignments={data.assignments || []} />
       )}
       <ProgramOverview programs={programs} />
       {data?.phq9 && (

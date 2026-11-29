@@ -40,6 +40,7 @@ import { ClientCounselorsPage } from '@/pages/ClientCounselorsPage'
 import { ClientCrisisSupportPage } from '@/pages/ClientCrisisSupportPage'
 import { LegacyCurriculumRedirect } from '@/pages/ClientCurriculumPage'
 import { ClientDashboardPage } from '@/pages/ClientDashboardPage'
+import { ClientExercisesPage } from '@/pages/ClientExercisesPage'
 import { ClientIntakePage } from '@/pages/ClientIntakePage'
 import { ClientMoodPage } from '@/pages/ClientMoodPage'
 import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
@@ -133,11 +134,10 @@ export const router = createBrowserRouter([
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
       { path: 'screening', element: <ClientScreeningPage /> },
-      // Liên kết cũ chuyển vào e-learning; bài tập chỉ hiển thị trong khóa học.
-      { path: 'exercises', element: <Navigate to="/client/sessions?tab=mine" replace /> },
-      { path: 'quiz', element: <Navigate to="/client/sessions?tab=mine" replace /> },
+      { path: 'exercises', element: <ClientExercisesPage /> },
+      { path: 'quiz', element: <Navigate to="/client/exercises" replace /> },
       { path: 'exercises/quiz/:assignmentId', element: <LegacyExerciseRedirect /> },
-      { path: 'quizzes', element: <Navigate to="/client/sessions?tab=mine" replace /> },
+      { path: 'quizzes', element: <Navigate to="/client/exercises" replace /> },
       { path: 'quizzes/:assignmentId', element: <LegacyExerciseRedirect /> },
       { path: 'articles', element: <ClientArticlesPage /> },
       { path: 'articles/:id', element: <ArticleDetailPage /> },

@@ -31,7 +31,7 @@
 const CLIENT_ROUTES = {
   curriculum: '/client/sessions',
   // Bài kiểm tra được giao đã gộp vào trang bài tập.
-  quiz: '/client/sessions?tab=mine',
+  quiz: '/client/exercises',
 }
 
 /** Route staff theo vai trò + loại sự kiện. */
