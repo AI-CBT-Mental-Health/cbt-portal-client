@@ -10,10 +10,26 @@ vi.mock('@/core/http/httpClient', () => ({ httpClient: { post } }))
 describe('CourseAssistant', () => {
   beforeEach(() => localStorage.clear())
 
+  it.each([
+    ['client', 'Đồng hành cùng bạn'],
+    ['therapist', 'Hỗ trợ công việc tham vấn'],
+    ['supervisor', 'Hỗ trợ giám sát và điều phối'],
+    ['admin', 'Hỗ trợ vận hành hệ thống'],
+  ])('hiển thị nội dung riêng cho vai trò %s', (role, title) => {
+    render(
+      <MemoryRouter initialEntries={[`/${role}/courses/c1`]}>
+        <CourseAssistantProvider role={role}>
+          <AssistantTrigger />
+        </CourseAssistantProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(title)).toBeVisible()
+  })
+
   it('ghi nhớ đóng khung khi chuyển chương trình và tải lại, cho phép mở lại thủ công', () => {
     const app = (
       <MemoryRouter initialEntries={['/client/sessions/courses/c1']}>
-        <CourseAssistantProvider role="client">
+        <CourseAssistantProvider {...{ role: 'client' }}>
           <AssistantTrigger />
           <Link to="/client/sessions/courses/c2">Chương trình khác</Link>
         </CourseAssistantProvider>
@@ -70,7 +86,7 @@ describe('CourseAssistant', () => {
       post.mockResolvedValue({ status })
       render(
         <MemoryRouter initialEntries={['/client/sessions/courses/c1?sessionNumber=2']}>
-          <CourseAssistantProvider role="client">
+          <CourseAssistantProvider {...{ role: 'client' }}>
             <AssistantTrigger />
           </CourseAssistantProvider>
         </MemoryRouter>,
@@ -90,13 +106,13 @@ describe('CourseAssistant', () => {
     post.mockRejectedValueOnce(new Error('offline'))
     render(
       <MemoryRouter initialEntries={['/admin/courses?courseId=c1']}>
-        <CourseAssistantProvider role="admin">
+        <CourseAssistantProvider {...{ role: 'admin' }}>
           <AssistantTrigger />
         </CourseAssistantProvider>
       </MemoryRouter>,
     )
     fireEvent.click(
-      screen.getByRole('button', { name: 'Giải thích nội dung chính một cách dễ hiểu' }),
+      screen.getByRole('button', { name: 'Hướng dẫn tôi kiểm tra nhật ký hoạt động' }),
     )
     await waitFor(() =>
       expect(
@@ -112,7 +128,7 @@ describe('CourseAssistant', () => {
   it('không tự mở ngoài chương trình', () => {
     render(
       <MemoryRouter initialEntries={['/client/dashboard']}>
-        <CourseAssistantProvider role="client">
+        <CourseAssistantProvider {...{ role: 'client' }}>
           <AssistantTrigger />
         </CourseAssistantProvider>
       </MemoryRouter>,

@@ -4,7 +4,55 @@ import { useLocation } from 'react-router-dom'
 
 import { apiBaseUrl } from '@/core/config/env'
 import { httpClient } from '@/core/http/httpClient'
+import { useAuthStore } from '@/stores/authStore'
 import './course-assistant.css'
+
+const ROLE_COPY = {
+  client: {
+    title: 'Đồng hành cùng bạn',
+    description:
+      'Chia sẻ cảm xúc, khoảnh khắc trong ngày hoặc hỏi cách học, xem lịch và nộp bài. Bạn có thể nhờ trợ lý soạn nội dung để trao đổi với người phụ trách.',
+    suggestions: [
+      'Hôm nay tôi muốn chia sẻ cảm xúc của mình',
+      'Tôi nên chuẩn bị gì trước buổi học?',
+      'Hướng dẫn tôi nộp bài tập',
+    ],
+    placeholder: 'Chia sẻ cảm xúc hoặc hỏi cách sử dụng…',
+  },
+  therapist: {
+    title: 'Hỗ trợ công việc tham vấn',
+    description:
+      'Hỏi cách quản lý khách hàng được phân công, chuẩn bị buổi học, giao và chấm bài, theo dõi tiến trình. Nội dung chuyên môn cần bạn kiểm tra trước khi dùng.',
+    suggestions: [
+      'Hướng dẫn tôi giao và chấm bài',
+      'Tôi nên chuẩn bị gì cho buổi tham vấn?',
+      'Làm sao theo dõi tiến trình khách hàng?',
+    ],
+    placeholder: 'Hỏi về công việc tham vấn…',
+  },
+  supervisor: {
+    title: 'Hỗ trợ giám sát và điều phối',
+    description:
+      'Hỏi về điều phối, rà soát nguy cơ, điều tra sự cố và bảo mật trong phạm vi giám sát được cấp.',
+    suggestions: [
+      'Tôi nên rà soát cảnh báo như thế nào?',
+      'Hướng dẫn điều phối yêu cầu tham vấn',
+      'Cách xác minh một sự cố bảo mật?',
+    ],
+    placeholder: 'Hỏi về giám sát, điều phối hoặc sự cố…',
+  },
+  admin: {
+    title: 'Hỗ trợ vận hành hệ thống',
+    description:
+      'Hỏi về quản trị nội dung, nhật ký hoạt động, điều tra sự cố và bảo mật. Trợ lý không truy cập hồ sơ lâm sàng cá nhân.',
+    suggestions: [
+      'Hướng dẫn tôi kiểm tra nhật ký hoạt động',
+      'Tôi nên xác minh một sự cố bảo mật thế nào?',
+      'Hướng dẫn quản lý nội dung chương trình',
+    ],
+    placeholder: 'Hỏi về vận hành hoặc bảo mật…',
+  },
+}
 
 const AssistantContext = createContext(null)
 const VISIBILITY_KEY = 'mind:course-assistant:visibility'
@@ -27,6 +75,7 @@ const STATUS = {
 
 export function CourseAssistantProvider({ role, children }) {
   const { pathname, search } = useLocation()
+  const accountId = useAuthStore((state) => state.user?.id)
   const courseId =
     pathname.match(/\/courses\/([^/]+)/)?.[1] ||
     (/\/courses$/.test(pathname)
@@ -43,15 +92,15 @@ export function CourseAssistantProvider({ role, children }) {
       ? 'operations'
       : 'overview'
   const context = { capability, resourceId: courseId, sessionNumber, clientId }
-  const contextKey = JSON.stringify([role, courseId, clientId])
+  const contextKey = JSON.stringify([accountId, role, courseId, clientId, sessionNumber])
   return (
-    <AssistantSession key={contextKey} context={context} autoOpen={!!courseId}>
+    <AssistantSession key={contextKey} role={role} context={context} autoOpen={!!courseId}>
       {children}
     </AssistantSession>
   )
 }
 
-function AssistantSession({ context, autoOpen, children }) {
+function AssistantSession({ role, context, autoOpen, children }) {
   const [open, updateOpen] = useState(() => initialVisibility(autoOpen))
   const setOpen = useCallback((nextOpen) => {
     updateOpen(nextOpen)
@@ -78,7 +127,7 @@ function AssistantSession({ context, autoOpen, children }) {
         <div ref={page} className="course-assistant-page">
           {children}
         </div>
-        <AssistantChat context={context} open={open} onClose={close} />
+        <AssistantChat role={role} context={context} open={open} onClose={close} />
       </div>
     </AssistantContext.Provider>
   )
@@ -102,7 +151,8 @@ export function AssistantTrigger() {
   )
 }
 
-function AssistantChat({ context, open, onClose }) {
+function AssistantChat({ role, context, open, onClose }) {
+  const copy = ROLE_COPY[role] || ROLE_COPY.client
   const [question, setQuestion] = useState('')
   const [turns, setTurns] = useState([])
   const [pending, setPending] = useState(false)
@@ -203,20 +253,13 @@ function AssistantChat({ context, open, onClose }) {
         aria-busy={pending}
       >
         <div className="rounded-xl bg-brand-50 p-4 text-sm leading-relaxed text-slate-700">
-          <p className="font-semibold text-brand-800">Đồng hành cùng chương trình của bạn</p>
-          <p className="mt-2">
-            Hỏi về nội dung, mục tiêu hoặc cách thực hành từng buổi. Gợi ý chuyên môn cần được trao
-            đổi với người phụ trách.
-          </p>
+          <p className="font-semibold text-brand-800">{copy.title}</p>
+          <p className="mt-2">{copy.description}</p>
         </div>
         {!turns.length && (
           <div className="space-y-2">
             <h3 className="py-2 text-sm font-semibold">Bạn muốn tìm hiểu điều gì?</h3>
-            {[
-              'Chương trình này có những mục tiêu gì?',
-              'Giải thích nội dung chính một cách dễ hiểu',
-              'Tôi nên chuẩn bị gì trước buổi học?',
-            ].map((text) => (
+            {copy.suggestions.map((text) => (
               <button
                 key={text}
                 type="button"
@@ -283,7 +326,7 @@ function AssistantChat({ context, open, onClose }) {
             maxLength={5000}
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Hỏi bất cứ điều gì về chương trình…"
+            placeholder={copy.placeholder}
             className="min-w-0 flex-1 resize-none bg-transparent p-1 text-sm outline-none"
           />
           <button
