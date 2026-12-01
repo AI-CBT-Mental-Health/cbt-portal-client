@@ -13,7 +13,7 @@ import {
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { useAuthStore } from '@/stores/authStore'
 
-export function TherapyLearningPage() {
+export function TherapyLearningPage({ workspace = false }) {
   const { clientId: routeClientId, courseId } = useParams()
   const [searchParams] = useSearchParams()
   const [cancelling, setCancelling] = useState(null)
@@ -88,6 +88,14 @@ export function TherapyLearningPage() {
         </Link>
       </div>
     )
+  if (selected && !workspace && searchParams.has('sessionNumber')) {
+    return (
+      <Navigate
+        replace
+        to={`${base}/courses/${encodeURIComponent(courseId)}/workspace?${searchParams.toString()}`}
+      />
+    )
+  }
   if (selected)
     return (
       <LearningWorkspace
@@ -97,6 +105,7 @@ export function TherapyLearningPage() {
         client={data.client}
         base={base}
         therapist={therapist}
+        workspace={workspace}
       />
     )
   return (

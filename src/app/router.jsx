@@ -129,6 +129,7 @@ export const router = createBrowserRouter([
       { path: 'curriculum/courses/:courseId', element: <LegacyCurriculumRedirect /> },
       { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'sessions/courses/:courseId', element: <TherapyLearningPage /> },
+      { path: 'sessions/courses/:courseId/workspace', element: <TherapyLearningPage workspace /> },
       { path: 'chat', element: <ClientChatInboxPage /> },
       { path: 'chat/ai', element: <ClientChatPage /> },
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
@@ -166,6 +167,10 @@ export const router = createBrowserRouter([
       { path: 'clients', element: <TherapistClientsPage /> },
       { path: 'clients/:clientId', element: <TherapyLearningPage /> },
       { path: 'clients/:clientId/courses/:courseId', element: <TherapyLearningPage /> },
+      {
+        path: 'clients/:clientId/courses/:courseId/workspace',
+        element: <TherapyLearningPage workspace />,
+      },
       { path: 'schedule', element: <TherapistSchedulePage /> },
       { path: 'assignments', element: <TherapistLearningResourcesPage /> },
       { path: 'quiz-bank', element: <Navigate to="/therapist/assignments?tab=bank" replace /> },
@@ -218,6 +223,10 @@ export const router = createBrowserRouter([
       { path: 'clients', element: <SupervisorClientsPage /> },
       { path: 'clients/:clientId', element: <TherapyLearningPage /> },
       { path: 'clients/:clientId/courses/:courseId', element: <TherapyLearningPage /> },
+      {
+        path: 'clients/:clientId/courses/:courseId/workspace',
+        element: <TherapyLearningPage workspace />,
+      },
     ],
   },
 

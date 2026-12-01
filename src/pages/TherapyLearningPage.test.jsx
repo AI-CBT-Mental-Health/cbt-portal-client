@@ -78,6 +78,14 @@ function open(path) {
             path="/supervisor/clients/:clientId/courses/:courseId"
             element={<TherapyLearningPage />}
           />
+          <Route
+            path="/supervisor/clients/:clientId/courses/:courseId/workspace"
+            element={<TherapyLearningPage workspace />}
+          />
+          <Route
+            path="/therapist/clients/:clientId/courses/:courseId/workspace"
+            element={<TherapyLearningPage workspace />}
+          />
           <Route path="/therapist/clients/:clientId" element={<TherapyLearningPage />} />
           <Route
             path="/therapist/clients/:clientId/courses/:courseId"
@@ -89,6 +97,17 @@ function open(path) {
   )
 }
 describe('client therapy learning journey', () => {
+  it('keeps the introduction separate until entering the treatment workspace', () => {
+    auth.role = 'therapist'
+    open('/therapist/clients/c1/courses/depression')
+    expect(screen.getByRole('region', { name: 'Giới thiệu chương trình' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Danh sách phiên điều trị' })).toBeNull()
+    expect(screen.queryByLabelText('Dàn ý chương trình')).toBeNull()
+    expect(screen.queryByText('Hành trình của bạn')).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: /Vào lộ trình điều trị|Tiếp tục lộ trình/ }))
+    expect(screen.getByRole('region', { name: 'Danh sách phiên điều trị' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Giới thiệu chương trình' })).toBeNull()
+  })
   it('does not embed a static AI panel in the client workspace', () => {
     auth.role = 'therapist'
     open('/therapist/clients/c1')
@@ -102,6 +121,7 @@ describe('client therapy learning journey', () => {
       '/supervisor/clients/c1/courses/depression',
     )
     fireEvent.click(screen.getByRole('link', { name: /Trầm cảm/ }))
+    fireEvent.click(screen.getByRole('link', { name: /Vào lộ trình điều trị|Tiếp tục lộ trình/ }))
     fireEvent.click(screen.getByRole('button', { name: /Mô hình ABC/ }))
     expect(screen.getByText('Học ABC')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
@@ -132,12 +152,13 @@ describe('client therapy learning journey', () => {
   it('navigates into a course and switches sessions without a dossier popup', () => {
     open('/therapist/clients/c1')
     fireEvent.click(screen.getByRole('link', { name: /Trầm cảm/ }))
+    fireEvent.click(screen.getByRole('link', { name: /Vào lộ trình điều trị|Tiếp tục lộ trình/ }))
     fireEvent.click(screen.getByRole('button', { name: /Mô hình ABC/ }))
     expect(screen.getByText('Học ABC')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
   it('shows only the session catalog until a lesson is opened, then returns to it', () => {
-    open('/therapist/clients/c1/courses/depression')
+    open('/therapist/clients/c1/courses/depression/workspace')
     expect(screen.getByRole('region', { name: 'Danh sách phiên điều trị' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Phòng phiên' })).toBeNull()
     expect(screen.queryByText('Học ABC')).toBeNull()
@@ -178,13 +199,13 @@ describe('client therapy learning journey', () => {
     await screen.findByRole('button', { name: 'Sửa nội dung buổi này' })
   })
   it('adds a lesson from the catalog without leaving the page', () => {
-    open('/therapist/clients/c1/courses/depression')
+    open('/therapist/clients/c1/courses/depression/workspace')
     fireEvent.click(screen.getByRole('button', { name: 'Thêm buổi' }))
     expect(screen.getByRole('heading', { name: 'Chỉnh sửa buổi 3' })).toBeTruthy()
     expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('')
   })
   it('filters lesson content and opens lesson editing in a popup', () => {
-    open('/therapist/clients/c1/courses/depression')
+    open('/therapist/clients/c1/courses/depression/workspace')
     fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm nội dung chương trình' }), {
       target: { value: 'ABC' },
     })
@@ -195,7 +216,7 @@ describe('client therapy learning journey', () => {
     expect(screen.getByRole('textbox', { name: 'Tên buổi' }).value).toBe('Mô hình ABC')
   })
   it('deletes selected lessons after confirmation without renumbering the remaining lesson', async () => {
-    open('/therapist/clients/c1/courses/depression')
+    open('/therapist/clients/c1/courses/depression/workspace')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn buổi 1' }))
     fireEvent.click(screen.getByRole('button', { name: 'Xóa đã chọn' }))
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận xóa buổi' }))
@@ -212,7 +233,7 @@ describe('client therapy learning journey', () => {
       { id: 'completed-2', sessionNumber: 2, status: 'completed' },
     ]
     try {
-      open('/therapist/clients/c1/courses/depression')
+      open('/therapist/clients/c1/courses/depression/workspace')
       expect(screen.getByRole('checkbox', { name: 'Chọn buổi 1' }).disabled).toBe(true)
       expect(screen.getByRole('checkbox', { name: 'Chọn buổi 2' }).disabled).toBe(true)
       expect(screen.getByText('Có lịch hẹn')).toBeTruthy()

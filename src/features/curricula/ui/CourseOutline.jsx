@@ -48,7 +48,7 @@ export function CourseOutline({
           onClick={onOverview}
         >
           <BookOpen size={18} aria-hidden="true" />
-          <span>Tổng quan chương trình</span>
+          <span>Nội dung lộ trình</span>
         </Button>
         {sessions.map((session) => (
           <Button
