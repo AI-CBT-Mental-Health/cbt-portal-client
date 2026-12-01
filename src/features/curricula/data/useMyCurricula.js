@@ -146,6 +146,7 @@ function toMaterialsBody(materials) {
       mime: m.mime ?? null,
       size: Number.isFinite(m.size) ? m.size : null,
       publicId: m.publicId ?? null,
+      instructions: m.instructions || '',
     }))
 }
 

@@ -187,7 +187,7 @@ function normalizeSession(s, index, defaultDuration) {
   return {
     ...blankSession(index + 1, defaultDuration),
     ...rest,
-    number: index + 1,
+    number: base.number ?? index + 1,
     durationMin: base.durationMin || defaultDuration,
     objectives: Array.isArray(base.objectives) ? base.objectives : [],
     agenda: Array.isArray(base.agenda) ? base.agenda : [],
@@ -237,7 +237,6 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         subtitle: course.subtitle || '',
         scheduleNote: course.scheduleNote || '',
         recommendations: course.recommendations || '',
-        testimonials: course.testimonials || '',
         facilitatorName: course.facilitatorName || '',
         facilitatorBio: course.facilitatorBio || '',
         level: course.level || '',
@@ -273,11 +272,29 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
   /** Đổi số buổi: giữ nội dung buổi đã có, thêm/xoá phần dư. */
   const setSessionCount = (raw) => {
     const n = Math.max(1, Math.min(20, Number(raw) || 1))
+    if (
+      draft.sessions
+        .slice(n)
+        .some(
+          (session) => session.locked || course.protectedSessionNumbers?.includes(session.number),
+        )
+    ) {
+      setError(
+        'Không thể xóa buổi đã diễn ra hoặc đang có lịch hẹn. Lịch sử điều trị được giữ nguyên.',
+      )
+      return
+    }
     setDraft((d) => ({
       ...d,
       sessionCount: n,
-      sessions: Array.from({ length: n }, (_, i) =>
-        normalizeSession(d.sessions[i], i, d.sessionDurationMin),
+      sessions: Array.from(
+        { length: n },
+        (_, i) =>
+          d.sessions[i] ||
+          blankSession(
+            Math.max(0, ...d.sessions.map((session) => session.number)) + i - d.sessions.length + 1,
+            d.sessionDurationMin,
+          ),
       ),
     }))
   }
@@ -349,7 +366,6 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         subtitle: draft.subtitle.trim() || null,
         scheduleNote: draft.scheduleNote.trim() || null,
         recommendations: draft.recommendations.trim() || null,
-        testimonials: draft.testimonials.trim() || null,
         facilitatorName: draft.facilitatorName.trim() || null,
         facilitatorBio: draft.facilitatorBio.trim() || null,
         level: draft.level.trim() || null,
@@ -360,17 +376,21 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         sessionCount: draft.sessions.length,
         sessionDurationMin: draft.sessionDurationMin,
         targetSpecialty: draft.targetSpecialty,
-        sessions: draft.sessions.map((s, i) => ({
-          number: i + 1,
-          title: s.title.trim(),
-          durationMin: s.durationMin,
-          objectives: s.objectives.filter((o) => o && o.trim()),
-          agenda: s.agenda
-            .filter((a) => a && a.item && a.item.trim())
-            .map((a) => ({ item: a.item.trim(), minutes: Number(a.minutes) || 0 })),
-          lessonPlan: s.lessonPlan,
-          materials: s.materials,
-        })),
+        sessions: draft.sessions.map((s, i) =>
+          s.locked || course.protectedSessionNumbers?.includes(s.number)
+            ? course.sessions.find((original) => original.number === s.number)
+            : {
+                number: s.number ?? i + 1,
+                title: s.title.trim(),
+                durationMin: s.durationMin,
+                objectives: s.objectives.filter((o) => o && o.trim()),
+                agenda: s.agenda
+                  .filter((a) => a && a.item && a.item.trim())
+                  .map((a) => ({ item: a.item.trim(), minutes: Number(a.minutes) || 0 })),
+                lessonPlan: s.lessonPlan,
+                materials: s.materials,
+              },
+        ),
       })
       onClose()
     } catch (err) {
@@ -538,7 +558,6 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               ['source', 'Nguồn tham khảo', 500],
               ['scheduleNote', 'Lịch trình và nhịp độ thực hành', 1000],
               ['recommendations', 'Khuyến nghị trước khi tham gia', 10000],
-              ['testimonials', 'Lời chứng thực được phép công bố', 10000],
               ['facilitatorName', 'Tên người phụ trách / therapist', 200],
               ['facilitatorBio', 'Giới thiệu chuyên môn người phụ trách', 2000],
             ].map(([field, label, maxLength]) => (
@@ -720,15 +739,32 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             </div>
             <div className="space-y-2">
               {draft.sessions.map((s, i) => (
-                <SessionEditCard
+                <fieldset
                   key={i}
-                  session={s}
-                  isOpen={expanded === i}
-                  onToggle={() => setExpanded(expanded === i ? null : i)}
-                  onChange={(patch) => updateSession(i, patch)}
-                  onRemove={() => setSessionCount(Math.max(1, draft.sessions.length - 1))}
-                  canRemove={draft.sessions.length > 1}
-                />
+                  disabled={s.locked || course.protectedSessionNumbers?.includes(s.number)}
+                  className="min-w-0"
+                >
+                  {(s.locked || course.protectedSessionNumbers?.includes(s.number)) && (
+                    <p className="mb-2 text-sm text-amber-800">
+                      Buổi {s.number} đã diễn ra hoặc đang có lịch hẹn — giữ nguyên lịch sử.
+                    </p>
+                  )}
+                  <SessionEditCard
+                    session={s}
+                    isOpen={expanded === i}
+                    onToggle={() => setExpanded(expanded === i ? null : i)}
+                    onChange={(patch) => updateSession(i, patch)}
+                    onRemove={() => {
+                      if (s.locked || course.protectedSessionNumbers?.includes(s.number)) return
+                      setDraft((current) => ({
+                        ...current,
+                        sessionCount: current.sessions.length - 1,
+                        sessions: current.sessions.filter((item) => item.number !== s.number),
+                      }))
+                    }}
+                    canRemove={draft.sessions.length > 1 && !s.locked}
+                  />
+                </fieldset>
               ))}
             </div>
           </section>

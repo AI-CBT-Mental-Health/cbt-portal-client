@@ -36,9 +36,7 @@ describe('CourseEditorModal course information', () => {
     fireEvent.change(screen.getByLabelText('Tên người phụ trách / therapist'), {
       target: { value: 'Nguyễn An' },
     })
-    fireEvent.change(screen.getByLabelText('Lời chứng thực được phép công bố'), {
-      target: { value: 'Phản hồi được đồng ý' },
-    })
+    expect(screen.queryByLabelText('Lời chứng thực được phép công bố')).not.toBeInTheDocument()
     expect(
       Array.from(screen.getByLabelText('Hình thức buổi điều trị').options, (option) => option.text),
     ).toEqual(['Điện thoại', 'Nhắn tin', 'Kết hợp', 'Khác'])
@@ -54,7 +52,6 @@ describe('CourseEditorModal course information', () => {
           subtitle: 'Thực hành mỗi ngày',
           recommendations: 'Chuẩn bị sổ',
           facilitatorName: 'Nguyễn An',
-          testimonials: 'Phản hồi được đồng ý',
           format: 'audio',
           populationSuitability: ['Người trưởng thành'],
           techniques: ['Hoạt hóa hành vi'],
