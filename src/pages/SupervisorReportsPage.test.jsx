@@ -174,7 +174,8 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     const html = renderWithRouter(<SupervisorReportsPage />)
     expect(html).not.toMatch(/Ba<!-- -->\.|Ba\./)
     // Tổng client: 8+14+12+7+3 = 44
-    expect(html).toContain('Phân bố PHQ-9 (44 KH)')
+    expect(html).toContain('Phân bố PHQ-9')
+    expect(html).toContain('data-slot="chart"')
     // 5 bucket labels — match bucket string + count liền sau
     expect(html).toContain('0–4 (không đáng kể)')
     expect(html).toContain('5–9 (nhẹ)')
@@ -182,8 +183,8 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('15–19 (trung bình nặng)')
     expect(html).toContain('20–27 (nặng)')
     // Count + percent từng bucket — count nằm trong span rồi % ở span nested
-    expect(html).toMatch(/>8<[\s\S]{0,200}>18<!--\s*-->%</)
-    expect(html).toMatch(/>3<[\s\S]{0,200}>7<!--\s*-->%</)
+    expect(html).toContain('>8</td>')
+    expect(html).toContain('>3</td>')
   })
 
   it('section "Hiệu quả theo curriculum" render đủ 3 curriculum + avgImprovement', () => {
@@ -196,11 +197,11 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Brief CBT — Panic/PTSD')
     expect(html).toContain('Chưa có lượt ghi danh')
     expect(html).not.toContain('0/0 (NaN%)')
-    expect(html).toContain('(<!-- -->0<!-- -->%)')
+    expect(html).toContain('>0</td>')
     // Badge completion ratio hiển thị (12/18 (67%)) — React render text node
     // cách nhau bằng comment marker `<!-- -->`, nên match theo pattern linh hoạt.
-    expect(html).toMatch(/12<!--\s*-->\/<!--\s*-->18/)
-    expect(html).toContain('67%')
+    expect(html).toContain('>67</td>')
+    expect(html).toContain('PHQ-9 cải thiện')
     // PHQ-9 improvement hiển thị (52, 47, 38)
     expect(html).toContain('52')
     expect(html).toContain('47')
@@ -211,22 +212,22 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     useSupervisorAnalytics.mockReturnValue({ data: EMPTY_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
     // Empty messages
-    expect(html).toContain('Chưa có phiên nào trong tuần này')
+    expect(html).toContain('Chưa có phiên trong tuần này')
     expect(html).toContain('Chưa có dữ liệu PHQ-9')
-    expect(html).toContain('Chưa có chương trình điều trị nào được gán cho bệnh nhân')
+    expect(html).toContain('Chưa có chương trình điều trị được gán')
   })
 
   it('loading state: "Tải..." ở các section có data, KPI hiển thị "—"', () => {
     useSupervisorAnalytics.mockReturnValue({ data: undefined, isLoading: true })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    expect(html.match(/Tải\.\.\./g)?.length ?? 0).toBeGreaterThanOrEqual(3)
+    expect(html).toContain('Đang tải báo cáo…')
     expect(html).toContain('—')
   })
 
   it('section dùng EditorialSection + nhóm inset (hairline giữa các hàng, không <Card>)', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
-    expect(html).toContain('divide-slate-900/[0.06]')
+    expect(html.match(/data-slot="chart"/g)).toHaveLength(3)
     expect(html).not.toContain('rounded-2xl bg-card')
   })
 

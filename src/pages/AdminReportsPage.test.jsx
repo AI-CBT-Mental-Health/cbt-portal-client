@@ -112,9 +112,9 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
     // 4 KPI captions
-    expect(html).toContain('Tổng users')
+    expect(html).toContain('Tổng người dùng')
     expect(html).toContain('Tăng trưởng 6 tháng')
-    expect(html).toContain('Crisis alerts 30 ngày')
+    expect(html).toContain('Cảnh báo khủng hoảng 30 ngày')
     expect(html).toContain('PHQ-9 cải thiện TB')
     // EditorialStat: số tabular, caption không uppercase
     expect(html).toContain('tabular-nums')
@@ -145,7 +145,8 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('15–19 (trung bình nặng)')
     expect(html).toContain('20–27 (nặng)')
     // n=1000 tổng
-    expect(html).toContain('n=1000')
+    expect(html).toContain('data-slot="chart"')
+    expect(html).toContain('Xem số liệu chi tiết')
   })
 
   it('hiển thị high-risk callout rose khi có mod-severe + severe > 0', () => {
@@ -154,8 +155,8 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     // EditorialCallout tone="rose" có class bg-rose-50
     expect(html).toMatch(/bg-rose-50/)
     // Message chứa high-risk count (120 + 40 = 160)
-    expect(html).toContain('160 client có PHQ-9 ≥ 15')
-    expect(html).toContain('Cảnh báo hệ thống')
+    expect(html).toContain('160 thân chủ có PHQ-9 ≥ 15')
+    expect(html).toContain('Cần theo dõi')
   })
 
   it('hiển thị curriculum callout amber khi có curriculum < 50%', () => {
@@ -172,7 +173,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     useAdminAnalytics.mockReturnValue({ data: EMPTY_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
     // Không có tone="rose" callout nào (không có alert nào trong empty case)
-    expect(html).not.toContain('Cảnh báo hệ thống')
+    expect(html).not.toContain('Cần theo dõi')
     // Empty state PHQ-9
     expect(html).toContain('Chưa có dữ liệu PHQ-9.')
   })
@@ -207,10 +208,10 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     const html = renderWithRouter(<AdminReportsPage />)
     // 4 EditorialEmpty messages
     expect(html).toContain('Chưa có dữ liệu PHQ-9.')
-    expect(html).toContain('Chưa có lượt đăng ký nào trong 6 tháng gần nhất.')
-    expect(html).toContain('Chưa có lượt đăng ký nào trong hệ thống.')
+    expect(html).toContain('Chưa có lượt đăng ký trong 6 tháng gần nhất.')
+    expect(html).toContain('Chưa có lượt đăng ký chương trình.')
     // KHÔNG có callout rose/amber
-    expect(html).not.toContain('Cảnh báo hệ thống')
+    expect(html).not.toContain('Cần theo dõi')
     expect(html).not.toContain('Cần xem lại')
   })
 
@@ -218,7 +219,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     useAdminAnalytics.mockReturnValue({ data: undefined, isLoading: true })
     const html = renderWithRouter(<AdminReportsPage />)
     // 3 loading messages (Tải... cho growth, phq9, curriculum — KPI hiển thị em-dash qua EditorialStat value=null)
-    expect(html.match(/Tải\.\.\./g)?.length ?? 0).toBeGreaterThanOrEqual(3)
+    expect(html).toContain('Đang tải báo cáo…')
     // EditorialStat value=null render em-dash
     expect(html).toContain('—')
   })
@@ -227,7 +228,7 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     useAdminAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<AdminReportsPage />)
     // Inset grouped: hairline giữa các hàng trong nhóm
-    expect(html).toContain('divide-slate-900/[0.06]')
+    expect(html.match(/data-slot="chart"/g)).toHaveLength(3)
     // KHÔNG dùng cbt-card rounded
     expect(html).not.toContain('rounded-2xl bg-card')
   })
@@ -239,7 +240,9 @@ describe('AdminReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Anxiety 8-session')
     expect(html).toContain('Panic/PTSD 8-session')
     // Avg completion: (53+57+43)/3 = 51
-    expect(html).toContain('Trung bình: 51%')
+    expect(html).toContain('>53</td>')
+    expect(html).toContain('>57</td>')
+    expect(html).toContain('>43</td>')
   })
 
   it('KHÔNG còn mock constants GROWTH/KPIS/PHQ9_DISTRIBUTION/CURRICULUM_COMPLETION (data đến từ hook)', () => {

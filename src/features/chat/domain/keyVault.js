@@ -89,11 +89,18 @@ function concatBytes(a, b) {
  * @property {() => Promise<string[]>} list
  */
 
+const legacyVaultIds = new Map()
+
 /** Default backend — the real IndexedDB store from `chatKeyDb.js`. */
 const indexedDbStorage = {
-  get: (userId) => getKey(userId),
+  get: async (userId) =>
+    (await getKey(userId)) ||
+    (legacyVaultIds.has(userId) ? getKey(legacyVaultIds.get(userId)) : null),
   put: (userId, record) => putKey(userId, record),
-  delete: (userId) => deleteKey(userId),
+  delete: async (userId) => {
+    await deleteKey(userId)
+    if (legacyVaultIds.has(userId)) await deleteKey(legacyVaultIds.get(userId))
+  },
   list: () => listKeys(),
 }
 
@@ -183,6 +190,10 @@ function codedError(code, message) {
 
 // Device trust stores a non-extractable CryptoKey and a separately encrypted copy.
 // No PIN or plaintext private key is persisted. Clearing browser data removes trust.
+export function registerLegacyVaultId(userId, legacyUserId) {
+  if (userId && legacyUserId && userId !== legacyUserId) legacyVaultIds.set(userId, legacyUserId)
+}
+
 async function rememberDevice(userId, record, plaintext) {
   try {
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
@@ -191,7 +202,13 @@ async function rememberDevice(userId, record, plaintext) {
     ])
     const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
     const ct = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: utf8ToBytes(`${userId}:${record.keyId}`) },
+      {
+        name: 'AES-GCM',
+        iv,
+        additionalData: utf8ToBytes(
+          `${record.userId === legacyVaultIds.get(userId) ? record.userId : userId}:${record.keyId}`,
+        ),
+      },
       key,
       plaintext,
     )
@@ -206,7 +223,13 @@ async function restoreDeviceVault(userId, record) {
   try {
     const { key, iv, ct } = record.device
     const plaintext = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv, additionalData: utf8ToBytes(`${userId}:${record.keyId}`) },
+      {
+        name: 'AES-GCM',
+        iv,
+        additionalData: utf8ToBytes(
+          `${record.userId === legacyVaultIds.get(userId) ? record.userId : userId}:${record.keyId}`,
+        ),
+      },
       key,
       ct,
     )
@@ -233,7 +256,9 @@ async function restoreDeviceVault(userId, record) {
  */
 export async function hasVault(userId) {
   if (!userId) return false
-  const record = await storage.get(userId)
+  const record =
+    (await storage.get(userId)) ||
+    (legacyVaultIds.has(userId) ? await storage.get(legacyVaultIds.get(userId)) : null)
   if (record && !unlockedVaults.has(userId)) await restoreDeviceVault(userId, record)
   return Boolean(record)
 }
@@ -325,7 +350,9 @@ export async function unlockVault(userId, passphrase) {
   if (!userId) throw codedError('VAULT_NOT_FOUND', 'Thiếu userId')
   if (!passphrase) throw codedError('WRONG_PASSPHRASE', 'Thiếu passphrase')
 
-  const record = await storage.get(userId)
+  const record =
+    (await storage.get(userId)) ||
+    (legacyVaultIds.has(userId) ? await storage.get(legacyVaultIds.get(userId)) : null)
   if (!record) throw codedError('VAULT_NOT_FOUND', 'Không tìm thấy vault cho tài khoản này')
   if (record.version !== VAULT_VERSION || !record.wrap?.ct) {
     throw codedError('VAULT_LEGACY', 'Vault chưa được mã hoá — cần migrate')
@@ -339,7 +366,13 @@ export async function unlockVault(userId, passphrase) {
   let plaintext
   try {
     plaintext = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv, additionalData: utf8ToBytes(userId) },
+      {
+        name: 'AES-GCM',
+        iv,
+        additionalData: utf8ToBytes(
+          record.userId === legacyVaultIds.get(userId) ? record.userId : userId,
+        ),
+      },
       wrapKey,
       ct,
     )
@@ -396,7 +429,9 @@ export function getUnlockedKeys(userId) {
  * @returns {Promise<Object>} the new v2 record
  */
 export async function migrateLegacyVault(userId, passphrase) {
-  const record = await storage.get(userId)
+  const record =
+    (await storage.get(userId)) ||
+    (legacyVaultIds.has(userId) ? await storage.get(legacyVaultIds.get(userId)) : null)
   if (!record) throw codedError('VAULT_NOT_FOUND', 'Không tìm thấy vault cho tài khoản này')
   if (record.version === VAULT_VERSION && record.wrap?.ct) return record
   if (!record.x25519Private || !record.ed25519Private) {

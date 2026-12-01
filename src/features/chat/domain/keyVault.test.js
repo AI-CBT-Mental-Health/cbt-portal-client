@@ -15,6 +15,7 @@ import {
   isVaultUnlocked,
   lockVault,
   migrateLegacyVault,
+  registerLegacyVaultId,
   unlockVault,
 } from './keyVault.js'
 
@@ -67,6 +68,22 @@ afterEach(() => {
 })
 
 describe('keyVault — wrap / unlock round trip', () => {
+  it('unlocks the original encrypted vault after the user ID changes to UUID v7', async () => {
+    await createVault({
+      userId: USER_ID,
+      keyId: 'old-key',
+      keys: makeKeys(),
+      passphrase: PASSPHRASE,
+    })
+    const migratedId = '019b76da-a800-7123-8123-123456789abc'
+    registerLegacyVaultId(migratedId, USER_ID)
+    const record = await getVaultRecord(USER_ID)
+    delete record.device
+    await storage.put(USER_ID, record)
+    __resetUnlockedForTest()
+    await unlockVault(migratedId, PASSPHRASE)
+    expect(isVaultUnlocked(migratedId)).toBe(true)
+  })
   it('restores a trusted browser after reload without storing PIN or raw private keys', async () => {
     await createVault({
       userId: USER_ID,

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { lockVault } from '@/features/chat/domain/keyVault'
+import { lockVault, registerLegacyVaultId } from '@/features/chat/domain/keyVault'
 
 /**
  * @file Auth store — chỉ giữ thông tin user hiển thị, KHÔNG giữ token.
@@ -28,7 +28,10 @@ export const useAuthStore = create()(
       /** @type {AuthUser|null} */
       user: null,
 
-      setUser: (user) => set({ user: user ?? null }),
+      setUser: (user) => {
+        if (user?.legacyUserId) registerLegacyVaultId(user.id, user.legacyUserId)
+        set({ user: user ?? null })
+      },
 
       /**
        * Đăng xuất phía client: xoá cache user VÀ khoá vault (xoá private key

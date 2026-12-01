@@ -22,18 +22,19 @@ import {
   EditorialStat,
 } from '@/components/ui'
 import { severityLabel } from '@/core/format'
+import { AnalyticsChart } from '@/features/admin/ui/AnalyticsChart'
 import { useSupervisorDashboard } from '@/features/dashboard/data/useDashboard'
 import { cn } from '@/lib/utils'
 
 /** Heaviest first so the supervisor reads in priority order. */
 const SEVERITY_ORDER = ['severe', 'moderately-severe', 'moderate', 'mild', 'minimal']
 
-const SEVERITY_BAR = {
-  severe: 'bg-red-600',
-  'moderately-severe': 'bg-orange-500',
-  moderate: 'bg-amber-500',
-  mild: 'bg-yellow-400',
-  minimal: 'bg-emerald-500',
+const SEVERITY_COLOR = {
+  severe: '#dc2626',
+  'moderately-severe': '#ea580c',
+  moderate: '#d97706',
+  mild: '#eab308',
+  minimal: '#059669',
 }
 
 const STATUS_LABEL = {
@@ -129,7 +130,16 @@ export function SupervisorDashboardPage() {
             message="Chưa có đánh giá PHQ-9 nào trong hệ thống."
           />
         ) : (
-          <SeverityDistribution severity={severity} total={severityTotal} />
+          <div data-testid="severity-distribution">
+            <AnalyticsChart
+              label="Mức độ trầm cảm toàn hệ thống"
+              data={SEVERITY_ORDER.map((key) => ({
+                name: severityLabel(key),
+                value: severity[key] ?? 0,
+                fill: SEVERITY_COLOR[key],
+              }))}
+            />
+          </div>
         )}
       </EditorialSection>
 
@@ -161,24 +171,13 @@ export function SupervisorDashboardPage() {
             message="Chưa có phiên nào trong kỳ này."
           />
         ) : (
-          <EditorialRowList
-            stagger={300}
-            increment={50}
-            scroll="Danh sách trạng thái phiên trị liệu"
-          >
-            {Object.entries(sessions.byStatus).map(([status, count]) => (
-              <EditorialRow key={status}>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-[15px] text-slate-700">
-                    {STATUS_LABEL[status] ?? status}
-                  </span>
-                  <span className="text-[17px] font-semibold tabular-nums text-slate-900">
-                    {count}
-                  </span>
-                </div>
-              </EditorialRow>
-            ))}
-          </EditorialRowList>
+          <AnalyticsChart
+            label="Trạng thái phiên trị liệu"
+            data={Object.entries(sessions.byStatus).map(([status, count]) => ({
+              name: STATUS_LABEL[status] ?? status,
+              value: count,
+            }))}
+          />
         )}
       </EditorialSection>
 
@@ -239,39 +238,6 @@ function PendingAlertsTile({ pending, high, counselorsNeedingSupervision, isLoad
           </Link>
         </Button>
       </div>
-    </div>
-  )
-}
-
-function SeverityDistribution({ severity, total }) {
-  return (
-    <div className="cbt-surface space-y-4 p-5" data-testid="severity-distribution">
-      {/* Stacked bar — the whole population at a glance. */}
-      <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-        {SEVERITY_ORDER.map((key) => {
-          const pct = ((severity[key] ?? 0) / total) * 100
-          return pct > 0 ? (
-            <div key={key} className={SEVERITY_BAR[key]} style={{ width: `${pct}%` }} />
-          ) : null
-        })}
-      </div>
-      <ul className="divide-y divide-slate-900/[0.06]">
-        {SEVERITY_ORDER.map((key) => {
-          const count = severity[key] ?? 0
-          const pct = Math.round((count / total) * 100)
-          return (
-            <li key={key} className="flex items-center gap-3 py-2.5">
-              <span
-                className={cn('h-2.5 w-2.5 shrink-0 rounded-full', SEVERITY_BAR[key])}
-                aria-hidden="true"
-              />
-              <span className="flex-1 text-[15px] text-slate-700">{severityLabel(key)}</span>
-              <span className="text-[17px] font-semibold tabular-nums text-slate-900">{count}</span>
-              <span className="w-12 text-right text-sm tabular-nums text-slate-400">{pct}%</span>
-            </li>
-          )
-        })}
-      </ul>
     </div>
   )
 }

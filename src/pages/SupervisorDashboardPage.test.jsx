@@ -53,7 +53,8 @@ describe('SupervisorDashboardPage', () => {
     })
     const html = render()
     expect(html).toContain('20 lượt đánh giá')
-    expect(html).toContain('50%')
+    expect(html).toContain('data-slot="chart"')
+    expect(html).toContain('Xem số liệu chi tiết')
     expect(html).toContain('Hoàn thành')
   })
 

@@ -161,10 +161,13 @@ describe('program catalog', () => {
           cancelledAt: '2026-11-27T01:00:00Z',
           cancellationReason: 'Cần nghỉ',
           cancelledByName: 'Bông',
+          cancelledByUniqueCode: '@bong-7x3k',
+          cancelledBy: '019b76da-a800-7ed3-bcb9-119b1e418a3f',
         }}
       />,
     )
     expect(screen.getByText('Lý do: Cần nghỉ')).toBeTruthy()
-    expect(screen.getByText('Người hủy: Bông')).toBeTruthy()
+    expect(screen.getByText('Người hủy: Bông · @bong-7x3k')).toBeTruthy()
+    expect(screen.queryByText(/019b76da-a800-7ed3-bcb9-119b1e418a3f/)).toBeNull()
   })
 })

@@ -2,11 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 
 import { Button, Textarea } from '@/components/ui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { apiFetch } from '@/core/http/httpClient'
 import { useAuthStore } from '@/stores/authStore'
 
 export function CourseFeedback({ courseId }) {
   const commentId = useId()
+  const ratingId = useId()
   const role = useAuthStore((state) => state.user?.role)
   const cache = useQueryClient()
   const [rating, setRating] = useState('5')
@@ -74,21 +82,23 @@ export function CourseFeedback({ courseId }) {
               Đánh giá đã gửi: {feedback.data.myReview.rating}/5 · {feedback.data.myReview.comment}
             </p>
           )}
-          <label className="block">
-            Mức độ hài lòng
-            <select
-              aria-label="Mức độ hài lòng"
-              className="ml-3 rounded border p-2"
-              value={rating}
-              onChange={(event) => setRating(event.target.value)}
-            >
-              {[5, 4, 3, 2, 1].map((value) => (
-                <option key={value} value={value}>
-                  {value} sao
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="space-y-2">
+            <label htmlFor={ratingId} className="block">
+              Mức độ hài lòng
+            </label>
+            <Select value={rating} onValueChange={setRating}>
+              <SelectTrigger id={ratingId} className="w-32" aria-label="Mức độ hài lòng">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[5, 4, 3, 2, 1].map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {value} sao
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <label htmlFor={commentId} className="block">
             Cảm nhận của bạn
             <Textarea

@@ -10,6 +10,7 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui'
+import { DatePicker } from '@/components/ui/date-picker'
 import { apiFetch } from '@/core/http/httpClient'
 import { ChatThread } from '@/features/chat/ui/ChatThread'
 import { CancellationInfo } from '@/features/curricula/ui/ProgramCatalog'
@@ -98,13 +99,12 @@ function InspectionList() {
             className="block min-w-0 space-y-2 text-sm font-medium text-slate-700"
           >
             <span className="block">Từ ngày</span>
-            <Input
+            <DatePicker
               id="inspection-from"
-              type="date"
+              label="Từ ngày"
               value={params.get('from')?.slice(0, 10) || ''}
-              onChange={(e) =>
-                update('from', e.target.value ? `${e.target.value}T00:00:00+07:00` : '')
-              }
+              max={params.get('to')?.slice(0, 10)}
+              onChange={(value) => update('from', value ? `${value}T00:00:00+07:00` : '')}
             />
           </label>
           <label
@@ -112,13 +112,12 @@ function InspectionList() {
             className="block min-w-0 space-y-2 text-sm font-medium text-slate-700"
           >
             <span className="block">Đến ngày</span>
-            <Input
+            <DatePicker
               id="inspection-to"
-              type="date"
+              label="Đến ngày"
               value={params.get('to')?.slice(0, 10) || ''}
-              onChange={(e) =>
-                update('to', e.target.value ? `${e.target.value}T23:59:59+07:00` : '')
-              }
+              min={params.get('from')?.slice(0, 10)}
+              onChange={(value) => update('to', value ? `${value}T23:59:59+07:00` : '')}
             />
           </label>
           <Button

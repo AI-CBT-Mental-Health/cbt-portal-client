@@ -77,7 +77,7 @@ export function CancellationInfo({ enrollment }) {
       <p className="mt-1 whitespace-pre-wrap break-words">Lý do: {enrollment.cancellationReason}</p>
       <p className="mt-1">
         Người hủy: {enrollment.cancelledByName || 'Khách hàng'}
-        {enrollment.cancelledBy ? ` · ${enrollment.cancelledBy}` : ''}
+        {enrollment.cancelledByUniqueCode ? ` · ${enrollment.cancelledByUniqueCode}` : ''}
       </p>
     </div>
   )
