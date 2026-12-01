@@ -12,6 +12,16 @@
  *   - Bar chart bằng div thuần (không recharts) — đồng bộ AdminMonitoringPage
  */
 import { Activity, ScrollText, TrendingUp, Zap } from 'lucide-react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 
 import { EditorialHero, EditorialSection, EditorialStat } from '@/components/ui'
 import { useAuditStats } from '@/features/admin/data/useAuditLogs'
@@ -20,12 +30,6 @@ import { actionLabel, entityLabel, isKnownAction } from '@/features/admin/domain
 
 /** Số ngày hiển thị trên trục ngang — khớp cửa sổ 30 ngày của BE. */
 const CHART_DAYS = 30
-
-/**
- * Bước nhảy nhãn trục X: 30 cột trong cột hẹp sẽ chồng chữ nếu hiện mọi
- * nhãn. Hiện mỗi 5 ngày + luôn hiện ngày cuối.
- */
-const LABEL_STEP = 5
 
 /**
  * Bar chart bằng div thuần — đồng bộ `AdminMonitoringPage`.
@@ -37,42 +41,50 @@ const LABEL_STEP = 5
 function SimpleBarChart({ data, from }) {
   const rows = zeroFillDays(data, from, CHART_DAYS)
   if (rows.length === 0) return null
-  const max = Math.max(...rows.map((d) => d.count))
   return (
     <div className="space-y-2">
-      <div className="flex items-end gap-px">
-        {rows.map((d) => {
-          const pct = max > 0 ? (d.count / max) * 100 : 0
-          const hasData = d.count > 0
-          return (
-            <div
-              key={d.date}
-              data-testid="audit-day-bar"
-              title={`${d.date}: ${d.count} lần`}
-              className={
-                hasData
-                  ? 'min-w-[6px] flex-1 rounded-sm bg-brand-400 transition-all hover:bg-brand-600'
-                  : 'min-w-[6px] flex-1 rounded-sm bg-slate-100'
-              }
-              style={{ height: hasData ? `${Math.max(pct, 4)}%` : '2px' }}
+      <div className="h-72 min-w-0" aria-label="Biểu đồ số nhật ký theo ngày">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={rows}
+            margin={{ top: 24, right: 12, bottom: 8, left: 0 }}
+            accessibilityLayer
+          >
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickFormatter={(date) => date.slice(5)}
+              interval={4}
+              tick={{ fontSize: 11 }}
             />
-          )
-        })}
-      </div>
-      <div className="flex gap-px">
-        {rows.map((d, i) => {
-          const showLabel = i % LABEL_STEP === 0 || i === rows.length - 1
-          if (!showLabel) return <span key={d.date} className="min-w-[6px] flex-1" />
-          return (
-            <span
-              key={d.date}
-              className="min-w-[6px] flex-1 text-center text-[11px] tabular-nums text-slate-400"
+            <YAxis allowDecimals={false} width={45} tick={{ fontSize: 11 }} />
+            <Tooltip formatter={(value) => [value, 'Số nhật ký']} />
+            <Bar
+              dataKey="count"
+              fill="var(--color-brand-600, #0f766e)"
+              radius={[4, 4, 0, 0]}
+              isAnimationActive={false}
             >
-              {d.date.slice(5)}
-            </span>
-          )
-        })}
+              <LabelList
+                dataKey="count"
+                position="top"
+                formatter={(value) => (value > 0 ? value : '')}
+                fontSize={10}
+              />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </div>
+      <details className="text-xs text-slate-600">
+        <summary>Xem số liệu từng ngày</summary>
+        <div className="max-h-48 overflow-auto">
+          {rows.map((row) => (
+            <p key={row.date} data-testid="audit-day-bar">
+              {row.date}: {row.count.toLocaleString('vi-VN')} nhật ký
+            </p>
+          ))}
+        </div>
+      </details>
       <p className="text-[11px] text-slate-400">{CHART_DAYS} ngày gần nhất</p>
     </div>
   )
@@ -81,9 +93,28 @@ function SimpleBarChart({ data, from }) {
 /** Top actors — danh sách với progress bar. */
 function TopActorsList({ actors }) {
   if (!actors || actors.length === 0) return null
-  const max = actors[0]?.count ?? 1
   return (
     <div className="space-y-3">
+      <div className="h-72 min-w-0">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={actors.slice(0, 5).map((actor) => ({
+              ...actor,
+              name: actor.actorFullName || actor.actorName || actor.actorCode || actor.actorId,
+            }))}
+            layout="vertical"
+            margin={{ right: 40 }}
+            accessibilityLayer
+          >
+            <XAxis type="number" allowDecimals={false} />
+            <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 11 }} />
+            <Tooltip formatter={(value) => [value, 'Số nhật ký']} />
+            <Bar dataKey="count" fill="var(--color-brand-600, #0f766e)" isAnimationActive={false}>
+              <LabelList dataKey="count" position="right" />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
       {actors.slice(0, 5).map((a, i) => (
         <div key={a.actorId} className="flex items-center gap-3">
           <span
@@ -98,17 +129,11 @@ function TopActorsList({ actors }) {
                 className="truncate text-[14px] font-medium text-slate-900"
                 title={`Định danh người dùng: ${a.actorId}`}
               >
-                {a.actorId}
+                {a.actorFullName || a.actorName || a.actorCode || a.actorId}
               </span>
               <span className="ml-2 shrink-0 text-[12px] tabular-nums text-slate-500">
                 {a.count}
               </span>
-            </div>
-            <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-brand-400 transition-all"
-                style={{ width: `${(a.count / max) * 100}%` }}
-              />
             </div>
           </div>
         </div>
@@ -128,30 +153,60 @@ function BreakdownChips({ eyebrow, title, items, accent, labelFn }) {
   const sorted = Object.entries(items).sort((a, b) => b[1] - a[1])
   return (
     <EditorialSection eyebrow={eyebrow} title={title} divider={false} animationDelay={420}>
-      <div className="flex flex-wrap gap-2">
-        {sorted.map(([key, count]) => (
-          <span
-            key={key}
-            title={key}
-            className={
-              accent === 'brand'
-                ? 'inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[12px] font-medium text-brand-700'
-                : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700'
-            }
+      <div
+        style={{ height: Math.max(220, sorted.length * 38 + 50) }}
+        className="min-w-0"
+        aria-label={title}
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={sorted.map(([key, count]) => ({ name: labelFn ? labelFn(key) : key, count }))}
+            layout="vertical"
+            margin={{ top: 8, right: 55, bottom: 8, left: 0 }}
+            accessibilityLayer
           >
-            {labelFn ? labelFn(key) : key}
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+            <XAxis type="number" allowDecimals={false} />
+            <YAxis type="category" dataKey="name" width={180} tick={{ fontSize: 11 }} />
+            <Tooltip formatter={(value) => [value, 'Số nhật ký']} />
+            <Bar
+              dataKey="count"
+              fill="var(--color-brand-600, #0f766e)"
+              radius={[0, 4, 4, 0]}
+              isAnimationActive={false}
+            >
+              <LabelList dataKey="count" position="right" />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <details className="mt-3 text-xs text-slate-600">
+        <summary>Xem bảng số liệu</summary>
+        <div className="flex flex-wrap gap-2">
+          {sorted.map(([key, count]) => (
             <span
+              key={key}
+              title={key}
               className={
                 accent === 'brand'
-                  ? 'rounded-full bg-brand-100 px-1.5 py-0.5 text-[11px] font-semibold text-brand-600 tabular-nums'
-                  : 'rounded-full bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums'
+                  ? 'inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[12px] font-medium text-brand-700'
+                  : 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-700'
               }
             >
-              {count}
+              {labelFn ? labelFn(key) : key}
+              <span
+                className={
+                  accent === 'brand'
+                    ? 'rounded-full bg-brand-100 px-1.5 py-0.5 text-[11px] font-semibold text-brand-600 tabular-nums'
+                    : 'rounded-full bg-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums'
+                }
+              >
+                {count}
+              </span>
             </span>
-          </span>
-        ))}
-      </div>
+          ))}
+        </div>
+      </details>
     </EditorialSection>
   )
 }
@@ -182,7 +237,7 @@ export function AdminAuditStatsPage() {
       <EditorialHero
         title="Audit"
         em="analytics"
-        description="Tổng quan hoạt động 30 ngày gần nhất — theo hành động, đối tượng và người thực hiện."
+        description="Tổng quan toàn bộ nhật ký theo hành động, đối tượng và người thực hiện. Biểu đồ theo ngày hiển thị 30 ngày gần nhất (giờ Việt Nam)."
       />
 
       {/* Stats — editorial 4-up */}

@@ -43,7 +43,7 @@ const CURRICULUM = {
 }
 
 vi.mock('@/features/articles/data/useArticles', () => ({
-  useArticles: () => ({ data: ARTICLES, isLoading: false }),
+  useArticles: () => ({ data: { items: ARTICLES, total: ARTICLES.length }, isLoading: false }),
 }))
 
 vi.mock('@/features/curricula/data/useLearning', () => ({

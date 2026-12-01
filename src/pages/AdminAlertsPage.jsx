@@ -1,11 +1,4 @@
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Shield,
-  ShieldAlert,
-  Siren,
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, Shield, ShieldAlert, Siren } from 'lucide-react'
 import { useState } from 'react'
 
 import {
@@ -79,13 +72,9 @@ const TYPE_ACTION = {
  */
 export function AdminAlertsPage() {
   const [tab, setTab] = useState('pending')
-  const {
-    alerts,
-    isLoading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useAlerts({ status: tab === 'all' ? undefined : tab })
+  const { alerts, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useAlerts({
+    status: tab === 'all' ? undefined : tab,
+  })
 
   // Số đếm lấy từ BE (`/alerts/stats/triage`) — đếm client-side trên danh
   // sách đã phân trang sẽ chỉ ra số của các trang đã tải, sai khi có trang 2+.
@@ -102,8 +91,18 @@ export function AdminAlertsPage() {
     // `bySeverity.high` đếm MỌI alert mức cao (kể cả đã đóng). Muốn số
     // "đang mở" theo cặp (severity × status) cần endpoint riêng — hiện BE
     // chỉ trả 2 chiều độc lập, nên caption ghi rõ phạm vi.
-    { value: crisisCount, caption: 'Mức khủng hoảng', Icon: Siren, severity: crisisCount > 0 ? 'severe' : null },
-    { value: activeCount, caption: 'Chờ xử lý', Icon: AlertTriangle, severity: activeCount > 0 ? 'moderate' : null },
+    {
+      value: crisisCount,
+      caption: 'Mức khủng hoảng',
+      Icon: Siren,
+      severity: crisisCount > 0 ? 'severe' : null,
+    },
+    {
+      value: activeCount,
+      caption: 'Chờ xử lý',
+      Icon: AlertTriangle,
+      severity: activeCount > 0 ? 'moderate' : null,
+    },
     { value: closedCount, caption: 'Đã đóng', Icon: CheckCircle2, severity: null },
     { value: totalCount, caption: 'Tổng', Icon: ShieldAlert, severity: null },
   ]
@@ -122,7 +121,11 @@ export function AdminAlertsPage() {
           {stats.map((s) => {
             const Icon = s.Icon
             return (
-              <div key={s.caption} className="ed-rise text-center" style={{ animationDelay: '140ms' }}>
+              <div
+                key={s.caption}
+                className="ed-rise text-center"
+                style={{ animationDelay: '140ms' }}
+              >
                 <Icon className="mx-auto h-5 w-5 text-slate-400" aria-hidden="true" />
                 <div className="mt-3">
                   <EditorialStat
@@ -176,15 +179,16 @@ export function AdminAlertsPage() {
                 return (
                   <EditorialRow key={a.id} className={closed ? 'opacity-60' : ''}>
                     <div className="flex items-start gap-4">
-                      <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', ui.ring)}>
+                      <div
+                        className={cn(
+                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                          ui.ring,
+                        )}
+                      >
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div
-                          className="text-[15px] font-medium text-slate-900"
-                        >
-                          {a.title}
-                        </div>
+                        <div className="text-[15px] font-medium text-slate-900">{a.title}</div>
                         {a.description && (
                           <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
                             {a.description}
@@ -197,7 +201,8 @@ export function AdminAlertsPage() {
                               className="font-mono text-slate-600"
                               style={{ fontFamily: 'var(--font-mono, ui-monospace)' }}
                             >
-                              {a.clientId}
+                              {a.clientName || 'Thân chủ'}
+                              {a.clientCode ? ` · ${a.clientCode}` : ''}
                             </span>
                           </p>
                         )}

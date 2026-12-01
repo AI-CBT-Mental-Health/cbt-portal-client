@@ -13,6 +13,7 @@ import {
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
 import { CourseIntroduction } from '@/features/curricula/ui/CourseIntroduction'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ConfirmAction } from '@/shared/components/ConfirmAction'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
@@ -43,7 +44,9 @@ export function AdminCoursesPage() {
   const push = useToastStore((s) => s.push)
   // Phase E — admin quản lý KHO CHUNG (scope='global'). Kho riêng của từng bác
   // sĩ không hiển thị ở đây; chương trình điều trị landing đọc qua endpoint `/courses`.
-  const { data } = useCurricula({ scope: 'global' })
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isFetching } = useCurricula({ scope: 'global', page, limit: pageSize })
   const curricula = data?.curricula || []
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedCourse = curricula.find((course) => course.id === searchParams.get('courseId'))
@@ -324,6 +327,14 @@ export function AdminCoursesPage() {
             )}
           />
         )}
+        <ListPagination
+          page={page}
+          total={data?.total ?? 0}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          onPageChange={setPage}
+          isFetching={isFetching}
+        />
       </EditorialSection>
 
       {/* Modal edit (cho cả tạo mới và sửa). Modal tự detect create vs

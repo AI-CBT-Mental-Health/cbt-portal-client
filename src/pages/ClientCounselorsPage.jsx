@@ -7,6 +7,7 @@ import { SupervisorChatCard } from '@/features/chat/ui/SupervisorChatCard'
 import { useAiCounselorRecommendations } from '@/features/counselors/data/useCounselors'
 import { CompareSheet } from '@/features/counselors/ui/CompareSheet'
 import { CounselorRow } from '@/features/counselors/ui/CounselorRow'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 
 const MAX_COMPARE = 3
@@ -143,17 +144,23 @@ export function ClientCounselorsPage() {
               Chuyên môn cần tìm: {data.specialtyNeeded.join(' · ')}
             </p>
           ) : null}
-          <ol role="list" className="space-y-4">
-            {recommendations.map((c, index) => (
-              <CounselorRow
-                key={c.id}
-                counselor={c}
-                recommendationRank={index + 1}
-                isComparing={compareIds.includes(c.id)}
-                onToggleCompare={() => toggleCompare(c.id)}
-              />
-            ))}
-          </ol>
+          <ScrollView
+            label="Chuyên gia do AI đề xuất"
+            items={recommendations}
+            renderPage={(rows, _pageIndex, offset) => (
+              <ol role="list" className="space-y-4">
+                {rows.map((c, index) => (
+                  <CounselorRow
+                    key={c.id}
+                    counselor={c}
+                    recommendationRank={offset + index + 1}
+                    isComparing={compareIds.includes(c.id)}
+                    onToggleCompare={() => toggleCompare(c.id)}
+                  />
+                ))}
+              </ol>
+            )}
+          />
         </section>
       ) : null}
       {!loading && others.length > 0 ? (
@@ -164,17 +171,23 @@ export function ClientCounselorsPage() {
             hoặc chưa đáp ứng nhu cầu đánh giá của bạn. Hãy đọc chuyên môn và nhờ giám sát viên xác
             nhận trước khi yêu cầu kết nối.
           </p>
-          <ol role="list" className="cbt-surface divide-y divide-slate-900/[0.06]">
-            {others.map((c) => (
-              <CounselorRow
-                key={c.id}
-                counselor={c}
-                isFallback
-                isComparing={compareIds.includes(c.id)}
-                onToggleCompare={() => toggleCompare(c.id)}
-              />
-            ))}
-          </ol>
+          <ScrollView
+            label="Chuyên gia ngoài gợi ý AI"
+            items={others}
+            renderPage={(rows) => (
+              <ol role="list" className="cbt-surface divide-y divide-slate-900/[0.06]">
+                {rows.map((c) => (
+                  <CounselorRow
+                    key={c.id}
+                    counselor={c}
+                    isFallback
+                    isComparing={compareIds.includes(c.id)}
+                    onToggleCompare={() => toggleCompare(c.id)}
+                  />
+                ))}
+              </ol>
+            )}
+          />
         </section>
       ) : null}
       {compareIds.length > 0 ? (

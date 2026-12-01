@@ -18,6 +18,7 @@ import {
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import { useAdminSessionStats } from '@/features/admin/data/useAdminSessionStats'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 
 /** Mapping trang thai -> nhan hien thi + variant Badge (editorial restraint). */
 const statusMeta = {
@@ -63,7 +64,15 @@ export function AdminSessionsPage() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterCurriculum, setFilterCurriculum] = useState('all')
 
-  const { data, isLoading } = useAdminSessionStats()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isLoading, isFetching } = useAdminSessionStats({
+    page,
+    limit: pageSize,
+    search: search.trim() || undefined,
+    status: filterStatus === 'all' ? undefined : filterStatus,
+    courseTitle: filterCurriculum === 'all' ? undefined : filterCurriculum,
+  })
   const kpis = data?.kpis ?? {
     totalMonth: 0,
     completed: 0,
@@ -72,19 +81,7 @@ export function AdminSessionsPage() {
   }
   const sessions = data?.sessions ?? []
 
-  // Loc phia client theo search + curriculum (status da duoc loc server-side
-  // qua query neu muon, nhung day la filter UI nhanh).
-  const filtered = sessions.filter((s) => {
-    if (search) {
-      const q = search.toLowerCase()
-      const client = (s.clientName ?? '').toLowerCase()
-      const counselor = (s.counselorName ?? '').toLowerCase()
-      if (!client.includes(q) && !counselor.includes(q)) return false
-    }
-    if (filterStatus !== 'all' && s.status !== filterStatus) return false
-    if (filterCurriculum !== 'all' && s.courseTitle !== filterCurriculum) return false
-    return true
-  })
+  const filtered = sessions
 
   const stats = [
     { value: kpis.totalMonth, caption: 'Tổng phiên tháng', Icon: MessageSquare, severity: null },
@@ -147,12 +144,21 @@ export function AdminSessionsPage() {
             <Input
               placeholder="Tìm KH hoặc TVV..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
               className="h-9 pl-10 text-[13px]"
             />
           </div>
           <div className="min-w-[160px]">
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <Select
+              value={filterStatus}
+              onValueChange={(value) => {
+                setFilterStatus(value)
+                setPage(1)
+              }}
+            >
               <SelectTrigger aria-label="Trạng thái" className="h-9 text-[13px]">
                 <SelectValue />
               </SelectTrigger>
@@ -166,7 +172,13 @@ export function AdminSessionsPage() {
             </Select>
           </div>
           <div className="min-w-[200px]">
-            <Select value={filterCurriculum} onValueChange={setFilterCurriculum}>
+            <Select
+              value={filterCurriculum}
+              onValueChange={(value) => {
+                setFilterCurriculum(value)
+                setPage(1)
+              }}
+            >
               <SelectTrigger aria-label="Chương trình điều trị" className="h-9 text-[13px]">
                 <SelectValue />
               </SelectTrigger>
@@ -251,6 +263,14 @@ export function AdminSessionsPage() {
             })}
           </EditorialRowList>
         )}
+        <ListPagination
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          page={page}
+          total={data?.total ?? sessions.length}
+          onPageChange={setPage}
+          isFetching={isFetching}
+        />
       </EditorialSection>
     </div>
   )

@@ -19,6 +19,8 @@ import {
 } from '@/features/connection-requests/domain/requestStatus'
 import { QuotaCard } from '@/features/connection-requests/ui/QuotaCard'
 import { RequestRow } from '@/features/connection-requests/ui/RequestRow'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
@@ -36,7 +38,12 @@ import { useActiveThreadStore } from '@/stores/activeThreadStore'
  *    khác, chờ bệnh nhân đồng ý / từ chối.
  */
 export function ClientMyRequestsPage() {
-  const { data, isLoading, isError, refetch } = useMyConnectionRequests()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isLoading, isError, isFetching, refetch } = useMyConnectionRequests({
+    page,
+    limit: pageSize,
+  })
   const cancelMutation = useCancelConnectionRequest()
   const terminateMutation = useTerminateConnectionRequest()
   const acceptSuggestion = useClientAcceptSuggestion()
@@ -61,8 +68,9 @@ export function ClientMyRequestsPage() {
 
   const requests = useMemo(() => data?.requests ?? [], [data])
   const sorted = useMemo(() => sortRequests(requests), [requests])
-  const { awaiting, active, closed } = useMemo(() => summarizeRequests(requests), [requests])
-  const pendingCount = filterPending(requests).length
+  const localSummary = useMemo(() => summarizeRequests(requests), [requests])
+  const { awaiting, active, closed } = data?.summary ?? localSummary
+  const pendingCount = data?.summary?.pending ?? filterPending(requests).length
 
   const handleCancel = async () => {
     if (!pendingAction) return
@@ -194,31 +202,48 @@ export function ClientMyRequestsPage() {
         ) : (
           // `role="list"`: Tailwind v4 preflight bỏ list-style nên Safari
           // không còn coi <ol> là danh sách.
-          <ol
-            className="cbt-surface cbt-reveal divide-y divide-slate-900/[0.06] overflow-hidden"
-            role="list"
-            aria-label="Danh sách yêu cầu kết nối"
-          >
-            {sorted.map((r) => (
-              <RequestRow
-                key={r.id}
-                request={r}
-                onOpenChat={openCounselorChat}
-                isOpeningChat={createThread.isPending}
-                onCancel={(id) => setPendingAction({ type: 'cancel', id })}
-                onTerminate={(id, displayName) =>
-                  setPendingAction({ type: 'terminate', id, displayName, reason: '' })
-                }
-                onAcceptSuggestion={handleAcceptSuggestion}
-                onRejectSuggestion={(id) => setPendingAction({ type: 'reject', id })}
-                onOpenSupervision={handleOpenSupervision}
-                isCancelling={isBusy(cancelMutation, r.id)}
-                isTerminating={isBusy(terminateMutation, r.id)}
-                isAcceptingSuggestion={isBusy(acceptSuggestion, r.id)}
-                isRejectingSuggestion={isBusy(rejectSuggestion, r.id)}
-              />
-            ))}
-          </ol>
+          <div>
+            <ScrollView
+              key={page}
+              label="Danh sách yêu cầu kết nối"
+              items={sorted}
+              renderPage={(items) => (
+                <ol
+                  className="cbt-surface cbt-reveal divide-y divide-slate-900/[0.06] overflow-hidden"
+                  role="list"
+                  aria-label="Danh sách yêu cầu kết nối"
+                >
+                  {items.map((r) => (
+                    <RequestRow
+                      key={r.id}
+                      request={r}
+                      onOpenChat={openCounselorChat}
+                      isOpeningChat={createThread.isPending}
+                      onCancel={(id) => setPendingAction({ type: 'cancel', id })}
+                      onTerminate={(id, displayName) =>
+                        setPendingAction({ type: 'terminate', id, displayName, reason: '' })
+                      }
+                      onAcceptSuggestion={handleAcceptSuggestion}
+                      onRejectSuggestion={(id) => setPendingAction({ type: 'reject', id })}
+                      onOpenSupervision={handleOpenSupervision}
+                      isCancelling={isBusy(cancelMutation, r.id)}
+                      isTerminating={isBusy(terminateMutation, r.id)}
+                      isAcceptingSuggestion={isBusy(acceptSuggestion, r.id)}
+                      isRejectingSuggestion={isBusy(rejectSuggestion, r.id)}
+                    />
+                  ))}
+                </ol>
+              )}
+            />
+            <ListPagination
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
+              page={page}
+              total={data?.total ?? 0}
+              onPageChange={setPage}
+              isFetching={isFetching}
+            />
+          </div>
         )}
       </section>
 

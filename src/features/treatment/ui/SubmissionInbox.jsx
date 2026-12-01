@@ -49,6 +49,7 @@ import { useAiThoughtCoach } from '@/features/ai/data/useAi'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useGradeSubmission, useSubmissions } from '@/features/treatment/data/useSubmissions'
 import { generateRubric } from '@/features/treatment/domain/handoutEngine'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 
 /**
@@ -61,7 +62,21 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
     new URLSearchParams(window.location.search).get('exerciseId'),
   )
   const [sessionFilter, setSessionFilter] = useState('')
-  const { submissions: allSubmissions, isLoading, isError, refetch } = useSubmissions()
+  const {
+    submissions: allSubmissions,
+    isLoading,
+    isError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSubmissions({
+    clientId,
+    status: tab === 'pending' ? 'submitted' : tab === 'graded' ? 'graded' : 'submitted,graded',
+    search: search.trim() || undefined,
+    sessionNumber: sessionFilter || undefined,
+    ids: exerciseIds?.join(','),
+  })
   const submissions = allSubmissions.filter(
     (s) => (!clientId || s.clientId === clientId) && (!exerciseIds || exerciseIds.includes(s.id)),
   )
@@ -186,39 +201,57 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
               </CardContent>
             </Card>
           ) : (
-            filtered.map((s) => (
-              <Button
-                key={s.id}
-                variant="ghost"
-                aria-current={selected?.id === s.id}
-                onClick={() => setSelectedId(s.id)}
-                className={cn(
-                  'h-auto w-full flex-col items-stretch rounded-2xl p-3 text-left font-normal whitespace-normal',
-                  selected?.id === s.id
-                    ? 'bg-brand-50 ring-1 ring-brand-200 hover:bg-brand-50'
-                    : 'bg-white ring-1 ring-slate-900/[0.06] hover:bg-slate-50',
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
-                    {s.client.charAt(0)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold">{s.client}</div>
-                    <div className="truncate text-xs text-[var(--color-muted)]">{s.title}</div>
-                  </div>
-                  {s.status === 'pending' ? (
-                    <Badge variant="warning">Mới</Badge>
-                  ) : (
-                    <Badge variant="success">{s.score}</Badge>
-                  )}
+            <ScrollView
+              label="Danh sách bài nộp"
+              items={filtered}
+              onLoadMore={fetchNextPage}
+              hasMore={hasNextPage}
+              isLoadingMore={isFetchingNextPage}
+              renderPage={(rows) => (
+                <div className="space-y-2">
+                  {rows.map((s) => (
+                    <Button
+                      key={s.id}
+                      variant="ghost"
+                      aria-current={selected?.id === s.id}
+                      onClick={() => setSelectedId(s.id)}
+                      className={cn(
+                        'h-auto w-full flex-col items-stretch rounded-2xl p-3 text-left font-normal whitespace-normal',
+                        selected?.id === s.id
+                          ? 'bg-brand-50 ring-1 ring-brand-200 hover:bg-brand-50'
+                          : 'bg-white ring-1 ring-slate-900/[0.06] hover:bg-slate-50',
+                      )}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+                          {s.client.charAt(0)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm font-bold">{s.client}</div>
+                          <div className="truncate text-xs text-[var(--color-muted)]">
+                            {s.title}
+                          </div>
+                        </div>
+                        {s.status === 'pending' ? (
+                          <Badge variant="warning">Mới</Badge>
+                        ) : (
+                          <Badge variant="success">{s.score}</Badge>
+                        )}
+                      </div>
+                      <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
+                        <Clock className="h-3 w-3" />
+                        {s.submittedAt ? formatDate(s.submittedAt) : '—'}
+                      </div>
+                    </Button>
+                  ))}
                 </div>
-                <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
-                  <Clock className="h-3 w-3" />
-                  {s.submittedAt ? formatDate(s.submittedAt) : '—'}
-                </div>
-              </Button>
-            ))
+              )}
+            />
+          )}
+          {hasNextPage && (
+            <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
+              Tải thêm bài nộp
+            </Button>
           )}
         </div>
 

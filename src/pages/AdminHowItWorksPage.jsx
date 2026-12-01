@@ -25,6 +25,7 @@ import { notify } from '@/components/ui/notify'
 import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
 import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 import { cn } from '@/lib/utils'
 
 /**
@@ -35,7 +36,10 @@ import { cn } from '@/lib/utils'
 export function AdminHowItWorksPage() {
   const { useList, useCreate, useUpdate, useRemove, useBulkRemove, useReorder } =
     useContentAdmin('how-it-works')
-  const { data: steps = [], isLoading } = useList()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isLoading, isFetching } = useList(page, pageSize)
+  const steps = data?.items ?? []
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
@@ -127,7 +131,7 @@ export function AdminHowItWorksPage() {
                       label={`Chọn bước: ${s.title}`}
                     />
                     <Badge variant="brand" className="shrink-0">
-                      #{index + 1}
+                      #{(page - 1) * 50 + index + 1}
                     </Badge>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[15px] font-medium text-slate-900">
@@ -170,6 +174,14 @@ export function AdminHowItWorksPage() {
             />
           </>
         )}
+        <ListPagination
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          page={page}
+          total={data?.total ?? 0}
+          onPageChange={setPage}
+          isFetching={isFetching}
+        />
       </EditorialSection>
 
       {editing && (

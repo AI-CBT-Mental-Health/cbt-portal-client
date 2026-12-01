@@ -114,14 +114,16 @@ const REVIEW_KEY = ['infinite', RESOURCE, 'review']
  *   requests: ConnectionRequest[]
  * }>}
  */
-export function useMyConnectionRequests({ enabled = true } = {}) {
+export function useMyConnectionRequests({ enabled = true, page = 1, limit = 50 } = {}) {
   return useQuery({
     enabled,
-    queryKey: LIST_KEY,
+    queryKey: [...LIST_KEY, { page, limit }],
     queryFn: async () => {
-      const data = await apiFetch(`${RESOURCE}/me`)
+      const data = await apiFetch(`${RESOURCE}/me`, { params: { page, limit } })
       return {
         requests: data?.requests ?? [],
+        total: data?.total ?? 0,
+        summary: data?.summary,
         assignedCounselorId: data?.assignedCounselorId ?? null,
       }
     },

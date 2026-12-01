@@ -19,7 +19,7 @@ const bulkMutateAsync = vi.fn(() => Promise.resolve())
 
 vi.mock('@/features/content/data/useContentAdmin', () => ({
   useContentAdmin: () => ({
-    useList: () => ({ data: PARTNERS, isLoading: false }),
+    useList: () => ({ data: { items: PARTNERS, total: PARTNERS.length }, isLoading: false }),
     useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useRemove: () => ({ mutateAsync, isPending: false }),

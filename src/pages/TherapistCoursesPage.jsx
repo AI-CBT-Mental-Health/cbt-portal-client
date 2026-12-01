@@ -92,16 +92,24 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
     searchParams.get(embedded ? 'library' : 'tab') === 'personal' ? 'personal' : 'global',
   )
 
+  const [page, setPage] = useState(1)
+
   /** Đổi tab + đồng bộ query string để link chia sẻ giữ nguyên trạng thái. */
   const setTab = (next) => {
     setTabState(next)
+    setPage(1)
     const params = new URLSearchParams(searchParams)
     params.set(embedded ? 'library' : 'tab', next)
     setSearchParams(params, { replace: true })
   }
 
-  const { data: globalData, isLoading: loadingGlobal } = useGlobalCurricula()
-  const { data: mineData, isLoading: loadingMine } = useMyCurricula()
+  const filters = {
+    search: searchParams.get('q') || '',
+    severity: searchParams.get('severity') || 'all',
+    length: searchParams.get('length') || 'all',
+  }
+  const { data: globalData, isLoading: loadingGlobal } = useGlobalCurricula(page, filters)
+  const { data: mineData, isLoading: loadingMine } = useMyCurricula(page, filters)
 
   const createMutation = useCreateCurriculum()
   const updateMutation = useUpdateCurriculum()
@@ -120,6 +128,7 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
   const severity = searchParams.get('severity') || 'all'
   const length = searchParams.get('length') || 'all'
   const updateFilter = (key, value) => {
+    setPage(1)
     const params = new URLSearchParams(searchParams)
     if (value && value !== 'all') params.set(key, value)
     else params.delete(key)
@@ -369,7 +378,7 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
           />
         ) : (
           <div className="care-program-library">
-            <EditorialRowList stagger={0} increment={0} aria-label="Danh sách chương trình">
+            <EditorialRowList stagger={0} increment={0} scroll="Danh sách chương trình">
               {visible.map((c) => (
                 <CurriculumRow
                   key={c.id}
@@ -383,6 +392,27 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
                 />
               ))}
             </EditorialRowList>
+            <div className="mt-4 flex items-center justify-end gap-3">
+              <span className="text-sm text-slate-500">Trang {page}</span>
+              <Button
+                variant="outline"
+                disabled={page <= 1 || loadingGlobal || loadingMine}
+                onClick={() => setPage(page - 1)}
+              >
+                Trang trước
+              </Button>
+              <Button
+                variant="outline"
+                disabled={
+                  !(tab === 'global' ? globalData?.hasMore : mineData?.hasMore) ||
+                  loadingGlobal ||
+                  loadingMine
+                }
+                onClick={() => setPage(page + 1)}
+              >
+                Trang sau
+              </Button>
+            </div>
           </div>
         )}
       </EditorialSection>

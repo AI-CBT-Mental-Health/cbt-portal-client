@@ -16,8 +16,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui'
-import { DatePicker } from '@/components/ui/date-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
+import { todayRange } from '@/shared/dateRange'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
 const PROGRAM_STATUS = {
@@ -260,8 +261,8 @@ export function AppointmentCatalog({ programs, base }) {
   const legacyNotification = params.get('notification') === 'legacy'
   const [search, setSearch] = useState('')
   const [selectedStatus, setStatus] = useState(null)
-  const [fromDate, setFromDate] = useState('')
-  const [toDate, setToDate] = useState('')
+  const [range, setRange] = useState(todayRange)
+  const { from: fromDate, to: toDate } = range
   const [detail, setDetail] = useState(null)
   const requestedStatus = params.get('appointments')
   const status =
@@ -322,21 +323,15 @@ export function AppointmentCatalog({ programs, base }) {
         />
       </div>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1 text-sm">
-          <p>Từ ngày</p>
-          <DatePicker label="Từ ngày" value={fromDate} onChange={setFromDate} />
-        </div>
-        <div className="space-y-1 text-sm">
-          <p>Đến ngày</p>
-          <DatePicker label="Đến ngày" value={toDate} onChange={setToDate} min={fromDate} />
+        <div className="w-full sm:w-80">
+          <DateRangePicker value={range} onChange={setRange} />
         </div>
         <Button
           variant="outline"
           onClick={() => {
             setSearch('')
             setStatus('upcoming')
-            setFromDate('')
-            setToDate('')
+            setRange(todayRange())
           }}
         >
           Xóa bộ lọc lịch hẹn

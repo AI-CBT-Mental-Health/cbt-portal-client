@@ -10,13 +10,15 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui'
-import { DatePicker } from '@/components/ui/date-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { apiFetch } from '@/core/http/httpClient'
 import { ChatThread } from '@/features/chat/ui/ChatThread'
 import { CancellationInfo } from '@/features/curricula/ui/ProgramCatalog'
 import { SessionHistory } from '@/features/curricula/ui/SessionHistory'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
+import { todayRange } from '@/shared/dateRange'
 import { useAuthStore } from '@/stores/authStore'
 
 const STATUS = {
@@ -32,7 +34,18 @@ export function SupervisorSessionsPage() {
   return sessionId ? <SessionInspection sessionId={sessionId} /> : <InspectionList />
 }
 function InspectionList() {
-  const [params, setParams] = useSearchParams()
+  const today = todayRange()
+  const [params, setParams] = useSearchParams({
+    from: `${today.from}T00:00:00+07:00`,
+    to: `${today.to}T23:59:59.999+07:00`,
+  })
+  const changeRange = (range) => {
+    const next = new URLSearchParams(params)
+    next.delete('page')
+    range.from ? next.set('from', `${range.from}T00:00:00+07:00`) : next.delete('from')
+    range.to ? next.set('to', `${range.to}T23:59:59.999+07:00`) : next.delete('to')
+    setParams(next, { replace: true })
+  }
   const page = Math.max(1, Number(params.get('page')) || 1)
   const update = (key, value) => {
     const next = new URLSearchParams(params)
@@ -41,7 +54,10 @@ function InspectionList() {
     setParams(next, { replace: true })
   }
   const query = new URLSearchParams(params)
-  query.set('limit', '20')
+  const pageSize = [20, 50, 100, 200].includes(Number(params.get('limit')))
+    ? Number(params.get('limit'))
+    : 20
+  query.set('limit', String(pageSize))
   query.set('page', String(page))
   const { data, isLoading, error } = useQuery({
     queryKey: ['session-inspections', query.toString()],
@@ -93,38 +109,30 @@ function InspectionList() {
             </Select>
           </div>
         </div>
-        <div className="grid items-end gap-4 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <label
-            htmlFor="inspection-from"
-            className="block min-w-0 space-y-2 text-sm font-medium text-slate-700"
-          >
-            <span className="block">Từ ngày</span>
-            <DatePicker
-              id="inspection-from"
-              label="Từ ngày"
-              value={params.get('from')?.slice(0, 10) || ''}
-              max={params.get('to')?.slice(0, 10)}
-              onChange={(value) => update('from', value ? `${value}T00:00:00+07:00` : '')}
+        <div className="grid items-end gap-4 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="space-y-2">
+            <label htmlFor="inspection-range" className="block text-sm font-medium text-slate-700">
+              Khoảng thời gian
+            </label>
+            <DateRangePicker
+              id="inspection-range"
+              value={{
+                from: params.get('from')?.slice(0, 10) || '',
+                to: params.get('to')?.slice(0, 10) || '',
+              }}
+              onChange={changeRange}
             />
-          </label>
-          <label
-            htmlFor="inspection-to"
-            className="block min-w-0 space-y-2 text-sm font-medium text-slate-700"
-          >
-            <span className="block">Đến ngày</span>
-            <DatePicker
-              id="inspection-to"
-              label="Đến ngày"
-              value={params.get('to')?.slice(0, 10) || ''}
-              min={params.get('from')?.slice(0, 10)}
-              onChange={(value) => update('to', value ? `${value}T23:59:59+07:00` : '')}
-            />
-          </label>
+          </div>
           <Button
             variant="outline"
             className="h-11"
             disabled={!['search', 'status', 'from', 'to'].some((key) => params.get(key))}
-            onClick={() => setParams({})}
+            onClick={() =>
+              setParams({
+                from: `${today.from}T00:00:00+07:00`,
+                to: `${today.to}T23:59:59.999+07:00`,
+              })
+            }
           >
             Xóa bộ lọc
           </Button>
@@ -180,22 +188,19 @@ function InspectionList() {
           ) : (
             <p className="cbt-surface p-8 text-center text-slate-500">Không có phiên phù hợp.</p>
           )}
-          <div className="flex items-center justify-end gap-3">
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => setParams({ ...Object.fromEntries(params), page: String(page - 1) })}
-            >
-              Trang trước
-            </Button>
-            <Button
-              variant="outline"
-              disabled={page * 20 >= data.total}
-              onClick={() => setParams({ ...Object.fromEntries(params), page: String(page + 1) })}
-            >
-              Trang sau
-            </Button>
-          </div>
+          <ListPagination
+            page={page}
+            total={data.total}
+            pageSize={pageSize}
+            onPageSizeChange={(size) => update('limit', String(size))}
+            onPageChange={(next) =>
+              setParams((current) => {
+                const updated = new URLSearchParams(current)
+                updated.set('page', String(next))
+                return updated
+              })
+            }
+          />
         </>
       )}
     </div>

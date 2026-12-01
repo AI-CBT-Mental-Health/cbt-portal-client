@@ -26,10 +26,10 @@ export function useAiCounselorRecommendations() {
 }
 
 /** @returns {import('@tanstack/react-query').UseQueryResult<{counselors: object[]}>} */
-export function useCounselors() {
+export function useCounselors(filters) {
   return useQuery({
-    queryKey: [RESOURCE],
-    queryFn: () => apiFetch(RESOURCE),
+    queryKey: filters ? [RESOURCE, filters] : [RESOURCE],
+    queryFn: () => apiFetch(RESOURCE, { params: filters }),
     staleTime: 60 * 1000,
   })
 }

@@ -56,6 +56,7 @@ vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
 }))
 
 vi.mock('@/features/chat/data/useChatSocket', () => ({
+  useCreateThread: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useCreateSupervisionThread: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 

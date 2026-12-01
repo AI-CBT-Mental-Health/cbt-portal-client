@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import { apiFetch } from '@/core/http/httpClient'
@@ -16,14 +16,22 @@ import { toSubmissions } from '@/features/treatment/domain/submissionMapper'
 const RESOURCE = 'exercises'
 const SUBMISSIONS_KEY = [RESOURCE, 'submissions']
 
-export function useSubmissions() {
-  const query = useQuery({
-    queryKey: SUBMISSIONS_KEY,
-    queryFn: () => apiFetch(RESOURCE, { params: { status: 'submitted,graded', limit: 200 } }),
+export function useSubmissions(filters = {}) {
+  const query = useInfiniteQuery({
+    queryKey: [...SUBMISSIONS_KEY, filters],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      apiFetch(RESOURCE, {
+        params: { status: 'submitted,graded', ...filters, limit: 50, page: pageParam },
+      }),
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     staleTime: 30 * 1000,
   })
 
-  const submissions = useMemo(() => toSubmissions(query.data?.exercises), [query.data])
+  const submissions = useMemo(
+    () => toSubmissions(query.data?.pages.flatMap((page) => page.exercises ?? [])),
+    [query.data],
+  )
 
   return { ...query, submissions }
 }

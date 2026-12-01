@@ -23,11 +23,14 @@ const ADMIN_RESOURCE = 'content-admin/articles'
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<object[]>}
  */
-export function useArticles() {
+export function useArticles(page, limit = 50) {
   return useQuery({
-    queryKey: [RESOURCE],
+    queryKey: page ? [RESOURCE, { page, limit }] : [RESOURCE],
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
+      const data = await apiFetch(RESOURCE, {
+        params: page ? { page, limit, published: 'true' } : {},
+      })
+      if (page) return { items: data.articles || [], total: data.total ?? 0 }
       return (data.articles || [])
         .filter((a) => a.published)
         .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
@@ -37,12 +40,12 @@ export function useArticles() {
 }
 
 /** Tất cả bài gồm bản nháp — trang quản trị viên cần thấy để duyệt. */
-export function useAllArticles() {
+export function useAllArticles(page, limit = 50) {
   return useQuery({
-    queryKey: [RESOURCE, 'all'],
+    queryKey: [RESOURCE, 'all', { page, limit }],
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE)
-      return data.articles || []
+      const data = await apiFetch(RESOURCE, { params: page ? { page, limit } : {} })
+      return page ? { items: data.articles || [], total: data.total ?? 0 } : data.articles || []
     },
     staleTime: 60 * 1000,
   })

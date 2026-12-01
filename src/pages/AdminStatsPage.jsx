@@ -24,6 +24,7 @@ import { notify } from '@/components/ui/notify'
 import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
 import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
 import { useContentAdmin } from '@/features/content/data/useContentAdmin'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 
 /**
  * @file AdminStatsPage — editorial redesign (Phase 5B).
@@ -33,7 +34,10 @@ import { useContentAdmin } from '@/features/content/data/useContentAdmin'
 export function AdminStatsPage() {
   const { useList, useCreate, useUpdate, useRemove, useBulkRemove } =
     useContentAdmin('platform-stats')
-  const { data: items = [], isLoading } = useList()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isLoading, isFetching } = useList(page, pageSize)
+  const items = data?.items ?? []
   const createMut = useCreate()
   const updateMut = useUpdate()
   const deleteMut = useRemove()
@@ -150,6 +154,14 @@ export function AdminStatsPage() {
             </EditorialRowList>
           </>
         )}
+        <ListPagination
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          page={page}
+          total={data?.total ?? 0}
+          onPageChange={setPage}
+          isFetching={isFetching}
+        />
       </EditorialSection>
 
       {editing && (

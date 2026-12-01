@@ -38,6 +38,10 @@ const programs = [
     appointments: [],
   },
 ]
+function allDates() {
+  fireEvent.click(screen.getByRole('button', { name: 'Khoảng thời gian' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Tất cả', exact: true }))
+}
 function mount(component) {
   return render(<MemoryRouter>{component}</MemoryRouter>)
 }
@@ -84,8 +88,9 @@ describe('program catalog', () => {
     firstVisit.unmount()
     mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
     expect(screen.queryByText('Chăm sóc lo âu · Buổi 1')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Từ ngày' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Đến ngày' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Khoảng thời gian' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /Buổi 2/ })).toBeNull()
+    allDates()
     expect(screen.getByRole('link', { name: /Buổi 2/ }).getAttribute('href')).toContain(
       'appointmentId=next',
     )
@@ -100,18 +105,20 @@ describe('program catalog', () => {
         <AppointmentCatalog programs={programs} base="/client/sessions" />
       </MemoryRouter>,
     )
+    allDates()
     expect(screen.getByText('Chăm sóc lo âu · Buổi 1')).toBeTruthy()
     expect(screen.getByText(/Thông báo cũ chưa lưu lịch hẹn cụ thể/)).toBeTruthy()
   })
   it('opens appointment details and filters by date', () => {
     mount(<AppointmentCatalog programs={programs} base="/client/sessions" />)
+    allDates()
     fireEvent.click(
       screen.getByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 2' }),
     )
     expect(screen.getByRole('dialog')).toBeTruthy()
     expect(screen.getByText('Thời lượng: 50 phút')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Từ ngày' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Khoảng thời gian' }))
     expect(screen.getByRole('grid')).toBeTruthy()
     expect(
       screen.queryByRole('button', { name: 'Xem chi tiết lịch hẹn Chăm sóc lo âu · Buổi 1' }),
@@ -144,6 +151,7 @@ describe('program catalog', () => {
       },
     ]
     mount(<AppointmentCatalog programs={withCancelled} base="/client/sessions" />)
+    allDates()
     HTMLElement.prototype.scrollIntoView = vi.fn()
     fireEvent.click(screen.getByRole('combobox', { name: 'Trạng thái lịch hẹn' }))
     fireEvent.click(screen.getByRole('option', { name: 'Đã kết thúc' }))

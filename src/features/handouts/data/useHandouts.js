@@ -13,10 +13,10 @@ const READ_RESOURCE = 'handouts'
 const WRITE_RESOURCE = 'content-admin/handouts'
 
 /** @returns {import('@tanstack/react-query').UseQueryResult<{handouts: object[]}>} */
-export function useHandouts() {
+export function useHandouts(page, limit = 50) {
   return useQuery({
-    queryKey: [READ_RESOURCE],
-    queryFn: () => apiFetch(READ_RESOURCE),
+    queryKey: page ? [READ_RESOURCE, { page, limit }] : [READ_RESOURCE],
+    queryFn: () => apiFetch(READ_RESOURCE, { params: page ? { page, limit } : undefined }),
     staleTime: 5 * 60 * 1000,
   })
 }

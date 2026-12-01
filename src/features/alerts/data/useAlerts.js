@@ -33,12 +33,12 @@ const RESOURCE = 'alerts'
  *   assignedToId?: string, scope?: 'all'|'clinical', limit?: number}} [filters]
  */
 export function useAlerts(filters = {}) {
-  const { status, severity, clientId, assignedToId, scope, limit } = filters
+  const { status, severity, clientId, assignedToId, scope, limit, search } = filters
   const query = useInfiniteList({
     resource: RESOURCE,
-    params: { status, severity, clientId, assignedToId, scope },
+    params: { status, severity, clientId, assignedToId, scope, search },
     limit: limit ?? 50,
-    queryKey: ['infinite', RESOURCE, { status, severity, clientId, assignedToId, scope }],
+    queryKey: ['infinite', RESOURCE, { status, severity, clientId, assignedToId, scope, search }],
   })
 
   const alerts = useMemo(

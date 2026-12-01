@@ -24,11 +24,13 @@ const GLOBAL_KEY = [RESOURCE, 'global']
 /**
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
  */
-export function useMyCurricula() {
+export function useMyCurricula(page = 1, filters = {}) {
   return useQuery({
-    queryKey: MINE_KEY,
+    queryKey: [...MINE_KEY, { page, ...filters }],
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE, { params: { mine: 'true', scope: 'personal' } })
+      const data = await apiFetch(RESOURCE, {
+        params: { mine: 'true', scope: 'personal', page, ...filters },
+      })
       return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
     },
     staleTime: 5 * 60 * 1000,
@@ -41,11 +43,11 @@ export function useMyCurricula() {
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
  */
-export function useGlobalCurricula() {
+export function useGlobalCurricula(page = 1, filters = {}) {
   return useQuery({
-    queryKey: GLOBAL_KEY,
+    queryKey: [...GLOBAL_KEY, { page, ...filters }],
     queryFn: async () => {
-      const data = await apiFetch(RESOURCE, { params: { scope: 'global' } })
+      const data = await apiFetch(RESOURCE, { params: { scope: 'global', page, ...filters } })
       return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
     },
     staleTime: 5 * 60 * 1000,

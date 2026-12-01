@@ -55,15 +55,23 @@ export function useContentAdmin(tableKey) {
   const publicResource = path
   const adminResource = `${ADMIN_PREFIX}/${path}`
 
-  const useList = () =>
+  const useList = (page, limit = 50) =>
     useQuery({
-      queryKey: [publicResource],
+      queryKey: page ? [publicResource, { page, limit }] : [publicResource],
       queryFn: async () => {
-        const data = await apiFetch(publicResource)
+        const data = await apiFetch(publicResource, { params: page ? { page, limit } : {} })
         // Envelope co the tra { faqs }, { partners }, { articles }... tuy theo
         // CONTENT_TABLES.key. Lay mang dau tien co arr value.
         const arrKey = Object.keys(data).find((k) => Array.isArray(data[k]))
-        return arrKey ? data[arrKey] : []
+        return page
+          ? {
+              items: arrKey ? data[arrKey] : [],
+              total: data.total ?? 0,
+              hasMore: data.hasMore ?? false,
+            }
+          : arrKey
+            ? data[arrKey]
+            : []
       },
       staleTime: 60 * 1000,
     })

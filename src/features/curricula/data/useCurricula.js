@@ -28,11 +28,11 @@ const RESOURCE = 'curricula'
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
  */
-export function useCurricula({ scope } = {}) {
+export function useCurricula({ scope, page = 1, limit = 50 } = {}) {
   return useQuery({
-    queryKey: [RESOURCE, scope ?? 'all'],
+    queryKey: [RESOURCE, scope ?? 'all', { page, limit }],
     queryFn: async () => {
-      const params = scope ? { scope } : undefined
+      const params = { page, limit, ...(scope ? { scope } : {}) }
       const data = await apiFetch(RESOURCE, { params })
       return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
     },

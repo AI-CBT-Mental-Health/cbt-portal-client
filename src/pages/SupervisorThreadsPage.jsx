@@ -103,6 +103,7 @@ export function SupervisorThreadsPage() {
   const { alerts, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useAlerts({
     status: tab === 'all' ? undefined : tab,
     scope: 'clinical',
+    search,
   })
 
   // Số đếm lấy từ BE — đếm client-side trên danh sách đã phân trang chỉ
@@ -111,10 +112,7 @@ export function SupervisorThreadsPage() {
   // danh sách đã lọc bỏ chúng.
   const { data: alertStats } = useAlertStats({ scope: 'clinical' })
 
-  const filtered = alerts.filter((a) => {
-    const haystack = `${a.title ?? ''} ${a.description ?? ''} ${a.clientId ?? ''}`.toLowerCase()
-    return !search || haystack.includes(search.toLowerCase())
-  })
+  const filtered = alerts
 
   const selected = filtered.find((a) => a.id === selectedId) || filtered[0] || null
 
@@ -263,7 +261,10 @@ export function SupervisorThreadsPage() {
                               )}
                             </div>
                             {a.clientId && (
-                              <div className="truncate text-xs text-slate-400">{a.clientId}</div>
+                              <div className="truncate text-xs text-slate-400">
+                                {a.clientName || 'Thân chủ'}
+                                {a.clientCode ? ` · ${a.clientCode}` : ''}
+                              </div>
                             )}
                             {a.description && (
                               <p className="mt-1 line-clamp-2 text-[13px] text-slate-600">
@@ -355,7 +356,11 @@ function AlertDetail({ alert, draft, setDraft, onAcknowledge, onResolve, onDismi
 
       {alert.clientId && (
         <p className="text-[13px] text-slate-500">
-          Bệnh nhân liên quan: <span className="font-mono text-slate-700">{alert.clientId}</span>
+          Bệnh nhân liên quan:{' '}
+          <span className="font-mono text-slate-700">
+            {alert.clientName || 'Thân chủ'}
+            {alert.clientCode ? ` · ${alert.clientCode}` : ''}
+          </span>
         </p>
       )}
 

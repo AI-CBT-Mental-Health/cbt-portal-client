@@ -67,7 +67,7 @@ const COURSES = [
 ]
 
 const useContentAdminMock = vi.fn(() => ({
-  useList: () => ({ data: COURSES, isLoading: false }),
+  useList: () => ({ data: { items: COURSES, total: COURSES.length }, isLoading: false }),
   useCreate: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRemove: () => ({ mutateAsync: vi.fn(), isPending: false }),

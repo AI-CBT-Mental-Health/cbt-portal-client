@@ -14,6 +14,7 @@ import {
   Input,
 } from '@/components/ui'
 import { useAdminUsers } from '@/features/admin/data/useAdminUsers'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 import { cn } from '@/lib/utils'
 
 const ROLE_TABS = [
@@ -57,11 +58,17 @@ export function AdminUsersPage() {
    * supervisor/admin).  Tab 'all' / 'highrisk' / 'hardblock' de BE tra het,
    * loc client-side.
    */
-  const roleFilter = ['client', 'therapist', 'supervisor', 'admin'].includes(tab)
-    ? tab
-    : undefined
+  const roleFilter = ['client', 'therapist', 'supervisor', 'admin'].includes(tab) ? tab : undefined
 
-  const { data, isLoading } = useAdminUsers(roleFilter ? { role: roleFilter } : {})
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isLoading, isFetching } = useAdminUsers({
+    limit: pageSize,
+    role: roleFilter,
+    search: search.trim() || undefined,
+    risk: ['highrisk', 'hardblock'].includes(tab) ? tab : undefined,
+    page,
+  })
   const users = useMemo(() => data?.users || [], [data?.users])
 
   const filtered = useMemo(() => {
@@ -74,7 +81,11 @@ export function AdminUsersPage() {
       }
       // Tab 'client' / 'therapist' / 'supervisor' / 'admin' da duoc BE loc
       // qua query role — khong can check lai o client.
-      if (needle && !u.fullName.toLowerCase().includes(needle) && !u.email?.toLowerCase().includes(needle)) {
+      if (
+        needle &&
+        !u.fullName.toLowerCase().includes(needle) &&
+        !u.email?.toLowerCase().includes(needle)
+      ) {
         return false
       }
       return true
@@ -105,14 +116,20 @@ export function AdminUsersPage() {
           <EditorialTabBar
             tabs={ROLE_TABS}
             active={tab}
-            onChange={setTab}
+            onChange={(next) => {
+              setTab(next)
+              setPage(1)
+            }}
           />
           <div className="relative min-w-[200px] flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               placeholder="Tìm theo tên hoặc email..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
               className="h-9 pl-10 text-[13px]"
             />
           </div>
@@ -126,15 +143,9 @@ export function AdminUsersPage() {
         animationDelay={220}
       >
         {isLoading ? (
-          <EditorialEmpty
-            eyebrow="Tải..."
-            message="Đang lấy danh sách người dùng."
-          />
+          <EditorialEmpty eyebrow="Tải..." message="Đang lấy danh sách người dùng." />
         ) : filtered.length === 0 ? (
-          <EditorialEmpty
-            eyebrow="Trống."
-            message="Không có người dùng nào khớp bộ lọc."
-          />
+          <EditorialEmpty eyebrow="Trống." message="Không có người dùng nào khớp bộ lọc." />
         ) : (
           <EditorialRowList stagger={240} increment={50} scroll="Danh sách">
             {filtered.map((u) => (
@@ -169,9 +180,7 @@ export function AdminUsersPage() {
 
                   {/* Name + email */}
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="truncate text-[15px] font-medium text-slate-900"
-                    >
+                    <div className="truncate text-[15px] font-medium text-slate-900">
                       {u.fullName}
                     </div>
                     <div className="text-[11px] text-slate-500">{u.email ?? '—'}</div>
@@ -183,14 +192,17 @@ export function AdminUsersPage() {
                       <span
                         className="text-[18px] font-medium tabular-nums"
                         style={{
-                          color: u.phq9Score >= 15 ? '#ef4444' : u.phq9Score >= 10 ? '#f59e0b' : '#0f172a',
+                          color:
+                            u.phq9Score >= 15
+                              ? '#ef4444'
+                              : u.phq9Score >= 10
+                                ? '#f59e0b'
+                                : '#0f172a',
                         }}
                       >
                         {u.phq9Score}
                       </span>
-                      <div className="text-[11px] text-slate-400">
-                        PHQ-9
-                      </div>
+                      <div className="text-[11px] text-slate-400">PHQ-9</div>
                     </div>
                   )}
 
@@ -223,6 +235,14 @@ export function AdminUsersPage() {
             ))}
           </EditorialRowList>
         )}
+        <ListPagination
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          page={page}
+          total={data?.total ?? users.length}
+          onPageChange={setPage}
+          isFetching={isFetching}
+        />
       </EditorialSection>
     </div>
   )

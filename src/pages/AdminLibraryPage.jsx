@@ -42,6 +42,7 @@ import {
 } from '@/features/handouts/data/useHandouts'
 import { ConfirmAction } from '@/features/handouts/ui/ConfirmAction'
 import { HandoutEditorModal } from '@/features/handouts/ui/HandoutEditorModal'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
@@ -75,7 +76,9 @@ const CATEGORY_META = {
  * handout la 1 card co FileUpload kem theo, chieu cao khac nhau).
  */
 export function AdminLibraryPage() {
-  const { data } = useHandouts()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isFetching } = useHandouts(page, pageSize)
   const handouts = data?.handouts || []
   const categories = [...new Set(handouts.map((h) => h.category))]
 
@@ -308,6 +311,14 @@ export function AdminLibraryPage() {
               })}
             </div>
           )}
+        />
+        <ListPagination
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          page={page}
+          total={data?.total ?? handouts.length}
+          onPageChange={setPage}
+          isFetching={isFetching}
         />
       </EditorialSection>
 

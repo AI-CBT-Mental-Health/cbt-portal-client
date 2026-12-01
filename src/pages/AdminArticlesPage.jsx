@@ -26,6 +26,7 @@ import {
 } from '@/features/articles/data/useArticles'
 import { ArticleEditorModal } from '@/features/articles/ui/ArticleEditorModal'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 
 /**
  * @file AdminArticlesPage — editorial redesign (Phase 5B).
@@ -41,7 +42,10 @@ import { useCounselors } from '@/features/counselors/data/useCounselors'
  * Flow: list → click Sửa / Tạo → mở modal với form đầy đủ.
  */
 export function AdminArticlesPage() {
-  const { data: articles = [], isLoading } = useAllArticles()
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const { data, isLoading, isFetching } = useAllArticles(page, pageSize)
+  const articles = useMemo(() => data?.items ?? [], [data])
   const createMut = useCreateArticle()
   const updateMut = useUpdateArticle()
   const deleteMut = useDeleteArticle()
@@ -185,6 +189,14 @@ export function AdminArticlesPage() {
                 </EditorialRow>
               ))}
             </EditorialRowList>
+            <ListPagination
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
+              page={page}
+              total={data?.total ?? 0}
+              onPageChange={setPage}
+              isFetching={isFetching}
+            />
           </>
         )}
       </EditorialSection>

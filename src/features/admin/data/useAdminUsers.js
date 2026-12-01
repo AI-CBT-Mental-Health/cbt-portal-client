@@ -23,11 +23,12 @@ const RESOURCE = 'admin/users'
  * @param {string} [filters.search] — LIKE fullName/email, server-side filter.
  */
 export function useAdminUsers(filters = {}) {
-  const { role, search } = filters
+  const { role, search, risk, page = 1, limit = 50 } = filters
   return useQuery({
-    queryKey: [RESOURCE, role ?? null, search ?? null],
+    queryKey: [RESOURCE, { role, search, risk, page, limit }],
     queryFn: async () => {
-      const params = {}
+      const params = { page, limit }
+      if (risk) params.risk = risk
       if (role) params.role = role
       if (search) params.search = search
       return apiFetch(RESOURCE, { params })

@@ -30,12 +30,27 @@ const RESOURCE = 'admin/sessions/stats'
  * @param {string} [filters.to] — ISO date string.
  */
 export function useAdminSessionStats(filters = {}) {
-  const { status, counselorId, clientId, from, to } = filters
+  const {
+    status,
+    counselorId,
+    clientId,
+    from,
+    to,
+    search,
+    courseTitle,
+    page = 1,
+    limit = 50,
+  } = filters
   return useQuery({
     // Gom filter vao queryKey de cache phan biet theo tung to hop loc.
-    queryKey: [RESOURCE, status ?? null, counselorId ?? null, clientId ?? null, from ?? null, to ?? null],
+    queryKey: [
+      RESOURCE,
+      { status, counselorId, clientId, from, to, search, courseTitle, page, limit },
+    ],
     queryFn: () => {
-      const params = {}
+      const params = { page, limit }
+      if (search) params.search = search
+      if (courseTitle) params.courseTitle = courseTitle
       if (status) params.status = status
       if (counselorId) params.counselorId = counselorId
       if (clientId) params.clientId = clientId

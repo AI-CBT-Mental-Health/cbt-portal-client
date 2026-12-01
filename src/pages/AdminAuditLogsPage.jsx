@@ -14,10 +14,8 @@
  * Filter: actorId (text), action (select), entity (select), date range.
  * Actions (gắn góc phải hero): xuất CSV + xoá log cũ → confirm modal.
  *
- * Danh sách cuộn trong khung phân trang (`ScrollView` + scroll snap) thay vì
- * phân trang dữ liệu: API `GET /audit` chỉ có `limit` không có offset, nên phân
- * trang phía client chỉ cắt nhỏ 1 batch. Metadata rút gọn 1 dòng, bấm mới xem
- * JSON đầy đủ.
+ * Server pagination and ScrollView keep large audit histories accessible.
+ * Metadata is expanded on demand.
  */
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
@@ -44,6 +42,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
+import { DatePicker } from '@/components/ui/date-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   useAuditLogs,
@@ -51,8 +51,10 @@ import {
   usePurgeAuditLog,
 } from '@/features/admin/data/useAuditLogs'
 import { actionLabel, entityLabel, isKnownAction } from '@/features/admin/domain/auditLabels'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
+import { todayRange } from '@/shared/dateRange'
 
 /** Action phổ biến — liệt kê thủ công để người dùng chọn nhanh từ dropdown. */
 const COMMON_ACTIONS = [
@@ -72,14 +74,8 @@ const COMMON_ACTIONS = [
 
 const COMMON_ENTITIES = ['user', 'handout', 'question', 'curriculum', 'article']
 
-/**
- * Số bản ghi tải 1 lần rồi cuộn trong khung.
- *
- * Vì sao không phân trang: API `GET /audit` chỉ có `limit` không có offset,
- * nên phân trang phía client chỉ cắt nhỏ 1 batch duy nhất. Cuộn trong khung
- * giữ được toàn bộ batch đã tải mà không kéo dài trang.
- */
-const FETCH_LIMIT = 200
+/** Rows fetched per server page. */
+const FETCH_LIMIT = 50
 
 export function AdminAuditLogsPage() {
   const qc = useQueryClient()
@@ -89,16 +85,21 @@ export function AdminAuditLogsPage() {
   const [actorId, setActorId] = useState('')
   const [action, setAction] = useState('')
   const [entity, setEntity] = useState('')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
+  const [range, setRange] = useState(todayRange)
+  const { from, to } = range
+  const [pageState, setPage] = useState({ key: '', page: 1 })
+  const [pageSize, setPageSize] = useState(FETCH_LIMIT)
+  const filterKey = JSON.stringify({ actorId, action, entity, from, to, pageSize })
+  const page = pageState.key === filterKey ? pageState.page : 1
 
   const filters = {
-    ...(actorId ? { actorId } : {}),
+    ...(actorId.trim() ? { actorQuery: actorId.trim() } : {}),
     ...(action ? { action } : {}),
     ...(entity ? { entity } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
-    limit: FETCH_LIMIT,
+    limit: pageSize,
+    page,
   }
 
   const { data, isLoading, isFetching, refetch } = useAuditLogs(filters)
@@ -158,7 +159,7 @@ export function AdminAuditLogsPage() {
       />
 
       <EditorialSection title="Bộ lọc" divider={false} animationDelay={120}>
-        <div className="cbt-surface grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 md:grid-cols-5">
+        <div className="cbt-surface grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <FilterField id="audit-filter-actor" label="Người thực hiện">
             <div className="relative">
               <Search
@@ -170,7 +171,7 @@ export function AdminAuditLogsPage() {
                 type="text"
                 value={actorId}
                 onChange={(e) => setActorId(e.target.value)}
-                placeholder="demo-admin"
+                placeholder="Họ tên, UUID, biệt danh, @mã"
                 className="pl-9"
               />
             </div>
@@ -196,22 +197,8 @@ export function AdminAuditLogsPage() {
             />
           </FilterField>
 
-          <FilterField id="audit-filter-from" label="Từ ngày">
-            <Input
-              id="audit-filter-from"
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
-          </FilterField>
-
-          <FilterField id="audit-filter-to" label="Đến ngày">
-            <Input
-              id="audit-filter-to"
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
+          <FilterField id="audit-filter-range" label="Khoảng thời gian">
+            <DateRangePicker id="audit-filter-range" value={range} onChange={setRange} />
           </FilterField>
         </div>
       </EditorialSection>
@@ -236,15 +223,12 @@ export function AdminAuditLogsPage() {
           />
         ) : (
           <>
-            {logs.length < total && (
-              <p className="mb-3 text-[12px] text-slate-500">
-                Đang hiện {logs.length.toLocaleString('vi-VN')} bản ghi mới nhất
-                {total > FETCH_LIMIT
-                  ? ` — còn ${(total - FETCH_LIMIT).toLocaleString('vi-VN')} bản ghi cũ hơn. Dùng bộ lọc để thu hẹp, hoặc xuất CSV để lấy toàn bộ.`
-                  : '.'}
-              </p>
-            )}
+            <p className="mb-3 text-xs text-slate-500">
+              Trang {page} / {Math.max(1, Math.ceil(total / pageSize))} ·{' '}
+              {total.toLocaleString('vi-VN')} bản ghi
+            </p>
             <ScrollView
+              key={`${filterKey}-${page}`}
               label="Danh sách audit log"
               height="min(70vh, 640px)"
               items={logs}
@@ -255,6 +239,14 @@ export function AdminAuditLogsPage() {
                   ))}
                 </ul>
               )}
+            />
+            <ListPagination
+              page={page}
+              total={total}
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
+              onPageChange={(next) => setPage({ key: filterKey, page: next })}
+              isFetching={isFetching}
             />
           </>
         )}
@@ -271,11 +263,11 @@ export function AdminAuditLogsPage() {
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="audit-purge-before">Xoá log cũ hơn ngày</Label>
-            <Input
+            <DatePicker
               id="audit-purge-before"
-              type="date"
+              label="Xóa log trước ngày"
               value={purgeBefore}
-              onChange={(e) => setPurgeBefore(e.target.value)}
+              onChange={setPurgeBefore}
             />
           </div>
           <DialogFooter>
@@ -378,10 +370,14 @@ function actorInitial(actorId) {
  * mở ra mới thấy bảng key → value (value dài wrap, không cắt cụt), kèm
  * copy-to-clipboard cho giá trị dài và block JSON thô ở cuối.
  */
-function MetadataPopover({ metadata }) {
+function MetadataPopover({ metadata = {}, actorId }) {
   const [showRaw, setShowRaw] = useState(false)
-  const entries = Object.entries(metadata)
-  if (entries.length === 0) return null
+  const entries = Object.entries(metadata).filter(([key]) => key !== 'changes')
+  const changes =
+    metadata.changes ??
+    (metadata.from !== undefined && metadata.to !== undefined
+      ? { status: { old: metadata.from, new: metadata.to } }
+      : {})
 
   return (
     <Popover>
@@ -392,8 +388,41 @@ function MetadataPopover({ metadata }) {
           <span className="text-brand-700/60">({entries.length})</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 p-0">
-        <div className="px-3 pt-2.5 text-[11px] font-medium text-slate-500">Metadata</div>
+      <PopoverContent
+        align="start"
+        className="max-h-[70dvh] w-[min(34rem,calc(100vw-2rem))] overflow-auto p-0"
+      >
+        <div className="space-y-2 break-words px-3 py-2.5 text-xs">
+          <p className="break-all">
+            <strong>ID người thực hiện:</strong> {actorId || 'Hệ thống'}
+          </p>
+          {Object.entries(changes).map(([field, change]) => (
+            <p key={field}>
+              <strong>
+                {{
+                  fullName: 'Họ và tên',
+                  nickname: 'Biệt danh',
+                  status: 'Trạng thái',
+                  published: 'Công khai',
+                  enabled: 'Bật tính năng',
+                  role: 'Vai trò',
+                  title: 'Tiêu đề',
+                }[field] || field}
+                :
+              </strong>{' '}
+              {formatMetadataValue(
+                change && Object.hasOwn(change, 'old') ? change.old : change?.before,
+              )}{' '}
+              →{' '}
+              {formatMetadataValue(
+                change && Object.hasOwn(change, 'new') ? change.new : change?.after,
+              )}
+            </p>
+          ))}
+          {Object.keys(changes).length === 0 && (
+            <p className="text-slate-500">Bản ghi này chưa lưu giá trị trước/sau.</p>
+          )}
+        </div>
         <dl className="max-h-64 divide-y divide-slate-100 overflow-y-auto overscroll-contain">
           {entries.map(([key, value]) => (
             <div key={key} className="grid grid-cols-[minmax(0,7rem)_1fr] gap-2 px-3 py-1.5">
@@ -437,6 +466,7 @@ function MetadataPopover({ metadata }) {
 /** `null` hiện rõ thay vì trống; object/array đẹp 1 dòng; string giữ nguyên. */
 function formatMetadataValue(value) {
   if (value === null || value === undefined) return '—'
+  if (typeof value === 'boolean') return value ? 'Bật (on)' : 'Tắt (off)'
   if (typeof value === 'string') return value
   return JSON.stringify(value)
 }
@@ -463,7 +493,7 @@ function AuditLogCard({ log }) {
           aria-hidden="true"
           className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[12px] font-semibold text-white"
         >
-          {actorInitial(log.actorId)}
+          {actorInitial(log.actorFullName || log.actorName)}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -490,7 +520,14 @@ function AuditLogCard({ log }) {
             </span>
 
             <span className="text-[12px] text-slate-400">
-              bởi <span className="font-medium text-slate-700">{log.actorId || 'hệ thống'}</span>
+              bởi{' '}
+              <span className="font-medium text-slate-700">
+                {log.actorFullName ||
+                  log.actorName ||
+                  (log.actorId ? 'Tài khoản đã xóa' : 'Hệ thống')}
+                {log.actorFullName && log.actorName ? ` · ${log.actorName}` : ''}
+                {log.actorCode ? ` · @${log.actorCode.replace(/^@/, '')}` : ''}
+              </span>
             </span>
 
             <time
@@ -509,9 +546,7 @@ function AuditLogCard({ log }) {
               </Badge>
             )}
 
-            {log.metadata && Object.keys(log.metadata).length > 0 && (
-              <MetadataPopover metadata={log.metadata} />
-            )}
+            <MetadataPopover metadata={log.metadata ?? {}} actorId={log.actorId} />
           </div>
         </div>
       </div>

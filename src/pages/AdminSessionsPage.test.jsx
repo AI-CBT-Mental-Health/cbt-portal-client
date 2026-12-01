@@ -1,3 +1,4 @@
+import { fireEvent, render, screen, cleanup } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -66,21 +67,41 @@ function makeStatsPayload(overrides = {}) {
  */
 let mockData = makeStatsPayload()
 let mockLoading = false
+const mockFilters = vi.fn()
 
 vi.mock('@/features/admin/data/useAdminSessionStats', () => ({
-  useAdminSessionStats: () => ({
-    data: mockLoading ? undefined : mockData,
-    isLoading: mockLoading,
-  }),
+  useAdminSessionStats: (filters) => {
+    mockFilters(filters)
+    return { data: mockLoading ? undefined : mockData, isLoading: mockLoading }
+  },
 }))
 
 afterEach(() => {
+  cleanup()
+  mockFilters.mockClear()
   // Reset mock state ve default sau moi test.
   mockData = makeStatsPayload()
   mockLoading = false
 })
 
 describe('AdminSessionsPage — editorial + real data', () => {
+  it('sends search to the server and resets pagination when filters change', () => {
+    mockData = makeStatsPayload({ total: 120 })
+    render(
+      <MemoryRouter>
+        <AdminSessionsPage />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }))
+    expect(mockFilters).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }))
+    fireEvent.change(screen.getByPlaceholderText('Tìm KH hoặc TVV...'), {
+      target: { value: 'Bông' },
+    })
+    expect(mockFilters).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, search: 'Bông' }),
+    )
+  })
+
   it('render EditorialHero voi serif title + em', () => {
     const html = renderPage()
     expect(html).toMatch(/<em[^>]*text-brand-600/)

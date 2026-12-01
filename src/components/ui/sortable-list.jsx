@@ -55,6 +55,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import { useState } from 'react'
 
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 
 /**
@@ -232,18 +233,18 @@ export function SortableList({ items, keyOf, renderItem, onReorder, emptyState, 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={display.map(keyOf)} strategy={verticalListSortingStrategy}>
-        <ul className={cn('space-y-2', className)} role="list">
-          {display.map((it, idx) => (
+        <ScrollView label="Danh sách có thể sắp xếp" items={display} renderPage={(pageItems, _pageIndex, offset) => <ul className={cn('space-y-2', className)} role="list">
+          {pageItems.map((it, index) => (
             <SortableItem key={keyOf(it)} id={keyOf(it)}>
               {({ listeners, isDragging }) => {
                 const handle = (
                   <DragHandle listeners={listeners} isDragging={isDragging} />
                 )
-                return renderItem(it, { handle, isDragging }, idx)
+                return renderItem(it, { handle, isDragging }, offset + index)
               }}
             </SortableItem>
           ))}
-        </ul>
+        </ul>} />
       </SortableContext>
     </DndContext>
   )

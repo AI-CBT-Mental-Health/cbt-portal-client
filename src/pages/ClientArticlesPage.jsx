@@ -1,10 +1,14 @@
 import { ArrowRight } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { initials } from '@/core/format/initials'
 import { SmartImage } from '@/core/uploads/SmartImage'
 import { useArticles } from '@/features/articles/data/useArticles'
+import { ListPagination } from '@/features/list-view/ui/ListPagination'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
+import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
 /**
  * @file ClientArticlesPage — bài viết gợi ý cho client.
@@ -97,9 +101,12 @@ function ArticleCard({ article }) {
 }
 
 export function ClientArticlesPage() {
-  const { data: articles = [], isLoading } = useArticles()
-  const recommended = articles.slice(0, 6)
-  const [hero, ...rest] = recommended
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(50)
+  const columns = useGridColumns({ sm: 2, md: 2, lg: 3 })
+  const { data, isLoading, isFetching } = useArticles(page, pageSize)
+  const articles = data?.items ?? []
+  const [hero, ...rest] = articles
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 py-6 sm:py-8">
@@ -112,7 +119,7 @@ export function ClientArticlesPage() {
         <p className="py-10 text-center text-sm text-slate-500" role="status">
           Đang tải…
         </p>
-      ) : recommended.length === 0 ? (
+      ) : articles.length === 0 ? (
         <p className="cbt-surface px-6 py-12 text-center text-sm text-slate-600">
           Chưa có bài viết nào.
         </p>
@@ -120,15 +127,31 @@ export function ClientArticlesPage() {
         <>
           {hero && <FeaturedArticle article={hero} />}
           {rest.length > 0 && (
-            <ul
-              className="grid auto-rows-fr items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3"
-              role="list"
-            >
-              {rest.map((a) => (
-                <ArticleCard key={a.id} article={a} />
-              ))}
-            </ul>
+            <ScrollView
+              key={page}
+              label="Danh sách bài viết"
+              items={rest}
+              columns={columns}
+              renderPage={(items) => (
+                <ul
+                  className="grid auto-rows-fr items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                  role="list"
+                >
+                  {items.map((article) => (
+                    <ArticleCard key={article.id} article={article} />
+                  ))}
+                </ul>
+              )}
+            />
           )}
+          <ListPagination
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
+            page={page}
+            total={data?.total ?? 0}
+            onPageChange={setPage}
+            isFetching={isFetching}
+          />
         </>
       )}
     </div>

@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import { SessionEvent } from './SessionEvent'
 
 import { EditorialEmpty } from '@/components/ui/editorial/EditorialEmpty'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 
 export function ListView({ sessions, conflicts, onSessionClick }) {
   const conflictingIds = useMemo(() => {
@@ -42,33 +43,39 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
   }
 
   return (
-    <div className="space-y-4">
-      {groups.map((group) => (
-        <div key={group.key} className="space-y-2">
-          <h4 className="text-[15px] font-semibold capitalize text-slate-900">
-            {group.date.toLocaleDateString('vi-VN', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-            <span className="ml-2 text-xs font-normal text-slate-500">
-              · {group.items.length} buổi
-            </span>
-          </h4>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {group.items.map((s) => (
-              <SessionEvent
-                key={s.id}
-                session={s}
-                variant="detailed"
-                isConflicting={conflictingIds.has(s.id)}
-                onClick={() => onSessionClick?.(s)}
-              />
-            ))}
-          </div>
+    <ScrollView
+      label="Danh sách phiên theo ngày"
+      items={groups}
+      renderPage={(items) => (
+        <div className="space-y-4">
+          {items.map((group) => (
+            <div key={group.key} className="space-y-2">
+              <h4 className="text-[15px] font-semibold capitalize text-slate-900">
+                {group.date.toLocaleDateString('vi-VN', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+                <span className="ml-2 text-xs font-normal text-slate-500">
+                  · {group.items.length} buổi
+                </span>
+              </h4>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {group.items.map((s) => (
+                  <SessionEvent
+                    key={s.id}
+                    session={s}
+                    variant="detailed"
+                    isConflicting={conflictingIds.has(s.id)}
+                    onClick={() => onSessionClick?.(s)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+    />
   )
 }
