@@ -18,10 +18,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
 import { AssignmentRubricEditor } from './AssignmentRubricEditor'
+import { CourseIntroduction } from './CourseIntroduction'
 import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonMaterials } from './LessonMaterials'
+import { LessonWorksheet } from './LessonWorksheet'
 import { CancellationInfo } from './ProgramCatalog'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
@@ -45,12 +47,10 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { FileUpload } from '@/components/ui/file-upload'
 import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useCreateThread } from '@/features/chat/data/useChatSocket'
 import { AppointmentResponse } from '@/features/schedule/ui/AppointmentResponse'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
-import { LessonWorksheet } from './LessonWorksheet'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
@@ -186,6 +186,9 @@ export function LearningWorkspace({
             <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">
               {curriculum.title}
             </h1>
+            {curriculum.subtitle && (
+              <p className="mt-2 text-base text-slate-700">{curriculum.subtitle}</p>
+            )}
             {curriculum.summary && (
               <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-500">
                 {curriculum.summary}
@@ -212,6 +215,9 @@ export function LearningWorkspace({
           />
         </div>
       </header>
+      {!showLesson && (
+        <CourseIntroduction curriculum={curriculum} sessions={sessions} onSelect={openLesson} />
+      )}
       <CancellationInfo enrollment={enrollment} />
       {enrollment.cancelledAt && (
         <section className="cbt-surface p-5">
@@ -629,12 +635,6 @@ export function LearningWorkspace({
                             lesson={lesson}
                             courseId={curriculum.id}
                             therapist={therapist}
-                          />
-                          <ContextAssistant
-                            capability="lesson"
-                            resourceId={curriculum.id}
-                            sessionNumber={lesson.number}
-                            title="Hỏi đáp nội dung buổi học cùng AI"
                           />
                         </>
                       )}

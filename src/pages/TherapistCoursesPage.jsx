@@ -41,6 +41,7 @@ import {
 } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
 import { SendCurriculumDialog } from '@/features/chat/ui/SendCurriculumDialog'
+import { useMyClients } from '@/features/clients/data/useMyClients'
 import {
   useCloneCurriculum,
   useCreateCurriculum,
@@ -49,8 +50,8 @@ import {
   useMyCurricula,
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
+import { CourseIntroduction } from '@/features/curricula/ui/CourseIntroduction'
 import { ConfirmAction } from '@/shared/components/ConfirmAction'
-import { useMyClients } from '@/features/clients/data/useMyClients'
 
 const PAGE_TABS = [
   { id: 'global', label: 'Kho chung' },
@@ -431,6 +432,12 @@ function ProgramParticipants({ curriculumId }) {
       <h2 className="text-xl font-semibold">
         {data?.curriculum?.title || 'Chương trình điều trị'}
       </h2>
+      {data?.curriculum && (
+        <CourseIntroduction
+          curriculum={data.curriculum}
+          sessions={data.curriculum.sessions || []}
+        />
+      )}
       <h3 className="font-medium text-slate-600">Thân chủ đang tham gia</h3>
       {isLoading || clientsLoading ? (
         <p role="status">Đang tải thân chủ…</p>

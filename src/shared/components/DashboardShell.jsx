@@ -43,6 +43,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { CourseAssistantProvider, AssistantTrigger } from '@/features/ai/ui/CourseAssistant'
 import { useLogout } from '@/features/auth/data/useAuth'
 import { VoiceCallProvider } from '@/features/chat/ui/VoiceCallProvider'
 import { usePhq9History } from '@/features/clinical/data/useClinical'
@@ -276,35 +277,37 @@ export function DashboardShell({ role }) {
   // Gọi thoại gắn ở cấp shell để chuông gọi đến hiện ở mọi trang.
   return (
     <VoiceCallProvider enabled={!!user}>
-      {role === 'client' ||
-      role === 'therapist' ||
-      (role === 'supervisor' && supervisorChatMode) ? (
-        <CarePortalShell
-          role={role}
-          navGroups={nav.groups || []}
-          secondaryItems={nav.secondary || []}
-          user={user}
-          onLogout={handleLogout}
-        />
-      ) : isStaff ? (
-        <StaffDashboardShell
-          role={role}
-          coreItems={filteredCore}
-          navGroups={nav.groups}
-          secondaryItems={nav.secondary}
-          user={user}
-          onLogout={handleLogout}
-        />
-      ) : (
-        <ClientDashboardShell
-          role={role}
-          topLevelItems={nav.topLevel || []}
-          navGroups={nav.groups || []}
-          secondaryItems={nav.secondary}
-          user={user}
-          onLogout={handleLogout}
-        />
-      )}
+      <CourseAssistantProvider key={user?.id || role} role={role}>
+        {role === 'client' ||
+        role === 'therapist' ||
+        (role === 'supervisor' && supervisorChatMode) ? (
+          <CarePortalShell
+            role={role}
+            navGroups={nav.groups || []}
+            secondaryItems={nav.secondary || []}
+            user={user}
+            onLogout={handleLogout}
+          />
+        ) : isStaff ? (
+          <StaffDashboardShell
+            role={role}
+            coreItems={filteredCore}
+            navGroups={nav.groups}
+            secondaryItems={nav.secondary}
+            user={user}
+            onLogout={handleLogout}
+          />
+        ) : (
+          <ClientDashboardShell
+            role={role}
+            topLevelItems={nav.topLevel || []}
+            navGroups={nav.groups || []}
+            secondaryItems={nav.secondary}
+            user={user}
+            onLogout={handleLogout}
+          />
+        )}
+      </CourseAssistantProvider>
     </VoiceCallProvider>
   )
 }
@@ -467,6 +470,7 @@ function ClientDashboardShell({ role, topLevelItems, navGroups, secondaryItems, 
           </nav>
           <div className="ml-auto flex items-center gap-1">
             {/* Thiết lập tài khoản và thao tác phụ nằm trong menu avatar. */}
+            <AssistantTrigger />
             <UserAvatarDropdown
               user={user}
               role={role}
@@ -728,6 +732,7 @@ function StaffDashboardShell({ role, coreItems, navGroups, secondaryItems, user,
             <span className="hidden text-sm text-[var(--color-muted)] lg:inline">
               {user?.fullName}
             </span>
+            <AssistantTrigger />
             <UserAvatarDropdown
               user={user}
               role={role}

@@ -12,7 +12,6 @@ import {
   EditorialStat,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useTherapistDashboard } from '@/features/dashboard/data/useDashboard'
 import { formatTime } from '@/features/schedule/domain/calendarUtils'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
@@ -388,8 +387,6 @@ export function TherapistDashboardPage() {
       >
         <ClientSeverityList clients={clients} />
       </EditorialSection>
-
-      <ContextAssistant capability="overview" title="Chuẩn bị công việc cùng AI" />
 
       {pendingAlerts.length === 0 && (
         <EditorialSection title="Cảnh báo cần xử lý">

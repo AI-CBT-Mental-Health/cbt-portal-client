@@ -14,6 +14,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { apiFetch } from '@/core/http/httpClient'
+import { AssistantTrigger } from '@/features/ai/ui/CourseAssistant'
 import { notificationTitle } from '@/features/notification-preferences/data/notificationLabels'
 import { notificationTarget } from '@/features/notification-preferences/data/notificationTarget'
 import { MegaMenu } from '@/shared/components/MegaMenu'
@@ -148,6 +149,7 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
             </button>
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+            <AssistantTrigger />
             <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
               <PopoverTrigger asChild>
                 <button type="button" aria-label="Thông báo" className="care-icon-link relative">

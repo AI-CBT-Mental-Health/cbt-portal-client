@@ -196,6 +196,9 @@ export function toCurriculumApiBody(curriculum) {
   if (curriculum.format !== undefined) body.format = curriculum.format
   if (curriculum.techniques !== undefined) body.techniques = curriculum.techniques || []
   if (curriculum.source !== undefined) body.source = curriculum.source ?? null
+  for (const field of ['subtitle', 'level', 'durationLabel', 'outcomes']) {
+    if (curriculum[field] !== undefined) body[field] = curriculum[field]
+  }
 
   return body
 }
@@ -243,6 +246,7 @@ export function fromCurriculumApi(curriculum) {
     targetSpecialty: toArray(curriculum.targetSpecialty),
     populationSuitability: toArray(curriculum.populationSuitability),
     techniques: toArray(curriculum.techniques),
+    outcomes: toArray(curriculum.outcomes),
     sessions: (curriculum.sessions || []).map((s) => ({
       ...s,
       description: s.description || '',

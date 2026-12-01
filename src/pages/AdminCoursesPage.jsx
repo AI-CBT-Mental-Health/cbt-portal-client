@@ -1,5 +1,6 @@
 import { BookOpen, Clock, Copy, Layers, Pencil, Plus, Sparkles, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
@@ -11,6 +12,7 @@ import {
   useDeleteCurriculum,
   useUpdateCurriculum,
 } from '@/features/curricula/data/useMyCurricula'
+import { CourseIntroduction } from '@/features/curricula/ui/CourseIntroduction'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { ConfirmAction } from '@/shared/components/ConfirmAction'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
@@ -43,6 +45,8 @@ export function AdminCoursesPage() {
   // sĩ không hiển thị ở đây; chương trình điều trị landing đọc qua endpoint `/courses`.
   const { data } = useCurricula({ scope: 'global' })
   const curricula = data?.curricula || []
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedCourse = curricula.find((course) => course.id === searchParams.get('courseId'))
 
   /**
    * Số cột HIỆU LỰC của grid curriculum — phải khớp với class grid bên dưới
@@ -179,6 +183,15 @@ export function AdminCoursesPage() {
           </div>
         }
       >
+        {selectedCourse && (
+          <div className="mb-6 space-y-4">
+            <h2 className="text-xl font-semibold">{selectedCourse.title}</h2>
+            <CourseIntroduction
+              curriculum={selectedCourse}
+              sessions={selectedCourse.sessions || []}
+            />
+          </div>
+        )}
         {curricula.length === 0 ? (
           <Alert variant="info">
             Chưa có curriculum nào. Bấm <strong>Thêm chương trình điều trị mới</strong> ở trên để
@@ -205,7 +218,13 @@ export function AdminCoursesPage() {
                     </div>
 
                     <div className="line-clamp-2 text-[18px] font-medium leading-tight text-slate-900">
-                      {c.title}
+                      <button
+                        type="button"
+                        className="text-left hover:text-brand-700"
+                        onClick={() => setSearchParams({ courseId: c.id })}
+                      >
+                        {c.title}
+                      </button>
                     </div>
                     <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-500">
                       {c.summary}

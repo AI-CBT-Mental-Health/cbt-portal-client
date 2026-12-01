@@ -17,6 +17,16 @@ const uploaded = {
 }
 
 describe('toCurriculumApiBody — giáo án + tài liệu', () => {
+  it('gửi và giữ các thông tin giới thiệu chương trình', () => {
+    const details = {
+      subtitle: 'Thực hành CBT',
+      level: 'Cơ bản',
+      durationLabel: '8 tuần',
+      outcomes: ['Nhận diện suy nghĩ'],
+    }
+    expect(toCurriculumApiBody({ title: 'CBT', ...details })).toMatchObject(details)
+    expect(toCurriculumApiBody({ title: 'CBT' })).not.toHaveProperty('outcomes')
+  })
   it('gửi lessonPlan và materials theo shape của BE (bỏ field UI)', () => {
     const body = toCurriculumApiBody({
       title: 'CBT',

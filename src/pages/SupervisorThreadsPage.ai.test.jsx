@@ -27,10 +27,10 @@ vi.mock('@/features/ai/ui/ContextAssistant', () => ({
 }))
 
 describe('Supervisor triage AI draft', () => {
-  it('accepts a note for editing and requires a separate action to resolve the alert', () => {
+  it('keeps manual review available without an inline AI panel', () => {
     render(<SupervisorThreadsPage />)
-    fireEvent.click(screen.getByRole('button', { name: 'Chấp nhận ghi chú AI' }))
-    expect(screen.getByLabelText('Ghi chú xử lý')).toHaveValue('Ghi chú AI giả lập')
+    expect(screen.queryByRole('button', { name: 'Chấp nhận ghi chú AI' })).toBeNull()
+    expect(screen.getByLabelText('Ghi chú xử lý')).toHaveValue('')
     expect(mocks.mutate).not.toHaveBeenCalled()
     fireEvent.change(screen.getByLabelText('Ghi chú xử lý'), {
       target: { value: 'Chuyên gia đã kiểm tra' },

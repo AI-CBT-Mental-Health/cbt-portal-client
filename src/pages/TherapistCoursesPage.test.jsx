@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { TherapistCoursesPage } from './TherapistCoursesPage'
 
 vi.mock('@/features/curricula/data/useMyCurricula', () => ({
+  fromCurriculumApi: (value) => value,
   useGlobalCurricula: () => ({ data: { curricula: [] } }),
   useMyCurricula: () => ({ data: { curricula: [{ id: 'p1', title: 'CBT' }] } }),
   useCreateCurriculum: () => ({}),

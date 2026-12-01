@@ -22,7 +22,6 @@ import {
   EditorialStat,
 } from '@/components/ui'
 import { severityLabel } from '@/core/format'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useSupervisorDashboard } from '@/features/dashboard/data/useDashboard'
 import { cn } from '@/lib/utils'
 
@@ -88,8 +87,6 @@ export function SupervisorDashboardPage() {
         em="điều trị"
         description="Phát hiện khủng hoảng sớm và theo dõi mức độ toàn hệ thống."
       />
-
-      <ContextAssistant capability="operations" title="Tổng hợp vận hành cùng AI" />
 
       {isError && (
         <EditorialCallout

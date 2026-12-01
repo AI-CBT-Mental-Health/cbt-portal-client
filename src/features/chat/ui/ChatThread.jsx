@@ -47,7 +47,6 @@ import { VoiceRecorder } from './VoiceRecorder'
 
 import { Button, Textarea } from '@/components/ui'
 import { httpClient } from '@/core/http/httpClient'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useAuthStore } from '@/stores/authStore.js'
 function groupMessagesByDay(messages) {
   const groups = []
@@ -88,8 +87,6 @@ export function ChatThread({
   const [keyDialogOpen, setKeyDialogOpen] = useState(false)
   const listRef = useRef(/** @type {HTMLDivElement|null} */ (null))
   const inputRef = useRef(/** @type {HTMLTextAreaElement|null} */ (null))
-  const assistantRef = useRef(null)
-
   const { data: threadData } = useChatThread(threadId)
   const isLearningRoom = learningRoom || threadData?.encryptionMode === 'plaintext'
   const thread = useMemo(
@@ -520,31 +517,6 @@ export function ChatThread({
                   Thiết lập khoá
                 </Button>
               </div>
-            )}
-
-            {!isLearningRoom && (
-              <details
-                ref={assistantRef}
-                className="mb-3 max-h-[25dvh] overflow-y-auto overscroll-contain rounded-lg border p-3"
-              >
-                <summary className="cursor-pointer text-sm font-medium">
-                  Hỗ trợ soạn tin nhắn với AI
-                </summary>
-                <ContextAssistant
-                  capability="conversation"
-                  contextVersion={threadId}
-                  title="Soạn nháp từ nội dung bạn chia sẻ"
-                  allowSharedText
-                  onAccept={(draft) => {
-                    setInput(draft)
-                    if (assistantRef.current) assistantRef.current.open = false
-                    requestAnimationFrame(() => {
-                      inputRef.current?.focus({ preventScroll: true })
-                      inputRef.current?.scrollIntoView({ block: 'nearest' })
-                    })
-                  }}
-                />
-              </details>
             )}
 
             {/* iOS-style pill composer: the field and the round send button share

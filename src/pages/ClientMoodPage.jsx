@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useCreateMoodLog, useMoodLogs } from '@/features/clinical/data/useClinical'
 import { computeStreak, countLoggedDays, MOODS, recentDays } from '@/features/mood/domain/moods'
 import { MoodBloom } from '@/features/mood/ui/MoodBloom'
@@ -82,12 +81,6 @@ export function ClientMoodPage() {
       <ClientPageHeader
         title="Nhật ký tâm trạng"
         description="Vài giây mỗi ngày để nhận ra điều đang diễn ra với bạn."
-      />
-
-      <ContextAssistant
-        capability="progress"
-        title="Nhìn lại tiến triển cùng AI"
-        contextVersion={JSON.stringify(logs)}
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

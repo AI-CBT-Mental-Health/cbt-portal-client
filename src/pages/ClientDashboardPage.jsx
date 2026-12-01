@@ -11,7 +11,6 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useChatThreads, useCreateThread } from '@/features/chat/data/useChatSocket'
 import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/ConnectionRequestsBanner'
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
@@ -359,7 +358,6 @@ export function ClientDashboardPage() {
       <div className="cbt-reveal">
         <UpcomingSessions sessions={upcomingSessions} />
       </div>
-      <ContextAssistant capability="overview" title="Bản tin cá nhân cùng AI" />
     </div>
   )
 }

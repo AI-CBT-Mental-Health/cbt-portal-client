@@ -89,11 +89,11 @@ function open(path) {
   )
 }
 describe('client therapy learning journey', () => {
-  it('offers an AI pre-session overview in the assigned client workspace', () => {
+  it('does not embed a static AI panel in the client workspace', () => {
     auth.role = 'therapist'
     open('/therapist/clients/c1')
-    expect(screen.getByRole('heading', { name: 'Chuẩn bị buổi gặp cùng AI' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Tạo gợi ý AI' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Chuẩn bị buổi gặp cùng AI' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Tạo gợi ý AI' })).toBeNull()
   })
   it('lets supervisors open a client program and read its lessons without editing', () => {
     auth.role = 'supervisor'

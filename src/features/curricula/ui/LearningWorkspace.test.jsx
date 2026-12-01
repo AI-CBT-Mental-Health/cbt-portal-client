@@ -110,12 +110,10 @@ describe('learning workspace actions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Trao đổi với người đồng hành' }))
     await waitFor(() => expect(createChat).toHaveBeenCalledWith({ clientId: 'client' }))
   })
-  it('offers source-grounded AI help in the selected lesson', () => {
+  it('does not embed a static AI panel in the selected lesson', () => {
     open(false)
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
-    expect(
-      screen.getByRole('heading', { name: 'Hỏi đáp nội dung buổi học cùng AI' }),
-    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Hỏi đáp nội dung buổi học cùng AI' })).toBeNull()
   })
   it('bounds the session list and exercise workspace with keyboard-accessible scroll regions', () => {
     open(false)

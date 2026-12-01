@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import {
   useGad7History,
   usePhq9History,
@@ -67,12 +66,6 @@ export function ClientScreeningPage() {
       <ClientPageHeader
         title="Sàng lọc định kỳ"
         description="Hai bài đo ngắn giúp bạn và tham vấn viên thấy mình đang tiến triển thế nào. Điểm giảm là dấu hiệu tốt."
-      />
-
-      <ContextAssistant
-        capability="progress"
-        title="Hiểu kết quả cùng AI"
-        contextVersion={JSON.stringify(histories)}
       />
 
       <section aria-labelledby="screening-latest" className="cbt-reveal">

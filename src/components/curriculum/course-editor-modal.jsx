@@ -164,6 +164,10 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       setDraft({
         title: course.title || '',
         summary: course.summary || '',
+        subtitle: course.subtitle || '',
+        level: course.level || '',
+        durationLabel: course.durationLabel || '',
+        outcomesText: (course.outcomes || []).join('\n'),
         minSeverity: course.minSeverity || 'mild',
         maxSeverity: course.maxSeverity || 'severe',
         sessionCount: count,
@@ -234,12 +238,24 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       return
     }
 
+    const outcomes = draft.outcomesText
+      .split('\n')
+      .map((text) => text.trim())
+      .filter(Boolean)
+    if (outcomes.length > 20 || outcomes.some((text) => text.length > 500)) {
+      setError('Nhập tối đa 20 kết quả mong đợi, mỗi kết quả không quá 500 ký tự.')
+      return
+    }
     setIsSaving(true)
     setError('')
     try {
       await onSave({
         title: draft.title.trim(),
         summary: draft.summary,
+        subtitle: draft.subtitle.trim() || null,
+        level: draft.level.trim() || null,
+        durationLabel: draft.durationLabel.trim() || null,
+        outcomes,
         minSeverity: draft.minSeverity,
         maxSeverity: draft.maxSeverity,
         sessionCount: draft.sessions.length,
@@ -358,6 +374,57 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 />
               </div>
             </div>
+          </section>
+
+          <section className="space-y-3">
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">
+              Thông tin giới thiệu chương trình
+            </h4>
+            <label htmlFor={`${baseId}-subtitle`} className="block space-y-1.5 text-sm font-medium">
+              <span>Phụ đề</span>
+              <Input
+                id={`${baseId}-subtitle`}
+                maxLength={500}
+                value={draft.subtitle}
+                onChange={(event) => update({ subtitle: event.target.value })}
+                placeholder="Giới thiệu ngắn về lộ trình"
+              />
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label htmlFor={`${baseId}-level`} className="block space-y-1.5 text-sm font-medium">
+                <span>Cấp độ</span>
+                <Input
+                  id={`${baseId}-level`}
+                  maxLength={100}
+                  value={draft.level}
+                  onChange={(event) => update({ level: event.target.value })}
+                  placeholder="VD: Cơ bản"
+                />
+              </label>
+              <label
+                htmlFor={`${baseId}-duration-label`}
+                className="block space-y-1.5 text-sm font-medium"
+              >
+                <span>Thời gian hoàn thành</span>
+                <Input
+                  id={`${baseId}-duration-label`}
+                  maxLength={100}
+                  value={draft.durationLabel}
+                  onChange={(event) => update({ durationLabel: event.target.value })}
+                  placeholder="VD: 8 tuần"
+                />
+              </label>
+            </div>
+            <label htmlFor={`${baseId}-outcomes`} className="block space-y-1.5 text-sm font-medium">
+              <span>Kết quả mong đợi</span>
+              <Textarea
+                id={`${baseId}-outcomes`}
+                rows={4}
+                value={draft.outcomesText}
+                onChange={(event) => update({ outcomesText: event.target.value })}
+                placeholder="Mỗi dòng một kết quả mong đợi, tối đa 20 dòng"
+              />
+            </label>
           </section>
 
           {/* 3. Mức độ PHQ-9 */}

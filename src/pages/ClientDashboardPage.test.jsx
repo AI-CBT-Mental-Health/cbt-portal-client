@@ -66,8 +66,8 @@ describe('ClientDashboardPage — không gian trị liệu', () => {
     expect(html).toContain('care-dashboard')
   })
 
-  it('có trợ lý tổng quan từ ngữ cảnh server', () => {
-    expect(render()).toContain('Bản tin cá nhân cùng AI')
+  it('không hiển thị hộp trợ lý AI trong nội dung trang', () => {
+    expect(render()).not.toContain('Bản tin cá nhân cùng AI')
   })
 
   it('chào bằng tên cuối của người dùng', () => {

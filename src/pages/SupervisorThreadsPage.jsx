@@ -31,7 +31,6 @@ import {
 } from '@/components/ui'
 import { formatDateTime } from '@/core/format'
 import { useAlerts, useAlertStats, useTriageAlert } from '@/features/alerts/data/useAlerts'
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { cn } from '@/lib/utils'
 
 /**
@@ -358,17 +357,6 @@ function AlertDetail({ alert, draft, setDraft, onAcknowledge, onResolve, onDismi
         <p className="text-[13px] text-slate-500">
           Bệnh nhân liên quan: <span className="font-mono text-slate-700">{alert.clientId}</span>
         </p>
-      )}
-
-      {!closed && (
-        <ContextAssistant
-          capability="safety"
-          clientId={alert.clientId || undefined}
-          contextVersion={alert.id}
-          title="Soạn nháp ghi chú xử lý cùng AI"
-          allowSharedText
-          onAccept={setDraft}
-        />
       )}
 
       <div className="space-y-3 border-t border-slate-900/[0.06] pt-5">

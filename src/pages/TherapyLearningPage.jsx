@@ -2,7 +2,6 @@ import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 
-import { ContextAssistant } from '@/features/ai/ui/ContextAssistant'
 import { useLearning } from '@/features/curricula/data/useLearning'
 import { CancelProgramDialog } from '@/features/curricula/ui/CancelProgramDialog'
 import { LearningWorkspace } from '@/features/curricula/ui/LearningWorkspace'
@@ -114,13 +113,6 @@ export function TherapyLearningPage() {
         title={routeClientId ? data?.client?.nickname : 'Chương trình của tôi'}
         description="Lộ trình điều trị, tài liệu trị liệu và lịch hẹn tham vấn."
       />
-      {routeClientId && therapist && (
-        <ContextAssistant
-          capability="overview"
-          clientId={clientId}
-          title="Chuẩn bị buổi gặp cùng AI"
-        />
-      )}
       <ProgramOverview programs={programs} />
       {data?.phq9 && (
         <p className="cbt-surface p-5">

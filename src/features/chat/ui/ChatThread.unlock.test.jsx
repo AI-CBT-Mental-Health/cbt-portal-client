@@ -100,12 +100,11 @@ vi.mock('@/features/ai/ui/ContextAssistant', () => ({
 }))
 
 describe('ChatThread — vault đang khoá (fail-closed)', () => {
-  it('accepts explicitly shared AI text into the composer without sending it', async () => {
+  it('does not embed the removed AI drafting panel', async () => {
     render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
-    fireEvent.click(screen.getByText('Hỗ trợ soạn tin nhắn với AI'))
-    expect(screen.getByTestId('chat-ai-assistant')).toHaveTextContent('conversation:true')
-    fireEvent.click(screen.getByTestId('chat-ai-assistant'))
-    expect(screen.getByTestId('chat-input')).toHaveValue('Bản nháp đã chọn')
+    expect(screen.queryByText('Hỗ trợ soạn tin nhắn với AI')).toBeNull()
+    expect(screen.queryByTestId('chat-ai-assistant')).toBeNull()
+    expect(screen.getByTestId('chat-input')).toHaveValue('')
     expect(sendMessage).not.toHaveBeenCalled()
     expect(socketEmit).not.toHaveBeenCalledWith('message:send', expect.anything())
   })
