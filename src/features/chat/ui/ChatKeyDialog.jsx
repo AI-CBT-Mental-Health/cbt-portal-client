@@ -127,8 +127,7 @@ export function ChatKeyDialog({ open, onOpenChange, userId, onKeyReady }) {
           {activeTab === 'unlock' && (
             <div className="space-y-3">
               <p className="text-[12.5px] leading-relaxed text-slate-600">
-                Khoá riêng đã được mã hoá trong trình duyệt này. Nhập mật khẩu bảo vệ để mở khoá cho
-                phiên hiện tại.
+                Nhập PIN hoặc mật khẩu bảo vệ để mở khóa và ghi nhớ trình duyệt này.
               </p>
               <ChatUnlockGate userId={userId} onUnlocked={() => handleReady('unlock')} />
             </div>

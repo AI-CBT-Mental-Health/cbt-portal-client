@@ -35,7 +35,9 @@ const THERAPIST_LINKS = [
 
 export function CarePortalShell({ role, navGroups = [], secondaryItems = [], user, onLogout }) {
   const location = useLocation()
-  const courseMode = /\/(sessions\/courses|clients\/[^/]+\/courses)\//.test(location.pathname)
+  const courseMode = /\/(sessions\/courses|clients\/[^/]+\/courses)\/[^/]+\/workspace\/?$/.test(
+    location.pathname,
+  )
   const chatMode = /^\/(client|therapist|supervisor)\/chat(?:\/|$)/.test(location.pathname)
   const therapist = role === 'therapist'
   const root = `/${role}`

@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   BookOpen,
@@ -113,6 +113,20 @@ export function LearningWorkspace({
   const [cancelError, setCancelError] = useState('')
   const update = useUpdateCurriculum()
   const user = useAuthStore((s) => s.user)
+  const pendingEnrollment = enrollment.status === 'pending'
+  const join = useMutation({
+    mutationFn: () =>
+      apiFetch(`/curricula/enrollments/${encodeURIComponent(enrollment.id)}/accept`, {
+        method: 'POST',
+      }),
+    onSuccess: async () => {
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ['enrollments'] }),
+        cache.invalidateQueries({ queryKey: ['learning'] }),
+      ])
+      navigate(`${base}/courses/${encodeURIComponent(curriculum.id)}/workspace`)
+    },
+  })
   const lesson = sessions.find((s) => s.number === number) || sessions[0]
   const scheduled = appointments
     .filter((s) => s.sessionNumber === lesson?.number)
@@ -206,7 +220,23 @@ export function LearningWorkspace({
               </p>
             )}
           </div>
-          {!workspace && (
+          {!workspace &&
+            pendingEnrollment &&
+            (user?.role === 'client' ? (
+              <div className="space-y-2">
+                <Button variant="brand" disabled={join.isPending} onClick={() => join.mutate()}>
+                  {join.isPending ? 'Đang tham gia…' : 'Tham gia lộ trình'}
+                </Button>
+                {join.isError && (
+                  <p role="alert" className="text-sm text-red-700">
+                    {join.error.message || 'Chưa thể tham gia. Vui lòng thử lại.'}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-slate-600">Đang chờ khách hàng tham gia lộ trình.</p>
+            ))}
+          {!workspace && !pendingEnrollment && (
             <Link
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800"
               to={`${base}/courses/${encodeURIComponent(curriculum.id)}/workspace`}

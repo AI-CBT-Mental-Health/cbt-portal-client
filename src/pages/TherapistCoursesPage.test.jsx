@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -44,18 +44,14 @@ describe('Therapist program participants', () => {
       'href',
       '/therapist/clients/c1/courses/p1',
     )
-    expect(screen.getByRole('link', { name: 'CBT' })).toHaveAttribute(
+    expect(screen.getByRole('heading', { name: 'CBT', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Kho chương trình điều trị/ })).toHaveAttribute(
       'href',
-      '/therapist/courses/p1?tab=personal#participants',
+      '/therapist/courses',
     )
+    expect(screen.queryByRole('textbox', { name: 'Tìm chương trình' })).toBeNull()
     expect(screen.getByText('Tiến độ 25%')).toBeInTheDocument()
     expect(screen.getByText('Thân chủ đang tham gia')).toBeInTheDocument()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm chương trình' }), {
-      target: { value: 'không có' },
-    })
-    expect(screen.queryByRole('link', { name: 'CBT' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá bộ lọc' }))
-    expect(screen.getByRole('link', { name: 'CBT' })).toBeInTheDocument()
     expect(screen.queryByText('Đã kết thúc')).toBeNull()
     expect(screen.queryByText('Không phụ trách')).toBeNull()
   })

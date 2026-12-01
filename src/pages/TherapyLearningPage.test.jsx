@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TherapyLearningPage } from './TherapyLearningPage'
+
+const acceptEnrollment = vi.hoisted(() => vi.fn())
+vi.mock('@/core/http/httpClient', () => ({ apiFetch: (...args) => acceptEnrollment(...args) }))
 
 const auth = vi.hoisted(() => ({ role: 'therapist' }))
 const saveCurriculum = vi.hoisted(() => vi.fn().mockResolvedValue({}))
@@ -73,6 +76,12 @@ function open(path) {
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
+          <Route path="/client/sessions" element={<TherapyLearningPage />} />
+          <Route path="/client/sessions/courses/:courseId" element={<TherapyLearningPage />} />
+          <Route
+            path="/client/sessions/courses/:courseId/workspace"
+            element={<TherapyLearningPage workspace />}
+          />
           <Route path="/supervisor/clients/:clientId" element={<TherapyLearningPage />} />
           <Route
             path="/supervisor/clients/:clientId/courses/:courseId"
@@ -97,6 +106,39 @@ function open(path) {
   )
 }
 describe('client therapy learning journey', () => {
+  it('chỉ hiển thị trong kho client sau khi tham gia tại trang chi tiết', async () => {
+    auth.role = 'client'
+    fixture.programs[0].enrollment.status = 'pending'
+    acceptEnrollment.mockImplementation(async () => {
+      fixture.programs[0].enrollment.status = 'active'
+      return { id: 'e1', status: 'active' }
+    })
+    let view
+    try {
+      view = open('/client/sessions')
+      expect(screen.queryByRole('link', { name: /Trầm cảm/ })).toBeNull()
+      view.unmount()
+      view = open('/client/sessions/courses/depression/workspace')
+      expect(screen.getByRole('region', { name: 'Giới thiệu chương trình' })).toBeTruthy()
+      expect(screen.queryByLabelText('Dàn ý chương trình')).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Tham gia lộ trình' }))
+      await waitFor(() =>
+        expect(acceptEnrollment).toHaveBeenCalledWith('/curricula/enrollments/e1/accept', {
+          method: 'POST',
+        }),
+      )
+      await waitFor(() =>
+        expect(screen.getByRole('region', { name: 'Danh sách phiên điều trị' })).toBeTruthy(),
+      )
+      view.unmount()
+      view = open('/client/sessions')
+      expect(screen.getByRole('link', { name: /Trầm cảm/ })).toBeTruthy()
+    } finally {
+      view?.unmount()
+      fixture.programs[0].enrollment.status = 'active'
+      auth.role = 'therapist'
+    }
+  })
   it('keeps the introduction separate until entering the treatment workspace', () => {
     auth.role = 'therapist'
     open('/therapist/clients/c1/courses/depression')

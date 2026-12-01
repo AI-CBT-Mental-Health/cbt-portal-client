@@ -38,9 +38,12 @@ export function TherapyLearningPage({ workspace = false }) {
         {error.message}
       </p>
     )
-  const programs = (data?.programs || []).filter((p) => p.curriculum)
+  const allPrograms = (data?.programs || []).filter((p) => p.curriculum)
+  const programs = allPrograms.filter(
+    (p) => user?.role !== 'client' || p.enrollment.status !== 'pending',
+  )
   const invitation = searchParams.get('invitation')
-  const invitedProgram = programs.find((p) => p.enrollment.id === invitation)
+  const invitedProgram = allPrograms.find((p) => p.enrollment.id === invitation)
   if (!courseId && invitedProgram && user?.role === 'client')
     return (
       <Navigate
@@ -65,30 +68,21 @@ export function TherapyLearningPage({ workspace = false }) {
       />
     )
   }
-  const selected = programs.find((p) => p.curriculum.id === courseId)
+  const selected = allPrograms.find((p) => p.curriculum.id === courseId)
   if (courseId && !selected)
     return (
       <p role="alert" className="p-8">
         Không tìm thấy chương trình.
       </p>
     )
-  if (selected?.enrollment.status === 'pending')
-    return (
-      <div className="mx-auto max-w-3xl space-y-4 py-10">
-        <h1 className="text-2xl font-semibold">Chờ xác nhận tham gia</h1>
-        <p>
-          Khách hàng cần xác nhận lời mời tham gia chương trình trong cuộc trò chuyện với tham vấn
-          viên trước khi bắt đầu.
-        </p>
-        <Link
-          className="font-semibold text-brand-700 underline"
-          to={therapist ? '/therapist/chat' : '/client/chat'}
-        >
-          Mở tin nhắn →
-        </Link>
-      </div>
-    )
-  if (selected && !workspace && searchParams.has('sessionNumber')) {
+  if (selected?.enrollment.status === 'pending' && workspace)
+    return <Navigate replace to={`${base}/courses/${encodeURIComponent(courseId)}`} />
+  if (
+    selected &&
+    selected.enrollment.status !== 'pending' &&
+    !workspace &&
+    searchParams.has('sessionNumber')
+  ) {
     return (
       <Navigate
         replace

@@ -1,10 +1,9 @@
 /**
  * @file ChatUnlockGate — cổng chặn gửi tin khi vault E2E đang khoá.
  *
- * FAIL-CLOSED UX: sau khi reload trang, private key chỉ còn nằm trong RAM khi
- * vault được mở khoá bằng passphrase. Nếu gửi đi lúc đó, tin sẽ đến server
- * dạng plaintext dù người dùng tin là đã mã hoá → ta KHÔNG cho gửi, mà hiện
- * cổng mở khoá ngay trong vùng composer.
+ * Hiện khi trình duyệt chưa được ghi nhớ hoặc không thể khôi phục khóa cục bộ.
+ * Sau khi mở khóa thành công, vault ghi nhớ thiết bị để tự mở khi tải lại.
+ * Composer vẫn chặn gửi khi vault chưa mở khóa.
  *
  * Đây là bản rút gọn theo style editorial của vùng chat (brand-600/eduwell),
  * dùng trực tiếp trong khung chat (cả composer lẫn hộp thoại quản lý khoá).
@@ -15,10 +14,14 @@
 import { AlertCircle, KeyRound, Lock } from 'lucide-react'
 import { useState } from 'react'
 
+import { ChatKeyRecoveryFlow } from './ChatKeyRecoveryFlow'
+import { ChatKeyRotationFlow } from './ChatKeyRotationFlow'
+
 import { Button, Input, Label } from '@/components/ui'
 import { migrateLegacyVault, unlockVault } from '@/features/chat/domain/keyVault'
 
 export function ChatUnlockGate({ userId, onUnlocked }) {
+  const [recoveryMode, setRecoveryMode] = useState(null)
   const [passphrase, setPassphrase] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -70,8 +73,8 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
             Khoá mã hoá đang đóng — cần mở khoá để gửi tin
           </p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-600">
-            Tin nhắn sẽ KHÔNG được gửi dạng văn bản thường. Nhập mật khẩu mã hoá để mở khoá key E2E
-            của bạn trước khi gửi.
+            Nhập PIN để mở khóa lần đầu trên trình duyệt này. Thiết bị sẽ được ghi nhớ để bạn không
+            phải nhập lại khi mở chat.
           </p>
         </div>
       </div>
@@ -109,6 +112,41 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
         </Button>
       </div>
 
+      <Button
+        type="button"
+        variant="ghost"
+        className="mt-2 text-sm text-brand-700"
+        disabled={submitting}
+        onClick={() => setRecoveryMode(recoveryMode ? null : 'options')}
+      >
+        {recoveryMode ? 'Quay lại mở khóa' : 'Quên PIN / mật khẩu?'}
+      </Button>
+      {recoveryMode && (
+        <div className="mt-3 space-y-3 border-t border-brand-200 pt-3">
+          <p className="text-sm text-slate-600">
+            Nếu còn PIN ban đầu, dùng bộ mã khôi phục để lấy lại khóa. Nếu quên PIN, bạn có thể tạo
+            khóa và PIN mới; tin nhắn được mã hóa bằng khóa cũ sẽ không đọc lại được.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={() => setRecoveryMode('recover')}>
+              Dùng bộ mã khôi phục
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setRecoveryMode('reset')}>
+              Tạo khóa và PIN mới
+            </Button>
+          </div>
+          {recoveryMode === 'recover' && (
+            <ChatKeyRecoveryFlow userId={userId} onDone={onUnlocked} />
+          )}
+          {recoveryMode === 'reset' && (
+            <ChatKeyRotationFlow
+              userId={userId}
+              onDone={onUnlocked}
+              onCancel={() => setRecoveryMode('options')}
+            />
+          )}
+        </div>
+      )}
       {error && (
         <p
           className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-red-700"

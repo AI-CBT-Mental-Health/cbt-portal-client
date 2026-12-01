@@ -141,6 +141,17 @@ describe('ChatThread — vault đang khoá (fail-closed)', () => {
     expect(screen.getByTestId('chat-send-button')).toBeDisabled()
   })
 
+  it('mở phục hồi và tạo PIN mới ngay từ cổng mở khóa', async () => {
+    render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
+    await waitFor(() => expect(screen.getByTestId('chat-unlock-gate')).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: 'Quên PIN / mật khẩu?' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng bộ mã khôi phục' }))
+    expect(screen.getByTestId('chat-key-recovery-flow')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo khóa và PIN mới' }))
+    expect(screen.queryByTestId('chat-key-recovery-flow')).toBeNull()
+    expect(screen.getByText(/tin nhắn được mã hóa bằng khóa cũ/i)).toBeTruthy()
+  })
+
   it('gõ tin rồi bấm gửi → KHÔNG phát ra message:send nào', async () => {
     render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
 

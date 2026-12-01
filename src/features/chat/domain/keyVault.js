@@ -1,10 +1,11 @@
 /**
  * @file keyVault — encrypted-at-rest vault for E2E chat private keys.
  *
- * Threat model: IndexedDB (`cbt-chat-keys` / store `keys`) is per-origin but a
- * dump of it (XSS, stolen laptop profile) must not hand the attacker the
- * plaintext private keys. So the private keys are wrapped with a key derived
- * from the counselor passphrase:
+ * Private keys are wrapped with a key derived from the user's PIN/passphrase.
+ * A trusted browser also retains a non-extractable device CryptoKey and a
+ * separately wrapped copy for automatic unlock. Browser-profile access or XSS
+ * can use that device key; PIN protection alone no longer gates this device.
+ * The portable PIN-protected record uses:
  *
  *   wrapKey  = PBKDF2-SHA256(passphrase, salt, 310000, 32 bytes)
  *   plaintext= x25519Private(32) || ed25519Private(32)   -> 64 bytes
@@ -180,6 +181,48 @@ function codedError(code, message) {
   return error
 }
 
+// Device trust stores a non-extractable CryptoKey and a separately encrypted copy.
+// No PIN or plaintext private key is persisted. Clearing browser data removes trust.
+async function rememberDevice(userId, record, plaintext) {
+  try {
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ])
+    const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
+    const ct = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: utf8ToBytes(`${userId}:${record.keyId}`) },
+      key,
+      plaintext,
+    )
+    await storage.put(userId, { ...record, device: { key, iv, ct } })
+  } catch {
+    // Private browsing/storage failures must not prevent a manual unlock.
+  }
+}
+
+async function restoreDeviceVault(userId, record) {
+  if (!record.device || record.version !== VAULT_VERSION) return false
+  try {
+    const { key, iv, ct } = record.device
+    const plaintext = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: utf8ToBytes(`${userId}:${record.keyId}`) },
+      key,
+      ct,
+    )
+    const bytes = new Uint8Array(plaintext)
+    if (bytes.length !== X25519_KEY_BYTES + ED25519_KEY_BYTES) return false
+    unlockedVaults.set(userId, {
+      x25519Private: bytes.slice(0, X25519_KEY_BYTES),
+      ed25519Private: bytes.slice(X25519_KEY_BYTES),
+      keyId: record.keyId,
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
 // ─── Public API ────────────────────────────────────────────────────────────
 
 /**
@@ -191,6 +234,7 @@ function codedError(code, message) {
 export async function hasVault(userId) {
   if (!userId) return false
   const record = await storage.get(userId)
+  if (record && !unlockedVaults.has(userId)) await restoreDeviceVault(userId, record)
   return Boolean(record)
 }
 
@@ -258,6 +302,7 @@ export async function createVault({ userId, keyId, keys, passphrase }) {
   }
 
   await storage.put(userId, record)
+  await rememberDevice(userId, record, plaintext)
   unlockedVaults.set(userId, {
     x25519Private: k.x25519Private,
     ed25519Private: k.ed25519Private,
@@ -310,6 +355,7 @@ export async function unlockVault(userId, passphrase) {
   const x25519Private = bytes.slice(0, X25519_KEY_BYTES)
   const ed25519Private = bytes.slice(X25519_KEY_BYTES)
 
+  await rememberDevice(userId, record, bytes)
   unlockedVaults.set(userId, { x25519Private, ed25519Private, keyId: record.keyId })
   return { x25519Private, ed25519Private }
 }

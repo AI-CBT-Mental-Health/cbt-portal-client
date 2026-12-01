@@ -42,7 +42,9 @@ import {
 import { apiFetch } from '@/core/http/httpClient'
 import { SendCurriculumDialog } from '@/features/chat/ui/SendCurriculumDialog'
 import { useMyClients } from '@/features/clients/data/useMyClients'
+import { sampleCurriculum } from '@/features/curricula/data/sampleCurriculum'
 import {
+  fromCurriculumApi,
   useCloneCurriculum,
   useCreateCurriculum,
   useDeleteCurriculum,
@@ -52,6 +54,7 @@ import {
 } from '@/features/curricula/data/useMyCurricula'
 import { CourseIntroduction } from '@/features/curricula/ui/CourseIntroduction'
 import { ConfirmAction } from '@/shared/components/ConfirmAction'
+import { useAuthStore } from '@/stores/authStore'
 
 const PAGE_TABS = [
   { id: 'global', label: 'Kho chung' },
@@ -70,8 +73,16 @@ const SEVERITY_LABEL = {
 /**
  * @returns {import('react').JSX.Element}
  */
-export function TherapistCoursesPage({ embedded = false, clientId }) {
-  const { id: selectedId } = useParams()
+export function TherapistCoursesPage(props) {
+  const { id } = useParams()
+  return id ? (
+    <TherapistCourseDetailPage curriculumId={id} />
+  ) : (
+    <TherapistCourseLibrary {...props} />
+  )
+}
+
+function TherapistCourseLibrary({ embedded = false, clientId }) {
   const push = useToastStore((s) => s.push)
   const queryClient = useQueryClient()
   const [sendingCourse, setSendingCourse] = useState(null)
@@ -376,7 +387,33 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
         )}
       </EditorialSection>
 
-      {selectedId && <ProgramParticipants key={selectedId} curriculumId={selectedId} />}
+      <section
+        aria-label="Chương trình mẫu minh họa"
+        className="space-y-4 border-t border-slate-200 pt-6"
+      >
+        <h2 className="text-xl font-semibold">Mẫu hướng dẫn soạn chương trình</h2>
+        <p className="text-sm text-slate-600">
+          Xem cấu trúc 3 buổi, mục tiêu, hoạt động và kế hoạch mẫu. Tạo bản soạn riêng để điều chỉnh
+          trước khi lưu hoặc gửi cho thân chủ.
+        </p>
+        <Button
+          variant="outline"
+          onClick={() => setEditing({ ...structuredClone(sampleCurriculum), id: '__new__' })}
+        >
+          Soạn từ mẫu minh họa
+        </Button>
+        <details className="rounded-xl border border-slate-200 bg-white p-5">
+          <summary className="cursor-pointer font-semibold">
+            Xem chương trình mẫu và chi tiết từng buổi
+          </summary>
+          <div className="mt-5">
+            <CourseIntroduction
+              curriculum={sampleCurriculum}
+              sessions={sampleCurriculum.sessions}
+            />
+          </div>
+        </details>
+      </section>
 
       {/* Modal edit — dùng chung với trang admin. */}
       <SendCurriculumDialog
@@ -409,6 +446,85 @@ export function TherapistCoursesPage({ embedded = false, clientId }) {
   )
 }
 
+function TherapistCourseDetailPage({ curriculumId }) {
+  const user = useAuthStore((s) => s.user)
+  const cache = useQueryClient()
+  const [editing, setEditing] = useState(false)
+  const [sending, setSending] = useState(false)
+  const update = useUpdateCurriculum()
+  const clone = useCloneCurriculum()
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['curricula', curriculumId, 'detail'],
+    queryFn: () => apiFetch(`curricula/${encodeURIComponent(curriculumId)}`),
+  })
+  if (isLoading)
+    return (
+      <p role="status" className="p-8">
+        Đang tải chương trình…
+      </p>
+    )
+  if (error || !data?.curriculum)
+    return (
+      <p role="alert" className="p-8">
+        {error?.message || 'Không tìm thấy chương trình.'}
+      </p>
+    )
+  const curriculum = fromCurriculumApi(data.curriculum)
+  const canEdit = curriculum.scope !== 'global' && curriculum.authorCounselorId === user?.id
+  return (
+    <section className="mx-auto w-full max-w-6xl space-y-6 py-6 sm:py-8">
+      <Link to="/therapist/courses" className="text-sm font-semibold text-brand-700">
+        ← Kho chương trình điều trị
+      </Link>
+      <header className="cbt-surface flex flex-wrap items-start justify-between gap-4 p-6">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-semibold">{curriculum.title}</h1>
+          <p className="mt-2 text-slate-600">{curriculum.subtitle || curriculum.summary}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {canEdit ? (
+            <>
+              <Button variant="brand" onClick={() => setEditing(true)}>
+                <Pencil size={16} />
+                Chỉnh sửa chương trình
+              </Button>
+              <Button variant="outline" onClick={() => setSending(true)}>
+                <Send size={16} />
+                Gửi vào chat
+              </Button>
+            </>
+          ) : (
+            <Button disabled={clone.isPending} onClick={() => clone.mutate(curriculum)}>
+              {' '}
+              <Copy size={16} />
+              Sao chép về kho của tôi
+            </Button>
+          )}
+        </div>
+        {clone.isError && <p role="alert">{clone.error.message}</p>}
+        {clone.isSuccess && <p role="status">Đã sao chép chương trình về kho của tôi.</p>}
+      </header>
+      <CourseIntroduction curriculum={curriculum} sessions={curriculum.sessions || []} />
+      <ProgramParticipants curriculumId={curriculumId} />
+      <CourseEditorModal
+        open={editing}
+        course={curriculum}
+        onClose={() => setEditing(false)}
+        onSave={async (patch) => {
+          await update.mutateAsync({ id: curriculumId, patch })
+          await cache.invalidateQueries({ queryKey: ['curricula', curriculumId] })
+          await cache.invalidateQueries({ queryKey: ['learning'] })
+          setEditing(false)
+        }}
+      />
+      <SendCurriculumDialog
+        course={sending ? curriculum : null}
+        onClose={() => setSending(false)}
+      />
+    </section>
+  )
+}
+
 function ProgramParticipants({ curriculumId }) {
   const {
     clients = [],
@@ -432,12 +548,6 @@ function ProgramParticipants({ curriculumId }) {
       <h2 className="text-xl font-semibold">
         {data?.curriculum?.title || 'Chương trình điều trị'}
       </h2>
-      {data?.curriculum && (
-        <CourseIntroduction
-          curriculum={data.curriculum}
-          sessions={data.curriculum.sessions || []}
-        />
-      )}
       <h3 className="font-medium text-slate-600">Thân chủ đang tham gia</h3>
       {isLoading || clientsLoading ? (
         <p role="status">Đang tải thân chủ…</p>
@@ -483,7 +593,7 @@ function CurriculumRow({
   onRequestDelete,
 }) {
   return (
-    <EditorialRow className="flex h-full min-w-0 flex-col">
+    <EditorialRow className="relative flex h-full min-w-0 flex-col">
       <div
         className="mb-4 flex aspect-[2/1] items-end rounded-md border border-slate-200 bg-brand-50 p-5"
         aria-hidden="true"
@@ -494,8 +604,8 @@ function CurriculumRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
-              to={`/therapist/courses/${encodeURIComponent(c.id)}?tab=${readOnly ? 'global' : 'personal'}#participants`}
-              className="text-[15px] font-semibold text-slate-900 hover:text-brand-700 hover:underline"
+              to={`/therapist/courses/${encodeURIComponent(c.id)}`}
+              className="text-[15px] font-semibold text-slate-900 hover:text-brand-700 hover:underline after:absolute after:inset-0 after:content-['']"
             >
               {c.title}
             </Link>
@@ -528,7 +638,7 @@ function CurriculumRow({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="relative z-10 flex shrink-0 flex-wrap items-center gap-2">
           {readOnly ? (
             <Button
               variant="tinted"

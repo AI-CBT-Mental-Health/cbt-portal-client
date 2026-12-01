@@ -67,6 +67,47 @@ afterEach(() => {
 })
 
 describe('keyVault — wrap / unlock round trip', () => {
+  it('restores a trusted browser after reload without storing PIN or raw private keys', async () => {
+    await createVault({
+      userId: USER_ID,
+      keyId: 'trusted-key',
+      keys: makeKeys(),
+      passphrase: '012345',
+    })
+    const record = await getVaultRecord(USER_ID)
+    expect(record.device.key.extractable).toBe(false)
+    await storage.put(USER_ID, structuredClone(record))
+    expect(record.passphrase).toBeUndefined()
+    expect(record.x25519Private).toBeUndefined()
+    __resetUnlockedForTest()
+    expect(await hasVault(USER_ID)).toBe(true)
+    expect(isVaultUnlocked(USER_ID)).toBe(true)
+    expect(await hasVault('other-user')).toBe(false)
+    expect(isVaultUnlocked('other-user')).toBe(false)
+    lockVault(USER_ID)
+    expect(isVaultUnlocked(USER_ID)).toBe(false)
+    await hasVault(USER_ID)
+    expect(isVaultUnlocked(USER_ID)).toBe(true)
+  })
+
+  it('requires manual unlock on a browser without trusted device material', async () => {
+    await createVault({
+      userId: USER_ID,
+      keyId: 'new-device',
+      keys: makeKeys(),
+      passphrase: '012345',
+    })
+    const record = await getVaultRecord(USER_ID)
+    delete record.device
+    await storage.put(USER_ID, record)
+    __resetUnlockedForTest()
+    await hasVault(USER_ID)
+    expect(isVaultUnlocked(USER_ID)).toBe(false)
+    await unlockVault(USER_ID, '012345')
+    __resetUnlockedForTest()
+    await hasVault(USER_ID)
+    expect(isVaultUnlocked(USER_ID)).toBe(true)
+  })
   it('wraps and unlocks a vault with a six digit PIN', async () => {
     await createVault({ userId: USER_ID, keyId: 'pin-key', keys: makeKeys(), passphrase: '012345' })
     lockVault(USER_ID)

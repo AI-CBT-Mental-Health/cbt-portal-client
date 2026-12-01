@@ -196,7 +196,17 @@ export function toCurriculumApiBody(curriculum) {
   if (curriculum.format !== undefined) body.format = curriculum.format
   if (curriculum.techniques !== undefined) body.techniques = curriculum.techniques || []
   if (curriculum.source !== undefined) body.source = curriculum.source ?? null
-  for (const field of ['subtitle', 'level', 'durationLabel', 'outcomes']) {
+  for (const field of [
+    'subtitle',
+    'level',
+    'durationLabel',
+    'outcomes',
+    'scheduleNote',
+    'recommendations',
+    'testimonials',
+    'facilitatorName',
+    'facilitatorBio',
+  ]) {
     if (curriculum[field] !== undefined) body[field] = curriculum[field]
   }
 

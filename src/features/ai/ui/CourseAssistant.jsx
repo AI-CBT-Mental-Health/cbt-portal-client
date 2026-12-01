@@ -7,6 +7,16 @@ import { httpClient } from '@/core/http/httpClient'
 import './course-assistant.css'
 
 const AssistantContext = createContext(null)
+const VISIBILITY_KEY = 'mind:course-assistant:visibility'
+
+function initialVisibility(autoOpen) {
+  try {
+    return autoOpen && localStorage.getItem(VISIBILITY_KEY) !== 'closed'
+  } catch {
+    // Storage may be blocked; keep the drawer usable for this visit.
+    return autoOpen
+  }
+}
 const STATUS = {
   disabled: 'Trợ lý AI hiện đang tắt.',
   insufficient_data: 'Chưa có đủ nội dung để trả lời câu hỏi này.',
@@ -42,11 +52,19 @@ export function CourseAssistantProvider({ role, children }) {
 }
 
 function AssistantSession({ context, autoOpen, children }) {
-  const [open, setOpen] = useState(autoOpen)
+  const [open, updateOpen] = useState(() => initialVisibility(autoOpen))
+  const setOpen = useCallback((nextOpen) => {
+    updateOpen(nextOpen)
+    try {
+      localStorage.setItem(VISIBILITY_KEY, nextOpen ? 'open' : 'closed')
+    } catch {
+      // The current drawer state still works when persistence is unavailable.
+    }
+  }, [])
   const page = useRef(null)
-  const close = useCallback(() => setOpen(false), [])
+  const close = useCallback(() => setOpen(false), [setOpen])
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 1100px)')
+    const media = window.matchMedia('(max-width: 1399px)')
     const sync = () => {
       if (page.current) page.current.inert = open && media.matches
     }
@@ -101,6 +119,22 @@ function AssistantChat({ context, open, onClose }) {
     input.current?.focus({ preventScroll: true })
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') onClose()
+      if (event.key === 'Tab' && window.matchMedia('(max-width: 1399px)').matches) {
+        const controls = Array.from(
+          document.querySelectorAll(
+            '#course-ai-chat button:not(:disabled), #course-ai-chat textarea, #course-ai-chat a[href]',
+          ),
+        )
+        const first = controls[0]
+        const last = controls[controls.length - 1]
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last?.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first?.focus()
+        }
+      }
     }
     document.addEventListener('keydown', closeOnEscape)
     return () => {

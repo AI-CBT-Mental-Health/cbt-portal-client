@@ -1,12 +1,36 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { Link, MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { CourseAssistantProvider, AssistantTrigger } from './CourseAssistant'
 
 const post = vi.hoisted(() => vi.fn())
 vi.mock('@/core/http/httpClient', () => ({ httpClient: { post } }))
 
 describe('CourseAssistant', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('ghi nhớ đóng khung khi chuyển chương trình và tải lại, cho phép mở lại thủ công', () => {
+    const app = (
+      <MemoryRouter initialEntries={['/client/sessions/courses/c1']}>
+        <CourseAssistantProvider role="client">
+          <AssistantTrigger />
+          <Link to="/client/sessions/courses/c2">Chương trình khác</Link>
+        </CourseAssistantProvider>
+      </MemoryRouter>
+    )
+    const view = render(app)
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng trợ lý AI' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Chương trình khác' }))
+    expect(screen.queryByRole('complementary')).toBeNull()
+    view.unmount()
+    render(app)
+    expect(screen.queryByRole('complementary')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Mở trợ lý AI' }))
+    expect(screen.getByRole('complementary')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Thu gọn trợ lý AI' }))
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
   it.each(['client', 'therapist', 'supervisor', 'admin'])(
     'mở khung chương trình cho %s và gửi đúng ngữ cảnh',
     async (role) => {

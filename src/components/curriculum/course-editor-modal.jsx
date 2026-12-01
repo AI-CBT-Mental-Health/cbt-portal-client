@@ -66,6 +66,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { specialtyLabel } from '@/features/curricula/domain/specialties'
 import { SessionContentEditor } from '@/features/curricula/ui/SessionContentEditor'
 import { cn } from '@/lib/utils'
 
@@ -75,6 +76,7 @@ import { cn } from '@/lib/utils'
  * Thứ tự phải khớp với `severityRank` ở `matcher.ts`:
  * `minimal < mild < moderate < moderately-severe < severe`.
  */
+
 const SEVERITY_OPTIONS = [
   { value: 'minimal', label: 'Nhẹ tối thiểu' },
   { value: 'mild', label: 'Nhẹ' },
@@ -85,14 +87,77 @@ const SEVERITY_OPTIONS = [
 
 /** Chuyên môn mục tiêu — dùng để lọc bệnh nhân theo vấn đề chính. */
 const SPECIALTY_OPTIONS = [
-  'Trầm cảm',
-  'Lo âu',
-  'PTSD',
+  'depression',
+  'anxiety',
+  'ptsd',
   'Rối loạn lương tâm',
   'Nghiện chất kích thích',
   'Mất ngủ',
   'Căng thẳng công việc',
 ]
+
+const LEVEL_OPTIONS = ['Cơ bản', 'Trung cấp', 'Nâng cao', 'Mọi cấp độ']
+const DURATION_OPTIONS = ['3 tuần', '4 tuần', '6 tuần', '8 tuần', '12 tuần']
+const FORMAT_OPTIONS = [
+  ['audio', 'Điện thoại'],
+  ['chat', 'Nhắn tin'],
+  ['hybrid', 'Kết hợp'],
+  ['other', 'Khác'],
+]
+const MULTI_OPTIONS = {
+  populationText: [
+    'Người trưởng thành',
+    'Thanh thiếu niên',
+    'Người cao tuổi',
+    'Sinh viên',
+    'Người đi làm',
+  ],
+  techniquesText: [
+    'Giáo dục tâm lý',
+    'Tái cấu trúc nhận thức',
+    'Hoạt hóa hành vi',
+    'Tiếp xúc',
+    'Thư giãn',
+    'Giải quyết vấn đề',
+    'Chánh niệm',
+  ],
+}
+
+function PresetField({ id, value, onChange, options, maxLength, allowCustom = true }) {
+  const [custom, setCustom] = useState(false)
+  const items = options.map((option) => (typeof option === 'string' ? [option, option] : option))
+  const isCustom = allowCustom && (custom || (!!value && !items.some(([key]) => key === value)))
+  return (
+    <div className="space-y-2">
+      <select
+        id={id}
+        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+        value={isCustom ? '__custom__' : value}
+        onChange={(event) => {
+          const next = event.target.value
+          setCustom(next === '__custom__')
+          if (next !== '__custom__') onChange(next)
+        }}
+      >
+        {allowCustom && <option value="">Chưa chọn</option>}
+        {items.map(([key, label]) => (
+          <option key={key} value={key}>
+            {label}
+          </option>
+        ))}
+        {allowCustom && <option value="__custom__">Khác — nhập tùy chỉnh</option>}
+      </select>
+      {isCustom && (
+        <Input
+          aria-label="Giá trị tùy chỉnh"
+          maxLength={maxLength}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+    </div>
+  )
+}
 
 /** Một phiên điều trị trống. KHÔNG có `homework` — xem header file. */
 function blankSession(number, durationMin) {
@@ -164,7 +229,17 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       setDraft({
         title: course.title || '',
         summary: course.summary || '',
+        shortTitle: course.shortTitle || '',
+        populationText: (course.populationSuitability || []).join('\n'),
+        techniquesText: (course.techniques || []).join('\n'),
+        format: FORMAT_OPTIONS.some(([value]) => value === course.format) ? course.format : 'other',
+        source: course.source || '',
         subtitle: course.subtitle || '',
+        scheduleNote: course.scheduleNote || '',
+        recommendations: course.recommendations || '',
+        testimonials: course.testimonials || '',
+        facilitatorName: course.facilitatorName || '',
+        facilitatorBio: course.facilitatorBio || '',
         level: course.level || '',
         durationLabel: course.durationLabel || '',
         outcomesText: (course.outcomes || []).join('\n'),
@@ -246,13 +321,37 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       setError('Nhập tối đa 20 kết quả mong đợi, mỗi kết quả không quá 500 ký tự.')
       return
     }
+    if (
+      [draft.populationText, draft.techniquesText].some((value) =>
+        value.split('\n').some((line) => line.trim().length > 200),
+      )
+    ) {
+      setError('Mỗi đối tượng hoặc kỹ thuật không được vượt quá 200 ký tự.')
+      return
+    }
     setIsSaving(true)
     setError('')
     try {
       await onSave({
         title: draft.title.trim(),
         summary: draft.summary,
+        shortTitle: draft.shortTitle.trim() || null,
+        populationSuitability: draft.populationText
+          .split('\n')
+          .map((text) => text.trim())
+          .filter(Boolean),
+        techniques: draft.techniquesText
+          .split('\n')
+          .map((text) => text.trim())
+          .filter(Boolean),
+        format: draft.format.trim(),
+        source: draft.source.trim() || null,
         subtitle: draft.subtitle.trim() || null,
+        scheduleNote: draft.scheduleNote.trim() || null,
+        recommendations: draft.recommendations.trim() || null,
+        testimonials: draft.testimonials.trim() || null,
+        facilitatorName: draft.facilitatorName.trim() || null,
+        facilitatorBio: draft.facilitatorBio.trim() || null,
         level: draft.level.trim() || null,
         durationLabel: draft.durationLabel.trim() || null,
         outcomes,
@@ -393,12 +492,12 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <label htmlFor={`${baseId}-level`} className="block space-y-1.5 text-sm font-medium">
                 <span>Cấp độ</span>
-                <Input
+                <PresetField
                   id={`${baseId}-level`}
                   maxLength={100}
                   value={draft.level}
-                  onChange={(event) => update({ level: event.target.value })}
-                  placeholder="VD: Cơ bản"
+                  options={LEVEL_OPTIONS}
+                  onChange={(level) => update({ level })}
                 />
               </label>
               <label
@@ -406,12 +505,12 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 className="block space-y-1.5 text-sm font-medium"
               >
                 <span>Thời gian hoàn thành</span>
-                <Input
+                <PresetField
                   id={`${baseId}-duration-label`}
                   maxLength={100}
                   value={draft.durationLabel}
-                  onChange={(event) => update({ durationLabel: event.target.value })}
-                  placeholder="VD: 8 tuần"
+                  options={DURATION_OPTIONS}
+                  onChange={(durationLabel) => update({ durationLabel })}
                 />
               </label>
             </div>
@@ -425,6 +524,87 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 placeholder="Mỗi dòng một kết quả mong đợi, tối đa 20 dòng"
               />
             </label>
+          </section>
+
+          <section className="space-y-4">
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">
+              Nội dung trang giới thiệu
+            </h4>
+            {[
+              ['shortTitle', 'Tên rút gọn', 255],
+              ['populationText', 'Đối tượng phù hợp (mỗi dòng một đối tượng)', 4000],
+              ['techniquesText', 'Kỹ thuật áp dụng (mỗi dòng một kỹ thuật)', 4000],
+              ['format', 'Hình thức buổi điều trị', 32],
+              ['source', 'Nguồn tham khảo', 500],
+              ['scheduleNote', 'Lịch trình và nhịp độ thực hành', 1000],
+              ['recommendations', 'Khuyến nghị trước khi tham gia', 10000],
+              ['testimonials', 'Lời chứng thực được phép công bố', 10000],
+              ['facilitatorName', 'Tên người phụ trách / therapist', 200],
+              ['facilitatorBio', 'Giới thiệu chuyên môn người phụ trách', 2000],
+            ].map(([field, label, maxLength]) => (
+              <div key={field} className="space-y-1.5">
+                <label htmlFor={`${baseId}-${field}`} className="text-sm font-medium">
+                  {label}
+                </label>
+                {field === 'format' ? (
+                  <PresetField
+                    id={`${baseId}-${field}`}
+                    maxLength={maxLength}
+                    value={draft[field]}
+                    options={FORMAT_OPTIONS}
+                    allowCustom={false}
+                    onChange={(value) => update({ [field]: value })}
+                  />
+                ) : (
+                  <>
+                    {MULTI_OPTIONS[field] && (
+                      <fieldset className="flex flex-wrap gap-3 rounded-lg border border-slate-200 p-3">
+                        <legend className="sr-only">Chọn nhanh {label}</legend>
+                        {MULTI_OPTIONS[field].map((option) => {
+                          const selected = draft[field].split('\n').filter(Boolean)
+                          return (
+                            <label key={option} className="flex items-center gap-2 text-sm">
+                              <input
+                                type="checkbox"
+                                checked={selected.includes(option)}
+                                onChange={(event) =>
+                                  update({
+                                    [field]: (event.target.checked
+                                      ? [...selected, option]
+                                      : selected.filter((item) => item !== option)
+                                    ).join('\n'),
+                                  })
+                                }
+                              />
+                              {option}
+                            </label>
+                          )
+                        })}
+                      </fieldset>
+                    )}
+                    {['shortTitle', 'source', 'facilitatorName'].includes(field) ? (
+                      <Input
+                        id={`${baseId}-${field}`}
+                        maxLength={maxLength}
+                        value={draft[field]}
+                        onChange={(event) => update({ [field]: event.target.value })}
+                      />
+                    ) : (
+                      <Textarea
+                        id={`${baseId}-${field}`}
+                        rows={field === 'facilitatorBio' ? 4 : 3}
+                        maxLength={maxLength}
+                        value={draft[field]}
+                        onChange={(event) => update({ [field]: event.target.value })}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
+            ))}
+            <p className="text-xs text-slate-500">
+              Chỉ nhập lời chứng thực đã được cho phép công bố. Để trống nếu chưa có.
+            </p>
           </section>
 
           {/* 3. Mức độ PHQ-9 */}
@@ -485,10 +665,14 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
           {/* 4. Chuyên môn mục tiêu */}
           <section className="space-y-3">
             <h4 className="text-sm font-bold text-[var(--color-muted)]">Chuyên môn mục tiêu</h4>
+            <p className="text-xs text-slate-500">
+              Thông tin hiển thị tại mục Khuyến nghị trên trang chi tiết. Bấm vào lựa chọn đang chọn
+              để bỏ; có thể chọn nhiều chuyên môn.
+            </p>
             <fieldset className="space-y-1.5">
               <legend className="sr-only">Chuyên môn mục tiêu</legend>
               <div className="flex flex-wrap gap-1.5">
-                {SPECIALTY_OPTIONS.map((s) => {
+                {[...new Set([...SPECIALTY_OPTIONS, ...draft.targetSpecialty])].map((s) => {
                   const on = draft.targetSpecialty.includes(s)
                   return (
                     <Button
@@ -504,7 +688,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                           : 'border-[var(--color-border)] bg-white text-[var(--color-muted)] hover:border-brand-300 hover:bg-white hover:text-brand-700',
                       )}
                     >
-                      {s}
+                      {specialtyLabel(s)}
                     </Button>
                   )
                 })}
