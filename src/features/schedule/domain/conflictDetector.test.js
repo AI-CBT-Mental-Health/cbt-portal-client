@@ -56,12 +56,34 @@ describe('getOverlapMinutes', () => {
   })
 })
 
+describe('cancelled appointments release their time slot', () => {
+  it.each(['client', 'therapist'])(
+    'ignores a session cancelled by %s in every conflict entry point',
+    (cancelledBy) => {
+      const cancelled = { ...make('old', '2026-12-03T14:00', 50), status: 'cancelled', cancelledBy }
+      const replacement = { ...make('new', '2026-12-03T14:00', 50), status: 'proposed' }
+      expect(detectConflicts([cancelled, replacement])).toEqual([])
+      expect(detectConflicts([replacement, cancelled])).toEqual([])
+      expect(detectConflictsForSession(replacement, [cancelled])).toEqual([])
+      expect(detectConflictsForSession(cancelled, [replacement])).toEqual([])
+      expect(hasConflict(replacement, [cancelled])).toBe(false)
+    },
+  )
+
+  it.each(['scheduled', 'proposed', 'in_progress'])(
+    'still detects overlap with %s appointments',
+    (status) => {
+      const existing = { ...make('old', '2026-12-03T14:00', 50), status }
+      const replacement = make('new', '2026-12-03T14:00', 50)
+      expect(detectConflicts([existing, replacement])).toHaveLength(1)
+      expect(hasConflict(replacement, [existing])).toBe(true)
+    },
+  )
+})
+
 describe('detectConflicts', () => {
   it('returns empty array when no overlaps', () => {
-    const sessions = [
-      make('a', '2026-10-04T09:00', 60),
-      make('b', '2026-10-04T10:00', 60),
-    ]
+    const sessions = [make('a', '2026-10-04T09:00', 60), make('b', '2026-10-04T10:00', 60)]
     expect(detectConflicts(sessions)).toEqual([])
   })
 

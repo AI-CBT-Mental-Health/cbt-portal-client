@@ -17,7 +17,9 @@ export function detectConflicts(sessions) {
   // `Buổi "" trùng với ""` rất khó đọc và gây nhiễu. Lọc ra trước khi detect.
   // Conflict thật giữa 2 buổi có title vẫn được phát hiện bình thường.
   const named = sessions.filter(
-    (s) => (s.title ?? '').trim() !== '' || (s.clientName ?? '').trim() !== '',
+    (s) =>
+      s.status !== 'cancelled' &&
+      ((s.title ?? '').trim() !== '' || (s.clientName ?? '').trim() !== ''),
   )
 
   for (let i = 0; i < named.length; i++) {
@@ -68,8 +70,14 @@ export function getOverlapMinutes(a, b) {
  * @returns {Array<{ session: object, overlapMin: number }>}
  */
 export function detectConflictsForSession(newSession, existing) {
+  if (newSession.status === 'cancelled') return []
   return existing
-    .filter((s) => s.id !== newSession.id && s.counselorId === newSession.counselorId)
+    .filter(
+      (s) =>
+        s.status !== 'cancelled' &&
+        s.id !== newSession.id &&
+        s.counselorId === newSession.counselorId,
+    )
     .map((s) => ({ session: s, overlapMin: getOverlapMinutes(newSession, s) }))
     .filter((c) => c.overlapMin > 0)
 }
