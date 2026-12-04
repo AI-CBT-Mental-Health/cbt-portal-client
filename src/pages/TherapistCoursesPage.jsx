@@ -42,6 +42,7 @@ import {
 import { apiFetch } from '@/core/http/httpClient'
 import { SendCurriculumDialog } from '@/features/chat/ui/SendCurriculumDialog'
 import { useMyClients } from '@/features/clients/data/useMyClients'
+import { CBT_CURRICULUM_TEMPLATES } from '@/features/curricula/data/cbtReferenceCatalog'
 import { sampleCurriculum } from '@/features/curricula/data/sampleCurriculum'
 import {
   fromCurriculumApi,
@@ -488,10 +489,15 @@ function TherapistCourseDetailPage({ curriculumId }) {
   const [sending, setSending] = useState(false)
   const update = useUpdateCurriculum()
   const clone = useCloneCurriculum()
-  const { data, isLoading, error } = useQuery({
+  const localTemplate = CBT_CURRICULUM_TEMPLATES.find((item) => item.id === curriculumId)
+  const detail = useQuery({
     queryKey: ['curricula', curriculumId, 'detail'],
     queryFn: () => apiFetch(`curricula/${encodeURIComponent(curriculumId)}`),
+    enabled: !localTemplate,
   })
+  const { data, isLoading, error } = localTemplate
+    ? { data: { curriculum: localTemplate }, isLoading: false, error: null }
+    : detail
   if (isLoading)
     return (
       <p role="status" className="p-8">
@@ -540,7 +546,7 @@ function TherapistCourseDetailPage({ curriculumId }) {
         {clone.isSuccess && <p role="status">Đã sao chép chương trình về kho của tôi.</p>}
       </header>
       <CourseIntroduction curriculum={curriculum} sessions={curriculum.sessions || []} />
-      <ProgramParticipants curriculumId={curriculumId} />
+      {!localTemplate && <ProgramParticipants curriculumId={curriculumId} />}
       <CourseEditorModal
         open={editing}
         course={curriculum}

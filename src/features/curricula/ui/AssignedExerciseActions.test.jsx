@@ -305,10 +305,20 @@ describe('AssignedExerciseActions — trạng thái bài tập đã chấm', () 
     push.mockReset()
   })
 
-  it('không cho xoá bài đã chấm nhưng vẫn cho sửa', () => {
-    open({ exercise: { ...EXERCISE, status: 'graded', gradeScore: 80 } })
+  it.each(['submitted', 'graded'])(
+    'cho xoá mềm bài %s và giải thích lịch sử vẫn được giữ',
+    async (status) => {
+      request.mockResolvedValue({ deleted: true, id: EXERCISE.id })
+      open({ exercise: { ...EXERCISE, status, gradeScore: 80 } })
 
-    expect(screen.getByRole('button', { name: 'Xoá bài tập' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Sửa bài tập' })).toBeEnabled()
-  })
+      expect(screen.getByRole('button', { name: 'Xoá bài tập' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Sửa bài tập' })).toBeEnabled()
+      fireEvent.click(screen.getByRole('button', { name: 'Xoá bài tập' }))
+      expect(await screen.findByRole('dialog')).toHaveTextContent('Lịch sử bài nộp vẫn được lưu')
+      fireEvent.click(screen.getByRole('button', { name: 'Xác nhận xoá bài tập' }))
+      await waitFor(() =>
+        expect(request).toHaveBeenCalledWith('/exercises/ex-1', { method: 'DELETE' }),
+      )
+    },
+  )
 })

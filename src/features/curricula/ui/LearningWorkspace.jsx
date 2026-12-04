@@ -15,7 +15,11 @@ import {
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
+import { useCbtReference } from '../data/useCbtReference'
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
+import { withoutBookPages } from '../domain/bookDisplay'
+import { relatedWorksheetIds } from '../domain/relatedWorksheets'
+import { buildWorksheetSnapshot } from '../domain/worksheetAssignment'
 
 import { AssignedExerciseActions } from './AssignedExerciseActions'
 import { AssignmentRubricEditor } from './AssignmentRubricEditor'
@@ -26,11 +30,9 @@ import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonMaterials } from './LessonMaterials'
 import { LessonWorksheet } from './LessonWorksheet'
 import { CancellationInfo } from './ProgramCatalog'
-import { buildWorksheetSnapshot } from '../domain/worksheetAssignment'
-import { relatedWorksheetIds } from '../domain/relatedWorksheets'
-import { useCbtReference } from '../data/useCbtReference'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
+import { SessionModuleList } from '@/components/curriculum/session-module-select'
 import {
   Button,
   Checkbox,
@@ -890,11 +892,14 @@ export function LearningWorkspace({
                                       size="sm"
                                       onClick={() => setShowAllWorksheets((current) => !current)}
                                     >
-                                      {showAllWorksheets ? 'Chỉ xem bài liên quan đến buổi này' : 'Xem toàn bộ kho bài tập'}
+                                      {showAllWorksheets
+                                        ? 'Chỉ xem bài liên quan đến buổi này'
+                                        : 'Xem toàn bộ kho bài tập'}
                                     </Button>
                                     {!showAllWorksheets && relatedHandouts.length === 0 && (
                                       <p className="text-sm text-slate-500">
-                                        Chưa có liên kết worksheet cho buổi này. Bạn có thể mở toàn bộ kho hoặc giao bài tùy chỉnh.
+                                        Chưa có liên kết worksheet cho buổi này. Bạn có thể mở toàn
+                                        bộ kho hoặc giao bài tùy chỉnh.
                                       </p>
                                     )}
                                     {catalog.length === 0 ? (
@@ -931,7 +936,7 @@ export function LearningWorkspace({
                                               </span>
                                               {handout.source && (
                                                 <span className="mt-1 block text-xs text-slate-500">
-                                                  Nguồn: {handout.source}
+                                                  Nguồn: {withoutBookPages(handout.source)}
                                                 </span>
                                               )}
                                               {!hasFields && (
@@ -1130,6 +1135,7 @@ export function LearningWorkspace({
 function LessonContent({ lesson }) {
   return (
     <div className="space-y-5">
+      <SessionModuleList moduleIds={lesson.moduleIds || []} />
       <section className="cbt-surface p-6 sm:p-8">
         <h3 className="font-semibold">Mục tiêu phiên điều trị</h3>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">

@@ -29,6 +29,11 @@ import { Link } from 'react-router-dom'
 import { ClientPickerField } from './ClientPickerField'
 import { RecurringRuleEditor } from './RecurringRuleEditor'
 
+import { PresetField } from '@/components/curriculum/preset-field'
+import {
+  SessionModuleSelect,
+  SessionModuleList,
+} from '@/components/curriculum/session-module-select'
 import {
   Accordion,
   AccordionContent,
@@ -51,6 +56,7 @@ import {
 } from '@/components/ui/select'
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { apiFetch } from '@/core/http/httpClient'
+import { CBT_REFERENCE_CATALOG } from '@/features/curricula/data/cbtReferenceCatalog'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
@@ -207,7 +213,15 @@ export function SessionDetailModal({
     setIsSaving(true)
     setSaveError('')
     try {
-      await onSave?.(draft)
+      await onSave?.({
+        ...draft,
+        moduleIds:
+          draft.moduleIds ??
+          findCurriculumForSession(draft, curriculaData)?.sessions?.find(
+            (item) => item.number === (draft.sessionNumber || 1),
+          )?.moduleIds ??
+          [],
+      })
       setMode('read')
     } catch (err) {
       setSaveError(err?.message || 'Không lưu được phiên điều trị. Thử lại.')
@@ -337,6 +351,11 @@ export function SessionDetailModal({
                 </div>
 
                 {/* Phiên điều trị đã gắn + xem trước tài liệu (cả 2 chế độ đọc/lưu). */}
+                <SessionModuleList
+                  moduleIds={
+                    session.moduleIds?.length ? session.moduleIds : readPreview?.moduleIds || []
+                  }
+                />
                 {readPreview && <SessionPreview session={readPreview} />}
 
                 {session.clientId && session.courseId ? (
@@ -397,17 +416,22 @@ export function SessionDetailModal({
                   <label htmlFor="sd-title" className="text-[11px] font-medium text-slate-500">
                     Tiêu đề <span className="text-rose-500">*</span>
                   </label>
-                  <Input
+                  <PresetField
                     id="sd-title"
                     value={draft.title}
-                    onChange={(e) => {
+                    options={[
+                      ...new Set(
+                        CBT_REFERENCE_CATALOG.programs.flatMap((program) =>
+                          program.sessions.map((item) => item.title),
+                        ),
+                      ),
+                    ]}
+                    onChange={(title) => {
                       setTitleError('')
-                      update({ title: e.target.value })
+                      update({ title })
                     }}
-                    placeholder="VD: Buổi 3 — Nhận diện suy nghĩ tự động"
-                    className={`h-10 text-[16px] ${
-                      titleError ? 'border-rose-400 focus:border-rose-500' : ''
-                    }`}
+                    maxLength={300}
+                    placeholder="Chọn tiêu đề buổi CBT"
                   />
                   {titleError && (
                     <p className="flex items-center gap-1 text-xs text-rose-600">
@@ -589,6 +613,7 @@ export function SessionDetailModal({
                     onValueChange={(courseId) => {
                       update({
                         courseId,
+                        moduleIds: undefined,
                         sessionNumber: (availableCurricula.find((c) => c.id === courseId)
                           ?.sessions || [])[0]?.number,
                       })
@@ -652,7 +677,9 @@ export function SessionDetailModal({
                     <Select
                       id="sd-session-num"
                       value={String(draft.sessionNumber || 1)}
-                      onValueChange={(v) => update({ sessionNumber: Number(v) })}
+                      onValueChange={(v) =>
+                        update({ sessionNumber: Number(v), moduleIds: undefined })
+                      }
                     >
                       <SelectTrigger
                         id="sd-session-num"
@@ -671,6 +698,10 @@ export function SessionDetailModal({
                   </div>
                 )}
 
+                <SessionModuleSelect
+                  value={draft.moduleIds ?? linkedSessionDetail?.moduleIds ?? []}
+                  onChange={(moduleIds) => update({ moduleIds })}
+                />
                 {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
 
                 {/* Notes + Recurring — gom vào 'Thêm' section, gọn nhất có thể. */}

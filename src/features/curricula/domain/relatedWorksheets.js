@@ -11,8 +11,13 @@ const HANDOUT_IDS = {
 export function relatedWorksheetIds(catalog, curriculum, sessionNumber) {
   const referenceId = (curriculum?.templateId || curriculum?.id || '').replace(/^tpl-/, '')
   const program = catalog?.programs?.find((item) => item.id === referenceId)
-  const session = program?.sessions?.find((item) => item.number === sessionNumber)
+  const session =
+    curriculum?.sessions?.find((item) => item.number === sessionNumber) ||
+    program?.sessions?.find((item) => item.number === sessionNumber)
   if (!session) return []
-  const module = catalog?.modules?.find((item) => item.id === session.moduleId)
-  return (module?.worksheetIds || []).map((id) => HANDOUT_IDS[id] || id.replace(/^ws-/, ''))
+  const moduleIds = session.moduleIds || (session.moduleId ? [session.moduleId] : [])
+  const worksheetIds = (catalog?.modules || [])
+    .filter((module) => moduleIds.includes(module.id))
+    .flatMap((module) => module.worksheetIds || [])
+  return [...new Set(worksheetIds.map((id) => HANDOUT_IDS[id] || id.replace(/^ws-/, '')))]
 }

@@ -33,6 +33,7 @@ import { BulkSelectCheckbox } from '@/components/ui/bulk-select-checkbox'
 import { notify } from '@/components/ui/notify'
 import { BulkSelectBar } from '@/features/admin/ui/BulkSelectBar'
 import { useBulkDelete } from '@/features/admin/ui/useBulkDelete'
+import { withoutBookPages } from '@/features/curricula/domain/bookDisplay'
 import {
   useBulkDeleteHandouts,
   useCreateHandout,
@@ -252,7 +253,7 @@ export function AdminLibraryPage() {
                           {h.title}
                         </CardTitle>
                         <CardDescription className="text-[11px] text-slate-500">
-                          {h.source}
+                          {withoutBookPages(h.source)}
                         </CardDescription>
                       </div>
                     </div>

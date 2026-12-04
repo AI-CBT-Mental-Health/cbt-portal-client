@@ -1,17 +1,18 @@
 /**
- * @file Tests for CBT reference preset selectors trong CourseEditorModal.
+ * @file Tests cho CourseEditorModal — chọn module theo từng buổi + lưu.
  *
- * ## Vì sao cần test này
+ * ## Phạm vi
  *
- * Bác sĩ soạn chương trình phải bám được nguồn sách (VA MIRECC). Modal cần
- * preset cho:
- *  - **chương trình** (program) — chọn outline Appendix B,
- *  - **buổi** (session) — chọn 1 trong 8 buổi của outline,
- *  - **module** — chọn module sách để điền tiêu đề/mục tiêu,
- *  - **tiêu đề / mục tiêu / agenda** — điền nhanh từ nguồn.
+ * Editor chỉ còn 1 đường chọn module: **trong từng buổi** (per-session).
+ * Bộ chọn "chương trình nguồn / buổi theo nguồn" (CbtReferencePanel) đã bị
+ * gỡ khỏi modal — giữ lại sẽ gây nhầm lẫn vì nội dung nguồn ghi đè cả
+ * chương trình. Test bảo đảm:
  *
- * Ràng buộc quan trọng: **luôn phải còn đường nhập tùy chỉnh** — chọn preset
- * không được xoá khả năng sửa tự do.
+ *  1. Modal **không** còn render bộ chọn nguồn nào.
+ *  2. Chọn nhiều module ở nhiều buổi → `onSave` nhận đủ `moduleIds`.
+ *  3. Cùng một module ID được dùng lại ở nhiều buổi.
+ *  4. Buổi được bảo vệ (đã diễn ra / có lịch hẹn) giữ nguyên dữ liệu gốc.
+ *  5. Mỗi buổi **sửa được** phải có ít nhất 1 module thì mới lưu được.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
@@ -19,203 +20,298 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CourseEditorModal } from './course-editor-modal'
 
-import { apiFetch } from '@/core/http/httpClient'
+import { toCurriculumApiBody } from '@/features/curricula/data/useMyCurricula'
 
 vi.mock('@/core/http/httpClient', () => ({ apiFetch: vi.fn() }))
 
-const catalog = {
-  version: '1.0.0',
-  sources: [
-    {
-      id: 'provider-guide',
-      title: "A Provider's Guide to Brief Cognitive Behavioral Therapy",
-      version: '2021',
-      printedPageCount: 164,
-      pdfPageCount: 164,
-    },
-  ],
-  modules: [
-    {
-      id: 'provider-m16',
-      sourceId: 'provider-guide',
-      number: 16,
-      title: 'Relaxation',
-      printedPage: 119,
-      pdfPage: 119,
-      objectives: ['Dạy thư giãn cơ tiến trình'],
-      agenda: ['Thư giãn cơ tiến trình'],
-      worksheetIds: [],
-    },
-  ],
-  programs: [
-    {
-      id: 'brief-cbt-anxiety',
-      title: 'Brief CBT — Lo âu',
-      sourceId: 'provider-guide',
-      sourceRef: 'Provider Guide Appendix B — Sample Outline #2',
-      sessionCount: 8,
-      sessionDurationMin: null,
-      modules: ['provider-m16'],
-      sessions: [
-        {
-          number: 1,
-          title: 'Buổi 1 — Thiết lập quan hệ và đặt mục tiêu',
-          objectives: ['Thiết lập quan hệ trị liệu'],
-          agenda: ['Giới thiệu CBT'],
-          moduleId: 'provider-m16',
-        },
-        {
-          number: 2,
-          title: 'Buổi 2 — Thư giãn cơ tiến trình',
-          objectives: ['Giới thiệu và thực hành thư giãn cơ tiến trình'],
-          agenda: ['Thực hành thư giãn'],
-          moduleId: 'provider-m16',
-        },
-      ],
-    },
-  ],
-  worksheets: [],
-}
+/** Catalog đủ dùng cho module selector (đọc từ file thật, không mock). */
+const PROVIDER_MODULE_IDS = ['provider-m04', 'provider-m05', 'provider-m06']
 
-const newCourse = {
-  id: '__new__',
-  title: 'Chương trình thử nghiệm',
-  summary: '',
-  sessionCount: 8,
-  sessionDurationMin: 50,
-  sessions: Array.from({ length: 8 }, (_, i) => ({
-    number: i + 1,
-    title: '',
-    durationMin: 50,
-    objectives: [],
-    agenda: [],
-    lessonPlan: '',
-    materials: [],
-  })),
+/**
+ * Fixture mặc định: mỗi buổi đã có ít nhất 1 module.
+ *
+ * Từ bắt buộc mới (mỗi buổi phải có module) khiến fixture "rỗng" không thể
+ * dùng cho các test hợp lệ — nên fixture chuẩn luôn có module sẵn.
+ */
+function makeCourse(overrides = {}) {
+  return {
+    id: '__new__',
+    title: 'Chương trình thử nghiệm',
+    summary: '',
+    sessionCount: 3,
+    sessionDurationMin: 50,
+    sessions: Array.from({ length: 3 }, (_, i) => ({
+      number: i + 1,
+      title: `Buổi ${i + 1}`,
+      durationMin: 50,
+      moduleIds: ['provider-m04'],
+      objectives: [],
+      agenda: [],
+      lessonPlan: '',
+      materials: [],
+    })),
+    ...overrides,
+  }
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  apiFetch.mockResolvedValue(catalog)
 })
 
-function show(course = newCourse) {
-  return render(
+/** Render modal với `onSave` spy, trả về spy để assert payload. */
+function show(course = makeCourse(), onSave = vi.fn()) {
+  render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <CourseEditorModal open onClose={() => {}} course={course} onSave={() => {}} />
+      <CourseEditorModal open onClose={() => {}} course={course} onSave={onSave} />
     </QueryClientProvider>,
   )
+  return onSave
 }
 
-/** Chọn 1 option trong `<select>` theo label của option. */
-function selectOption(labelText, optionText) {
-  const select = screen.getByLabelText(labelText)
-  fireEvent.change(select, { target: { value: optionText } })
+/** Đặt tiêu đề cho mọi buổi để qua validation "còn buổi chưa đặt tên". */
+function titleAllSessions(count = 3) {
+  for (let number = 1; number <= count; number += 1) {
+    fireEvent.change(screen.getByLabelText(`Tiêu đề Buổi ${number}`), {
+      target: { value: `Buổi ${number}` },
+    })
+  }
 }
 
-describe('CourseEditorModal — preset nguồn CBT', () => {
-  it('hiện preset chương trình lấy từ catalog nguồn', async () => {
-    show()
-    const programSelect = await screen.findByLabelText('Chương trình nguồn (VA MIRECC)')
-    const options = within(programSelect).getAllByRole('option').map((o) => o.textContent)
-    expect(options).toContain('Brief CBT — Lo âu')
-  })
+/**
+ * Chọn / bỏ chọn module cho một buổi.
+ *
+ * Bộ chọn module là popover + checkbox (mỗi buổi 1 nút "Chọn module CBT").
+ * Module được định danh bằng `provider-mNN` → tương ứng module số NN.
+ *
+ * Checkbox là Radix → render `<button role="checkbox" aria-checked>` nên trạng
+ * thái đọc bằng `aria-checked`, không phải `.checked`.
+ *
+ * Bỏ chọn dùng nút "Bỏ Module N" (nằm ngoài popover) → không phải quét 18
+ * checkbox trong popover, giúp test nhanh và ổn định dưới tải song song.
+ *
+ * @param {number} sessionNumber - 1-based
+ * @param {string[]} moduleIds - ví dụ `['provider-m04', 'provider-m05']`
+ */
+function selectModules(sessionNumber, moduleIds) {
+  const wanted = moduleIds.map((id) => Number(id.replace('provider-m', '')))
+  const card = sessionCard(sessionNumber)
 
-  it('chọn chương trình → hiện preset buổi theo outline đó', async () => {
-    show()
-    const programSelect = await screen.findByLabelText('Chương trình nguồn (VA MIRECC)')
-    fireEvent.change(programSelect, { target: { value: 'brief-cbt-anxiety' } })
+  // 1. Bỏ chọn module không còn nằm trong danh sách mới.
+  for (const removeButton of within(card).queryAllByRole('button', { name: /^Bỏ Module \d+$/ })) {
+    const match = /^Bỏ Module (\d+)$/.exec(removeButton.getAttribute('aria-label') || '')
+    if (!match) continue
+    if (!wanted.includes(Number(match[1]))) fireEvent.click(removeButton)
+  }
 
-    const sessionSelect = await screen.findByLabelText('Buổi theo nguồn')
-    const options = within(sessionSelect).getAllByRole('option').map((o) => o.textContent)
-    expect(options.some((text) => text.includes('Thư giãn cơ tiến trình'))).toBe(true)
-  })
-
-  it('chọn buổi nguồn → điền tiêu đề + mục tiêu + agenda vào buổi đang sửa', async () => {
-    const onSave = vi.fn()
-    render(
-      <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-      >
-        <CourseEditorModal open onClose={() => {}} course={newCourse} onSave={onSave} />
-      </QueryClientProvider>,
-    )
-
-    const programSelect = await screen.findByLabelText('Chương trình nguồn (VA MIRECC)')
-    fireEvent.change(programSelect, { target: { value: 'brief-cbt-anxiety' } })
-
-    const sessionSelect = await screen.findByLabelText('Buổi theo nguồn')
-    fireEvent.change(sessionSelect, { target: { value: '2' } })
-
-    // Chọn buổi nguồn đã điền sẵn tiêu đề + mục tiêu + agenda cho buổi tương ứng.
-    const titleInput = screen.getByLabelText('Tiêu đề Buổi 2')
-    expect(titleInput).toHaveValue('Buổi 2 — Thư giãn cơ tiến trình')
-
-    // Đặt tên các buổi còn lại để qua validation "còn buổi chưa đặt tên".
-    for (const number of [1, 3, 4, 5, 6, 7, 8]) {
-      fireEvent.change(screen.getByLabelText(`Tiêu đề Buổi ${number}`), {
-        target: { value: `Buổi ${number}` },
+  // 2. Chọn module còn thiếu.
+  const missing = wanted.filter(
+    (moduleNumber) => !within(card).queryByRole('button', { name: `Bỏ Module ${moduleNumber}` }),
+  )
+  if (missing.length) {
+    fireEvent.click(within(card).getByRole('button', { name: /Chọn module CBT/ }))
+    for (const moduleNumber of missing) {
+      const checkbox = screen.getByRole('checkbox', {
+        name: new RegExp(`^Module ${moduleNumber}:`),
       })
+      if (checkbox.getAttribute('aria-checked') !== 'true') fireEvent.click(checkbox)
     }
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }))
+  }
+}
+
+/** Fieldset của 1 buổi — chứa tiêu đề + bộ chọn module của buổi đó. */
+function sessionCard(sessionNumber) {
+  return screen.getByLabelText(`Tiêu đề Buổi ${sessionNumber}`).closest('fieldset')
+}
+
+describe('CourseEditorModal — bỏ bộ chọn nguồn, giữ chọn module theo buổi', () => {
+  it('không render bộ chọn nguồn CBT (chương trình/buổi theo nguồn)', () => {
+    show()
+    expect(screen.queryByLabelText('Chương trình nguồn (VA MIRECC)')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Buổi theo nguồn')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Module sách')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Nội dung lấy sẵn từ nguồn CBT/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Áp dụng toàn bộ/ })).not.toBeInTheDocument()
+  })
+
+  it('vẫn hiện bộ chọn module riêng cho từng buổi', () => {
+    show()
+    expect(screen.getAllByRole('button', { name: /Chọn module CBT/ })).toHaveLength(3)
+    expect(screen.getAllByText('Module CBT trong buổi này')).toHaveLength(3)
+  })
+
+  it(
+    'lưu nhiều module cho nhiều buổi, dùng lại cùng một module ID',
+    { timeout: 20000 },
+    async () => {
+      // Buổi 2 + 3 có module sẵn từ fixture; chỉ buổi 1 cần mở popover.
+      const course = makeCourse({
+        sessions: makeCourse().sessions.map((s, i) => ({
+          ...s,
+          moduleIds: i === 1 ? ['provider-m04', 'provider-m06'] : i === 2 ? ['provider-m05'] : [],
+        })),
+      })
+      const onSave = show(course)
+      titleAllSessions(3)
+
+      selectModules(1, ['provider-m04', 'provider-m05'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+      await waitFor(() => expect(onSave).toHaveBeenCalled())
+      const saved = onSave.mock.calls[0][0]
+      const byNumber = (n) => saved.sessions.find((s) => s.number === n)
+
+      expect(byNumber(1).moduleIds).toEqual(['provider-m04', 'provider-m05'])
+      expect(byNumber(2).moduleIds).toEqual(['provider-m04', 'provider-m06'])
+      expect(byNumber(3).moduleIds).toEqual(['provider-m05'])
+      // Cùng ID dùng lại ở nhiều buổi — không bị rút gọn hay loại trùng.
+      expect(byNumber(1).objectives).toContain('Nhận diện yếu tố văn hóa liên quan đến trị liệu')
+      expect(byNumber(1).agenda).toContainEqual({ item: 'Khám phá bối cảnh văn hóa', minutes: 0 })
+      expect(byNumber(1).moduleIds).toContain('provider-m04')
+      expect(byNumber(2).moduleIds).toContain('provider-m04')
+    },
+  )
+
+  it('module đã chọn đi qua được serialization của useMyCurricula', async () => {
+    const onSave = show()
+    titleAllSessions(3)
+    selectModules(1, PROVIDER_MODULE_IDS)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    const body = toCurriculumApiBody(onSave.mock.calls[0][0])
+    expect(body.sessions[0].moduleIds).toEqual(PROVIDER_MODULE_IDS)
+  })
+
+  it('buổi được bảo vệ giữ nguyên moduleIds gốc', async () => {
+    const course = makeCourse({
+      protectedSessionNumbers: [2],
+      sessions: makeCourse().sessions.map((s, i) => ({
+        ...s,
+        moduleIds: i === 1 ? ['provider-m07'] : ['provider-m04'],
+      })),
+    })
+    const onSave = show(course)
+
+    // Buổi 1 (không bảo vệ) được sửa bình thường.
+    selectModules(1, ['provider-m05'])
 
     fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     await waitFor(() => expect(onSave).toHaveBeenCalled())
     const saved = onSave.mock.calls[0][0]
-    const session2 = saved.sessions.find((s) => s.number === 2)
-    expect(session2.title).toBe('Buổi 2 — Thư giãn cơ tiến trình')
-    expect(session2.objectives).toContain('Giới thiệu và thực hành thư giãn cơ tiến trình')
-    expect(session2.agenda.map((a) => a.item)).toContain('Thực hành thư giãn')
+    const byNumber = (n) => saved.sessions.find((s) => s.number === n)
+
+    expect(byNumber(1).moduleIds).toEqual(['provider-m05'])
+    expect(byNumber(2).moduleIds).toEqual(['provider-m07'])
   })
 
-  it('áp dụng toàn bộ đề cương nguồn và vẫn giữ thời lượng do therapist chọn', async () => {
-    show()
-    fireEvent.change(await screen.findByLabelText('Chương trình nguồn (VA MIRECC)'), {
-      target: { value: 'brief-cbt-anxiety' },
+  it('moduleIds dạng chuỗi JSON (dữ liệu cũ) → chuẩn hoá thành mảng khi lưu', async () => {
+    const course = makeCourse({
+      sessions: [
+        { ...makeCourse().sessions[0], moduleIds: '["provider-m04","provider-m05"]' },
+        { ...makeCourse().sessions[1], moduleIds: '["provider-m04"]' },
+        { ...makeCourse().sessions[2], moduleIds: '["provider-m06"]' },
+      ],
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng toàn bộ 8 buổi theo mẫu' }))
-    expect(screen.getByLabelText('Tên chương trình điều trị')).toHaveValue('Brief CBT — Lo âu')
-    expect(screen.getByLabelText('Tiêu đề Buổi 1')).toHaveValue(catalog.programs[0].sessions[0].title)
-    expect(screen.getByLabelText('Tiêu đề Buổi 2')).toHaveValue(catalog.programs[0].sessions[1].title)
-    expect(screen.queryByLabelText('Tiêu đề Buổi 3')).not.toBeInTheDocument()
+    const onSave = show(course)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    const saved = onSave.mock.calls[0][0]
+    const byNumber = (n) => saved.sessions.find((s) => s.number === n)
+
+    expect(Array.isArray(byNumber(1).moduleIds)).toBe(true)
+    expect(byNumber(1).moduleIds).toEqual(['provider-m04', 'provider-m05'])
+    expect(byNumber(2).moduleIds).toEqual(['provider-m04'])
+    expect(byNumber(3).moduleIds).toEqual(['provider-m06'])
+  })
+})
+
+describe('CourseEditorModal — mỗi buổi phải có module', () => {
+  it('chặn lưu khi 1 buổi sửa được chưa chọn module', async () => {
+    const onSave = show()
+    titleAllSessions(3)
+
+    selectModules(1, [])
+    selectModules(2, [])
+    selectModules(3, [])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(screen.getByText(/chưa chọn module/)).toBeInTheDocument())
+    expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('không thay toàn bộ nội dung khi chương trình có buổi được bảo vệ', async () => {
-    show({ ...newCourse, protectedSessionNumbers: [1] })
-    fireEvent.change(await screen.findByLabelText('Chương trình nguồn (VA MIRECC)'), {
-      target: { value: 'brief-cbt-anxiety' },
+  it('báo rõ buổi nào thiếu module', async () => {
+    const onSave = show()
+    titleAllSessions(3)
+
+    selectModules(1, ['provider-m04'])
+    selectModules(2, [])
+    selectModules(3, ['provider-m04'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(screen.getByText(/Buổi 2 chưa chọn module/)).toBeInTheDocument())
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('báo nhiều buổi thiếu module cùng lúc', async () => {
+    const onSave = show()
+    titleAllSessions(3)
+
+    selectModules(1, [])
+    selectModules(2, [])
+    selectModules(3, [])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(screen.getByText(/Buổi 1, 2, 3 chưa chọn module/)).toBeInTheDocument(),
+    )
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('buổi được bảo vệ chưa có module vẫn lưu được (giữ nguyên lịch sử)', async () => {
+    const course = makeCourse({
+      protectedSessionNumbers: [3],
+      sessions: makeCourse().sessions.map((s, i) => ({
+        ...s,
+        // Buổi 3 là legacy: đã diễn ra, không có module.
+        moduleIds: i === 2 ? [] : ['provider-m04'],
+      })),
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng toàn bộ 8 buổi theo mẫu' }))
-    expect(screen.getByLabelText('Tên chương trình điều trị')).toHaveValue(newCourse.title)
-    expect(screen.getByLabelText('Tiêu đề Buổi 1')).toHaveValue('')
-    expect(screen.getByText(/Chương trình có buổi đã diễn ra/)).toBeInTheDocument()
+    const onSave = show(course)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    const saved = onSave.mock.calls[0][0]
+    const byNumber = (n) => saved.sessions.find((s) => s.number === n)
+
+    expect(byNumber(1).moduleIds).toEqual(['provider-m04'])
+    expect(byNumber(3).moduleIds).toEqual([])
   })
 
-  it('preset module hiện nhãn kèm trang in', async () => {
-    show()
-    const programSelect = await screen.findByLabelText('Chương trình nguồn (VA MIRECC)')
-    fireEvent.change(programSelect, { target: { value: 'brief-cbt-anxiety' } })
-    const moduleSelect = await screen.findByLabelText('Module sách')
-    const options = within(moduleSelect).getAllByRole('option').map((o) => o.textContent)
-    expect(options.some((text) => text.includes('Relaxation') && text.includes('119'))).toBe(true)
-  })
+  it('moduleIds thiếu / không hợp lệ ở buổi sửa được → chặn lưu, không crash', async () => {
+    const course = makeCourse({
+      sessions: [
+        { ...makeCourse().sessions[0] },
+        { ...makeCourse().sessions[1], moduleIds: null },
+        { ...makeCourse().sessions[2], moduleIds: 'not-json' },
+      ],
+    })
+    const onSave = show(course)
 
-  it('vẫn cho nhập tùy chỉnh — preset không khoá ô nhập', async () => {
-    show()
-    const programSelect = await screen.findByLabelText('Chương trình nguồn (VA MIRECC)')
-    fireEvent.change(programSelect, { target: { value: 'brief-cbt-anxiety' } })
-    const sessionSelect = await screen.findByLabelText('Buổi theo nguồn')
-    const options = within(sessionSelect).getAllByRole('option').map((o) => o.textContent)
-    expect(options).toContain('Khác — nhập tùy chỉnh')
-  })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
-  it('không hiện preset khi BE lỗi — modal vẫn dùng được', async () => {
-    apiFetch.mockRejectedValue(new Error('boom'))
-    show()
-    await waitFor(() => expect(apiFetch).toHaveBeenCalled())
-    expect(screen.queryByLabelText('Chương trình nguồn (VA MIRECC)')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Tên chương trình điều trị')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/chưa chọn module/)).toBeInTheDocument())
+    expect(onSave).not.toHaveBeenCalled()
   })
 })

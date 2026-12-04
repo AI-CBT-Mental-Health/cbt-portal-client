@@ -2,7 +2,19 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToastStore } from '@/app/providers/toastStore'
-import { Button, ConfirmDialog, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label, Textarea } from '@/components/ui'
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  Textarea,
+} from '@/components/ui'
 import { DatePicker } from '@/components/ui/date-picker'
 
 import { useDeleteExercise, useUpdateExercise } from '../data/useExerciseMutations'
@@ -28,9 +40,6 @@ import { useDeleteExercise, useUpdateExercise } from '../data/useExerciseMutatio
  * @param {object} props
  * @param {object} props.exercise - bài tập đã giao (`id`, `title`, `description`, `dueDate`, `status`).
  */
-
-/** Trạng thái bài tập đã chấm — không cho xoá vì đã có điểm và phản hồi. */
-const GRADED_STATUSES = new Set(['submitted', 'graded'])
 
 /** @type {{title: string, description: string, dueDate: string}} */
 const EMPTY_FORM = { title: '', description: '', dueDate: '' }
@@ -65,7 +74,6 @@ export function AssignedExerciseActions({ exercise }) {
 
   if (!exercise) return null
 
-  const graded = GRADED_STATUSES.has(exercise.status)
   const titleMissing = form.title.trim() === ''
 
   async function save() {
@@ -104,29 +112,18 @@ export function AssignedExerciseActions({ exercise }) {
         variant="destructive-tinted"
         size="sm"
         onClick={() => setConfirming(true)}
-        disabled={graded || remove.isPending}
-        aria-describedby={graded ? 'assigned-exercise-delete-hint' : undefined}
+        disabled={update.isPending || remove.isPending}
       >
         <Trash2 size={16} />
         Xoá bài tập
       </Button>
-      {graded && (
-        <p
-          id="assigned-exercise-delete-hint"
-          role="status"
-          className="w-full text-xs text-slate-500"
-        >
-          Bài tập đã được nộp hoặc chấm nên không thể xoá.
-        </p>
-      )}
-
       <Dialog open={editing} onOpenChange={(open) => !update.isPending && setEditing(open)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Sửa bài tập</DialogTitle>
             <DialogDescription>
-              Cập nhật tiêu đề, hướng dẫn và hạn nộp. Bệnh nhân sẽ nhận được thông
-              báo về thay đổi này.
+              Cập nhật tiêu đề, hướng dẫn và hạn nộp. Bệnh nhân sẽ nhận được thông báo về thay đổi
+              này.
             </DialogDescription>
           </DialogHeader>
 
@@ -173,7 +170,12 @@ export function AssignedExerciseActions({ exercise }) {
           </div>
 
           <DialogFooter>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(false)} disabled={update.isPending}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditing(false)}
+              disabled={update.isPending}
+            >
               Huỷ
             </Button>
             <Button
@@ -193,7 +195,7 @@ export function AssignedExerciseActions({ exercise }) {
         destructive
         pending={remove.isPending}
         title="Xoá bài tập"
-        description={`Bài tập "${exercise.title}" sẽ bị xoá và bệnh nhân sẽ nhận được thông báo. Hành động này không thể hoàn tác.`}
+        description={`Bài tập "${exercise.title}" sẽ được gỡ khỏi danh sách đang giao và thân chủ sẽ nhận được thông báo. Lịch sử bài nộp vẫn được lưu.`}
         confirmLabel="Xác nhận xoá bài tập"
         pendingLabel="Đang xoá…"
         onCancel={() => setConfirming(false)}

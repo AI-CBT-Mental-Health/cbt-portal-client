@@ -2,15 +2,18 @@
  * @file InlineLessonEditor — sửa nhanh 1 buổi đang diễn ra.
  *
  * Bác sĩ sửa buổi tại chỗ: đổi tên, thời lượng, mục tiêu, agenda, giáo án và
- * tài liệu. Bộ chọn nguồn CBT (VA MIRECC) cho phép điền nhanh nội dung chuẩn
- * mà vẫn sửa tay được.
+ * tài liệu. Buổi được gắn module CBT qua `SessionModuleSelect`.
+ *
+ * Bộ chọn nguồn chương trình/buổi (`CbtReferencePanel`) đã bị gỡ khỏi inline
+ * editor: bác sĩ sửa buổi đang chạy không chép nội dung từ nguồn nữa.
  */
 import { useState } from 'react'
 
 import { SessionContentEditor } from './SessionContentEditor'
 
-import { CbtReferencePanel } from '@/components/curriculum/cbt-reference-selectors'
+import { SessionModuleSelect } from '@/components/curriculum/session-module-select'
 import { Button, Input, Textarea } from '@/components/ui'
+import { updateSessionModules } from '@/features/curricula/domain/sessionModulePlan'
 
 export function InlineLessonEditor({ lesson, onSave, onCancel, pending, error }) {
   const [draft, setDraft] = useState(lesson)
@@ -52,17 +55,9 @@ export function InlineLessonEditor({ lesson, onSave, onCancel, pending, error })
             />
           </label>
         </div>
-        <CbtReferencePanel
-          programLabel="Chương trình nguồn"
-          onApply={({ title, objectives, agenda }) => {
-            // Inline editor chỉ sửa 1 buổi → chọn buổi nguồn là để *chép* nội dung
-            // vào buổi đang sửa.
-            patch({
-              ...(title !== undefined ? { title } : {}),
-              ...(objectives !== undefined ? { objectives } : {}),
-              ...(agenda !== undefined ? { agenda } : {}),
-            })
-          }}
+        <SessionModuleSelect
+          value={draft.moduleIds || []}
+          onChange={(moduleIds) => patch(updateSessionModules(draft, moduleIds))}
         />
         <label htmlFor="inline-lesson-objectives" className="block space-y-2 text-sm font-medium">
           Mục tiêu phiên điều trị

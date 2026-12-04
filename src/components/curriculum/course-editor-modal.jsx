@@ -46,6 +46,9 @@ import {
 } from 'lucide-react'
 import { useId, useState } from 'react'
 
+import { PresetField } from './preset-field'
+import { SessionModuleSelect } from './session-module-select'
+
 import {
   Button,
   Dialog,
@@ -66,8 +69,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { CbtReferencePanel } from './cbt-reference-selectors'
-import { PresetField } from './preset-field'
+import { updateSessionModules } from '@/features/curricula/domain/sessionModulePlan'
 import { specialtyLabel } from '@/features/curricula/domain/specialties'
 import { SessionContentEditor } from '@/features/curricula/ui/SessionContentEditor'
 import { cn } from '@/lib/utils'
@@ -131,6 +133,7 @@ function blankSession(number, durationMin) {
     number,
     title: '',
     durationMin,
+    moduleIds: [],
     objectives: [],
     agenda: [],
     lessonPlan: '',
@@ -139,8 +142,29 @@ function blankSession(number, durationMin) {
 }
 
 /**
+ * Chuẩn hoá `moduleIds` về mảng.
+ *
+ * BE lưu `moduleIds` ở cột JSON — response có thể trả về **chuỗi JSON** (cache
+ * Redis cũ hoặc endpoint chưa parse) thay vì mảng. Nếu đẩy chuỗi thẳng vào
+ * `<select multiple>` React sẽ cảnh báo và hiển thị sai trạng thái chọn.
+ *
+ * @param {unknown} raw
+ * @returns {string[]}
+ */
+function toModuleIds(raw) {
+  if (Array.isArray(raw)) return raw.filter((id) => typeof id === 'string' && id)
+  if (typeof raw !== 'string' || !raw.trim()) return []
+  try {
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string' && id) : []
+  } catch {
+    return []
+  }
+}
+
+/**
  * Chuẩn hoá session cũ (có thể còn `homework` / `description` từ dữ liệu cũ)
- * về shape mới: luôn có `objectives`/`agenda` là mảng.
+ * về shape mới: luôn có `objectives`/`agenda`/`moduleIds` là mảng.
  *
  * @param {object} s
  * @param {number} index
@@ -155,6 +179,7 @@ function normalizeSession(s, index, defaultDuration) {
     ...rest,
     number: base.number ?? index + 1,
     durationMin: base.durationMin || defaultDuration,
+    moduleIds: toModuleIds(base.moduleIds),
     objectives: Array.isArray(base.objectives) ? base.objectives : [],
     agenda: Array.isArray(base.agenda) ? base.agenda : [],
     lessonPlan: typeof base.lessonPlan === 'string' ? base.lessonPlan : '',
@@ -284,6 +309,19 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
       setError(`Còn ${untitled} buổi chưa đặt tên — hãy điền tiêu đề hoặc xoá bớt buổi.`)
       return
     }
+    // Mỗi buổi phải có ít nhất 1 module thì chương trình mới chạy được.
+    // Buổi đã diễn ra / có lịch hẹn được miễn: giữ nguyên lịch sử, kể cả khi
+    // bản gốc cũ chưa có module.
+    const missingModuleSessions = draft.sessions.filter(
+      (s) =>
+        !(s.locked || course.protectedSessionNumbers?.includes(s.number)) &&
+        toModuleIds(s.moduleIds).length === 0,
+    )
+    if (missingModuleSessions.length > 0) {
+      const numbers = missingModuleSessions.map((s) => s.number).join(', ')
+      setError(`Buổi ${numbers} chưa chọn module — mỗi buổi điều trị cần ít nhất 1 module.`)
+      return
+    }
     const rank = {
       minimal: 0,
       mild: 1,
@@ -348,6 +386,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             : {
                 number: s.number ?? i + 1,
                 title: s.title.trim(),
+                moduleIds: toModuleIds(s.moduleIds),
                 durationMin: s.durationMin,
                 objectives: s.objectives.filter((o) => o && o.trim()),
                 agenda: s.agenda
@@ -703,50 +742,6 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 <Plus className="mr-1 h-3.5 w-3.5" /> Thêm buổi
               </Button>
             </div>
-            <CbtReferencePanel
-              onApplyProgram={(program) => {
-                if (draft.sessions.some((session) => session.locked || course.protectedSessionNumbers?.includes(session.number))) {
-                  setError('Chương trình có buổi đã diễn ra hoặc đang có lịch hẹn. Hãy áp dụng nội dung cho từng buổi chưa khóa.')
-                  return
-                }
-                update({
-                  title: program.title,
-                  summary: `Đề cương mẫu tham khảo: ${program.sourceRef}.`,
-                  source: program.sourceRef,
-                  sessionCount: program.sessions.length,
-                  sessions: program.sessions.map((session) => ({
-                    ...blankSession(session.number, draft.sessionDurationMin),
-                    title: session.title,
-                    objectives: [...session.objectives],
-                    agenda: session.agenda.map((item) => ({ item, minutes: 0 })),
-                  })),
-                })
-                setError('')
-              }}
-              onApply={({ sessionNumber, title, objectives, agenda }) => {
-                // `sessionNumber` là buổi trong outline nguồn (1-based) —
-                // map sang buổi tương ứng trong draft hiện tại.
-                if (!sessionNumber) return
-                const targetIndex = draft.sessions.findIndex(
-                  (session) => session.number === sessionNumber,
-                )
-                if (targetIndex === -1) return
-                const target = draft.sessions[targetIndex]
-                if (target.locked || course.protectedSessionNumbers?.includes(target.number)) {
-                  setError(
-                    `Buổi ${target.number} đã diễn ra hoặc đang có lịch hẹn — không thể áp dụng nội dung nguồn.`,
-                  )
-                  return
-                }
-                updateSession(targetIndex, {
-                  ...(title !== undefined ? { title } : {}),
-                  ...(objectives !== undefined ? { objectives } : {}),
-                  ...(agenda !== undefined
-                    ? { agenda: agenda.map((item) => ({ item, minutes: 0 })) }
-                    : {}),
-                })
-              }}
-            />
             <div className="space-y-2">
               {draft.sessions.map((s, i) => (
                 <fieldset
@@ -861,6 +856,12 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
         </Button>
       </div>
 
+      <div className="border-t p-3">
+        <SessionModuleSelect
+          value={session.moduleIds || []}
+          onChange={(moduleIds) => onChange(updateSessionModules(session, moduleIds))}
+        />
+      </div>
       {isOpen && (
         <Tabs defaultValue="plan" className="border-t bg-brand-50/20 p-3">
           <TabsList className="mb-3">

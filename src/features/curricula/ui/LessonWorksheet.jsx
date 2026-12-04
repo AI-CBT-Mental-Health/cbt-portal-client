@@ -2,6 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, FileText, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { withoutBookPages } from '../domain/bookDisplay'
+import {
+  answersFromWorksheetRows,
+  missingRequiredFields,
+  worksheetRowsFromAnswers,
+} from '../domain/worksheetAssignment'
+
 import { AssignmentMaterials } from './AssignmentMaterials'
 import { SubmissionFiles } from './SubmissionFiles'
 import { SubmissionHistory } from './SubmissionHistory'
@@ -11,11 +18,6 @@ import { Button } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
-import {
-  answersFromWorksheetRows,
-  missingRequiredFields,
-  worksheetRowsFromAnswers,
-} from '../domain/worksheetAssignment'
 
 export function LessonWorksheet({ exercise }) {
   const cache = useQueryClient()
@@ -110,7 +112,7 @@ export function LessonWorksheet({ exercise }) {
         </p>
         <h3 className="mt-3 text-2xl font-semibold text-slate-900">{exercise.title}</h3>
         {snapshot?.source && (
-          <p className="mt-2 text-xs text-slate-500">Nguồn: {snapshot.source}</p>
+          <p className="mt-2 text-xs text-slate-500">Nguồn: {withoutBookPages(snapshot.source)}</p>
         )}
         <p className="mt-3 text-sm text-slate-500">
           {exercise.dueDate

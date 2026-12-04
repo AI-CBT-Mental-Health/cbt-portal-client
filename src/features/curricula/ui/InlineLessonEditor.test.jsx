@@ -1,130 +1,85 @@
 /**
- * @file Tests for preset nguồn CBT trong InlineLessonEditor.
+ * @file Regression tests for InlineLessonEditor.
  *
- * Inline editor sửa nhanh 1 buổi đang chạy — cần preset nguồn để bác sĩ điền
- * nhanh nội dung chuẩn, nhưng **vẫn phải sửa tự do** được.
+ * The source program/session picker (`CbtReferencePanel`) was removed from the
+ * inline editor — clinicians no longer want to copy content from a source
+ * program/session while editing a live session. Only the module selector
+ * (`SessionModuleSelect`) remains.
+ *
+ * These tests lock in that removal:
+ *  - no source program/session picker is rendered,
+ *  - the editor still saves the session's `moduleIds` untouched.
  */
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 import { InlineLessonEditor } from './InlineLessonEditor'
 
-import { apiFetch } from '@/core/http/httpClient'
-
-vi.mock('@/core/http/httpClient', () => ({ apiFetch: vi.fn() }))
-
-const catalog = {
-  version: '1.0.0',
-  sources: [{ id: 'provider-guide', title: 'Provider Guide' }],
-  modules: [
-    {
-      id: 'provider-m16',
-      sourceId: 'provider-guide',
-      number: 16,
-      title: 'Relaxation',
-      printedPage: 119,
-      pdfPage: 119,
-      objectives: [],
-      agenda: [],
-      worksheetIds: [],
-    },
-  ],
-  programs: [
-    {
-      id: 'brief-cbt-anxiety',
-      title: 'Brief CBT — Lo âu',
-      sourceId: 'provider-guide',
-      sourceRef: 'Provider Guide Appendix B',
-      sessionCount: 8,
-      sessionDurationMin: null,
-      modules: ['provider-m16'],
-      sessions: [
-        {
-          number: 2,
-          title: 'Buổi 2 — Thư giãn cơ tiến trình',
-          objectives: ['Giới thiệu và thực hành thư giãn cơ tiến trình'],
-          agenda: ['Thực hành thư giãn'],
-          moduleId: 'provider-m16',
-        },
-      ],
-    },
-  ],
-  worksheets: [],
-}
-
 const lesson = {
   number: 2,
-  title: '',
+  title: 'Buổi 2 — Thư giãn cơ tiến trình',
   durationMin: 50,
-  objectives: [],
-  agenda: [],
+  objectives: ['Giới thiệu và thực hành thư giãn cơ tiến trình'],
+  agenda: ['Thực hành thư giãn'],
+  moduleIds: ['provider-m16'],
   lessonPlan: '',
   materials: [],
 }
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  apiFetch.mockResolvedValue(catalog)
-})
-
-function show(onSave = vi.fn()) {
+function show(overrides = {}) {
+  const onSave = vi.fn()
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <InlineLessonEditor lesson={lesson} onSave={onSave} onCancel={() => {}} />
-    </QueryClientProvider>,
+    <InlineLessonEditor
+      lesson={{ ...lesson, ...overrides }}
+      onSave={onSave}
+      onCancel={() => {}}
+    />,
   )
   return onSave
 }
 
-describe('InlineLessonEditor — preset nguồn CBT', () => {
-  it('chọn chương trình → chọn buổi → điền tiêu đề + mục tiêu + agenda', async () => {
+describe('InlineLessonEditor — không còn bộ chọn nguồn chương trình/buổi', () => {
+  it('không render bộ chọn chương trình nguồn', () => {
+    show()
+
+    expect(screen.queryByLabelText('Chương trình nguồn')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Chương trình nguồn (VA MIRECC)')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Nội dung lấy sẵn từ nguồn CBT/)).not.toBeInTheDocument()
+  })
+
+  it('không render bộ chọn buổi theo nguồn', () => {
+    show()
+
+    expect(screen.queryByLabelText('Buổi theo nguồn')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Sách tham chiếu module')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Module sách')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Tiêu đề theo nguồn')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Mục tiêu theo nguồn')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Agenda theo nguồn')).not.toBeInTheDocument()
+  })
+
+  it('vẫn hiển thị bộ chọn module CBT', () => {
+    show()
+
+    expect(screen.getByText('Module CBT trong buổi này')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chọn module CBT' })).toBeInTheDocument()
+  })
+
+  it('giữ nguyên moduleIds đã lưu khi submit', async () => {
     const onSave = show()
 
-    fireEvent.change(await screen.findByLabelText('Chương trình nguồn'), {
-      target: { value: 'brief-cbt-anxiety' },
-    })
-
-    const sessionSelect = await screen.findByLabelText('Buổi theo nguồn')
-    expect(within(sessionSelect).getAllByRole('option').map((o) => o.textContent)).toContain(
-      'Buổi 2 — Thư giãn cơ tiến trình',
-    )
-    fireEvent.change(sessionSelect, { target: { value: '2' } })
-
-    // Chọn buổi nguồn → nội dung được chép vào buổi đang sửa.
-    expect(screen.getByLabelText('Tên buổi')).toHaveValue('Buổi 2 — Thư giãn cơ tiến trình')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu buổi' }))
+    screen.getByRole('button', { name: 'Lưu buổi' }).click()
 
     await waitFor(() => expect(onSave).toHaveBeenCalled())
-    const saved = onSave.mock.calls[0][0]
-    expect(saved.title).toBe('Buổi 2 — Thư giãn cơ tiến trình')
-    expect(saved.objectives).toContain('Giới thiệu và thực hành thư giãn cơ tiến trình')
-    expect(saved.agenda).toContain('Thực hành thư giãn')
+    expect(onSave.mock.calls[0][0].moduleIds).toEqual(['provider-m16'])
   })
 
-  it('preset không xoá nội dung người dùng đã nhập', async () => {
-    const onSave = show()
+  it('giữ nguyên moduleIds rỗng khi buổi chưa gắn module', async () => {
+    const onSave = show({ moduleIds: [] })
 
-    fireEvent.change(await screen.findByLabelText('Chương trình nguồn'), {
-      target: { value: 'brief-cbt-anxiety' },
-    })
-    fireEvent.change(await screen.findByLabelText('Buổi theo nguồn'), {
-      target: { value: '2' },
-    })
+    screen.getByRole('button', { name: 'Lưu buổi' }).click()
 
-    const titleInput = screen.getByLabelText('Tên buổi')
-    expect(titleInput).toBeInTheDocument()
-    expect(titleInput).not.toHaveAttribute('disabled')
-  })
-
-  it('không hiện preset khi BE lỗi — editor vẫn sửa được', async () => {
-    apiFetch.mockRejectedValue(new Error('boom'))
-    show()
-    await waitFor(() => expect(apiFetch).toHaveBeenCalled())
-    expect(screen.queryByLabelText('Chương trình nguồn')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Tên buổi')).toBeInTheDocument()
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    expect(onSave.mock.calls[0][0].moduleIds).toEqual([])
   })
 })

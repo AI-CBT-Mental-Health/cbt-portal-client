@@ -1,13 +1,7 @@
 /**
- * @file CBT reference data layer — đọc catalog nguồn từ BE và dựng preset.
+ * @file Local CBT reference presets for curriculum authoring.
  *
- * ## Hợp đồng với BE
- *
- * `GET /curricula/cbt-reference` trả:
- * `{ version, sources, modules, programs, worksheets }`.
- *
- * Backend giữ catalog trong bộ nhớ và đóng băng object (`Object.freeze`), nên
- * FE không cần cache riêng — React Query cache là đủ.
+ * The catalog is bundled with the frontend and needs no API or database seed.
  *
  * ## Vì sao cần `normalizeCbtReference`
  *
@@ -21,11 +15,7 @@
  * phép chọn nhanh nội dung đã trích sẵn — nhưng **luôn** phải còn đường nhập
  * tự do (`PresetField` có lựa chọn "Khác — nhập tùy chỉnh").
  */
-import { useQuery } from '@tanstack/react-query'
-
-import { apiFetch } from '@/core/http/httpClient'
-
-const RESOURCE = 'curricula/cbt-reference'
+import { CBT_REFERENCE_CATALOG } from './cbtReferenceCatalog'
 
 /**
  * Chuẩn hoá response của BE về shape dùng được.
@@ -106,8 +96,7 @@ export function findReferenceSession(catalog, programId, sessionNumber) {
  * @returns {string}
  */
 function moduleLabel(module) {
-  const page = module?.printedPage
-  return page ? `${module.title} (tr. ${page})` : String(module?.title || '')
+  return String(module?.title || '')
 }
 
 /**
@@ -173,20 +162,8 @@ export function buildReferencePresets(catalog, selection = {}) {
 }
 
 /**
- * Hook đọc catalog CBT nguồn.
- *
- * Catalog là dữ liệu tĩnh theo version → cache lâu (1 giờ).
- *
- * @returns {import('@tanstack/react-query').UseQueryResult<object>}
+ * Returns the bundled immutable catalog synchronously.
  */
 export function useCbtReference() {
-  const query = useQuery({
-    queryKey: [RESOURCE],
-    queryFn: async () => normalizeCbtReference(await apiFetch(RESOURCE)),
-    staleTime: 60 * 60 * 1000,
-  })
-  return {
-    ...query,
-    data: normalizeCbtReference(query.data),
-  }
+  return { data: CBT_REFERENCE_CATALOG, isLoading: false, isError: false, error: null }
 }

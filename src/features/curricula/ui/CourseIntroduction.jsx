@@ -2,6 +2,7 @@ import { BookOpen, CheckCircle2, Clock, Layers, UserRound } from 'lucide-react'
 import { useId } from 'react'
 
 import { fromCurriculumApi } from '../data/useMyCurricula'
+import { withoutBookPages } from '../domain/bookDisplay'
 import { specialtyLabel } from '../domain/specialties'
 
 import { CourseFeedback } from './CourseFeedback'
@@ -331,7 +332,7 @@ export function CourseIntroduction({ curriculum: rawCurriculum, sessions: rawSes
             <div className="space-y-2">
               <h3 className="font-semibold">Nguồn tham khảo</h3>
               <p className="whitespace-pre-wrap text-slate-600 [overflow-wrap:anywhere]">
-                {curriculum.source}
+                {withoutBookPages(curriculum.source)}
               </p>
             </div>
           )}

@@ -184,7 +184,6 @@ const ADMIN_NAV_GROUPS = [
     label: 'Đối tác & Tiếp thị',
     icon: Handshake,
     children: [
-      { to: '/admin/courses', label: 'Chương trình điều trị (mẫu)', icon: GraduationCap },
       {
         to: '/admin/courses-marketing',
         label: 'Chương trình điều trị (landing)',

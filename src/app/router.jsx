@@ -14,7 +14,6 @@ import { AdminAuditLogsPage } from '@/pages/AdminAuditLogsPage'
 import { AdminAuditStatsPage } from '@/pages/AdminAuditStatsPage'
 import { AdminCounselorsPage } from '@/pages/AdminCounselorsPage'
 import { AdminCoursesMarketingPage } from '@/pages/AdminCoursesMarketingPage'
-import { AdminCoursesPage } from '@/pages/AdminCoursesPage'
 import { AdminCrisisResourcesPage } from '@/pages/AdminCrisisResourcesPage'
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage'
 import { AdminFaqPage } from '@/pages/AdminFaqPage'
@@ -244,7 +243,7 @@ export const router = createBrowserRouter([
       { path: 'users', element: <AdminUsersPage /> },
       { path: 'users/:id', element: <AdminUserDetailPage /> },
       { path: 'counselors', element: <AdminCounselorsPage /> },
-      { path: 'courses', element: <AdminCoursesPage /> },
+      { path: 'courses', element: <Navigate to="/admin/dashboard" replace /> },
       { path: 'courses-marketing', element: <AdminCoursesMarketingPage /> },
       { path: 'question-bank', element: <Navigate to="/admin/library" replace /> },
       { path: 'articles', element: <AdminArticlesPage /> },

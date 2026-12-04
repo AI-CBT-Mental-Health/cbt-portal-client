@@ -166,11 +166,11 @@ describe('buildReferencePresets — preset cho PresetField', () => {
     expect(withProgram.sessionPreset).toHaveLength(2)
   })
 
-  it('modulePreset liệt kê module của nguồn đã chọn, có nhãn kèm trang in', () => {
+  it('modulePreset liệt kê module mà không hiển thị số trang sách', () => {
     const presets = buildReferencePresets(catalog, { sourceId: 'provider-guide' })
     expect(presets.modulePreset).toHaveLength(1)
     expect(presets.modulePreset[0].label).toContain('Behavioral Activation')
-    expect(presets.modulePreset[0].label).toContain('100')
+    expect(presets.modulePreset[0].label).not.toContain('100')
     expect(presets.modulePreset[0].value).toBe('provider-m13')
   })
 

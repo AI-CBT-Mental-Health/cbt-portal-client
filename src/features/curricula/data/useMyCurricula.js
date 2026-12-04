@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { CBT_CURRICULUM_TEMPLATES } from './cbtReferenceCatalog'
+
 import { apiFetch } from '@/core/http/httpClient'
 
 /**
@@ -43,15 +45,12 @@ export function useMyCurricula(page = 1, filters = {}) {
  *
  * @returns {import('@tanstack/react-query').UseQueryResult<{curricula: object[]}>}
  */
-export function useGlobalCurricula(page = 1, filters = {}) {
-  return useQuery({
-    queryKey: [...GLOBAL_KEY, { page, ...filters }],
-    queryFn: async () => {
-      const data = await apiFetch(RESOURCE, { params: { scope: 'global', page, ...filters } })
-      return { ...data, curricula: (data?.curricula || []).map(fromCurriculumApi) }
-    },
-    staleTime: 5 * 60 * 1000,
-  })
+export function useGlobalCurricula() {
+  return {
+    data: { curricula: CBT_CURRICULUM_TEMPLATES, total: CBT_CURRICULUM_TEMPLATES.length },
+    isLoading: false,
+    isError: false,
+  }
 }
 
 /** Tạo curriculum mới từ Builder. */
@@ -109,10 +108,14 @@ export function useDeleteCurriculum() {
 export function useCloneCurriculum() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (/** @type {object} */ source) =>
-      apiFetch(`${RESOURCE}/templates/${encodeURIComponent(source.id)}/clone`, {
-        method: 'POST',
-      }),
+    mutationFn: (/** @type {object} */ source) => {
+      const template = CBT_CURRICULUM_TEMPLATES.find((item) => item.id === source.id)
+      return template
+        ? apiFetch(RESOURCE, { method: 'POST', body: toCurriculumApiBody(template) })
+        : apiFetch(`${RESOURCE}/templates/${encodeURIComponent(source.id)}/clone`, {
+            method: 'POST',
+          })
+    },
     onSuccess: () => invalidateCurricula(queryClient),
   })
 }
@@ -172,6 +175,7 @@ export function toCurriculumApiBody(curriculum) {
       // để lưu được cả draft thay vì trả 422 làm mất toàn bộ.
       title: s.title?.trim() || `Buổi ${number}`,
       durationMin: s.durationMin ?? curriculum.sessionDurationMin ?? 50,
+      moduleIds: [...new Set(toArray(s.moduleIds))],
       objectives: s.objectives || [],
       agenda: toAgendaStrings(s.agenda),
       lessonPlan: s.lessonPlan || null,
@@ -263,6 +267,7 @@ export function fromCurriculumApi(curriculum) {
     sessions: (curriculum.sessions || []).map((s) => ({
       ...s,
       description: s.description || '',
+      moduleIds: toArray(s.moduleIds),
       objectives: toArray(s.objectives),
       agenda: toArray(s.agenda).map((a) =>
         typeof a === 'string' ? { item: a, minutes: 0 } : { minutes: 0, ...a },

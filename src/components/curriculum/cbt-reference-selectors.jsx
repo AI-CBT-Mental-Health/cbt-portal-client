@@ -37,10 +37,15 @@ import { buildReferencePresets, useCbtReference } from '@/features/curricula/dat
  * @param {function} props.onApply - (payload) => void
  * @param {string} [props.programLabel]
  */
-export function CbtReferencePanel({ onApply, onApplyProgram, programLabel = 'Chương trình nguồn (VA MIRECC)' }) {
+export function CbtReferencePanel({
+  onApply,
+  onApplyProgram,
+  programLabel = 'Chương trình nguồn (VA MIRECC)',
+}) {
   const { data: catalog } = useCbtReference()
   const [programId, setProgramId] = useState('')
   const [sessionNumber, setSessionNumber] = useState('')
+  const [selectedSourceId, setSelectedSourceId] = useState('provider-guide')
   // Panel có thể render nhiều lần trong 1 trang (1 panel toàn chương trình +
   // 1 panel cho từng buổi) → id phải unique để `<label htmlFor>` trỏ đúng.
   const baseId = useId()
@@ -50,16 +55,16 @@ export function CbtReferencePanel({ onApply, onApplyProgram, programLabel = 'Ch�
       buildReferencePresets(catalog, {
         programId,
         sessionNumber,
-        sourceId: catalog?.programs?.find((item) => item.id === programId)?.sourceId || null,
+        sourceId: selectedSourceId,
       }),
-    [catalog, programId, sessionNumber],
+    [catalog, programId, sessionNumber, selectedSourceId],
   )
 
   const program = useMemo(
     () => catalog?.programs?.find((item) => item.id === programId) || null,
     [catalog, programId],
   )
-  const sourceId = program?.sourceId || null
+  const sourceId = selectedSourceId
 
   // Chưa có catalog (BE lỗi / chưa tải xong) → không hiện bộ chọn.
   if (!catalog || catalog.programs.length === 0) return null
@@ -113,18 +118,33 @@ export function CbtReferencePanel({ onApply, onApplyProgram, programLabel = 'Ch�
           options={presets.sessionPreset}
           onChange={(next) => {
             setSessionNumber(next)
-            const session = (program?.sessions || []).find(
-              (item) => String(item.number) === next,
-            )
+            const session = (program?.sessions || []).find((item) => String(item.number) === next)
             if (session) {
               apply({
                 sessionNumber: session.number,
                 title: session.title,
+                moduleIds: session.moduleIds || [],
                 objectives: session.objectives || [],
                 agenda: session.agenda || [],
               })
             }
           }}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor={`${baseId}-source`} className="text-sm font-medium">
+          Sách tham chiếu module
+        </label>
+        <PresetField
+          id={`${baseId}-source`}
+          value={selectedSourceId}
+          allowCustom={false}
+          options={(catalog.sources || []).map((source) => ({
+            value: source.id,
+            label: `${source.title} — ${source.version || ''}`,
+          }))}
+          onChange={setSelectedSourceId}
         />
       </div>
 
@@ -137,7 +157,9 @@ export function CbtReferencePanel({ onApply, onApplyProgram, programLabel = 'Ch�
           value=""
           options={sourceId ? presets.modulePreset : []}
           onChange={(next) => {
-            const module = (catalog.modules || []).find((item) => item.id === next && item.sourceId === sourceId)
+            const module = (catalog.modules || []).find(
+              (item) => item.id === next && item.sourceId === sourceId,
+            )
             if (!module) return
             apply({
               title: module.title,

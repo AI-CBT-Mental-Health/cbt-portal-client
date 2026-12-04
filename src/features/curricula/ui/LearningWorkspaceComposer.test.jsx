@@ -41,7 +41,9 @@ const CATALOG = [
 vi.mock('../data/useCbtReference', () => ({
   useCbtReference: () => ({
     data: {
-      programs: [{ id: 'brief-cbt-depression', sessions: [{ number: 1, moduleId: 'provider-m4' }] }],
+      programs: [
+        { id: 'brief-cbt-depression', sessions: [{ number: 1, moduleId: 'provider-m4' }] },
+      ],
       modules: [{ id: 'provider-m4', worksheetIds: ['ws-functional-assessment-abc'] }],
     },
   }),
@@ -92,7 +94,13 @@ vi.mock('@/core/http/httpClient', () => ({
 
 function open() {
   const program = {
-    curriculum: { id: 'c1', templateId: 'tpl-brief-cbt-depression', title: 'Trầm cảm', authorCounselorId: 't1', sessionDurationMin: 50 },
+    curriculum: {
+      id: 'c1',
+      templateId: 'tpl-brief-cbt-depression',
+      title: 'Trầm cảm',
+      authorCounselorId: 't1',
+      sessionDurationMin: 50,
+    },
     enrollment: { progress: 50, counselorId: 'assigned-therapist' },
     sessions: [
       {
