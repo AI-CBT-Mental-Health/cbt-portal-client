@@ -192,26 +192,26 @@ Các kỹ năng và năng lực chung của chuyên gia mà bCBT đòi hỏi:
 #### Điểm nhấn 1.1. Những điều cần cân nhắc khi đánh giá bệnh nhân cho bCBT
 
 **1. Động lực thay đổi mạnh mẽ**
-- a. Khó khăn tăng lên thường gắn với động lực thay đổi tăng lên.
-- b. Kỳ vọng điều trị tích cực (ví dụ: hiểu biết về CBT và lợi ích được cảm nhận của việc điều trị) gắn với kết quả điều trị tốt hơn. Hoặc ngược lại, bệnh nhân không có những suy nghĩ tự tiêu cực có thể cản trở tiến bộ hoặc thay đổi (ví dụ: "Tìm kiếm sự chăm sóc nghĩa là tôi bị điên"; "Không có gì tôi làm được có thể thay đổi mọi thứ").
-- c. Bệnh nhân có mục tiêu điều trị rõ ràng là ứng viên tốt.
+- Khó khăn tăng lên thường gắn với động lực thay đổi tăng lên.
+- Kỳ vọng điều trị tích cực (ví dụ: hiểu biết về CBT và lợi ích được cảm nhận của việc điều trị) gắn với kết quả điều trị tốt hơn. Hoặc ngược lại, bệnh nhân không có những suy nghĩ tự tiêu cực có thể cản trở tiến bộ hoặc thay đổi (ví dụ: "Tìm kiếm sự chăm sóc nghĩa là tôi bị điên"; "Không có gì tôi làm được có thể thay đổi mọi thứ").
+- Bệnh nhân có mục tiêu điều trị rõ ràng là ứng viên tốt.
 
 **2. Cam kết về thời gian**
-- a. Bệnh nhân sẵn sàng dành thời gian cần thiết cho các phiên hằng tuần hoặc hai tuần một lần.
-- b. Bệnh nhân sẵn sàng dành năng lượng cho công việc ngoài phiên (ví dụ: bài tập về nhà).
+- Bệnh nhân sẵn sàng dành thời gian cần thiết cho các phiên hằng tuần hoặc hai tuần một lần.
+- Bệnh nhân sẵn sàng dành năng lượng cho công việc ngoài phiên (ví dụ: bài tập về nhà).
 
 **3. Căng thẳng cuộc sống và hỗ trợ xã hội**
-- a. Quá nhiều căng thẳng cuộc sống có thể dẫn đến công việc thiếu trọng tâm và/hoặc các can thiệp "quản lý khủng hoảng" thường xuyên.
-- b. Bệnh nhân được gia đình và bạn bè hỗ trợ có nhiều khả năng được hưởng lợi hơn.
+- Quá nhiều căng thẳng cuộc sống có thể dẫn đến công việc thiếu trọng tâm và/hoặc các can thiệp "quản lý khủng hoảng" thường xuyên.
+- Bệnh nhân được gia đình và bạn bè hỗ trợ có nhiều khả năng được hưởng lợi hơn.
 
 **4. Chức năng nhận thức và trình độ học vấn**
-- a. Bài tập về nhà và tài liệu đọc độc lập có thể cần điều chỉnh theo tình trạng nhận thức và trình độ học vấn của bệnh nhân.
-- b. Bệnh nhân có thể làm việc độc lập có nhiều khả năng hoàn thành công việc giữa các phiên hơn.
-- c. Bệnh nhân có tư duy tâm lý (psychologically minded) có nhiều khả năng được hưởng lợi từ trị liệu ngắn hạn hơn.
+- Bài tập về nhà và tài liệu đọc độc lập có thể cần điều chỉnh theo tình trạng nhận thức và trình độ học vấn của bệnh nhân.
+- Bệnh nhân có thể làm việc độc lập có nhiều khả năng hoàn thành công việc giữa các phiên hơn.
+- Bệnh nhân có tư duy tâm lý (psychologically minded) có nhiều khả năng được hưởng lợi từ trị liệu ngắn hạn hơn.
 
 **5. Mức độ nặng của tâm thần bệnh**
-- a. Bệnh nhân có tâm thần bệnh đồng mắc có thể khó điều trị hơn trong trị liệu ngắn hạn. Ngoài ra, một số tình trạng như lạm dụng chất hay bệnh tâm thần nặng đòi hỏi các can thiệp tập trung và chuyên sâu hơn.
-- b. Bệnh nhân có chẩn đoán Trục II cũng ít có khả năng được hưởng lợi từ CBT ngắn hạn. Các vấn đề quan hệ cá nhân lâu dài thường đòi hỏi thời gian điều trị dài hơn.
+- Bệnh nhân có tâm thần bệnh đồng mắc có thể khó điều trị hơn trong trị liệu ngắn hạn. Ngoài ra, một số tình trạng như lạm dụng chất hay bệnh tâm thần nặng đòi hỏi các can thiệp tập trung và chuyên sâu hơn.
+- Bệnh nhân có chẩn đoán Trục II cũng ít có khả năng được hưởng lợi từ CBT ngắn hạn. Các vấn đề quan hệ cá nhân lâu dài thường đòi hỏi thời gian điều trị dài hơn.
 
 *(tr. 12)*
 
@@ -443,9 +443,9 @@ Kết quả bệnh nhân
 
 - Hiểu rõ hơn vai trò của việc khái niệm hóa ca trong liệu pháp nhận thức – hành vi
 - Phát triển các kỹ năng khái niệm hóa ca cụ thể, bao gồm:
-  - a. Đánh giá các mối quan tâm/khó khăn của bệnh nhân
-  - b. Thiết lập kế hoạch điều trị (đặt mục tiêu)
-  - c. Xác định các trở ngại điều trị
+  - Đánh giá các mối quan tâm/khó khăn của bệnh nhân
+  - Thiết lập kế hoạch điều trị (đặt mục tiêu)
+  - Xác định các trở ngại điều trị
 
 ### Khái niệm hóa ca lâm sàng và lập kế hoạch điều trị là gì, và tại sao chúng quan trọng trong bCBT?
 
@@ -562,9 +562,9 @@ Không hiếm khi bệnh nhân đơn giản là đồng ý với các khuyến n
 #### Điểm nhấn 4.1. Mẹo sử dụng khái niệm hóa ca trong trị liệu rút gọn
 
 - Việc khái niệm hóa ca trong bCBT gần như giống như trong các hình thức điều trị dài hơn, với các ngoại lệ sau:
-  - » Trị liệu rút gọn không có nhiều chỗ cho việc chậm trễ trong xây dựng công thức ca.
-  - » Ràng buộc về thời gian của trị liệu rút gọn phải được cân nhắc trong mọi nỗ lực điều trị/đặt mục tiêu. Các mục tiêu điều trị nên hợp lý, có thể đo lường được và đơn giản nhất có thể.
-  - » Do thời gian giới hạn, trọng tâm điều trị trong bCBT cũng thường giới hạn độ sâu của các can thiệp nhận thức. Ví dụ, việc xử lý các suy nghĩ tự động và niềm tin trung gian như trọng tâm điều trị là khá phổ biến, trong khi xử lý niềm tin cốt lõi thường khó khăn. Nếu niềm tin cốt lõi được xử lý, điều này thường xảy ra gián tiếp thông qua các kỹ thuật can thiệp bề mặt hơn hoặc vào thời điểm bệnh nhân đặc biệt sẵn sàng cho công việc đó.
+  - Trị liệu rút gọn không có nhiều chỗ cho việc chậm trễ trong xây dựng công thức ca.
+  - Ràng buộc về thời gian của trị liệu rút gọn phải được cân nhắc trong mọi nỗ lực điều trị/đặt mục tiêu. Các mục tiêu điều trị nên hợp lý, có thể đo lường được và đơn giản nhất có thể.
+  - Do thời gian giới hạn, trọng tâm điều trị trong bCBT cũng thường giới hạn độ sâu của các can thiệp nhận thức. Ví dụ, việc xử lý các suy nghĩ tự động và niềm tin trung gian như trọng tâm điều trị là khá phổ biến, trong khi xử lý niềm tin cốt lõi thường khó khăn. Nếu niềm tin cốt lõi được xử lý, điều này thường xảy ra gián tiếp thông qua các kỹ thuật can thiệp bề mặt hơn hoặc vào thời điểm bệnh nhân đặc biệt sẵn sàng cho công việc đó.
 
 ### VÍ DỤ BÀI TẬP VỀ NHÀ
 
@@ -981,15 +981,15 @@ Turvey C., Coleman M., Dennison O. ATA practice guidelines for video-based onlin
 ### MỤC TIÊU
 
 - Học cách truyền đạt thông tin về cấu trúc và nội dung của CBT
-  - » Giới thiệu mô hình nhận thức – hành vi
-  - » Giới thiệu tính chất cộng tác của mối quan hệ trị liệu
+  - Giới thiệu mô hình nhận thức – hành vi
+  - Giới thiệu tính chất cộng tác của mối quan hệ trị liệu
 
 ### Định hướng bệnh nhân về trị liệu là gì, và tại sao quá trình này quan trọng?
 
 Việc định hướng bệnh nhân về trị liệu bao gồm:
-- • Một cuộc thảo luận về lý thuyết nền tảng của bCBT
-- • Một mô tả về cách các vấn đề trình bày có thể được khái niệm hóa và điều trị bằng cách tiếp cận này
-- • Giáo dục về cấu trúc, định dạng và kỳ vọng của trị liệu
+- Một cuộc thảo luận về lý thuyết nền tảng của bCBT
+- Một mô tả về cách các vấn đề trình bày có thể được khái niệm hóa và điều trị bằng cách tiếp cận này
+- Giáo dục về cấu trúc, định dạng và kỳ vọng của trị liệu
 
 Việc định hướng cho bCBT bao gồm một cuộc thảo luận về tính chất tập trung và có giới hạn thời gian của trị liệu, cộng với lý do của chuyên gia khi chọn bCBT để điều trị một vấn đề cụ thể. Như đã đề cập ở Module 1, lý do này bao gồm nền tảng nghiên cứu mạnh mẽ của bCBT và việc đây là một phương pháp điều trị có sự hỗ trợ thực nghiệm.
 
@@ -1047,18 +1047,18 @@ Khuyến khích bệnh nhân đưa ra phản hồi củng cố sự thân thiệ
 #### Điểm nhấn 7.1. Các yếu tố giới thiệu quan trọng
 
 - **Giới thiệu các quy trình của tâm lý trị liệu.**
-  - » Minh bạch
-  - » Cộng tác
-  - » Có giới hạn thời gian
+  - Minh bạch
+  - Cộng tác
+  - Có giới hạn thời gian
 - **Giới thiệu mô hình nhận thức – hành vi.**
-  - » Nền tảng nghiên cứu
-  - » Mối liên hệ giữa hành vi, suy nghĩ, cảm xúc và tình huống
-  - » Sử dụng các ví dụ từ tuần gần nhất của bệnh nhân để làm rõ các mối liên hệ
+  - Nền tảng nghiên cứu
+  - Mối liên hệ giữa hành vi, suy nghĩ, cảm xúc và tình huống
+  - Sử dụng các ví dụ từ tuần gần nhất của bệnh nhân để làm rõ các mối liên hệ
 - **Giáo dục bệnh nhân về rối loạn của họ.**
-  - » Mô tả các vấn đề của bệnh nhân bằng các thuật ngữ nhận thức và hành vi.
+  - Mô tả các vấn đề của bệnh nhân bằng các thuật ngữ nhận thức và hành vi.
 - **Gieo hy vọng và trao quyền.**
-  - » Yêu cầu phản hồi
-  - » Tạo ra một môi trường trị liệu ấm áp, cộng tác
+  - Yêu cầu phản hồi
+  - Tạo ra một môi trường trị liệu ấm áp, cộng tác
 
 *(tr. 56)*
 
@@ -1141,43 +1141,43 @@ Nếu bệnh nhân không cải thiện, hãy gợi ra phản hồi của họ v
 #### Điểm nhấn 8.1. Mẹo đặt mục tiêu
 
 - **Cung cấp lý do để đặt mục tiêu.**
-  - » Điều này giúp bệnh nhân hiểu hướng đi của điều trị và cách họ sẽ tham gia vào quá trình.
+  - Điều này giúp bệnh nhân hiểu hướng đi của điều trị và cách họ sẽ tham gia vào quá trình.
   - *Ví dụ:* "Nếu bạn có thể xác định điều bạn muốn thay đổi về tình huống của mình, chúng ta có thể thực hiện các bước để sửa vấn đề."
 
 *(tr. 60)*
 
 - **Gợi ra các kết quả mong muốn.**
-  - » Điều này liên quan đến việc hỗ trợ bệnh nhân xác định các mục tiêu và nêu rõ các lý do đến trị liệu.
+  - Điều này liên quan đến việc hỗ trợ bệnh nhân xác định các mục tiêu và nêu rõ các lý do đến trị liệu.
   - *Ví dụ:* "Hãy liệt kê một vài điều bạn muốn có được từ trị liệu."
 
 - **Hãy cụ thể về mục tiêu là gì.**
-  - » Xác định từng mục tiêu, mục tiêu đang nhắm vào điều gì, và vai trò của bệnh nhân trong mối liên hệ với mục tiêu.
-  - » Hướng dẫn bệnh nhân đến với các mục tiêu đòi hỏi sự thay đổi từ họ (chứ không phải từ người khác).
+  - Xác định từng mục tiêu, mục tiêu đang nhắm vào điều gì, và vai trò của bệnh nhân trong mối liên hệ với mục tiêu.
+  - Hướng dẫn bệnh nhân đến với các mục tiêu đòi hỏi sự thay đổi từ họ (chứ không phải từ người khác).
   - *Ví dụ:* "Bạn nói rằng bạn muốn vợ bạn lắng nghe bạn. Vì chúng ta không thể thực sự khiến ai đó làm điều mình muốn, bạn có thể làm gì để giúp mình cảm thấy được lắng nghe hoặc để đối phó với một tình huống khi mình không cảm thấy được lắng nghe?"
 
 - **Trình bày các mục tiêu theo hướng tích cực.**
-  - » Điều này làm rõ bệnh nhân muốn làm gì thay vì nhấn mạnh điều họ không muốn làm.
+  - Điều này làm rõ bệnh nhân muốn làm gì thay vì nhấn mạnh điều họ không muốn làm.
   - *Ví dụ:* "Hãy liệt kê một số điều bạn muốn, thay vì những điều bạn không muốn. Ví dụ, thay vì 'Tôi không muốn bị trầm cảm nữa', bạn có thể liệt kê: 'Tôi muốn tận hưởng lại những sở thích yêu thích của mình.'"
 
 - **Cân nhắc ưu và nhược điểm của một mục tiêu.**
-  - » Điều này giúp hiểu các chi phí và lợi ích của việc bệnh nhân đạt được mục tiêu.
-  - » Có thể được dùng để động viên một bệnh nhân do dự hoặc xác định các mục tiêu nổi bật đối với một bệnh nhân thụ động hoặc một bệnh nhân cố làm hài lòng chuyên gia.
+  - Điều này giúp hiểu các chi phí và lợi ích của việc bệnh nhân đạt được mục tiêu.
+  - Có thể được dùng để động viên một bệnh nhân do dự hoặc xác định các mục tiêu nổi bật đối với một bệnh nhân thụ động hoặc một bệnh nhân cố làm hài lòng chuyên gia.
   - *Ví dụ:* "Điều gì sẽ là lợi ích nếu bạn đạt được mục tiêu này? Một số chi phí đối với bạn có thể là gì?"
 
 - **Xác định các hành vi liên quan đến mục tiêu.**
-  - » Điều này hướng dẫn bệnh nhân về các hành động cần thực hiện liên quan đến các mục tiêu đã đặt.
+  - Điều này hướng dẫn bệnh nhân về các hành động cần thực hiện liên quan đến các mục tiêu đã đặt.
   - *Ví dụ:* "Sẽ trông như thế nào nếu bạn ít trầm cảm hơn? Nếu tôi gặp bạn và bạn đang cảm thấy vui, tôi sẽ thấy gì? Những người khác làm gì khi họ vui? Những điều gì ở cuộc sống của bạn bạn nghĩ đã thay đổi kể từ khi bạn bị trầm cảm? Những gì bạn từng thích làm mà giờ không còn làm nữa?"
 
 *(tr. 61)*
 
 - **Xác định một mức độ thay đổi.**
-  - » Điều này xác định mức độ bệnh nhân nên thực hiện một hành vi cụ thể.
-  - » Để tăng cơ hội thành công của bệnh nhân, hãy đặt các mục tiêu đạt được. Nói cách khác, thường thì không hợp lý khi cố gắng làm điều gì đó mỗi ngày; và việc đặt một mục tiêu như vậy sẽ dẫn đến thất bại nếu bệnh nhân chỉ bỏ lỡ một ngày. Hoặc thay thế, hãy thảo luận mục tiêu với bệnh nhân; và bắt đầu từ những việc nhỏ. Nếu bệnh nhân thành công, họ có nhiều khả năng tiếp tục tham gia tích cực.
+  - Điều này xác định mức độ bệnh nhân nên thực hiện một hành vi cụ thể.
+  - Để tăng cơ hội thành công của bệnh nhân, hãy đặt các mục tiêu đạt được. Nói cách khác, thường thì không hợp lý khi cố gắng làm điều gì đó mỗi ngày; và việc đặt một mục tiêu như vậy sẽ dẫn đến thất bại nếu bệnh nhân chỉ bỏ lỡ một ngày. Hoặc thay thế, hãy thảo luận mục tiêu với bệnh nhân; và bắt đầu từ những việc nhỏ. Nếu bệnh nhân thành công, họ có nhiều khả năng tiếp tục tham gia tích cực.
   - *Ví dụ:* Theo bạn, làm một việc thú vị bao lâu một lần là hợp lý? Một tuần một lần?
 
 - **Thường xuyên đánh giá các triệu chứng.**
-  - » Theo dõi mức độ hiệu quả của các mục tiêu trong việc giảm các triệu chứng sức khỏe tâm thần và tăng cường chức năng và chất lượng cuộc sống.
-  - » Ví dụ, đánh giá các lĩnh vực sau trong quá trình tiếp nhận, trong quá trình triển khai chiến lược can thiệp thực tế, và từ một tháng đến một năm sau khi kết thúc trị liệu:
+  - Theo dõi mức độ hiệu quả của các mục tiêu trong việc giảm các triệu chứng sức khỏe tâm thần và tăng cường chức năng và chất lượng cuộc sống.
+  - Ví dụ, đánh giá các lĩnh vực sau trong quá trình tiếp nhận, trong quá trình triển khai chiến lược can thiệp thực tế, và từ một tháng đến một năm sau khi kết thúc trị liệu:
     - ☐ Mức độ hài lòng của bệnh nhân với sự hỗ trợ của bạn và kết quả trị liệu
     - ☐ Mức độ phát triển mà bệnh nhân đã trải qua từ đầu điều trị đến cuối điều trị
     - ☐ Những lợi ích mà bệnh nhân đã nhận được từ thay đổi đã thực hiện và phương pháp điều trị nào đã hiệu quả trong việc giúp đạt được mục tiêu
@@ -1886,11 +1886,11 @@ Sau khi bệnh nhân đã nhận diện một hoạt động có ý nghĩa để
 
 Một kế hoạch hành động mở rộng có thể bao gồm:
 
-- a. Chi tiết bổ sung của kế hoạch – ví dụ: mục tiêu sẽ đạt được bằng cách nào
-- b. Các rào cản có thể để đạt được mục tiêu và cách xử lý các rào cản nếu chúng xuất hiện
-- c. Các yếu tố hỗ trợ có thể giúp đạt được mục tiêu, ví dụ: những người quan trọng hoặc tình huống có thể hỗ trợ bệnh nhân
-- d. Mức độ tự tin của bệnh nhân trong việc đạt được mục tiêu trong khung thời gian đã thiết lập; nếu mức độ tự tin thấp, bạn có thể muốn điều chỉnh kế hoạch để tăng khả năng thành công.
-- e. Các kỹ năng mà bệnh nhân có thể muốn sử dụng để giúp đạt được mục tiêu (ví dụ: kỹ năng thư giãn, kỹ năng giải quyết vấn đề, v.v.)
+- Chi tiết bổ sung của kế hoạch – ví dụ: mục tiêu sẽ đạt được bằng cách nào
+- Các rào cản có thể để đạt được mục tiêu và cách xử lý các rào cản nếu chúng xuất hiện
+- Các yếu tố hỗ trợ có thể giúp đạt được mục tiêu, ví dụ: những người quan trọng hoặc tình huống có thể hỗ trợ bệnh nhân
+- Mức độ tự tin của bệnh nhân trong việc đạt được mục tiêu trong khung thời gian đã thiết lập; nếu mức độ tự tin thấp, bạn có thể muốn điều chỉnh kế hoạch để tăng khả năng thành công.
+- Các kỹ năng mà bệnh nhân có thể muốn sử dụng để giúp đạt được mục tiêu (ví dụ: kỹ năng thư giãn, kỹ năng giải quyết vấn đề, v.v.)
 
 #### BƯỚC #4: THEO DÕI TIẾN BỘ VỀ TÂM TRẠNG, THÀNH THẠO VÀ MỨC ĐỘ TỰ TIN.
 
@@ -2184,15 +2184,15 @@ Thêm các ví dụ về hành vi an toàn:
 
 **1. Chọn hoạt động phơi nhiễm** (ví dụ: phơi nhiễm nội giác, phơi nhiễm tại chỗ, phơi nhiễm hình ảnh)
 
-- **a. Phơi nhiễm hình ảnh (Imaginal exposure)**
-  - i. **Mục tiêu:** Tăng gián tiếp khả năng chịu đựng một đồ vật hoặc tình huống đáng sợ để cho phép một trải nghiệm học tập sửa chữa thông qua trí tưởng tượng sinh động.
-  - ii. Bạn chọn bài tập này khi việc phơi nhiễm trong thực tế với các kích thích đáng sợ đó không khả thi hoặc sẽ quá dữ dội để bệnh nhân thực hiện vào thời điểm đó.
-  - iii. Phơi nhiễm hình ảnh bao gồm việc bạn và bệnh nhân cùng viết một kịch bản chi tiết về các kích thích đáng sợ, ở ngôi thứ nhất. Kịch bản nên bao gồm các chi tiết sinh động chạm vào những nỗi sợ cụ thể của bệnh nhân và bao gồm kết quả tệ nhất có thể của tình huống đáng sợ. Bệnh nhân đọc toàn bộ kịch bản như một lần thử của việc phơi nhiễm.
-  - iv. **Ví dụ:** Tưởng tượng đứng trên đỉnh một tòa nhà chọc trời, tưởng tượng nói chuyện với một người bạn, tưởng tượng một trải nghiệm chấn thương từ quá khứ, tưởng tượng việc đi máy bay, hoặc tưởng tượng việc không khóa cửa nhà.
+- **Phơi nhiễm hình ảnh (Imaginal exposure)**
+  - **Mục tiêu:** Tăng gián tiếp khả năng chịu đựng một đồ vật hoặc tình huống đáng sợ để cho phép một trải nghiệm học tập sửa chữa thông qua trí tưởng tượng sinh động.
+  - Bạn chọn bài tập này khi việc phơi nhiễm trong thực tế với các kích thích đáng sợ đó không khả thi hoặc sẽ quá dữ dội để bệnh nhân thực hiện vào thời điểm đó.
+  - Phơi nhiễm hình ảnh bao gồm việc bạn và bệnh nhân cùng viết một kịch bản chi tiết về các kích thích đáng sợ, ở ngôi thứ nhất. Kịch bản nên bao gồm các chi tiết sinh động chạm vào những nỗi sợ cụ thể của bệnh nhân và bao gồm kết quả tệ nhất có thể của tình huống đáng sợ. Bệnh nhân đọc toàn bộ kịch bản như một lần thử của việc phơi nhiễm.
+  - **Ví dụ:** Tưởng tượng đứng trên đỉnh một tòa nhà chọc trời, tưởng tượng nói chuyện với một người bạn, tưởng tượng một trải nghiệm chấn thương từ quá khứ, tưởng tượng việc đi máy bay, hoặc tưởng tượng việc không khóa cửa nhà.
 
-- **b. Phơi nhiễm nội giác (Interoceptive exposure)**
-  - i. **Mục tiêu:** Tăng khả năng chịu đựng một cảm giác thân thể hoặc phản ứng thể chất đáng sợ để cho phép một trải nghiệm học tập sửa chữa.
-  - ii. Bạn sẽ chọn phơi nhiễm nội giác khi kích thích đáng sợ là việc trải nghiệm một cảm giác cơ thể. Bệnh nhân sẽ xây dựng khả năng chịu đựng một cảm giác cụ thể với việc phơi nhiễm lặp lại theo thời gian.
+- **Phơi nhiễm nội giác (Interoceptive exposure)**
+  - **Mục tiêu:** Tăng khả năng chịu đựng một cảm giác thân thể hoặc phản ứng thể chất đáng sợ để cho phép một trải nghiệm học tập sửa chữa.
+  - Bạn sẽ chọn phơi nhiễm nội giác khi kích thích đáng sợ là việc trải nghiệm một cảm giác cơ thể. Bệnh nhân sẽ xây dựng khả năng chịu đựng một cảm giác cụ thể với việc phơi nhiễm lặp lại theo thời gian.
 
 **Ví dụ trong phiên 14.1**
 
@@ -2205,25 +2205,25 @@ Thêm các ví dụ về hành vi an toàn:
 
 *(tr. 110)*
 
-- **c. Phơi nhiễm tại chỗ (In vivo exposure)**
-  - i. **Mục tiêu:** Trực tiếp tăng khả năng chịu đựng một đồ vật hoặc tình huống đáng sợ để cho phép một trải nghiệm học tập sửa chữa trong thực tế.
-  - ii. Chọn loại phơi nhiễm này khi bệnh nhân đã sẵn sàng xây dựng khả năng chịu đựng trong các tình huống có thể tiếp cận được trong thực tế. Những phơi nhiễm này có thể được thực hiện trong phiên nhưng thường sẽ được lên kế hoạch để bệnh nhân hoàn thành giữa các phiên.
-  - iii. **Ví dụ:** Ở lại trong thang máy, ở lại trong môi trường tối, bị bao quanh bởi đám đông, cố tình xếp hàng dài, cầm một con rắn, chạm vào một con nhện, diễn thuyết trước đám đông, hoặc nói chuyện với một người lạ.
+- **Phơi nhiễm tại chỗ (In vivo exposure)**
+  - **Mục tiêu:** Trực tiếp tăng khả năng chịu đựng một đồ vật hoặc tình huống đáng sợ để cho phép một trải nghiệm học tập sửa chữa trong thực tế.
+  - Chọn loại phơi nhiễm này khi bệnh nhân đã sẵn sàng xây dựng khả năng chịu đựng trong các tình huống có thể tiếp cận được trong thực tế. Những phơi nhiễm này có thể được thực hiện trong phiên nhưng thường sẽ được lên kế hoạch để bệnh nhân hoàn thành giữa các phiên.
+  - **Ví dụ:** Ở lại trong thang máy, ở lại trong môi trường tối, bị bao quanh bởi đám đông, cố tình xếp hàng dài, cầm một con rắn, chạm vào một con nhện, diễn thuyết trước đám đông, hoặc nói chuyện với một người lạ.
 
 **2. Theo dõi các hành vi an toàn.**
-- a. Điều quan trọng là giúp bệnh nhân hiểu các hành vi an toàn (tức là suy nghĩ và niềm tin bên trong không biểu lộ ra ngoài hoặc hành vi bên ngoài có thể quan sát) và các tín hiệu (tức là các tín hiệu an toàn bên trong hoặc bên ngoài) là một phần bất ích của phản ứng sợ hãi của họ, duy trì các triệu chứng của họ.
+- Điều quan trọng là giúp bệnh nhân hiểu các hành vi an toàn (tức là suy nghĩ và niềm tin bên trong không biểu lộ ra ngoài hoặc hành vi bên ngoài có thể quan sát) và các tín hiệu (tức là các tín hiệu an toàn bên trong hoặc bên ngoài) là một phần bất ích của phản ứng sợ hãi của họ, duy trì các triệu chứng của họ.
 
 **3. Đánh giá lo âu dự kiến theo đơn vị khó chịu chủ quan (SUDs).**
-- a. Điều quan trọng là giúp bệnh nhân hiểu mức độ lo âu và khó chịu của họ khi họ hoàn thành các bài tập phơi nhiễm trong phiên cũng như các bài tập về nhà. SUD dao động từ 0 đến 100 và hoạt động như một nhiệt kế cảm xúc, trong đó 0 là hoàn toàn thư giãn, và 100 là lo âu và khó chịu tệ nhất từng trải qua.
-- b. Hữu ích là đánh giá SUDs trước khi bắt đầu một bài tập phơi nhiễm.
+- Điều quan trọng là giúp bệnh nhân hiểu mức độ lo âu và khó chịu của họ khi họ hoàn thành các bài tập phơi nhiễm trong phiên cũng như các bài tập về nhà. SUD dao động từ 0 đến 100 và hoạt động như một nhiệt kế cảm xúc, trong đó 0 là hoàn toàn thư giãn, và 100 là lo âu và khó chịu tệ nhất từng trải qua.
+- Hữu ích là đánh giá SUDs trước khi bắt đầu một bài tập phơi nhiễm.
 
 **4. Thực hiện phơi nhiễm với thời lượng hoặc số lần thử xác định.**
-- a. Điều quan trọng là thống nhất trước về số lần thử phơi nhiễm cũng như thời lượng của chúng.
-- b. Có thể tốt nhất là nghĩ về thời lượng theo nghĩa tổng thời lượng tích lũy của một bài tập phơi nhiễm cũng như khoảng thời gian có thể cần để SUDs giảm xuống mức đủ.
+- Điều quan trọng là thống nhất trước về số lần thử phơi nhiễm cũng như thời lượng của chúng.
+- Có thể tốt nhất là nghĩ về thời lượng theo nghĩa tổng thời lượng tích lũy của một bài tập phơi nhiễm cũng như khoảng thời gian có thể cần để SUDs giảm xuống mức đủ.
 
 **5. Đánh giá SUDs/cường độ của các cảm giác.**
-- a. Mục tiêu chung là SUDs giảm xuống qua các lần thử lặp lại.
-- b. Mức độ giảm sẽ phụ thuộc vào bài tập phơi nhiễm đầu tiên của bệnh nhân.
+- Mục tiêu chung là SUDs giảm xuống qua các lần thử lặp lại.
+- Mức độ giảm sẽ phụ thuộc vào bài tập phơi nhiễm đầu tiên của bệnh nhân.
 
 **6. Xử lý cảm xúc, suy nghĩ và các SUDs liên quan của bệnh nhân theo thời gian.**
 
@@ -2521,13 +2521,13 @@ PMR yêu cầu bệnh nhân căng và thả lỏng các nhóm cơ khác nhau the
 
 Hãy làm gương (model) cho từng quy trình căng. Đề nghị bệnh nhân luyện tập, và cung cấp phản hồi. Kiểm tra để chắc chắn rằng bệnh nhân có thể nhận diện sự căng thẳng ở mỗi nhóm trước khi chuyển sang nhóm tiếp theo.
 
-- **a. Cánh tay thuận.** Nắm tay thành quả đấm và căng cơ nhị đầu; kéo cổ tay lên trên, đồng thời đẩy khuỷu tay xuống áp vào tay ghế hoặc giường.
-- **b. Cánh tay không thuận.** Tương tự như trên.
-- **c. Trán, gò má dưới và hàm.** Nâng lông mày cao nhất có thể, nghiến răng lại, và kéo hai khoé miệng thật chặt.
-- **d. Cổ và cổ họng.** Kéo cằm xuống về phía ngực; đồng thời, cố gắng ngăn nó thực sự chạm vào ngực. Đối kháng các cơ ở phía trước cổ với các cơ ở phía sau cổ.
-- **e. Vai, ngực, và lưng trên/bụng.** Hít một hơi thật sâu và giữ. Đồng thời, kéo hai bản vai lại gần nhau, cố gắng làm chúng chạm vào nhau. Cố gắng giữ cánh tay thật thả lỏng trong khi căng nhóm cơ này. Đồng thời hãy siết bụng cứng lại bằng cách đẩy ra, như thể ai đó sắp đấm vào bụng bạn.
-- **f. Chân thuận.** Nhấc chân khỏi sàn và đẩy xuống ghế bằng đùi.
-- **g. Chân không thuận.** Tương tự như trên.
+- **Cánh tay thuận.** Nắm tay thành quả đấm và căng cơ nhị đầu; kéo cổ tay lên trên, đồng thời đẩy khuỷu tay xuống áp vào tay ghế hoặc giường.
+- **Cánh tay không thuận.** Tương tự như trên.
+- **Trán, gò má dưới và hàm.** Nâng lông mày cao nhất có thể, nghiến răng lại, và kéo hai khoé miệng thật chặt.
+- **Cổ và cổ họng.** Kéo cằm xuống về phía ngực; đồng thời, cố gắng ngăn nó thực sự chạm vào ngực. Đối kháng các cơ ở phía trước cổ với các cơ ở phía sau cổ.
+- **Vai, ngực, và lưng trên/bụng.** Hít một hơi thật sâu và giữ. Đồng thời, kéo hai bản vai lại gần nhau, cố gắng làm chúng chạm vào nhau. Cố gắng giữ cánh tay thật thả lỏng trong khi căng nhóm cơ này. Đồng thời hãy siết bụng cứng lại bằng cách đẩy ra, như thể ai đó sắp đấm vào bụng bạn.
+- **Chân thuận.** Nhấc chân khỏi sàn và đẩy xuống ghế bằng đùi.
+- **Chân không thuận.** Tương tự như trên.
 
 **Bước #5: Trao đổi sau bài tập.**
 Sau buổi huấn luyện thư giãn, hãy hỏi bệnh nhân về phản ứng của họ đối với bài tập thư giãn cơ. Điều quan trọng cũng là thực hiện mọi điều chỉnh cần thiết cho buổi huấn luyện. Theo dõi bất kỳ cơn đau nào bệnh nhân đã trải qua để điều chỉnh và cải thiện kỹ thuật cho nhu cầu cá nhân của bệnh nhân.
@@ -2802,10 +2802,10 @@ Bệnh nhân có thể quan tâm đến việc lập kế hoạch thời gian t�
 
 ### CÁC PHIÊN TĂNG CƯỜNG
 Có thể lên lịch các phiên tăng cường khoảng một tháng sau khi kết thúc điều trị và sau đó khi cần. Trong một phiên tăng cường, bạn:
-- • Hỏi thăm bệnh nhân về việc tự quản lý các triệu chứng và các yếu tố gây stress.
-- • Ôn lại các kỹ năng đã học trong trị liệu.
-- • Thảo luận các câu hỏi hoặc mối quan tâm mà bệnh nhân có thể có về sự chuyển tiếp.
-- • Xem xét lại các mục tiêu điều trị và việc duy trì các lợi ích của điều trị.
+- Hỏi thăm bệnh nhân về việc tự quản lý các triệu chứng và các yếu tố gây stress.
+- Ôn lại các kỹ năng đã học trong trị liệu.
+- Thảo luận các câu hỏi hoặc mối quan tâm mà bệnh nhân có thể có về sự chuyển tiếp.
+- Xem xét lại các mục tiêu điều trị và việc duy trì các lợi ích của điều trị.
 
 ### TÀI LIỆU ĐỌC THÊM
 
@@ -2818,21 +2818,21 @@ Beck, J.S. (2011). *Cognitive therapy: basics and beyond* (2nd ed.). New York: G
 ### HƯỚNG DẪN THỜI GIAN TỰ QUẢN LÝ
 
 **1. Kiểm tra tâm trạng**
-- a. Liệt kê năm cảm xúc bạn đang có ngay lúc này, và đánh giá cường độ của chúng từ 0–100%.
-- b. Liệt kê ba cảm xúc bạn đã cảm thấy trong tuần qua, và đánh giá cường độ của chúng từ 0–100%.
+- Liệt kê năm cảm xúc bạn đang có ngay lúc này, và đánh giá cường độ của chúng từ 0–100%.
+- Liệt kê ba cảm xúc bạn đã cảm thấy trong tuần qua, và đánh giá cường độ của chúng từ 0–100%.
 
 **2. Xem xét tuần trước**
-- a. Tôi đã sử dụng bất kỳ công cụ nào mà tôi đã học trong trị liệu tuần này chứ?
-  - i. Nếu không, tôi đã gặp vấn đề gì trong tuần này có thể đã được hỗ trợ thông qua việc sử dụng những kỹ năng này?
-- b. Những điều tốt đẹp nào đã xảy ra trong tuần này?
-  - i. Tôi đã làm thế nào để những điều đó tốt đẹp xảy ra?
+- Tôi đã sử dụng bất kỳ công cụ nào mà tôi đã học trong trị liệu tuần này chứ?
+  - Nếu không, tôi đã gặp vấn đề gì trong tuần này có thể đã được hỗ trợ thông qua việc sử dụng những kỹ năng này?
+- Những điều tốt đẹp nào đã xảy ra trong tuần này?
+  - Tôi đã làm thế nào để những điều đó tốt đẹp xảy ra?
 
 **3. Các tình huống có vấn đề hiện tại và tương lai**
-- a. Các vấn đề hiện tại của tôi là gì?
-  - i. Tôi có thể nghĩ khác đi về những vấn đề này ra sao?
-  - ii. Tôi có thể làm gì để thay đổi những cảm xúc liên quan đến những vấn đề này?
-- b. Những vấn đề nào có thể xảy ra trước thời điểm tự quản lý tiếp theo của tôi?
-  - i. Tôi có thể sử dụng những kỹ năng nào để đối phó với những vấn đề này?
+- Các vấn đề hiện tại của tôi là gì?
+  - Tôi có thể nghĩ khác đi về những vấn đề này ra sao?
+  - Tôi có thể làm gì để thay đổi những cảm xúc liên quan đến những vấn đề này?
+- Những vấn đề nào có thể xảy ra trước thời điểm tự quản lý tiếp theo của tôi?
+  - Tôi có thể sử dụng những kỹ năng nào để đối phó với những vấn đề này?
 
 ---
 
@@ -3197,21 +3197,21 @@ Khi bạn hoàn tất chuyến thăm, hãy mở mắt và giữ nguyên tư th�
 ## Hướng dẫn Thời gian Tự Quản lý (Self-Management Time Guide) *(tr. 159)*
 
 **1. Kiểm tra tâm trạng**
-- a. Liệt kê năm cảm xúc bạn đang có ngay lúc này, và đánh giá cường độ của chúng từ 0-100%.
-- b. Liệt kê ba cảm xúc bạn đã cảm thấy trong tuần qua, và đánh giá cường độ của chúng từ 0-100%.
+- Liệt kê năm cảm xúc bạn đang có ngay lúc này, và đánh giá cường độ của chúng từ 0-100%.
+- Liệt kê ba cảm xúc bạn đã cảm thấy trong tuần qua, và đánh giá cường độ của chúng từ 0-100%.
 
 **2. Xem xét tuần trước**
-- a. Tôi đã sử dụng bất kỳ công cụ nào mà tôi đã học trong trị liệu tuần này chứ?
-  - i. Nếu không, tôi đã gặp vấn đề gì trong tuần này có thể đã được hỗ trợ thông qua việc sử dụng những kỹ năng này?
-- b. Những điều tốt đẹp nào đã xảy ra trong tuần này?
-  - i. Tôi đã làm thế nào để những điều đó tốt đẹp xảy ra?
+- Tôi đã sử dụng bất kỳ công cụ nào mà tôi đã học trong trị liệu tuần này chứ?
+  - Nếu không, tôi đã gặp vấn đề gì trong tuần này có thể đã được hỗ trợ thông qua việc sử dụng những kỹ năng này?
+- Những điều tốt đẹp nào đã xảy ra trong tuần này?
+  - Tôi đã làm thế nào để những điều đó tốt đẹp xảy ra?
 
 **3. Các tình huống có vấn đề hiện tại và tương lai**
-- a. Các vấn đề hiện tại của tôi là gì?
-  - i. Tôi có thể nghĩ khác đi về những vấn đề này ra sao?
-  - ii. Tôi có thể làm gì để thay đổi những cảm xúc liên quan đến những vấn đề này?
-- b. Những vấn đề nào có thể xảy ra trước thời điểm tự quản lý tiếp theo của tôi?
-  - i. Tôi có thể sử dụng những kỹ năng nào để đối phó với những vấn đề này?
+- Các vấn đề hiện tại của tôi là gì?
+  - Tôi có thể nghĩ khác đi về những vấn đề này ra sao?
+  - Tôi có thể làm gì để thay đổi những cảm xúc liên quan đến những vấn đề này?
+- Những vấn đề nào có thể xảy ra trước thời điểm tự quản lý tiếp theo của tôi?
+  - Tôi có thể sử dụng những kỹ năng nào để đối phó với những vấn đề này?
 
 ---
 
