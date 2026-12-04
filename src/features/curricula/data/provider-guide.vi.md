@@ -81,7 +81,7 @@ Tài liệu hướng dẫn trong chương trình này được thiết kế đ�
 
 | PHỤ LỤC | NỘI DUNG | Trang |
 |---|---|---|
-| TÀI LIỆU THAM KHẢO / ĐỌC THÊM ĐƯỢC NGỚI Ý | | 138 |
+| TÀI LIỆU THAM KHẢO / ĐỌC THÊM ĐƯỢC GỢI Ý | | 138 |
 | PHỤ LỤC A: TÀI LIỆU PHÁT TAY CHO BỆNH NHÂN | | 141 |
 | PHỤ LỤC B: CÁC DÀN Ý ĐIỀU TRỊ MẪU | | 160 |
 
@@ -115,7 +115,7 @@ CBT xây dựng một tập hợp kỹ năng giúp cá nhân:
 2. Nhận thức được mối liên hệ giữa suy nghĩ, hành vi và cảm xúc
 3. Cải thiện trạng thái cảm xúc bằng cách thay đổi các kiểu tư duy bất ích và các hành vi gắn với trạng thái cảm xúc tiêu cực
 
-Quá trình tiếp thu kỹ năng CBT mang tính cộng tác. Việc tiếp thu kỹ năng và bài tập về nhà là điều phân biệt CBT với các "liệu pháp bằng lời nói" và liệu pháp không chỉ đạo. Thời gian trong phiên nên được dùng để giúp bệnh nhân có được kỹ năng để xử lý vấn đề trình bày, chứ không đơn thuần là thảo luận vấn đề với bệnh nhân hay đưa ra lời khuyên. Việc xác định và thay đổi suy nghĩ và hành vi bất ích phân biệt CBT với các liệu pháp thế hệ thứ ba như trị liệu chấp nhận và cam kết (ACT), các liệu pháp dựa trên chánh niệm, và trị liệu hành vi bản điều (DBT).
+Quá trình tiếp thu kỹ năng CBT mang tính cộng tác. Việc tiếp thu kỹ năng và bài tập về nhà là điều phân biệt CBT với các "liệu pháp bằng lời nói" và liệu pháp không chỉ đạo. Thời gian trong phiên nên được dùng để giúp bệnh nhân có được kỹ năng để xử lý vấn đề trình bày, chứ không đơn thuần là thảo luận vấn đề với bệnh nhân hay đưa ra lời khuyên. Việc xác định và thay đổi suy nghĩ và hành vi bất ích phân biệt CBT với các liệu pháp thế hệ thứ ba như trị liệu chấp nhận và cam kết (ACT), các liệu pháp dựa trên chánh niệm, và liệu pháp hành vi biện chứng (DBT).
 
 *(tr. 7)*
 
@@ -123,7 +123,7 @@ Quá trình tiếp thu kỹ năng CBT mang tính cộng tác. Việc tiếp thu 
 
 bCBT là việc nén lại tài liệu CBT và rút giảm trung bình 12–20 phiên xuống còn bốn đến tám phiên. Trong bCBT, trọng tâm là các điều trị đặc thù nhắm vào một số lượng giới hạn các vấn đề của bệnh nhân. Tính đặc thù của điều trị là bắt buộc do số phiên bị giới hạn. Ngoài ra, bệnh nhân được yêu cầu phải chăm chỉ sử dụng tài liệu đọc thêm và bài tập về nhà để hỗ trợ sự phát triển trị liệu của mình.
 
-Thời lượng của bCBT có thể khác nhau tùy theo bệnh nhân và chuyên gia. Độ dài chính xác của điều trị sẽ được quyết định bởi nhiều yếu tố liên quan đến chuyên gia, bệnh nhân và môi trường điều trị. Mặc dù có sự khác biệt, bảng dưới đây trình bày một dàn ý theo từng phiên mang tính minh họa. Bạn được khuyến nghị suy nghĩ một cách linh hoạt khi xác định độ dài điều trị. Như chỉ ra trong bảng, bạn không được kỳ vọng phải cứng nhắc tuân theo một "lịch trình cố định" về tiến độ hay chủ đề, mà nên linh hoạt và thích ứng trong cách tiếp cận các ứng dụng của bCBT. Liệu pháp có giới hạn thời gian có thể tạo thêm động lực để bệnh nhân và chuyên gia làm việc hiệu quả và hiệu quả. Ví dụ, thường hữu ích để làm việc trong "khung phiên có giới hạn", trong đó bệnh nhân nhận bốn đến sáu phiên điều trị "chủ động", sau đó là một hoặc nhiều phiên theo dõi diễn ra theo khoảng cách tăng dần sau giai đoạn điều trị chủ động (ví dụ: hai tuần sau kết thúc điều trị, với một buổi tăng cường bổ sung sau đó bốn tuần).
+Thời lượng của bCBT có thể khác nhau tùy theo bệnh nhân và chuyên gia. Độ dài chính xác của điều trị sẽ được quyết định bởi nhiều yếu tố liên quan đến chuyên gia, bệnh nhân và môi trường điều trị. Mặc dù có sự khác biệt, bảng dưới đây trình bày một dàn ý theo từng phiên mang tính minh họa. Bạn được khuyến nghị suy nghĩ một cách linh hoạt khi xác định độ dài điều trị. Như chỉ ra trong bảng, bạn không được kỳ vọng phải cứng nhắc tuân theo một "lịch trình cố định" về tiến độ hay chủ đề, mà nên linh hoạt và thích ứng trong cách tiếp cận các ứng dụng của bCBT. Liệu pháp có giới hạn thời gian có thể tạo thêm động lực để bệnh nhân và chuyên gia làm việc hiệu quả và sử dụng thời gian hợp lý. Ví dụ, thường hữu ích để làm việc trong "khung phiên có giới hạn", trong đó bệnh nhân nhận bốn đến sáu phiên điều trị "chủ động", sau đó là một hoặc nhiều phiên theo dõi diễn ra theo khoảng cách tăng dần sau giai đoạn điều trị chủ động (ví dụ: hai tuần sau kết thúc điều trị, với một buổi tăng cường bổ sung sau đó bốn tuần).
 
 *(tr. 8)*
 
@@ -142,7 +142,7 @@ Thời lượng của bCBT có thể khác nhau tùy theo bệnh nhân và chuy�
 
 ### Khi nào? (Chỉ định / Chống chỉ định)
 
-Một số vấn đề phù hợp với bCBT hơn những vấn đề khác. Bảng sau tóm tắt các vấn đề có thể hoặc không thuận lợi cho bCBT. Các vấn đề có thể điều trị bằng bCBT bao gồm, nhưng không giới hạn ở: quen điều chỉnh, lo âu và rối loạn trầm cảm. Trị liệu cũng có thể hữu ích cho các vấn đề nhắm vào triệu chứng cụ thể (ví dụ: tư duy trầm cảm) hoặc thay đổi lối sống (ví dụ: giải quyết vấn đề, thư giãn), dù các vấn đề đó có nằm trong một chẩn đoán tâm thần chính thức hay không.
+Một số vấn đề phù hợp với bCBT hơn những vấn đề khác. Bảng sau tóm tắt các vấn đề có thể hoặc không thuận lợi cho bCBT. Các vấn đề có thể điều trị bằng bCBT bao gồm, nhưng không giới hạn ở: rối loạn thích ứng, rối loạn lo âu và rối loạn trầm cảm. Trị liệu cũng có thể hữu ích cho các vấn đề nhắm vào triệu chứng cụ thể (ví dụ: tư duy trầm cảm) hoặc thay đổi lối sống (ví dụ: giải quyết vấn đề, thư giãn), dù các vấn đề đó có nằm trong một chẩn đoán tâm thần chính thức hay không.
 
 *(tr. 9)*
 
@@ -159,13 +159,13 @@ Các vấn đề khác có thể không phù hợp để dùng bCBT, hoặc có 
 | Khẳng định bản thân | Có | | Khủng hoảng can thiệp (Crisis Intervention) | Không |
 | Chế độ ăn | Có | | Rối loạn căng thẳng sau chấn thương mạn tính | Có |
 | Tập luyện | Có | | Ly hôn | Có |
-| Cô lập xã hội | Có | | Rối loạn tâm thể hình thân (Somatoform) | Có |
-| Ám hộ (Specific Phobia) | Có thể | | Giấc ngủ | Có |
+| Cô lập xã hội | Có | | Rối loạn dạng cơ thể (Somatoform) | Có |
+| Ám ảnh sợ đặc hiệu (Specific Phobia) | Có thể | | Giấc ngủ | Có |
 | Rối loạn hoảng loạn | Có | | Đau | Có |
 | Buồn bã / Tang chế | Có | | Lo âu về sức khỏe | Có |
 | Chẩn đoán mới mắc bệnh phổi tắc nghẽn mạn tính (COPD) | Có | | Tuân thủ điều trị | Có thể |
 | Ứng phó với hóa trị | Có | | Mức độ tham gia động lực | Có |
-| Gánh nặng chăm sóc người thân | Không | | Tâm thần phân vị | Không |
+| Gánh nặng chăm sóc người thân | Không | | Tâm thần phân liệt | Không |
 
 ### Cân nhắc dành cho chuyên gia
 
@@ -244,11 +244,11 @@ Shatkin, J. (2018). 14.2 Sleep hygiene and CBT for insomnia (CBT-I). *Journal of
 
 Kiến thức về tâm lý trị liệu có thể được chia thành hai lĩnh vực rộng: 1) kiến thức về các khái niệm và 2) kiến thức về cách áp dụng các khái niệm đó. Thông tin trong sổ tay này sẽ cung cấp cho bạn kiến thức cơ bản về các khái niệm CBT và cố gắng cung cấp các gợi ý thực hành về cách sử dụng những khái niệm đó. Tuy nhiên, vì việc cung cấp CBT rất khác nhau tùy theo chuyên gia, bệnh nhân và môi trường điều trị, các ứng dụng của CBT sẽ cần được tùy chỉnh và thực hành trong bối cảnh thực tế. Do đó, sổ tay này chỉ là bước đầu tiên hướng tới sự thành thạo trong CBT.
 
-Giám sị và tham vấn là hai phương pháp để nâng cao kỹ năng thực hành CBT thông qua phản hồi thường quy và tương tác với một chuyên gia CBT có kiến thức, có thể đóng vai trò huấn luyện viên/người tham vấn.
+Giám sát và tham vấn là hai phương pháp để nâng cao kỹ năng thực hành CBT thông qua phản hồi thường quy và tương tác với một chuyên gia CBT có kiến thức, có thể đóng vai trò huấn luyện viên/người tham vấn.
 
-### Giám sị là gì, và tại sao nó quan trọng đối với CBT?
+### Giám sát là gì, và tại sao nó quan trọng đối với CBT?
 
-Giám sị được thiết kế để a) thúc đẩy sự phát triển của người được giám sát và b) bảo đảm an toàn và phúc lợi của bệnh nhân thông qua việc theo dõi chăm sóc bệnh nhân. Giám sị KHÔNG phải là trị liệu; mặc dù giám sát có thể liên quan đến việc khám phá trải nghiệm cá nhân của chuyên gia, trọng tâm như vậy bị giới hạn ở các vấn đề ảnh hưởng đến công việc chuyên môn của chuyên gia (xem bảng sau).
+Giám sát được thiết kế để a) thúc đẩy sự phát triển của người được giám sát và b) bảo đảm an toàn và phúc lợi của bệnh nhân thông qua việc theo dõi chăm sóc bệnh nhân. Giám sát KHÔNG phải là trị liệu; mặc dù giám sát có thể liên quan đến việc khám phá trải nghiệm cá nhân của chuyên gia, trọng tâm như vậy bị giới hạn ở các vấn đề ảnh hưởng đến công việc chuyên môn của chuyên gia (xem bảng sau).
 
 ### Bảng 2.1. Mục tiêu và trọng tâm của giám sát
 
@@ -258,13 +258,13 @@ Giám sị được thiết kế để a) thúc đẩy sự phát triển của 
 
 *(tr. 14)*
 
-### GIÁM SỊ SO VỚI THAM VẤN
+### GIÁM SÁT SO VỚI THAM VẤN
 
-Có sự khác biệt giữa giám sát và tham vấn. Giám sị liên quan đến việc giám sát trực tiếp các ca lâm sàng trong một khoảng thời gian (thường bao gồm đánh giá chuyên gia), trong khi tham vấn là một mối quan hệ được thiết kế để hỗ trợ sự phát triển chuyên môn, không liên quan đến việc giám sát chính thức các ca lâm sàng và có thể tiếp diễn hay không theo thời gian. Nói cốt lõi, tham vấn là một cuộc thảo luận hướng đến sự phát triển về các ca lâm sàng hoặc vấn đề, không kèm giám sát hay đánh giá.
+Có sự khác biệt giữa giám sát và tham vấn. Giám sát liên quan đến việc giám sát trực tiếp các ca lâm sàng trong một khoảng thời gian (thường bao gồm đánh giá chuyên gia), trong khi tham vấn là một mối quan hệ được thiết kế để hỗ trợ sự phát triển chuyên môn, không liên quan đến việc giám sát chính thức các ca lâm sàng và có thể tiếp diễn hay không theo thời gian. Nói cốt lõi, tham vấn là một cuộc thảo luận hướng đến sự phát triển về các ca lâm sàng hoặc vấn đề, không kèm giám sát hay đánh giá.
 
 ### Khi nào? (Chỉ định / Chống chỉ định)
 
-Lý tưởng nhất, giám sát hoặc tham vấn diễn ra đều đặn. Thông thường, đối với các chuyên gia đang học CBT, giám sát/tham vấn nên diễn ra hằng tuần hoặc cách tuần. Các buổi tham vấn hằng tháng có thể phù hợp với những người thực hành đã có giấy phép ở giai đoạn đào tạo tâm lý trị liệu tiến bộ hơn. Giám sị và/hoặc tham vấn cũng có thể bổ sung cho đào tạo dựa trên hội thảo, với hội thảo xây dựng kỹ năng ban đầu và tham vấn/giám sát giúp chuyên gia cung cấp dịch vụ chất lượng cao trong ứng dụng thực tế.
+Lý tưởng nhất, giám sát hoặc tham vấn diễn ra đều đặn. Thông thường, đối với các chuyên gia đang học CBT, giám sát/tham vấn nên diễn ra hằng tuần hoặc cách tuần. Các buổi tham vấn hằng tháng có thể phù hợp với những người thực hành đã có giấy phép ở giai đoạn đào tạo tâm lý trị liệu tiến bộ hơn. Giám sát và/hoặc tham vấn cũng có thể bổ sung cho đào tạo dựa trên hội thảo, với hội thảo xây dựng kỹ năng ban đầu và tham vấn/giám sát giúp chuyên gia cung cấp dịch vụ chất lượng cao trong ứng dụng thực tế.
 
 ### Cách thực hiện? (Hướng dẫn / Tài liệu)
 
@@ -279,12 +279,12 @@ Bảng sau trình bày các định dạng phổ biến nhất của giám sát.
 | **Báo cáo bằng lời nói** | Chuyên gia báo cáo bằng lời các chi tiết của một phiên trị liệu hoặc một ca lâm sàng cụ thể cho giám sát viên. | • Ít đe dọa chuyên gia hơn<br>• Cho phép thảo luận tự do giữa chuyên gia và giám sát viên | • Phụ thuộc vào trí nhớ của chuyên gia (sai sót và thiếu sót)<br>• Hạn chế khả năng theo dõi và cung cấp phản hồi về "quá trình" của trị liệu |
 | **Ghi chép quá trình** | Chuyên gia viết ra và kể lại các vấn đề được nhận diện trong phiên cùng với phản ứng và cảm xúc cá nhân của chính họ trong phiên đó. | • Ít đe dọa chuyên gia hơn<br>• Cung cấp lời kể chi tiết hơn về phiên (so với chỉ báo cáo bằng lời)<br>• Bắt đầu nhận diện các vấn đề của chuyên gia trong phiên (quá trình) | • Phụ thuộc vào sự tập trung và trí nhớ của chuyên gia<br>• Hạn chế khả năng theo dõi và cung cấp phản hồi về quá trình của trị liệu |
 | **Ghi âm/quay video** | Các phiên thực tế được ghi âm hoặc quay video và xem xét trong giám sát. | • Cung cấp quyền truy cập vào nội dung khách quan và nội dung quá trình của các phiên<br>• Là một công cụ học tập xuất sắc | • Có thể khiến chuyên gia (và đôi khi bệnh nhân) thấy ngại ngùng<br>• Vấn đề hậu cần – cần sự đồng ý bằng văn bản riêng cho bệnh nhân, tính sẵn có của thiết bị |
-| **Giám sị trực tiếp** | Giám sị viên ở trong phòng (kết nối qua công nghệ âm thanh/hình ảnh) cùng người được giám sát và bệnh nhân, hoặc quan sát qua cửa sổ hai mặt. Giám sị viên không tham gia trị liệu trực tiếp, mà người được giám sát trao đổi với giám sát viên trong sự hiện diện của bệnh nhân. | • Cung cấp cho giám sát viên bằng chứng theo thời gian thực về sự phát triển kỹ năng lâm sàng của người được giám sát<br>• Cho phép người được giám sát nâng cao các cách tiếp cận trị liệu và/hoặc học các cách tiếp cận thay thế trong thời gian thực với bệnh nhân | • Có thể bỏ lỡ các tín hiệu phi ngôn ngữ nếu kết nối qua điện thoại<br>• Có thể khiến chuyên gia mới ra đời cảm thấy bị đe dọa hoặc lo lắng<br>• Có thể khiến bệnh nhân không thoải mái với cách tiếp cận này<br>• Có thể làm giảm độ tin cậy của chuyên gia mới trong mắt bệnh nhân nếu không giải thích đầy đủ ý định của phương thức này ngay từ đầu |
-| **Giám sị nhóm** | Nhiều chuyên gia tương tác với giám sát viên theo định dạng nhóm. | • Cung cấp học tập giữa các chuyên gia<br>• Sử dụng tất cả các kỹ thuật trên cộng với định dạng nhóm | • Ít nhấn mạnh vào cá nhân, không có nhiều thời gian cho từng cá nhân |
+| **Giám sát trực tiếp** | Giám sát viên ở trong phòng (kết nối qua công nghệ âm thanh/hình ảnh) cùng người được giám sát và bệnh nhân, hoặc quan sát qua cửa sổ hai mặt. Giám sát viên không tham gia trị liệu trực tiếp, mà người được giám sát trao đổi với giám sát viên trong sự hiện diện của bệnh nhân. | • Cung cấp cho giám sát viên bằng chứng theo thời gian thực về sự phát triển kỹ năng lâm sàng của người được giám sát<br>• Cho phép người được giám sát nâng cao các cách tiếp cận trị liệu và/hoặc học các cách tiếp cận thay thế trong thời gian thực với bệnh nhân | • Có thể bỏ lỡ các tín hiệu phi ngôn ngữ nếu kết nối qua điện thoại<br>• Có thể khiến chuyên gia mới vào nghề cảm thấy bị đe dọa hoặc lo lắng<br>• Có thể khiến bệnh nhân không thoải mái với cách tiếp cận này<br>• Có thể làm giảm độ tin cậy của chuyên gia mới trong mắt bệnh nhân nếu không giải thích đầy đủ ý định của phương thức này ngay từ đầu |
+| **Giám sát nhóm** | Nhiều chuyên gia tương tác với giám sát viên theo định dạng nhóm. | • Cung cấp học tập giữa các chuyên gia<br>• Sử dụng tất cả các kỹ thuật trên cộng với định dạng nhóm | • Ít nhấn mạnh vào cá nhân, không có nhiều thời gian cho từng cá nhân |
 
 *(tr. 16)*
 
-### CHỌN GIÁM SỊ / NGƯỜI THAM VẤN
+### CHỌN GIÁM SÁT / NGƯỜI THAM VẤN
 
 Dưới đây là những đặc điểm cần tìm kiếm khi chọn giám sát viên hoặc người tham vấn CBT:
 
@@ -293,7 +293,7 @@ Dưới đây là những đặc điểm cần tìm kiếm khi chọn giám sát
 
 **2. Tính sẵn có**
 - Đối với những người đang học cách áp dụng CBT, rất khuyến nghị xác định giám sát viên/người tham vấn sẵn có cho các buổi gặp hằng tuần hoặc hai tuần một lần, mỗi buổi kéo dài từ 30 đến 60 phút. Độ dài thực tế của mỗi buổi có thể được xác định bởi số ca lâm sàng được xem xét.
-- Cân nhắc các vấn đề hậu cần trong việc xếp lịch. Giám sị viên/người tham vấn có sẵn cho các buổi gặp trực tiếp hay qua điện thoại không (trực tiếp hiệu quả hơn)? Cân nhắc khoảng cách, thời gian đi lại, và tính sẵn có của nguồn lực (ví dụ: thiết bị ghi âm/quay video).
+- Cân nhắc các vấn đề hậu cần trong việc xếp lịch. Giám sát viên/người tham vấn có sẵn cho các buổi gặp trực tiếp hay qua điện thoại không (trực tiếp hiệu quả hơn)? Cân nhắc khoảng cách, thời gian đi lại, và tính sẵn có của nguồn lực (ví dụ: thiết bị ghi âm/quay video).
 
 **3. Kinh nghiệm với nhóm bệnh nhân tương tự nhóm bạn sẽ phục vụ, cũng như xem xét kinh nghiệm với trị liệu rút gọn hoặc dài hạn.**
 
@@ -323,7 +323,7 @@ Kỹ năng trị liệu rất quan trọng trong các giai đoạn đầu và qu
 
 ### Cách thực hiện? (Hướng dẫn / Tài liệu)
 
-Mượn từ liệu pháp lấy trọng tâm người, module này tập trung vào bốn yếu tố (Hình 3.1) quan trọng đối với việc phát triển một mối quan hệ trị liệu mạnh mẽ. Bốn yếu tố này là đồng cảm, chân thành và sự tôn trọng tích cực. Các khái niệm này được định nghĩa và thảo luận, và đại diện cho những đặc điểm chung mà mọi chuyên gia nên đạt tới khi làm việc với bệnh nhân. Sau phần thảo luận về các nguyên tắc này, việc lắng nghe chủ động được giới thiệu như một kỹ thuật để đạt được một mối quan hệ trị liệu vững chắc hơn.
+Dựa trên liệu pháp lấy thân chủ làm trung tâm, module này trình bày bốn yếu tố (Hình 3.1) giúp phát triển mối quan hệ trị liệu vững chắc: đồng cảm, chân thành, tôn trọng tích cực và lắng nghe chủ động. Các khái niệm này được định nghĩa và thảo luận, và đại diện cho những đặc điểm chung mà mọi chuyên gia nên đạt tới khi làm việc với bệnh nhân. Sau phần thảo luận về các nguyên tắc này, việc lắng nghe chủ động được giới thiệu như một kỹ thuật để đạt được một mối quan hệ trị liệu vững chắc hơn.
 
 ### ĐỒNG CẢM (XÁC NHẬN TRẢI NGHIỆM CỦA BỆNH NHÂN)
 
@@ -355,7 +355,7 @@ Chân thành là khả năng làm chính mình, không gian dối hay phán xét
 
 Chân thành bao gồm nhiều khái niệm đa dạng, từ hành vi phi ngôn ngữ đến các phát biểu tường minh. Các ví dụ về yếu tố liên quan đến sự chân thành bao gồm:
 
-**Hỗ trợ bằng hành vi phi ngôn ngữ:** Chuyên gia nên nhận thức về hành vi phi ngôn ngữ của chính mình, như duy trì giao tiếp bằng mắt, dành toàn bộ sự chú ý cho bệnh nhân (chẳng hạn như giữ giao tiếp bằng mắt, dành toàn bộ sự chú ý cho bệnh nhân, và gật đầu thể hiện đồng thuận hoặc thấu hiểu). Điều quan trọng là những hành vi phi ngôn ngữ này phải phù hợp với điều đang diễn ra trong cuộc trò chuyện, để không tỏ ra thiếu tự nhiên hoặc không chân thành.
+**Hỗ trợ bằng hành vi phi ngôn ngữ:** Chuyên gia cần chú ý đến hành vi phi ngôn ngữ của mình, chẳng hạn như duy trì giao tiếp bằng mắt, dành toàn bộ sự chú ý cho bệnh nhân và gật đầu thể hiện sự ghi nhận hoặc thấu hiểu. Điều quan trọng là những hành vi phi ngôn ngữ này phải phù hợp với điều đang diễn ra trong cuộc trò chuyện, để không tỏ ra thiếu tự nhiên hoặc không chân thành.
 
 **Hành vi đóng vai trò:** Các chuyên gia CBT khuyến khích bệnh nhân tích cực và có khả năng làm chủ, và sau đó cố gắng thúc đẩy sự phát triển này thông qua hành vi của mình trong trị liệu. Những chuyên gia nhấn mạnh quyền uy của mình trong và giữa các phiên có thể khiến bệnh nhân cảm thấy kém cỏi hoặc bị dọa dẫm. Điều quan trọng cần nhớ là mối quan hệ trị liệu là một mối quan hệ đối tác, và chuyên gia cùng bệnh nhân làm việc cùng nhau để giảm nhẹ các mối quan tâm, nỗi sợ và vấn đề trong cuộc sống của bệnh nhân.
 
@@ -410,7 +410,7 @@ Sau khi đã nhận diện, nội dung chủ đề có thể là một cơ chế
 
 ### NHỮNG TRỞ NGẠI VÀ THÁCH THỨC TRONG VIỆC XÂY DỰNG MỐI QUAN HỆ TRỊ LIỆU HIỆU QUẢ
 
-Việc đặt giới hạn theo cách đồng cảm là một công cụ thiết yếu đối với chuyên gia mới. Nhiều chuyên gia mới mong muốn "làm cho mọi thứ tốt đẹp", theo đó họ có thể chiều cưu và an ủi bệnh nhân, bị phân tâm khỏi việc làm việc với các vấn đề sâu hơn. Chuyên gia có thể tạo ra một "môi trường chở đỡ" thông qua lời nói đồng cảm và lắng nghe chủ động. Môi trường chở đỡ là một bối cảnh mà bệnh nhân cảm thấy mình đang được lắng nghe và ở một nơi an toàn, an toàn để bộc lộ suy nghĩ và cảm xúc mà không bị phán xét.
+Việc đặt giới hạn theo cách đồng cảm là một công cụ thiết yếu đối với chuyên gia mới. Nhiều chuyên gia mới mong muốn "làm cho mọi thứ tốt đẹp", theo đó họ có thể nuông chiều và an ủi bệnh nhân, bị phân tâm khỏi việc làm việc với các vấn đề sâu hơn. Chuyên gia có thể tạo ra một "môi trường chở đỡ" thông qua lời nói đồng cảm và lắng nghe chủ động. Môi trường chở đỡ là một bối cảnh mà bệnh nhân cảm thấy mình đang được lắng nghe và ở một nơi an toàn để bộc lộ suy nghĩ và cảm xúc mà không bị phán xét.
 
 Việc chuyển từ xây dựng sự thân thiện và mối quan hệ sang đánh giá và đặt mục tiêu có thể là thách thức. Khi chuyên gia và bệnh nhân "cùng nói chung một ngôn ngữ", sự chuyển đổi này dường như diễn ra
 
@@ -430,7 +430,7 @@ Rollnick, S., Butler, C., & Mason, P. (1999). Chapters 3, 4, and 5. In *Health b
 
 ## MODULE 4: Khái niệm hóa ca lâm sàng và Lập kế hoạch điều trị *(tr. 23)*
 
-**Hình 4.1 (sơ đồ trang 23):**
+**Hình 4.1. Khái niệm hóa ca lâm sàng:**
 ```
 Kế hoạch điều trị và Chiến lược can thiệp
               ↕
@@ -555,7 +555,7 @@ Kết quả cuối cùng của việc khái niệm hóa ca là hình thành mộ
 
 #### 3. KHÁI NIỆM HÓA CA – BƯỚC 3: Xác định các trở ngại điều trị có thể xảy ra
 
-Không hiếm khi bệnh nhân đơn giản là đồng ý với các khuyến nghị của chuyên gia. Tuy nhiên, điều quan trọng là xác định sớm các trở ngại tiềm năng đối với điều trị để tránh thất bại hoặc điều trị không thành công. Việc thường xuyên xin phản hồi từ bệnh nhân giúp giảm tình trạng tuân thủ quá mức và giúp đưa bệnh nhân vào một cách tiếp cận điều trị cộng tác và chủ động. Là một phần của nỗ lực cộng tác này, điều quan trọng là hỏi bệnh nhân xem họ có nhận thấy trở ngại tiềm năng nào đối với điều trị hay không. Các rào cản có thể bao gồm khó khăn hậu cần (tài chính, đi lại), niềm tin cá nhân (lo ngại về kỳ thọ, hiệu quả điều trị) hoặc các vấn đề liên cá nhân (gia đình không ủng hộ trị liệu).
+Không hiếm khi bệnh nhân đơn giản là đồng ý với các khuyến nghị của chuyên gia. Tuy nhiên, điều quan trọng là xác định sớm các trở ngại tiềm năng đối với điều trị để tránh thất bại hoặc điều trị không thành công. Việc thường xuyên xin phản hồi từ bệnh nhân giúp giảm tình trạng tuân thủ quá mức và giúp đưa bệnh nhân vào một cách tiếp cận điều trị cộng tác và chủ động. Là một phần của nỗ lực cộng tác này, điều quan trọng là hỏi bệnh nhân xem họ có nhận thấy trở ngại tiềm năng nào đối với điều trị hay không. Các rào cản có thể bao gồm khó khăn hậu cần (tài chính, đi lại), niềm tin cá nhân (lo ngại về kỳ thị, hiệu quả điều trị) hoặc các vấn đề liên cá nhân (gia đình không ủng hộ trị liệu).
 
 *(tr. 29)*
 
@@ -612,9 +612,9 @@ Persons, J.B. & Tompkins, M.A. Cognitive-behavioral case formulation. In Ells T.
 
 ### Văn hóa là gì, và tại sao nó quan trọng trong bCBT?
 
-Văn hóa định nghĩa "cách thức hiện hữu" cụ thể của mỗi cá nhân, được hình thành bởi sự giao thoa giữa bản sắc và các trải nghiệm đã sống của họ. Văn hóa ảnh hưởng đến hành vi của chúng ta và tác động đến lựa chọn lối sống, đó là lý do nó là một yếu tố quan trọng trong tâm lý trị liệu và các mối quan hệ trị liệu. Không chỉ nhà chuyên gia nên nhận thức về các nền văn hóa độc đáo của bệnh nhân, mà họ còn nên cân nhắc văn hóa của chính mình để hình thành các mối quan hệ trị liệu chân thành và hiệu quả.
+Văn hóa định nghĩa "cách thức hiện hữu" cụ thể của mỗi cá nhân, được hình thành bởi sự giao thoa giữa bản sắc và các trải nghiệm đã sống của họ. Văn hóa ảnh hưởng đến hành vi của chúng ta và tác động đến lựa chọn lối sống, đó là lý do nó là một yếu tố quan trọng trong tâm lý trị liệu và các mối quan hệ trị liệu. Chuyên gia cần hiểu bối cảnh văn hóa riêng của bệnh nhân, đồng thời xem xét văn hóa của chính mình để xây dựng mối quan hệ trị liệu chân thành và hiệu quả.
 
-Sự nhận diện và trân trọng văn hóa bắt đầu từ việc hiểu về chủng tộc, tuổi tác và giới tính của một cá nhân; tuy nhiên, văn hóa đi sâu hơn nhiều. Mặc dù hai cá nhân có thể có những dấu hiệu vật lý về văn hóa giống nhau, những trải nghiệm quá khứ và các hình thức văn hóa không nhìn thấy có thể tạo ra khác biệt. Ví dụ, hai người đàn ông Mỹ gốc Mexico có thể trông giống nhau và thậm chí cùng nhóm tuổi. Tuy nhiên, họ có thể lớn lên với các tôn giáo khác nhau, trong các nhóm kinh tế - xã hội khác nhau, một người chỉ có bố một mẹ đẻ và người kia có hai người cha mẹ cùng bà nội sống chung.
+Sự nhận diện và trân trọng văn hóa bắt đầu từ việc hiểu về chủng tộc, tuổi tác và giới tính của một cá nhân; tuy nhiên, văn hóa đi sâu hơn nhiều. Mặc dù hai cá nhân có thể có những dấu hiệu vật lý về văn hóa giống nhau, những trải nghiệm quá khứ và các hình thức văn hóa không nhìn thấy có thể tạo ra khác biệt. Ví dụ, hai người đàn ông Mỹ gốc Mexico có thể trông giống nhau và thậm chí cùng nhóm tuổi. Tuy nhiên, họ có thể lớn lên với các tôn giáo khác nhau, trong các nhóm kinh tế - xã hội khác nhau, một người lớn lên cùng cha đơn thân, còn người kia sống cùng cả cha mẹ và bà.
 
 *(tr. 33)*
 
@@ -622,7 +622,7 @@ Sự nhận diện và trân trọng văn hóa bắt đầu từ việc hiểu v
 
 | Yếu tố nhận diện văn hóa | Định nghĩa | Ví dụ chọn lọc |
 |---|---|---|
-| Chủng tộc | Các phân loại do con người tạo ra dựa trên sinh học và đặc điểm thể chất, thường là màu da, đường nét khuôn mặt và kiểu tóc | Người da trắng, người da đen, người châu Á, người bản đảo Hawaii/Thái Bình Dương, người Mỹ bản địa/Alaska |
+| Chủng tộc | Các phân loại do con người tạo ra dựa trên sinh học và đặc điểm thể chất, thường là màu da, đường nét khuôn mặt và kiểu tóc | Người da trắng, người da đen, người châu Á, người Hawaii bản địa/người các đảo Thái Bình Dương, người Mỹ bản địa/Alaska |
 | Sắc tộc | Phân loại các phân chia lớn về con người dựa trên truyền thống văn hóa và quốc tịch, thường là sự kết hợp của dòng dõi và phong tục | Người Mỹ gốc Phi, người Mỹ gốc Ý, Latinx/Hispanic, người Mỹ bản địa, người Mỹ gốc Mexico |
 | Quốc tịch | Trạng thái thuộc về một quốc gia, thường được xác định bởi nơi sinh hoặc tình trạng công dân | Người Mỹ, người Mexico, người Trung Quốc, người Ethiopia, người Đức, người Ấn Độ |
 | Tuổi/Thế hệ | Phân loại một nhóm người trong cùng một nhóm tuổi sinh thể hiện những giá trị tương tự, do trải nghiệm toàn cầu chung | Thế hệ Z, Millennials, Thế hệ X, Thế hệ Baby Boomers |
@@ -631,7 +631,7 @@ Sự nhận diện và trân trọng văn hóa bắt đầu từ việc hiểu v
 | Xu hướng tình dục | Mô tả sức hút tình cảm hoặc tình dục đối với người khác | Đồng tính luyến tính, Đồng tính: Gay & Lesbian, Song tính, Queer, Vô tính, Pansexual |
 | Tình trạng kinh tế - xã hội | Phân loại vị thế xã hội được đo bằng trình độ giáo dục, thu nhập và nghề nghiệp, dẫn đến khả năng tiếp cận các nguồn lực | Thượng lưu, Trung lưu trên, Trung lưu, Lao động, Hạ lưu |
 | Tôn giáo | Niềm tin vào một vị thần hoặc các thần, gắn với một hệ thống đức tin và thờ phượng | Kitô giáo, Hồi giáo, Do Thái giáo, Ấn Độ giáo, Phật giáo, Không tôn giáo |
-| Khuyết tật | Tình trạng thể chất hoặc tinh thần giới hạn khả năng vận động, giác quan hoặc hoạt động của một người, dù hữu hình hay vô hình | Mù lòa, Điếc, Rối loạn phổ tự kỵ, Sao điã, Chấn thương não, Khuyết tật thể chất, Đau mạn tính, Bệnh tâm thần |
+| Khuyết tật | Tình trạng thể chất hoặc tinh thần giới hạn khả năng vận động, giác quan hoặc hoạt động của một người, dù hữu hình hay vô hình | Mù lòa, Điếc, Rối loạn phổ tự kỷ, Sa sút trí tuệ, Chấn thương não, Khuyết tật thể chất, Đau mạn tính, Bệnh tâm thần |
 | Ngôn ngữ | Các phương thức giao tiếp đặc thù được các nhóm hoặc cộng đồng người sử dụng | Tiếng Anh, Tiếng Hindi, Tiếng Ả Rập, Tiếng Quan Thoại, Tiếng Tây Ban Nha, Tiếng Zulu, Ngôn ngữ ký hiệu Mỹ, Chữ Braille |
 | Nơi cư trú | Vị trí hoặc tình trạng hiện tại và trong quá khứ của nơi ở chính của cá nhân | Đô thị, Nông thôn, Vô gia cư, Ngoại ô, Nhà ở giá rẻ, Nhà ở tạm |
 
@@ -652,11 +652,11 @@ Nhiều mô hình giải thích cách văn hóa phát triển theo thời gian. 
 
 | Giai đoạn | Nhóm thiểu số | Nhóm đa số |
 |---|---|---|
-| **Giai đoạn I. Đồng thuận (Tất cả)** | Mọi người "đồng thuận" với xã hội đa số để bắt chước cách đa số hành xử, nói, mặc và tin tưởng, bởi vì đa số được cảm nhận là tích cực. | |
-| **Giai đoạn II. Bất đồng** | Nhóm thiểu số nhận ra chủng tộc hoặc giới tính của họ có thể khiến họ không được hưởng lợi ích của nhóm đa số. Họ bắt đầu nhìn thấy rằng chủng tộc và giới tính có thể đang ảnh hưởng đến mình. | Nhóm đa số có thể giảm nhẹ các nhận xét hoặc hành động chỉ ra rằng chủng tộc và giới tính vẫn còn tồn tại. Nó cảm thấy thiểu số nên giống mình hơn hoặc coi nhẹ tác động của vị thế thiểu số. |
-| **Giai đoạn III. Hấp thụ** | Do tác động của chủng tộc và giới tính, các thành viên nhóm thiểu số bắt đầu cảm thấy những cảm xúc tiêu cực đối với nhóm đa số. | Các thành viên nhóm đa số có thể cảm thấy chủng tộc và giới tính không tồn tại và có thể bộc lộ các niềm tin về "phân biệt chủng tộc ngược" hoặc "phân biệt giới tính ngược". |
-| **Giai đoạn IV. Tiền lộ** | Cơn giận đối với nhóm đa số khiến các nhóm thiểu số chỉ liên kết với nhóm mình thuộc về, tránh tiếp xúc với đa số. | Khi các giả định của nhóm đa số về thiểu số bị chứng minh là sai, nhóm đa số có thể cảm thấy tội lỗi và xấu hổ về việc cuộc sống của thiểu số khó khăn đến mức nào. Nó cũng có thể cảm thấy bực bội với các thành viên khác trong chính nhóm của mình không đồng thuận. |
-| **Giai đoạn V. Nội tâm hóa** | Các nhóm thiểu số nhận ra rằng có những đặc điểm tiêu cực về người của chính họ và rằng không phải mọi thành viên của nhóm đa số đều là kẻ thù. Họ bắt đầu thấy rằng chủng tộc và giới tính có thể được chống lại. | Các thành viên nhóm đa số bắt đầu hiểu về đặc quyền của mình và cách đặc quyền đó tiếp tục mang lại lợi ích cho họ. |
+| **Giai đoạn I. Tuân theo (Conformity; cả hai nhóm)** | Mọi người "đồng thuận" với xã hội đa số để bắt chước cách đa số hành xử, nói, mặc và tin tưởng, bởi vì đa số được cảm nhận là tích cực. | |
+| **Giai đoạn II. Bất hòa (Dissonance) / Chấp nhận (Acceptance)** | Nhóm thiểu số nhận ra chủng tộc hoặc giới tính của họ có thể khiến họ không được hưởng lợi ích của nhóm đa số. Họ bắt đầu nhìn thấy rằng chủng tộc và giới tính có thể đang ảnh hưởng đến mình. | Nhóm đa số có thể giảm nhẹ các nhận xét hoặc hành động chỉ ra rằng phân biệt chủng tộc và phân biệt giới tính vẫn còn tồn tại. Nó cảm thấy thiểu số nên giống mình hơn hoặc coi nhẹ tác động của vị thế thiểu số. |
+| **Giai đoạn III. Đắm mình (Immersion) / Kháng cự (Resistance)** | Do tác động của phân biệt chủng tộc và phân biệt giới tính, các thành viên nhóm thiểu số bắt đầu cảm thấy những cảm xúc tiêu cực đối với nhóm đa số. | Các thành viên nhóm đa số có thể cảm thấy phân biệt chủng tộc và phân biệt giới tính không tồn tại và có thể bộc lộ các niềm tin về "phân biệt chủng tộc ngược" hoặc "phân biệt giới tính ngược". |
+| **Giai đoạn IV. Thoát khỏi sự đắm mình (Emersion) / Rút lui (Retreat)** | Cơn giận đối với nhóm đa số khiến các nhóm thiểu số chỉ liên kết với nhóm mình thuộc về, tránh tiếp xúc với đa số. | Khi các giả định của nhóm đa số về thiểu số bị chứng minh là sai, nhóm đa số có thể cảm thấy tội lỗi và xấu hổ về việc cuộc sống của thiểu số khó khăn đến mức nào. Nó cũng có thể cảm thấy bực bội với các thành viên khác trong chính nhóm của mình không đồng thuận. |
+| **Giai đoạn V. Nội tâm hóa (Internalization) / Hình thành nhận thức mới (Emergence)** | Các nhóm thiểu số nhận ra rằng có những đặc điểm tiêu cực về người của chính họ và rằng không phải mọi thành viên của nhóm đa số đều là kẻ thù. Họ bắt đầu thấy rằng có thể chống lại sự phân biệt chủng tộc và phân biệt giới tính. | Các thành viên nhóm đa số bắt đầu hiểu về đặc quyền của mình và cách đặc quyền đó tiếp tục mang lại lợi ích cho họ. |
 | **Giai đoạn VI. Nhận thức tích hợp (Tất cả)** | Các thành viên của cả nhóm đa số và nhóm thiểu số đều xác định tích cực về bản sắc văn hóa/chủng tộc của chính mình và công nhận các khía cạnh khác của cả bản sắc của mình lẫn của người khác. | |
 
 *(tr. 36)*
@@ -722,7 +722,7 @@ Mặc dù chuyên gia là chuyên gia về sức khỏe tâm thần và điều 
 
 ### ĐÁNH GIÁ VĂN HÓA CỦA CHUYÊN GIA
 
-Ngoài các cân nhắc về văn hóa của bệnh nhân, hãy cân nhắc các trải nghiệm văn hóa của chính bạn. Mọi cá nhân đều có những trải nghiệm và bối cảnh độc đáo có thể khác với người khác. Việc đánh giá trải nghiệm văn hóa và hành vi quá khứ của chính bạn sẽ cung cấp thông tin về cách bạn có thể tương tác với bệnh nhân có bối cảnh khác nhau. Trải nghiệm cá nhân góp phần tạo ra các thành kiến rõ ràng và ẩn dụ, vốn ảnh hưởng đến cách cá nhân tương tác với người khác.
+Ngoài các cân nhắc về văn hóa của bệnh nhân, hãy cân nhắc các trải nghiệm văn hóa của chính bạn. Mọi cá nhân đều có những trải nghiệm và bối cảnh độc đáo có thể khác với người khác. Việc đánh giá trải nghiệm văn hóa và hành vi quá khứ của chính bạn sẽ cung cấp thông tin về cách bạn có thể tương tác với bệnh nhân có bối cảnh khác nhau. Trải nghiệm cá nhân góp phần tạo ra các thành kiến tường minh và ngầm ẩn, vốn ảnh hưởng đến cách cá nhân tương tác với người khác.
 
 *(tr. 38)*
 
@@ -730,14 +730,14 @@ Ngoài các cân nhắc về văn hóa của bệnh nhân, hãy cân nhắc các
 
 Sự tương tác của hai nền văn hóa thường dẫn đến khác biệt văn hóa. Trong điều kiện lý tưởng, khác biệt văn hóa tạo ra cơ hội cho các cá nhân tìm hiểu về văn hóa của nhau, chỉ ra những điểm chung trong các trải nghiệm văn hóa chung, và phát triển nhận thức về những trải nghiệm khác nhau. Tuy nhiên, khác biệt văn hóa cũng có thể dẫn đến những trải nghiệm và kết quả tiêu cực, chẳng hạn như phân biệt đối xử, khuôn mẫu, và bất công. Chuyên gia và bệnh nhân mang theo trải nghiệm đã sống của chính mình vào mối quan hệ trị liệu, nhưng điều quan trọng là phải làm gương những hành vi để ý đến khác biệt văn hóa. Đây có thể là lần đầu tiên bệnh nhân được giới thiệu về khái niệm khác biệt văn hóa, và do đó các kết quả tiêu cực có thể hướng về phía bạn. Giống như bệnh nhân có thể bị ảnh hưởng tiêu cực khi văn hóa không được thừa nhận, bạn với tư cách là chuyên gia cũng có thể bị phân biệt đối xử hoặc bị áp đặt khuôn mẫu.
 
-Cả bạn và bệnh nhân của bạn đều có thể trải qua phân biệt đối xử. Phân biệt đối xử là việc đối xử sai với các cá nhân dựa trên các quan niệm xã hội hoặc cá nhân cho rằng một khía cạnh nào đó trong văn hóa của họ kém hơn. Phân biệt đối xử có thể là trực tiếp, chẳng hạn như chủng tộc và giới tính lộ liễu, hoặc gián tiếp, chẳng hạn như vi phạm vi mô (microaggressions). Vi phạm vi mô là những hành vi hoặc sự xúc phạm cố ý hoặc vô tình nhắm vào người khác, thể hiện sự kém cỏi, thù địch hoặc miệt thị xã hội. Ví dụ, một giáo viên nói với phụ huynh của một học sinh người Mỹ gốc Phi rằng cô bé ấy "rất ấn tượng và lễ phép" có thể là một vi phạm vi mô vô tình. Mặc dù giáo viên đang cố khen học sinh, giáo viên có thể đang vi phạm vi mô bởi khuôn mẫu xã hội tiềm ẩn rằng nếu không có điều đó thì học sinh người Mỹ gốc Phi sẽ thể hiện khác. Cả chuyên gia và bệnh nhân đều nên để ý đến khả năng xảy ra vi phạm vi mô và thảo luận về bất kỳ sự cố nào xảy ra một cách rõ ràng nhất có thể tại thời điểm đó. Nhận thức về các thành kiến rõ ràng và ẩn dụ được trình bày ở Bảng 5.3 có thể giúp ngăn chặn vi phạm vi mô và phân biệt đối xử xảy ra.
+Cả bạn và bệnh nhân của bạn đều có thể trải qua phân biệt đối xử. Phân biệt đối xử là việc đối xử sai với các cá nhân dựa trên các quan niệm xã hội hoặc cá nhân cho rằng một khía cạnh nào đó trong văn hóa của họ kém hơn. Phân biệt đối xử có thể là trực tiếp, chẳng hạn như chủng tộc và giới tính lộ liễu, hoặc gián tiếp, chẳng hạn như vi phạm vi mô (microaggressions). Vi phạm vi mô là những hành vi hoặc sự xúc phạm cố ý hoặc vô tình nhắm vào người khác, thể hiện sự kém cỏi, thù địch hoặc miệt thị xã hội. Ví dụ, một giáo viên nói với phụ huynh của một học sinh người Mỹ gốc Phi rằng cô bé ấy "rất ấn tượng và lễ phép" có thể là một vi phạm vi mô vô tình. Mặc dù giáo viên đang cố khen học sinh, giáo viên có thể đang vi phạm vi mô bởi khuôn mẫu xã hội tiềm ẩn rằng nếu không có điều đó thì học sinh người Mỹ gốc Phi sẽ thể hiện khác. Cả chuyên gia và bệnh nhân đều nên để ý đến khả năng xảy ra vi phạm vi mô và thảo luận về bất kỳ sự cố nào xảy ra một cách rõ ràng nhất có thể tại thời điểm đó. Nhận thức về các thành kiến tường minh và ngầm ẩn được trình bày ở Bảng 5.3 có thể giúp ngăn chặn vi phạm vi mô và phân biệt đối xử xảy ra.
 
-### Bảng 5.3. Ví dụ về thành kiến rõ ràng và ẩn dụ
+### Bảng 5.3. Ví dụ về thành kiến tường minh và ngầm ẩn
 
 | Loại | Định nghĩa | Ví dụ chung | Ví dụ trong tâm lý trị liệu |
 |---|---|---|---|
-| **Thành kiến rõ ràng** | *Định nghĩa:* Thái độ và niềm tin mà chúng ta có về một người hoặc nhóm ở mức ý thức. Cá nhân nhận thức được thành kiến này và thể hiện trực tiếp. | • Một người quản lý chọn không phỏng vấn một ứng viên sau khi thấy ứng viên có tóc dreadlocks. Người quản lý cảm thấy tóc dreadlocks cho thấy anh ta sẽ không phải là một nhân viên tốt hoặc không hợp với văn hóa công ty.<br>• Một bệnh nhân nam chọn không làm việc với bất kỳ chuyên gia nữ nào vì anh ta cho rằng tất cả họ đều phê phán, thiếu năng lực và không ích lợi.<br>• Giả định một người phụ nữ làm việc ở bệnh viện là y tá thay vì bác sĩ.<br>• Một người da trắng hỏi một người Latinx sinh ra ở đâu, bởi vì cô giả định hầu hết người Latinx không phải là công dân Hoa Kỳ. | • Một chuyên gia nữ chọn chuyển bệnh nhân chuyển giới sang đồng nghiệp LGBT của mình, bởi vì cô giả định mình không thể hiểu nhu cầu của bệnh nhân. Cô giả định các mối quan tâm trình bày của bệnh nhân sẽ gắn với việc là chuyển giới.<br>• Một chuyên gia nam bỏ qua các câu hỏi về sang chấn tình dục trong quân đội khi đánh giá một cựu chiến binh nam. Anh ta giả định chỉ có cựu chiến binh nữ mới trải qua sang chấn tình dục trong quân đội.<br>• Một chuyên gia da trắng thân thiện hơn với bệnh nhân da trắng so với bệnh nhân người màu.<br>• Tỏ ra lo lắng hoặc buồn khi một bệnh nhân nữ trung niên nói cô độc thân và không có con, giả định rằng việc độc thân sẽ góp phần vào trạng thái cảm xúc tiêu cực. |
-| **Thành kiến ẩn dụ** | *Định nghĩa:* Thái độ và niềm tin mà chúng ta có về một người hoặc nhóm ở mức vô thức. Cá nhân không nhận thức được thành kiến này và thể hiện một cách tiềm ẩn. | | |
+| **Thành kiến tường minh (Explicit bias)** | *Định nghĩa:* Thái độ và niềm tin mà chúng ta có về một người hoặc nhóm ở mức ý thức. Cá nhân nhận thức được thành kiến này và thể hiện trực tiếp. | • Một người quản lý chọn không phỏng vấn một ứng viên sau khi thấy ứng viên có tóc dreadlocks. Người quản lý cảm thấy tóc dreadlocks cho thấy anh ta sẽ không phải là một nhân viên tốt hoặc không hợp với văn hóa công ty.<br>• Một bệnh nhân nam chọn không làm việc với bất kỳ chuyên gia nữ nào vì anh ta cho rằng tất cả họ đều phê phán, thiếu năng lực và không ích lợi.<br>• Giả định một người phụ nữ làm việc ở bệnh viện là y tá thay vì bác sĩ.<br>• Một người da trắng hỏi một người Latinx sinh ra ở đâu, bởi vì cô giả định hầu hết người Latinx không phải là công dân Hoa Kỳ. | • Một chuyên gia nữ chọn chuyển bệnh nhân chuyển giới sang đồng nghiệp LGBT của mình, bởi vì cô giả định mình không thể hiểu nhu cầu của bệnh nhân. Cô giả định các mối quan tâm trình bày của bệnh nhân sẽ gắn với việc là chuyển giới.<br>• Một chuyên gia nam bỏ qua các câu hỏi về sang chấn tình dục trong quân đội khi đánh giá một cựu chiến binh nam. Anh ta giả định chỉ có cựu chiến binh nữ mới trải qua sang chấn tình dục trong quân đội.<br>• Một chuyên gia da trắng thân thiện hơn với bệnh nhân da trắng so với bệnh nhân người màu.<br>• Tỏ ra lo lắng hoặc buồn khi một bệnh nhân nữ trung niên nói cô độc thân và không có con, giả định rằng việc độc thân sẽ góp phần vào trạng thái cảm xúc tiêu cực. |
+| **Thành kiến ngầm ẩn (Implicit bias)** | *Định nghĩa:* Thái độ và niềm tin mà chúng ta có về một người hoặc nhóm ở mức vô thức. Cá nhân không nhận thức được thành kiến này và thể hiện một cách tiềm ẩn. | | |
 
 *(tr. 39)*
 
@@ -755,7 +755,7 @@ Thảo luận góc nhìn của bệnh nhân về trị liệu và bất kỳ rà
 *(tr. 40)*
 
 - "Trị liệu có thể khó đối với bạn như thế nào? Những rào cản nào bạn đã gặp phải khi đưa ra quyết định tìm kiếm sự giúp đỡ? Chúng ta có thể cùng làm việc để ngăn chặn mọi rào cản trong tương lai ra sao?"
-- "Thời gian chúng ta ở bên nhau sẽ ngắn; trước đây bạn đã xử lý những mối quan hệ ngắn ngắi với những người khác mà bạn từng gần gũi ra sao?"
+- "Thời gian chúng ta ở bên nhau sẽ ngắn; trước đây bạn đã xử lý những mối quan hệ ngắn ngủi với những người khác mà bạn từng gần gũi ra sao?"
 
 Khám phá văn hóa của bệnh nhân có thể khó thực hiện trong trị liệu có giới hạn thời gian. Thường thì một chuyên gia bCBT có thể cảm thấy căng thẳng giữa việc bám sát giao thức trị liệu bCBT và việc cung cấp cho bệnh nhân đủ thời gian để mở rộng về trải nghiệm và các mối quan tâm của họ. Tuy nhiên, hầu hết các giao thức đều nhấn mạnh tầm quan trọng của việc xây dựng sự thân thiện; và việc giải quyết văn hóa có thể giúp bạn xây dựng liên minh trị liệu này. Sự "cân bằng" chính xác giữa việc lắng nghe/đánh giá và hình thành một mối quan hệ trị liệu mạnh mẽ, với thời gian cần thiết để triển khai các can thiệp kỹ thuật/hướng vào kỹ năng, sẽ phụ thuộc vào nhiều yếu tố, bao gồm nhu cầu của bệnh nhân, thời lượng điều trị, và khả năng của chuyên gia trong việc nhanh chóng và hiệu quả hình thành một mối quan hệ mạnh mẽ trong khi duy trì trọng tâm vào các kỹ thuật chủ động, hướng vào kỹ năng.
 
@@ -790,7 +790,7 @@ Chuyên gia sử dụng ngôn ngữ trong quá trình điều trị dựa trên 
 
 ### CÂN NHẮC MÃ CHẨN ĐOÁN V KHI CHẨN ĐOÁN.
 
-*Sách chẩn đoán và thống kê, phiên bản thứ năm* (Diagnostic & Statistical Manual, Fifth Edition) bao gồm các chẩn đoán phù hợp cho bệnh nhân khi các chẩn đoán tâm thần bệnh truyền thống không phù hợp. Nhận thức về ảnh hưởng của văn hóa có thể dẫn đến việc cân nhắc các chẩn đoán này, và chúng thường giảm kỳ thọ liên quan đến việc nhận một chẩn đoán mang tính lâm sàng hơn. Các chẩn đoán này được gọi là "các tình trạng khác có thể là trọng tâm của sự chú ý lâm sàng" và được gọi là "Mã V" trong ICD-9-CM và "Mã Z" trong ICD-10-CM. Một số chẩn đoán bao gồm:
+*Sách chẩn đoán và thống kê, phiên bản thứ năm* (Diagnostic & Statistical Manual, Fifth Edition) bao gồm các chẩn đoán phù hợp cho bệnh nhân khi các chẩn đoán tâm thần bệnh truyền thống không phù hợp. Nhận thức về ảnh hưởng của văn hóa có thể dẫn đến việc cân nhắc các chẩn đoán này, và chúng thường giảm kỳ thị liên quan đến việc nhận một chẩn đoán mang tính lâm sàng hơn. Các chẩn đoán này được gọi là "các tình trạng khác có thể là trọng tâm của sự chú ý lâm sàng" và được gọi là "Mã V" trong ICD-9-CM và "Mã Z" trong ICD-10-CM. Một số chẩn đoán bao gồm:
 
 **Vấn đề quan hệ**
 - Vấn đề quan hệ cha mẹ – con cái
@@ -862,7 +862,7 @@ Dịch vụ sức khỏe tâm thần từ xa có thể được sử dụng hi�
 
 ### Khi nào? (Chỉ định / Chống chỉ định)
 
-Những tiến bộ công nghệ và việc tích hợp sau đó vào các dịch vụ chăm sóc sức khỏe đã làm cho việc cung cấp chăm sóc sức khỏe tâm thần từ xa trở nên dễ tiếp cận đối với các nhóm dân bị phục vị và thiệt thòi. Các dịch vụ sức khỏe tâm thần từ xa giúp giảm thiểu các rào cản khiến bệnh nhân không thể tiếp cận chăm sóc khi họ cần (xem Hình 6.1). Khi các phương pháp trị liệu trực tiếp truyền thống không khả dụng hoặc không thể tiếp cận được, các phương thức điều trị thay thế có thể phù hợp với những cá nhân thường xuyên đi công tác, những người phục vụ trong thời gian triển khai quân sự, và những người có lịch làm việc không ổn định.
+Những tiến bộ công nghệ và việc tích hợp sau đó vào các dịch vụ chăm sóc sức khỏe đã làm cho việc cung cấp chăm sóc sức khỏe tâm thần từ xa trở nên dễ tiếp cận đối với các nhóm dân cư chưa được phục vụ đầy đủ và có hoàn cảnh bất lợi. Các dịch vụ sức khỏe tâm thần từ xa giúp giảm thiểu các rào cản khiến bệnh nhân không thể tiếp cận chăm sóc khi họ cần (xem Hình 6.1). Khi các phương pháp trị liệu trực tiếp truyền thống không khả dụng hoặc không thể tiếp cận được, các phương thức điều trị thay thế có thể phù hợp với những cá nhân thường xuyên đi công tác, những người phục vụ trong thời gian triển khai quân sự, và những người có lịch làm việc không ổn định.
 
 ### Hình 6.1. Các rào cản đối với việc tiếp cận chăm sóc sức khỏe tâm thần
 
@@ -873,7 +873,7 @@ chăm sóc sức khỏe tâm thần
         ├── Khó khăn về giao thông
         ├── Lịch làm việc
         ├── Lịch học (trẻ em)
-        ├── Kỳ thọ về sức khỏe tâm thần
+        ├── Sự kỳ thị về sức khỏe tâm thần
         ├── Thời gian di chuyển
         └── Khoảng cách
 ```
@@ -888,7 +888,7 @@ Bệnh nhân có thể được đề nghị nhiều phương thức sức khỏ
 
 - **Nhóm tuổi:** Nghiên cứu đã được thực hiện về sức khỏe tâm thần từ xa với tất cả các nhóm tuổi. Chuyên gia nên xác định liệu bệnh nhân có thể sử dụng hiệu quả một phương thức sức khỏe tâm thần từ xa mong muốn thông qua các cuộc trò chuyện trực tiếp với bệnh nhân về tính chấp nhận được và khả thi. Thỉnh thoảng, bệnh nhân thuộc các nhóm tuổi khác nhau (ví dụ: người lớn tuổi) có thể cần một số hướng dẫn về cách sử dụng các phương thức khác nhau. Thông thường, bệnh nhân trẻ có nhiều khả năng mong muốn điều trị dựa trên công nghệ hơn. Tuy nhiên, bệnh nhân thuộc mọi nhóm tuổi đều có thể được hướng dẫn về cách sử dụng công nghệ cho việc điều trị.
 - **Nhóm rủi ro cao:** Những mối quan tâm lâm sàng phát sinh khi cung cấp sức khỏe tâm thần từ xa cho bệnh nhân thừa nhận có ý nghĩ tự sát hiện tại hoặc sử dụng chất. Đối với bệnh nhân có ý nghĩ tự sát trong quá khứ, hãy cân nhắc mức độ nguy cơ tự sát, thời gian đã trôi qua kể từ đợt ý nghĩ tự sát được báo cáo gần nhất, và số lần các đợt trước đó khi quyết định về tính thích đáng của sức khỏe tâm thần từ xa. Bệnh nhân rủi ro cao trong khủng hoảng thường cần các cách tiếp cận điều trị tập trung và chuyên sâu, điều mà có thể khiến trị liệu hằng tuần không phù hợp. Tuy nhiên, các phương thức chăm sóc từ xa có thể là một yếu tố quan trọng của một cách tiếp cận điều trị rộng hơn bao gồm sự pha trộn của các lịch hẹn trực tiếp và ảo. Cuối cùng, quyết định sử dụng sức khỏe tâm thần từ xa với bệnh nhân rủi ro cao nên dựa trên chuyên môn lâm sàng; và luôn cần xác định rõ một kế hoạch khẩn cấp (ví dụ: liên hệ khẩn cấp, có sự tham gia của gia đình và bạn bè).
-- **Bệnh nhân mắc bệnh tâm thần nặng:** Sức khỏe tâm thần từ xa có thể được thực hiện với bệnh nhân đã được chẩn đoán bệnh tâm thần nặng. Tuy nhiên, bệnh nhân không tuân thủ thuốc tâm thần hoặc các khuyến nghị điều trị khác có thể không phù hợp với điều trị sức khỏe tâm thần từ xa. Khoảng cách có thể tạo ra rủi ro đạo đức trong việc bảo đảm an toàn cho bệnh nhân. Tương tự như bệnh nhanh tự sát rủi ro cao, việc sử dụng các quy trình sức khỏe tâm thần từ xa cho những người mắc bệnh tâm thần nặng có thể hiệu quả nhất khi là một phần của một kế hoạch điều trị liên ngành.
+- **Bệnh nhân mắc bệnh tâm thần nặng:** Sức khỏe tâm thần từ xa có thể được thực hiện với bệnh nhân đã được chẩn đoán bệnh tâm thần nặng. Tuy nhiên, bệnh nhân không tuân thủ thuốc tâm thần hoặc các khuyến nghị điều trị khác có thể không phù hợp với điều trị sức khỏe tâm thần từ xa. Khoảng cách có thể tạo ra rủi ro đạo đức trong việc bảo đảm an toàn cho bệnh nhân. Tương tự như bệnh nhân có nguy cơ tự sát cao, việc sử dụng các quy trình sức khỏe tâm thần từ xa cho những người mắc bệnh tâm thần nặng có thể hiệu quả nhất khi là một phần của một kế hoạch điều trị liên ngành.
 - **Dân số nông thôn hoặc ngoài tiểu bang:** Sức khỏe tâm thần từ xa là một lựa chọn tối ưu cho các nhóm dân nông thôn không có khả năng tiếp cận điều trị. Tuy nhiên, các tiểu bang khác nhau có quy định riêng về việc cung cấp điều trị xuyên biên giới tiểu bang, điều cần được cân nhắc.
 - **Điều trị dựa trên phơi nhiễm:** Các dịch vụ sức khỏe tâm thần từ xa có thể làm tăng hiệu quả điều trị cho các rối loạn liên quan đến lo âu và chấn thương tâm thần. Bệnh nhân có thể sử dụng công nghệ trong môi trường của họ, cho phép bạn hướng dẫn họ thực hiện các bài tập phơi nhiễm phù hợp.
 - **Nhóm né tránh điều trị:** Các lựa chọn sức khỏe tâm thần từ xa thu hút được những bệnh nhân có thể nếu không sẽ không sử dụng trị liệu. Tuy nhiên, các lựa chọn chăm sóc này có thể củng cố tránh né và giới hạn tiến bộ của bệnh nhân trong điều trị. Hãy sử dụng sự phán đoán lâm sàng của bạn để xác định liệu một bệnh nhân có mức độ tránh né cao hoặc động lực thấp có phù hợp với sức khỏe tâm thần từ xa hay không trong suốt quá trình điều trị.
@@ -927,7 +927,7 @@ Các chuyên gia chăm sóc từ xa tiềm năng được khuyến nghị mạnh
 | **Cấp phép và vấn đề quy định theo tiểu bang** | - Hạn chế cấp phép của tiểu bang nơi dịch vụ sẽ được cung cấp<br>- Yêu cầu cấp phép của tiểu bang để cung cấp dịch vụ chăm sóc từ xa<br>- Các quy định cụ thể của tiểu bang về việc cung cấp dịch vụ chăm sóc từ xa |
 | **Vấn đề công nghệ** | - Thuộc tính và hoạt động cơ bản của các hệ thống viễn thông khác nhau (ví dụ: internet và DSL)<br>- Điểm mạnh và hạn chế của các thiết bị khác nhau (ví dụ: thiết bị cắm là chạy, thiết bị đặt trên bàn, và hệ thống hội nghị trực tuyến di động)<br>- Tiêu chuẩn chấp nhận tối thiểu về video (15–18 khung hình/giây) và chất lượng âm thanh<br>- Cách xử lý khi thiết bị và viễn thông gặp sự cố<br>- Sự hiểu biết của bệnh nhân về cách sử dụng, yêu cầu cài đặt, lợi ích và hạn chế của các công nghệ viễn thông liên quan |
 | **Vấn đề đạo đức** | - Cách truyền đạt thông tin chuyên môn và đào tạo cho các bệnh nhân chăm sóc từ xa tiềm năng<br>- Phương pháp thu thập sự đồng ý có hiểu biết trong chăm sóc từ xa<br>- Các vấn đề bảo mật phải được giải quyết khi cung cấp chăm sóc từ xa<br>- Các chiến lược để bảo đảm tính bảo mật và riêng tư khi cung cấp chăm sóc từ xa |
-| **Vấn đề quan hệ nghề nghiệp** | - Thông số thực hành cho chăm sóc từ xa (ví dụ: độ dài phiên, quy trình xử lý tín hiệu kỹ thuật kém, thời gian chờ trước khi coi bệnh nhân là "không đến", lưu hồ sơ, v.v.)<br>- Thảo luận các vấn đề thanh toán với bệnh nhân chăm sóc từ xa và/hoặc các công ty bảo hiểm bên thứ ba<br>- Các yêu cầu lưu hồ sơ khi cung cấp dịch vụ chăm sóc từ xa<br>- Nghĩa vụ báo cáo (ví dụ: nghĩa vụ cảnh báo) khi cung cấp dịch vụ chăm sóc từ xa<br>- Cách xử lý các tình huống có khả năng tự làm hại và/hoặc làm hại người khác<br>- Các loại thông tin nên được đưa vào một tuyên bố miễn trừ trách nhiệm cho hoạt động chăm sóc từ xa<br>- Khả năng bảo đảm hỗ trợ khẩn cấp cho bệnh nhân chăm sóc từ xa ở xa<br>- Thông tin về mạng lưới xã hội hoặc cộng đồng nơi bệnh nhân chăm sóc từ xa cư ngữ |
+| **Vấn đề quan hệ nghề nghiệp** | - Thông số thực hành cho chăm sóc từ xa (ví dụ: độ dài phiên, quy trình xử lý tín hiệu kỹ thuật kém, thời gian chờ trước khi coi bệnh nhân là "không đến", lưu hồ sơ, v.v.)<br>- Thảo luận các vấn đề thanh toán với bệnh nhân chăm sóc từ xa và/hoặc các công ty bảo hiểm bên thứ ba<br>- Các yêu cầu lưu hồ sơ khi cung cấp dịch vụ chăm sóc từ xa<br>- Nghĩa vụ báo cáo (ví dụ: nghĩa vụ cảnh báo) khi cung cấp dịch vụ chăm sóc từ xa<br>- Cách xử lý các tình huống có khả năng tự làm hại và/hoặc làm hại người khác<br>- Các loại thông tin nên được đưa vào một tuyên bố miễn trừ trách nhiệm cho hoạt động chăm sóc từ xa<br>- Khả năng bảo đảm hỗ trợ khẩn cấp cho bệnh nhân chăm sóc từ xa ở xa<br>- Thông tin về mạng lưới xã hội hoặc cộng đồng nơi bệnh nhân chăm sóc từ xa cư trú |
 | **Đào tạo cụ thể** | - Kiến thức và kỹ năng của bệnh nhân trong việc sử dụng thiết bị viễn thông<br>- Hội thảo, hội nghị đồng thuận hoặc họp khu vực về đào tạo chăm sóc từ xa chuyên nghiệp<br>- Các phát triển mới nhất về lập pháp, nghiên cứu và lâm sàng theo tài liệu tham khảo<br>- Tài liệu nghiên cứu và thực hành về chăm sóc từ xa liên quan đến bệnh nhân được phục vụ<br>- Các vấn đề khái niệm, phương pháp luận và đạo đức trong việc thực hiện đánh giá chăm sóc từ xa |
 
 *(tr. 49)*
@@ -1132,7 +1132,7 @@ Việc đánh giá tầm quan trọng và mức độ tự tin cũng quan trọn
 
 ### XỬ LÝ KHÓ KHĂN TRONG ĐẶT MỤC TIÊU
 
-Một số dấu hiệu cho thấy các mục tiêu có thể cần điều chỉnh là: triệu chứng xấu đi, không có thay đổi trong triệu chứng, bệnh nhân không hoàn thành bài tập về nhà (xem Module 10: Homework), và bệnh nhân/người cung cấp thông tin báo cáo rằng bệnh nhân không được hưởng lợi từ điều trị. Trong những trường hợp này, điều quan trọng là xem xét lại các mục tiêu ban đầu với bệnh nhân và gợi ra phản hồi về tiến bộ của trị liệu (ví dụ: "Bạn thấy điều gì hữu ích?"). Thường thì, các mục tiêu quá tham vọng cần được điều chỉnh. Trong những trường hợp này, điều quan trọng là định khung việc sửa đổi theo hướng thực hiện những bước nhỏ hướng tới sự thay đổi bền vững, chuẩn hóa sự khó khăn khi thay đổi khi bị trầm cảm hoặc lo âu, và đứng cùng phía với bệnh nhân (ví dụ: "Tôi nghĩ có lẽ tôi đã hơi đi trước một chút; hãy điều chỉnh lại những điều này một chút, để chúng có thể giúp ích nhất cho bạn"; "Có lẽ tôi đã chưa đánh giá đúng điểm này; bạn nghĩ sao về việc thêm/thay đổi/bỏ bỏ một mục tiêu?"). Việc sửa đổi mục tiêu không nên khiến bệnh nhân cảm thấy họ đã thất bại trong trị liệu. Đây là cơ hội để làm gương sự thay đổi chức năng trong response với các tình huống thay đổi.
+Một số dấu hiệu cho thấy các mục tiêu có thể cần điều chỉnh là: triệu chứng xấu đi, không có thay đổi trong triệu chứng, bệnh nhân không hoàn thành bài tập về nhà (xem Module 10: Homework), và bệnh nhân/người cung cấp thông tin báo cáo rằng bệnh nhân không được hưởng lợi từ điều trị. Trong những trường hợp này, điều quan trọng là xem xét lại các mục tiêu ban đầu với bệnh nhân và gợi ra phản hồi về tiến bộ của trị liệu (ví dụ: "Bạn thấy điều gì hữu ích?"). Thường thì, các mục tiêu quá tham vọng cần được điều chỉnh. Trong những trường hợp này, điều quan trọng là định khung việc sửa đổi theo hướng thực hiện những bước nhỏ hướng tới sự thay đổi bền vững, chuẩn hóa sự khó khăn khi thay đổi khi bị trầm cảm hoặc lo âu, và đứng cùng phía với bệnh nhân (ví dụ: "Tôi nghĩ có lẽ tôi đã hơi đi trước một chút; hãy điều chỉnh lại những điều này một chút, để chúng có thể giúp ích nhất cho bạn"; "Có lẽ tôi đã chưa đánh giá đúng điểm này; bạn nghĩ sao về việc thêm/thay đổi/bỏ một mục tiêu?"). Việc sửa đổi mục tiêu không nên khiến bệnh nhân cảm thấy họ đã thất bại trong trị liệu. Đây là cơ hội để làm gương sự thay đổi thích ứng để đáp lại các tình huống thay đổi.
 
 Nếu một bệnh nhân đang xấu đi, hãy thảo luận về bất kỳ thay đổi nào trong bối cảnh (ví dụ: mối quan hệ, công việc, giấc ngủ, tuân thủ dùng thuốc, sức khỏe thể chất) mà bệnh nhân đang trải qua. Tạo một mục tiêu mới phù hợp với điều mà bệnh nhân tin rằng đang xấu đi và điều có thể hữu ích. Tại thời điểm này, bạn cũng nên tham vấn một giám sát viên/đồng nghiệp hoặc chuyên gia khác (ví dụ: bác sĩ điều trị của bệnh nhân).
 
@@ -1172,7 +1172,7 @@ Nếu bệnh nhân không cải thiện, hãy gợi ra phản hồi của họ v
 
 - **Xác định một mức độ thay đổi.**
   - » Điều này xác định mức độ bệnh nhân nên thực hiện một hành vi cụ thể.
-  - » Để tăng cơ hội thành công của bệnh nhân, hãy đặt các mục tiêu đạt được. Nói cách khác, thường thì không hợp lý khi cố gắng làm điều gì đó mỗi ngày; và việc đặt một mục tiêu như vậy sẽ dẫn đến thất bại nếu bệnh nhân chỉ bỏ lỡ một ngày. Hoặc thay thế, hãy thảo luận mục tiêu với bệnh nhân; và bắt đầu từ những việc nhỏ. Nếu bệnh nhân thành công, họ có nhiều khả năng tiếp tục tham gích tích cực.
+  - » Để tăng cơ hội thành công của bệnh nhân, hãy đặt các mục tiêu đạt được. Nói cách khác, thường thì không hợp lý khi cố gắng làm điều gì đó mỗi ngày; và việc đặt một mục tiêu như vậy sẽ dẫn đến thất bại nếu bệnh nhân chỉ bỏ lỡ một ngày. Hoặc thay thế, hãy thảo luận mục tiêu với bệnh nhân; và bắt đầu từ những việc nhỏ. Nếu bệnh nhân thành công, họ có nhiều khả năng tiếp tục tham gia tích cực.
   - *Ví dụ:* Theo bạn, làm một việc thú vị bao lâu một lần là hợp lý? Một tuần một lần?
 
 - **Thường xuyên đánh giá các triệu chứng.**
@@ -1230,11 +1230,7 @@ Hãy chú ý kỹ đến việc quản lý thời gian cho các vấn đề trê
 
 **3. Đặt agenda cho phiên hiện tại và ưu tiên các mục (Năm phút).** Trước tiên hỏi bệnh nhân họ muốn thảo luận điều gì, rồi sau đó đưa ra một mục. Nếu bệnh nhân đưa ra nhiều mục agenda, họ có thể cần chỉ ra mục nào quan trọng nhất để thảo luận trước. Khi bệnh nhân đưa ra một tình huống làm một mục (ví dụ: cãi nhau với bạn trai sau đó là ăn quá mức), bạn có thể sử dụng tình huống đó như một phần của mục agenda của họ, tức là như một phần của kỹ năng đang được dạy. Ví dụ, bạn có thể dùng tình huống nêu trên để dạy/rà soát một bản ghi nhận suy nghĩ.
 
-**4. Rà soát bài tập về nhà đã giao trong phiên trước (Năm đến mười phút).** Bệnh nhân thực hiện bài tập về nhà giữa các phiên có sự cải thiện nhiều hơn so với những người không thực hiện. Để củng cố và khắc phục sự học tập giữa các phiên, việc rà soát bài tập về nhà rất quan trọng. Rà soát trong phiên phục vụ hai mục đích: nó củng cố tầm quan trọng của bài tập về nhà và cho phép bạn đánh giá việc tiếp thu kỹ năng. Nếu bạn nhận diện được lỗi trong bài tập về nhà, bạn có thể dùng thêm thời gian phiên để rà soát kỹ năng. Rà soát
-
-*(tr. 64)*
-
-bài tập về nhà có thể mất một khoảng thời gian nhỏ; hoặc nó có thể chiếm trọn phiên, tùy thuộc vào những gì bệnh nhân đã học được khi làm bài và những khó khăn họ đã gặp khi hoàn thành nó.
+**4. Rà soát bài tập về nhà đã giao trong phiên trước (Năm đến mười phút).** Bệnh nhân thực hiện bài tập về nhà giữa các phiên có sự cải thiện nhiều hơn so với những người không thực hiện. Để củng cố và khắc phục sự học tập giữa các phiên, việc rà soát bài tập về nhà rất quan trọng. Rà soát trong phiên phục vụ hai mục đích: nó củng cố tầm quan trọng của bài tập về nhà và cho phép bạn đánh giá việc tiếp thu kỹ năng. Nếu bạn nhận diện được lỗi trong bài tập về nhà, bạn có thể dùng thêm thời gian phiên để rà soát kỹ năng. Rà soát bài tập về nhà có thể mất một khoảng thời gian nhỏ; hoặc nó có thể chiếm trọn phiên, tùy thuộc vào những gì bệnh nhân đã học được khi làm bài và những khó khăn họ đã gặp khi hoàn thành nó.
 
 **5. Thảo luận các mục agenda và thiết lập bài tập về nhà (20–25 phút).** Thảo luận các mục agenda, bắt đầu từ mục quan trọng nhất. Nếu bạn sắp hết thời gian, hãy thông báo cho bệnh nhân rằng bạn sẽ thảo luận các mục khác ở lịch hẹn tiếp theo. Thiết lập bài tập về nhà có liên quan trực tiếp đến những gì đã được thảo luận trong phiên.
 
@@ -1294,13 +1290,13 @@ Hãy giao bài tập về nhà xuyên suốt quá trình điều trị. Bản ch
 ### BẢY MẸO ĐỂ ĐẶT BÀI TẬP VỀ NHÀ
 
 **1. Không có khuôn mẫu nào phù hợp với tất cả.**
-Luôn điều chỉnh bài tập cho phù hợp với bệnh nhân. Trình độ đọc; mong muốn thay đổi; chức năng nhận thức; và thậm chí giai đoạn sống của họ quyết định lượng và loại bài tập về nhà nào phù hợp nhất với họ. Ví dụ, một người mẹ đơn đang đi làm đồng thời là sinh viên toàn thời gian có thể không có thời gian để đọc một cuốn sách hoàn chỉnh như một bài tập thư viện trị liệu. Giao cho cô ấy một phần nhỏ của cuốn sách hoặc một bài báo có thể hợp lý hơn. Việc chia nhỏ các bài tập thành các phần nhỏ hơn cũng hữu ích. Luôn cân nhắc chẩn đoán và vấn đề trình bày của bệnh nhân khi giao bài tập về nhà và tự hỏi:
+Luôn điều chỉnh bài tập cho phù hợp với bệnh nhân. Trình độ đọc; mong muốn thay đổi; chức năng nhận thức; và thậm chí giai đoạn sống của họ quyết định lượng và loại bài tập về nhà nào phù hợp nhất với họ. Ví dụ, một người mẹ đơn đang đi làm đồng thời là sinh viên toàn thời gian có thể không có thời gian để đọc một cuốn sách hoàn chỉnh như một bài tập trị liệu bằng tài liệu đọc. Giao cho cô ấy một phần nhỏ của cuốn sách hoặc một bài báo có thể hợp lý hơn. Việc chia nhỏ các bài tập thành các phần nhỏ hơn cũng hữu ích. Luôn cân nhắc chẩn đoán và vấn đề trình bày của bệnh nhân khi giao bài tập về nhà và tự hỏi:
 
 *(tr. 68)*
 
 **Ví dụ trong phiên 10.1**
 
-- "Bệnh nhân có thể xử lý bài tập về nhà này không, và điều đó có mang lại lợi ích cho sự phát triển của anh/chỉ không?"
+- "Bệnh nhân có thể xử lý bài tập về nhà này không, và điều đó có mang lại lợi ích cho sự phát triển của anh/chị không?"
 - "Bài tập này có thể tạo ra kết quả tiêu cực không; và nếu có, bệnh nhân đã sẵn sàng để xử lý nó ngoài phiên chưa?"
 
 **2. Giải thích chi tiết.**
@@ -1331,7 +1327,7 @@ Với vài bài tập về nhà đầu tiên, hãy giúp giải quyết vấn đ
 
 ### SỬ DỤNG TÀI LIỆU TỰ HỖ TRỢ LÀM BÀI TẬP VỀ NHÀ
 
-Giao tài liệu đọc liên quan đến các vấn đề trình bày của bCBT rút gọn cho bệnh nhân là một công cụ hữu ích cho bCBT vì nó cho phép bệnh nhân đọc về rối loạn của mình hoặc về CBT giữa các phiên. Điều này nhấn mạnh trọng tâm tự quản lý của CBT và có thể đẩy nhanh tiến bộ trị liệu và việc duy trì thay đổi. Tài liệu đọc có thể là các trang web, các chương sách, hoặc các phần của sổ tay bệnh nhân CBT. Một số ví dụ phổ biến của thư viện trị liệu CBT là *Mind Over Mood* (Greenberger & Padesky, 2016) và *Feeling Good Handbook* (Burns, 1999).
+Giao tài liệu đọc liên quan đến các vấn đề trình bày của bCBT rút gọn cho bệnh nhân là một công cụ hữu ích cho bCBT vì nó cho phép bệnh nhân đọc về rối loạn của mình hoặc về CBT giữa các phiên. Điều này nhấn mạnh trọng tâm tự quản lý của CBT và có thể đẩy nhanh tiến bộ trị liệu và việc duy trì thay đổi. Tài liệu đọc có thể là các trang web, các chương sách, hoặc các phần của sổ tay bệnh nhân CBT. Một số ví dụ phổ biến của trị liệu bằng tài liệu đọc CBT là *Mind Over Mood* (Greenberger & Padesky, 2016) và *Feeling Good Handbook* (Burns, 1999).
 
 ### XỬ LÝ KHÓ KHĂN VỚI BÀI TẬP VỀ NHÀ
 
@@ -1405,13 +1401,17 @@ Việc nhận diện các suy nghĩ tự động bất ích là bước đầu t
 
 **Hình 11.2. bCBT và Tư duy bất ích**
 
+Suy nghĩ tự động → Niềm tin trung gian → Niềm tin cốt lõi.
+
+Vì bệnh nhân tiến triển với tốc độ khác nhau, với một số bệnh nhân, bạn có thể nhận diện và thách thức một số niềm tin ở giai đoạn cuối của trị liệu ngắn hạn (phiên 5–8). Với những bệnh nhân khác, công việc sẽ chỉ tập trung vào suy nghĩ tự động.
+
 #### Điểm nhấn 11.1
 
-Vì việc xây dựng kỹ năng để giảm nhẹ triệu chứng và ngăn ngừa tái phát là trọng tâm trung tâm của CBT, sự thành thạo kỹ năng là điều tối quan trọng. Tập trung vào việc xây dựng với bệnh nhân một bộ kỹ năng mà họ có thể khái quát hóa sang các tình huống, suy nghĩ hoặc niềm tin khác nhau. Việc nhận diện và điều chỉnh các niềm tin sâu xa từ thời thơ ấu ít quan trọng hơn. Đối với hầu hết bệnh nhân trong bCBT, điều này sẽ không cần thiết để giảm triệu chứng. Tuy nhiên, một số bệnh nhân có thể được lợi từ công việc này. Mặc dù bạn có thể không thảo luận trực tiếp về các niềm tin với bệnh nhân, như một phần của việc khái niệm hóa ca, họ nên liên tục hình thành các giả thuyết về những niềm tin nào có thể dẫn dắt các suy nghĩ (xem Module 4: Khái niệm hóa ca lâm sàng và Lập kế hoạch điều trị).
+Vì việc xây dựng kỹ năng để giảm nhẹ triệu chứng và ngăn ngừa tái phát là trọng tâm trung tâm của CBT, sự thành thạo kỹ năng là điều tối quan trọng. Tập trung vào việc xây dựng với bệnh nhân một bộ kỹ năng mà họ có thể khái quát hóa sang các tình huống, suy nghĩ hoặc niềm tin khác nhau. Việc nhận diện và điều chỉnh các niềm tin sâu xa từ thời thơ ấu ít quan trọng hơn. Đối với hầu hết bệnh nhân trong bCBT, điều này sẽ không cần thiết để giảm triệu chứng. Tuy nhiên, một số bệnh nhân có thể được lợi từ công việc này. Mặc dù có thể không thảo luận trực tiếp về niềm tin với bệnh nhân, chuyên gia vẫn nên liên tục hình thành giả thuyết về những niềm tin có thể chi phối suy nghĩ của bệnh nhân trong quá trình khái niệm hóa ca (xem Module 4: Khái niệm hóa ca lâm sàng và Lập kế hoạch điều trị).
 
 Khi nhận diện suy nghĩ và niềm tin, hãy tự hỏi mình một số câu hỏi.
 
-- Suy nghĩ/niềm tin này có phải là thứ cấp thứ phát với một suy nghĩ/niềm tin khác không?
+- Suy nghĩ/niềm tin này có phải là thứ phát với một suy nghĩ/niềm tin khác không?
 - Bệnh nhân tin vào nó đến mức nào?
 - Nó có ảnh hưởng tiêu cực đến cuộc sống của bệnh nhân không?
 
@@ -1419,7 +1419,7 @@ Khi nhận diện suy nghĩ và niềm tin, hãy tự hỏi mình một số câ
 
 - Bệnh nhân đã sẵn sàng làm việc với nó bây giờ chưa, hay họ nên giải quyết niềm tin đó sau?
 
-Sau khi một suy nghĩ tự động hoặc niềm tin được nhận diện, nó được thách thức bằng các kỹ năng trong Module 11.
+Sau khi nhận diện một suy nghĩ tự động hoặc niềm tin, hãy sử dụng các kỹ năng trong Module 12: Thách thức tư duy bất ích để xem xét và điều chỉnh.
 
 ### Cách thực hiện? (Hướng dẫn / Tài liệu)
 
@@ -1460,7 +1460,7 @@ Sử dụng ví dụ của bệnh nhân, hãy mô tả mối liên hệ giữa s
 ```
 SITUATION          THOUGHTS                 FEELING
 Tình huống          Suy nghĩ                 Cảm xúc
-DÁ CƯỚI            "TÔI SẼ KHÔNG BAO GIỜ   SAD/HOPELESS
+ĐÁM CƯỚI            "TÔI SẼ KHÔNG BAO GIỜ   SAD/HOPELESS
 EM HỌ              KẾT HÔN"                (BUỒN/TUYỆT VỌNG)
 ```
 
@@ -1470,13 +1470,9 @@ EM HỌ              KẾT HÔN"                (BUỒN/TUYỆT VỌNG)
 
 #### SUY NGHĨ TỰ ĐỘNG TRONG PHIÊN
 
-Hãy chú ý đến những "suy nghĩ nóng" (hot thoughts) của bệnh nhân trong các phiên. Suy nghĩ nóng là những suy nghĩ tự động xảy ra kèm với sự thay đổi về cảm xúc hoặc tâm trạng. Suy nghĩ nóng đặc biệt sâu sắc hoặc mạnh mẽ, thường gắn với các niềm tin cốt lõi bất ích và nên là mục tiêu trong trị liệu. Suy nghĩ nóng và tình huống, cảm xúc đi kèm được ghi lại ở ba cột đầu tiên của bản ghi nhận suy nghĩ (xem tr. 81).
+Hãy chú ý đến những "suy nghĩ nóng" (hot thoughts) của bệnh nhân trong các phiên. Suy nghĩ nóng là những suy nghĩ tự động xảy ra kèm với sự thay đổi về cảm xúc hoặc tâm trạng. Suy nghĩ nóng đặc biệt sâu sắc hoặc mạnh mẽ, thường gắn với các niềm tin cốt lõi bất ích và nên là mục tiêu trong trị liệu. Suy nghĩ nóng và tình huống, cảm xúc đi kèm được ghi lại ở ba cột đầu tiên của bản ghi nhận suy nghĩ (xem bảng Bản ghi nhận suy nghĩ ở cuối module này).
 
-Để xác định suy nghĩ tự động nào là "nóng", hãy lắng nghe các tín hiệu bằng lời, chẳng hạn như ngôn ngữ được sử dụng trong suy nghĩ (xem Bảng Distortion nhận thức, tr. 83), và quan sát các tín hiệu phi ngôn ngữ, chẳng hạn như âm lượng nói tăng hoặc sự bồn chồn. Những thay đổi trên nét mặt, sự dịch chuyển tư thế, hay động tác tay có thể hữu ích trong việc xác định liệu bệnh nhân đang có một suy nghĩ tự động nóng hay không. Việc lắng nghe giọng điệu, cao độ, âm lượng và nhịp độ của giọng nói cũng có lợi. Khi bạn nhận thấy những hành vi này, đây là cơ hội để đưa nó ra vào ý thức bệnh nhân và hỗ trợ họ nhận diện một suy nghĩ
-
-*(tr. 76)*
-
-liên quan với sự thay đổi cảm xúc. Trong những trường hợp này, bạn đơn giản là người quan sát hành vi và ghi chú lại sự quan sát của mình cho bệnh nhân ("Bạn đang nói to hơn; điều gì đang diễn ra trong đầu bạn lúc này?"). Sau đó bệnh nhân đưa ra giải thích về hành vi đó.
+Để xác định suy nghĩ tự động nào là "nóng", hãy lắng nghe các tín hiệu bằng lời, chẳng hạn như ngôn ngữ được sử dụng trong suy nghĩ (xem bảng Các kiểu tư duy bất ích ở cuối module này), và quan sát các tín hiệu phi ngôn ngữ, chẳng hạn như âm lượng nói tăng hoặc sự bồn chồn. Những thay đổi trên nét mặt, sự dịch chuyển tư thế, hay động tác tay có thể hữu ích trong việc xác định liệu bệnh nhân đang có một suy nghĩ tự động nóng hay không. Việc lắng nghe giọng điệu, cao độ, âm lượng và nhịp độ của giọng nói cũng có lợi. Khi bạn nhận thấy những hành vi này, đây là cơ hội để đưa nó ra vào ý thức bệnh nhân và hỗ trợ họ nhận diện một suy nghĩ liên quan với sự thay đổi cảm xúc. Trong những trường hợp này, bạn đơn giản là người quan sát hành vi và ghi chú lại sự quan sát của mình cho bệnh nhân ("Bạn đang nói to hơn; điều gì đang diễn ra trong đầu bạn lúc này?"). Sau đó bệnh nhân đưa ra giải thích về hành vi đó.
 
 **Ví dụ trong phiên 11.3**
 
@@ -1584,7 +1580,7 @@ Greenberg, D. & Padesky, C.A. (2016). *Mind over mood: Change the way you feel b
 | | (1) Tình huống | (2) Suy nghĩ tự động | (3) Cảm xúc & Tâm trạng | (4) Bằng chứng ủng hộ suy nghĩ | (5) Bằng chứng không ủng hộ suy nghĩ | (6) Suy nghĩ thay thế | (7) Đánh giá tâm trạng hiện tại |
 |---|---|---|---|---|---|---|---|
 | **Câu hỏi hướng dẫn** | Điều gì thực sự đã xảy ra? Ở đâu? Như thế nào? Khi nào? | Những suy nghĩ nào đã đi qua đầu bạn? Bạn tin vào nó đến mức nào? (1–100) | Bạn đã cảm thấy cảm xúc gì vào thời điểm đó? Hãy đánh giá cường độ của chúng (1–100). | Điều gì đã xảy ra khiến bạn tin rằng suy nghĩ đó đúng? | Điều gì đã xảy ra chứng minh suy nghĩ đó không đúng? | Có cách nào khác để nghĩ về tình huống này? | 0–100 |
-| **Ví dụ (bản in trong sổ tay)** | Thở dốt khi tôi chơi với cháu gái tôi trong công viên | Tôi quá già để chơi với cô ấy. Tôi không thể làm những gì tôi từng làm. Tôi không thể làm người chăm sóc cho cô ấy. Tôi không còn gì để cho gia đình tôi nữa. Tôi là gánh nặng cho gia đình tôi. Tôi vô dụng với gia đình tôi. | Bại lừa (Defeated), Buồn (Sad), Thất vọng (Disappointed), Vô vọng (Hopeless), Vô giá trị (Worthless) | | | | Vô vọng (80) |
+| **Ví dụ (bản in trong sổ tay)** | Khó thở khi tôi chơi với cháu gái tôi trong công viên | Tôi quá già để chơi với cô ấy. Tôi không thể làm những gì tôi từng làm. Tôi không thể làm người chăm sóc cho cô ấy. Tôi không còn gì để cho gia đình tôi nữa. Tôi là gánh nặng cho gia đình tôi. Tôi vô dụng với gia đình tôi. | Thất bại (Defeated), Buồn (Sad), Thất vọng (Disappointed), Vô vọng (Hopeless), Vô giá trị (Worthless) | | | | Vô vọng (80) |
 
 *(tr. 82)*
 
@@ -1653,7 +1649,7 @@ Thông thường, các suy nghĩ tự động bất ích là mục tiêu đầu 
 
 Câu hỏi Socratic là một thế đứng của chuyên gia trong việc đặt câu hỏi về tư duy bất ích. Quá trình này liên quan đến việc đặt một loạt các câu hỏi mở, ngắn gọn để hướng dẫn bệnh nhân khám phá các suy nghĩ, cảm xúc, hoặc hành vi đặc thù của họ liên quan đến một tình huống cụ thể. Câu hỏi Socratic không phán xét nhưng dựa trên nhận thức của chuyên gia rằng tiền đề ban đầu của một suy nghĩ hoặc niềm tin có thể không đúng; do đó, các câu hỏi được thiết kế để phơi bày suy nghĩ hoặc niềm tin bất ích để nó có thể được thách thức.
 
-Bản ghi nhận suy nghĩ là nền tảng của công việc nhận thức trong bCBT. Ba cột đầu tiên (xem bảng phát tay Bản Ghi Nhận Suy Nghĩ ở cuối Module 11) được sử dụng để nhận diện các tình huống đáng lo và cảm xúc, suy nghĩ bất ích đi kèm. Ba cột này được sử dụng cùng với Module 10, khi tam giác tình huống→suy nghĩ→cảm xúc được mở ra, nó tạo thành ba cột đầu tiên của một Bản Ghi Nhận Suy Nghĩ.
+Bản ghi nhận suy nghĩ là nền tảng của công việc nhận thức trong bCBT. Ba cột đầu tiên (xem bảng phát tay Bản Ghi Nhận Suy Nghĩ ở cuối Module 11) được sử dụng để nhận diện các tình huống đáng lo và cảm xúc, suy nghĩ bất ích đi kèm. Ba cột này được sử dụng cùng với Module 11: Nhận diện tư duy bất ích. Khi triển khai tam giác tình huống → suy nghĩ → cảm xúc thành dạng bảng, ta có ba cột đầu tiên của Bản ghi nhận suy nghĩ.
 
 *(tr. 85)*
 
@@ -1765,10 +1761,10 @@ Greenberger, D., & Padesky, C. A. (2016). *Mind over mood: Change how you feel b
 
 | | (1) Tình huống | (2) Suy nghĩ tự động | (3) Cảm xúc & Tâm trạng | (4) Bằng chứng ủng hộ suy nghĩ | (5) Bằng chứng không ủng hộ suy nghĩ | (6) Suy nghĩ thay thế | (7) Đánh giá tâm trạng hiện tại |
 |---|---|---|---|---|---|---|---|
-| **Ví dụ** | Thở dốt khi tôi chơi với cháu gái tôi trong công viên | Tôi quá già để chơi với cô ấy. Tôi không thể làm những gì tôi từng làm. Tôi không thể làm người chăm sóc cho cô ấy. Tôi không còn gì để cho gia đình tôi nữa. Tôi là gánh nặng cho gia đình tôi. Tôi vô dụng với gia đình tôi. | Bại lừa, Buồn, Thất vọng, Vô vọng, Vô giá trị | | | | Vô vọng (80) |
+| **Ví dụ** | Khó thở khi chơi với cháu gái trong công viên. | Tôi quá già để chơi với cháu. Tôi không thể làm những việc như trước. Tôi không thể chăm sóc cháu. Tôi không còn gì để đóng góp cho gia đình. Tôi là gánh nặng và không có ích cho gia đình. | Cảm thấy thất bại, buồn, thất vọng, vô vọng và vô giá trị.<br>Vô vọng: 80–90/100. | Gia đình phải ghé thăm để xem tôi có ổn không thường xuyên hơn trước. | Tôi vẫn có thể trông cháu, đưa ra lời khuyên và hỗ trợ gia đình. Tôi vẫn sống độc lập và làm được nhiều hoạt động thể chất, dù có nhiều hạn chế hơn trước. | Vì mắc COPD và tuổi ngày càng cao, tôi bị hạn chế về thể chất hơn trước và đôi khi cần gia đình giúp đỡ. Tuy nhiên, tôi vẫn có nhiều đóng góp có giá trị cho gia đình và cuộc sống của các cháu.<br>Mức độ tin: 80/100. | Vô vọng: 10/100.<br>Cảm giác vô giá trị: 5/100. |
 | **Câu hỏi hướng dẫn** | Điều gì thực sự đã xảy ra? Ở đâu? Như thế nào? Khi nào? | Những suy nghĩ nào đã đi qua đầu bạn? Bạn tin vào nó đến mức nào? (1–100) | Bạn đã cảm thấy cảm xúc gì vào thời điểm đó? Hãy đánh giá cường độ của chúng (1–100). | Điều gì đã xảy ra khiến bạn tin rằng suy nghĩ đó đúng? | Điều gì đã xảy ra chứng minh suy nghĩ đó không đúng? | Có cách nào khác để nghĩ về tình huống này? | 0–100 |
 
-*(Ghi chú: các ô trả lời được in đầy đủ trong bản gốc — ví dụ cột (5): "Gia đình tôi phải trông nom tôi thường xuyên hơn trước. Tôi vẫn có thể chăm sóc cháu. Tôi đóng góp cho gia đình mới của tôi theo những cách mới, chẳng hạn như đưa ra lời khuyên và hỗ trợ. Tôi vẫn sống độc lập. Tôi có thể làm nhiều việc về thể chất, mặc dù tôi có nhiều hạn chế hơn trước đây. Vì COPD của tôi và vì tôi đang già đi, tôi có nhiều giới hạn thể chất hơn trước, và tôi cũng thực sự cần gia đình giúp đỡ thỉnh thoảng, nhưng tôi có thể cho họ nhiều thứ có giá trị và đóng góp vào cuộc sống của cháu tôi." — cột (6): "Vô vọng (10)"; cột (7): "Vô giá trị (5)")*
+*Các điểm số trong ví dụ minh họa mức độ cảm xúc và mức độ tin vào suy nghĩ; đây không phải ngưỡng chẩn đoán.*
 
 ---
 
@@ -1890,7 +1886,7 @@ Sau khi bệnh nhân đã nhận diện một hoạt động có ý nghĩa để
 
 Một kế hoạch hành động mở rộng có thể bao gồm:
 
-- a. Chi tiết bổ sung của kế hoạch – ví dụ: mục tiêu sẽ được đạt ra bằng cách nào
+- a. Chi tiết bổ sung của kế hoạch – ví dụ: mục tiêu sẽ đạt được bằng cách nào
 - b. Các rào cản có thể để đạt được mục tiêu và cách xử lý các rào cản nếu chúng xuất hiện
 - c. Các yếu tố hỗ trợ có thể giúp đạt được mục tiêu, ví dụ: những người quan trọng hoặc tình huống có thể hỗ trợ bệnh nhân
 - d. Mức độ tự tin của bệnh nhân trong việc đạt được mục tiêu trong khung thời gian đã thiết lập; nếu mức độ tự tin thấp, bạn có thể muốn điều chỉnh kế hoạch để tăng khả năng thành công.
@@ -1984,7 +1980,7 @@ Lejuez, C. W., Hopko, D. R., Acierno, R., Daughters, S. B., & Pagoto, S. L. (201
 
 ### Liệu pháp phơi nhiễm là gì?
 
-Liệu pháp phơi nhiễm là một cách tiếp cận thường được sử dụng để điều trị các tình trạng lo âu (cụ thể là: hoảng loạn, sợ khuê vực rộng, sợ xã hội, và các nỗi sợ cụ thể – như động vật, độ cao, bay, nghẹt thở, và máu–tiêm–tiêm). Liệu pháp phơi nhiễm được định nghĩa bởi cách tiếp cận có hệ thống để đối mặt với các kích thích đáng sợ trong sự hiện diện của một môi trường an toàn. Các kích thích đáng sợ có thể là bên ngoài (ví dụ: đồ vật, hoạt động, tình huống) hoặc bên trong (ví dụ: suy nghĩ đáng sợ, cảm giác thể chất). Mục tiêu của liệu pháp phơi nhiễm là giảm phản ứng lo âu của bệnh nhân đối với các kích thích đáng sợ và tăng khả năng trải nghiệm và chịu đựng sự lo âu của bệnh nhân. Quá trình này bao gồm việc tạo ra một thứ bậc các kích thích đáng sợ được cấu trúc cẩn thận, sắp xếp theo mức độ sợ mà bệnh nhân báo cáo. Bệnh nhân và chuyên gia sẽ có hệ thống đi lên thứ bậc này bằng cách phơi nhiễm bệnh nhân với các kích thích đáng sợ bằng nhiều bài tập phơi nhiễm khác nhau, cho phép bệnh nhân quen dần (habituate) với sự lo âu của họ theo thời gian.
+Liệu pháp phơi nhiễm là một cách tiếp cận thường được sử dụng để điều trị các tình trạng lo âu (cụ thể là: hoảng loạn, sợ khoảng rộng, sợ xã hội, và các nỗi sợ cụ thể – như động vật, độ cao, bay, nghẹt thở, và máu–chấn thương–tiêm). Liệu pháp phơi nhiễm được định nghĩa bởi cách tiếp cận có hệ thống để đối mặt với các kích thích đáng sợ trong sự hiện diện của một môi trường an toàn. Các kích thích đáng sợ có thể là bên ngoài (ví dụ: đồ vật, hoạt động, tình huống) hoặc bên trong (ví dụ: suy nghĩ đáng sợ, cảm giác thể chất). Mục tiêu của liệu pháp phơi nhiễm là giảm phản ứng lo âu của bệnh nhân đối với các kích thích đáng sợ và tăng khả năng trải nghiệm và chịu đựng sự lo âu của bệnh nhân. Quá trình này bao gồm việc tạo ra một thứ bậc các kích thích đáng sợ được cấu trúc cẩn thận, sắp xếp theo mức độ sợ mà bệnh nhân báo cáo. Bệnh nhân và chuyên gia sẽ có hệ thống đi lên thứ bậc này bằng cách phơi nhiễm bệnh nhân với các kích thích đáng sợ bằng nhiều bài tập phơi nhiễm khác nhau, cho phép bệnh nhân quen dần (habituate) với sự lo âu của họ theo thời gian.
 
 Liệu pháp phơi nhiễm có nền tảng trong lý thuyết điều kiện hóa cổ điển, trong đó lập luận rằng nỗi sợ, một cảm xúc, trở thành gắn liền với các kích thích trước đây trung tính hoặc không đáng sợ thông qua các quá trình nhận thức và cảm xúc dẫn đến các triệu chứng lo âu liên quan. Sau đó, lo âu trở thành một phản ứng hành vi có điều kiện đối với các kích thích đó thông qua việc kích hoạt nỗi sợ và tham gia vào các hành vi tránh né/thoát. Điều quan trọng cần lưu ý là những kích thích trước đây trung tính này có thể là hữu sinh (ví dụ: nhện, hề, con người), vô sinh (ví dụ: nhà vệ sinh, dao, con số, địa điểm), tình huống (ví dụ: lái xe, bóng tối, cảm giác không chắc chắn), nhận thức (ví dụ: suy nghĩ "bẩn", ký ức về các sự kiện chấn thương, tiền cảm), hoặc sinh lý (ví dụ: tim đập nhanh, cảm giác khó thở, da nóng) và sẽ không gợi ra một phản ứng sợ mạnh hoặc dữ dội nếu không có điều đó. Liệu pháp phơi nhiễm tìm cách "đảo ngược" quá trình học liên kết trước đó bằng cách giảm phản ứng lo âu/nỗi sợ có điều kiện thông qua việc đối mặt lặp lại với các kích thích đáng sợ. Quan trọng nhất, cá nhân đang trải qua liệu pháp phơi nhiễm phải học cách chịu đựng nỗi sợ trong khi xây dựng sự tự hiệu quả trong bối cảnh xử lý các phản ứng cảm xúc (xem Hình 14.1).
 
@@ -1992,41 +1988,20 @@ Liệu pháp phơi nhiễm có nền tảng trong lý thuyết điều kiện h�
 
 ### Hình 14.1. Phá vỡ vòng lặp lo âu
 
-```
-Vòng lặp lo ân
-        │
-        ▼
-   ┌──────────────────────────────────────────────────┐
-   │                                                  │
-   ▼                                                  │
-Tránh né hoặc thoát                              Lo âu
-(Short term: Relief)                              (Short term: slight increase in anxiety,
-   │                                             then a decrease in physical symptoms
-   │                                             and attention scanning)
-   ▼                                                  │
-Sử dụng các kỹ năng ứng phó,                     Use of coping skills,
-lo âu giảm về mức                                 anxiety reduces to
-có thể quản lý                                    manageable level
-   │
-   ▼
-Đối mặt với các tình huống đáng sợ
-không dùng hành vi an toàn
-   │
-   ▼
-Niềm tin lớn hơn về khả năng
-kiểm soát phản ứng của bản thân
-   │
-   ▼
-Tăng quét tìm nguy hiểm, các triệu chứng thể chất
-trở nên dữ dội hơn, sự chú ý thu hẹp lại
-và chuyển về phía bản thân
-   │
-   ▼
-Long Term: Increase in the physical symptoms of anxiety,
-more worry, loss of confidence about coping,
-increased use of safety behaviours
-   └──────────────────────────────────────────────────┘
-```
+**Vòng luẩn quẩn của lo âu:**
+
+1. Lo âu.
+2. Thoát khỏi hoặc tránh né tình huống đáng sợ.
+3. Ngắn hạn: cảm thấy nhẹ nhõm.
+4. Dài hạn: các triệu chứng cơ thể của lo âu tăng lên, lo lắng nhiều hơn, giảm tự tin vào khả năng ứng phó và tăng sử dụng các hành vi an toàn.
+5. Tăng dò tìm nguy hiểm; các triệu chứng cơ thể dữ dội hơn; sự chú ý thu hẹp và chuyển vào bản thân, tiếp tục duy trì lo âu.
+
+**Đảo ngược vòng luẩn quẩn của lo âu:**
+
+1. Đối mặt với tình huống đáng sợ mà không dựa vào các hành vi an toàn.
+2. Ngắn hạn: lo âu tăng nhẹ, sau đó các triệu chứng cơ thể và việc dò tìm nguy hiểm giảm xuống.
+3. Sử dụng các kỹ năng ứng phó; lo âu giảm về mức có thể quản lý.
+4. Tăng niềm tin vào khả năng kiểm soát phản ứng của bản thân.
 
 *(tr. 102)*
 
@@ -2037,7 +2012,7 @@ Liệu pháp phơi nhiễm, thường được cung cấp trong 8 đến 12 phi�
 Liệu pháp phơi nhiễm thường được thực hiện bằng cách sử dụng một hoặc sự kết hợp của các loại bài tập phơi nhiễm khác nhau:
 
 - **Phơi nhiễm hình ảnh (Imaginal exposure),** hoặc phơi nhiễm với chính các suy nghĩ và hình ảnh tưởng tượng của bản thân, có thể được sử dụng để giúp bệnh nhân trải nghiệm đầy đủ hơn những suy nghĩ đáng sợ nhất của họ. Đôi khi, phơi nhiễm hình ảnh có thể được sử dụng như một bước đầu tiên hướng tới một bài tập phơi nhiễm tại chỗ (in vivo) đáng sợ mạnh. Một ví dụ về phơi nhiễm hình ảnh là để bệnh nhân viết một câu chuyện ngắn trong đó những điều họ sợ nhất cuối cùng trở thành hiện thực.
-- **Phơi nhiễm nội giác (Interoceptive exposure),** hoặc phơi nhiễm với các cảm giác sinh lý liên quan đến lo âu và triệu chứng hoảng loạn, nên được sử dụng để có hệ thống "phơi nhiễm" bệnh nhân với các triệu chứng thân thể thường gặp nhất liên quan đến phản ứng sợ của họ. Điều này nên được thực hiện theo cách có kiểm soát để bảo đảm sức khỏe và an toàn của bệnh nhân. Các bài tập nội giác có thể bao gồm các bài tập mô phỏng và các hoạt động tự nhiên để giúp bệnh nhân tăng khả năng chịu đựng các cảm giác thân thác mà không sử dụng hành vi an toàn.
+- **Phơi nhiễm nội giác (Interoceptive exposure),** hoặc phơi nhiễm với các cảm giác sinh lý liên quan đến lo âu và triệu chứng hoảng loạn, nên được sử dụng để có hệ thống "phơi nhiễm" bệnh nhân với các triệu chứng thân thể thường gặp nhất liên quan đến phản ứng sợ của họ. Điều này nên được thực hiện theo cách có kiểm soát để bảo đảm sức khỏe và an toàn của bệnh nhân. Các bài tập nội giác có thể bao gồm các bài tập mô phỏng và các hoạt động tự nhiên để giúp bệnh nhân tăng khả năng chịu đựng các cảm giác cơ thể mà không sử dụng hành vi an toàn.
 - **Phơi nhiễm tại chỗ (In vivo exposure),** hoặc phơi nhiễm trong thực tế với các đồ vật hoặc tình huống đáng sợ, có thể được sử dụng để giúp bệnh nhân vượt qua lo âu và hoảng loạn khi chúng ảnh hưởng tiêu cực đến chất lượng cuộc sống của họ. Phơi nhiễm tại chỗ gắn với việc giảm các triệu chứng lo âu và hoảng loạn, PTSD và OCD trong thời gian dài hạn.
 
 ### Bảng 14.1. Các thuật ngữ thường gặp trong Liệu pháp Phơi nhiễm
@@ -2047,10 +2022,10 @@ Liệu pháp phơi nhiễm thường được thực hiện bằng cách sử d�
 | **Xử lý cảm xúc (Emotional Processing)** | Việc sử dụng suy nghĩ phản chiếu để hỗ trợ sự phát triển của các niềm tin mới, thực tế hơn về các đồ vật, hoạt động hoặc tình huống đáng sợ. Được cho là một trong những thành phần hoạt động then chốt nhất của liệu pháp phơi nhiễm. |
 | **Xóa mờ (Extinction)** | Làm suy yếu hoặc loại bỏ các mối liên kết đã học trước đó giữa các đồ vật, hoạt động hoặc tình huống đáng sợ và kết quả xấu. |
 | **Sợ hãi so với Lo âu** | Sợ hãi — phản ứng cảm xúc và nhận thức đối với một đồ vật hoặc tình huống đáng lo. Lo âu — trọng tâm của các triệu chứng biểu hiện khi một phản ứng sợ hãi xảy ra. |
-| **Phủ nhận/Lũy kế (Flooding)** | Bắt đầu phơi nhiễm với các nhiệm vụ khó nhất của thứ bậc nỗi sợ. |
+| **Phơi nhiễm tràn ngập (Flooding)** | Bắt đầu phơi nhiễm với các nhiệm vụ khó nhất của thứ bậc nỗi sợ. |
 | **Phơi nhiễm phân cấp (Graded exposure)** | Việc sử dụng một thứ bậc nỗi sợ để có hệ thống và dần dần phơi nhiễm một cá nhân với các đồ vật, tình huống hoặc hoạt động ngày càng khó chịu hơn. |
 | **Quen dần (Habituation)** | Giảm cường độ của các phản ứng lo âu đối với đồ vật hoặc tình huống đáng sợ theo thời gian thông qua việc phơi nhiễm lặp lại. |
-| **Hoảng loạn (Panic)** | Nỗi sợ hoặc lo âu đột ngột không kiểm soát được, thường liên quan đến các phản ứng tâm lý và sinh học (cảm giác thân thể). Trong liệu pháp phơi nhiễm, nỗi sợ gắn với các cảm giác thân thết được giảm bằng cách xây dựng khả năng chịu đựng cảm giác đó trong các bài tập phơi nhiễm. |
+| **Hoảng loạn (Panic)** | Nỗi sợ hoặc lo âu đột ngột không kiểm soát được, thường liên quan đến các phản ứng tâm lý và sinh học (cảm giác thân thể). Trong liệu pháp phơi nhiễm, nỗi sợ gắn với các cảm giác cơ thể được giảm bằng cách xây dựng khả năng chịu đựng cảm giác đó trong các bài tập phơi nhiễm. |
 | **Hành vi an toàn (Safety Behaviors)** | Các hành vi được bệnh nhân sử dụng để chịu đựng hoặc giảm nhẹ nỗi sợ và do đó tránh phơi nhiễm với đồ vật hoặc tình huống đáng sợ. Trong công việc phơi nhiễm, điều quan trọng là phải theo dõi và tránh hành vi an toàn trong các bài tập phơi nhiễm. Mục tiêu cuối cùng của liệu pháp phơi nhiễm: chuyển kỹ năng vào các tình huống thực tế; điều quan trọng là giúp bệnh nhân giảm thiểu việc sử dụng hành vi an toàn trong cuộc sống hằng ngày. |
 | **Stress (Căng thẳng)** | Stress — cách cơ thể đáp ứng với bất kỳ yêu cầu hoặc thách thức nào. Mọi người đều trải qua hằng ngày. Điều quan trọng là, không phải tất cả stress đều xấu, nhưng stress lâu dài gây hại cho sức khỏe. |
 | **SUDs (Subjective Units of Distress)** | Đơn vị khó chịu chủ quan. Thường được sử dụng để "lượng hóa" mức độ stress được cảm nhận. Thường được sử dụng trên thang 0–100. |
@@ -2090,7 +2065,7 @@ Các can thiệp phơi nhiễm đòi hỏi chuyên môn kỹ thuật phù hợp 
 Quá trình thực hiện bCBT dựa trên phơi nhiễm tuân theo một khuôn khung chung (Barlow and Craske, 2007):
 
 1. **Giáo dục tâm lý:** a) cung cấp thông tin và giáo dục về nỗi sợ và các cảm giác sinh lý và b) hướng dẫn cách tự ghi lại và theo dõi các phản ứng sợ, sử dụng một "cách tiếp cận khoa học"
-2. **Dạy các kỹ năng ứng phó:** a) tái cấu trúc nhận thức hoặc dự báo mối đe dọa để thách thức các thần thoại hoặc kiểu tư duy bất ích liên quan đến nỗi sợ và b) huấn luyện kỹ năng thở
+2. **Dạy các kỹ năng ứng phó:** a) tái cấu trúc nhận thức hoặc dự báo mối đe dọa để thách thức các quan niệm sai lầm hoặc kiểu tư duy bất ích liên quan đến nỗi sợ và b) huấn luyện kỹ năng thở
 3. **Các bài tập phơi nhiễm:** a) phơi nhiễm lặp lại và phân cấp đối với các tình huống trong đó sợ hoặc các cảm giác sinh lý được dự đoán
 4. **Lập kế hoạch cho tương lai:** a) thảo luận về sự quay trở lại của triệu chứng và phòng ngừa tái phát.
 
@@ -2138,13 +2113,13 @@ Các bước đầu tiên nên tập trung vào việc thu thập thông tin v�
 - [ ] Đòi hỏi sự trấn an
 - [ ] Khác: _____________________
 
-Giáo dục tâm lý là rất quan trọng để cung cấp một nền tảng chính xác về nỗi sợ và giúp tránh hiểu lầm. Bạn nên cung cấp cho bệnh nhân một sự hiểu biết toàn diện về phản ứng sợ, bao gồm các triệu chứng liên quan đến phản ứng sợ, các cơ chế duy trì triệu chứng, và các thần thoại thường gặp liên quan đến điều trị phơi nhiễm (xem Bảng 14.2). Việc theo dõi triệu chứng, một nền tảng cho quản lý triệu chứng trong CBT, nên được giới thiệu thông qua các bảng làm việc và bài tập có cấu trúc.
+Giáo dục tâm lý là rất quan trọng để cung cấp một nền tảng chính xác về nỗi sợ và giúp tránh hiểu lầm. Bạn nên cung cấp cho bệnh nhân một sự hiểu biết toàn diện về phản ứng sợ, bao gồm các triệu chứng liên quan đến phản ứng sợ, các cơ chế duy trì triệu chứng, và các quan niệm sai lầm thường gặp liên quan đến điều trị phơi nhiễm (xem Bảng 14.2). Việc theo dõi triệu chứng, một nền tảng cho quản lý triệu chứng trong CBT, nên được giới thiệu thông qua các bảng làm việc và bài tập có cấu trúc.
 
 *(tr. 106)*
 
-### Bảng 14.2. Các thần thoại thường gặp liên quan đến Nỗi sợ và Phơi nhiễm
+### Bảng 14.2. Các quan niệm sai lầm thường gặp liên quan đến Nỗi sợ và Phơi nhiễm
 
-| Thần thoại | Sự thật |
+| Quan niệm sai lầm | Sự thật |
 |---|---|
 | **Lo âu không phải là điều rất phổ biến. Người bị lo âu là yếu đuối.** | Gần một trong năm người trải qua một loại rối loạn lo âu nào đó trong bất kỳ năm nào. Lo âu và stress xảy ra với tất cả chúng ta. |
 | **Lo âu sẽ tốt hơn theo thời gian nếu bạn cứ để mặc nó.** | Lo âu và sợ hãi dẫn đến tránh né, điều này duy trì phản ứng theo thời gian. Phơi nhiễm và đối mặt với nỗi sợ và lo âu có hiệu quả trong việc giảm lo âu và sợ hãi. |
@@ -2217,16 +2192,16 @@ Thêm các ví dụ về hành vi an toàn:
 
 - **b. Phơi nhiễm nội giác (Interoceptive exposure)**
   - i. **Mục tiêu:** Tăng khả năng chịu đựng một cảm giác thân thể hoặc phản ứng thể chất đáng sợ để cho phép một trải nghiệm học tập sửa chữa.
-  - ii. Bạn sẽ chọn phơi nhiễm nội giác khi kích thích đáng sợ là việc trải nghiệm một cảm giác thân thác. Bệnh nhân sẽ xây dựng khả năng chịu đựng một cảm giác cụ thể với việc phơi nhiễm lặp lại theo thời gian.
+  - ii. Bạn sẽ chọn phơi nhiễm nội giác khi kích thích đáng sợ là việc trải nghiệm một cảm giác cơ thể. Bệnh nhân sẽ xây dựng khả năng chịu đựng một cảm giác cụ thể với việc phơi nhiễm lặp lại theo thời gian.
 
 **Ví dụ trong phiên 14.1**
 
 | Cảm giác đáng sợ | Hoạt động phơi nhiễm |
 |---|---|
-| Tim đập nhanh | Nhảy dây, chạy tại chỗ, hít đẩy |
+| Tim đập nhanh | Nhảy dây, chạy tại chỗ, chống đẩy |
 | Chóng mặt | Lắc đầu, xoay ghế, xoay người tại chỗ |
 | Khó thở | Thở qua ống hút, thở quá mức có chủ đích, leo cầu thang |
-| Mất cảm giác thân thể/ly giác (Derealization/dissociation) | Nhìn vào chính mình trong gương, thở quá mức có chủ đích, nhìn chằm chằm vào một điểm cố định trên tường |
+| Cảm giác phi thực tại/phân ly (Derealization/dissociation) | Nhìn vào chính mình trong gương, thở quá mức có chủ đích, nhìn chằm chằm vào một điểm cố định trên tường |
 
 *(tr. 110)*
 
@@ -2236,7 +2211,7 @@ Thêm các ví dụ về hành vi an toàn:
   - iii. **Ví dụ:** Ở lại trong thang máy, ở lại trong môi trường tối, bị bao quanh bởi đám đông, cố tình xếp hàng dài, cầm một con rắn, chạm vào một con nhện, diễn thuyết trước đám đông, hoặc nói chuyện với một người lạ.
 
 **2. Theo dõi các hành vi an toàn.**
-- a. Điều quan trọng là giúp bệnh nhân hiểu các hành vi an toàn (tức là suy nghĩ và niềm tin bên trong ẩn dụ hoặc hành vi bên ngoài rõ ràng) và các tín hiệu (tức là các tín hiệu an toàn bên trong hoặc bên ngoài) là một phần bất ích của phản ứng sợ hãi của họ, duy trì các triệu chứng của họ.
+- a. Điều quan trọng là giúp bệnh nhân hiểu các hành vi an toàn (tức là suy nghĩ và niềm tin bên trong không biểu lộ ra ngoài hoặc hành vi bên ngoài có thể quan sát) và các tín hiệu (tức là các tín hiệu an toàn bên trong hoặc bên ngoài) là một phần bất ích của phản ứng sợ hãi của họ, duy trì các triệu chứng của họ.
 
 **3. Đánh giá lo âu dự kiến theo đơn vị khó chịu chủ quan (SUDs).**
 - a. Điều quan trọng là giúp bệnh nhân hiểu mức độ lo âu và khó chịu của họ khi họ hoàn thành các bài tập phơi nhiễm trong phiên cũng như các bài tập về nhà. SUD dao động từ 0 đến 100 và hoạt động như một nhiệt kế cảm xúc, trong đó 0 là hoàn toàn thư giãn, và 100 là lo âu và khó chịu tệ nhất từng trải qua.
@@ -2256,7 +2231,9 @@ Thêm các ví dụ về hành vi an toàn:
 
 Bạn có thể thấy khó khăn trong việc phát triển một thứ bậc hiệu quả và có thể gặp trở ngại khi xác định một bài tập phơi nhiễm dẫn đến mức cường độ phù hợp. Tương tự như các loại điều trị khác, việc thử và sai (kèm suy ngẫm) và tham vấn lâm sàng là rất quan trọng để điều chỉnh và tinh chỉnh các điều trị dựa trên phơi nhiễm.
 
-Phơi nhiễm có thể đòi hỏi những điều chỉnh tùy thuộc vào kích thích đáng sợ. Ví dụ, điều thường gặp là bệnh nhân mắc nỗi sợ máu–tiêm–tiêm trải qua phản ứng ngất xỉu (một phản ứng sinh lý gắn với nhịp tim và huyết áp tăng) trong các bài tập phơi nhiễm. Trước các bài tập phơi nhiễm, có thể cần các biện pháp hoặc kỹ thuật đối phó như chiến lược ứng dụng sức căng (applied tension – căng các nhóm cơ lớn) để giảm nhịp tim và các đỉnh huyết áp, và do đó tránh phản ứng ngất xỉu.
+Phơi nhiễm có thể đòi hỏi điều chỉnh tùy theo kích thích gây sợ. Với người có ám ảnh sợ máu–chấn thương–tiêm, phản ứng có thể gồm nhịp tim và huyết áp tăng ban đầu rồi giảm nhanh; sự tụt huyết áp có thể dẫn đến ngất. Khi có nguy cơ này, chuyên gia có thể hướng dẫn kỹ thuật căng cơ ứng dụng (applied tension – căng các nhóm cơ lớn) để tăng huyết áp và hạn chế ngất, sau khi đánh giá mức độ phù hợp với tình trạng sức khỏe của bệnh nhân.
+
+> **Đính chính chuyên môn:** Bản gốc mô tả sai chiều thay đổi huyết áp và tác dụng của kỹ thuật căng cơ ứng dụng. Đoạn trên được hiệu chỉnh theo [hướng dẫn về sợ kim tiêm của Guy’s and St Thomas’ NHS Foundation Trust](https://www.guysandstthomas.nhs.uk/health-information/needle-phobia-and-overcoming-your-fear).
 
 *(tr. 111)*
 
@@ -2311,7 +2288,7 @@ Lưu ý rằng bạn, với tư cách là chuyên gia, không có trách nhiệm
 
 ### GIẢI QUYẾT VẤN ĐỀ CÓ THỂ KHÓ KHĂN VỚI NHỮNG CÁ NHÂN SAU:
 
-1. Bệnh nhân mắc bệnh tâm thần nặng (rối loạn loạn thần, rối loạn lưỡng cự)
+1. Bệnh nhân mắc bệnh tâm thần nặng (rối loạn loạn thần, rối loạn lưỡng cực)
 2. Bệnh nhân bị trầm cảm nặng, những người có thể cần công việc nhận thức có trọng tâm hơn hoặc thuốc
 3. Bệnh nhân gặp khó khăn trong việc suy nghĩ về các tác động dài hạn (ví dụ: người bị suy giảm nhận thức)
 4. Bệnh nhân có các vấn đề chủ yếu mang tính cảm xúc; ví dụ, một người cảm thấy mình không có năng lực trong công việc và thường cảm thấy người khác phê phán quá đáng có thể đang phản ứng với cảm xúc (ví dụ: trầm cảm). Vấn đề này có thể được phục vụ tốt hơn bằng việc sử dụng một kỹ năng khác (ví dụ: các module Suy nghĩ bất ích).
@@ -2340,7 +2317,7 @@ Hãy đề nghị bệnh nhân nghĩ về những tình huống mà họ cảm t
 
 **O (Opening Your Mind to All Solutions – Mở tâm trí với mọi giải pháp)**
 
-Ở đây, điều quan trọng là phải càng rộng càng tốt. Bạn được khuyến khích làm việc cùng bệnh nhân để "đ brainstorm" tất cả các giải pháp khả thi. Việc viết ra có thể đặc biệt hữu ích đối với một số bệnh nhân. Ngay cả những ý tưởng trông ngu ngốc lúc đầu cũng có thể tạo ra các giải pháp thực tế.
+Ở đây, điều quan trọng là phải càng rộng càng tốt. Bạn được khuyến khích làm việc cùng bệnh nhân để "động não" tất cả các giải pháp khả thi. Việc viết ra có thể đặc biệt hữu ích đối với một số bệnh nhân. Ngay cả những ý tưởng trông ngu ngốc lúc đầu cũng có thể tạo ra các giải pháp thực tế.
 
 **Ví dụ trong phiên 15.1**
 
@@ -2376,7 +2353,7 @@ Theo dõi với bệnh nhân để xem giải pháp đã chọn đã hoạt đ�
 
 **Bảng 15.1. Ví dụ về việc Xác định Vấn đề trong SOLVED: Các vấn đề thường gặp trong bệnh tật mạn tính**
 
-| Vấn đề thể chác / triệu chứng | Vấn đề cảm xúc / xã hội / quan hệ |
+| Vấn đề thể chất / triệu chứng | Vấn đề cảm xúc / xã hội / quan hệ |
 |---|---|
 | Vượt qua hoặc làm việc với các hạn chế thể chất | Khó khăn trong việc xin giúp đỡ |
 | Quản lý tâm trạng | Khó khăn trong giao tiếp |
@@ -2480,7 +2457,7 @@ _________________________________________________________________
 
 Các kỹ thuật thư giãn bao gồm một tập hợp các kỹ thuật tâm lý trị liệu được thiết kế để giảm căng thẳng, stress, lo lắng và/hoặc lo âu. Các kỹ thuật thư giãn khác nhau về trọng tâm (ví dụ: cảm giác thể chất hoặc thay đổi trong nhận thức/suy nghĩ) và có thể được lựa chọn dựa trên khó khăn trình bày, cũng như sở thích của bệnh nhân. Một số bệnh nhân đáp ứng tốt với các thủ tục thể chất (ví dụ: thư giãn cơ và/hoặc thở sâu), trong khi những người khác đáp ứng thuận lợi với hình ảnh có hướng dẫn.
 
-Các kỹ thuật thư giãn quan trọng đối với trị liệu rút gọn vì một số lý do. Thứ nhất, chúng tập trung vào các kỹ năng giảm nhẹ stress, lo âu, lo lắng và căng thẳng thường gây suy nhược và cản trở chức năng của bệnh nhân. Thứ hai, stress, lo âu, lo lắng và căng thẳng thường rất khó chịu đối với bệnh nhân; và việc cung cấp sự trợ giúp để giảm nhẹ sự khó chịu có thể đóng góp rất lớn trong việc tăng cường các kỳ vọng điều trị tích cực và sự thân thiện. Các kỹ thuật thư giãn dễ dàng được trình bày như một phương pháp tăng cường khả năng kiểm soát và thường không bao gồm một cuộc thảo luận trực tiếp về các khó khăn sức khỏe tâm thần, điều này có thể quan trọng đối với một số bệnh nhân lo ngại về kỳ thọ về sức khỏe tâm thần. Cuối cùng, các kỹ thuật thư giãn nhìn chung dễ dạy và dễ học. Vì những lý do này, thường có lợi để dạy những kỹ thuật này sớm trong quá trình điều trị để trao cho bệnh nhân một bộ kỹ năng dễ học nhưng cực kỳ hiệu quả.
+Các kỹ thuật thư giãn quan trọng đối với trị liệu rút gọn vì một số lý do. Thứ nhất, chúng tập trung vào các kỹ năng giảm nhẹ stress, lo âu, lo lắng và căng thẳng thường gây suy nhược và cản trở chức năng của bệnh nhân. Thứ hai, stress, lo âu, lo lắng và căng thẳng thường rất khó chịu đối với bệnh nhân; và việc cung cấp sự trợ giúp để giảm nhẹ sự khó chịu có thể đóng góp rất lớn trong việc tăng cường các kỳ vọng điều trị tích cực và sự thân thiện. Các kỹ thuật thư giãn dễ dàng được trình bày như một phương pháp tăng cường khả năng kiểm soát và thường không bao gồm một cuộc thảo luận trực tiếp về các khó khăn sức khỏe tâm thần, điều này có thể quan trọng đối với một số bệnh nhân lo ngại về sự kỳ thị về sức khỏe tâm thần. Cuối cùng, các kỹ thuật thư giãn nhìn chung dễ dạy và dễ học. Vì những lý do này, thường có lợi để dạy những kỹ thuật này sớm trong quá trình điều trị để trao cho bệnh nhân một bộ kỹ năng dễ học nhưng cực kỳ hiệu quả.
 
 ### Khi nào? (Chỉ định / Chống chỉ định)
 
@@ -2496,7 +2473,7 @@ Các kỹ thuật thư giãn phù hợp với những người bị đau mạn t
 
 ### Cách thực hiện? (Hướng dẫn / Tài liệu)
 
-Bất kể kỹ thuật thư giãn thực tế là gì, điều tuyệt đối quan trọng là phải chú ý đến môi trường thể chất nhằm tối đa hóa kết quả. Trước khi bắt đầu các kỹ thuật thư giãn, bạn nên tạo ra một môi trường an toàn, yên tĩnh và thoải mái. Bạn được khuyến khích làm việc cùng bệnh nhân để tạo ra một môi trường như vậy. Bệnh nhân có thể thoải mái với một số khuyến nghị (ví dụ: tháo tay ra) nhưng có thể không chắc chắn hoặc không thoải mái với những khuyến nghị khác (ví dụ: nhắm mắt). Danh sách các lựa chọn sau đây có thể được sử dụng để tạo ra một bầu không khí hiệu quả cho các can thiệp dựa trên thư giãn.
+Bất kể kỹ thuật thư giãn thực tế là gì, điều tuyệt đối quan trọng là phải chú ý đến môi trường thể chất nhằm tối đa hóa kết quả. Trước khi bắt đầu các kỹ thuật thư giãn, bạn nên tạo ra một môi trường an toàn, yên tĩnh và thoải mái. Bạn được khuyến khích làm việc cùng bệnh nhân để tạo ra một môi trường như vậy. Bệnh nhân có thể thoải mái với một số khuyến nghị (ví dụ: không khoanh tay) nhưng có thể không chắc chắn hoặc không thoải mái với những khuyến nghị khác (ví dụ: nhắm mắt). Danh sách các lựa chọn sau đây có thể được sử dụng để tạo ra một bầu không khí hiệu quả cho các can thiệp dựa trên thư giãn.
 
 **Chuẩn bị phòng:**
 - Ghế thoải mái (một ghế có lưng cao để hỗ trợ cổ của bệnh nhân, nếu có thể)
@@ -2511,7 +2488,7 @@ Các mẹo khác để tăng cường hiệu quả quản lý stress bao gồm:
 - Làm mờ ánh sáng hoặc loại bỏ ánh nắng chói chang khỏi phòng
 - Để bệnh nhân nhắm mắt
 - Hỏi bệnh nhân xem họ có cần đi vệ sinh trước khi bắt đầu không
-- Đề nghị bệnh nhân xóa bỏ tâm trí và tập trung vào giọng nói và chỉ dẫn của bạn
+- Đề nghị bệnh nhân tạm gác các suy nghĩ khác và tập trung vào giọng nói cùng hướng dẫn của bạn
 
 Các phần sau của module này đề cập đến ba kỹ thuật cụ thể: thư giãn cơ tiến triển, thở sâu, và hình ảnh. Phần lớn việc lựa chọn một kỹ thuật cụ thể do bạn quyết định, nhưng bạn nên lựa chọn với sự quan tâm và khả năng/sở thích học tập được bày tỏ của bệnh nhân trong tâm trí. Ví dụ, bệnh nhân tập trung nhiều vào thể chất có thể thích thư giãn cơ hoặc thở sâu. Những bệnh nhân khác, đặc biệt là những người đánh giá cao mối liên hệ giữa suy nghĩ và tâm trạng, có thể được phục vụ tốt nhất bằng cách sử dụng các quy trình hình ảnh có hướng dẫn. Tuy nhiên, quyết định cuối cùng về quy trình nào sẽ sử dụng có thể liên quan đến việc tiếp xúc với cả ba kỹ thuật và một cách tiếp cận thử và sai.
 
@@ -2536,19 +2513,15 @@ Giải thích cho bệnh nhân rằng sự căng thẳng thường xây dựng d
 
 #### Điểm nhấn 16.2
 
-*Một lời cảnh báo ngắn:* Nếu bất kỳ lúc nào trong quá trình bệnh nhân trải qua đau đau, hãy thay đổi hoặc ngừng hoàn toàn kỹ thuật. Nếu bệnh nhân bị đau mạn tính ở bất kỳ bộ phận nào của cơ thể, tốt nhất là tránh phần căng khi bệnh nhân đến với các nhóm cơ đó.
+*Một lời cảnh báo ngắn:* Nếu bất kỳ lúc nào trong quá trình bệnh nhân trải qua đau, hãy thay đổi hoặc ngừng hoàn toàn kỹ thuật. Nếu bệnh nhân bị đau mạn tính ở bất kỳ bộ phận nào của cơ thể, tốt nhất là tránh phần căng khi bệnh nhân đến với các nhóm cơ đó.
 
-PMR yêu cầu bệnh nhân căng và thả lỏng các nhóm cơ khác nhau theo trình tự, đi từ cánh tay đến mặt, cổ, ngực và vai, thân, và chân. Với mỗi nhóm cơ cụ thể, điều quan trọng là cố gắng chỉ căng nhóm cơ đó trong phần căng của bài tập. Trong suốt quá trình, điều quan trọng là tập trung vào các cảm giác được tạo ra bởi những bài tập khác nhau. Việc đề nghị bệnh nhân mô tả các cảm giác thân thể là
-
-*(tr. 122)*
-
-rất quan trọng cho quá trình học. Các câu hỏi hoặc cụm từ từ bạn có thể bao gồm: "Bạn đang nhận thấy điều gì về cơ thể mình ngay lúc này?" Những câu hỏi này giúp bệnh nhân tập trung vào cách cơ thể "cảm thấy" khi bị căng và khi thư giãn.
+PMR yêu cầu bệnh nhân căng và thả lỏng các nhóm cơ khác nhau theo trình tự, đi từ cánh tay đến mặt, cổ, ngực và vai, thân, và chân. Với mỗi nhóm cơ cụ thể, điều quan trọng là cố gắng chỉ căng nhóm cơ đó trong phần căng của bài tập. Trong suốt quá trình, điều quan trọng là tập trung vào các cảm giác được tạo ra bởi những bài tập khác nhau. Việc đề nghị bệnh nhân mô tả các cảm giác thân thể là rất quan trọng cho quá trình học. Các câu hỏi hoặc cụm từ từ bạn có thể bao gồm: "Bạn đang nhận thấy điều gì về cơ thể mình ngay lúc này?" Những câu hỏi này giúp bệnh nhân tập trung vào cách cơ thể "cảm thấy" khi bị căng và khi thư giãn.
 
 ### HƯỚNG DẪN CĂNG
 
 Hãy làm gương (model) cho từng quy trình căng. Đề nghị bệnh nhân luyện tập, và cung cấp phản hồi. Kiểm tra để chắc chắn rằng bệnh nhân có thể nhận diện sự căng thẳng ở mỗi nhóm trước khi chuyển sang nhóm tiếp theo.
 
-- **a. Cánh tay thuận.** Nắm tay thành quả đấm và căng cơ nhị; kéo cổ tay lên trên, đồng thời đẩy khuỷu tay xuống áp vào tay ghế hoặc giường.
+- **a. Cánh tay thuận.** Nắm tay thành quả đấm và căng cơ nhị đầu; kéo cổ tay lên trên, đồng thời đẩy khuỷu tay xuống áp vào tay ghế hoặc giường.
 - **b. Cánh tay không thuận.** Tương tự như trên.
 - **c. Trán, gò má dưới và hàm.** Nâng lông mày cao nhất có thể, nghiến răng lại, và kéo hai khoé miệng thật chặt.
 - **d. Cổ và cổ họng.** Kéo cằm xuống về phía ngực; đồng thời, cố gắng ngăn nó thực sự chạm vào ngực. Đối kháng các cơ ở phía trước cổ với các cơ ở phía sau cổ.
@@ -2556,7 +2529,7 @@ Hãy làm gương (model) cho từng quy trình căng. Đề nghị bệnh nhân
 - **f. Chân thuận.** Nhấc chân khỏi sàn và đẩy xuống ghế bằng đùi.
 - **g. Chân không thuận.** Tương tự như trên.
 
-**Bước #5: Sơ tóm sau bài tập.**
+**Bước #5: Trao đổi sau bài tập.**
 Sau buổi huấn luyện thư giãn, hãy hỏi bệnh nhân về phản ứng của họ đối với bài tập thư giãn cơ. Điều quan trọng cũng là thực hiện mọi điều chỉnh cần thiết cho buổi huấn luyện. Theo dõi bất kỳ cơn đau nào bệnh nhân đã trải qua để điều chỉnh và cải thiện kỹ thuật cho nhu cầu cá nhân của bệnh nhân.
 
 **Bước #6: Tiếp tục luyện tập ngoài phiên.**
@@ -2600,12 +2573,12 @@ Một kỹ thuật thư giãn dựa trên sinh lý khác là thở sâu. Thở s
 
 ### HÌNH ẢNH
 
-Hình ảnh là một kỹ thuật thư giãn nhận thức có thể được sử dụng để làm dịu stress và thúc đẩy cảm giác an toàn chung. Hình ảnh tập trung vào việc tăng cường khả năng kiểm soát nhận thức, cảm xúc và thể chất bằng cách thay đổi trọng tâm của suy nghĩ cá nhân. Tất cả chúng ta đều đã ngày mơ về những điều thú vị đã khiến chúng ta phân tâm và khiến chúng ta cảm thấy tốt hơn. Hình ảnh sử dụng gần như cùng một quá trình đó nhưng khuyến khích việc "mơ" tích cực và thích ứng, giúp phân tâm và thư giãn cá nhân. Hình ảnh rất hiệu quả cho trầm cảm và lo âu, cũng như các tình huống cụ thể đòi hỏi sự rõ ràng, sự tập trung, sự phân tâm, hoặc cảm giác thành thạo. Các ví dụ sau đây:
+Hình ảnh là một kỹ thuật thư giãn nhận thức có thể được sử dụng để làm dịu stress và thúc đẩy cảm giác an toàn chung. Hình ảnh tập trung vào việc tăng cường khả năng kiểm soát nhận thức, cảm xúc và thể chất bằng cách thay đổi trọng tâm của suy nghĩ cá nhân. Tất cả chúng ta đều đã mơ mộng về những điều thú vị đã khiến chúng ta phân tâm và khiến chúng ta cảm thấy tốt hơn. Hình ảnh sử dụng gần như cùng một quá trình đó nhưng khuyến khích việc "mơ" tích cực và thích ứng, giúp phân tâm và thư giãn cá nhân. Hình ảnh rất hiệu quả cho trầm cảm và lo âu, cũng như các tình huống cụ thể đòi hỏi sự rõ ràng, sự tập trung, sự phân tâm, hoặc cảm giác thành thạo. Các ví dụ sau đây:
 
 **Bảng 16.1. Ví dụ về Hình ảnh**
 
-| CHỦ ĐỀ | HÌNH ẢNH TẬP TRUNG | KẾT QUẢ |
-|---|---|---|
+| CHỦ ĐỀ | TRỌNG TÂM | HÌNH ẢNH | KẾT QUẢ |
+|---|---|---|---|
 | **Trầm cảm** | Giá trị bản thân tiêu cực | Hình ảnh về thành công hoặc các tình huống thành công trong quá khứ, hình ảnh của một trải nghiệm thú vị trong quá khứ | Tăng cường sự tự tin, giảm sự phân tâm của suy nghĩ tiêu cực khỏi tâm trạng |
 | **Lo âu / Lo lắng** | Nói trước đám đông | Hình ảnh về một bài nói diễn ra thuận lợi, hình ảnh về một điều gì đó hài hước | Giảm tiêu điểm tiêu cực, phân tâm, tăng kỳ vọng tích cực |
 | **Lo âu y tế** | Sợ thủ thuật (ví dụ: kim tiêm) | Thư giãn, sự bình yên, môi trường không đau | Giảm căng thẳng, giảm lo âu, chịu đựng thủ thuật với ít khó chịu hơn |
@@ -2650,17 +2623,17 @@ Khi toàn bộ cơ thể bạn đã thư giãn, hãy đi đến nơi yêu thích
 
 **Kịch bản #2 – Bãi biển:**
 
-Hãy tưởng tượng bạn đang đi dọc một bãi biển cát. Cát trắng và ấm giữa các ngón chân bạn. Bạn đang nhìn ra mặt nước xanh biển phẳng lặng. Những con sóng nhẹ nhàng vỗ vào bờ. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da... nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng hải âu ở xa. Bạn nếm được vị muối nhẹ trên môi. Bạn hoàn toàn thư giãn... ở bãi biển này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này. Cảm nhận cát dưới chân bạn... bạn quyết định nằm dãi ra trên cát ấm, mịn, trắng... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
+Hãy tưởng tượng bạn đang đi dọc một bãi biển cát. Cát trắng và ấm giữa các ngón chân bạn. Bạn đang nhìn ra mặt nước xanh biển phẳng lặng. Những con sóng nhẹ nhàng vỗ vào bờ. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da... nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng hải âu ở xa. Bạn nếm được vị muối nhẹ trên môi. Bạn hoàn toàn thư giãn... ở bãi biển này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này. Cảm nhận cát dưới chân bạn... bạn quyết định nằm duỗi người trên cát ấm, mịn, trắng... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
 
 Khi bạn hoàn tất chuyến thăm, hãy mở mắt và giữ nguyên tư thế thoải mái. Tiếp tục thở đều đặn, theo cách thư giãn và nhịp đều; hãy dành bao lâu bạn muốn để tận hưởng và thư giãn. Bạn cảm thấy yên tâm rằng nơi đặc biệt của bạn luôn luôn ở đó để bạn sử dụng; và hãy nhận ra rằng bạn cảm thấy thư giãn, ngay cả sau khi rời đi.
 
 **Kịch bản #3 – Đồng cỏ:**
 
-Hãy tưởng tượng bạn đang đi qua một đồng cỏ xanh đẹp. Gió thổi thổi dễ chịu trên da bạn. Bạn đang nhìn ra cỏ xanh bình yên và tuyệt đời. Những ngọn cỏ nhẹ nhàng đung đưa trong gió. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da bạn… nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng chim trong xa. Bạn nghe tiếng gió thổi nhẹ nhàng qua các tán cây. Bạn nếm được vị không khí mùa hè ngọt ngào trên môi. Bạn hoàn toàn thư giãn... ở đồng cỏ này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này.
+Hãy tưởng tượng bạn đang đi qua một đồng cỏ xanh đẹp. Gió thổi dễ chịu trên da bạn. Bạn đang nhìn ra cỏ xanh bình yên và tuyệt vời. Những ngọn cỏ nhẹ nhàng đung đưa trong gió. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da bạn… nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng chim trong xa. Bạn nghe tiếng gió thổi nhẹ nhàng qua các tán cây. Bạn nếm được vị không khí mùa hè ngọt ngào trên môi. Bạn hoàn toàn thư giãn... ở đồng cỏ này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này.
 
 *(tr. 128)*
 
-Cảm nhận cỏ mát dưới chân bạn... bạn quyết định nằm dãi ra trên cỏ mềm mại êm ái... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn lên khi những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
+Cảm nhận cỏ mát dưới chân bạn... bạn quyết định nằm duỗi người trên cỏ mềm mại êm ái... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn lên khi những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
 
 Khi bạn hoàn tất chuyến thăm, hãy mở mắt và giữ nguyên tư thế thoải mái. Tiếp tục thở đều đặn, theo cách thư giãn và nhịp đều; hãy dành bao lâu bạn muốn để tận hưởng và thư giãn. Bạn cảm thấy yên tâm rằng nơi đặc biệt của bạn luôn luôn ở đó để bạn sử dụng; và hãy nhận ra rằng bạn cảm thấy thư giãn, ngay cả sau khi rời đi.
 
@@ -2698,19 +2671,15 @@ Các nhóm dân số lâm sàng đặc biệt trình bày những trải nghiệ
 
 ### Nhóm dân số quân sự
 
-Quân nhân đối mặt với những thách thức thể chất và tâm lý độc đáo và thường gay gắt khi phục vụ đất nước. Một bài viết nghiên cứu năm 2014 (JAMA Psychiatry, 2014) phát hiện rằng cứ bốn người trong tổng số quân nhân đang phục vụ có dấu hiệu cho thấy sự hiện diện của một tình trạng sức khỏe tâm thần. Các rối loạn sức khỏe tâm thần thường gặp ở nhóm dân số quân sự bao gồm trầm cảm, lo âu, lạm dụng chất và rối loạn căng thẳng sau chấn thương. Cá cá nhân cũng có thể đối mặt với những thay đổi sức khỏe thể chất do chấn thương. Các triệu chứng sức khỏe thân thể và cảm xúc thường gặp có thể bao gồm đau mạn tính, mất ngủ, và khó khăn quản lý cơn giận.
+Quân nhân đối mặt với những thách thức thể chất và tâm lý độc đáo và thường gay gắt khi phục vụ đất nước. Một bài viết nghiên cứu năm 2014 (JAMA Psychiatry, 2014) phát hiện rằng cứ bốn quân nhân đang tại ngũ thì có một người có dấu hiệu cho thấy sự hiện diện của một tình trạng sức khỏe tâm thần. Các rối loạn sức khỏe tâm thần thường gặp ở nhóm dân số quân sự bao gồm trầm cảm, lo âu, lạm dụng chất và rối loạn căng thẳng sau chấn thương. Các cá nhân cũng có thể đối mặt với những thay đổi sức khỏe thể chất do chấn thương. Các triệu chứng sức khỏe thân thể và cảm xúc thường gặp có thể bao gồm đau mạn tính, mất ngủ, và khó khăn quản lý cơn giận.
 
 Đáng chú ý là, các triệu chứng thân thể có thể liên quan đến khó khăn sức khỏe cảm xúc; và các vấn đề lạm dụng chất có thể "che giấu" những khó khăn sức khỏe tâm thần khác – đặc biệt là những khó khăn liên quan đến chấn thương. Cuối cùng, quân nhân có nguy cơ tự sát tăng lên bất kể thời kỳ phục vụ – nhưng những người phục vụ từ các xung đột gần đây tại Iraq và Afghanistan được phát hiện có tỷ lệ cao (20% trở lên) chấn thương não (TBI), điều này càng làm tăng khó khăn sức khỏe tâm thần và nguy cơ tự sát.
 
-Trong khi phục vụ tơi, quân nhân thường đối mặt với những thách thức từ các yếu tố gây stress nhẹ nhưng mãn tính (ví dụ: phải "cảnh giác" trong môi trường chiến tranh bất kể có thực sự xung đột hay không) cho đến các yếu tố gây stress cấp tính và nặng nề (ví dụ: chấn thương thể chất hoặc cái chết hoặc chấn thương của đồng đội hoặc dân thường). Mặc dù các yếu tố gây stress chiến tranh thường gắn với việc tăng stress và nhu cầu sức khỏe tâm thần, các khía cạnh khác của đời sống quân sự tạo ra thách thức có thể bao gồm tái hòa nhập sau triển khai vào cuộc sống dân sự, cô lập xã hội, hoặc thậm chí còn chấn thương tâm lý nặng ngoài chiến tranh như tấn công tình dục trong quân đội. Bất kể các yếu tố gây stress hoặc "sự kiện kích hoạt" cụ thể là gì, điều quan trọng là nhận ra rằng không phải tất cả quân nhân đều cần các dịch vụ sức khỏe tâm thần. Tuy nhiên, nhiều quân nhân sẽ đối mặt với những thách thức sức khỏe tâm thần không phản ánh điểm yếu từ phía người lính. Những thách thức này cũng phải được hiểu trong bối cảnh
-
-*(tr. 130)*
-
-môi trường gia đình và/hoặc xã hội của người lính để đánh giá đầy đủ tác động và các nguồn hỗ trợ tiềm năng để giải quyết mọi tối trạng sức khỏe tâm thần.
+Trong khi tại ngũ, quân nhân thường đối mặt với những thách thức từ các yếu tố gây stress nhẹ nhưng mãn tính (ví dụ: phải "cảnh giác" trong môi trường chiến tranh bất kể có thực sự xung đột hay không) cho đến các yếu tố gây stress cấp tính và nặng nề (ví dụ: chấn thương thể chất hoặc cái chết hoặc chấn thương của đồng đội hoặc dân thường). Mặc dù các yếu tố gây stress chiến tranh thường gắn với việc tăng stress và nhu cầu sức khỏe tâm thần, các khía cạnh khác của đời sống quân sự tạo ra thách thức có thể bao gồm tái hòa nhập sau triển khai vào cuộc sống dân sự, cô lập xã hội, hoặc thậm chí còn chấn thương tâm lý nặng ngoài chiến tranh như tấn công tình dục trong quân đội. Bất kể các yếu tố gây stress hoặc "sự kiện kích hoạt" cụ thể là gì, điều quan trọng là nhận ra rằng không phải tất cả quân nhân đều cần các dịch vụ sức khỏe tâm thần. Tuy nhiên, nhiều quân nhân sẽ đối mặt với những thách thức sức khỏe tâm thần không phản ánh điểm yếu từ phía người lính. Những thách thức này cũng phải được hiểu trong bối cảnh môi trường gia đình và/hoặc xã hội của người lính để đánh giá đầy đủ tác động và các nguồn hỗ trợ tiềm năng để giải quyết mọi tình trạng sức khỏe tâm thần.
 
 ### CÂN NHẮC VÀ ĐIỀU CHỈNH TRỊ LIỆU
 
-Chuyên gia được khuyến khích khám phá ý nghĩa của việc phục vụ quân sự và mối quan hệ có thể có giữa việc phục vụ quân sự, các yếu tố gây stress liên quan đến quân sự, và các yếu tố sức bền. Văn hóa quân sự có thể đóng một vai trò đáng kể trong cách các quân nhân tiếp cận việc điều trị sức khỏe tâm thần. Ví dụ, văn hóa quân sự đặt giá trị cao cho sức mạnh và sức bền, điều này có thể xung đột với các hành vi tìm kiếm sự giúp đỡ. Trong một số trường hợp, việc nhấn mạnh vào sức mạnh và sức bền có thể dẫn đến cô lập xã hội và/hoặc hạn chế việc chia sẻ những khó khăn cảm xúc hoặc tâm lý. Ngoài ra, quân nhân có thể phải đối mặt với những hậu quả ảnh hưởng đến sự nghiệp khi tìm kiếm sự giúp đỡ, chẳng hạn như phi hành vi không còn được phép bay hoặc lực lượng an ninh không còn được phép mang súng. Kỳ thọ về việc tìm kiếm sự giúp đỡ có thể mang sang cả cho cựu chiến binh nếu họ tiếp tục làm việc trong các vị trí an ninh quốc gia với tư cách là dân sự hoặc nhà thầu.
+Chuyên gia được khuyến khích khám phá ý nghĩa của việc phục vụ quân sự và mối quan hệ có thể có giữa việc phục vụ quân sự, các yếu tố gây stress liên quan đến quân sự, và các yếu tố sức bền. Văn hóa quân sự có thể đóng một vai trò đáng kể trong cách các quân nhân tiếp cận việc điều trị sức khỏe tâm thần. Ví dụ, văn hóa quân sự đặt giá trị cao cho sức mạnh và sức bền, điều này có thể xung đột với các hành vi tìm kiếm sự giúp đỡ. Trong một số trường hợp, việc nhấn mạnh vào sức mạnh và sức bền có thể dẫn đến cô lập xã hội và/hoặc hạn chế việc chia sẻ những khó khăn cảm xúc hoặc tâm lý. Ngoài ra, quân nhân có thể phải đối mặt với những hậu quả ảnh hưởng đến sự nghiệp khi tìm kiếm sự giúp đỡ, chẳng hạn như phi công không còn được phép bay hoặc lực lượng an ninh không còn được phép mang súng. Sự kỳ thị về việc tìm kiếm sự giúp đỡ có thể mang sang cả cho cựu chiến binh nếu họ tiếp tục làm việc trong các vị trí an ninh quốc gia với tư cách là dân sự hoặc nhà thầu.
 
 Đối với tất cả quân nhân và cựu chiến binh, chuyên gia phải chú ý đến ý nghĩ và/hoặc kế hoạch tự sát, và nên sẵn sàng chủ động quản lý những mối quan tâm này bằng cách sử dụng một đánh giá tự sát toàn diện và kế hoạch an toàn (khi cần). Điều quan trọng là, nhóm dân số này có xu hướng có khả năng tiếp cận súng và các phương tiện gây hại cao hơn dân thường. Chuyên gia nên biết luật pháp của tiểu bang về cách đảm bảo an toàn phương tiện gây hại cho các nhóm có nguy cơ.
 
@@ -2719,13 +2688,9 @@ Chuyên gia được khuyến khích khám phá ý nghĩa của việc phục v�
 Chuyên gia có thể muốn cân nhắc những điều chỉnh sau đây đối với các cách tiếp cận CBT truyền thống của họ khi làm việc với quân nhân và cựu chiến binh:
 
 1. **Tích hợp các trải nghiệm quân sự trước đây.** Đối với quân nhân có mối liên hệ mạnh mẽ với thời gian phục vụ quân sự hiện tại và trước đây, chuyên gia được khuyến khích khám phá các trải nghiệm quân sự của bệnh nhân để tìm các ví dụ về thách thức, ứng phó và thành công. Những ví dụ này có thể cung cấp thông tin có giá trị cho việc lập kế hoạch điều trị, đồng thời giúp hiểu bối cảnh quân sự của bệnh nhân và phát triển sự thân thiện.
-2. **Hỗ trợ đồng đội và kết nối xã hội.** Do khả năng tự sát tăng cao, cô lập xã hội có thể là một yếu tố góp ph quan trọng vào việc duy trì khó khăn sức khỏe cảm xúc. Nhiều quân nhân đặt giá trị cao cho sự phục vụ, gia đình và đất nước. Mặc dù họ không muốn trở thành gánh nặng cho người khác, họ thường sẵn sàng cân nhắc giá trị của những người khác trong cuộc sống của mình và nhu cầu kết nối (kết nối lại) thông qua việc khuyến khích một kế hoạch trị liệu có kế hoạch.
+2. **Hỗ trợ đồng đội và kết nối xã hội.** Do khả năng tự sát tăng cao, cô lập xã hội có thể là một yếu tố góp phần quan trọng vào việc duy trì khó khăn sức khỏe cảm xúc. Nhiều quân nhân đặt giá trị cao cho sự phục vụ, gia đình và đất nước. Mặc dù họ không muốn trở thành gánh nặng cho người khác, họ thường sẵn sàng cân nhắc giá trị của những người khác trong cuộc sống của mình và nhu cầu kết nối (kết nối lại) thông qua việc khuyến khích một kế hoạch trị liệu có kế hoạch.
 3. **Tình trạng mối quan hệ tình cảm.** Trong số quân nhân, các vấn đề quan hệ là một trong những tiền nhân phổ biến nhất của tự sát. Theo dõi thường xuyên tình trạng quan hệ là quan trọng và có thể báo hiệu bất kỳ thay đổi tâm trạng cấp tính nào có thể phát sinh.
-4. **Chú ý đến thay đổi sức khỏe và chức năng thể chất.** Nhiều quân nhân sẽ đối mặt với những thay đổi sức khỏe thể chất và/hoặc chức năng đòi hỏi những điều chỉnh lối sống. Nhiều thách thức trong số đó đẩy bệnh nhân ra xa khỏi các hoạt động trước đây mang lại niềm vui. Chuyên gia được khuyến khích cân nhắc các hoạt động trước đây đó (và những mất mát) mà quân nhân đang phải đối mặt, và sau đó xác định các hoạt động mới,
-
-*(tr. 131)*
-
-đặc biệt là các hoạt động xã hội, nếu có thể, vẫn còn khả dụng cho bệnh nhân. Ví dụ, một bệnh nhân từng là vận động viên chạy nhưng nay không còn có khả năng thể chất để chạy có thể tìm thấy ý nghĩa trong việc ở ngoài trời, ở cùng người khác trong những buổi chạy buổi sớm, hoặc cảm nhận cảm giác thành tựu. Mặc dù việc chạy không còn khả thi, các hoạt động ở ngoài trời, có sự tham gia của người khác, và mang lại cảm giác thành tựu thường vẫn có thể thực hiện được.
+4. **Chú ý đến thay đổi sức khỏe và chức năng thể chất.** Nhiều quân nhân sẽ đối mặt với những thay đổi sức khỏe thể chất và/hoặc chức năng đòi hỏi những điều chỉnh lối sống. Nhiều thách thức trong số đó đẩy bệnh nhân ra xa khỏi các hoạt động trước đây mang lại niềm vui. Chuyên gia được khuyến khích cân nhắc các hoạt động trước đây đó (và những mất mát) mà quân nhân đang phải đối mặt, và sau đó xác định các hoạt động mới, đặc biệt là các hoạt động xã hội, nếu có thể, vẫn còn khả dụng cho bệnh nhân. Ví dụ, một bệnh nhân từng là vận động viên chạy nhưng nay không còn có khả năng thể chất để chạy có thể tìm thấy ý nghĩa trong việc ở ngoài trời, ở cùng người khác trong những buổi chạy buổi sớm, hoặc cảm nhận cảm giác thành tựu. Mặc dù việc chạy không còn khả thi, các hoạt động ở ngoài trời, có sự tham gia của người khác, và mang lại cảm giác thành tựu thường vẫn có thể thực hiện được.
 
 ### TÀI NGUYÊN
 
@@ -2734,11 +2699,11 @@ Chuyên gia có thể muốn cân nhắc những điều chỉnh sau đây đố
 
 ### Nhóm dân số người lớn tuổi
 
-Người lớn tuổi, đặc biệt là những người từ 65 tuổi trở lên, đại diện cho một nhóm dân số độc đáo thường phải đối mặt với những hoàn cảnh và thách thức cuộc sống liên quan đến công việc và nghỉ hưu, thay đổi trong động hình gia đình hoặc sắp xếp sống, cũng như tăng cường mức độ chú ý đến các tình trạng sức khỏe thể chất bao gồm thay đổi nhận thức và trí nhớ. Những thay đổi noring có thể bao gồm thay đổi thể chất hoặc chức năng, nhưng nhiều cá nhân sẽ phải đối mặt với những thách thức này đặc biệt khi lớn tuổi. Người lớn tuổi có nguy cơ cao hơn về cô lập xã hội và tự sát, và các vấn đề này càng phức tạp hơn khi kết hợp với bệnh thể chất hoặc thay đổi chức năng nhận thức (ví dụ: sao điã).
+Người lớn tuổi, đặc biệt là những người từ 65 tuổi trở lên, đại diện cho một nhóm dân số độc đáo thường phải đối mặt với những hoàn cảnh và thách thức cuộc sống liên quan đến công việc và nghỉ hưu, thay đổi trong các mối quan hệ gia đình hoặc cách bố trí cuộc sống, cũng như tăng cường mức độ chú ý đến các tình trạng sức khỏe thể chất bao gồm thay đổi nhận thức và trí nhớ. Những thay đổi này có thể bao gồm thay đổi thể chất hoặc chức năng, nhưng nhiều cá nhân sẽ phải đối mặt với những thách thức này đặc biệt khi lớn tuổi. Người lớn tuổi có nguy cơ cao hơn về cô lập xã hội và tự sát, và các vấn đề này càng phức tạp hơn khi kết hợp với bệnh thể chất hoặc thay đổi chức năng nhận thức (ví dụ: sa sút trí tuệ).
 
 ### NHỮNG ĐIỀU CHỈNH TIỀM NĂNG ĐỐI VỚI CBT CHO NHÓM DÂN SỐ NGƯỜI LỚN TUỔI
 
-1. **Tốc độ và nhịp độ của trị liệu.** Người lớn tuổi, đặc biệt là những người mới tiếp cận tâm lý trị liệu, nhiều khả năng sẽ hưởng lợi từ một nhịp độ trị liệu đáp ứng nhu cầu cảm xúc và nhận thức của họ. Với tư cách là một nhóm dân số, người l大き tuổi thay đổi rất nhiều về khả năng chức năng và nhận thức, và bạn phải sẵn sàng điều chỉnh cách tiếp cận của mình cho phù hợp. Một số người lớn tuổi s không cần điều chỉnh nào trong khi những người khác sẽ cần nhịp độ trị liệu chậm hơn và sử dụng ngôn ngữ và các cách tiếp cận can thiệp đơn giản hơn. Ví dụ, một số người lớn tuổi có thể nhận diện và nắm bắt các khái niệm về kích hoạt hành vi (ví dụ: sự kiện thú vị) tốt hơn so với các khái niệm phức tạp về mặt tâm lý, chẳng hạn như phơi nhiễm hoặc các mô hình nhận thức/suy nghĩ duy trì hành vi.
+1. **Tốc độ và nhịp độ của trị liệu.** Người lớn tuổi, đặc biệt là những người mới tiếp cận tâm lý trị liệu, nhiều khả năng sẽ hưởng lợi từ một nhịp độ trị liệu đáp ứng nhu cầu cảm xúc và nhận thức của họ. Với tư cách là một nhóm dân số, người lớn tuổi thay đổi rất nhiều về khả năng chức năng và nhận thức, và bạn phải sẵn sàng điều chỉnh cách tiếp cận của mình cho phù hợp. Một số người lớn tuổi sẽ không cần điều chỉnh nào trong khi những người khác sẽ cần nhịp độ trị liệu chậm hơn và sử dụng ngôn ngữ và các cách tiếp cận can thiệp đơn giản hơn. Ví dụ, một số người lớn tuổi có thể nhận diện và nắm bắt các khái niệm về kích hoạt hành vi (ví dụ: sự kiện thú vị) tốt hơn so với các khái niệm phức tạp về mặt tâm lý, chẳng hạn như phơi nhiễm hoặc các mô hình nhận thức/suy nghĩ duy trì hành vi.
 2. **Sự tham gia của người chăm sóc và những người quan trọng khác.** Mặc dù không phù hợp với tất cả người lớn tuổi, việc sự tham gia của người chăm sóc có thể mang lại những cơ hội độc đáo để chuyên gia kết nối với gia đình hoặc bạn bè của người lớn tuổi có nguy cơ – đặc biệt là những người đối mặt với suy giảm nhận thức, tăng nguy cơ tự sát, hoặc cô lập xã hội. Người chăm sóc có thể đóng vai trò là người ủng hộ thụ động hoặc là thành viên tích cực góp phần lập kế hoạch điều trị và/hoặc các bài tập kỹ năng giữa các phiên.
 3. **Khuyết tật thính giác hoặc thị giác.** Chuyên gia được khuyến khích đánh giá bất kỳ nhu cầu thính giác hoặc thị giác nào khi làm việc với người lớn tuổi. Nhu cầu cụ thể có thể đòi hỏi sự thay đổi trong việc chuyển giao qua điện thoại hoặc nền tảng ảo khác và có thể quan trọng đối với các bài tập viết giữa các phiên.
 
@@ -2754,7 +2719,7 @@ Bệnh nhân trình bày với các chẩn đoán y tế mạn tính hoặc vớ
 
 Chuyên gia có thể cân nhắc những điểm sau khi làm việc với bệnh nhân mắc bệnh thể chất:
 
-1. **Sự phổ biến của khó chịu liên quan đến sức khỏe.** Trải qua khó chịu cấp tính để đáp lứng với việc nhận chẩn đoán y tế hoặc những thay đổi đột ngột về tình trạng sức khỏe là điều được kỳ vọng trong nhóm dân số này. Chuyên gia nên lưu ý rằng khó chịu liên quan đến sức khỏe có thể là trọng tâm của phần lớn trị liệu. Lo âu hoặc trầm cảm của bệnh nhân có thể là các triệu chứng của việc ứng phó với tình trạng sức khỏe đang thay đổi của họ. Chuyên gia có thể cân nhắc giới thiệu các hoạt động kích hoạt hành vi đòi hỏi mức độ tham gia thể chất thấp và tái cấu trúc nhận thức xung quanh mọi suy nghĩ liên quan đến những góc nhìn tiêu cực về bản thân hoặc thế giới trong giai đoạn mới của cuộc sống này.
+1. **Sự phổ biến của khó chịu liên quan đến sức khỏe.** Trải qua khó chịu cấp tính để đáp ứng với việc nhận chẩn đoán y tế hoặc những thay đổi đột ngột về tình trạng sức khỏe là điều được kỳ vọng trong nhóm dân số này. Chuyên gia nên lưu ý rằng khó chịu liên quan đến sức khỏe có thể là trọng tâm của phần lớn trị liệu. Lo âu hoặc trầm cảm của bệnh nhân có thể là các triệu chứng của việc ứng phó với tình trạng sức khỏe đang thay đổi của họ. Chuyên gia có thể cân nhắc giới thiệu các hoạt động kích hoạt hành vi đòi hỏi mức độ tham gia thể chất thấp và tái cấu trúc nhận thức xung quanh mọi suy nghĩ liên quan đến những góc nhìn tiêu cực về bản thân hoặc thế giới trong giai đoạn mới của cuộc sống này.
 2. **Nhu cầu về cách thực hiện điều trị linh hoạt.** Bối cảnh của trị liệu sẽ phụ thuộc vào tình trạng sức khỏe hiện tại của bệnh nhân. Chuyên gia có thể phải chuyển từ văn phòng truyền thống của họ để điều trị những bệnh nhân đang ở bệnh viện hoặc không thể rời nhà. Chuyên gia được khuyến khích đặc biệt chú ý đến lịch hẹn khám bệnh của bệnh nhân và cho phép sự linh hoạt trong thời gian và số lượng hủy phiên được phép. Ngoài ra, việc sử dụng dịch vụ chăm sóc từ xa trở nên quan trọng hơn với nhóm dân số này và có thể làm tăng mức độ tiếp cận với điều trị sức khỏe tâm thần.
 3. **Khối lượng công việc giữa các phiên.** Bài tập về nhà và luyện tập giữa các phiên rất quan trọng đối với thành công của điều trị với CBT. Tuy nhiên, chuyên gia nên cân nhắc tình trạng sức khỏe của từng bệnh nhân và sử dụng sự phán đoán về mức độ và mức độ phù hợp của các kỳ vọng giữa các phiên. Hãy nói chuyện với bệnh nhân của bạn về mức độ khả thi và/hoặc khả năng là họ sẽ có thể hoàn thành các hoạt động cho tuần đó.
 4. **Sự hiện diện của người chăm sóc.** Bệnh nhân bị biến chứng sức khỏe nặng hoặc đối mặt với khuyết tật chức năng có thể cần sự trợ giúp của người chăm sóc. Hãy lưu ý rằng người chăm sóc có thể trở thành một phần không thể thiếu trong việc hỗ trợ trị liệu cho bệnh nhân. Cũng cần biết rằng những mối quan tâm của người chăm sóc và các vấn đề liên cá nhân giữa bệnh nhân và người chăm sóc có thể là một trọng tâm trung tâm trong trị liệu.
@@ -2763,11 +2728,11 @@ Chuyên gia có thể cân nhắc những điểm sau khi làm việc với bệ
 
 ### Nhóm dân số bị suy giảm nhận thức
 
-Hơn 16 triệu người tại Hoa Kỳ đang sống chung với suy giảm nhận thức chẳng hạn như rối loạn suy giảm nhận thức nhẹ, chấn thương não, bệnh Alzheimer và các thể sao điã khác, và các rối loạn phát triển (ví dụ: rối loạn phổ tự kỵ) (Centers for Disease Control and Prevention, 2019). Suy giảm nhận thức có thể ảnh hưởng đến cá nhân ở mọi nhóm tuổi và tác động đến trí nhớ, sự tập trung và khả năng ra quyết định của cá nhân. Những khó khăn này có thể gây ra vấn đề về xử lý thông tin, khả năng giao tiếp hiệu quả, và chức năng hằng ngày. Bệnh nhân sẽ có các mối quan tâm sức khỏe tâm thần liên quan phát sinh từ chẩn đoán lâm sàng của họ hoặc liên quan đến khó chịu do ứng phó với những thay đổi chức năng.
+Hơn 16 triệu người tại Hoa Kỳ đang sống chung với suy giảm nhận thức chẳng hạn như rối loạn suy giảm nhận thức nhẹ, chấn thương não, bệnh Alzheimer và các thể sa sút trí tuệ khác, và các rối loạn phát triển (ví dụ: rối loạn phổ tự kỷ) (Centers for Disease Control and Prevention, 2019). Suy giảm nhận thức có thể ảnh hưởng đến cá nhân ở mọi nhóm tuổi và tác động đến trí nhớ, sự tập trung và khả năng ra quyết định của cá nhân. Những khó khăn này có thể gây ra vấn đề về xử lý thông tin, khả năng giao tiếp hiệu quả, và chức năng hằng ngày. Bệnh nhân sẽ có các mối quan tâm sức khỏe tâm thần liên quan phát sinh từ chẩn đoán lâm sàng của họ hoặc liên quan đến khó chịu do ứng phó với những thay đổi chức năng.
 
-### NHỮNG ĐIỀU CHỈNH BGBT TIỀM NĂNG
+### NHỮNG ĐIỀU CHỈNH BCBT TIỀM NĂNG
 
-Chuyên gia có thể cân nhắc những điểm sau khi làm việc với bệnh nhân mắc bệnh thể chất:
+Chuyên gia có thể cân nhắc những điểm sau khi làm việc với bệnh nhân bị suy giảm nhận thức:
 
 1. **Thời điểm và nhịp độ của trị liệu.** Bệnh nhân thuộc nhóm dân số này có thể gặp khó khăn trong việc duy trì sự chú ý, xử lý thông tin, hoặc giao tiếp nhu cầu điều trị của họ. Hãy cân nhắc một nhịp độ chậm hơn khi giao tiếp thông tin và thường xuyên kiểm tra với bệnh nhân để đảm bảo họ đang theo kịp bạn trong phiên. Ngoài ra, hãy dành nhiều thời gian hơn trong giai đoạn đánh giá để hiểu nhu cầu của bệnh nhân và phát triển một kế hoạch điều trị được điều chỉnh cho bản trình bày lâm sàng của họ.
 2. **Sự hỗ trợ của bệnh nhân.** Chuyên gia nên cân nhắc tích hợp người chăm sóc, thành viên gia đình, hoặc hỗ trợ khác cho những bệnh nhân này. Những cá nhân này sẽ là cầu nối giữa các phiên, truyền đạt thông tin mà bệnh nhân có thể đã bỏ lỡ trong phiên, và giúp duy trì tiến bộ điều trị trong suốt quá trình điều trị.
@@ -2824,7 +2789,7 @@ Nhiều bệnh nhân lo ngại rằng họ sẽ không thể quản lý các v�
 **Hãy dành đủ thời gian cho chính bạn để kết thúc điều trị.**
 Hãy lên kế hoạch một phiên hoàn chỉnh dành cho việc kết thúc điều trị, tổng kết, và duy trì thay đổi. Rất khuyến nghị rằng bạn không giới thiệu các khái niệm mới trong phiên cuối cùng, vì các vấn đề mới có thể phát sinh; và việc kết thúc điều trị trong phiên có thể trở nên không thể thực hiện.
 
-**HÃY CHO BỆNH NHÂN CÔNG TRANG**
+**GHI NHẬN NỖ LỰC VÀ ĐÓNG GÓP CỦA BỆNH NHÂN**
 Bệnh nhân thường quy kết thay đổi tích cực cho các thực thể bên ngoài và thay đổi tiêu cực cho chính mình. Do đó, vào cuối điều trị, hãy thảo luận về tiến bộ của bệnh nhân (sử dụng dữ liệu khách quan, chẳng hạn như các thang đánh giá triệu chứng, khi có sẵn), khen ngợi bệnh nhân, và nhấn mạnh vai trò của bệnh nhân trong những thay đổi tích cực.
 
 *(tr. 136)*
@@ -2833,7 +2798,7 @@ Bệnh nhân thường quy kết thay đổi tích cực cho các thực thể b
 Việc thường xuyên hỏi thăm bệnh nhân về các câu hỏi hoặc mối quan tâm về việc kết thúc điều trị giúp duy trì mối quan hệ trị liệu và bù đắp những cảm xúc tiêu cực về điều trị có thể dẫn đến các kết quả tiêu cực, chẳng hạn như cảm giác bị bỏ rơi. Nếu bệnh nhân có vẻ đặc biệt quan tâm đến việc kết thúc điều trị, họ có thể sử dụng một Bản Ghi Nhận Suy Nghĩ để nhận diện và thách thức các suy nghĩ bất ích liên quan đến việc rời bỏ trị liệu.
 
 ### LẬP KẾ HOẠCH THỜI GIAN TỰ QUẢN LÝ
-Bệnh nhân có thể quan tâm đến việc lập kế hoạch thời gian tự quản lý khi chuẩn bị cho kết thúc điều trị. Thời gian tự quản lý là vài phút mỗi tuần mà bệnh nhân dành ra, sau khi trị liệu hoàn tất, để kiểm tra tâm trạng và việc sử dụng các kỹ năng cũng như giải quyết các tình huống hoặc cảm xúc có thể ảnh hưởng tiêu cực đến tâm trạng của họ. Những thời gian này kéo dài khoảng 10–15 phút và tuân theo một cấu trúc tương tự như trị liệu. Thời gian tự quản lý có lợi vì nó miễn phí, có thể được thực hiện tại và khi và ở nơi thuận tiện cho bệnh nhân, và giúp phòng ngừa tái phát. Có thể sử dụng một bảng làm việc tự quản lý (tìm thấy ở cuối module này) trong những thời gian này.
+Bệnh nhân có thể quan tâm đến việc lập kế hoạch thời gian tự quản lý khi chuẩn bị cho kết thúc điều trị. Thời gian tự quản lý là vài phút mỗi tuần mà bệnh nhân dành ra, sau khi trị liệu hoàn tất, để kiểm tra tâm trạng và việc sử dụng các kỹ năng cũng như giải quyết các tình huống hoặc cảm xúc có thể ảnh hưởng tiêu cực đến tâm trạng của họ. Những thời gian này kéo dài khoảng 10–15 phút và tuân theo một cấu trúc tương tự như trị liệu. Thời gian tự quản lý có lợi vì nó miễn phí, có thể được thực hiện vào thời gian và tại địa điểm thuận tiện cho bệnh nhân, và giúp phòng ngừa tái phát. Có thể sử dụng một bảng làm việc tự quản lý (tìm thấy ở cuối module này) trong những thời gian này.
 
 ### CÁC PHIÊN TĂNG CƯỜNG
 Có thể lên lịch các phiên tăng cường khoảng một tháng sau khi kết thúc điều trị và sau đó khi cần. Trong một phiên tăng cường, bạn:
@@ -3146,7 +3111,7 @@ Giảm mức hoạt động tổng thể      Tăng mức hoạt động tổng 
 
 *Model each tension procedure:* (Hãy làm gương cho từng quy trình căng:)
 
-- **Cánh tay thuận:** Nắm tay thành quả đấm và căng cơ nhị; kéo cổ tay lên trên, đồng thời đẩy khuỷu tay xuống áp vào tay ghế hoặc giường.
+- **Cánh tay thuận:** Nắm tay thành quả đấm và căng cơ nhị đầu; kéo cổ tay lên trên, đồng thời đẩy khuỷu tay xuống áp vào tay ghế hoặc giường.
 - **Cánh tay không thuận:** Tương tự như trên.
 - **Trán, gò má dưới và hàm:** Nâng lông mày cao nhất có thể, nghiến răng lại và kéo hai khoé miệng thật chặt.
 - **Cổ và cổ họng:** Kéo cằm xuống về phía ngực; đồng thời, cố gắng ngăn nó thực sự chạm vào ngực. Đối kháng các cơ ở phía trước cổ với các cơ ở phía sau cổ.
@@ -3184,15 +3149,15 @@ Khi bạn hoàn tất chuyến thăm nơi đặc biệt này, hãy mở mắt, v
 
 Hãy tưởng tượng bạn đang đi dọc một bãi biển cát. Cát trắng và ấm giữa các ngón chân bạn. Bạn đang nhìn ra mặt nước xanh biển phẳng lặng. Những con sóng nhẹ nhàng vỗ vào bờ. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da bạn... nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng hải âu ở xa. Bạn nếm được vị muối nhẹ trên môi. Bạn hoàn toàn thư giãn... ở bãi biển này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này.
 
-Cảm nhận cát dưới chân bạn... bạn quyết định nằm dãi ra trên cát ấm, mịn, trắng... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
+Cảm nhận cát dưới chân bạn... bạn quyết định nằm duỗi người trên cát ấm, mịn, trắng... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
 
 Khi bạn hoàn tất chuyến thăm, hãy mở mắt và giữ nguyên tư thế thoải mái. Tiếp tục thở đều đặn, theo cách thư giãn và nhịp đều; hãy dành bao lâu bạn muốn để tận hưởng và thư giãn. Bạn cảm thấy yên tâm rằng nơi đặc biệt của bạn luôn luôn ở đó để bạn sử dụng; và hãy nhận ra rằng bạn cảm thấy thư giãn, ngay cả sau khi rời đi.
 
 ### Kịch bản #3 – Đồng cỏ
 
-Hãy tưởng tượng bạn đang đi qua một đồng cỏ xanh đẹp. Gió thổi thổi dễ chịu trên da bạn. Bạn đang nhìn ra cỏ xanh bình yên và tuyệt vời. Những ngọn cỏ nhẹ nhàng đung đưa trong gió. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da bạn... nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng chim trong xa. Bạn nghe tiếng gió thổi nhẹ nhàng qua các tán cây. Bạn nếm được vị không khí mùa hè ngọt ngào trên môi. Bạn hoàn toàn thư giãn... ở đồng cỏ này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này.
+Hãy tưởng tượng bạn đang đi qua một đồng cỏ xanh đẹp. Gió thổi dễ chịu trên da bạn. Bạn đang nhìn ra cỏ xanh bình yên và tuyệt vời. Những ngọn cỏ nhẹ nhàng đung đưa trong gió. Bạn cảm thấy hơi ấm dễ chịu của ánh nắng trên da bạn... nhiệt độ ngoài trời hoàn hảo. Hít thở thật sâu. Có một làn gió nhẹ, và nắng đang chiếu sáng. Những đám mây to, mềm mại trôi qua khi bạn nghe tiếng chim trong xa. Bạn nghe tiếng gió thổi nhẹ nhàng qua các tán cây. Bạn nếm được vị không khí mùa hè ngọt ngào trên môi. Bạn hoàn toàn thư giãn... ở đồng cỏ này không có lo lắng. Không có gì khiến bạn mất tập trung khỏi cảm giác bình yên. Những lo lắng trôi đi. Hãy chú ý đến âm thanh, cảnh vật, mùi hương, và cảm giác khi ở trong nơi đặc biệt này.
 
-Cảm nhận cỏ mát dưới chân bạn... bạn quyết định nằm dãi ra trên cỏ mềm mại êm ái... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn lên khi những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
+Cảm nhận cỏ mát dưới chân bạn... bạn quyết định nằm duỗi người trên cỏ mềm mại êm ái... hít thở sâu... cảm nhận không khí ấm. Cơ thể bạn hoàn toàn thư giãn, và bạn có cảm giác ấm áp và thoải mái tổng thể. Bạn ngẩng nhìn lên khi những đám mây trôi chậm rãi trên bầu trời xanh đẹp. Bạn đang cảm thấy được hồi sinh và hoàn toàn bình yên. Hãy nhớ rằng bạn có thể đến thăm nơi này bao nhiêu lần tùy ý và nó thật tuyệt vời. Hãy tự nói: "Tôi thư giãn ở đây... nơi này đặc biệt và nó khiến tôi cảm thấy bình yên và hạnh phúc."
 
 Khi bạn hoàn tất chuyến thăm, hãy mở mắt và giữ nguyên tư thế thoải mái. Tiếp tục thở đều đặn, theo cách thư giãn và nhịp đều; hãy dành bao lâu bạn muốn để tận hưởng và thư giãn. Bạn cảm thấy yên tâm rằng nơi đặc biệt của bạn luôn luôn ở đó để bạn sử dụng; và hãy nhận ra rằng bạn cảm thấy thư giãn, ngay cả sau khi rời đi.
 

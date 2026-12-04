@@ -147,7 +147,6 @@ export function SessionModuleSelect({ value = [], onChange, disabled = false }) 
                     <span className="block font-medium">
                       Module {module.number}: {module.title}
                     </span>
-                    <span className="mt-1 block text-xs text-slate-500">VA MIRECC 2021</span>
                   </label>
                   <ModulePreviewButton module={module} onClick={() => showDetail(module)} />
                 </div>

@@ -46,6 +46,27 @@ describe('static CBT module content', () => {
     }
   })
 
+  it('joins paragraph continuations split by a printed page boundary', () => {
+    expect(CBT_MODULE_CONTENT['provider-m03'].content).toContain(
+      'sự chuyển đổi này dường như diễn ra liền mạch.',
+    )
+  })
+
+  it('keeps the source table rows aligned so no clinical content is discarded', () => {
+    for (const key of MODULE_KEYS) {
+      let columns = null
+      for (const line of CBT_MODULE_CONTENT[key].content.split(/\r?\n/)) {
+        if (!line.startsWith('|')) {
+          columns = null
+          continue
+        }
+        const count = line.split(/(?<!\\)\|/).length - 2
+        columns ??= count
+        expect(count, `${key}: ${line}`).toBe(columns)
+      }
+    }
+  })
+
   it('preserves textbook tables and diagrams without page markers', () => {
     expect(CBT_MODULE_CONTENT['provider-m01'].content).toContain('| Phiên 1 |')
     expect(CBT_MODULE_CONTENT['provider-m03'].content).toContain('```')

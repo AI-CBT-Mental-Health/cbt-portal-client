@@ -67,6 +67,25 @@ describe('module selection per session', () => {
     expect(screen.getByRole('dialog')).not.toHaveTextContent(/tr\.\s*\d+/)
   })
 
+  it('renders all four imagery table columns including the clinical outcomes', () => {
+    render(<TwoSessions />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Chọn module CBT' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Xem nội dung Module 16' }))
+    expect(screen.getByRole('columnheader', { name: 'KẾT QUẢ' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('cell', { name: /Tăng cường sự tự tin, giảm sự phân tâm/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('preserves the separate supervision points inside textbook table cells', () => {
+    render(<TwoSessions />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Chọn module CBT' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Xem nội dung Module 2' }))
+    const cell = screen.getByRole('cell', { name: /Cung cấp phản hồi về hiệu quả làm việc/ })
+    expect(cell.querySelectorAll('br')).toHaveLength(3)
+    expect(cell.innerHTML).toContain('chuyên gia<br>')
+  })
+
   it('keeps focus inside module details and restores the picker on close', async () => {
     render(<TwoSessions />)
     const trigger = screen.getAllByRole('button', { name: 'Chọn module CBT' })[0]
