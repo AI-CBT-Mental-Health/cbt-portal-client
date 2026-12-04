@@ -765,10 +765,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
-.care-program-library [data-testid='scroll-view-frame'] {
-  background: transparent;
-  border: 0;
-}
 .care-program-library ol.cbt-surface {
   border: 0;
   background: transparent;
@@ -778,6 +774,7 @@
   min-width: 0;
   border: 1px solid #dfe5e8;
   border-radius: 9px;
+  background: white;
   padding: 14px;
 }
 .care-program-library li > div {
@@ -919,6 +916,46 @@
 }
 .course-study-content {
   min-width: 0;
+}
+
+/* ── Phòng phiên: khung hội thoại phải cao đủ để đọc ──────────────────
+ *
+ * Vấn đề: `.course-study-layout` dùng `align-items: start` → cột nội dung
+ * bám chiều cao nội dung, không phải chiều cao khung nhìn. Hệ quả: phòng
+ * chat chỉ còn vài trăm px và người dùng phải cuộn trang để đọc tin nhắn.
+ *
+ * Khi mở tab "Phòng phiên" (`is-room-tab`), cột nội dung trở thành cột
+ * flex cao đầy, và phòng chat có `min-height` thật để không co theo nội
+ * dung. Các tab khác giữ nguyên hành vi cũ (cuộn trang tự nhiên).
+ */
+.course-workspace.is-room-tab {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.course-workspace.is-room-tab .course-study-layout {
+  align-items: stretch;
+  min-height: 0;
+  flex: 1;
+}
+.course-workspace.is-room-tab .course-study-content {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+/* Bỏ khoảng đệm/gap thừa khi ở phòng phiên để vùng chat nhận hết chiều cao. */
+.course-workspace.is-room-tab .course-lesson {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+/* Sàn chiều cao cho phòng chat: không bao giờ nhỏ hơn mức đọc thoải mái. */
+[data-testid='session-room-host'] {
+  min-height: 520px;
+}
+[data-testid='chat-thread-region'] {
+  min-height: 340px;
 }
 .course-outline {
   position: sticky;
@@ -1640,6 +1677,18 @@
   }
   .course-study-content {
     padding: 16px;
+  }
+  /* Mobile: phòng chat vẫn phải đủ cao để đọc, nhưng sàn nhỏ hơn desktop
+     vì phần còn lại của trang (đầu bài, chọn lịch hẹn) đã chiếm chỗ. */
+  [data-testid='session-room-host'] {
+    min-height: 460px;
+  }
+  [data-testid='chat-thread-region'] {
+    min-height: 300px;
+  }
+  .course-workspace.is-room-tab .course-study-layout {
+    /* 1 cột trên mobile → không cần co giãn theo hàng, chỉ cần cao đủ. */
+    align-items: stretch;
   }
 }
 

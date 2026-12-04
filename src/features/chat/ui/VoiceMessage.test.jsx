@@ -17,6 +17,22 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn()
 })
 describe('received voice playback', () => {
+  it('plays a session call recording through its authorized endpoint without voice decryption', async () => {
+    render(
+      <VoiceMessage
+        voice={{ id: 'recording-1', sessionId: 'session-1', duration: 24, mime: 'audio/webm' }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
+    await waitFor(() =>
+      expect(screen.getByLabelText('Bản ghi âm tin nhắn')).toHaveAttribute('src', 'blob:audio'),
+    )
+    expect(get).toHaveBeenCalledWith('/sessions/session-1/recordings/recording-1', {
+      responseType: 'arraybuffer',
+    })
+    expect(decrypt).not.toHaveBeenCalled()
+    expect(screen.getByText('0:00 / 0:24')).toBeTruthy()
+  })
   it('downloads through authorized HTTP and decrypts before playback', async () => {
     const view = render(<VoiceMessage voice={voice} threadId="t-1" />)
     fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))

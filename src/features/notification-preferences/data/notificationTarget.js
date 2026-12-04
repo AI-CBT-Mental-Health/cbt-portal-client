@@ -18,6 +18,15 @@ export function notificationTarget(item, root) {
   }
   if (item.eventType.startsWith('chat') && data.threadId)
     target = `${root}/chat/${id(data.threadId)}`
+  if (item.eventType.startsWith('exercise') && root === '/client') {
+    // Bài tập đã bị hủy → không mở tới bài đã xoá, dẫn về danh sách bài tập.
+    if (item.eventType === 'exercise_cancelled') target = `${root}/exercises`
+    else if (!target || target === `${root}/sessions`) {
+      target = data.exerciseId
+        ? `${root}/exercises?exerciseId=${id(data.exerciseId)}`
+        : `${root}/exercises`
+    }
+  }
   if (!target)
     target = `${root}/${item.eventType.startsWith('connection') ? (root === '/therapist' ? 'inbox' : 'my-requests') : /^(chat|crypto)/.test(item.eventType) ? 'chat' : root === '/therapist' ? 'schedule' : 'sessions'}`
   const url = new URL(target, 'https://local.invalid')

@@ -14,8 +14,8 @@
  */
 import { useMemo } from 'react'
 
-import { ChatThread } from './ChatThread'
 import { ChatThreadHeader } from './ChatThreadHeader'
+import { ChatThreadShell } from './ChatThreadShell'
 
 import { useChatPresenceStore } from '@/features/chat/data/presenceStore'
 import { useChatThread, useThreadPresence } from '@/features/chat/data/useChatSocket'
@@ -75,15 +75,18 @@ export function CounselorChatThreadPanel({ threadId }) {
       className="flex h-full min-h-0 overflow-hidden flex-col"
       data-testid="counselor-chat-thread"
     >
-      <ChatThreadHeader
-        thread={thread}
-        currentUserRole={user?.role}
+      <ChatThreadShell
+        threadId={threadId}
         currentUserId={user?.id}
-        peerPresence={peerPresence}
+        header={
+          <ChatThreadHeader
+            thread={thread}
+            currentUserRole={user?.role}
+            currentUserId={user?.id}
+            peerPresence={peerPresence}
+          />
+        }
       />
-      <div className="min-h-0 flex-1">
-        <ChatThread threadId={threadId} currentUserId={user?.id} authToken={null} />
-      </div>
     </div>
   )
 }

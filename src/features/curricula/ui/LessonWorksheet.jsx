@@ -1,19 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, FileText, Send } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { AssignmentMaterials } from './AssignmentMaterials'
 import { SubmissionFiles } from './SubmissionFiles'
 import { SubmissionHistory } from './SubmissionHistory'
+import { WorksheetForm } from './WorksheetForm'
 
 import { Button } from '@/components/ui'
 import { formatDate } from '@/core/format'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
+import {
+  answersFromWorksheetRows,
+  missingRequiredFields,
+  worksheetRowsFromAnswers,
+} from '../domain/worksheetAssignment'
 
 export function LessonWorksheet({ exercise }) {
   const cache = useQueryClient()
   const [files, setFiles] = useState([])
+  const [answers, setAnswers] = useState({})
   const [uploading, setUploading] = useState(false)
   const [replacing, setReplacing] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -29,11 +36,31 @@ export function LessonWorksheet({ exercise }) {
   const latestFiles = (answer?.attachments || [])
     .map((item) => work.data?.files?.find((file) => file.id === item.id))
     .filter(Boolean)
+  /**
+   * Ảnh chụp worksheet lúc giao — nguồn sự thật cho form có cấu trúc.
+   *
+   * Ưu tiên snapshot từ endpoint bài nộp (mới nhất), fallback sang snapshot
+   * đã kèm trong danh sách bài tập (`exercise.worksheetSnapshot`).
+   */
+  const snapshot = work.data?.assignment?.worksheetSnapshot || exercise.worksheetSnapshot || null
+  const submittedWorksheetRows = answer?.worksheetRows || null
+  /**
+   * Đồng bộ state form với bài đã nộp — để bệnh nhân thấy lại câu trả lời cũ
+   * khi nộp bài khác, và để hiển thị bài đã nộp.
+   */
+  useEffect(() => {
+    if (!snapshot || !submittedWorksheetRows) return
+    setAnswers(answersFromWorksheetRows(snapshot, submittedWorksheetRows))
+  }, [snapshot, submittedWorksheetRows])
+  const missing = missingRequiredFields(snapshot, answers)
+  const worksheetRows = worksheetRowsFromAnswers(snapshot, answers)
   const submit = useMutation({
     mutationFn: () =>
       apiFetch(`/exercises/${encodeURIComponent(exercise.id)}/work`, {
         method: 'POST',
-        body: { attachments: files.map((file) => ({ id: file.id })) },
+        body: snapshot
+          ? { worksheetRows }
+          : { attachments: files.map((file) => ({ id: file.id })) },
       }),
     onSuccess: () => {
       setReplacing(false)
@@ -50,6 +77,7 @@ export function LessonWorksheet({ exercise }) {
       setReplacing(false)
       setConfirmDelete(false)
       setFiles([])
+      setAnswers({})
       cache.setQueryData(workKey, (data) => ({
         ...data,
         versions: [],
@@ -70,13 +98,20 @@ export function LessonWorksheet({ exercise }) {
     (Boolean(latest) ||
       ['submitted', 'graded'].includes(work.data?.assignment?.status || exercise.status) ||
       submit.isSuccess)
+  /**
+   * Bài nộp dạng worksheet không cần tệp; bài nộp tệp vẫn cần ít nhất 1 tệp.
+   */
+  const hasContent = snapshot ? missing.length === 0 : files.length > 0
   return (
     <article className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <header className="border-b border-slate-200 px-6 py-7 sm:px-8">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-700">
-          <FileText size={16} /> Bài tập nộp tệp
+          <FileText size={16} /> {snapshot ? 'Bài tập có cấu trúc' : 'Bài tập nộp tệp'}
         </p>
         <h3 className="mt-3 text-2xl font-semibold text-slate-900">{exercise.title}</h3>
+        {snapshot?.source && (
+          <p className="mt-2 text-xs text-slate-500">Nguồn: {snapshot.source}</p>
+        )}
         <p className="mt-3 text-sm text-slate-500">
           {exercise.dueDate
             ? `Hạn nộp: ${formatDate(exercise.dueDate)} · 23:59 (giờ Việt Nam)`
@@ -88,7 +123,9 @@ export function LessonWorksheet({ exercise }) {
           <h4 className="text-base font-semibold">1. Đọc hướng dẫn</h4>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">
             {exercise.description ||
-              'Thực hiện bài tập theo hướng dẫn trong buổi trị liệu. Lưu kết quả thành tài liệu, ảnh hoặc video rồi tải lên bên dưới. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.'}
+              (snapshot
+                ? 'Điền các ô theo hướng dẫn trong buổi trị liệu. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.'
+                : 'Thực hiện bài tập theo hướng dẫn trong buổi trị liệu. Lưu kết quả thành tài liệu, ảnh hoặc video rồi tải lên bên dưới. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.')}
           </p>
         </section>
         <AssignmentMaterials materials={exercise.materials || []} />
@@ -98,42 +135,66 @@ export function LessonWorksheet({ exercise }) {
             <strong>Cần chỉnh sửa bài làm</strong>
             <p className="mt-2">{latest.review.feedback}</p>
             <p className="mt-2">
-              Tải bản đã sửa lên và nộp lại. Bài nộp trước vẫn được lưu trong lịch sử.
+              {snapshot
+                ? 'Sửa lại các ô bên dưới rồi nộp lại. Bài nộp trước vẫn được giữ trong lịch sử.'
+                : 'Tải bản đã sửa lên và nộp lại. Bài nộp trước vẫn được giữ trong lịch sử.'}
             </p>
           </div>
         )}
-        <section aria-label="Tải bài làm">
-          <h4 className="mb-4 text-base font-semibold">
-            2. {submitted ? 'Tệp đã nộp' : 'Thêm tệp bài làm'}
-          </h4>
-          {work.isLoading && <p role="status">Đang tải bài đã nộp…</p>}
-          {answer?.html ? (
-            <div
-              className="article-content"
-              dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(answer.html) }}
+        {snapshot ? (
+          <section aria-label="Điền worksheet">
+            <h4 className="mb-4 text-base font-semibold">
+              2. {submitted ? 'Câu trả lời đã nộp' : 'Điền worksheet'}
+            </h4>
+            {work.isLoading && <p role="status">Đang tải bài đã nộp…</p>}
+            <WorksheetForm
+              snapshot={snapshot}
+              answers={answers}
+              readOnly={submitted && !replacing}
+              onChange={(fieldId, value) =>
+                setAnswers((previous) => ({ ...previous, [fieldId]: value }))
+              }
             />
-          ) : answer?.text ? (
-            <p className="whitespace-pre-wrap text-sm leading-7">{answer.text}</p>
-          ) : null}
-          {submitted &&
-            !work.isLoading &&
-            !work.error &&
-            !latestFiles.length &&
-            !answer?.text &&
-            !answer?.html && (
-              <p role="status" className="text-sm text-amber-800">
-                Bài tập được ghi nhận đã nộp nhưng chưa có nội dung hoặc tệp bài làm được lưu. Hãy
-                liên hệ tham vấn viên để kiểm tra.
+            {!submitted && missing.length > 0 && (
+              <p className="mt-4 text-sm text-amber-800">
+                Còn {missing.length} ô bắt buộc chưa điền.
               </p>
             )}
-          <SubmissionFiles
-            exerciseId={exercise.id}
-            files={submitted ? latestFiles : files}
-            onChange={setFiles}
-            readOnly={submitted || closed || submit.isPending}
-            onBusy={setUploading}
-          />
-        </section>
+          </section>
+        ) : (
+          <section aria-label="Tải bài làm">
+            <h4 className="mb-4 text-base font-semibold">
+              2. {submitted ? 'Tệp đã nộp' : 'Thêm tệp bài làm'}
+            </h4>
+            {work.isLoading && <p role="status">Đang tải bài đã nộp…</p>}
+            {answer?.html ? (
+              <div
+                className="article-content"
+                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(answer.html) }}
+              />
+            ) : answer?.text ? (
+              <p className="whitespace-pre-wrap text-sm leading-7">{answer.text}</p>
+            ) : null}
+            {submitted &&
+              !work.isLoading &&
+              !work.error &&
+              !latestFiles.length &&
+              !answer?.text &&
+              !answer?.html && (
+                <p role="status" className="text-sm text-amber-800">
+                  Bài tập được ghi nhận đã nộp nhưng chưa có nội dung hoặc tệp bài làm được lưu. Hãy
+                  liên hệ tham vấn viên để kiểm tra.
+                </p>
+              )}
+            <SubmissionFiles
+              exerciseId={exercise.id}
+              files={submitted ? latestFiles : files}
+              onChange={setFiles}
+              readOnly={submitted || closed || submit.isPending}
+              onBusy={setUploading}
+            />
+          </section>
+        )}
         <section className="border-t border-slate-200 pt-6" aria-label="Nộp bài">
           {submitted ? (
             <p role="status" className="flex items-center gap-2 font-medium text-emerald-700">
@@ -146,14 +207,15 @@ export function LessonWorksheet({ exercise }) {
             <>
               <h4 className="font-semibold">3. Kiểm tra và gửi bài</h4>
               <p className="mb-4 mt-2 text-sm text-slate-500">
-                Kiểm tra đúng tệp trước khi gửi. Tệp của bạn chỉ được chia sẻ với người có quyền phụ
-                trách bài tập.
+                {snapshot
+                  ? 'Kiểm tra lại các ô đã điền trước khi gửi. Câu trả lời của bạn chỉ được chia sẻ với người có quyền phụ trách bài tập.'
+                  : 'Kiểm tra đúng tệp trước khi gửi. Tệp của bạn chỉ được chia sẻ với người có quyền phụ trách bài tập.'}
               </p>
               <Button
                 variant="brand"
                 className="min-h-11 cursor-pointer px-6"
                 disabled={
-                  !files.length ||
+                  !hasContent ||
                   uploading ||
                   work.isLoading ||
                   !!work.error ||

@@ -57,11 +57,11 @@ export function VoiceMessage({ voice, threadId }) {
     setLoading(true)
     try {
       if (!url) {
-        const encrypted = await httpClient.get(
-          `/chat/threads/${encodeURIComponent(threadId)}/voice/${encodeURIComponent(voice.id)}`,
-          { responseType: 'arraybuffer' },
-        )
-        const plain = await decryptVoice(encrypted, voice.key, voice.iv)
+        const endpoint = voice.sessionId
+          ? `/sessions/${encodeURIComponent(voice.sessionId)}/recordings/${encodeURIComponent(voice.id)}`
+          : `/chat/threads/${encodeURIComponent(threadId)}/voice/${encodeURIComponent(voice.id)}`
+        const bytes = await httpClient.get(endpoint, { responseType: 'arraybuffer' })
+        const plain = voice.sessionId ? bytes : await decryptVoice(bytes, voice.key, voice.iv)
         const nextUrl = URL.createObjectURL(new Blob([plain], { type: voice.mime }))
         setUrl(nextUrl)
         audio.src = nextUrl

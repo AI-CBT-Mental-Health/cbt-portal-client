@@ -45,4 +45,40 @@ describe('notification destinations', () => {
       ),
     ).toBe('/client/chat/t1?notificationTarget=t1')
   })
+  it('opens the updated exercise inside the client workspace', () => {
+    expect(
+      notificationTarget(
+        {
+          eventType: 'exercise_updated',
+          context: {
+            actionUrl: '/client/exercises?exerciseId=e1',
+            data: { exerciseId: 'e1' },
+          },
+        },
+        '/client',
+      ),
+    ).toContain('/client/exercises?exerciseId=e1')
+  })
+  it('falls back to the client exercise list when the updated exercise has no id', () => {
+    expect(
+      notificationTarget(
+        { eventType: 'exercise_updated', context: { actionUrl: null, data: {} } },
+        '/client',
+      ),
+    ).toContain('/client/exercises')
+  })
+  it('never links a cancelled exercise to the deleted item', () => {
+    const target = notificationTarget(
+      {
+        eventType: 'exercise_cancelled',
+        context: {
+          actionUrl: '/client/exercises?exerciseId=e9',
+          data: { exerciseId: 'e9' },
+        },
+      },
+      '/client',
+    )
+    expect(target).toContain('/client/exercises')
+    expect(target).not.toContain('exerciseId=e9')
+  })
 })

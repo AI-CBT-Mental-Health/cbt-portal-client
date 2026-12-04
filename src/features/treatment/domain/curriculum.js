@@ -12,13 +12,39 @@
 
 import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
 
-/** Severity ordering cho comparison. */
+/**
+ * Severity ordering cho comparison.
+ *
+ * Khoá dùng GẠCH NGANG (`moderately-severe`) vì đó là dạng chuẩn hyphen mà
+ * backend (`normalizeSeverity()` trong `modules/phq9/domain/scoring.ts`) trả về.
+ * `normalizeSeverityRank()` bên dưới nhận cả gạch ngang lẫn gạch dưới nên
+ * không còn phụ thuộc vào việc dữ liệu viết dấu gì.
+ */
 const SEVERITY_RANK = {
+  minimal: 0,
   none: 0,
   mild: 1,
   moderate: 2,
   'moderately-severe': 3,
   severe: 4,
+}
+
+/**
+ * Rank của một chuỗi mức độ, chấp nhận cả `moderately_severe` (gạch dưới) và
+ * `moderately-severe` (gạch ngang) — hai format đang song song trong codebase.
+ *
+ * Trả `null` khi không nhận ra (không đoán) để caller tự quyết định fallback.
+ *
+ * @param {string|null|undefined} value
+ * @returns {number|null}
+ */
+function normalizeSeverityRank(value) {
+  if (value == null) return null
+  const key = String(value).trim().toLowerCase().replace(/_/g, '-')
+  if (key in SEVERITY_RANK) return SEVERITY_RANK[key]
+  // Đồng nghĩa: BE map `none`/`minimum` -> `minimal`; giữ tương đương ở đây.
+  if (key === 'minimum' || key === 'khong-co') return 0
+  return null
 }
 
 /**
@@ -29,9 +55,9 @@ const SEVERITY_RANK = {
  * @returns {boolean}
  */
 export function severityInRange(clientSeverity, minSev, maxSev) {
-  const c = SEVERITY_RANK[clientSeverity] ?? 1
-  const min = SEVERITY_RANK[minSev] ?? 0
-  const max = SEVERITY_RANK[maxSev] ?? 4
+  const c = normalizeSeverityRank(clientSeverity) ?? 1
+  const min = normalizeSeverityRank(minSev) ?? 0
+  const max = normalizeSeverityRank(maxSev) ?? 4
   return c >= min && c <= max
 }
 
@@ -43,7 +69,8 @@ export function severityInRange(clientSeverity, minSev, maxSev) {
  */
 export function populationMatches(clientPopulations, curriculumPops) {
   if (!clientPopulations?.length) return true // no constraint
-  return clientPopulations.some((p) => curriculumPops.includes(p))
+  const pops = curriculumPops ?? []
+  return clientPopulations.some((p) => pops.includes(p))
 }
 
 /**
@@ -64,9 +91,8 @@ export function validateCurriculumForClient(curriculum, client) {
   }
 
   // 2. Severity range check
-  const clientSeverity = client?.phq9Score != null
-    ? phq9SeverityFromScore(client.phq9Score).level
-    : 'mild'
+  const clientSeverity =
+    client?.phq9Score != null ? phq9SeverityFromScore(client.phq9Score).level : 'mild'
 
   if (!severityInRange(clientSeverity, curriculum.minSeverity, curriculum.maxSeverity)) {
     reasons.push(
@@ -75,7 +101,10 @@ export function validateCurriculumForClient(curriculum, client) {
   }
 
   // 3. Population suitability
-  if (client?.populations?.length && !populationMatches(client.populations, curriculum.populationSuitability)) {
+  if (
+    client?.populations?.length &&
+    !populationMatches(client.populations, curriculum.populationSuitability)
+  ) {
     reasons.push('Client không thuộc nhóm đối tượng phù hợp của curriculum.')
   }
 
@@ -85,7 +114,9 @@ export function validateCurriculumForClient(curriculum, client) {
   }
 
   if (client?.hasAxisII) {
-    warnings.push('Client có dấu hiệu rối loạn nhân cách (Axis II). Brief CBT có thể cần điều chỉnh.')
+    warnings.push(
+      'Client có dấu hiệu rối loạn nhân cách (Axis II). Brief CBT có thể cần điều chỉnh.',
+    )
   }
 
   return { valid: reasons.length === 0, reasons, warnings }
@@ -96,9 +127,8 @@ export function validateCurriculumForClient(curriculum, client) {
  * Higher = better match.
  */
 export function scoreCurriculumForClient(curriculum, client) {
-  const clientSeverity = client?.phq9Score != null
-    ? phq9SeverityFromScore(client.phq9Score).level
-    : 'mild'
+  const clientSeverity =
+    client?.phq9Score != null ? phq9SeverityFromScore(client.phq9Score).level : 'mild'
 
   let score = 0
 
@@ -107,9 +137,9 @@ export function scoreCurriculumForClient(curriculum, client) {
     score += 40
   } else {
     // Partial credit nếu gần range
-    const clientRank = SEVERITY_RANK[clientSeverity] ?? 1
-    const minRank = SEVERITY_RANK[curriculum.minSeverity] ?? 0
-    const maxRank = SEVERITY_RANK[curriculum.maxSeverity] ?? 4
+    const clientRank = normalizeSeverityRank(clientSeverity) ?? 1
+    const minRank = normalizeSeverityRank(curriculum.minSeverity) ?? 0
+    const maxRank = normalizeSeverityRank(curriculum.maxSeverity) ?? 4
     if (clientRank < minRank) score += 15
     else if (clientRank > maxRank) score += 10
   }
@@ -208,27 +238,20 @@ export function nextSessionAfter(curriculum, completedSessions) {
  */
 export function calculateCurriculumProgress(curriculum, completedSessions) {
   const total = curriculum.sessionCount || curriculum.sessions?.length || 1
-  const completed = completedSessions.filter((s) => s.status === 'completed' || s.status === 'graded').length
+  const completed = (completedSessions ?? []).filter(
+    (s) => s.status === 'completed' || s.status === 'graded',
+  ).length
   return Math.min(100, Math.round((completed / total) * 100))
 }
 
-/**
- * Tính tổng số buổi tối ưu dựa trên PHQ-9 severity (gợi ý AI).
- * @param {number} phq9Score
- * @param {string} population
- * @returns {{recommended: number, min: number, max: number, reason: string}}
- */
-export function recommendSessionCount(phq9Score, population = 'adults') {
-  const severity = phq9SeverityFromScore(phq9Score || 0)
-
-  if (severity.level === 'none' || severity.level === 'mild') {
-    return { recommended: 4, min: 4, max: 6, reason: 'Mức độ nhẹ: 4-6 buổi là đủ' }
+/** The manuals describe a flexible framework, not a PHQ-9 dosing algorithm. */
+export function recommendSessionCount(_phq9Score, _population = 'adults') {
+  return {
+    recommended: null,
+    min: 4,
+    max: 8,
+    reason:
+      'Khung CBT ngắn hạn tham khảo gồm 4–8 buổi; tham vấn viên cùng thân chủ quyết định số buổi theo đánh giá, mục tiêu và tiến triển. Điểm PHQ-9 không quyết định số buổi.',
+    source: 'Provider Guide 2021, tr. 7–8; Therapist Guide 2008, tr. 6–7',
   }
-  if (severity.level === 'moderate') {
-    return { recommended: 8, min: 6, max: 8, reason: 'Mức độ trung bình: 6-8 buổi theo mô hình Brief CBT' }
-  }
-  if (severity.level === 'moderately-severe') {
-    return { recommended: 10, min: 8, max: 12, reason: 'Mức độ trung bình nặng: 8-12 buổi' }
-  }
-  return { recommended: 12, min: 10, max: 14, reason: 'Mức độ nặng: 10-14 buổi + cân nhắc dùng thuốc' }
 }

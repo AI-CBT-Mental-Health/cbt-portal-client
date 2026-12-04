@@ -1,7 +1,15 @@
+/**
+ * @file InlineLessonEditor — sửa nhanh 1 buổi đang diễn ra.
+ *
+ * Bác sĩ sửa buổi tại chỗ: đổi tên, thời lượng, mục tiêu, agenda, giáo án và
+ * tài liệu. Bộ chọn nguồn CBT (VA MIRECC) cho phép điền nhanh nội dung chuẩn
+ * mà vẫn sửa tay được.
+ */
 import { useState } from 'react'
 
 import { SessionContentEditor } from './SessionContentEditor'
 
+import { CbtReferencePanel } from '@/components/curriculum/cbt-reference-selectors'
 import { Button, Input, Textarea } from '@/components/ui'
 
 export function InlineLessonEditor({ lesson, onSave, onCancel, pending, error }) {
@@ -44,6 +52,18 @@ export function InlineLessonEditor({ lesson, onSave, onCancel, pending, error })
             />
           </label>
         </div>
+        <CbtReferencePanel
+          programLabel="Chương trình nguồn"
+          onApply={({ title, objectives, agenda }) => {
+            // Inline editor chỉ sửa 1 buổi → chọn buổi nguồn là để *chép* nội dung
+            // vào buổi đang sửa.
+            patch({
+              ...(title !== undefined ? { title } : {}),
+              ...(objectives !== undefined ? { objectives } : {}),
+              ...(agenda !== undefined ? { agenda } : {}),
+            })
+          }}
+        />
         <label htmlFor="inline-lesson-objectives" className="block space-y-2 text-sm font-medium">
           Mục tiêu phiên điều trị
           <Textarea

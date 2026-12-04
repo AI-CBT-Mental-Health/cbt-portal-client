@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, act } from '@testing-library/react'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+
 import { VoiceRecorder } from './VoiceRecorder'
+
 let recorder
 const stop = vi.fn()
 beforeEach(() => {
@@ -59,5 +61,46 @@ describe('voice recording controls', () => {
     act(() => view.unmount())
     expect(recorder.state).toBe('inactive')
     expect(stop).toHaveBeenCalled()
+  })
+})
+
+/**
+ * Compact mode is used inside the chat composer, whose scroll container
+ * (`chat-input-area`, `overflow-y-auto`) used to clip the absolutely
+ * positioned status/preview panel (`absolute bottom-full`).
+ *
+ * The panel must therefore live in the NORMAL layout flow so it always takes
+ * space and is never clipped by the message list or the scroll container.
+ */
+describe('voice recorder compact layout (no clipping)', () => {
+  it('renders the recording status in normal flow, not absolutely positioned', async () => {
+    render(<VoiceRecorder compact onSend={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
+
+    const status = await screen.findByRole('status')
+    expect(status.className).not.toMatch(/absolute/)
+    expect(status.className).not.toMatch(/bottom-full/)
+  })
+
+  it('renders the preview controls in normal flow, not absolutely positioned', async () => {
+    render(<VoiceRecorder compact onSend={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Dừng ghi âm' }))
+
+    const preview = await screen.findByLabelText('Nghe lại bản ghi âm')
+    const panel = preview.closest('[data-testid="voice-recorder-panel"]')
+    expect(panel).toBeTruthy()
+    expect(panel.className).not.toMatch(/absolute/)
+    expect(panel.className).not.toMatch(/bottom-full/)
+  })
+
+  it('keeps the error message in normal flow, not absolutely positioned', async () => {
+    navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(new Error('denied'))
+    render(<VoiceRecorder compact onSend={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert.className).not.toMatch(/absolute/)
+    expect(alert.className).not.toMatch(/bottom-full/)
   })
 })

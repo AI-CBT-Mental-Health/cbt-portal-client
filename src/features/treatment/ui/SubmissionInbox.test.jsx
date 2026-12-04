@@ -48,6 +48,6 @@ describe('SubmissionInbox lesson scope', () => {
   it('keeps the lesson selector in the general grading inbox', () => {
     render(<SubmissionInbox />)
     expect(screen.getByRole('combobox')).toBeVisible()
-    expect(screen.getByRole('option', { name: 'Tất cả buổi' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Lọc theo buổi' })).toHaveTextContent('Tất cả buổi')
   })
 })

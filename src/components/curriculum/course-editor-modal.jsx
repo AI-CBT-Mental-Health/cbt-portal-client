@@ -66,6 +66,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { CbtReferencePanel } from './cbt-reference-selectors'
+import { PresetField } from './preset-field'
 import { specialtyLabel } from '@/features/curricula/domain/specialties'
 import { SessionContentEditor } from '@/features/curricula/ui/SessionContentEditor'
 import { cn } from '@/lib/utils'
@@ -121,42 +123,6 @@ const MULTI_OPTIONS = {
     'Giải quyết vấn đề',
     'Chánh niệm',
   ],
-}
-
-function PresetField({ id, value, onChange, options, maxLength, allowCustom = true }) {
-  const [custom, setCustom] = useState(false)
-  const items = options.map((option) => (typeof option === 'string' ? [option, option] : option))
-  const isCustom = allowCustom && (custom || (!!value && !items.some(([key]) => key === value)))
-  return (
-    <div className="space-y-2">
-      <select
-        id={id}
-        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-        value={isCustom ? '__custom__' : value}
-        onChange={(event) => {
-          const next = event.target.value
-          setCustom(next === '__custom__')
-          if (next !== '__custom__') onChange(next)
-        }}
-      >
-        {allowCustom && <option value="">Chưa chọn</option>}
-        {items.map(([key, label]) => (
-          <option key={key} value={key}>
-            {label}
-          </option>
-        ))}
-        {allowCustom && <option value="__custom__">Khác — nhập tùy chỉnh</option>}
-      </select>
-      {isCustom && (
-        <Input
-          aria-label="Giá trị tùy chỉnh"
-          maxLength={maxLength}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-    </div>
-  )
 }
 
 /** Một phiên điều trị trống. KHÔNG có `homework` — xem header file. */
@@ -737,6 +703,31 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                 <Plus className="mr-1 h-3.5 w-3.5" /> Thêm buổi
               </Button>
             </div>
+            <CbtReferencePanel
+              onApply={({ sessionNumber, title, objectives, agenda }) => {
+                // `sessionNumber` là buổi trong outline nguồn (1-based) —
+                // map sang buổi tương ứng trong draft hiện tại.
+                if (!sessionNumber) return
+                const targetIndex = draft.sessions.findIndex(
+                  (session) => session.number === sessionNumber,
+                )
+                if (targetIndex === -1) return
+                const target = draft.sessions[targetIndex]
+                if (target.locked || course.protectedSessionNumbers?.includes(target.number)) {
+                  setError(
+                    `Buổi ${target.number} đã diễn ra hoặc đang có lịch hẹn — không thể áp dụng nội dung nguồn.`,
+                  )
+                  return
+                }
+                updateSession(targetIndex, {
+                  ...(title !== undefined ? { title } : {}),
+                  ...(objectives !== undefined ? { objectives } : {}),
+                  ...(agenda !== undefined
+                    ? { agenda: agenda.map((item) => ({ item, minutes: 0 })) }
+                    : {}),
+                })
+              }}
+            />
             <div className="space-y-2">
               {draft.sessions.map((s, i) => (
                 <fieldset

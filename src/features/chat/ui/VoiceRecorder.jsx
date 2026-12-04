@@ -5,6 +5,28 @@ import { Button } from '@/components/ui'
 
 const LIMIT_SECONDS = 300
 
+/**
+ * @typedef {Object} VoiceRecorderProps
+ * @property {boolean} [disabled] — khoá nút ghi âm (chưa kết nối / chưa có strategy).
+ * @property {(blob: Blob, duration: number) => Promise<boolean>|boolean} onSend — gửi bản ghi âm.
+ * @property {boolean} [compact] — bố cục thu gọn dùng trong composer.
+ */
+
+/**
+ * Bản ghi âm — không dùng `absolute` để trạng thái ghi âm / xem trước KHÔNG bị
+ * container cuộn cắt.
+ *
+ * Vùng composer (`chat-input-area`) có `overflow-y-auto max-h-[65%]`. Trước đây
+ * panel ở chế độ `compact` dùng `absolute bottom-full` → nằm trong container
+ * cuộn, tràn ra ngoài và bị danh sách tin nhắn cắt mất → người dùng không thấy
+ * nút "Dừng" / "Gửi ghi âm".
+ *
+ * GIỚI HẠN:
+ *  - `compact` — panel nằm trong LUỒNG bố cục, dưới hàng nút. Khi dùng trong
+ *    composer, `ChatThread` đặt recorder ra ngoài viên pill để panel chiếm
+ *    được chiều rộng đầy đủ.
+ *  - không `compact` — panel nằm trong luồng, dùng cho bố cục dạng cột.
+ */
 export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
   const [phase, setPhase] = useState('idle')
   const [recording, setRecording] = useState(null)
@@ -118,13 +140,16 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
     }
   }
   return (
-    <div className={compact ? 'shrink-0' : 'mt-2 space-y-2'}>
+    // Compact dùng các ô của composer: micro cùng hàng, panel ở hàng kế tiếp.
+    <div className={compact ? 'contents' : 'mt-2 space-y-2'}>
       {phase === 'idle' || phase === 'requesting' ? (
         <Button
           type="button"
           variant="ghost"
           size={compact ? 'icon' : 'sm'}
-          className={compact ? 'h-9 w-9 rounded-full text-slate-500' : undefined}
+          className={
+            compact ? 'col-start-3 row-start-1 h-9 w-9 rounded-full text-slate-500' : undefined
+          }
           title="Ghi âm tin nhắn · Tối đa 5 phút"
           disabled={disabled || phase === 'requesting'}
           onClick={start}
@@ -139,13 +164,17 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
           )}
         </Button>
       ) : phase === 'recording' ? (
+        /* Panel nằm trong LUỒNG bố cục (không `absolute bottom-full`): vùng
+           composer có `overflow-y-auto` nên panel absolute bị container cuộn cắt,
+           khiến nút "Dừng" biến mất khỏi tầm nhìn. */
         <div
           className={
             compact
-              ? 'absolute bottom-full left-0 right-0 mb-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-lg'
+              ? 'col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm'
               : 'flex items-center gap-3'
           }
           role="status"
+          data-testid="voice-recorder-status"
         >
           <span className="text-sm text-rose-700">
             Đang ghi âm · {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
@@ -163,7 +192,8 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
         </div>
       ) : (
         <div
-          className={`${compact ? 'absolute bottom-full left-0 right-0 mb-2 bg-white shadow-lg' : ''} flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 p-2`}
+          className={`${compact ? 'col-span-full row-start-2 ' : ''}flex min-w-0 w-full flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2`}
+          data-testid="voice-recorder-panel"
         >
           {/* Voice messages have no generated transcript. */}
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
@@ -204,7 +234,7 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
           role="alert"
           className={
             compact
-              ? 'absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-rose-200 bg-white p-3 text-sm text-rose-700 shadow-lg'
+              ? 'col-span-full w-full rounded-xl border border-rose-200 bg-white p-3 text-sm text-rose-700 shadow-sm'
               : 'text-sm text-rose-700'
           }
         >

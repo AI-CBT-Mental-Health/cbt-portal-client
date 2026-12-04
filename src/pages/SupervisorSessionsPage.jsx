@@ -12,7 +12,7 @@ import {
 } from '@/components/ui'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { apiFetch } from '@/core/http/httpClient'
-import { ChatThread } from '@/features/chat/ui/ChatThread'
+import { ChatThreadShell } from '@/features/chat/ui/ChatThreadShell'
 import { CancellationInfo } from '@/features/curricula/ui/ProgramCatalog'
 import { SessionHistory } from '@/features/curricula/ui/SessionHistory'
 import { ListPagination } from '@/features/list-view/ui/ListPagination'
@@ -252,21 +252,21 @@ function SessionInspection({ sessionId }) {
           </Link>
         )}
       </section>
-      <section className="cbt-surface overflow-hidden">
-        <h2 className="border-b border-slate-900/[0.06] p-5 font-semibold">Hội thoại của phiên</h2>
+      <section className="cbt-surface flex min-h-0 flex-col overflow-hidden">
+        <h2 className="shrink-0 border-b border-slate-900/[0.06] p-5 font-semibold">
+          Hội thoại của phiên
+        </h2>
         {room ? (
           <>
-            <p className="px-5 pt-4 text-xs text-slate-500">
+            <p className="shrink-0 px-5 pt-4 text-xs text-slate-500">
               Hội thoại được lưu theo từng phiên để thẩm tra. Bạn đang xem ở chế độ chỉ đọc.
             </p>
-            <div className="h-[min(65dvh,600px)] min-h-80">
-              <ChatThread
-                learningRoom
-                threadId={room.chatThreadId}
-                currentUserId={user?.id}
-                readOnlyOverride
-              />
-            </div>
+            <ChatThreadShell
+              learningRoom
+              readOnly
+              threadId={room.chatThreadId}
+              currentUserId={user?.id}
+            />
           </>
         ) : (
           <p className="p-6 text-sm text-slate-500">Phiên này chưa có phòng hội thoại được mở.</p>

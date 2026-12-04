@@ -521,7 +521,7 @@ export function ChatThread({
 
             {/* iOS-style pill composer: the field and the round send button share
               one capsule; send only lights up once there is something to send. */}
-            <div className="relative flex items-end gap-1 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
+            <div className="relative grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-end gap-1 rounded-[1.75rem] bg-slate-100 py-1.5 pl-4 pr-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand-600/30">
               <Textarea
                 ref={inputRef}
                 value={input}
@@ -551,6 +551,7 @@ export function ChatThread({
                     : sendMessage(body, id)
                 }}
               />
+              {/* Nút micro cùng hàng nhập; panel ghi âm chiếm hàng riêng trong pill. */}
               <VoiceRecorder
                 compact
                 key={threadId}
@@ -609,7 +610,7 @@ export function ChatThread({
                 disabled={!canSend}
                 variant="brand"
                 size="icon"
-                className="h-9 w-9 shrink-0 rounded-full disabled:bg-slate-300 disabled:opacity-100"
+                className="col-start-4 row-start-1 h-9 w-9 shrink-0 rounded-full disabled:bg-slate-300 disabled:opacity-100"
                 title="Gửi (Enter)"
                 aria-label="Gửi"
                 data-testid="chat-send-button"

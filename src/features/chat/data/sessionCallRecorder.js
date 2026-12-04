@@ -6,6 +6,7 @@ export async function prepareSessionRecording(
   remoteStream,
   callId,
   onError,
+  onSaved,
 ) {
   const context = await httpClient.get(`sessions/thread/${encodeURIComponent(threadId)}/context`)
   if (!context.sessionId) return null
@@ -42,6 +43,7 @@ export async function prepareSessionRecording(
         headers: { 'Content-Type': undefined },
         timeout: 120000,
       })
+      onSaved?.({ sessionId: context.sessionId, threadId })
     } catch (error) {
       onError(error.message || 'Không lưu được bản ghi âm.')
     } finally {

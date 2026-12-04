@@ -59,6 +59,21 @@ export const ChatMessage = memo(function ChatMessage({
    */
   plaintextTemp = false,
 }) {
+  if (message.recording) {
+    const recording = message.recording
+    return (
+      <div className="flex justify-center px-1" data-testid="chat-message">
+        <article className="max-w-full space-y-2 text-slate-700">
+          <p className="text-xs font-semibold">Bản ghi cuộc gọi</p>
+          <VoiceMessage
+            voice={{ ...recording, duration: recording.durationSeconds }}
+            threadId={message.threadId}
+          />
+          <p className="text-right text-[11px] text-slate-500">{formatSmart(message.createdAt)}</p>
+        </article>
+      </div>
+    )
+  }
   if (message.kind === 'system') {
     return <SystemMessage message={message} viewerRole={viewerRole} />
   }

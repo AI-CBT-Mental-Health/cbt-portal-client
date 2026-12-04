@@ -35,7 +35,7 @@ import {
   EditorialEmpty,
   EditorialHero,
   EditorialRow,
-  EditorialRowList,
+  EditorialScrollList,
   EditorialSection,
   EditorialTabBar,
 } from '@/components/ui'
@@ -378,7 +378,12 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
           />
         ) : (
           <div className="care-program-library">
-            <EditorialRowList stagger={0} increment={0} scroll="Danh sách chương trình">
+            <EditorialScrollList
+              label="Danh sách chương trình"
+              maxHeight="min(70vh, 640px)"
+              stagger={0}
+              increment={0}
+            >
               {visible.map((c) => (
                 <CurriculumRow
                   key={c.id}
@@ -391,7 +396,7 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
                   onRequestDelete={() => setDeletingId(c.id)}
                 />
               ))}
-            </EditorialRowList>
+            </EditorialScrollList>
             <div className="mt-4 flex items-center justify-end gap-3">
               <span className="text-sm text-slate-500">Trang {page}</span>
               <Button

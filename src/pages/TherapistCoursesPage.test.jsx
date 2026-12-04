@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -8,7 +8,14 @@ import { TherapistCoursesPage } from './TherapistCoursesPage'
 vi.mock('@/features/curricula/data/useMyCurricula', () => ({
   fromCurriculumApi: (value) => value,
   useGlobalCurricula: () => ({ data: { curricula: [] } }),
-  useMyCurricula: () => ({ data: { curricula: [{ id: 'p1', title: 'CBT' }] } }),
+  useMyCurricula: () => ({
+    data: {
+      curricula: Array.from({ length: 7 }, (_, index) => ({
+        id: `p${index + 1}`,
+        title: index === 0 ? 'CBT' : `CBT ${index + 1}`,
+      })),
+    },
+  }),
   useCreateCurriculum: () => ({}),
   useUpdateCurriculum: () => ({}),
   useDeleteCurriculum: () => ({}),
@@ -29,6 +36,28 @@ vi.mock('@/core/http/httpClient', () => ({
     ],
   }),
 }))
+describe('Therapist program library', () => {
+  it('keeps cards in one continuous list inside a content-sized scroll region', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/therapist/courses?tab=personal']}>
+          <TherapistCoursesPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    const region = screen.getByRole('region', { name: 'Danh sách chương trình' })
+    expect(region.style.maxHeight).toBe('min(70vh, 640px)')
+    expect(region.style.height).toBe('')
+    expect(within(region).getAllByRole('list')).toHaveLength(1)
+    expect(within(region).getAllByRole('listitem')).toHaveLength(7)
+    expect(within(region).getByRole('link', { name: 'CBT' })).toHaveAttribute(
+      'href',
+      '/therapist/courses/p1',
+    )
+  })
+})
+
 describe('Therapist program participants', () => {
   it('links programs to their participants and shows active assigned clients', async () => {
     render(

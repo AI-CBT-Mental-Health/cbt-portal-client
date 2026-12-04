@@ -12,6 +12,7 @@
  *   cả 2:  call:signal{candidate} ◄────────────────► kết nối → 'active'
  *   bất kỳ: call:end / call:reject → dọn dẹp
  */
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 
@@ -52,6 +53,7 @@ export function isVoiceCallSupported() {
  * @param {{enabled: boolean, remoteAudioRef: {current: HTMLAudioElement|null}}} options
  */
 export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
+  const cache = useQueryClient()
   const [state, setState] = useState(CALL_IDLE)
   // Handler socket chạy ngoài render nên cần state mới nhất ngay lập tức —
   // ref được cập nhật đồng bộ trong `dispatch`, state chỉ để render.
@@ -64,6 +66,10 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
   }, [])
 
   const recordingRef = useRef(null)
+  /** Token của lần chuẩn bị ghi âm đang chạy — dùng để loại bỏ kết quả cũ. */
+  const recordingTokenRef = useRef(0)
+  /** Đã chuẩn bị ghi âm cho peer connection hiện tại hay chưa. */
+  const recordingStartedRef = useRef(false)
   const deadlineRef = useRef(null)
   const socketRef = useRef(/** @type {import('socket.io-client').Socket|null} */ (null))
   const pcRef = useRef(/** @type {RTCPeerConnection|null} */ (null))
@@ -82,6 +88,10 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
   }, [])
 
   const cleanupMedia = useCallback(() => {
+    // Vô hiệu hoá lần chuẩn bị ghi âm đang chờ: kết quả resolve sau đây bị coi
+    // là cũ và bộ ghi âm tạo ra sẽ được dừng ngay.
+    recordingTokenRef.current += 1
+    recordingStartedRef.current = false
     recordingRef.current?.stop()
     recordingRef.current = null
     if (deadlineRef.current) clearTimeout(deadlineRef.current)
@@ -108,6 +118,8 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
   const createPeerConnection = useCallback(() => {
     const pc = new RTCPeerConnection({ iceServers: iceServers() })
     const callId = stateRef.current.callId
+    // Peer connection mới ⇒ mỗi cuộc gọi chỉ được bật ghi âm một lần.
+    recordingStartedRef.current = false
     localStreamRef.current?.getTracks().forEach((t) => pc.addTrack(t, localStreamRef.current))
     pc.onicecandidate = (e) => {
       if (e.candidate) emit('call:signal', { signal: { candidate: e.candidate.toJSON() } })
@@ -115,20 +127,42 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
     pc.ontrack = (e) => {
       if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0]
       const current = stateRef.current
+      // `ontrack` có thể bắn nhiều lần cho cùng một peer connection (nhiều
+      // track, renegotiation). Mỗi lần gọi `prepareSessionRecording` sẽ tạo
+      // thêm một AudioContext + MediaRecorder → rò rỉ bộ ghi âm và upload
+      // trùng. Chỉ chuẩn bị một lần cho mỗi peer connection.
+      if (recordingStartedRef.current) return
+      recordingStartedRef.current = true
+
+      const token = ++recordingTokenRef.current
+      /** Kết quả chỉ còn hợp lệ khi token khớp và cuộc gọi vẫn đang bận. */
+      const isStale = () =>
+        token !== recordingTokenRef.current ||
+        stateRef.current.callId !== current.callId ||
+        !isCallBusy(stateRef.current)
+
       prepareSessionRecording(
         current.threadId,
         localStreamRef.current,
         e.streams[0],
         current.callId,
         (message) => useToastStore.getState().push('danger', message),
+        ({ sessionId }) => {
+          void cache.invalidateQueries({ queryKey: ['chat'] })
+          void cache.invalidateQueries({ queryKey: ['learning-room', sessionId] })
+        },
       )
         .then((recording) => {
-          if (stateRef.current.callId !== current.callId || !isCallBusy(stateRef.current)) {
+          // Cuộc gọi đã kết thúc trong lúc chờ → dừng bộ ghi âm vừa tạo,
+          // không giữ tham chiếu và không hẹn giờ cho cuộc gọi đã kết thúc.
+          if (isStale()) {
             recording?.stop()
             return
           }
+          recordingRef.current?.stop()
           recordingRef.current = recording
-          if (recording?.closesAt)
+          if (recording?.closesAt) {
+            if (deadlineRef.current) clearTimeout(deadlineRef.current)
             deadlineRef.current = setTimeout(
               () => {
                 emit('call:end', { reason: 'session-ended' })
@@ -136,8 +170,12 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
               },
               Math.max(0, Date.parse(recording.closesAt) - Date.now()),
             )
+          }
         })
         .catch((error) => {
+          // Lỗi của lần chuẩn bị đã lỗi thời (cuộc gọi đã kết thúc) không được
+          // báo toast hay gửi tín hiệu cho bên kia.
+          if (isStale()) return
           useToastStore.getState().push('danger', error.message)
           emit('call:end', { reason: 'failed' })
           finish('failed')
@@ -153,7 +191,7 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
     }
     pcRef.current = pc
     return pc
-  }, [dispatch, emit, finish, remoteAudioRef])
+  }, [cache, dispatch, emit, finish, remoteAudioRef])
 
   const flushCandidates = useCallback(async (pc) => {
     for (const c of pendingCandidatesRef.current) await pc.addIceCandidate(c)
