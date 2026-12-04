@@ -171,6 +171,7 @@ describe('buildReferencePresets — preset cho PresetField', () => {
     expect(presets.modulePreset).toHaveLength(1)
     expect(presets.modulePreset[0].label).toContain('Behavioral Activation')
     expect(presets.modulePreset[0].label).toContain('100')
+    expect(presets.modulePreset[0].value).toBe('provider-m13')
   })
 
   it('title/objectives/agenda preset lấy từ session đã chọn', () => {

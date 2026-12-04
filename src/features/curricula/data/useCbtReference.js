@@ -147,7 +147,7 @@ export function buildReferencePresets(catalog, selection = {}) {
     ? (catalog?.modules || [])
         .filter((module) => module?.sourceId === sourceId)
         .map((module) => ({
-          value: module?.title || '',
+          value: module?.id || '',
           label: moduleLabel(module),
         }))
     : []

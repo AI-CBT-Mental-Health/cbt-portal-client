@@ -704,6 +704,25 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               </Button>
             </div>
             <CbtReferencePanel
+              onApplyProgram={(program) => {
+                if (draft.sessions.some((session) => session.locked || course.protectedSessionNumbers?.includes(session.number))) {
+                  setError('Chương trình có buổi đã diễn ra hoặc đang có lịch hẹn. Hãy áp dụng nội dung cho từng buổi chưa khóa.')
+                  return
+                }
+                update({
+                  title: program.title,
+                  summary: `Đề cương mẫu tham khảo: ${program.sourceRef}.`,
+                  source: program.sourceRef,
+                  sessionCount: program.sessions.length,
+                  sessions: program.sessions.map((session) => ({
+                    ...blankSession(session.number, draft.sessionDurationMin),
+                    title: session.title,
+                    objectives: [...session.objectives],
+                    agenda: session.agenda.map((item) => ({ item, minutes: 0 })),
+                  })),
+                })
+                setError('')
+              }}
               onApply={({ sessionNumber, title, objectives, agenda }) => {
                 // `sessionNumber` là buổi trong outline nguồn (1-based) —
                 // map sang buổi tương ứng trong draft hiện tại.

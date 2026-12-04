@@ -38,6 +38,15 @@ const CATALOG = [
   },
 ]
 
+vi.mock('../data/useCbtReference', () => ({
+  useCbtReference: () => ({
+    data: {
+      programs: [{ id: 'brief-cbt-depression', sessions: [{ number: 1, moduleId: 'provider-m4' }] }],
+      modules: [{ id: 'provider-m4', worksheetIds: ['ws-functional-assessment-abc'] }],
+    },
+  }),
+}))
+
 const createExercise = vi.hoisted(() => vi.fn().mockResolvedValue({}))
 vi.mock('@/features/treatment/ui/SubmissionInbox', () => ({
   SubmissionInbox: () => <p>Chấm bài của buổi</p>,
@@ -83,7 +92,7 @@ vi.mock('@/core/http/httpClient', () => ({
 
 function open() {
   const program = {
-    curriculum: { id: 'c1', title: 'Trầm cảm', authorCounselorId: 't1', sessionDurationMin: 50 },
+    curriculum: { id: 'c1', templateId: 'tpl-brief-cbt-depression', title: 'Trầm cảm', authorCounselorId: 't1', sessionDurationMin: 50 },
     enrollment: { progress: 50, counselorId: 'assigned-therapist' },
     sessions: [
       {
@@ -126,16 +135,24 @@ describe('assignment composer worksheet catalog', () => {
     createExercise.mockResolvedValue({})
   })
 
-  it('lists the textbook worksheets from the catalog', async () => {
+  it('defaults to worksheets related to the current program session', async () => {
     await openComposer()
-    expect(await screen.findByText('Thought Record 7-cột (Challenging Thoughts)')).toBeInTheDocument()
+    expect(screen.getByText('ABC Functional Analysis')).toBeInTheDocument()
+    expect(screen.queryByText('Thought Record 7-cột (Challenging Thoughts)')).toBeNull()
+  })
+
+  it('allows opening the full worksheet library', async () => {
+    await openComposer()
+    fireEvent.click(screen.getByRole('button', { name: 'Xem toàn bộ kho bài tập' }))
+    expect(screen.getByText('Thought Record 7-cột (Challenging Thoughts)')).toBeInTheDocument()
     expect(screen.getByText('ABC Functional Analysis')).toBeInTheDocument()
   })
 
   it('shows the textbook source of each worksheet', async () => {
     await openComposer()
-    expect(await screen.findByText('Provider Guide p.145, 147')).toBeInTheDocument()
-    expect(screen.getByText('Provider Guide p.148')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Xem toàn bộ kho bài tập' }))
+    expect(await screen.findByText('Nguồn: Provider Guide p.145, 147')).toBeInTheDocument()
+    expect(screen.getByText('Nguồn: Provider Guide p.148')).toBeInTheDocument()
   })
 
   it('fills the assignment title from the selected worksheet', async () => {

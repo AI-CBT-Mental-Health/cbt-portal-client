@@ -15,7 +15,7 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CourseEditorModal } from './course-editor-modal'
 
@@ -168,6 +168,29 @@ describe('CourseEditorModal — preset nguồn CBT', () => {
     expect(session2.title).toBe('Buổi 2 — Thư giãn cơ tiến trình')
     expect(session2.objectives).toContain('Giới thiệu và thực hành thư giãn cơ tiến trình')
     expect(session2.agenda.map((a) => a.item)).toContain('Thực hành thư giãn')
+  })
+
+  it('áp dụng toàn bộ đề cương nguồn và vẫn giữ thời lượng do therapist chọn', async () => {
+    show()
+    fireEvent.change(await screen.findByLabelText('Chương trình nguồn (VA MIRECC)'), {
+      target: { value: 'brief-cbt-anxiety' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng toàn bộ 8 buổi theo mẫu' }))
+    expect(screen.getByLabelText('Tên chương trình điều trị')).toHaveValue('Brief CBT — Lo âu')
+    expect(screen.getByLabelText('Tiêu đề Buổi 1')).toHaveValue(catalog.programs[0].sessions[0].title)
+    expect(screen.getByLabelText('Tiêu đề Buổi 2')).toHaveValue(catalog.programs[0].sessions[1].title)
+    expect(screen.queryByLabelText('Tiêu đề Buổi 3')).not.toBeInTheDocument()
+  })
+
+  it('không thay toàn bộ nội dung khi chương trình có buổi được bảo vệ', async () => {
+    show({ ...newCourse, protectedSessionNumbers: [1] })
+    fireEvent.change(await screen.findByLabelText('Chương trình nguồn (VA MIRECC)'), {
+      target: { value: 'brief-cbt-anxiety' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng toàn bộ 8 buổi theo mẫu' }))
+    expect(screen.getByLabelText('Tên chương trình điều trị')).toHaveValue(newCourse.title)
+    expect(screen.getByLabelText('Tiêu đề Buổi 1')).toHaveValue('')
+    expect(screen.getByText(/Chương trình có buổi đã diễn ra/)).toBeInTheDocument()
   })
 
   it('preset module hiện nhãn kèm trang in', async () => {

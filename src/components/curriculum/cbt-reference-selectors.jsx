@@ -37,7 +37,7 @@ import { buildReferencePresets, useCbtReference } from '@/features/curricula/dat
  * @param {function} props.onApply - (payload) => void
  * @param {string} [props.programLabel]
  */
-export function CbtReferencePanel({ onApply, programLabel = 'Chương trình nguồn (VA MIRECC)' }) {
+export function CbtReferencePanel({ onApply, onApplyProgram, programLabel = 'Chương trình nguồn (VA MIRECC)' }) {
   const { data: catalog } = useCbtReference()
   const [programId, setProgramId] = useState('')
   const [sessionNumber, setSessionNumber] = useState('')
@@ -93,6 +93,16 @@ export function CbtReferencePanel({ onApply, programLabel = 'Chương trình ngu
         />
       </div>
 
+      {program && onApplyProgram && (
+        <button
+          type="button"
+          className="rounded-md border border-brand-300 px-3 py-2 text-sm font-medium"
+          onClick={() => onApplyProgram(program)}
+        >
+          Áp dụng toàn bộ {program.sessionCount} buổi theo mẫu
+        </button>
+      )}
+
       <div className="space-y-1.5">
         <label htmlFor={`${baseId}-session`} className="text-sm font-medium">
           Buổi theo nguồn
@@ -127,7 +137,7 @@ export function CbtReferencePanel({ onApply, programLabel = 'Chương trình ngu
           value=""
           options={sourceId ? presets.modulePreset : []}
           onChange={(next) => {
-            const module = (catalog.modules || []).find((item) => item.title === next)
+            const module = (catalog.modules || []).find((item) => item.id === next && item.sourceId === sourceId)
             if (!module) return
             apply({
               title: module.title,

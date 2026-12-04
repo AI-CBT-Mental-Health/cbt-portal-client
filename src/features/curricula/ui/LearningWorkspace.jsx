@@ -27,6 +27,8 @@ import { LessonMaterials } from './LessonMaterials'
 import { LessonWorksheet } from './LessonWorksheet'
 import { CancellationInfo } from './ProgramCatalog'
 import { buildWorksheetSnapshot } from '../domain/worksheetAssignment'
+import { relatedWorksheetIds } from '../domain/relatedWorksheets'
+import { useCbtReference } from '../data/useCbtReference'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import {
@@ -108,7 +110,12 @@ export function LearningWorkspace({
    */
   const [selectedHandoutId, setSelectedHandoutId] = useState('')
   const handouts = useHandouts()
+  const reference = useCbtReference()
+  const [showAllWorksheets, setShowAllWorksheets] = useState(false)
   const catalog = handouts.data?.handouts || []
+  const relatedIds = relatedWorksheetIds(reference.data, curriculum, number)
+  const relatedHandouts = catalog.filter((handout) => relatedIds.includes(handout.id))
+  const visibleHandouts = showAllWorksheets ? catalog : relatedHandouts
   const selectedHandout = catalog.find((h) => h.id === selectedHandoutId) || null
   const worksheetSnapshot = useMemo(
     () => (selectedHandout ? buildWorksheetSnapshot(selectedHandout) : null),
@@ -877,6 +884,19 @@ export function LearningWorkspace({
                                    */}
                                   <div className="space-y-2">
                                     <p className="text-sm font-medium">Worksheet giáo trình</p>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => setShowAllWorksheets((current) => !current)}
+                                    >
+                                      {showAllWorksheets ? 'Chỉ xem bài liên quan đến buổi này' : 'Xem toàn bộ kho bài tập'}
+                                    </Button>
+                                    {!showAllWorksheets && relatedHandouts.length === 0 && (
+                                      <p className="text-sm text-slate-500">
+                                        Chưa có liên kết worksheet cho buổi này. Bạn có thể mở toàn bộ kho hoặc giao bài tùy chỉnh.
+                                      </p>
+                                    )}
                                     {catalog.length === 0 ? (
                                       <p className="text-sm text-slate-500">
                                         Chưa có worksheet nào trong catalog. Bạn vẫn có thể giao bài
@@ -884,7 +904,7 @@ export function LearningWorkspace({
                                       </p>
                                     ) : (
                                       <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-2">
-                                        {catalog.map((handout) => {
+                                        {visibleHandouts.map((handout) => {
                                           const isSelected = handout.id === selectedHandoutId
                                           const hasFields = Boolean(buildWorksheetSnapshot(handout))
                                           return (
@@ -991,6 +1011,7 @@ export function LearningWorkspace({
                                             sessionId: appointment.id,
                                             dueDate: dueDate ? dueDate.slice(0, 10) : null,
                                             allowLateSubmission,
+                                            ...(worksheetSnapshot ? { worksheetSnapshot } : {}),
                                           },
                                         })
                                         await cache.invalidateQueries({ queryKey: ['learning'] })
@@ -999,6 +1020,7 @@ export function LearningWorkspace({
                                         setWorksheetDescription('')
                                         setWorksheetRubric([])
                                         setWorksheetMaterials([])
+                                        setSelectedHandoutId('')
                                       } catch (error) {
                                         setAssignmentError(error.message)
                                       } finally {
