@@ -12,11 +12,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useVoiceCallEngine } from './useVoiceCallEngine.js'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 
 const prepareSessionRecording = vi.fn()
 vi.mock('./sessionCallRecorder.js', () => ({
   prepareSessionRecording: (...args) => prepareSessionRecording(...args),
+}))
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 
 const invalidateQueries = vi.fn()
@@ -86,7 +97,6 @@ beforeEach(() => {
       }),
     },
   })
-  useToastStore.setState({ toasts: [] })
 })
 
 afterEach(() => {
@@ -276,7 +286,7 @@ describe('useVoiceCallEngine — vòng đời bộ ghi âm', () => {
       rejectPrepare(new Error('Mạng không ổn định'))
     })
 
-    expect(useToastStore.getState().toasts).toHaveLength(0)
+    expect(notify.error).not.toHaveBeenCalled()
     expect(socketEmit.mock.calls.length).toBe(emitBefore)
   })
 })

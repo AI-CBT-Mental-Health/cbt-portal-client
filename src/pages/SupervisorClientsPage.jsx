@@ -19,18 +19,17 @@ import {
   EditorialSection,
   EditorialStat,
   EditorialTabBar,
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
   Skeleton,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
+import { toAppError } from '@/core/errors/AppError'
 import { severityColor, severityLabel } from '@/core/format'
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import { useUnassignedClients } from '@/features/clients/data/useClaimClient'
+import { useMyClients } from '@/features/clients/data/useMyClients'
 import { AssignCounselorModal } from '@/features/clients/ui/AssignCounselorModal'
 import { useCounselors } from '@/features/counselors/data/useCounselors'
-import { useMyClients } from '@/features/clients/data/useMyClients'
 import {
   SEVERITY,
   SEVERITY_RANK,
@@ -343,12 +342,10 @@ function ClientRow({ client, onReassign, onUnassign }) {
 function SupervisorClientChatButton({ client, navigate }) {
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const createThread = useCreateSupervisionThread()
-  const [error, setError] = useState('')
   // Nhãn trợ năng cũng phải dùng biệt danh — không đọc tên pháp lý cho client.
   const displayName = clientDisplayName(client)
 
   const handleOpen = async () => {
-    setError('')
     try {
       const thread = await createThread.mutateAsync({ clientId: client.id })
       setActiveThread({
@@ -358,37 +355,29 @@ function SupervisorClientChatButton({ client, navigate }) {
       })
       navigate('/supervisor/chat')
     } catch (err) {
-      setError(err?.message || 'Không mở được cuộc trò chuyện')
+      // Lỗi đi qua toast SweetAlert2 thay vì popover: danh sách được bọc
+      // trong `cbt-surface overflow-hidden` nên popover bị cắt, và lỗi gắn
+      // vào một client cụ thể sẽ mất ngay khi người dùng cuộn đi.
+      //
+      // `toAppError` là chuẩn hoá lỗi của repo: `httpClient` reject sẵn với
+      // AppError (không còn `.response.data`), còn lỗi thô thì phải đọc
+      // `data.error.message` chứ không phải `data.message`.
+      notify.error(toAppError(err).message || 'Không mở được cuộc trò chuyện')
     }
   }
 
-  // The row list is wrapped in `cbt-surface overflow-hidden` (rounded inset
-  // group), so an absolutely positioned error gets clipped. Radix Popover
-  // portals the message to <body>, which escapes every overflow ancestor.
   return (
-    <Popover open={Boolean(error)} onOpenChange={(open) => !open && setError('')}>
-      <PopoverAnchor asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={handleOpen}
-          disabled={createThread.isPending}
-          aria-label={`Nhắn tin với ${displayName}`}
-          title="Chủ động nhắn tin"
-          className="rounded-full text-brand-700 hover:bg-brand-600/10"
-        >
-          <MessageCircle aria-hidden="true" />
-        </Button>
-      </PopoverAnchor>
-      <PopoverContent
-        role="alert"
-        align="end"
-        className="w-64 text-xs text-rose-700"
-        onOpenAutoFocus={(e) => e.preventDefault()}
-      >
-        {error}
-      </PopoverContent>
-    </Popover>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      onClick={handleOpen}
+      disabled={createThread.isPending}
+      aria-label={`Nhắn tin với ${displayName}`}
+      title="Chủ động nhắn tin"
+      className="rounded-full text-brand-700 hover:bg-brand-600/10"
+    >
+      <MessageCircle aria-hidden="true" />
+    </Button>
   )
 }
 

@@ -130,8 +130,15 @@ vi.mock('@/features/schedule/data/useSchedule', () => ({
   useUpdateSession: () => ({ mutate: () => {} }),
   useDeleteSession: () => ({ mutate: () => {} }),
 }))
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: () => () => () => {},
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 
 describe('legacy profile value cleanup', () => {

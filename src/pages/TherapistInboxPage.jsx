@@ -52,6 +52,7 @@ import {
   SheetTitle,
   Textarea,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { formatDateTime } from '@/core/format'
 import {
   explainRespondError,
@@ -340,25 +341,28 @@ function RequestRow({ request, canManage, onDecline }) {
 
 function DeclineReasonModal({ request, onClose }) {
   const declineMutation = useDeclineConnectionRequest()
+  // `reasonError` — lỗi kiểm tra ở client (rỗng / quá 500 ký tự) → bám cạnh
+  // ô nhập để người dùng biết chỗ nào sai. Lỗi từ server đi qua toast.
   const [reason, setReason] = useState('')
-  const [error, setError] = useState(null)
+  const [reasonError, setReasonError] = useState(null)
   const displayName = request?.clientName || `Bệnh nhân #${request.clientId}`
 
   const handleDecline = async () => {
     const trimmed = reason.trim()
     if (trimmed.length < 1) {
-      setError('Vui lòng nhập lý do từ chối.')
+      setReasonError('Vui lòng nhập lý do từ chối.')
       return
     }
     if (trimmed.length > 500) {
-      setError('Lý do không quá 500 ký tự.')
+      setReasonError('Lý do không quá 500 ký tự.')
       return
     }
+    setReasonError(null)
     try {
-      await declineMutation.mutateAsync({ id: request.id, reason: trimmed })
+      await declineMutation.mutateAsync({ id: request.id, declineReason: trimmed })
       onClose()
     } catch (err) {
-      setError(explainRespondError(err))
+      notify.error(explainRespondError(err, 'decline'))
     }
   }
 
@@ -384,7 +388,7 @@ function DeclineReasonModal({ request, onClose }) {
               value={reason}
               onChange={(e) => {
                 setReason(e.target.value)
-                if (error) setError(null)
+                if (reasonError) setReasonError(null)
               }}
               maxLength={500}
               data-testid="decline-reason"
@@ -393,10 +397,10 @@ function DeclineReasonModal({ request, onClose }) {
               {reason.length} / 500
             </div>
           </div>
-          {error && (
+          {reasonError && (
             <Alert variant="error" className="flex items-start gap-2 rounded-xl">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              {error}
+              {reasonError}
             </Alert>
           )}
           <div className="flex justify-end gap-2">

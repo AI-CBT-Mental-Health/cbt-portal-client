@@ -2,7 +2,7 @@ import { ArrowLeft, Edit3, Mail, Phone, Save, ShieldAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Alert,
   Badge,
@@ -69,8 +69,6 @@ const TABS = [
 export function AdminUserDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const push = useToastStore((s) => s.push)
-
   const { data, isLoading, isError } = useAdminUser(id)
   const {
     data: auditData,
@@ -120,12 +118,12 @@ export function AdminUserDetailPage() {
       // Reset draft để form derive lại từ server data mới.
       setDraft(null)
       if (result?.changed) {
-        push('success', 'Đã lưu thay đổi.')
+        notify.success('Đã lưu thay đổi.')
       } else {
-        push('info', 'Không có thay đổi nào để lưu.')
+        notify.info('Không có thay đổi nào để lưu.')
       }
     } catch (err) {
-      push('error', err?.response?.data?.message || err?.message || 'Lưu thất bại.')
+      notify.error(err?.response?.data?.message || err?.message || 'Lưu thất bại.')
     }
   }
 

@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SupervisorClientsPage } from './SupervisorClientsPage'
+
+import { notify } from '@/components/ui/notify'
 
 /**
  * Test cho SupervisorClientsPage — tập trung vào filter "Cần lưu ý".
@@ -18,6 +20,23 @@ import { SupervisorClientsPage } from './SupervisorClientsPage'
  * sách phân công — cùng loại âm thầm nguy hiểm với filter "Cần lưu ý" rỗng.
  */
 
+const mocks = vi.hoisted(() => ({
+  mutateAsync: vi.fn(),
+  navigate: vi.fn(),
+  setActiveThread: vi.fn(),
+}))
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
+}))
+
 vi.mock('@/features/clients/data/useClaimClient', () => ({
   useClaimClient: () => ({ mutate: () => {} }),
   useUnassignedClients: () => ({
@@ -32,10 +51,13 @@ vi.mock('@/features/clients/ui/AssignCounselorModal', () => ({
   AssignCounselorModal: () => null,
 }))
 vi.mock('@/features/chat/data/useChatSocket', () => ({
-  useCreateSupervisionThread: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateSupervisionThread: () => ({
+    mutateAsync: (...args) => mocks.mutateAsync(...args),
+    isPending: false,
+  }),
 }))
 vi.mock('@/stores/activeThreadStore', () => ({
-  useActiveThreadStore: () => vi.fn(),
+  useActiveThreadStore: (select) => select({ setActiveThread: mocks.setActiveThread }),
 }))
 vi.mock('@/features/counselors/data/useCounselors', () => ({
   useCounselors: () => ({ data: { counselors: [] } }),
@@ -69,9 +91,18 @@ vi.mock('react-router-dom', async () => {
   return {
     ...actual,
     MemoryRouter: actual.MemoryRouter,
-    useNavigate: () => () => {},
+    useNavigate: () => mocks.navigate,
     useParams: () => ({}),
   }
+})
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.mutateAsync.mockResolvedValue({
+    id: 'th-1',
+    clientId: 'c1',
+    clientAlias: 'Bông',
+  })
 })
 
 function renderPage() {
@@ -139,5 +170,76 @@ describe('SupervisorClientsPage — filter mức độ', () => {
     renderPage()
     expect(screen.getByText('Bông')).toBeInTheDocument()
     expect(screen.queryByText('Trần Văn A')).toBeNull()
+  })
+})
+
+/**
+ * Nút "chủ động nhắn tin" — lỗi mở thread KHÔNG dựng popover riêng nữa mà
+ * đi qua toast SweetAlert2 (`notify.error`).
+ *
+ * Lý do: popover bị cắt bởi `overflow-hidden` của khung danh sách, và trạng
+ * thái lỗi bị gắn vào một client cụ thể → người dùng cuộn đi mất thông báo.
+ * Toast ghim ở góc trên phải nên luôn nhìn thấy.
+ */
+describe('SupervisorClientsPage — nút nhắn tin báo lỗi qua toast', () => {
+  it('báo lỗi qua notify.error khi không mở được cuộc trò chuyện', async () => {
+    mocks.mutateAsync.mockRejectedValueOnce(new Error('Bệnh nhân chưa hoàn tất đánh giá.'))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /Nhắn tin với Bông/i }))
+
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Bệnh nhân chưa hoàn tất đánh giá\./)
+    expect(mocks.navigate).not.toHaveBeenCalled()
+    expect(mocks.setActiveThread).not.toHaveBeenCalled()
+  })
+
+  it('không còn popover lỗi tự dựng trong danh sách', async () => {
+    mocks.mutateAsync.mockRejectedValueOnce(new Error('Không mở được cuộc trò chuyện'))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /Nhắn tin với Bông/i }))
+
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    // Khối lỗi cũ là PopoverContent với role="alert" → không còn trong DOM.
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('dùng thông báo mặc định khi lỗi không kèm message', async () => {
+    mocks.mutateAsync.mockRejectedValueOnce(new Error(''))
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /Nhắn tin với Bông/i }))
+
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Không mở được cuộc trò chuyện/i)
+  })
+
+  /**
+   * Lỗi thô từ axios: message nằm trong envelope `{ error: { message } }` của
+   * BE, KHÔNG phải `response.data.message`. `toAppError` là chuẩn hoá lỗi
+   * chung của repo — nếu trang tự đọc `err.response.data.message` thì luôn ra
+   * undefined và user thấy message rỗng.
+   */
+  it('đọc message BE trong envelope { error: { message } }', async () => {
+    const axiosLike = Object.assign(new Error('Request failed with status code 400'), {
+      response: { status: 400, data: { error: { code: 'BAD_REQUEST', message: 'Bệnh nhân chưa hoàn tất đánh giá.' } } },
+    })
+    mocks.mutateAsync.mockRejectedValueOnce(axiosLike)
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /Nhắn tin với Bông/i }))
+
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Bệnh nhân chưa hoàn tất đánh giá\./)
+  })
+
+  it('mở chat thành công thì không báo lỗi và điều hướng sang /supervisor/chat', async () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: /Nhắn tin với Bông/i }))
+
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/supervisor/chat'))
+    expect(notify.error).not.toHaveBeenCalled()
   })
 })

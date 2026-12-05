@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 
 import { Button, Textarea } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import {
   Select,
   SelectContent,
@@ -30,7 +31,13 @@ export function CourseFeedback({ courseId }) {
         method: 'PUT',
         body: { rating: Number(rating), comment },
       }),
-    onSuccess: () => cache.invalidateQueries({ queryKey: key }),
+    onSuccess: () => {
+      cache.invalidateQueries({ queryKey: key })
+      notify.success('Đã lưu đánh giá.')
+    },
+    onError: (error) => {
+      notify.error(error?.message || 'Không lưu được đánh giá. Vui lòng thử lại.')
+    },
   })
   return (
     <div className="space-y-4">
@@ -112,8 +119,6 @@ export function CourseFeedback({ courseId }) {
           <Button type="submit" disabled={save.isPending || !comment.trim()}>
             {save.isPending ? 'Đang gửi…' : 'Gửi đánh giá'}
           </Button>
-          {save.isError && <p role="alert">{save.error.message}</p>}
-          {save.isSuccess && <p role="status">Đã lưu đánh giá.</p>}
         </form>
       )}
       {role === 'client' && feedback.data && !feedback.data.eligible && (

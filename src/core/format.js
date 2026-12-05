@@ -5,7 +5,7 @@
  * Format helpers ban đầu nằm trong HTML (`/js/ui/format.js`). Khi migrate sang
  * React, ta wrap lại để type JSDoc rõ ràng + tree-shaking friendly.
  */
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 
 export function formatVND(value) {
   if (value == null) return '—'
@@ -98,9 +98,9 @@ export function avatarInitials(name = '') {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-// Re-export toast helpers for convenience
+// Re-export toast helpers for convenience (đã chuyển sang notify/SweetAlert2)
 export const toast = {
-  success: (msg) => useToastStore.getState().push('success', msg),
-  error: (msg) => useToastStore.getState().push('error', msg),
-  info: (msg) => useToastStore.getState().push('info', msg),
+  success: (msg) => notify.success(msg),
+  error: (msg) => notify.error(msg),
+  info: (msg) => notify.info(msg),
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { decryptVoice } from '../domain/voiceMessage'
 
 import { httpClient } from '@/core/http/httpClient'
+import { notify } from '@/components/ui/notify'
 
 const BAR_COUNT = 32
 const timeLabel = (seconds) =>
@@ -33,7 +34,6 @@ async function waveformPeaks(bytes) {
 export function VoiceMessage({ voice, threadId }) {
   const audioRef = useRef(null)
   const [url, setUrl] = useState(null)
-  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
@@ -53,7 +53,6 @@ export function VoiceMessage({ voice, threadId }) {
       audio.pause()
       return
     }
-    setError('')
     setLoading(true)
     try {
       if (!url) {
@@ -71,7 +70,7 @@ export function VoiceMessage({ voice, threadId }) {
       }
       await audio.play()
     } catch {
-      setError('Không tải hoặc phát được bản ghi âm. Hãy thử lại.')
+      notify.error('Không tải hoặc phát được bản ghi âm. Hãy thử lại.')
     } finally {
       setLoading(false)
     }
@@ -145,14 +144,9 @@ export function VoiceMessage({ voice, threadId }) {
         }}
         onError={() => {
           setPlaying(false)
-          setError('Không phát được bản ghi âm. Hãy thử lại.')
+          notify.error('Không phát được bản ghi âm. Hãy thử lại.')
         }}
       />
-      {error && (
-        <p role="alert" className="text-sm">
-          {error}
-        </p>
-      )}
     </div>
   )
 }

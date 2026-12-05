@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { Button, ConfirmDialog } from '@/components/ui'
 import { useCreateThread, useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import {
@@ -50,14 +50,13 @@ export function ClientMyRequestsPage() {
   const rejectSuggestion = useClientRejectSuggestion()
   const createSupervisionThread = useCreateSupervisionThread()
   const createThread = useCreateThread()
-  const pushToast = useToastStore((s) => s.push)
   const navigate = useNavigate()
   const openCounselorChat = async (counselorId) => {
     try {
       const thread = await createThread.mutateAsync({ counselorId })
       navigate(`/client/chat/${encodeURIComponent(thread.id)}`)
     } catch (err) {
-      pushToast('error', err.message || 'Không mở được cuộc trò chuyện.')
+      notify.error(err.message || 'Không mở được cuộc trò chuyện.')
     }
   }
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
@@ -77,7 +76,7 @@ export function ClientMyRequestsPage() {
     try {
       await cancelMutation.mutateAsync({ id: pendingAction.id })
     } catch (err) {
-      window.alert(err?.message || 'Không thể huỷ yêu cầu, vui lòng thử lại.')
+      notify.error(err?.message || 'Không thể huỷ yêu cầu, vui lòng thử lại.')
     } finally {
       setPendingAction(null)
     }
@@ -91,7 +90,7 @@ export function ClientMyRequestsPage() {
         reason: pendingAction.reason?.trim() || null,
       })
     } catch (err) {
-      window.alert(err?.message || 'Không thể ngắt kết nối, vui lòng thử lại.')
+      notify.error(err?.message || 'Không thể ngắt kết nối, vui lòng thử lại.')
     } finally {
       setPendingAction(null)
     }
@@ -101,9 +100,9 @@ export function ClientMyRequestsPage() {
   const handleAcceptSuggestion = async (id) => {
     try {
       await acceptSuggestion.mutateAsync({ id })
-      pushToast('success', 'Đã đồng ý — bạn được kết nối với tham vấn viên mới.')
+      notify.success('Đã đồng ý — bạn được kết nối với tham vấn viên mới.')
     } catch (err) {
-      pushToast('error', err?.message || 'Không thể xác nhận đề xuất, vui lòng thử lại.')
+      notify.error(err?.message || 'Không thể xác nhận đề xuất, vui lòng thử lại.')
     }
   }
 
@@ -112,9 +111,9 @@ export function ClientMyRequestsPage() {
     if (!pendingAction) return
     try {
       await rejectSuggestion.mutateAsync({ id: pendingAction.id })
-      pushToast('info', 'Đã từ chối đề xuất. Bạn có thể gửi yêu cầu tới tham vấn viên khác.')
+      notify.info('Đã từ chối đề xuất. Bạn có thể gửi yêu cầu tới tham vấn viên khác.')
     } catch (err) {
-      pushToast('error', err?.message || 'Không thể từ chối đề xuất, vui lòng thử lại.')
+      notify.error(err?.message || 'Không thể từ chối đề xuất, vui lòng thử lại.')
     } finally {
       setPendingAction(null)
     }
@@ -136,8 +135,7 @@ export function ClientMyRequestsPage() {
       }
       navigate('/client/chat')
     } catch (err) {
-      pushToast(
-        'error',
+      notify.error(
         err?.response?.data?.message ??
           err?.message ??
           'Không mở được kênh giám sát. Vui lòng thử lại sau.',

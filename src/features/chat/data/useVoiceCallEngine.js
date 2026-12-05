@@ -20,7 +20,7 @@ import { CALL_IDLE, callReducer, isCallBusy } from '../domain/callState.js'
 
 import { prepareSessionRecording } from './sessionCallRecorder.js'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 
 /** Thời gian đổ chuông tối đa trước khi coi là nhỡ. */
 export const RING_TIMEOUT_MS = 30_000
@@ -146,7 +146,7 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
         localStreamRef.current,
         e.streams[0],
         current.callId,
-        (message) => useToastStore.getState().push('danger', message),
+        (message) => notify.error(message),
         ({ sessionId }) => {
           void cache.invalidateQueries({ queryKey: ['chat'] })
           void cache.invalidateQueries({ queryKey: ['learning-room', sessionId] })
@@ -176,7 +176,7 @@ export function useVoiceCallEngine({ enabled, remoteAudioRef }) {
           // Lỗi của lần chuẩn bị đã lỗi thời (cuộc gọi đã kết thúc) không được
           // báo toast hay gửi tín hiệu cho bên kia.
           if (isStale()) return
-          useToastStore.getState().push('danger', error.message)
+          notify.error(error.message)
           emit('call:end', { reason: 'failed' })
           finish('failed')
         })

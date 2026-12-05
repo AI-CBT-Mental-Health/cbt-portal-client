@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
 import { useCreateMoodLog, useMoodLogs } from '@/features/clinical/data/useClinical'
@@ -55,7 +55,6 @@ function HistoryBody({ isLoading, isError, logs }) {
  * chỉ là bối cảnh phụ cho khoảnh khắc đó, nên nằm bên dưới và nhẹ hơn.
  */
 export function ClientMoodPage() {
-  const push = useToastStore((s) => s.push)
   const { data, isLoading, isError } = useMoodLogs()
   const createMoodLog = useCreateMoodLog()
   const [today, setToday] = useState(null)
@@ -70,9 +69,9 @@ export function ClientMoodPage() {
       await createMoodLog.mutateAsync({ mood: today, note: note.trim() || undefined })
       setToday(null)
       setNote('')
-      push('success', 'Đã ghi lại hôm nay.')
+      notify.success('Đã ghi lại hôm nay.')
     } catch (err) {
-      push('error', err?.message || 'Không lưu được. Thử lại nhé.')
+      notify.error(err?.message || 'Không lưu được. Thử lại nhé.')
     }
   }
 

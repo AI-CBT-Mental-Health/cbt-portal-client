@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   useGad7History,
   usePhq9History,
@@ -29,7 +29,6 @@ function SectionTitle({ id, children }) {
  * đo) và bài đánh giá mới, mỗi lần một câu. Dữ liệu đọc từ BE; điểm do BE chấm.
  */
 export function ClientScreeningPage() {
-  const push = useToastStore((s) => s.push)
   const { data: phqData } = usePhq9History()
   const { data: gadData } = useGad7History()
   const scorePhq9 = useScorePhq9()
@@ -48,16 +47,15 @@ export function ClientScreeningPage() {
     const mutation = activeKey === 'phq9' ? scorePhq9 : scoreGad7
     try {
       const result = await mutation.mutateAsync({ answers })
-      push(
-        'success',
+      notify.success(
         `${scale.label}: ${result.score}/${scale.max} — ${result.severity?.label || ''}`,
       )
       if (result.crisis) {
-        push('error', 'Câu 9 cho thấy ý nghĩ tự hại. Hãy liên hệ đường dây 115/111.')
+        notify.error('Câu 9 cho thấy ý nghĩ tự hại. Hãy liên hệ đường dây 115/111.')
       }
       setActiveKey(null)
     } catch (err) {
-      push('error', err?.message || `Không lưu được kết quả ${scale.label}.`)
+      notify.error(err?.message || `Không lưu được kết quả ${scale.label}.`)
     }
   }
 

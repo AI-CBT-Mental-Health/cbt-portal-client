@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { Button, Input, Label } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -10,11 +11,10 @@ export function IdentitySetup({ user }) {
   const [nickname, setNickname] = useState(user.nickname || '')
   const [code, setCode] = useState((user.uniqueCode || '').trim().toLowerCase().replace(/^@/, ''))
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+
   async function submit(event) {
     event.preventDefault()
     setBusy(true)
-    setError('')
     try {
       const result = await apiFetch('/account/identity', {
         method: 'POST',
@@ -27,7 +27,7 @@ export function IdentitySetup({ user }) {
       }
       await cache.invalidateQueries({ queryKey: ['auth', 'me'] })
     } catch (err) {
-      setError(err.message || 'Không lưu được danh tính. Vui lòng thử lại.')
+      notify.error(err?.message || 'Không lưu được danh tính. Vui lòng thử lại.')
     } finally {
       setBusy(false)
     }
@@ -83,11 +83,6 @@ export function IdentitySetup({ user }) {
             {nickname || 'Biệt danh'} <span className="font-normal">(@{code || 'ma-cua-ban'})</span>
           </p>
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-rose-700">
-            {error}
-          </p>
-        )}
         <Button type="submit" className="w-full" variant="brand" disabled={busy}>
           {busy ? 'Đang lưu…' : 'Xác nhận và tiếp tục'}
         </Button>

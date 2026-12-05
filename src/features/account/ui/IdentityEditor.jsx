@@ -3,25 +3,24 @@ import { useState } from 'react'
 import { useAccountProfile, useUpdateAccountProfile } from '../data/useAccountProfile'
 
 import { Button, Input, Label } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 
 export function IdentityEditor() {
   const { data: profile } = useAccountProfile()
   const save = useUpdateAccountProfile()
   const [draft, setDraft] = useState(null)
-  const [message, setMessage] = useState('')
   const [now] = useState(() => Date.now())
   if (!profile) return null
   const form = draft ?? { nickname: profile.nickname, uniqueCode: profile.uniqueCode }
   const locked = (date) => Boolean(date && new Date(date).getTime() > now)
   async function submit(event) {
     event.preventDefault()
-    setMessage('')
     try {
       await save.mutateAsync({ nickname: form.nickname.trim(), uniqueCode: form.uniqueCode.trim() })
       setDraft(null)
-      setMessage('Đã lưu danh tính.')
+      notify.success('Đã lưu danh tính.')
     } catch (error) {
-      setMessage(error.message || 'Không lưu được danh tính.')
+      notify.error(error?.message || 'Không lưu được danh tính.')
     }
   }
   return (
@@ -52,11 +51,6 @@ export function IdentityEditor() {
           </p>
         </div>
       ))}
-      {message && (
-        <p role="status" className="text-sm">
-          {message}
-        </p>
-      )}
       <Button
         type="submit"
         disabled={

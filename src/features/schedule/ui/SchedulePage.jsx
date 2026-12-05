@@ -40,7 +40,7 @@ import { ScrollRegion } from './ScrollRegion'
 import { SessionDetailModal } from './SessionDetailModal'
 import { WeekView } from './WeekView'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { Button, EditorialHero, Skeleton } from '@/components/ui'
 import {
   useCreateSession,
@@ -120,8 +120,6 @@ export function SchedulePage() {
   const { mutate: updateSession } = useUpdateSession()
   const { mutate: deleteSession } = useDeleteSession()
   const { mutate: createSession } = useCreateSession()
-  const push = useToastStore((s) => s.push)
-
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
   const conflicts = useMemo(() => detectConflicts(allSessions), [allSessions])
@@ -211,13 +209,13 @@ export function SchedulePage() {
         { ...draft, id: undefined },
         {
           onSuccess: () => {
-            push('success', 'Đã tạo phiên điều trị.')
+            notify.success('Đã tạo phiên điều trị.')
             setCreateDraft(null)
             setModalOpen(false)
             resolve()
           },
           onError: (err) => {
-            push('danger', err?.message || 'Không tạo được phiên điều trị.')
+            notify.error(err?.message || 'Không tạo được phiên điều trị.')
             reject(err)
           },
         },
@@ -232,13 +230,13 @@ export function SchedulePage() {
     new Promise((resolve, reject) => {
       const title = patch.title || 'phiên điều trị'
       const onSuccess = (result) => {
-        push('success', `Đã cập nhật: ${title}`)
+        notify.success(`Đã cập nhật: ${title}`)
         const saved = Array.isArray(result) ? result[0] : result
         setSelectedSession((prev) => ({ ...prev, ...(saved || patch) }))
         resolve(result)
       }
       const onError = (err) => {
-        push('danger', err?.message || `Không lưu được "${title}".`)
+        notify.error(err?.message || `Không lưu được "${title}".`)
         reject(err)
       }
 
@@ -251,11 +249,11 @@ export function SchedulePage() {
         { id },
         {
           onSuccess: () => {
-            push('info', 'Đã xoá phiên điều trị khỏi lịch.')
+            notify.info('Đã xoá phiên điều trị khỏi lịch.')
             resolve()
           },
           onError: (err) => {
-            push('danger', err?.message || 'Không xoá được phiên điều trị.')
+            notify.error(err?.message || 'Không xoá được phiên điều trị.')
             reject(err)
           },
         },
@@ -280,7 +278,7 @@ export function SchedulePage() {
 
     updateSession(
       { id: sessionId, scheduledAt: newDate.toISOString() },
-      { onError: (err) => push('danger', err?.message || 'Không dời được phiên điều trị.') },
+      { onError: (err) => notify.error(err?.message || 'Không dời được phiên điều trị.') },
     )
   }
 

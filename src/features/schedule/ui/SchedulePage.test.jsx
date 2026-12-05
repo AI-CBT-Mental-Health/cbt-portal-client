@@ -52,10 +52,6 @@ vi.mock('@/features/schedule/data/useSchedule', () => ({
   useRecurringRules: () => ({ data: { recurringRules: [] } }),
 }))
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: () => () => () => {},
-}))
-
 vi.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }) => <div>{children}</div>,
   useSensor: () => ({}),

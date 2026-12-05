@@ -18,7 +18,6 @@ import { useEffect } from 'react'
 import { RouterProvider } from 'react-router-dom'
 
 import { QueryProvider } from './providers/QueryProvider'
-import { ToastContainer } from './providers/ToastContainer'
 import { router } from './router'
 
 import { ErrorBoundary } from '@/core/errors/ErrorBoundary'
@@ -52,7 +51,6 @@ export default function App() {
       <QueryProvider>
         <HandoutServiceBridge>
           <RouterProvider router={router} />
-          <ToastContainer />
         </HandoutServiceBridge>
       </QueryProvider>
     </ErrorBoundary>

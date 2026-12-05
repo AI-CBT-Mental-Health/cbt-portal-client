@@ -1,9 +1,21 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { notify } from '@/components/ui/notify'
+
 import { VoiceMessage } from './VoiceMessage'
 const get = vi.fn()
 const decrypt = vi.fn()
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
+}))
 vi.mock('@/core/http/httpClient', () => ({ httpClient: { get: (...args) => get(...args) } }))
 vi.mock('../domain/voiceMessage', () => ({ decryptVoice: (...args) => decrypt(...args) }))
 const voice = { id: 'file-1', key: 'key', iv: 'iv', mime: 'audio/webm', duration: 12 }
@@ -62,13 +74,13 @@ describe('received voice playback', () => {
     expect(screen.getByRole('button', { name: 'Phát bản ghi âm' })).toBeTruthy()
     expect(get).toHaveBeenCalledTimes(1)
   })
-  it('shows a retry when access or decryption fails', async () => {
+  it('báo lỗi tải/phát qua toast và vẫn cho thử lại', async () => {
     get.mockRejectedValueOnce(new Error('403'))
     render(<VoiceMessage voice={voice} threadId="t-1" />)
     fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('Không tải hoặc phát được'),
-    )
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Không tải hoặc phát được/)
+    expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Phát bản ghi âm' }))
     await waitFor(() =>
       expect(screen.getByLabelText('Bản ghi âm tin nhắn')).toHaveAttribute('src', 'blob:audio'),

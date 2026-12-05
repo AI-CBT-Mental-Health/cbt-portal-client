@@ -20,6 +20,7 @@ import {
   Skeleton,
   Input,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useChatThreads } from '@/features/chat/data/useChatSocket'
 import { useAddSystemEvent } from '@/features/chat/data/useSystemEvents'
@@ -30,7 +31,6 @@ import { useAuthStore } from '@/stores/authStore'
 export function SendCurriculumDialog({ course, onClose, targetClientId }) {
   const [clientId, setClientId] = useState(targetClientId || '')
   const [search, setSearch] = useState('')
-  const [error, setError] = useState(null)
   const [sending, setSending] = useState(false)
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
@@ -75,7 +75,6 @@ export function SendCurriculumDialog({ course, onClose, targetClientId }) {
   async function sendToChat() {
     if (!course || !activeRecipient?.thread || sending) return
     setSending(true)
-    setError(null)
     try {
       const { apiFetch } = await import('@/core/http/httpClient')
       await apiFetch('/curricula/enroll', {
@@ -92,10 +91,13 @@ export function SendCurriculumDialog({ course, onClose, targetClientId }) {
         clientId,
         clientAlias: activeRecipient.thread.clientAlias,
       })
+      notify.success('Đã gửi chương trình vào chat', {
+        description: `Chương trình "${course.title}" đã được gửi tới khách hàng.`,
+      })
       onClose()
       navigate('/therapist/chat')
     } catch (err) {
-      setError(err?.message || 'Không gửi được chương trình vào chat.')
+      notify.error(err?.message || 'Không gửi được chương trình vào chat.')
     } finally {
       setSending(false)
     }
@@ -152,11 +154,6 @@ export function SendCurriculumDialog({ course, onClose, targetClientId }) {
               </SelectContent>
             </Select>
           </div>
-        )}
-        {error && (
-          <Alert variant="error" role="alert" className="rounded-xl">
-            {error}
-          </Alert>
         )}
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onClose}>

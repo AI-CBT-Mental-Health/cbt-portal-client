@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { ClientPickerField } from './ClientPickerField'
 
 import { Button } from '@/components/ui/button'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 
 export function ScheduleAssistant({ onAccept }) {
@@ -11,14 +12,12 @@ export function ScheduleAssistant({ onAccept }) {
   const [request, setRequest] = useState('')
   const [draft, setDraft] = useState(null)
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
 
   async function generate(event) {
     event.preventDefault()
     if (pending || !clientId || !request.trim()) return
     setPending(true)
     setDraft(null)
-    setError('')
     try {
       const result = await apiFetch('/ai/schedule-draft', {
         method: 'POST',
@@ -26,7 +25,7 @@ export function ScheduleAssistant({ onAccept }) {
       })
       setDraft(result.draft)
     } catch (err) {
-      setError(
+      notify.error(
         err?.message || 'Không tạo được đề xuất. Bạn vẫn có thể chọn giờ trực tiếp trên lịch.',
       )
     } finally {
@@ -67,11 +66,6 @@ export function ScheduleAssistant({ onAccept }) {
           </Button>
         </fieldset>
       </form>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
       {draft && (
         <div aria-live="polite" className="mt-3 space-y-3 text-sm">
           <p>

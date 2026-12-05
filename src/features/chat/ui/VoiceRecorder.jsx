@@ -2,6 +2,7 @@ import { Mic, Square, Send, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 
 const LIMIT_SECONDS = 300
 
@@ -31,7 +32,6 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
   const [phase, setPhase] = useState('idle')
   const [recording, setRecording] = useState(null)
   const [elapsed, setElapsed] = useState(0)
-  const [error, setError] = useState('')
   const capture = useRef(null)
   const mounted = useRef(false)
   useEffect(() => {
@@ -55,7 +55,6 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
   )
 
   async function start() {
-    setError('')
     setPhase('requesting')
     let stream
     try {
@@ -83,7 +82,7 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
         if (!mounted.current) return
         const blob = new Blob(chunks, { type: recorder.mimeType || mimeType })
         if (!blob.size || blob.size > 4 * 1024 * 1024 - 16) {
-          setError('Bản ghi âm rỗng hoặc vượt quá 4 MB. Hãy ghi lại.')
+          notify.error('Bản ghi âm rỗng hoặc vượt quá 4 MB. Hãy ghi lại.')
           setPhase('idle')
           return
         }
@@ -95,7 +94,7 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
         setPhase('preview')
       }
       recorder.onerror = () => {
-        setError('Ghi âm bị gián đoạn. Hãy kiểm tra micro.')
+        notify.error('Ghi âm bị gián đoạn. Hãy kiểm tra micro.')
         if (recorder.state !== 'inactive') recorder.stop()
       }
       capture.current = {
@@ -113,7 +112,7 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
     } catch (cause) {
       stream?.getTracks().forEach((track) => track.stop())
       if (mounted.current) {
-        setError(
+        notify.error(
           cause.name === 'NotAllowedError' || cause.message === 'denied'
             ? 'Chưa được cấp quyền micro. Hãy cho phép micro trong trình duyệt.'
             : cause.message || 'Không mở được micro.',
@@ -124,7 +123,6 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
   }
   async function send() {
     setPhase('sending')
-    setError('')
     try {
       if (!(await onSend(recording.blob, recording.duration)))
         throw new Error('Chưa gửi được bản ghi âm. Hãy thử lại khi kết nối sẵn sàng.')
@@ -134,7 +132,7 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
       }
     } catch (cause) {
       if (mounted.current) {
-        setError(cause.message || 'Không gửi được bản ghi âm.')
+        notify.error(cause.message || 'Không gửi được bản ghi âm.')
         setPhase('preview')
       }
     }
@@ -212,7 +210,6 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
             onClick={() => {
               setRecording(null)
               setPhase('idle')
-              setError('')
             }}
           >
             <Trash2 size={16} />
@@ -228,18 +225,6 @@ export function VoiceRecorder({ disabled = false, onSend, compact = false }) {
             {phase === 'sending' ? 'Đang gửi…' : 'Gửi ghi âm'}
           </Button>
         </div>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className={
-            compact
-              ? 'col-span-full w-full rounded-xl border border-rose-200 bg-white p-3 text-sm text-rose-700 shadow-sm'
-              : 'text-sm text-rose-700'
-          }
-        >
-          {error}
-        </p>
       )}
     </div>
   )

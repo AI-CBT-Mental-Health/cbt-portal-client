@@ -16,6 +16,7 @@ import { useState } from 'react'
 import { downloadRecoveryFile, recoveryCode } from '../domain/recoveryFile'
 
 import { Button, Label } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import {
   bytesToBase64,
@@ -72,23 +73,23 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
   const [confirmSaved, setConfirmSaved] = useState(false)
   const [bundle, setBundle] = useState(/** @type {any} */ (null))
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState(/** @type {string|null} */ (null))
+  const [validationError, setValidationError] = useState(/** @type {string|null} */ (null))
 
   async function handlePassphraseNext() {
     if (!/^\d{6}$/.test(passphrase)) {
-      setError('Mã PIN phải gồm đúng 6 chữ số')
+      setValidationError('Mã PIN phải gồm đúng 6 chữ số')
       return
     }
     if (passphrase !== pinConfirmation) {
-      setError('Mã PIN nhập lại không khớp')
+      setValidationError('Mã PIN nhập lại không khớp')
       return
     }
-    setError(null)
+    setValidationError(null)
     setSubmitting(true)
     try {
       const { mode } = await getSetupChallenge(apiFetch)
       if (mode === 'off') {
-        setError('Máy chủ đang tắt mã hoá E2E — không cần thiết lập khoá.')
+        notify.error('Máy chủ đang tắt mã hoá E2E — không cần thiết lập khoá.')
         return
       }
       const generated = await generateKeypair(passphrase)
@@ -96,7 +97,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
       setMnemonic(generated.mnemonic)
       setStep('mnemonic')
     } catch (e) {
-      setError(e?.message || 'Không tạo được khoá')
+      notify.error(e?.message || 'Không tạo được khoá')
     } finally {
       setSubmitting(false)
     }
@@ -104,14 +105,14 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
 
   async function handleFinish() {
     if (!confirmSaved) {
-      setError('Vui lòng xác nhận đã lưu bộ mã khôi phục trước khi tiếp tục')
+      setValidationError('Vui lòng xác nhận đã lưu bộ mã khôi phục trước khi tiếp tục')
       return
     }
     if (!bundle) {
-      setError('Phiên thiết lập đã hết hạn — vui lòng thử lại.')
+      notify.error('Phiên thiết lập đã hết hạn — vui lòng thử lại.')
       return
     }
-    setError(null)
+    setValidationError(null)
     setSubmitting(true)
     try {
       const { recoveryHash, keys } = bundle
@@ -126,9 +127,12 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
       setPassphrase('')
       setPinConfirmation('')
       setStep('done')
+      notify.success(
+        'Đã thiết lập khoá E2E. Tin nhắn giữa bạn và bệnh nhân được mã hoá đầu cuối.',
+      )
       onDone?.()
     } catch (e) {
-      setError(e?.message || 'Thiết lập thất bại')
+      notify.error(e?.message || 'Thiết lập thất bại')
     } finally {
       setSubmitting(false)
     }
@@ -136,13 +140,13 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
 
   return (
     <div className="space-y-3" data-testid="chat-key-setup-flow">
-      {error && (
+      {validationError && (
         <p
           className="flex items-start gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-[12.5px] font-medium text-red-700"
           role="alert"
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {error}
+          {validationError}
         </p>
       )}
 
@@ -211,7 +215,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
                 downloadRecoveryFile(mnemonic)
                 setConfirmSaved(true)
               } catch {
-                setError('Không tải được tệp. Vui lòng lưu bộ mã đang hiển thị.')
+                notify.error('Không tải được tệp. Vui lòng lưu bộ mã đang hiển thị.')
               }
             }}
           >

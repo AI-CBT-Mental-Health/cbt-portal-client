@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { apiFetch, httpClient } from '@/core/http/httpClient'
 import { lockVault } from '@/features/chat/domain/keyVault'
 import { useAuthStore } from '@/stores/authStore'
@@ -21,7 +21,6 @@ const AUTH_KEY = ['auth', 'me']
  * @param {{ onSuccess?: (user: import('@/stores/authStore').AuthUser) => void }} [opts]
  */
 export function useLogin(opts = {}) {
-  const push = useToastStore((s) => s.push)
   const setUser = useAuthStore((s) => s.setUser)
   const queryClient = useQueryClient()
 
@@ -33,11 +32,11 @@ export function useLogin(opts = {}) {
     onSuccess: (user) => {
       setUser(user)
       queryClient.setQueryData(AUTH_KEY, user)
-      push('success', `Chào mừng ${user.fullName}`)
+      notify.success(`Chào mừng ${user.fullName}`)
       opts.onSuccess?.(user)
     },
     onError: (err) => {
-      push('error', err?.message || 'Đăng nhập thất bại')
+      notify.error(err?.message || 'Đăng nhập thất bại')
     },
   })
 }
@@ -47,7 +46,6 @@ export function useLogin(opts = {}) {
  * `therapist` (supervisor/admin chỉ tạo được qua seed).
  */
 export function useRegister(opts = {}) {
-  const push = useToastStore((s) => s.push)
   const setUser = useAuthStore((s) => s.setUser)
   const queryClient = useQueryClient()
 
@@ -61,11 +59,11 @@ export function useRegister(opts = {}) {
     onSuccess: (user) => {
       setUser(user)
       queryClient.setQueryData(AUTH_KEY, user)
-      push('success', 'Đăng ký thành công')
+      notify.success('Đăng ký thành công')
       opts.onSuccess?.(user)
     },
     onError: (err) => {
-      push('error', err?.message || 'Đăng ký thất bại')
+      notify.error(err?.message || 'Đăng ký thất bại')
     },
   })
 }
@@ -75,7 +73,6 @@ export function useRegister(opts = {}) {
  * trước sẽ khiến các request đang chờ vẫn giữ cookie cũ.
  */
 export function useLogout() {
-  const push = useToastStore((s) => s.push)
   const clear = useAuthStore((s) => s.clear)
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
@@ -94,7 +91,7 @@ export function useLogout() {
       if (user?.id) lockVault(user.id)
       clear()
       queryClient.clear()
-      push('success', 'Đã đăng xuất')
+      notify.success('Đã đăng xuất')
     },
   })
 }

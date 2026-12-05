@@ -1,13 +1,26 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RequestConnectionModal } from './RequestConnectionModal'
+
+import { notify } from '@/components/ui/notify'
 
 const mutateAsync = vi.fn()
 
 let pendingRequests = []
 let currentUser = { id: 'c-001', fullName: 'Nguyễn An', role: 'client' }
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
+}))
 
 vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
   filterPending: (list) => (list ?? []).filter((r) => r?.status === 'pending'),
@@ -34,6 +47,11 @@ function renderSheet(props = {}) {
     </MemoryRouter>,
   )
 }
+
+beforeEach(() => {
+  notify.success.mockClear()
+  notify.error.mockClear()
+})
 
 afterEach(() => {
   pendingRequests = []
@@ -87,26 +105,58 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
     expect(screen.getByText(/Bạn đã đạt giới hạn/)).toBeInTheDocument()
   })
 
-  it('gửi chỉ counselorId rồi chuyển sang màn hình xác nhận', async () => {
+  it('gửi chỉ counselorId rồi báo thành công qua toast SweetAlert2 và đóng drawer', async () => {
+    mutateAsync.mockResolvedValue({ id: 'r-new' })
+    const onClose = vi.fn()
+    renderSheet({ onClose })
+
+    fireEvent.click(screen.getByRole('button', { name: /Gửi yêu cầu/i }))
+
+    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
+    expect(mutateAsync).toHaveBeenCalledWith({ counselorId: 'seed-t-006' })
+
+    const [message, options] = notify.success.mock.calls[0]
+    expect(message).toMatch(/Yêu cầu đã được gửi/i)
+    expect(options?.description).toMatch(/giám sát viên sẽ xem hồ sơ/i)
+    expect(options?.description).toMatch(/Đặng Văn Tú/)
+    expect(options?.description).toMatch(/Yêu cầu kết nối/i)
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('không còn panel thành công tự dựng trong drawer', async () => {
     mutateAsync.mockResolvedValue({ id: 'r-new' })
     renderSheet()
 
     fireEvent.click(screen.getByRole('button', { name: /Gửi yêu cầu/i }))
 
-    await waitFor(() => expect(screen.getByText(/Yêu cầu đã được gửi/i)).toBeInTheDocument())
-    expect(mutateAsync).toHaveBeenCalledWith({ counselorId: 'seed-t-006' })
-    expect(screen.getByRole('button', { name: /^Xong$/i })).toBeInTheDocument()
+    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('button', { name: /^Xong$/i })).toBeNull()
+    expect(screen.queryByText(/Yêu cầu đã được gửi$/i)).toBeNull()
   })
 
-  it('hiện lỗi thân thiện khi gửi thất bại', async () => {
+  it('hiện lỗi thân thiện qua toast khi gửi thất bại', async () => {
     mutateAsync.mockRejectedValue(new Error('boom'))
-    renderSheet()
+    const onClose = vi.fn()
+    renderSheet({ onClose })
 
     fireEvent.click(screen.getByRole('button', { name: /Gửi yêu cầu/i }))
 
-    await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent(/Không thể gửi yêu cầu/i),
-    )
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Không thể gửi yêu cầu/i)
+    expect(notify.success).not.toHaveBeenCalled()
+    // Lỗi thì không đóng drawer — người dùng còn thấy form để thử lại.
+    expect(onClose).not.toHaveBeenCalled()
+    // Không còn khối báo lỗi tự dựng trong form.
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('báo lỗi qua toast khi người dùng không đủ điều kiện gửi', async () => {
+    pendingRequests = [{ id: 'r1', counselorId: COUNSELOR.id, status: 'pending' }]
+    renderSheet()
+
+    expect(screen.getByRole('button', { name: /Gửi yêu cầu/i })).toBeDisabled()
+    expect(notify.error).not.toHaveBeenCalled()
   })
 
   it('chặn tài khoản không phải bệnh nhân', () => {

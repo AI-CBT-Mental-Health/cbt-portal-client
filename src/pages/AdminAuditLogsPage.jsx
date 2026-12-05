@@ -21,7 +21,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Download, Info, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Badge,
   Button,
@@ -79,8 +79,6 @@ const FETCH_LIMIT = 50
 
 export function AdminAuditLogsPage() {
   const qc = useQueryClient()
-  const push = useToastStore((s) => s.push)
-
   // Filter state
   const [actorId, setActorId] = useState('')
   const [action, setAction] = useState('')
@@ -119,12 +117,12 @@ export function AdminAuditLogsPage() {
       { before: purgeBefore },
       {
         onSuccess: (result) => {
-          push('success', `Đã xoá ${result?.deletedCount ?? 0} bản ghi.`)
+          notify.success(`Đã xoá ${result?.deletedCount ?? 0} bản ghi.`)
           setShowPurgeModal(false)
           qc.invalidateQueries({ queryKey: ['audit'] })
         },
         onError: (err) => {
-          push('error', err?.message ?? 'Xoá thất bại.')
+          notify.error(err?.message ?? 'Xoá thất bại.')
         },
       },
     )

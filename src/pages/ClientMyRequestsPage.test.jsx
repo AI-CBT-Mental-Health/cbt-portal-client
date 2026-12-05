@@ -64,10 +64,6 @@ vi.mock('@/stores/activeThreadStore', () => ({
   useActiveThreadStore: () => ({ setActiveThread: vi.fn() }),
 }))
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: () => ({ push: vi.fn() }),
-}))
-
 describe('ClientMyRequestsPage — xác nhận huỷ yêu cầu qua Dialog', () => {
   beforeEach(() => {
     cancelMutateAsync.mockClear()

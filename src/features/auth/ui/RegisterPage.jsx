@@ -7,7 +7,6 @@ import { useRegister } from '../data/useRegister'
 import { registerSchema } from '../domain/schemas'
 
 import {
-  Alert,
   Button,
   CardContent,
   CardDescription,
@@ -230,12 +229,6 @@ export function RegisterPage() {
               </p>
             )}
           </div>
-
-          {register.error && (
-            <Alert variant="error" role="alert">
-              {register.error.message}
-            </Alert>
-          )}
 
           <Button
             type="submit"

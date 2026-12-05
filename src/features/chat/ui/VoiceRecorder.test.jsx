@@ -1,7 +1,20 @@
 import { fireEvent, render, screen, waitFor, act } from '@testing-library/react'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
+import { notify } from '@/components/ui/notify'
+
 import { VoiceRecorder } from './VoiceRecorder'
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
+}))
 
 let recorder
 const stop = vi.fn()
@@ -52,8 +65,25 @@ describe('voice recording controls', () => {
     navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(new Error('denied'))
     render(<VoiceRecorder onSend={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('micro')
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/micro/)
+    expect(screen.queryByRole('alert')).toBeNull()
   })
+  it('báo lỗi gửi bản ghi âm qua toast và giữ lại bản ghi để thử lại', async () => {
+    const send = vi.fn().mockRejectedValue(new Error('Mạng chập chờn'))
+    render(<VoiceRecorder onSend={send} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
+    await screen.findByRole('button', { name: 'Dừng ghi âm' })
+    fireEvent.click(screen.getByRole('button', { name: 'Dừng ghi âm' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Gửi bản ghi âm' }))
+
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Mạng chập chờn/)
+    // Vẫn giữ bản ghi để người dùng thử gửi lại.
+    expect(screen.getByLabelText('Nghe lại bản ghi âm')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('releases the microphone when leaving the conversation', async () => {
     const view = render(<VoiceRecorder onSend={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
@@ -94,13 +124,12 @@ describe('voice recorder compact layout (no clipping)', () => {
     expect(panel.className).not.toMatch(/bottom-full/)
   })
 
-  it('keeps the error message in normal flow, not absolutely positioned', async () => {
+  it('báo lỗi micro qua toast mà không dựng khối lỗi trong composer', async () => {
     navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(new Error('denied'))
     render(<VoiceRecorder compact onSend={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Ghi âm tin nhắn' }))
 
-    const alert = await screen.findByRole('alert')
-    expect(alert.className).not.toMatch(/absolute/)
-    expect(alert.className).not.toMatch(/bottom-full/)
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

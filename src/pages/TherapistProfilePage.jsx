@@ -8,7 +8,6 @@ import {
 } from './therapistProfile.utils'
 import { ModalitiesProfileFields, OverviewProfileFields } from './TherapistProfileFields'
 
-import { useToastStore } from '@/app/providers/toastStore'
 import {
   Alert,
   Badge,
@@ -22,6 +21,7 @@ import {
   Label,
   Textarea,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { getCurrentUser } from '@/data/mockAuth'
 import {
   useAccountProfile,
@@ -33,7 +33,11 @@ import {
   useMyCounselorProfile,
   useUpdateCounselor,
 } from '@/features/counselors/data/useCounselors'
-import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
+import {
+  useCreateSession,
+  useDeleteSession,
+  useScheduleSessions,
+} from '@/features/schedule/data/useSchedule'
 import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
 import { cn } from '@/lib/utils'
 
@@ -60,7 +64,6 @@ export function TherapistProfilePage() {
   const { mutate: saveProfile, isPending: isSaving } = useUpdateCounselor()
   const { data: accountProfile } = useAccountProfile()
   const updateAccountProfile = useUpdateAccountProfile()
-  const push = useToastStore((s) => s.push)
 
   /**
    * Dữ liệu hồ sơ: ưu tiên bản chi tiết của chính mình (`GET /counselors/:id`),
@@ -88,10 +91,11 @@ export function TherapistProfilePage() {
   const [activeTab, setActiveTab] = useState('overview')
   const [editingSections, setEditingSections] = useState({})
   const [drafts, setDrafts] = useState({})
-  const [sectionError, setSectionError] = useState(null)
+  /** Chỉ dùng cho lỗi kiểm tra tại chỗ (biệt danh quá ngắn) — lỗi mạng đi qua toast. */
+  const [fieldError, setFieldError] = useState(null)
 
   const toggleSection = (section) => {
-    setSectionError(null)
+    setFieldError(null)
     const enteringEditMode = !editingSections[section]
     setEditingSections((current) => ({ ...current, [section]: enteringEditMode }))
     if (enteringEditMode) {
@@ -104,11 +108,20 @@ export function TherapistProfilePage() {
   }
 
   const cancelSection = (section) => {
-    setSectionError(null)
+    setFieldError(null)
     setEditingSections((current) => ({ ...current, [section]: false }))
     setDrafts((current) => ({ ...current, [section]: undefined }))
   }
 
+  /**
+   * Lưu hồ sơ qua `PATCH /counselors/:id`.
+   *
+   * Trả Promise để form chỉ báo thành công khi server đã nhận; nếu không, người
+   * dùng tưởng đã lưu trong khi thay đổi thực ra chưa được ghi.
+   *
+   * Lỗi KHÔNG được báo ở đây: `saveSection` bắt lỗi và báo một lần duy nhất,
+   * tránh hai toast trùng nhau cho cùng một lần thất bại.
+   */
   const handleSaveProfile = (nextPatch) =>
     new Promise((resolve, reject) => {
       if (!user?.id) {
@@ -120,13 +133,10 @@ export function TherapistProfilePage() {
         {
           onSuccess: (updated) => {
             setPatch({})
-            push('success', 'Đã lưu thay đổi hồ sơ.')
+            notify.success('Đã lưu thay đổi hồ sơ.')
             resolve(updated)
           },
-          onError: (err) => {
-            push('danger', err?.message || 'Không lưu được hồ sơ.')
-            reject(err)
-          },
+          onError: (err) => reject(err),
         },
       )
     })
@@ -177,7 +187,7 @@ export function TherapistProfilePage() {
         if (nicknameValue !== (currentNickname ?? '')) {
           // `nickname` là bắt buộc (NOT NULL ở DB) — không cho gửi rỗng.
           if (nicknameValue.length < 2) {
-            setSectionError('Biệt danh tối thiểu 2 ký tự.')
+            setFieldError('Biệt danh tối thiểu 2 ký tự.')
             return
           }
           await updateAccountProfile.mutateAsync({ nickname: nicknameValue })
@@ -190,7 +200,9 @@ export function TherapistProfilePage() {
       await handleSaveProfile(nextPatch)
       setEditingSections((current) => ({ ...current, [section]: false }))
     } catch (error) {
-      setSectionError(error?.message || 'Không lưu được hồ sơ.')
+      // Mỗi lần thất bại chỉ báo đúng một toast: `handleSaveProfile` reject
+      // mà không tự báo, nên không có nguy cơ báo trùng.
+      notify.error(error?.message || 'Không lưu được hồ sơ.')
     }
   }
 
@@ -264,9 +276,9 @@ export function TherapistProfilePage() {
 
       <EditorialTabBar tabs={TABS} active={activeTab} onChange={setActiveTab} />
 
-      {sectionError && (
+      {fieldError && (
         <Alert variant="error" role="alert" className="rounded-xl">
-          {sectionError}
+          {fieldError}
         </Alert>
       )}
       {activeTab === 'overview' && (
@@ -675,8 +687,9 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
 
 function AvailabilityTab({ counselor, userId }) {
   // (giữ logic calendar cũ — không editorial)
-  const { sessions, createSession, deleteSession } = useScheduleSessions()
-  const [error, setError] = useState(null)
+  const { sessions } = useScheduleSessions()
+  const { mutate: createSession } = useCreateSession()
+  const { mutate: deleteSession } = useDeleteSession()
   const today = startOfDay(new Date())
   const mySlots = (sessions || []).filter(
     (s) => s.counselorId === userId || s.counselorId === counselor?.id,
@@ -685,10 +698,10 @@ function AvailabilityTab({ counselor, userId }) {
     const at = new Date(day)
     at.setHours(hour, 0, 0, 0)
     if (mySlots.some((s) => new Date(s.scheduledAt).getTime() === at.getTime())) {
-      setError(`Slot ${at.toLocaleString('vi-VN')} đã tồn tại.`)
+      notify.error(`Slot ${at.toLocaleString('vi-VN')} đã tồn tại.`)
       return
     }
-    createSession.mutate(
+    createSession(
       {
         counselorId: userId || counselor?.id,
         clientId: null,
@@ -701,15 +714,19 @@ function AvailabilityTab({ counselor, userId }) {
         title: 'Giờ mở',
       },
       {
-        onSuccess: () => setError(null),
-        onError: (err) => setError(err?.message || 'Không tạo được slot.'),
+        onSuccess: () => notify.success('Đã mở slot mới.'),
+        onError: (err) => notify.error(err?.message || 'Không tạo được slot.'),
       },
     )
   }
   const handleRemove = (slotId) => {
-    deleteSession.mutate(slotId, {
-      onError: (err) => setError(err?.message || 'Không xoá được slot.'),
-    })
+    deleteSession(
+      { id: slotId },
+      {
+        onSuccess: () => notify.success('Đã xoá slot.'),
+        onError: (err) => notify.error(err?.message || 'Không xoá được slot.'),
+      },
+    )
   }
   return (
     <EditorialSection
@@ -719,11 +736,6 @@ function AvailabilityTab({ counselor, userId }) {
       animationDelay={120}
       className="border-b-0"
     >
-      {error && (
-        <Alert variant="error" role="alert" className="mb-4 rounded-xl">
-          {error}
-        </Alert>
-      )}
       <div className="grid gap-2 sm:grid-cols-7">
         {[0, 1, 2, 3, 4, 5, 6].map((d) => {
           const day = addDays(today, d)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { Button } from '@/components/ui/button'
 import { useSubmitIntake } from '@/features/intake/data/useIntake'
 import {
@@ -37,7 +37,6 @@ import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
  * chỉ kèm thêm cảnh báo hỗ trợ khẩn cấp.
  */
 export function ClientIntakePage() {
-  const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
   const submitIntakeMutation = useSubmitIntake()
   const topRef = useRef(null)
@@ -91,12 +90,12 @@ export function ClientIntakePage() {
       setDraft(response?.intake?.formulation ?? null)
       setSubmitted(true)
     } catch (err) {
-      push('error', err?.message || 'Không lưu được kết quả đánh giá. Vui lòng thử lại.')
+      notify.error(err?.message || 'Không lưu được kết quả đánh giá. Vui lòng thử lại.')
       return
     } finally {
       submittingRef.current = false
     }
-    push('success', 'Đã hoàn thành đánh giá!')
+    notify.success('Đã hoàn thành đánh giá!')
   }
 
   const gotoCounselors = () => {

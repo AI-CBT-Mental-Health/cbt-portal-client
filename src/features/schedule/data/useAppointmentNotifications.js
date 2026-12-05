@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { io } from 'socket.io-client'
 
-import { toast } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 
 /**
  * Query keys bị vô hiệu hoá khi có sự kiện bài tập.
@@ -33,28 +33,20 @@ export function useAppointmentNotifications(userId) {
     socket.on('notification:in_app', (notification) => {
       if (notification.eventType === 'exercise_updated') {
         const title = exerciseTitle(notification.data)
-        toast.info(
-          title
-            ? `Bài tập "${title}" đã được cập nhật.`
-            : 'Bài tập của bạn vừa được cập nhật.',
+        notify.info(
+          title ? `Bài tập "${title}" đã được cập nhật.` : 'Bài tập của bạn vừa được cập nhật.',
         )
-        for (const queryKey of EXERCISE_QUERY_KEYS)
-          cache.invalidateQueries({ queryKey })
+        for (const queryKey of EXERCISE_QUERY_KEYS) cache.invalidateQueries({ queryKey })
         return
       }
       if (notification.eventType === 'exercise_cancelled') {
         const title = exerciseTitle(notification.data)
-        toast.info(
-          title
-            ? `Bài tập "${title}" đã bị hủy.`
-            : 'Bài tập của bạn đã bị hủy.',
-        )
-        for (const queryKey of EXERCISE_QUERY_KEYS)
-          cache.invalidateQueries({ queryKey })
+        notify.info(title ? `Bài tập "${title}" đã bị hủy.` : 'Bài tập của bạn đã bị hủy.')
+        for (const queryKey of EXERCISE_QUERY_KEYS) cache.invalidateQueries({ queryKey })
         return
       }
       if (notification.eventType === 'enrollment_cancelled') {
-        toast.info(
+        notify.info(
           'Khách hàng đã hủy chương trình điều trị. Xem lý do trong chương trình của khách hàng.',
         )
         for (const key of ['learning', 'schedule', 'dashboard', 'chat'])
@@ -63,7 +55,7 @@ export function useAppointmentNotifications(userId) {
       }
       if (notification.eventType === 'session_cancelled') {
         const date = notification.data?.scheduledAt
-        toast.info(
+        notify.info(
           `Lịch hẹn${date ? ` lúc ${new Date(date).toLocaleString('vi-VN')}` : ''} đã bị hủy. ${notification.data?.reason || ''}`,
         )
         for (const key of ['learning', 'schedule', 'dashboard', 'learning-room', 'notifications'])
@@ -72,7 +64,7 @@ export function useAppointmentNotifications(userId) {
       }
       if (notification.eventType !== 'session_confirmed') return
       const date = notification.data?.scheduledAt
-      toast.info(
+      notify.info(
         date
           ? `Bạn có lịch hẹn mới: ${new Date(date).toLocaleString('vi-VN')}`
           : 'Bạn có lịch hẹn mới với tham vấn viên.',

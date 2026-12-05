@@ -19,10 +19,10 @@
  * hồ sơ để duyệt bác sĩ; trao đổi khi chưa có hồ sơ là vô nghĩa.
  */
 import { MessageCircle, ShieldCheck, UserCheck } from 'lucide-react'
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { useCreateSupervisionThread } from '@/features/chat/data/useChatSocket'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 
@@ -35,10 +35,8 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
   const navigate = useNavigate()
   const setActiveThread = useActiveThreadStore((s) => s.setActiveThread)
   const createThread = useCreateSupervisionThread()
-  const [error, setError] = useState(null)
 
   const handleOpen = async () => {
-    setError(null)
     try {
       const thread = await createThread.mutateAsync()
       if (thread) {
@@ -50,7 +48,7 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
       }
       navigate('/client/chat')
     } catch (err) {
-      setError(
+      notify.error(
         err?.response?.data?.message ??
           err?.message ??
           'Không mở được kênh giám sát. Vui lòng thử lại sau.',
@@ -68,11 +66,6 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
             <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
               Trao đổi với giám sát viên trước khi chốt bác sĩ.
             </p>
-            {error && (
-              <p className="mt-1.5 text-[12px] text-rose-700" role="alert">
-                {error}
-              </p>
-            )}
             <Button
               variant="outline"
               size="sm"
@@ -121,12 +114,6 @@ export function SupervisorChatCard({ compact = false, className = '' }) {
           {createThread.isPending ? 'Đang mở…' : 'Trao đổi với giám sát viên'}
         </Button>
       </div>
-
-      {error && (
-        <p className="mt-3 text-[13px] text-rose-700" role="alert">
-          {error}
-        </p>
-      )}
     </section>
   )
 }

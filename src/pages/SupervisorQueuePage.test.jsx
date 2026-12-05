@@ -186,10 +186,6 @@ vi.mock('@/features/counselors/data/useCounselors', () => ({
   },
 }))
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: (selector) => selector({ push: () => {} }),
-}))
-
 /**
  * Hàng đợi là nơi DUY NHẤT supervisor xử lý yêu cầu kết nối.
  *

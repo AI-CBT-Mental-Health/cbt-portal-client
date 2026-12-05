@@ -13,6 +13,7 @@ import {
   SelectValue,
   Switch,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import {
   getPreferences,
   updatePreferences,
@@ -120,12 +121,10 @@ export function NotificationSettingsPage() {
     typeof window !== 'undefined' &&
     'PushManager' in window
   const [hasPushSub, setHasPushSub] = useState(false)
-  const [error, setError] = useState(null)
   const hasLoadedRef = useRef(false)
 
   const load = useCallback(async () => {
     setLoading(true)
-    setError(null)
     try {
       const p = await getPreferences()
       setPrefs(p)
@@ -137,7 +136,7 @@ export function NotificationSettingsPage() {
         setLogs([])
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Tải thất bại')
+      notify.error(err instanceof Error ? err.message : 'Tải thất bại')
     } finally {
       setLoading(false)
     }
@@ -159,12 +158,11 @@ export function NotificationSettingsPage() {
 
   async function save(patch) {
     setSaving(true)
-    setError(null)
     try {
       const updated = await updatePreferences(patch)
       setPrefs(updated)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lưu thất bại')
+      notify.error(err instanceof Error ? err.message : 'Lưu thất bại')
     } finally {
       setSaving(false)
     }
@@ -172,10 +170,9 @@ export function NotificationSettingsPage() {
 
   async function handlePushToggle() {
     if (!pushSupported) {
-      setError('Trình duyệt không hỗ trợ Web Push')
+      notify.error('Trình duyệt không hỗ trợ Web Push')
       return
     }
-    setError(null)
     try {
       if (prefs.webPushEnabled) {
         await disableBrowserPush()
@@ -184,14 +181,14 @@ export function NotificationSettingsPage() {
       } else {
         const sub = await enableBrowserPush()
         if (!sub) {
-          setError('Bạn từ chối cấp quyền notification, hoặc trình duyệt từ chối.')
+          notify.warning('Bạn từ chối cấp quyền notification, hoặc trình duyệt từ chối.')
           return
         }
         setHasPushSub(true)
         await save({ webPushEnabled: true })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi push toggle')
+      notify.error(err instanceof Error ? err.message : 'Lỗi push toggle')
     }
   }
 
@@ -216,12 +213,12 @@ export function NotificationSettingsPage() {
     return (
       <div className="mx-auto w-full max-w-3xl space-y-8 py-6 sm:py-8">
         <ClientPageHeader title="Thông báo" description="Không tải được tuỳ chọn thông báo." />
-        <div className="cbt-surface bg-rose-50 px-5 py-4 text-sm text-rose-700" role="alert">
-          {error ?? 'Lỗi tải tuỳ chọn.'}{' '}
+        <div className="cbt-surface px-5 py-4 text-sm text-slate-700">
+          Không tải được tuỳ chọn thông báo.{' '}
           <Button
             variant="link"
             onClick={() => void load()}
-            className="h-auto p-0 font-semibold text-rose-700 underline"
+            className="h-auto p-0 font-semibold text-brand-700 underline"
           >
             Thử tải lại
           </Button>
@@ -236,12 +233,6 @@ export function NotificationSettingsPage() {
         title="Thông báo"
         description="Chọn kênh nhận tin, giờ yên lặng và ngôn ngữ. Cảnh báo khủng hoảng luôn được gửi."
       />
-
-      {error && (
-        <div className="cbt-surface bg-rose-50 px-5 py-4 text-sm text-rose-700" role="alert">
-          {error}
-        </div>
-      )}
 
       <section aria-labelledby="notif-channels">
         <h2

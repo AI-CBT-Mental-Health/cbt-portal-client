@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Button,
   ConfirmDialog,
@@ -45,7 +45,6 @@ import { useDeleteExercise, useUpdateExercise } from '../data/useExerciseMutatio
 const EMPTY_FORM = { title: '', description: '', dueDate: '' }
 
 export function AssignedExerciseActions({ exercise }) {
-  const push = useToastStore((s) => s.push)
   const update = useUpdateExercise()
   const remove = useDeleteExercise()
   const [editing, setEditing] = useState(false)
@@ -80,20 +79,20 @@ export function AssignedExerciseActions({ exercise }) {
     if (titleMissing) return
     try {
       await update.mutateAsync({ id: exercise.id, ...form })
-      push('success', 'Đã cập nhật bài tập.')
+      notify.success('Đã cập nhật bài tập.')
       setEditing(false)
     } catch (error) {
-      push('danger', error.message)
+      notify.error(error.message)
     }
   }
 
   async function confirmDelete() {
     try {
       await remove.mutateAsync({ id: exercise.id })
-      push('success', 'Đã xoá bài tập.')
+      notify.success('Đã xoá bài tập.')
       setConfirming(false)
     } catch (error) {
-      push('danger', error.message)
+      notify.error(error.message)
     }
   }
 
@@ -161,12 +160,6 @@ export function AssignedExerciseActions({ exercise }) {
                 label="Chọn hạn nộp"
               />
             </div>
-
-            {update.isError && (
-              <p role="alert" className="text-sm text-red-700">
-                {update.error.message}
-              </p>
-            )}
           </div>
 
           <DialogFooter>
@@ -200,13 +193,7 @@ export function AssignedExerciseActions({ exercise }) {
         pendingLabel="Đang xoá…"
         onCancel={() => setConfirming(false)}
         onConfirm={confirmDelete}
-      >
-        {remove.isError && (
-          <p role="alert" className="text-sm text-red-700">
-            {remove.error.message}
-          </p>
-        )}
-      </ConfirmDialog>
+      ></ConfirmDialog>
     </div>
   )
 }

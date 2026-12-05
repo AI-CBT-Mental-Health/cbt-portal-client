@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useAppointmentNotifications } from './useAppointmentNotifications.js'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 
 /** Handler socket theo event name — test kích hoạt trực tiếp. */
 const socketHandlers = new Map()
@@ -24,6 +24,17 @@ vi.mock('socket.io-client', () => ({
     on: (event, handler) => socketHandlers.set(event, handler),
     disconnect: () => socketDisconnect(),
   }),
+}))
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 
 /** Render hook trong QueryClientProvider. */
@@ -47,7 +58,6 @@ async function emitInApp(payload) {
 beforeEach(() => {
   vi.clearAllMocks()
   socketHandlers.clear()
-  useToastStore.setState({ toasts: [] })
 })
 
 afterEach(() => {
@@ -66,9 +76,8 @@ describe('useAppointmentNotifications — sự kiện bài tập', () => {
       createdAt: '2026-12-04T10:00:00Z',
     })
 
-    const toasts = useToastStore.getState().toasts
-    expect(toasts).toHaveLength(1)
-    expect(toasts[0].message).toContain('cập nhật')
+    expect(notify.info).toHaveBeenCalledTimes(1)
+    expect(notify.info.mock.calls[0][0]).toContain('cập nhật')
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['learning'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['exercises'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['homework'] })
@@ -85,9 +94,8 @@ describe('useAppointmentNotifications — sự kiện bài tập', () => {
       createdAt: '2026-12-04T10:00:00Z',
     })
 
-    const toasts = useToastStore.getState().toasts
-    expect(toasts).toHaveLength(1)
-    expect(toasts[0].message).toContain('hủy')
+    expect(notify.info).toHaveBeenCalledTimes(1)
+    expect(notify.info.mock.calls[0][0]).toContain('hủy')
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['learning'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['exercises'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['homework'] })
@@ -104,7 +112,7 @@ describe('useAppointmentNotifications — sự kiện bài tập', () => {
       createdAt: '2026-12-04T10:00:00Z',
     })
 
-    expect(useToastStore.getState().toasts).toHaveLength(1)
+    expect(notify.info).toHaveBeenCalledTimes(1)
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['learning'] })
   })
 
@@ -119,7 +127,7 @@ describe('useAppointmentNotifications — sự kiện bài tập', () => {
       createdAt: '2026-12-04T10:00:00Z',
     })
 
-    expect(useToastStore.getState().toasts).toHaveLength(0)
+    expect(notify.info).not.toHaveBeenCalled()
     expect(invalidate).not.toHaveBeenCalled()
   })
 

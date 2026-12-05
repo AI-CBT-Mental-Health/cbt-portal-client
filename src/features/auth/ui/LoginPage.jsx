@@ -7,7 +7,6 @@ import { useLogin } from '../data/useLogin'
 import { loginSchema } from '../domain/schemas'
 
 import {
-  Alert,
   Button,
   CardContent,
   CardDescription,
@@ -117,12 +116,6 @@ export function LoginPage() {
               </p>
             )}
           </div>
-
-          {login.error && (
-            <Alert variant="error" role="alert">
-              {login.error.message}
-            </Alert>
-          )}
 
           <Button
             type="submit"

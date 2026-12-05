@@ -27,7 +27,7 @@ import {
 import { useState } from 'react'
 import { VersionedSubmissionReview } from './VersionedSubmissionReview'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Badge,
   Button,
@@ -81,8 +81,6 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
     (s) => (!clientId || s.clientId === clientId) && (!exerciseIds || exerciseIds.includes(s.id)),
   )
   const gradeMutation = useGradeSubmission()
-  const push = useToastStore((s) => s.push)
-
   const filtered = submissions.filter((s) => {
     if (tab === 'pending' && s.status !== 'pending') return false
     if (tab === 'graded' && s.status !== 'graded') return false
@@ -99,8 +97,8 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
     gradeMutation.mutate(
       { id: submission.id, score, feedback },
       {
-        onSuccess: () => push('success', `Đã chấm ${score}/100 cho ${submission.client}`),
-        onError: () => push('error', 'Không lưu được điểm. Vui lòng thử lại.'),
+        onSuccess: () => notify.success(`Đã chấm ${score}/100 cho ${submission.client}`),
+        onError: () => notify.error('Không lưu được điểm. Vui lòng thử lại.'),
       },
     )
   }
@@ -310,7 +308,6 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
  * @param {boolean} [props.isSaving]
  */
 function SubmissionDetail({ submission, onSave, isSaving = false }) {
-  const push = useToastStore((s) => s.push)
   const [score, setScore] = useState(submission.score ?? 0)
   const [feedback, setFeedback] = useState(submission.feedback ?? '')
   const aiThoughtCoach = useAiThoughtCoach()
@@ -329,7 +326,7 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
   const draftAIFeedback = () => {
     const thoughts = submission.formData?.automaticThought ?? submission.formData?.thoughts ?? ''
     if (!thoughts || thoughts.trim().length < 5) {
-      push('warning', 'Cần có automaticThought để AI draft nhận xét.')
+      notify.warning('Cần có automaticThought để AI draft nhận xét.')
       return
     }
     aiThoughtCoach.mutate(
@@ -345,7 +342,7 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
           if (!result) {
             // FE đã tự thử lại 1 lần (xem `withRetry` trong core/ai/aiClient.js)
             // nên tới đây là provider hỏng thật, không phải lỗi mạng thoáng qua.
-            push('error', 'AI tạm thời không phản hồi — vui lòng bấm lại hoặc tự soạn nhận xét.')
+            notify.error('AI tạm thời không phản hồi — vui lòng bấm lại hoặc tự soạn nhận xét.')
             return
           }
           const draft =
@@ -353,10 +350,10 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
             `Gợi ý thảo luận:\n${result.socraticQuestions.map((q) => `- ${q}`).join('\n')}\n\n` +
             `Distortion nhận diện: ${result.distortions.map((d) => d.type).join(', ')}.`
           setFeedback(draft)
-          push('success', 'AI đã draft nhận xét. Vui lòng review trước khi gửi.')
+          notify.success('AI đã draft nhận xét. Vui lòng review trước khi gửi.')
         },
         onError: () =>
-          push('error', 'AI tạm thời không phản hồi — vui lòng bấm lại hoặc tự soạn nhận xét.'),
+          notify.error('AI tạm thời không phản hồi — vui lòng bấm lại hoặc tự soạn nhận xét.'),
       },
     )
   }

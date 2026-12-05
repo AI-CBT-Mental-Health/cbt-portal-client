@@ -52,7 +52,7 @@ import { AlertTriangle, Check, Inbox, MessageCircle, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Badge,
   Button,
@@ -207,7 +207,6 @@ export function SupervisorQueuePage() {
 
 /* ──────────── 1 yêu cầu ──────────── */
 function ReviewRow({ request }) {
-  const push = useToastStore((s) => s.push)
   const approve = useSupervisorApprove()
   const reject = useSupervisorReject()
   const { data: counselorsData } = useCounselors()
@@ -253,19 +252,19 @@ function ReviewRow({ request }) {
         id: request.id,
         ...(reason.trim() ? { note: reason.trim() } : {}),
       })
-      push('success', 'Đã duyệt yêu cầu — bệnh nhân được kết nối')
+      notify.success('Đã duyệt yêu cầu — bệnh nhân được kết nối')
     } catch (err) {
-      push('error', explainReviewError(err, 'approve'))
+      notify.error(explainReviewError(err, 'approve'))
     }
   }
 
   const handleReject = async (withSuggestion) => {
     if (!reason.trim()) {
-      push('error', 'Vui lòng nhập lý do')
+      notify.error('Vui lòng nhập lý do')
       return
     }
     if (withSuggestion && !suggestedCounselorId) {
-      push('error', 'Vui lòng chọn bác sĩ đề xuất')
+      notify.error('Vui lòng chọn bác sĩ đề xuất')
       return
     }
     try {
@@ -274,8 +273,7 @@ function ReviewRow({ request }) {
         reason: reason.trim(),
         suggestedCounselorId: withSuggestion ? suggestedCounselorId : null,
       })
-      push(
-        'success',
+      notify.success(
         result.suggestion
           ? 'Đã đề xuất bác sĩ khác — chờ bệnh nhân xác nhận'
           : 'Đã từ chối yêu cầu',
@@ -284,7 +282,7 @@ function ReviewRow({ request }) {
       setReason('')
       setSuggestedCounselorId('')
     } catch (err) {
-      push('error', explainReviewError(err, 'reject'))
+      notify.error(explainReviewError(err, 'reject'))
     }
   }
 
@@ -603,10 +601,12 @@ function IntakeDossier({ intake }) {
             chung nguyên component với luồng client để hai nơi hiển thị một
             hồ sơ giống nhau.
           */}
-          <h3 className="text-lg font-semibold text-slate-900">Bản nháp AI để chuyên gia rà soát</h3>
+          <h3 className="text-lg font-semibold text-slate-900">
+            Bản nháp AI để chuyên gia rà soát
+          </h3>
           <p className="mt-1 text-[14px] leading-relaxed text-slate-600">
-            AI tổng hợp từ câu chuyện của bệnh nhân. Đây là bản nháp tham khảo, không phải
-            chẩn đoán — bạn cần đối chiếu lại trước khi quyết định duyệt.
+            AI tổng hợp từ câu chuyện của bệnh nhân. Đây là bản nháp tham khảo, không phải chẩn đoán
+            — bạn cần đối chiếu lại trước khi quyết định duyệt.
           </p>
           <div className="mt-4">
             <FormulationDraft formulation={formulation} />

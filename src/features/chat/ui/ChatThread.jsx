@@ -46,6 +46,7 @@ import { EscrowDisclosureGate } from './EscrowDisclosureGate.jsx'
 import { VoiceRecorder } from './VoiceRecorder'
 
 import { Button, Textarea } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { httpClient } from '@/core/http/httpClient'
 import { useAuthStore } from '@/stores/authStore.js'
 function groupMessagesByDay(messages) {
@@ -250,7 +251,7 @@ export function ChatThread({
 
     const validation = validateMessageBody(input)
     if (!validation.valid) {
-      alert(validation.error)
+      notify.error(validation.error)
       return
     }
     const clientMessageId = crypto.randomUUID()

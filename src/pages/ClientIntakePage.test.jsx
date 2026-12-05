@@ -4,10 +4,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientIntakePage } from './ClientIntakePage'
 
+import { notify } from '@/components/ui/notify'
+
 const mocks = vi.hoisted(() => ({
   submit: vi.fn(),
   navigate: vi.fn(),
-  pushToast: vi.fn(),
+}))
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 
 vi.mock('@/features/intake/data/useIntake', () => ({
@@ -18,10 +30,6 @@ vi.mock('@/features/intake/data/useIntake', () => ({
     reset: vi.fn(),
   }),
   useMyIntake: () => ({ data: { intake: null }, isLoading: false, isError: false }),
-}))
-
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: (selector) => selector({ push: mocks.pushToast }),
 }))
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -95,7 +103,8 @@ function fillGoalsAndSubmit() {
 beforeEach(() => {
   mocks.submit.mockReset()
   mocks.navigate.mockReset()
-  mocks.pushToast.mockReset()
+  notify.error.mockReset()
+  notify.success.mockReset()
   mocks.submit.mockResolvedValue({ intake: { id: 'i1', formulation: FORMULATION } })
 })
 
@@ -243,7 +252,7 @@ describe('ClientIntakePage — wizard 5P', () => {
     expect(screen.queryByText(/Bản nháp 5P của bạn/)).not.toBeInTheDocument()
     // Người dùng phải được báo lỗi, không im lặng nuốt mất.
     await waitFor(() =>
-      expect(mocks.pushToast).toHaveBeenCalledWith('error', expect.stringContaining('Mạng lỗi')),
+      expect(notify.error).toHaveBeenCalledWith(expect.stringContaining('Mạng lỗi')),
     )
   })
 })

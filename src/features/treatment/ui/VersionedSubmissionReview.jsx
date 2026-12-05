@@ -2,9 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { Button, Input, Textarea } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { PrivateFileViewer } from '@/features/curricula/ui/SubmissionFiles'
+
+/** Thông điệp thành công theo hành động chấm bài đã chọn. */
+const SAVED_MESSAGE = {
+  draft: 'Đã lưu nháp kết quả.',
+  publish: 'Đã công bố kết quả.',
+  revision: 'Đã gửi yêu cầu sửa.',
+}
 
 export function VersionedSubmissionReview({ exerciseId, legacy }) {
   const work = useQuery({
@@ -95,7 +103,7 @@ function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
         method: 'POST',
         body: { version: version.version, action, score, feedback, criteria, comments },
       }),
-    onSuccess: () =>
+    onSuccess: (_result, action) =>
       Promise.all(
         [
           ['exercise-work', exerciseId],
@@ -104,7 +112,12 @@ function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
           ['homework'],
           ['exercises'],
         ].map((queryKey) => cache.invalidateQueries({ queryKey })),
-      ),
+      ).then(() => {
+        notify.success(SAVED_MESSAGE[action] ?? SAVED_MESSAGE.draft)
+      }),
+    onError: (error) => {
+      notify.error(error?.message || 'Không lưu được kết quả. Vui lòng thử lại.')
+    },
   })
   const total = rubric.length
     ? Math.round(
@@ -266,8 +279,6 @@ function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
             </Button>
           </div>
         )}
-        {save.error && <p role="alert">{save.error.message}</p>}
-        {save.isSuccess && <p role="status">Đã lưu kết quả.</p>}
       </div>
     </div>
   )

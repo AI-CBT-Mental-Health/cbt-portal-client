@@ -18,6 +18,7 @@ import { ROTATION_CONFIRM_WORD, ROTATION_WARNINGS } from '../domain/keyRotation.
 import { downloadRecoveryFile, recoveryCode } from '../domain/recoveryFile'
 
 import { Button, Input, Label } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import {
   bytesToBase64,
@@ -44,25 +45,25 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
   const [confirmSaved, setConfirmSaved] = useState(false)
   const [bundle, setBundle] = useState(/** @type {any} */ (null))
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState(/** @type {string|null} */ (null))
+  const [validationError, setValidationError] = useState(/** @type {string|null} */ (null))
 
   const confirmed = typed.trim() === ROTATION_CONFIRM_WORD
 
   async function handleGenerateNewKey() {
     if (!/^\d{6}$/.test(passphrase)) {
-      setError('Mã PIN phải gồm đúng 6 chữ số')
+      setValidationError('Mã PIN phải gồm đúng 6 chữ số')
       return
     }
     if (passphrase !== passphraseConfirm) {
-      setError('Mật khẩu bảo vệ và xác nhận không khớp')
+      setValidationError('Mật khẩu bảo vệ và xác nhận không khớp')
       return
     }
-    setError(null)
+    setValidationError(null)
     setSubmitting(true)
     try {
       const { mode } = await getSetupChallenge(apiFetch)
       if (mode === 'off') {
-        setError('Máy chủ đang tắt mã hoá E2E — không thể xoay khoá.')
+        notify.error('Máy chủ đang tắt mã hoá E2E — không thể xoay khoá.')
         return
       }
       const generated = await generateKeypair(passphrase)
@@ -70,7 +71,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
       setMnemonic(generated.mnemonic)
       setStep('mnemonic')
     } catch (e) {
-      setError(e?.message || 'Không tạo được khoá mới')
+      notify.error(e?.message || 'Không tạo được khoá mới')
     } finally {
       setSubmitting(false)
     }
@@ -78,14 +79,14 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
 
   async function handleSaveNewKey() {
     if (!confirmSaved) {
-      setError('Vui lòng xác nhận đã lưu bộ mã khôi phục trước khi tiếp tục')
+      setValidationError('Vui lòng xác nhận đã lưu bộ mã khôi phục trước khi tiếp tục')
       return
     }
     if (!bundle) {
-      setError('Phiên thiết lập đã hết hạn — vui lòng thử lại.')
+      notify.error('Phiên thiết lập đã hết hạn — vui lòng thử lại.')
       return
     }
-    setError(null)
+    setValidationError(null)
     setSubmitting(true)
     try {
       const { recoveryHash, keys } = bundle
@@ -101,9 +102,12 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
       setPassphrase('')
       setPassphraseConfirm('')
       setStep('done')
+      notify.success(
+        'Đã xoay khoá thành công. Khoá mới đã được lưu và vault đã mở. Lịch sử chat trước thời điểm này sẽ không đọc lại được.',
+      )
       onDone?.()
     } catch (e) {
-      setError(e?.message || 'Xoay khoá thất bại')
+      notify.error(e?.message || 'Xoay khoá thất bại')
     } finally {
       setSubmitting(false)
     }
@@ -111,13 +115,13 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
 
   return (
     <div className="space-y-4" data-testid="chat-key-rotation-flow">
-      {error && (
+      {validationError && (
         <p
           className="flex items-start gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-[12.5px] font-medium text-red-700"
           role="alert"
         >
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {error}
+          {validationError}
         </p>
       )}
 
@@ -157,7 +161,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
               size="sm"
               disabled={!confirmed}
               onClick={() => {
-                setError(null)
+                setValidationError(null)
                 setStep('passphrase')
               }}
               data-testid="key-rotation-confirm-button"
@@ -228,7 +232,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
                 downloadRecoveryFile(mnemonic)
                 setConfirmSaved(true)
               } catch {
-                setError('Không tải được tệp. Vui lòng lưu bộ mã đang hiển thị.')
+                notify.error('Không tải được tệp. Vui lòng lưu bộ mã đang hiển thị.')
               }
             }}
           >

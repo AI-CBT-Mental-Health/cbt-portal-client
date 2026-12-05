@@ -1,6 +1,6 @@
 /**
  * @file Utility helpers - chỉ giữ `cn` (clsx + tailwind-merge) để gộp class
- * có điều kiện. Dùng bởi ErrorBoundary, LoadingScreen, ToastContainer.
+ * có điều kiện. Dùng bởi ErrorBoundary và LoadingScreen.
  */
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'

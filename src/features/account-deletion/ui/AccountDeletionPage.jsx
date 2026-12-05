@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label, Textarea } from '@/components/ui/input'
+import { notify } from '@/components/ui/notify'
 import {
   Select,
   SelectContent,
@@ -41,7 +42,7 @@ export function AccountDeletionPage() {
   const user = useAuthStore((s) => s.user)
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [confirmError, setConfirmError] = useState(null)
   const [reason, setReason] = useState('no_longer_needed')
   const [customReason, setCustomReason] = useState('')
   const [confirmChecked, setConfirmChecked] = useState(false)
@@ -55,12 +56,11 @@ export function AccountDeletionPage() {
 
   async function load() {
     setLoading(true)
-    setError(null)
     try {
       const s = await getDeletionStatus()
       setStatus(s)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi tải trạng thái')
+      notify.error(err instanceof Error ? err.message : 'Lỗi tải trạng thái')
     } finally {
       setLoading(false)
     }
@@ -68,17 +68,17 @@ export function AccountDeletionPage() {
 
   async function handleRequest() {
     if (!confirmChecked) {
-      setError('Vui lòng tích xác nhận')
+      setConfirmError('Vui lòng tích xác nhận')
       return
     }
+    setConfirmError(null)
     setSubmitting(true)
-    setError(null)
     try {
       const result = await requestDeletion(reason === 'other' ? customReason : reason)
       setPendingToken(result.confirmToken)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi gửi yêu cầu')
+      notify.error(err instanceof Error ? err.message : 'Lỗi gửi yêu cầu')
     } finally {
       setSubmitting(false)
     }
@@ -87,13 +87,12 @@ export function AccountDeletionPage() {
   async function handleConfirm() {
     if (!pendingToken) return
     setSubmitting(true)
-    setError(null)
     try {
       await confirmDeletion(pendingToken)
       setPendingToken(null)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi xác nhận')
+      notify.error(err instanceof Error ? err.message : 'Lỗi xác nhận')
     } finally {
       setSubmitting(false)
     }
@@ -101,13 +100,12 @@ export function AccountDeletionPage() {
 
   async function handleCancel() {
     setSubmitting(true)
-    setError(null)
     try {
       await cancelDeletion()
       setPendingToken(null)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi hủy')
+      notify.error(err instanceof Error ? err.message : 'Lỗi hủy')
     } finally {
       setSubmitting(false)
     }
@@ -122,12 +120,6 @@ export function AccountDeletionPage() {
       <p className="mt-1 text-sm text-gray-500">
         Theo Điều 11 Nghị định 13/2023/NĐ-CP, bạn có quyền yêu cầu xóa tài khoản và dữ liệu cá nhân.
       </p>
-
-      {error && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
 
       {/* Status banner */}
       {status && status.status !== 'none' && (
@@ -219,19 +211,29 @@ export function AccountDeletionPage() {
               <Checkbox
                 id="deletion-confirm"
                 checked={confirmChecked}
-                onCheckedChange={(v) => setConfirmChecked(v === true)}
+                onCheckedChange={(v) => {
+                  setConfirmChecked(v === true)
+                  if (v === true) setConfirmError(null)
+                }}
                 className="mt-1"
+                aria-invalid={confirmError ? 'true' : undefined}
+                aria-describedby={confirmError ? 'deletion-confirm-error' : undefined}
               />
               <span className="text-sm text-gray-700">
                 Tôi hiểu rằng dữ liệu y tế (audit log, lịch sử session) vẫn sẽ được lưu theo quy
                 định, và tài khoản sẽ bị khóa sau 7 ngày nếu không hủy.
               </span>
             </label>
+            {confirmError && (
+              <p id="deletion-confirm-error" role="alert" className="text-sm text-red-700">
+                {confirmError}
+              </p>
+            )}
 
             <Button
               variant="destructive"
               onClick={handleRequest}
-              disabled={!confirmChecked || submitting}
+              disabled={submitting}
             >
               {submitting ? 'Đang gửi...' : 'Gửi yêu cầu xóa'}
             </Button>

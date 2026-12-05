@@ -117,10 +117,6 @@ vi.mock('@/stores/activeThreadStore', () => ({
   useActiveThreadStore: () => vi.fn(),
 }))
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: () => vi.fn(),
-}))
-
 describe('semantic list — ClientMyRequestsPage', () => {
   it('container danh sách có role="list"', () => {
     const html = renderWithRouter(<ClientMyRequestsPage />)

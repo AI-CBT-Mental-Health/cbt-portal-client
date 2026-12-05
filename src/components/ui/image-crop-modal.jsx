@@ -19,6 +19,7 @@ import { useCallback, useState } from 'react'
 import Cropper from 'react-easy-crop'
 
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 
 /**
  * Load ảnh từ URL thành HTMLImageElement.
@@ -107,7 +108,6 @@ export function ImageCropModal({
   const [rotation, setRotation] = useState(0)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
 
   // Khi imageSrc đổi, reset crop state bằng cách remount component (key).
   // Tránh dùng useEffect + setState (lint react-hooks/set-state-in-effect).
@@ -119,11 +119,10 @@ export function ImageCropModal({
 
   const handleConfirm = async () => {
     if (!imageSrc || !croppedAreaPixels) {
-      setError('Chưa chọn vùng cắt. Hãy điều chỉnh khung trong ảnh.')
+      notify.error('Chưa chọn vùng cắt. Hãy điều chỉnh khung trong ảnh.')
       return
     }
     setBusy(true)
-    setError('')
     try {
       const finalSize = outputSize || defaultOutputSize(aspect)
       const blob = await getCroppedBlob(imageSrc, croppedAreaPixels, finalSize)
@@ -133,7 +132,7 @@ export function ImageCropModal({
       const file = new File([blob], filename, { type: 'image/jpeg' })
       onComplete(file)
     } catch (e) {
-      setError(e?.message || 'Cắt ảnh thất bại. Vui lòng thử lại.')
+      notify.error(e?.message || 'Cắt ảnh thất bại. Vui lòng thử lại.')
     } finally {
       setBusy(false)
     }
@@ -212,10 +211,6 @@ export function ImageCropModal({
               />
             </div>
           </div>
-
-          {error && (
-            <p className="rounded bg-red-50 px-2 py-1.5 text-xs text-red-700">{error}</p>
-          )}
         </div>
 
         <DialogFooter>

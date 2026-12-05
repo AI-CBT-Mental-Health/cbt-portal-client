@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useId, useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Alert,
   Badge,
@@ -97,7 +97,6 @@ export function SupervisorThreadsPage() {
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState(null)
   const [draft, setDraft] = useState('')
-  const push = useToastStore((s) => s.push)
   const triage = useTriageAlert()
 
   const { alerts, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useAlerts({
@@ -126,7 +125,7 @@ export function SupervisorThreadsPage() {
     // không ghi ai chịu trách nhiệm sẽ mất dấu vết trong hồ sơ điều trị.
     const notes = status === 'acknowledged' ? draft.trim() || 'Đã tiếp nhận' : draft.trim()
     if (status !== 'acknowledged' && !notes) {
-      push('error', 'Cần ghi chú xử lý trước khi đóng cảnh báo')
+      notify.error('Cần ghi chú xử lý trước khi đóng cảnh báo')
       return
     }
 
@@ -136,9 +135,9 @@ export function SupervisorThreadsPage() {
         onSuccess: () => {
           setSelectedId(null)
           setDraft('')
-          push('success', 'Đã cập nhật cảnh báo')
+          notify.success('Đã cập nhật cảnh báo')
         },
-        onError: (err) => push('error', err?.message || 'Không cập nhật được cảnh báo'),
+        onError: (err) => notify.error(err?.message || 'Không cập nhật được cảnh báo'),
       },
     )
   }

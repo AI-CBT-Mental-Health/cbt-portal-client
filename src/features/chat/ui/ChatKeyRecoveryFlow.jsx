@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { parseRecoveryFile } from '../domain/recoveryFile'
 
 import { Button, Input, Label } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import {
   bytesToBase64,
@@ -15,7 +16,6 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
   const [recovery, setRecovery] = useState('')
   const [passphrase, setPassphrase] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState(null)
   const [done, setDone] = useState(false)
 
   async function importFile(event) {
@@ -23,19 +23,18 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
     event.target.value = ''
     if (!file) return
     setRecovery('')
-    setError(null)
     try {
       if (!file.name.toLowerCase().endsWith('.txt') || file.size > 4096)
         throw new Error('Chọn tệp .txt tối đa 4 KB.')
       const phrase = parseRecoveryFile(await file.text())
       setRecovery(phrase)
+      notify.success('Đã nhận bộ mã khôi phục.')
     } catch (err) {
-      setError(err.message || 'Không đọc được tệp khôi phục.')
+      notify.error(err.message || 'Không đọc được tệp khôi phục.')
     }
   }
 
   async function handleSubmit() {
-    setError(null)
     setSubmitting(true)
     try {
       const phrase = parseRecoveryFile(recovery)
@@ -48,9 +47,10 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
       setRecovery('')
       setPassphrase('')
       setDone(true)
+      notify.success('Khoá đã được khôi phục. Bạn có thể tiếp tục trò chuyện.')
       onDone?.()
     } catch (err) {
-      setError(err.message || 'Khôi phục thất bại. Kiểm tra bộ mã và PIN ban đầu.')
+      notify.error(err.message || 'Khôi phục thất bại. Kiểm tra bộ mã và PIN ban đầu.')
     } finally {
       setSubmitting(false)
     }
@@ -78,11 +78,6 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
           disabled={submitting}
           className="h-auto cursor-pointer p-2 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-slate-300 file:bg-slate-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100"
         />
-        {recovery && (
-          <p role="status" className="text-sm text-emerald-700">
-            Đã nhận bộ mã khôi phục.
-          </p>
-        )}
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-medium">
@@ -111,11 +106,6 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
           disabled={submitting}
         />
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-rose-700">
-          {error}
-        </p>
-      )}
       <Button
         onClick={handleSubmit}
         disabled={submitting || !recovery || !passphrase}

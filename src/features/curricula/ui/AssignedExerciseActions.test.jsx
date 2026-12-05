@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AssignedExerciseActions } from './AssignedExerciseActions'
 
+import { notify } from '@/components/ui/notify'
+
 /**
  * Test cho `AssignedExerciseActions` — thao tác sửa / xoá bài tập đã giao.
  *
@@ -18,9 +20,15 @@ import { AssignedExerciseActions } from './AssignedExerciseActions'
 const request = vi.hoisted(() => vi.fn())
 vi.mock('@/core/http/httpClient', () => ({ apiFetch: request }))
 
-const push = vi.hoisted(() => vi.fn())
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: (selector) => (selector ? selector({ push }) : { push }),
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 
 const invalidateQueries = vi.hoisted(() => vi.fn())
@@ -76,7 +84,8 @@ describe('AssignedExerciseActions — render', () => {
   beforeEach(() => {
     request.mockReset()
     invalidateQueries.mockReset()
-    push.mockReset()
+    notify.success.mockReset()
+    notify.error.mockReset()
     invalidateQueries.mockResolvedValue(undefined)
   })
 
@@ -100,7 +109,8 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
   beforeEach(() => {
     request.mockReset()
     invalidateQueries.mockReset()
-    push.mockReset()
+    notify.success.mockReset()
+    notify.error.mockReset()
     invalidateQueries.mockResolvedValue(undefined)
   })
 
@@ -196,7 +206,7 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     await openEditDialog()
     fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('success', expect.any(String)))
+    await waitFor(() => expect(notify.success).toHaveBeenCalledWith(expect.any(String)))
     for (const key of [['learning'], ['exercises'], ['homework']]) {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: key })
     }
@@ -216,7 +226,9 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     await openEditDialog()
     fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không có quyền sửa bài tập này')
+    await waitFor(() =>
+      expect(notify.error).toHaveBeenCalledWith('Không có quyền sửa bài tập này'),
+    )
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
@@ -241,7 +253,8 @@ describe('AssignedExerciseActions — xoá bài tập', () => {
   beforeEach(() => {
     request.mockReset()
     invalidateQueries.mockReset()
-    push.mockReset()
+    notify.success.mockReset()
+    notify.error.mockReset()
     invalidateQueries.mockResolvedValue(undefined)
   })
 
@@ -279,7 +292,7 @@ describe('AssignedExerciseActions — xoá bài tập', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xoá bài tập' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận xoá bài tập' }))
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('success', expect.any(String)))
+    await waitFor(() => expect(notify.success).toHaveBeenCalledWith(expect.any(String)))
     for (const key of [['learning'], ['exercises'], ['homework']]) {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: key })
     }
@@ -291,8 +304,8 @@ describe('AssignedExerciseActions — xoá bài tập', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xoá bài tập' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận xoá bài tập' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Bài tập đã được chấm, không thể xoá',
+    await waitFor(() =>
+      expect(notify.error).toHaveBeenCalledWith('Bài tập đã được chấm, không thể xoá'),
     )
     expect(invalidateQueries).not.toHaveBeenCalled()
   })
@@ -302,7 +315,8 @@ describe('AssignedExerciseActions — trạng thái bài tập đã chấm', () 
   beforeEach(() => {
     request.mockReset()
     invalidateQueries.mockReset()
-    push.mockReset()
+    notify.success.mockReset()
+    notify.error.mockReset()
   })
 
   it.each(['submitted', 'graded'])(

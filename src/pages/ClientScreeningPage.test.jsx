@@ -4,14 +4,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientScreeningPage } from './ClientScreeningPage'
 
-const push = vi.fn()
+import { notify } from '@/components/ui/notify'
+
 const scoreGad7 = vi.fn()
 const scorePhq9 = vi.fn()
 const phqState = { data: { phq9: [] } }
 const gadState = { data: { gad7: [] } }
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: (selector) => selector({ push }),
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 vi.mock('@/features/clinical/data/useClinical', () => ({
   usePhq9History: () => phqState,
@@ -44,7 +52,8 @@ function answerAll(count, optionIndex) {
 
 describe('ClientScreeningPage', () => {
   beforeEach(() => {
-    push.mockReset()
+    notify.success.mockReset()
+    notify.error.mockReset()
     scoreGad7.mockReset().mockResolvedValue({ score: 7, severity: { label: 'Nhẹ' } })
     scorePhq9
       .mockReset()
@@ -204,7 +213,7 @@ describe('ClientScreeningPage', () => {
       const { answers } = scoreGad7.mock.calls[0][0]
       expect(Object.keys(answers)).toHaveLength(7)
       expect(Object.values(answers).every((v) => v === 3)).toBe(true)
-      await waitFor(() => expect(push).toHaveBeenCalledWith('success', 'GAD-7: 7/21 — Nhẹ'))
+      await waitFor(() => expect(notify.success).toHaveBeenCalledWith('GAD-7: 7/21 — Nhẹ'))
       await waitFor(() =>
         expect(screen.getByRole('button', { name: /GAD-7 · Lo âu/ })).toBeInTheDocument(),
       )
@@ -256,8 +265,7 @@ describe('ClientScreeningPage', () => {
       answerAll(9, 1)
       fireEvent.click(screen.getByRole('button', { name: 'Lưu kết quả PHQ-9' }))
       await waitFor(() =>
-        expect(push).toHaveBeenCalledWith(
-          'error',
+        expect(notify.error).toHaveBeenCalledWith(
           'Câu 9 cho thấy ý nghĩ tự hại. Hãy liên hệ đường dây 115/111.',
         ),
       )
@@ -269,7 +277,7 @@ describe('ClientScreeningPage', () => {
       startScale('GAD-7 · Lo âu')
       answerAll(7, 0)
       fireEvent.click(screen.getByRole('button', { name: 'Lưu kết quả GAD-7' }))
-      await waitFor(() => expect(push).toHaveBeenCalledWith('error', 'Máy chủ bận'))
+      await waitFor(() => expect(notify.error).toHaveBeenCalledWith('Máy chủ bận'))
       expect(screen.getByRole('button', { name: 'Lưu kết quả GAD-7' })).toBeEnabled()
     })
   })

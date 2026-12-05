@@ -2,7 +2,7 @@ import { AlertTriangle, Siren } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { useSaveSafetyPlan, useSafetyPlan } from '@/features/clinical/data/useClinical'
 import { useCrisisResources } from '@/features/crisis/data/useCrisisResources'
 import {
@@ -42,8 +42,6 @@ const EMPTY_PLAN = {
 export function ClientCrisisSupportPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const push = useToastStore((s) => s.push)
-
   const phqResult = location.state?.phqResult
 
   const { data: hotlinesData, isLoading: hotlinesLoading } = useCrisisResources()
@@ -74,21 +72,21 @@ export function ClientCrisisSupportPage() {
   const savePlan = async () => {
     const validation = validateSafetyPlan(plan)
     if (!validation.valid) {
-      push('error', `Cần hoàn thiện: ${validation.missingSteps.join(', ')}`)
+      notify.error(`Cần hoàn thiện: ${validation.missingSteps.join(', ')}`)
       return
     }
     try {
       await savePlanMutation.mutateAsync({ plan, planId })
-      push('success', 'Đã lưu Safety Plan!')
+      notify.success('Đã lưu Safety Plan!')
       setStep(3)
     } catch (err) {
-      push('error', err?.message || 'Không lưu được Safety Plan. Vui lòng thử lại.')
+      notify.error(err?.message || 'Không lưu được Safety Plan. Vui lòng thử lại.')
     }
   }
 
   const finish = () => {
     if (confirmSafe) navigate('/client/dashboard')
-    else push('error', 'Vui lòng xác nhận bạn đã nhận hỗ trợ')
+    else notify.error('Vui lòng xác nhận bạn đã nhận hỗ trợ')
   }
 
   return (

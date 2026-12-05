@@ -3,12 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientMoodPage } from './ClientMoodPage'
 
-const push = vi.fn()
+import { notify } from '@/components/ui/notify'
+
 const mutateAsync = vi.fn()
 const moodState = { data: { moods: [] }, isLoading: false, isError: false }
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: (selector) => selector({ push }),
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
 }))
 vi.mock('@/features/clinical/data/useClinical', () => ({
   useMoodLogs: () => moodState,
@@ -26,7 +34,8 @@ const pick = (key) => fireEvent.keyDown(getSlider(), { key })
 
 describe('ClientMoodPage', () => {
   beforeEach(() => {
-    push.mockReset()
+    notify.success.mockReset()
+    notify.error.mockReset()
     mutateAsync.mockReset().mockResolvedValue({})
     moodState.data = { moods: [] }
     moodState.isLoading = false
@@ -88,7 +97,7 @@ describe('ClientMoodPage', () => {
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     expect(mutateAsync).toHaveBeenCalledWith({ mood: 5, note: 'Đi dạo buổi sáng' })
-    await waitFor(() => expect(push).toHaveBeenCalledWith('success', 'Đã ghi lại hôm nay.'))
+    await waitFor(() => expect(notify.success).toHaveBeenCalledWith('Đã ghi lại hôm nay.'))
     expect(screen.queryByLabelText(/Ghi chú/)).not.toBeInTheDocument()
     expect(getSlider()).toHaveAttribute('aria-valuetext', 'Chưa chọn')
   })
@@ -107,7 +116,7 @@ describe('ClientMoodPage', () => {
     pick('Home')
     pick('ArrowRight')
     fireEvent.click(screen.getByRole('button', { name: /Lưu "Tệ"/ }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith('error', 'Mất kết nối'))
+    await waitFor(() => expect(notify.error).toHaveBeenCalledWith('Mất kết nối'))
     expect(screen.getByLabelText(/Ghi chú/)).toBeInTheDocument()
     expect(getSlider()).toHaveAttribute('aria-valuetext', 'Tệ')
   })

@@ -66,10 +66,6 @@ vi.mock('@/features/quiz/data/useQuizAssignment', () => ({
   useQuizAssignment: () => ({ handleQuizSubmit: vi.fn() }),
 }))
 
-vi.mock('@/app/providers/toastStore', () => ({
-  useToastStore: () => () => () => {},
-}))
-
 vi.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }) => <div>{children}</div>,
   useSensor: () => ({}),

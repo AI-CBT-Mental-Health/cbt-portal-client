@@ -26,7 +26,7 @@ import {
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { Badge, Button, Card, CardContent, Drawer } from '@/components/ui'
 import { formatDate, formatDateTime, severityColor, severityLabel } from '@/core/format'
 import { clientDisplayName } from '@/core/format/displayIdentity'
@@ -48,7 +48,6 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
   const d = buildClientDossier({ client, sessions, assignments, curricula })
   const [createOpen, setCreateOpen] = useState(false)
   const { mutateAsync: createSession } = useCreateSession()
-  const push = useToastStore((s) => s.push)
   if (!client || !d) return null
 
   // Tham vấn viên thấy `Biệt danh (@mã định danh)` do bệnh nhân tự đặt; mã ẩn
@@ -97,10 +96,10 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
       { ...patch, id: undefined },
       {
         onSuccess: () => {
-          push('success', `Đã tạo phiên điều trị cho ${displayName}.`)
+          notify.success(`Đã tạo phiên điều trị cho ${displayName}.`)
           setCreateOpen(false)
         },
-        onError: (err) => push('danger', err?.message || 'Không tạo được phiên điều trị.'),
+        onError: (err) => notify.error(err?.message || 'Không tạo được phiên điều trị.'),
       },
     )
 

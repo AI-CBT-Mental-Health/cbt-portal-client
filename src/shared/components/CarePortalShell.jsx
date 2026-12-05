@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
+import { notify } from '@/components/ui/notify'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Sheet,
@@ -77,6 +78,13 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
           : previous,
       )
       cache.invalidateQueries({ queryKey: ['notifications', 'inbox'] })
+    },
+    onError: (error) => {
+      notify.error(
+        error?.response?.data?.message ??
+          error?.message ??
+          'Chưa lưu được trạng thái đã đọc. Hãy thử lại.',
+      )
     },
   })
   const unreadCount = (notifications?.items || []).filter((n) => !n.readAt).length
@@ -184,11 +192,6 @@ export function CarePortalShell({ role, navGroups = [], secondaryItems = [], use
                       Đọc tất cả
                     </button>
                   </div>
-                  {readNotification.isError && (
-                    <p role="alert" className="text-xs text-rose-700">
-                      Chưa lưu được trạng thái đã đọc. Hãy thử lại.
-                    </p>
-                  )}
                   <p className="mt-1 text-xs text-slate-500">{unreadCount} thông báo chưa đọc</p>
                 </div>
                 <div className="max-h-[min(420px,60dvh)] overflow-y-auto overscroll-contain">

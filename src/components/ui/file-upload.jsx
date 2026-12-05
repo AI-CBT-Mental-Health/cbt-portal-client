@@ -19,6 +19,10 @@
  *
  * Mỗi item upload thành công sẽ được cache trong component state cho đến khi
  * component unmount. Khi parent cần URL để lưu vào DB, đọc từ `onChange(items)`.
+ *
+ * THÔNG BÁO: mọi lỗi (quá dung lượng, chọn quá nhiều ảnh, upload thất bại) đi qua
+ * toast SweetAlert2 (`notify`). Trạng thái upload từng file (progress/status) vẫn
+ * giữ dạng metadata hiển thị tại dropzone — không nhân bản thành notice.
  */
 
 import {
@@ -32,12 +36,12 @@ import {
   Loader2,
   Trash2,
   Upload,
-  X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { ImageCropModal } from './image-crop-modal'
 
+import { notify } from '@/components/ui/notify'
 import { useFileUpload } from '@/core/uploads/useFileUpload'
 import { cn } from '@/lib/utils'
 
@@ -126,13 +130,12 @@ export function FileUpload({
 }) {
   const inputRef = useRef(null)
   const [dragging, setDragging] = useState(false)
-  const [error, setError] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editingName, setEditingName] = useState('')
   const [pendingPreview, setPendingPreview] = useState('') // object URL preview khi chờ crop
   const [pendingDims, setPendingDims] = useState(null) // {width, height} của file gốc
   const [cropOpen, setCropOpen] = useState(false)
-  const { upload, status, progress, error: uploadError } = useFileUpload()
+  const { upload, status, progress } = useFileUpload()
   const [batchUploading, setBatchUploading] = useState(false)
   const uploading = status === 'uploading' || batchUploading
 
@@ -207,11 +210,10 @@ export function FileUpload({
     async (fileList) => {
       const files = Array.from(fileList || [])
       if (files.length === 0) return
-      setError('')
 
       const tooBig = files.find((f) => f.size > maxSizeMb * 1024 * 1024)
       if (tooBig) {
-        setError(`"${tooBig.name}" vượt quá ${maxSizeMb}MB.`)
+        notify.error(`"${tooBig.name}" vượt quá ${maxSizeMb}MB.`)
         return
       }
 
@@ -220,7 +222,7 @@ export function FileUpload({
         // từng cái một sau khi modal đóng.
         // (Với 1-ảnh cover thì đây là flow duy nhất.)
         if (files.length > 1 && !multiple) {
-          setError('Chỉ được chọn 1 ảnh để cắt.')
+          notify.error('Chỉ được chọn 1 ảnh để cắt.')
           return
         }
         openCropFor(files[0])
@@ -233,7 +235,7 @@ export function FileUpload({
         let uploadedItems = items
         for (const file of files) uploadedItems = await uploadOne(file, {}, uploadedItems)
       } catch (err) {
-        setError(err?.message || 'Không tải lên được tệp.')
+        notify.error(err?.message || 'Không tải lên được tệp.')
       } finally {
         setBatchUploading(false)
         onBusy?.(false)
@@ -259,7 +261,7 @@ export function FileUpload({
         // tuần tự từng file. Ở đây giữ đơn giản: 1 lần = 1 ảnh crop.
         // (Hầu hết case sử dụng cropAspect là 1 ảnh cover.)
       } catch (err) {
-        setError(err?.message || 'Không tải lên được ảnh đã cắt.')
+        notify.error(err?.message || 'Không tải lên được ảnh đã cắt.')
       } finally {
         if (inputRef.current) inputRef.current.value = ''
       }
@@ -392,13 +394,6 @@ export function FileUpload({
         aria-hidden="true"
         tabIndex={-1}
       />
-
-      {(error || uploadError) && (
-        <p className="flex items-start gap-1 rounded bg-red-50 px-2 py-1.5 text-xs text-red-700">
-          <X className="mt-0.5 h-3 w-3 shrink-0" />
-          {error || uploadError?.message}
-        </p>
-      )}
 
       {items.length > 0 && (
         <ul className="space-y-1.5">

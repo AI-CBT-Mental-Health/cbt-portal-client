@@ -11,22 +11,27 @@
  *  - Cancel tất cả `connection_requests` pending của client.
  *  - Audit log (claim/reassign/unassign) tự động ghi ở BE.
  *
+ * Thông báo: mọi phản hồi (thành công / lỗi) đi qua toast SweetAlert2 qua
+ * `notify` — drawer không tự dựng panel thành công hay khối báo lỗi. Thao tác
+ * thành công thì đóng drawer.
+ *
  * @file features/clients/ui/AssignCounselorModal.jsx
  */
 
-import { AlertTriangle, CheckCircle2, Loader2, UserCheck, UserMinus, UserPlus } from 'lucide-react'
+import { AlertTriangle, Loader2, UserCheck, UserMinus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+import { Drawer } from '@/components/ui/drawer'
+import { Label } from '@/components/ui/input'
+import { notify } from '@/components/ui/notify'
 import {
-  Button,
-  Drawer,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui'
+} from '@/components/ui/select'
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { useClaimClient, useReassignClient } from '@/features/clients/data/useClaimClient'
 
@@ -88,8 +93,6 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
     // Default select counselor đầu tiên KHÁC counselor hiện tại.
     availableCounselors.find((c) => c.id !== currentCounselor?.id)?.id ?? '',
   )
-  const [errorMsg, setErrorMsg] = useState('')
-  const [success, setSuccess] = useState(false)
 
   const claimMutation = useClaimClient()
   const reassignMutation = useReassignClient()
@@ -98,39 +101,43 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setErrorMsg('')
 
     try {
       if (mode === 'claim') {
         await claimMutation.mutateAsync({ clientId: client.id })
+        notify.success('Đã gán tham vấn viên phụ trách', {
+          description: `Đã gán ${clientDisplayName(client)} cho tham vấn viên phụ trách. Các yêu cầu kết nối đang chờ đã được huỷ.`,
+        })
       } else if (mode === 'reassign') {
         if (!selectedCounselorId) {
-          setErrorMsg('Vui lòng chọn counselor mới.')
+          notify.error('Vui lòng chọn counselor mới.')
           return
         }
         await reassignMutation.mutateAsync({
           clientId: client.id,
           counselorId: selectedCounselorId,
         })
+        notify.success('Đã chuyển counselor', {
+          description: `Đã chuyển ${clientDisplayName(client)} sang counselor mới.`,
+        })
       } else if (mode === 'unassign') {
         await reassignMutation.mutateAsync({
           clientId: client.id,
           counselorId: null,
         })
+        notify.success('Đã gỡ counselor', {
+          description: `Đã gỡ counselor khỏi ${clientDisplayName(client)}. Client sẽ xuất hiện trong pool "Bệnh nhân chờ".`,
+        })
       }
-      setSuccess(true)
+      onClose?.()
     } catch (err) {
-      setErrorMsg(err?.message || 'Thao tác thất bại, vui lòng thử lại.')
+      notify.error(err?.message || 'Thao tác thất bại, vui lòng thử lại.')
     }
   }
 
   const handleClose = () => {
     if (isPending) return
     onClose?.()
-  }
-
-  if (success) {
-    return <SuccessPanel mode={mode} clientName={clientDisplayName(client)} onClose={handleClose} />
   }
 
   return (
@@ -195,15 +202,6 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
         </div>
       </div>
 
-      {errorMsg && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
-        >
-          {errorMsg}
-        </div>
-      )}
-
       <div className="flex items-center justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>
           Huỷ bỏ
@@ -230,24 +228,5 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
         </Button>
       </div>
     </form>
-  )
-}
-
-function SuccessPanel({ mode, clientName, onClose }) {
-  const text = {
-    claim: `Đã gán ${clientName} cho tham vấn viên phụ trách. Các yêu cầu kết nối đang chờ đã được huỷ.`,
-    reassign: `Đã chuyển ${clientName} sang counselor mới.`,
-    unassign: `Đã gỡ counselor khỏi ${clientName}. Client sẽ xuất hiện trong pool "Bệnh nhân chờ".`,
-  }
-  return (
-    <div className="space-y-5 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-        <CheckCircle2 className="h-9 w-9" />
-      </div>
-      <p className="text-sm text-[var(--color-muted)]">{text[mode]}</p>
-      <Button variant="brand" onClick={onClose} className="w-full">
-        Đóng
-      </Button>
-    </div>
   )
 }

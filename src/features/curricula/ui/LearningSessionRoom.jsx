@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLearningRoom } from '../data/useLearning'
 
 import { Button } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { useChatHistory } from '@/features/chat/data/useChatSocket'
 import { useVoiceCall } from '@/features/chat/data/voiceCallContext'
@@ -132,7 +133,13 @@ export function LearningSessionRoom({ sessionId }) {
   const invite = useMutation({
     mutationFn: () =>
       apiFetch(`/schedule/sessions/${encodeURIComponent(sessionId)}/invite`, { method: 'POST' }),
-    onSuccess: () => cache.invalidateQueries({ queryKey: ['chat'] }),
+    onSuccess: () => {
+      cache.invalidateQueries({ queryKey: ['chat'] })
+      notify.success('Đã gửi lời mời vào phiên qua chat.')
+    },
+    onError: (error) => {
+      notify.error(error?.message || 'Không gửi được lời mời. Vui lòng thử lại.')
+    },
   })
   useEffect(() => {
     if (
@@ -210,11 +217,6 @@ export function LearningSessionRoom({ sessionId }) {
                 updateSession={updateSession}
                 sessionId={sessionId}
               />
-            )}
-            {updateSession.isSuccess && (
-              <p role="status" className="p-4 text-emerald-700">
-                Đã xác nhận hoàn thành buổi điều trị.
-              </p>
             )}
             {!room.canInteract && room.status !== 'scheduled' && (
               <p className="flex items-center gap-2 bg-slate-50 p-4 text-sm text-slate-500">
@@ -301,16 +303,6 @@ function SessionControls({ invite, confirmEnd, setConfirmEnd, updateSession, ses
       <Button variant="outline" disabled={invite.isPending} onClick={() => invite.mutate()}>
         {invite.isPending ? 'Đang gửi lời mời…' : 'Gửi lời mời vào phiên qua chat'}
       </Button>
-      {invite.isSuccess && (
-        <p role="status" className="text-sm text-emerald-700">
-          Đã gửi thẻ vào phòng phiên trong hội thoại với thân chủ.
-        </p>
-      )}
-      {invite.error && (
-        <p role="alert" className="text-sm text-rose-700">
-          {invite.error.message}
-        </p>
-      )}
       {confirmEnd ? (
         <>
           <p className="text-sm text-slate-700">
@@ -322,7 +314,15 @@ function SessionControls({ invite, confirmEnd, setConfirmEnd, updateSession, ses
               onClick={() =>
                 updateSession.mutate(
                   { id: sessionId, status: 'completed' },
-                  { onSuccess: () => setConfirmEnd(false) },
+                  {
+                    onSuccess: () => {
+                      setConfirmEnd(false)
+                      notify.success('Đã xác nhận hoàn thành buổi điều trị.')
+                    },
+                    onError: (error) => {
+                      notify.error(error?.message || 'Không kết thúc được phiên. Vui lòng thử lại.')
+                    },
+                  },
                 )
               }
             >
@@ -341,11 +341,6 @@ function SessionControls({ invite, confirmEnd, setConfirmEnd, updateSession, ses
         <Button variant="outline" onClick={() => setConfirmEnd(true)}>
           Kết thúc phiên
         </Button>
-      )}
-      {updateSession.error && (
-        <p role="alert" className="text-sm text-red-700">
-          {updateSession.error.message}
-        </p>
       )}
     </div>
   )

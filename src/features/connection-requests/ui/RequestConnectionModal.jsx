@@ -11,13 +11,18 @@
  * nền `surface-2`, phản hồi tức thì khi nhấn (Button primitive lo phần press
  * scale), footer dính đáy với CTA capsule.
  *
+ * Thông báo: mọi phản hồi (thành công / lỗi) đi qua toast SweetAlert2 qua
+ * `notify` — drawer không tự dựng panel thành công hay khối báo lỗi. Gửi
+ * thành công thì đóng drawer.
+ *
  * @file features/connection-requests/ui/RequestConnectionModal.jsx
  */
 
-import { ArrowRight, Check, Loader2, ShieldCheck, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowRight, Loader2, ShieldCheck, X } from 'lucide-react'
+import { useMemo } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { notify } from '@/components/ui/notify'
 import {
   Sheet,
   SheetContent,
@@ -76,9 +81,6 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
   const user = getCurrentUser()
   const isClient = user?.role === 'client'
 
-  const [errorMsg, setErrorMsg] = useState('')
-  const [success, setSuccess] = useState(false)
-
   const {
     data: myReqData,
     isLoading: requestsLoading,
@@ -97,24 +99,26 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setErrorMsg('')
     if (requestsLoading || requestsError || !eligibility.allowed) {
-      setErrorMsg(
+      notify.error(
         requestsError ? 'Chưa kiểm tra được trạng thái. Vui lòng thử lại.' : eligibility.message,
       )
       return
     }
     if (quotaFull) {
-      setErrorMsg(
+      notify.error(
         `Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Huỷ bớt một yêu cầu trước khi gửi yêu cầu mới.`,
       )
       return
     }
     try {
       await createMutation.mutateAsync({ counselorId: counselor.id })
-      setSuccess(true)
+      notify.success('Yêu cầu đã được gửi', {
+        description: `Giám sát viên sẽ xem hồ sơ của bạn và phản hồi về ${counselor.fullName} trong thời gian sớm nhất. Theo dõi tiến trình trong mục Yêu cầu kết nối.`,
+      })
+      onClose?.()
     } catch (err) {
-      setErrorMsg(explainCreateError(err))
+      notify.error(explainCreateError(err))
     }
   }
 
@@ -126,42 +130,6 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
             Tính năng này chỉ dành cho tài khoản bệnh nhân.
           </p>
         </div>
-      </SheetFrame>
-    )
-  }
-
-  if (success) {
-    return (
-      <SheetFrame onClose={onClose} title="Đã gửi yêu cầu">
-        <div className="ed-rise flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
-          <span
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-700"
-            aria-hidden="true"
-          >
-            <Check className="h-8 w-8" strokeWidth={2.2} />
-          </span>
-          <h2 className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] text-slate-900">
-            Yêu cầu đã được gửi
-          </h2>
-          <p className="mt-2 max-w-xs text-pretty text-[14px] leading-relaxed text-slate-600">
-            Giám sát viên sẽ xem hồ sơ của bạn và phản hồi về{' '}
-            <strong className="font-semibold text-slate-900">{counselor.fullName}</strong> trong
-            thời gian sớm nhất.
-          </p>
-          <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-slate-500">
-            Theo dõi tiến trình trong mục{' '}
-            <em className="not-italic font-medium text-slate-700">Yêu cầu kết nối</em>.
-          </p>
-        </div>
-        <SheetFooterBar>
-          <Button
-            variant="brand"
-            onClick={onClose}
-            className="h-11 w-full rounded-full text-[15px]"
-          >
-            Xong
-          </Button>
-        </SheetFooterBar>
       </SheetFrame>
     )
   }
@@ -211,15 +179,6 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
               duyệt, hoặc đề xuất một tham vấn viên phù hợp hơn.
             </p>
           </div>
-
-          {errorMsg ? (
-            <p
-              role="alert"
-              className="rounded-2xl bg-rose-50 p-3.5 text-[13px] leading-relaxed text-rose-800 ring-1 ring-rose-200"
-            >
-              {errorMsg}
-            </p>
-          ) : null}
         </div>
 
         <SheetFooterBar>

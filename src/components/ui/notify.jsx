@@ -1,47 +1,51 @@
-import { toast } from 'sonner'
+import Swal from 'sweetalert2'
 
-/**
- * @file Toast wrapper — re-export `sonner` với API tiếng Việt + pattern phổ biến.
- *
- * - `notify.success(msg)` — thông báo thành công
- * - `notify.error(msg)` — lỗi
- * - `notify.info(msg)` — thông tin
- * - `notify.warning(msg)` — cảnh báo
- * - `notify.promise(promise, {loading, success, error})` — promise state
- *
- * @example
- *   import { notify } from '@/components/ui/notify'
- *   notify.success('Đã lưu')
- *
- *   const data = await notify.promise(api.submit(), {
- *     loading: 'Đang gửi...',
- *     success: 'Đã gửi thành công',
- *     error: 'Gửi thất bại',
- *   })
- */
+const Toast = Swal.mixin({
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  showCloseButton: true,
+  closeButtonAriaLabel: 'Đóng thông báo',
+  timer: 4000,
+  timerProgressBar: true,
+  didOpen: (popup) => {
+    popup.style.pointerEvents = 'auto'
+    popup.onmouseenter = Swal.stopTimer
+    popup.onmouseleave = Swal.resumeTimer
+  },
+})
 
-const baseStyle = {
-  // Tùy biến nhỏ để đồng bộ design system; vẫn dùng sonner làm engine.
-  className: 'cbt-toast',
+function show(icon, message, options = {}) {
+  return Toast.fire({
+    icon,
+    titleText: message,
+    text: options.description,
+    timer: options.timer ?? options.duration ?? 4000,
+  })
 }
 
 export const notify = {
-  success(message, opts = {}) {
-    return toast.success(message, { ...baseStyle, ...opts })
+  success: (message, options) => show('success', message, options),
+  error: (message, options) => show('error', message, options),
+  info: (message, options) => show('info', message, options),
+  warning: (message, options) => show('warning', message, options),
+  async promise(operation, messages) {
+    show('info', messages.loading, { timer: 0 })
+    const loadingPopup = Swal.getPopup()
+    const resolveMessage = (message, value) =>
+      typeof message === 'function' ? message(value) : message
+    try {
+      const result = await operation
+      if (Swal.getPopup() === loadingPopup) {
+        show('success', resolveMessage(messages.success, result))
+      }
+      return result
+    } catch (error) {
+      if (Swal.getPopup() === loadingPopup) {
+        show('error', resolveMessage(messages.error, error))
+      }
+      throw error
+    }
   },
-  error(message, opts = {}) {
-    return toast.error(message, { ...baseStyle, ...opts })
-  },
-  info(message, opts = {}) {
-    return toast(message, { ...baseStyle, ...opts })
-  },
-  warning(message, opts = {}) {
-    return toast.warning(message, { ...baseStyle, ...opts })
-  },
-  promise(promise, messages) {
-    return toast.promise(promise, { ...baseStyle, ...messages })
-  },
-  dismiss(id) {
-    return toast.dismiss(id)
-  },
+  dismiss: () => Swal.close(),
 }

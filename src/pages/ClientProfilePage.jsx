@@ -1,7 +1,7 @@
 import { Save, UserRound } from 'lucide-react'
 import { useState } from 'react'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import {
   Button,
   Input,
@@ -136,7 +136,6 @@ function OccupationField({ id, value, onChange }) {
 export function ClientProfilePage() {
   const { data: profile, isLoading, isError } = useAccountProfile()
   const updateProfile = useUpdateAccountProfile()
-  const push = useToastStore((state) => state.push)
   const [draft, setDraft] = useState(null)
   const [now] = useState(() => Date.now())
   const form =
@@ -158,7 +157,7 @@ export function ClientProfilePage() {
     // `nickname` là bắt buộc (NOT NULL ở DB) — không cho gửi rỗng.
     const nickname = form.nickname.trim()
     if (nickname.length < 2) {
-      push('error', 'Biệt danh tối thiểu 2 ký tự.')
+      notify.error('Biệt danh tối thiểu 2 ký tự.')
       return
     }
     try {
@@ -171,9 +170,9 @@ export function ClientProfilePage() {
         occupation: form.occupation.trim() || null,
       })
       setDraft(null)
-      push('success', 'Đã cập nhật hồ sơ.')
+      notify.success('Đã cập nhật hồ sơ.')
     } catch (error) {
-      push('error', error?.message || 'Không cập nhật được hồ sơ.')
+      notify.error(error?.message || 'Không cập nhật được hồ sơ.')
     }
   }
 

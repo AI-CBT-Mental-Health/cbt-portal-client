@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone, Send } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { Button, Input, Label, Textarea } from '@/components/ui'
 import { PageHero } from '@/components/ui/page-hero'
 
@@ -39,7 +39,6 @@ function FieldError({ error }) {
 }
 
 export function ContactPage() {
-  const push = useToastStore((s) => s.push)
   const {
     register,
     handleSubmit,
@@ -52,7 +51,7 @@ export function ContactPage() {
 
   const onSubmit = (data) => {
     console.info('[ContactPage] submit', data)
-    push('success', 'Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi trong 24h.')
+    notify.success('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi trong 24h.')
     reset()
   }
 

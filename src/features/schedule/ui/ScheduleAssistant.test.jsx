@@ -1,7 +1,20 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ScheduleAssistant } from './ScheduleAssistant'
+
+import { notify } from '@/components/ui/notify'
+
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
+}))
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('@/core/http/httpClient', () => ({ apiFetch: mocks.fetch }))
@@ -20,7 +33,7 @@ describe('ScheduleAssistant', () => {
     expect(mocks.fetch).not.toHaveBeenCalled()
   })
 
-  it('shows API errors and allows retry without accepting a proposal', async () => {
+  it('notifies API errors and allows retry without accepting a proposal', async () => {
     const accept = vi.fn()
     mocks.fetch.mockRejectedValueOnce(new Error('Chưa xác định được lịch tương lai.'))
     render(<ScheduleAssistant onAccept={accept} />)
@@ -29,7 +42,8 @@ describe('ScheduleAssistant', () => {
       target: { value: 'Ngày mai' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Tạo đề xuất lịch' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa xác định được lịch tương lai.')
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Chưa xác định được lịch tương lai\./)
     expect(accept).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Tạo đề xuất lịch' })).toBeEnabled()
   })
@@ -52,5 +66,6 @@ describe('ScheduleAssistant', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Mở đề xuất để kiểm tra và lưu' }))
     expect(accept).toHaveBeenCalledWith(draft)
     expect(mocks.fetch).toHaveBeenCalledTimes(1)
+    expect(notify.error).not.toHaveBeenCalled()
   })
 })

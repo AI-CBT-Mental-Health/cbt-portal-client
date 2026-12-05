@@ -18,20 +18,21 @@ import { ChatKeyRecoveryFlow } from './ChatKeyRecoveryFlow'
 import { ChatKeyRotationFlow } from './ChatKeyRotationFlow'
 
 import { Button, Input, Label } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { migrateLegacyVault, unlockVault } from '@/features/chat/domain/keyVault'
 
 export function ChatUnlockGate({ userId, onUnlocked }) {
   const [recoveryMode, setRecoveryMode] = useState(null)
   const [passphrase, setPassphrase] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState(null)
+  const [validationError, setValidationError] = useState(null)
 
   async function handleUnlock() {
     if (!passphrase) {
-      setError('Vui lòng nhập mật khẩu mã hoá')
+      setValidationError('Vui lòng nhập mật khẩu mã hoá')
       return
     }
-    setError(null)
+    setValidationError(null)
     setSubmitting(true)
     try {
       await unlockVault(userId, passphrase)
@@ -44,10 +45,10 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
           await unlockVault(userId, passphrase)
           onUnlocked?.()
         } catch (err) {
-          setError(err?.message || 'Không thể mở khoá key')
+          notify.error(err?.message || 'Không thể mở khoá key')
         }
       } else {
-        setError(
+        notify.error(
           e?.code === 'WRONG_PASSPHRASE'
             ? 'Mật khẩu bảo vệ không đúng'
             : e?.message || 'Không thể mở khoá key',
@@ -147,13 +148,13 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
           )}
         </div>
       )}
-      {error && (
+      {validationError && (
         <p
           className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-red-700"
           data-testid="chat-unlock-error"
         >
           <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-          {error}
+          {validationError}
         </p>
       )}
     </div>

@@ -1,26 +1,34 @@
-import { CheckCircle2, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button, Input } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 
 /**
- * @file NewsletterForm — Form email + submit với success state.
+ * @file NewsletterForm — Form email + submit.
+ *
  * Pattern từ 2026 best practices: minimal friction + clear feedback.
+ *
+ * Phản hồi đi qua toast SweetAlert2 (`notify`) thay vì panel success tự dựng.
+ * Lỗi email vẫn hiển thị tại chỗ ngay dưới form (validation của field) để user
+ * thấy được vì sao form không gửi được.
  */
 export function NewsletterForm() {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState('idle') // idle | submitting | success | error
+  const [status, setStatus] = useState('idle') // idle | submitting | error
 
   const handleSubmit = (e) => {
     e.preventDefault()
     if (!email || !email.includes('@')) {
       setStatus('error')
+      notify.error('Vui lòng nhập email hợp lệ.')
       return
     }
     setStatus('submitting')
     // Simulate API call
     setTimeout(() => {
-      setStatus('success')
+      notify.success('Đăng ký thành công! Kiểm tra email của bạn nhé.')
+      setStatus('idle')
       setEmail('')
     }, 800)
   }
@@ -41,40 +49,32 @@ export function NewsletterForm() {
             spam, hủy bất kỳ lúc nào.
           </p>
 
-          {status === 'success' ? (
-            <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-700 animate-fade-in-up">
-              <CheckCircle2 className="h-5 w-5" />
-              <span className="text-sm font-semibold">
-                Đăng ký thành công! Kiểm tra email của bạn nhé.
-              </span>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row"
+          <form
+            onSubmit={handleSubmit}
+            className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row"
+          >
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                if (status === 'error') setStatus('idle')
+              }}
+              placeholder="email@example.com"
+              className="flex-1"
+              required
+              aria-label="Email của bạn"
+              aria-invalid={status === 'error'}
+            />
+            <Button
+              type="submit"
+              variant="pill"
+              disabled={status === 'submitting'}
+              className="text-sm"
             >
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value)
-                  if (status === 'error') setStatus('idle')
-                }}
-                placeholder="email@example.com"
-                className="flex-1"
-                required
-                aria-label="Email của bạn"
-              />
-              <Button
-                type="submit"
-                variant="pill"
-                disabled={status === 'submitting'}
-                className="text-sm"
-              >
-                {status === 'submitting' ? 'Đang gửi...' : 'Đăng ký'}
-              </Button>
-            </form>
-          )}
+              {status === 'submitting' ? 'Đang gửi...' : 'Đăng ký'}
+            </Button>
+          </form>
 
           {status === 'error' && (
             <p className="mt-2 text-xs text-red-600">Vui lòng nhập email hợp lệ</p>

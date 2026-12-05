@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { useSchedule } from '@/features/schedule/data/useSchedule'
 
@@ -19,7 +20,6 @@ export function SoapDraftPanel() {
   const [draft, setDraft] = useState(null)
   const [content, setContent] = useState(null)
   const [pending, setPending] = useState(false)
-  const [message, setMessage] = useState('')
   const [history, setHistory] = useState([])
   const queryClient = useQueryClient()
   const drafts = useQuery({
@@ -32,12 +32,10 @@ export function SoapDraftPanel() {
     setDraft(value)
     setContent(JSON.parse(value.content))
     setHistory([])
-    setMessage('')
   }
 
   async function run(action) {
     setPending(true)
-    setMessage('')
     try {
       const result =
         action === 'generate'
@@ -47,11 +45,13 @@ export function SoapDraftPanel() {
               body: { version: draft.version, content },
             })
       open(result.draft)
-      setMessage(action === 'approve' ? 'Đã duyệt và lưu ghi chú chính thức.' : 'Đã lưu bản nháp.')
+      notify.success(
+        action === 'approve' ? 'Đã duyệt và lưu ghi chú chính thức.' : 'Đã lưu bản nháp.',
+      )
       await queryClient.invalidateQueries({ queryKey: ['soap-drafts', sessionId] })
       await queryClient.invalidateQueries({ queryKey: ['schedule'] })
     } catch (error) {
-      setMessage(error.message || 'Chưa thể xử lý. Nội dung đang chỉnh sửa vẫn được giữ lại.')
+      notify.error(error?.message || 'Chưa thể xử lý. Nội dung đang chỉnh sửa vẫn được giữ lại.')
     } finally {
       setPending(false)
     }
@@ -62,7 +62,7 @@ export function SoapDraftPanel() {
       const result = await apiFetch(`ai/soap-drafts/${draft.id}/history`)
       setHistory(result.versions || [])
     } catch {
-      setMessage('Chưa tải được lịch sử phiên bản.')
+      notify.error('Chưa tải được lịch sử phiên bản.')
     }
   }
 
@@ -83,7 +83,6 @@ export function SoapDraftPanel() {
             setContent(null)
             setTranscript('')
             setHistory([])
-            setMessage('')
           }}
           disabled={pending}
         >
@@ -181,7 +180,6 @@ export function SoapDraftPanel() {
         </div>
       )}
       {pending && <p role="status">Đang xử lý…</p>}
-      {message && <p role="status">{message}</p>}
     </section>
   )
 }

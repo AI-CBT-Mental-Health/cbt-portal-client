@@ -1,6 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { notify } from '@/components/ui/notify'
+
+import { apiFetch } from '@/core/http/httpClient'
 
 import { LearningSessionRoom } from './LearningSessionRoom'
 
@@ -14,9 +18,25 @@ const state = vi.hoisted(() => ({
   startCall: vi.fn(),
   hangup: vi.fn(),
   endSession: vi.fn(),
+  invite: vi.fn(),
+  inviteError: null,
+  invitePending: false,
+  endError: null,
+  endPending: false,
   callState: { status: 'idle', threadId: null },
   chatThreadProps: null,
 }))
+vi.mock('@/components/ui/notify', () => ({
+  notify: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+    promise: vi.fn(),
+    dismiss: vi.fn(),
+  },
+}))
+vi.mock('@/core/http/httpClient', () => ({ apiFetch: vi.fn() }))
 vi.mock('@/features/chat/data/useChatSocket', () => ({
   useChatHistory: () => ({
     data: { messages: state.messages },
@@ -25,7 +45,15 @@ vi.mock('@/features/chat/data/useChatSocket', () => ({
   }),
 }))
 vi.mock('@/features/schedule/data/useSchedule', () => ({
-  useUpdateSession: () => ({ mutate: state.endSession, isPending: false, error: null }),
+  useUpdateSession: () => ({
+    mutate: (variables, callbacks) => {
+      state.endSession(variables, callbacks)
+      if (state.endError) callbacks?.onError?.(state.endError)
+      else callbacks?.onSuccess?.(variables)
+    },
+    isPending: state.endPending,
+    error: state.endError,
+  }),
 }))
 vi.mock('../data/useLearning', () => ({
   useLearningRoom: () => ({ data: state.room, error: state.error, isLoading: state.loading }),
@@ -80,9 +108,14 @@ beforeEach(() => {
   state.historyError = null
   state.error = null
   state.loading = false
+  state.inviteError = null
+  state.invitePending = false
+  state.endError = null
+  state.endPending = false
   state.callState = { status: 'idle', threadId: null }
   state.chatThreadProps = null
   vi.clearAllMocks()
+  apiFetch.mockResolvedValue({ ok: true })
 })
 describe('learning session room', () => {
   it('allows participants to call in an open appointment', () => {
@@ -314,5 +347,42 @@ describe('bản ghi âm và cuộc gọi trong dòng thời gian chat', () => {
   it('không sinh tin nhắn cục bộ khi phòng không có cuộc gọi lẫn bản ghi', () => {
     renderRoom()
     expect(localMessages()).toEqual([])
+  })
+})
+
+describe('phòng phiên — báo cáo qua toast SweetAlert2', () => {
+  it('gửi lời mời thành công thì toast success, không còn dòng thông báo trong giao diện', async () => {
+    renderRoom()
+    fireEvent.click(screen.getByRole('button', { name: /Gửi lời mời/ }))
+    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
+    expect(notify.success.mock.calls[0][0]).toMatch(/lời mời/i)
+    expect(screen.queryByText(/Đã gửi thẻ vào phòng phiên/i)).toBeNull()
+  })
+
+  it('gửi lời mời lỗi thì toast error với thông điệp lỗi', async () => {
+    apiFetch.mockRejectedValue(new Error('Thân chủ đang offline'))
+    renderRoom()
+    fireEvent.click(screen.getByRole('button', { name: /Gửi lời mời/ }))
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Thân chủ đang offline/)
+  })
+
+  it('kết thúc phiên thành công thì toast success', async () => {
+    renderRoom()
+    fireEvent.click(screen.getByRole('button', { name: 'Kết thúc phiên' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận hoàn thành buổi điều trị' }))
+    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
+    expect(notify.success.mock.calls[0][0]).toMatch(/hoàn thành/i)
+    expect(screen.queryByText(/Đã xác nhận hoàn thành buổi điều trị/i)).toBeNull()
+  })
+
+  it('kết thúc phiên lỗi thì toast error, không còn khối báo lỗi tự dựng', async () => {
+    state.endError = new Error('Không thể cập nhật phiên')
+    renderRoom()
+    fireEvent.click(screen.getByRole('button', { name: 'Kết thúc phiên' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận hoàn thành buổi điều trị' }))
+    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
+    expect(notify.error.mock.calls[0][0]).toMatch(/Không thể cập nhật phiên/)
+    expect(screen.queryByText(/Không thể cập nhật phiên/)).toBeNull()
   })
 })

@@ -21,7 +21,7 @@ import { Clock, Copy, Layers, Pencil, Plus, Send, Target, Trash2 } from 'lucide-
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
-import { useToastStore } from '@/app/providers/toastStore'
+import { notify } from '@/components/ui/notify'
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import {
   Badge,
@@ -84,7 +84,6 @@ export function TherapistCoursesPage(props) {
 }
 
 function TherapistCourseLibrary({ embedded = false, clientId }) {
-  const push = useToastStore((s) => s.push)
   const queryClient = useQueryClient()
   const [sendingCourse, setSendingCourse] = useState(null)
   // Đọc `?tab=personal` để link từ hồ sơ bệnh nhân mở đúng tab.
@@ -183,16 +182,16 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
                 },
               ]
         await createMutation.mutateAsync({ ...patch, sessions })
-        push('success', 'Đã tạo chương trình điều trị mới.')
+        notify.success('Đã tạo chương trình điều trị mới.')
       } else {
         await updateMutation.mutateAsync({ id: editing.id, patch })
-        push('success', 'Đã lưu thay đổi chương trình điều trị.')
+        notify.success('Đã lưu thay đổi chương trình điều trị.')
       }
       await queryClient.invalidateQueries({ queryKey: ['curricula', 'mine'] })
       setEditing(null)
     } catch (err) {
       // Giữ modal mở — `CourseEditorModal` tự hiển thị lỗi qua prop `error`.
-      push('error', err?.message || 'Không lưu được chương trình điều trị.')
+      notify.error(err?.message || 'Không lưu được chương trình điều trị.')
       throw err
     }
   }
@@ -203,20 +202,20 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
     setDeletingId(null)
     try {
       await deleteMutation.mutateAsync(id)
-      push('success', 'Đã xoá chương trình điều trị.')
+      notify.success('Đã xoá chương trình điều trị.')
     } catch (err) {
-      push('error', err?.message || 'Không xoá được chương trình điều trị.')
+      notify.error(err?.message || 'Không xoá được chương trình điều trị.')
     }
   }
 
   const handleClone = async (source) => {
     try {
       await cloneMutation.mutateAsync(source)
-      push('success', `Đã sao chép "${source.title}" về kho của tôi.`)
+      notify.success(`Đã sao chép "${source.title}" về kho của tôi.`)
       // Chuyển sang tab kho riêng để user thấy kết quả ngay.
       setTab('personal')
     } catch (err) {
-      push('error', err?.message || 'Không sao chép được chương trình điều trị.')
+      notify.error(err?.message || 'Không sao chép được chương trình điều trị.')
     }
   }
 
@@ -535,15 +534,22 @@ function TherapistCourseDetailPage({ curriculumId }) {
               </Button>
             </>
           ) : (
-            <Button disabled={clone.isPending} onClick={() => clone.mutate(curriculum)}>
+            <Button
+              disabled={clone.isPending}
+              onClick={() =>
+                clone.mutate(curriculum, {
+                  onSuccess: () => notify.success('Đã sao chép chương trình về kho của tôi.'),
+                  onError: (error) =>
+                    notify.error(error.message || 'Không sao chép được chương trình.'),
+                })
+              }
+            >
               {' '}
               <Copy size={16} />
               Sao chép về kho của tôi
             </Button>
           )}
         </div>
-        {clone.isError && <p role="alert">{clone.error.message}</p>}
-        {clone.isSuccess && <p role="status">Đã sao chép chương trình về kho của tôi.</p>}
       </header>
       <CourseIntroduction curriculum={curriculum} sessions={curriculum.sessions || []} />
       {!localTemplate && <ProgramParticipants curriculumId={curriculumId} />}

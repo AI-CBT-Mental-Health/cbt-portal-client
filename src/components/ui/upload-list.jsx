@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import { notify } from '@/components/ui/notify'
 import { downloadUpload } from '@/core/storage/downloadUpload'
 import { formatFileSize, listUploads } from '@/core/storage/uploadMeta'
 
@@ -43,7 +44,6 @@ function iconForMime(mime = '') {
  * @param {boolean} [props.compact]
  */
 export function UploadList({ scope, scopeId, label, hint, compact = false }) {
-  const [error, setError] = useState('')
   const [version, setVersion] = useState(0)
 
   const items = useMemo(
@@ -54,7 +54,9 @@ export function UploadList({ scope, scopeId, label, hint, compact = false }) {
 
   const handleDownload = async (item) => {
     const ok = await downloadUpload(item.id, item.name)
-    if (!ok) setError('Không tìm thấy nội dung tệp trong bộ nhớ trình duyệt.')
+    if (!ok) {
+      notify.error('Không tìm thấy nội dung tệp trong bộ nhớ trình duyệt.')
+    }
   }
 
   if (items.length === 0) {
@@ -106,7 +108,6 @@ export function UploadList({ scope, scopeId, label, hint, compact = false }) {
         })}
       </ul>
       {hint && <p className="mt-1 text-[11px] text-[var(--color-muted)]">{hint}</p>}
-      {error && <p className="mt-1 text-[11px] text-red-600">{error}</p>}
     </div>
   )
 }
