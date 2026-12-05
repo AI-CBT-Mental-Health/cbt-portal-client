@@ -129,6 +129,20 @@ function sessionCard(sessionNumber) {
 }
 
 describe('CourseEditorModal — bỏ bộ chọn nguồn, giữ chọn module theo buổi', () => {
+  it('cho phép thêm buổi mới khi buổi cũ chưa có module và được giữ nguyên', async () => {
+    const legacy = makeCourse({
+      id: 'legacy',
+      sessions: makeCourse().sessions.map((s) => ({ ...s, moduleIds: [] })),
+    })
+    const save = show(legacy)
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm buổi' }))
+    fireEvent.change(screen.getByLabelText('Tiêu đề Buổi 4'), { target: { value: 'Buổi bổ sung' } })
+    selectModules(4, ['provider-m04'])
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() => expect(save).toHaveBeenCalled())
+    expect(save.mock.calls[0][0].sessions[0]).toEqual(legacy.sessions[0])
+    expect(save.mock.calls[0][0].sessions[3].moduleIds).toEqual(['provider-m04'])
+  })
   it('không render bộ chọn nguồn CBT (chương trình/buổi theo nguồn)', () => {
     show()
     expect(screen.queryByLabelText('Chương trình nguồn (VA MIRECC)')).not.toBeInTheDocument()
@@ -181,7 +195,10 @@ describe('CourseEditorModal — bỏ bộ chọn nguồn, giữ chọn module th
       expect(byNumber(3).moduleIds).toEqual(['provider-m05'])
       // Cùng ID dùng lại ở nhiều buổi — không bị rút gọn hay loại trùng.
       expect(byNumber(1).objectives).toContain('Nhận diện yếu tố văn hóa liên quan đến trị liệu')
-      expect(byNumber(1).agenda).toContainEqual({ item: 'Khám phá bối cảnh văn hóa', minutes: 0 })
+      expect(byNumber(1).agenda).toContainEqual({
+        item: 'Khám phá bối cảnh văn hóa',
+        minutes: expect.any(Number),
+      })
       expect(byNumber(1).moduleIds).toContain('provider-m04')
       expect(byNumber(2).moduleIds).toContain('provider-m04')
     },

@@ -415,27 +415,6 @@ export function LearningWorkspace({
           </div>
         </section>
       )}
-      {appointments.some((item) => item.status === 'cancelled') && (
-        <section
-          aria-label="Lịch hẹn đã hủy"
-          className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
-        >
-          <h3 className="font-semibold text-amber-900">Lịch hẹn đã hủy</h3>
-          <ul className="mt-2 space-y-2 text-sm text-amber-900">
-            {appointments
-              .filter((item) => item.status === 'cancelled')
-              .map((item) => (
-                <li key={item.id}>
-                  Buổi {item.sessionNumber}
-                  {item.scheduledAt
-                    ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
-                    : ''}{' '}
-                  — Đã hủy. Lịch này không còn diễn ra.
-                </li>
-              ))}
-          </ul>
-        </section>
-      )}
       {workspace && (
         <div className="course-study-layout">
           <CourseOutline

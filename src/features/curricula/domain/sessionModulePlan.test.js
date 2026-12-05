@@ -23,7 +23,8 @@ describe('updateSessionModules', () => {
       ...moduleById('provider-m04').agenda,
       ...moduleById('provider-m08').agenda,
     ])
-    expect(result.agenda.every((item) => item.minutes === 0)).toBe(true)
+    expect(result.agenda.every((item) => item.minutes > 0)).toBe(true)
+    expect(result.agenda.reduce((sum, item) => sum + item.minutes, 0)).toBe(50)
   })
 
   it('preserves custom and edited content while removing unchanged suggestions of removed modules', () => {

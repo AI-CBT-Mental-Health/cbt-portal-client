@@ -251,6 +251,17 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
   if (!draft) return null
 
   const isNew = course.id === '__new__'
+  const isUnchangedLegacySession = (session) => {
+    const original = course.sessions?.find((item) => item.number === session.number)
+    return (
+      !isNew &&
+      original &&
+      toModuleIds(original.moduleIds).length === 0 &&
+      JSON.stringify(
+        normalizeSession(original, session.number - 1, course.sessionDurationMin || 50),
+      ) === JSON.stringify(session)
+    )
+  }
 
   const update = (patch) => setDraft((d) => ({ ...d, ...patch }))
 
@@ -315,6 +326,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
     const missingModuleSessions = draft.sessions.filter(
       (s) =>
         !(s.locked || course.protectedSessionNumbers?.includes(s.number)) &&
+        !isUnchangedLegacySession(s) &&
         toModuleIds(s.moduleIds).length === 0,
     )
     if (missingModuleSessions.length > 0) {
@@ -772,6 +784,13 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                       Buổi {s.number} đã diễn ra hoặc đang có lịch hẹn — giữ nguyên lịch sử.
                     </p>
                   )}
+                  {isUnchangedLegacySession(s) && (
+                    <p className="mb-2 text-xs text-slate-500">
+                      Buổi {s.number} là dữ liệu cũ chưa gán module. Có thể giữ nguyên và thêm buổi
+                      mới; chỉ cần chọn module khi chỉnh sửa nội dung buổi này nếu buổi chưa bị
+                      khóa.
+                    </p>
+                  )}
                   <SessionEditCard
                     session={s}
                     isOpen={expanded === s.number}
@@ -971,6 +990,9 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
                 <legend className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)]">
                   <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
                   Chương trình phiên điều trị (agenda)
+                  <span className="block font-normal">
+                    Phút được gợi ý khi chọn module theo thời lượng buổi; có thể sửa lại.
+                  </span>
                 </legend>
                 <Button
                   variant="ghost"
