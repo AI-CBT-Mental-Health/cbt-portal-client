@@ -19,5 +19,12 @@ export function relatedWorksheetIds(catalog, curriculum, sessionNumber) {
   const worksheetIds = (catalog?.modules || [])
     .filter((module) => moduleIds.includes(module.id))
     .flatMap((module) => module.worksheetIds || [])
-  return [...new Set(worksheetIds.map((id) => HANDOUT_IDS[id] || id.replace(/^ws-/, '')))]
+  return [
+    ...new Set(
+      worksheetIds.map((id) => {
+        const providerId = id.replace(/^tw-/, 'ws-')
+        return HANDOUT_IDS[providerId] || providerId.replace(/^ws-/, '')
+      }),
+    ),
+  ]
 }

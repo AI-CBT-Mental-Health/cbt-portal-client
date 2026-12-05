@@ -44,6 +44,7 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('@/features/schedule/data/useSchedule', () => ({
   useScheduleSessions: () => ({ sessions: [], isLoading: false }),
+  useSession: () => ({ data: null }),
   useUpdateSession: () => ({ mutate: updateSession }),
   useDeleteSession: () => ({ mutate: deleteSession }),
   useCreateSession: () => ({ mutate: createSession }),
@@ -142,7 +143,6 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     fireEvent.click(screen.getAllByLabelText('Tạo buổi hẹn lúc 09:00')[0])
     await waitFor(() => expect(screen.getByText('Tạo phiên điều trị mới')).toBeTruthy())
 
-    fireEvent.change(screen.getByLabelText(/Tiêu đề/), { target: { value: 'Buổi tư vấn' } })
     fireEvent.click(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ }))
 
     expect(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ })).toBeDisabled()
@@ -160,7 +160,6 @@ describe('SchedulePage — bấm ô trống để tạo buổi hẹn', () => {
     await waitFor(() => expect(screen.getByRole('option', { name: /Minh Anh/ })).toBeTruthy())
     fireEvent.click(screen.getByRole('option', { name: /Minh Anh/ }))
 
-    fireEvent.change(screen.getByLabelText(/Tiêu đề/), { target: { value: 'Buổi tư vấn' } })
     fireEvent.click(screen.getByRole('button', { name: /Tạo phiên điều trị|Lưu/ }))
 
     expect(createSession).not.toHaveBeenCalled()

@@ -62,8 +62,9 @@ import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data
  * @property {string|null} respondedAt
  *
  * @typedef {Object} IntakeSummary
- * @property {number} phq9Score
- * @property {string} phq9Severity
+ * @property {number|null} phq9Score — NULL nếu bệnh nhân không làm bảng hỏi
+ *   PHQ-9 (luồng 5P chỉ dùng narrative). Không bao giờ coi null là 0.
+ * @property {string|null} phq9Severity — NULL khi không có điểm.
  * @property {boolean} phq9Crisis
  * @property {number|null} gad7Score
  * @property {string|null} broadGoal
@@ -71,6 +72,10 @@ import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data
  * @property {string|null} suitability
  * @property {string|null} ageGroup
  * @property {string|null} completedAt
+ * @property {object|null} formulation — bản nháp 5P do server sinh từ câu
+ *   chuyện: 5 nhóm yếu tố, `cbtHypothesis`, `riskAssessment` (level /
+ *   rationale / immediateDanger), `severity`, `missingInformation`.
+ * @property {string|null} intakeText
  *
  * @typedef {Object} ReviewRequestItem
  * @property {string} id
@@ -406,9 +411,11 @@ export function explainCreateError(err) {
 /**
  * Danh sách yêu cầu chờ supervisor duyệt — `GET /connection-requests/review`.
  *
- * Mỗi request kèm `intake` (tóm tắt PHQ-9 / GAD-7 / mục tiêu từ
- * `client_intakes`) để supervisor quyết định trên cơ sở hồ sơ lâm sàng,
- * không phải trên tên bác sĩ.
+ * Mỗi request kèm `intake` để supervisor quyết định trên cơ sở hồ sơ lâm sàng,
+ * không phải trên tên bác sĩ. `intake.formulation` là bản nháp 5P do server
+ * sinh từ câu chuyện của bệnh nhân; `phq9Score` / `phq9Severity` có thể
+ * `null` (bệnh nhân không làm bảng hỏi) — xem `features/connection-requests/
+ * domain/reviewRisk.js` cho cách tính cờ khủng hoảng từ cả hai nguồn.
  *
  * Cursor pagination — trả shape phẳng (`requests`) cho tiện.
  */

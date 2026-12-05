@@ -6,8 +6,9 @@
  *   ═══ PHẦN 1: Đăng ký qua UI (chỉ thao tác UI, KHÔNG seed) ═══
  *   1. Client mới truy cập `/register` → đăng ký tài khoản client.
  *   2. Client login thử → redirect `/client/dashboard`.
- *   3. Client mở `/client/intake` → trải qua 5-step wizard (consent + PHQ-9 +
- *      intake text + goals + suitability).
+ *   3. Client mở `/client/intake` → trải qua 4-step wizard (consent + câu
+ *      chuyện 5P + mục tiêu + suitability) → xem bản nháp 5P → bấm nút tới
+ *      `/client/counselors`.
  *   4. Client đến `/client/counselors` → danh sách ranked counselors.
  *   5. Client click counselor top match → `/client/counselors/:id`.
  *   6. Client mở modal "Yêu cầu kết nối" → gửi (chỉ xác nhận nguyện vọng;
@@ -30,7 +31,7 @@
  *
  * Lưu ý về timing:
  *   - WebSocket chat: cần đợi message round-trip ≤ 15s.
- *   - PHQ-9 POST: cần đợi BE score + redirect ≤ 30s.
+ *   - `POST /intake` (AI dựng bản nháp 5P): cần đợi bản nháp hiện ≤ 60s.
  *   - Counselor list: cần đợi BE rank + (optional) AI rationale ≤ 30s.
  */
 
@@ -45,7 +46,7 @@ test.describe('Full Flow E2E — Client + Counselor happy path', () => {
   // Tăng timeout cho toàn bộ describe (3 role x 5-10 step = ~5 phút).
   test.setTimeout(8 * 60 * 1000)
 
-  test('đăng ký 2 user qua UI → PHQ-9 → chat client ↔ counselor → AI chat', async ({
+  test('đăng ký 2 user qua UI → intake 5P → chat client ↔ counselor → AI chat', async ({
     page,
     registerPage,
     loginPage,
@@ -91,7 +92,7 @@ test.describe('Full Flow E2E — Client + Counselor happy path', () => {
     // await loginPage.goto()
     // await loginPage.login(clientUser.email, clientUser.password, 'client')
 
-    // ── 4. Onboarding — 5-step intake wizard (consent + PHQ-9 + ...) ──────
+    // ── 4. Onboarding — 4-step intake wizard (consent + câu chuyện + ...) ──
     await intakePage.goto()
     await stepShot(page, FLOW, '03-intake-step1-loaded')
 
@@ -101,38 +102,34 @@ test.describe('Full Flow E2E — Client + Counselor happy path', () => {
     await intakePage.clickBegin()
     await page.waitForTimeout(600) // animation
 
-    // Step 2: PHQ-9 (mild scores, Q9 = 0 để tránh crisis redirect)
-    const phqScores = [1, 1, 1, 1, 1, 1, 1, 1, 0] // tổng 8, severity mild
-    await intakePage.answerPhq9(phqScores)
-    await stepShot(page, FLOW, '05-intake-step2-phq9-answered')
-    await intakePage.next()
-
-    // Step 3: intake text + lifestyle
+    // Step 2: câu chuyện + câu hỏi an toàn + nhóm tuổi + lifestyle
     await intakePage.fillIntakeText(
       'Mình 28 tuổi, dạo này thường xuyên mất ngủ và lo lắng về công việc. ' +
         'Mình cảm thấy căng thẳng kéo dài 3 tháng nay, đôi khi có suy nghĩ tiêu cực.',
     )
+    await intakePage.pickSafetyAnswer('no')
+    await intakePage.pickAgeGroup('adult')
     await intakePage.pickLifestyle({
       sleep: 'fair',
       exercise: 'occasional',
       socialSupport: 'moderate',
     })
-    await stepShot(page, FLOW, '06-intake-step3-filled')
+    await stepShot(page, FLOW, '05-intake-step2-story-filled')
     await intakePage.next()
 
-    // Step 4: broad goal + operational goals
+    // Step 3: broad goal + operational goals
     await intakePage.fillBroadGoal('Mình muốn giảm lo lắng và ngủ ngon hơn trong 8 tuần tới.')
     await intakePage.pickOperationalGoals(2)
-    await stepShot(page, FLOW, '07-intake-step4-filled')
+    await stepShot(page, FLOW, '06-intake-step3-goals-filled')
     await intakePage.next()
 
-    // Step 5: suitability
+    // Step 4: suitability
     await intakePage.pickMotivation('Khá quyết tâm')
     await intakePage.pickTimeCommitment('Hằng tuần')
     await intakePage.pickSocialSupport('Gia đình, hoặc bạn thân')
-    await stepShot(page, FLOW, '08-intake-step5-filled')
+    await stepShot(page, FLOW, '07-intake-step4-suitability-filled')
 
-    // Finish → redirect /client/counselors
+    // Finish → bản nháp 5P → bấm nút tới /client/counselors
     await intakePage.finish({ flowName: FLOW })
 
     // ── 5. Counselors list ────────────────────────────────────────────────

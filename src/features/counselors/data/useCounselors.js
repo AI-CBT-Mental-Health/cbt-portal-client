@@ -96,14 +96,31 @@ export function useMyCounselorProfile() {
  * chỉ gửi nhu cầu lên và nhận về danh sách đã xếp hạng kèm `matchScore` +
  * `reasons`. `recommend=1` bật lý do bằng tiếng Việt có dấu.
  *
+ * ## Vì sao staff PHẢI gửi `clientId`
+ *
+ * BE đọc hồ sơ đánh giá từ `client_intakes` theo `targetClientId`. Với role
+ * `client`, đó là chính họ. Với staff (supervisor/admin/therapist), server
+ * dùng `?clientId=` — nếu FE không gửi, server đọc intake của CHÍNH NHÂN VIÊN
+ * (thường không có) → xếp hạng vô nghĩa. Vì vậy hook này phải nhận
+ * `clientId` cho mọi lần gọi từ màn hình staff.
+ *
+ * ## Vì sao KHÔNG gửi `phq9Score` / `gad7Score`
+ *
+ * Luồng ghép chuyển sang 5P: server tự đọc `formulation` (bản nháp 5P do AI
+ * sinh từ câu chuyện) rồi chấm điểm theo đó. Điểm PHQ-9 là thứ *client tự
+ * khai* — gửi nó lên làm căn cứ xếp hạng là để client tự chọn bác sĩ. Thang
+ * điểm cũ vẫn được truyền cho phía client dùng để hiển thị, nhưng KHÔNG
+ * phải căn cứ ghép.
+ *
  * @param {{
- *   phq9Score?: number, crisis?: boolean, populations?: string[],
+ *   clientId?: string, phq9Score?: number, crisis?: boolean, populations?: string[],
  *   specialtyNeeded?: string[], preferredFormat?: string,
  *   intakeText?: string, ageGroup?: string, limit?: number, recommend?: boolean,
  * }} needs
  */
 export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
   const {
+    clientId,
     phq9Score,
     crisis,
     populations,
@@ -120,6 +137,7 @@ export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
     queryFn: () =>
       apiFetch(`${RESOURCE}/match/ranked`, {
         params: {
+          clientId,
           phq9Score,
           crisis,
           populations: populations?.length ? populations.join(',') : undefined,

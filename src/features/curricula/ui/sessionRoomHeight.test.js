@@ -86,7 +86,7 @@ describe('khung hội thoại trong phòng phiên — chiều cao', () => {
     expect(block).toBeTruthy()
     expect(block).toMatch(/align-items:\s*stretch/)
     expect(block).toMatch(/min-height:\s*0/)
-    expect(block).toMatch(/flex:\s*1/)
+    expect(block).toMatch(/flex:\s*1 0 auto/)
   })
 
   it('vùng chứa bài học cũng phải cao đầy trong chế độ phòng phiên', () => {

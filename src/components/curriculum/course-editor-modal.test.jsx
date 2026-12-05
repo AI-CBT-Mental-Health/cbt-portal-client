@@ -97,6 +97,8 @@ function titleAllSessions(count = 3) {
 function selectModules(sessionNumber, moduleIds) {
   const wanted = moduleIds.map((id) => Number(id.replace('provider-m', '')))
   const card = sessionCard(sessionNumber)
+  const expand = within(card).queryByRole('button', { name: 'Mở rộng' })
+  if (expand) fireEvent.click(expand)
 
   // 1. Bỏ chọn module không còn nằm trong danh sách mới.
   for (const removeButton of within(card).queryAllByRole('button', { name: /^Bỏ Module \d+$/ })) {
@@ -110,7 +112,7 @@ function selectModules(sessionNumber, moduleIds) {
     (moduleNumber) => !within(card).queryByRole('button', { name: `Bỏ Module ${moduleNumber}` }),
   )
   if (missing.length) {
-    fireEvent.click(within(card).getByRole('button', { name: /Chọn module CBT/ }))
+    fireEvent.click(within(card).getByRole('button', { name: /Chọn nội dung can thiệp CBT/ }))
     for (const moduleNumber of missing) {
       const checkbox = screen.getByRole('checkbox', {
         name: new RegExp(`^Module ${moduleNumber}:`),
@@ -136,10 +138,20 @@ describe('CourseEditorModal — bỏ bộ chọn nguồn, giữ chọn module th
     expect(screen.queryByRole('button', { name: /Áp dụng toàn bộ/ })).not.toBeInTheDocument()
   })
 
-  it('vẫn hiện bộ chọn module riêng cho từng buổi', () => {
+  it('chỉ hiện module của buổi đang mở rộng', () => {
     show()
-    expect(screen.getAllByRole('button', { name: /Chọn module CBT/ })).toHaveLength(3)
-    expect(screen.getAllByText('Module CBT trong buổi này')).toHaveLength(3)
+    const card = sessionCard(2)
+    expect(within(card).queryByText('Module CBT trong buổi này')).not.toBeInTheDocument()
+    fireEvent.click(within(card).getByRole('button', { name: 'Mở rộng' }))
+    expect(within(card).getByText('Module CBT trong buổi này')).toBeInTheDocument()
+    fireEvent.click(within(card).getByRole('button', { name: 'Thu gọn' }))
+    expect(within(card).queryByText('Module CBT trong buổi này')).not.toBeInTheDocument()
+  })
+
+  it('đánh dấu trường tên chương trình và tiêu đề buổi là bắt buộc', () => {
+    show()
+    expect(screen.getByLabelText(/Tên chương trình điều trị/)).toBeRequired()
+    expect(screen.getByLabelText('Tiêu đề Buổi 1')).toBeRequired()
   })
 
   it(

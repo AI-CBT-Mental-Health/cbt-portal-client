@@ -17,7 +17,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useCbtReference } from '../data/useCbtReference'
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
-import { withoutBookPages } from '../domain/bookDisplay'
 import { relatedWorksheetIds } from '../domain/relatedWorksheets'
 import { buildWorksheetSnapshot } from '../domain/worksheetAssignment'
 
@@ -56,6 +55,7 @@ import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useCreateThread } from '@/features/chat/data/useChatSocket'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
+import { WorksheetLibrary } from '@/features/handouts/ui/WorksheetLibrary'
 import { AppointmentResponse } from '@/features/schedule/ui/AppointmentResponse'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { useAuthStore } from '@/stores/authStore'
@@ -841,7 +841,7 @@ export function LearningWorkspace({
                                 if (!assigning) setComposing(open)
                               }}
                             >
-                              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
+                              <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-4xl">
                                 <DialogHeader>
                                   <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
                                   <DialogDescription>
@@ -878,12 +878,7 @@ export function LearningWorkspace({
                                     viết bài nộp tệp. Hạn nộp tính đến 23:59 ngày đã chọn (giờ Việt
                                     Nam).
                                   </p>
-                                  {/**
-                                   * Catalog worksheet giáo trình — nguồn duy nhất, không hardcode
-                                   * danh sách. Chọn một worksheet sẽ điền sẵn tên + hướng dẫn và
-                                   * lưu kèm ảnh chụp (snapshot) để bài nộp luôn truy được về đúng
-                                   * worksheet đã giao.
-                                   */}
+                                  {/* Store the selected worksheet snapshot with the assignment. */}
                                   <div className="space-y-2">
                                     <p className="text-sm font-medium">Worksheet giáo trình</p>
                                     <Button
@@ -908,46 +903,15 @@ export function LearningWorkspace({
                                         nộp tệp.
                                       </p>
                                     ) : (
-                                      <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-slate-200 p-2">
-                                        {visibleHandouts.map((handout) => {
-                                          const isSelected = handout.id === selectedHandoutId
-                                          const hasFields = Boolean(buildWorksheetSnapshot(handout))
-                                          return (
-                                            <button
-                                              key={handout.id}
-                                              type="button"
-                                              aria-pressed={isSelected}
-                                              onClick={() => {
-                                                setSelectedHandoutId(isSelected ? '' : handout.id)
-                                                const snapshot = buildWorksheetSnapshot(handout)
-                                                if (snapshot) {
-                                                  setWorksheetTitle(handout.title)
-                                                  setWorksheetDescription(handout.description || '')
-                                                }
-                                              }}
-                                              className={`w-full rounded-md border p-3 text-left transition-colors ${
-                                                isSelected
-                                                  ? 'border-brand-600 bg-brand-50'
-                                                  : 'border-slate-200 bg-white hover:bg-slate-50'
-                                              }`}
-                                            >
-                                              <span className="block text-sm font-medium text-slate-900">
-                                                {handout.title}
-                                              </span>
-                                              {handout.source && (
-                                                <span className="mt-1 block text-xs text-slate-500">
-                                                  Nguồn: {withoutBookPages(handout.source)}
-                                                </span>
-                                              )}
-                                              {!hasFields && (
-                                                <span className="mt-1 block text-xs text-amber-700">
-                                                  Chưa có câu hỏi — bài nộp sẽ là tệp.
-                                                </span>
-                                              )}
-                                            </button>
-                                          )
-                                        })}
-                                      </div>
+                                      <WorksheetLibrary
+                                        items={visibleHandouts}
+                                        selectedId={selectedHandoutId}
+                                        onSelect={(handout) => {
+                                          setSelectedHandoutId(handout.id)
+                                          setWorksheetTitle(handout.title)
+                                          setWorksheetDescription(handout.description || '')
+                                        }}
+                                      />
                                     )}
                                     {selectedHandoutId && (
                                       <button

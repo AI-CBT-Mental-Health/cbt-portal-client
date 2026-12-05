@@ -3,122 +3,160 @@ import { useNavigate } from 'react-router-dom'
 
 import { useToastStore } from '@/app/providers/toastStore'
 import { Button } from '@/components/ui/button'
-import { useScorePhq9 } from '@/features/clinical/data/useClinical'
 import { useSubmitIntake } from '@/features/intake/data/useIntake'
 import {
   STEPS,
   TOTAL_STEPS,
-  buildIntakeContext,
   buildSubmitPayload,
   canProceed,
   createInitialIntake,
-  isCrisisResult,
+  hasImmediateDanger,
+  isUrgentRisk,
 } from '@/features/intake/domain/intakeFlow'
 import { ConsentStep } from '@/features/intake/ui/ConsentStep'
+import { FormulationDraft } from '@/features/intake/ui/FormulationDraft'
 import { GoalsStep } from '@/features/intake/ui/GoalsStep'
 import { IntakeProgress } from '@/features/intake/ui/IntakeProgress'
-import { Phq9Step } from '@/features/intake/ui/Phq9Step'
 import { StoryStep } from '@/features/intake/ui/StoryStep'
 import { SuitabilityStep } from '@/features/intake/ui/SuitabilityStep'
+import { UrgentHelpNotice } from '@/features/intake/ui/UrgentHelpNotice'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 
 /**
- * @file ClientIntakePage - 5-step intake wizard with a PHQ-9 hard block.
+ * @file ClientIntakePage — wizard đánh giá ban đầu 4 bước theo mô hình 5P.
  *
- * Steps: consent, PHQ-9, story + lifestyle, goals, suitability.
+ * Steps: consent, story (câu chuyện + an toàn + tuổi + nhịp sống), goals,
+ * suitability.
  *
- * Hard block: a saved PHQ-9 result with item 9 > 0 or a score >= 15 redirects
- * to /client/crisis-support. The decision is made from the server response of
- * `POST /clients/:id/phq9/score`, so a crisis record always exists before the
- * user is moved away; scoring on the client alone could be bypassed by editing
- * state and would leave the clinician with no trace.
+ * Không có bảng hỏi PHQ-9 bắt buộc nữa: client kể câu chuyện bằng lời, AI
+ * tạo bản nháp 5P, bản nháp được hiện cho họ xem trước khi họ bấm nút tới
+ * `/client/counselors`.
+ *
+ * Rủi ro: mức rủi ro và nguy hiểm tức thì KHÔNG chặn chăm sóc. Người dùng
+ * vẫn hoàn tất đánh giá, vẫn xem bản nháp, vẫn tới trang tham vấn viên —
+ * chỉ kèm thêm cảnh báo hỗ trợ khẩn cấp.
  */
 export function ClientIntakePage() {
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
-  const scorePhq9Mutation = useScorePhq9()
   const submitIntakeMutation = useSubmitIntake()
   const topRef = useRef(null)
+  const draftHeadingRef = useRef(null)
+  /** Chống double-submit — ref, không phải state, để chặn ngay lập tức. */
+  const submittingRef = useRef(false)
   const [step, setStep] = useState(1)
   const [data, setData] = useState(createInitialIntake)
+  /** `null` = chưa nộp; object = bản nháp 5P từ server (có thể rỗng). */
+  const [draft, setDraft] = useState(null)
+  /** Đã nộp thành công → chuyển sang màn hình bản nháp. */
+  const [submitted, setSubmitted] = useState(false)
 
   useEffect(() => {
-    topRef.current?.scrollIntoView({ block: 'start' })
+    // `scrollIntoView` không tồn tại trong môi trường test (jsdom).
+    topRef.current?.scrollIntoView?.({ block: 'start' })
   }, [step])
 
-  const updateData = (patch) => setData((d) => ({ ...d, ...patch }))
-  const setAnswer = (id, value) =>
-    setData((d) => ({ ...d, phqAnswers: { ...d.phqAnswers, [id]: value } }))
+  // Chuyển sang màn hình bản nháp: wizard bị tháo khỏi DOM nên focus rơi về
+  // <body> — người dùng bàn phím sẽ phải Tab lại từ đầu trang, và trình đọc
+  // màn hình không thông báo gì về màn hình mới. Đưa focus về tiêu đề.
+  useEffect(() => {
+    if (!submitted) return
+    draftHeadingRef.current?.focus()
+    topRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [submitted])
 
-  const isBusy = scorePhq9Mutation.isPending || submitIntakeMutation.isPending
+  const updateData = (patch) => setData((d) => ({ ...d, ...patch }))
+
+  const isBusy = submitIntakeMutation.isPending
   const proceedable = canProceed(step, data)
 
-  /**
-   * Saves the PHQ-9 and decides whether the user may continue. A failed save
-   * blocks the step: without a stored score every later recommendation lacks
-   * clinical grounding.
-   *
-   * @returns {Promise<{ok: true, result: object}|{ok: false}>}
-   */
-  const scorePhq9 = async () => {
-    try {
-      const result = await scorePhq9Mutation.mutateAsync({ answers: data.phqAnswers })
-      if (isCrisisResult(result)) {
-        push('error', 'Phát hiện dấu hiệu khủng hoảng. Chuyển sang trang hỗ trợ khẩn cấp.')
-        navigate('/client/crisis-support', { state: { phqResult: result, fromIntake: true } })
-        return { ok: false }
-      }
-      return { ok: true, result }
-    } catch (err) {
-      push('error', err?.message || 'Không lưu được kết quả PHQ-9. Vui lòng thử lại.')
-      return { ok: false }
-    }
-  }
+  // Nguy hiểm tức thì từ câu trả lời của người dùng (chưa cần server).
+  const dangerFromAnswer = hasImmediateDanger(null, data.safetyAnswer)
+  // Nguy hiểm tức thì do server đánh giá trong bản nháp 5P.
+  const dangerFromDraft = hasImmediateDanger(draft)
+  const urgent = dangerFromAnswer || dangerFromDraft || isUrgentRisk(draft)
 
-  const next = async () => {
-    if (step === 2) {
-      const scored = await scorePhq9()
-      if (scored.ok) setStep(3)
-      return
-    }
-    setStep((s) => Math.min(s + 1, TOTAL_STEPS))
-  }
-
+  const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS))
   const prev = () => setStep((s) => Math.max(s - 1, 1))
 
   const finish = async () => {
-    const scored = await scorePhq9()
-    if (!scored.ok) return
-
-    // The `client_intakes` row is what the matcher and the supervisor read, so
-    // it must be saved before leaving; otherwise /client/counselors would show
-    // generic suggestions.
+    // Chặn double-submit bằng ref, không dựa vào `isPending`: `isPending` chỉ
+    // đổi sau re-render, nên hai lần bấm nhanh sẽ gọi `POST /intake` hai
+    // lần (tốn hai lượt gọi AI, và response về sau có thể ghi đè bản nháp
+    // đang hiển thị bằng kết quả cũ hơn).
+    if (submittingRef.current) return
+    submittingRef.current = true
     try {
-      await submitIntakeMutation.mutateAsync(buildSubmitPayload(data))
+      const response = await submitIntakeMutation.mutateAsync(buildSubmitPayload(data))
+      setDraft(response?.intake?.formulation ?? null)
+      setSubmitted(true)
     } catch (err) {
       push('error', err?.message || 'Không lưu được kết quả đánh giá. Vui lòng thử lại.')
       return
+    } finally {
+      submittingRef.current = false
     }
+    push('success', 'Đã hoàn thành đánh giá!')
+  }
 
-    const intakeContext = buildIntakeContext(data, scored.result)
-    // Display cache only: a reload reads `/intake` from the database.
-    try {
-      sessionStorage.setItem('cbt-intake-context', JSON.stringify(intakeContext))
-    } catch {
-      // Storage may be full or blocked; the saved data is unaffected.
-    }
-    push('success', 'Hoàn thành đánh giá!')
-    navigate('/client/counselors', { state: intakeContext })
+  const gotoCounselors = () => {
+    // KHÔNG truyền narrative/formulation qua router state: server đã lưu đầy
+    // đủ, và `location.state` là dữ liệu không tin cậy khi render lại.
+    navigate('/client/counselors')
+  }
+
+  // Sau khi submit thành công: hiện bản nháp 5P, KHÔNG tự chuyển trang.
+  if (submitted) {
+    return (
+      <div
+        ref={draftHeadingRef}
+        tabIndex={-1}
+        data-testid="intake-draft"
+        className="mx-auto max-w-2xl scroll-mt-4 space-y-8 pb-6 focus:outline-none"
+      >
+        <ClientPageHeader
+          title="Cảm ơn bạn đã kể"
+          description="Dưới đây là bản nháp AI tổng hợp từ câu chuyện của bạn."
+        />
+
+        {urgent ? <UrgentHelpNotice /> : null}
+
+        <FormulationDraft formulation={draft} />
+
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="brand"
+            onClick={gotoCounselors}
+            className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
+          >
+            Xem tham vấn viên được đề xuất
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSubmitted(false)
+              setDraft(null)
+              submitIntakeMutation.reset()
+            }}
+            className="min-h-11 rounded-full px-6 text-[17px] font-semibold text-brand-700 hover:bg-slate-100"
+          >
+            Quay lại chỉnh sửa
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div ref={topRef} className="mx-auto max-w-2xl scroll-mt-4 space-y-8 pb-6">
       <ClientPageHeader
         title="Một khởi đầu nhỏ cho điều bạn đang mang"
-        description="Năm phần, khoảng năm phút. Mỗi câu trả lời giúp hệ thống tìm người đồng hành phù hợp với bạn."
+        description="Bốn phần, khoảng năm phút. Câu chuyện của bạn là điều quan trọng nhất ở đây."
       />
 
       <IntakeProgress step={step} steps={STEPS} />
+
+      {dangerFromAnswer ? <UrgentHelpNotice /> : null}
 
       <div key={step} className="ed-rise">
         {step === 1 && (
@@ -128,17 +166,20 @@ export function ClientIntakePage() {
             onBegin={next}
           />
         )}
-        {step === 2 && <Phq9Step answers={data.phqAnswers} onAnswer={setAnswer} />}
-        {step === 3 && (
+        {step === 2 && (
           <StoryStep
             intakeText={data.intakeText}
             lifestyle={data.lifestyle}
             onIntakeTextChange={(intakeText) => updateData({ intakeText })}
             onLifestyleChange={(lifestyle) => updateData({ lifestyle })}
+            safetyAnswer={data.safetyAnswer}
+            ageGroup={data.ageGroup}
+            onSafetyAnswerChange={(safetyAnswer) => updateData({ safetyAnswer })}
+            onAgeGroupChange={(ageGroup) => updateData({ ageGroup })}
           />
         )}
-        {step === 4 && <GoalsStep goals={data.goals} onChange={(goals) => updateData({ goals })} />}
-        {step === 5 && (
+        {step === 3 && <GoalsStep goals={data.goals} onChange={(goals) => updateData({ goals })} />}
+        {step === 4 && (
           <SuitabilityStep
             suitability={data.suitability}
             onChange={(suitability) => updateData({ suitability })}
@@ -167,11 +208,7 @@ export function ClientIntakePage() {
               disabled={!proceedable || isBusy}
               className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
             >
-              {scorePhq9Mutation.isPending
-                ? 'Đang lưu…'
-                : proceedable
-                  ? 'Tiếp tục'
-                  : 'Hoàn thành phần này'}
+              {proceedable ? 'Tiếp tục' : 'Hoàn thành phần này'}
             </Button>
           ) : (
             <Button
@@ -180,7 +217,7 @@ export function ClientIntakePage() {
               disabled={!proceedable || isBusy}
               className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
             >
-              {isBusy ? 'Đang hoàn tất…' : 'Hoàn thành & gặp tham vấn viên'}
+              {isBusy ? 'Đang hoàn tất…' : 'Hoàn thành đánh giá'}
             </Button>
           )}
         </nav>

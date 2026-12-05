@@ -443,15 +443,25 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
         </div>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
+          <p className="text-xs text-slate-500">
+            <span className="text-red-600" aria-hidden="true">
+              *
+            </span>{' '}
+            Trường bắt buộc.
+          </p>
           {/* 1. Tên + 2. Mục tiêu lâm sàng */}
           <section className="space-y-3">
             <h4 className="text-sm font-bold text-[var(--color-muted)]">Chương trình điều trị</h4>
             <div className="space-y-1.5">
               <label htmlFor={`${baseId}-name`} className="text-sm font-medium">
-                Tên chương trình điều trị
+                Tên chương trình điều trị{' '}
+                <span className="text-red-600" aria-hidden="true">
+                  *
+                </span>
               </label>
               <Input
                 id={`${baseId}-name`}
+                required
                 value={draft.title}
                 onChange={(e) => update({ title: e.target.value })}
                 placeholder="VD: CBT cho trầm cảm cấp độ trung bình"
@@ -472,10 +482,14 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <label htmlFor={`${baseId}-count`} className="text-sm font-medium">
-                  Số buổi
+                  Số buổi{' '}
+                  <span className="text-red-600" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <Input
                   id={`${baseId}-count`}
+                  required
                   type="number"
                   min={1}
                   max={20}
@@ -485,10 +499,14 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               </div>
               <div className="space-y-1.5">
                 <label htmlFor={`${baseId}-duration`} className="text-sm font-medium">
-                  Phút / buổi
+                  Phút / buổi{' '}
+                  <span className="text-red-600" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <Input
                   id={`${baseId}-duration`}
+                  required
                   type="number"
                   min={15}
                   max={180}
@@ -756,8 +774,8 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
                   )}
                   <SessionEditCard
                     session={s}
-                    isOpen={expanded === i}
-                    onToggle={() => setExpanded(expanded === i ? null : i)}
+                    isOpen={expanded === s.number}
+                    onToggle={() => setExpanded(expanded === s.number ? null : s.number)}
                     onChange={(patch) => updateSession(i, patch)}
                     onRemove={() => {
                       if (s.locked || course.protectedSessionNumbers?.includes(s.number)) return
@@ -814,7 +832,11 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
           {session.number}
         </div>
+        <span className="text-red-600" aria-hidden="true">
+          *
+        </span>
         <Input
+          required
           value={session.title}
           onChange={(e) => onChange({ title: e.target.value })}
           placeholder={`Tiêu đề Buổi ${session.number}...`}
@@ -856,12 +878,21 @@ function SessionEditCard({ session, isOpen, onToggle, onChange, onRemove, canRem
         </Button>
       </div>
 
-      <div className="border-t p-3">
-        <SessionModuleSelect
-          value={session.moduleIds || []}
-          onChange={(moduleIds) => onChange(updateSessionModules(session, moduleIds))}
-        />
-      </div>
+      {isOpen && (
+        <div className="border-t p-3">
+          <p className="mb-2 text-xs text-slate-500">
+            Nội dung can thiệp CBT{' '}
+            <span className="text-red-600" aria-hidden="true">
+              *
+            </span>
+            <span className="sr-only"> (bắt buộc)</span> — chọn ít nhất một module.
+          </p>
+          <SessionModuleSelect
+            value={session.moduleIds || []}
+            onChange={(moduleIds) => onChange(updateSessionModules(session, moduleIds))}
+          />
+        </div>
+      )}
       {isOpen && (
         <Tabs defaultValue="plan" className="border-t bg-brand-50/20 p-3">
           <TabsList className="mb-3">

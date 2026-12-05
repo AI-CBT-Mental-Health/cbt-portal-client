@@ -91,12 +91,12 @@ export function SessionModuleSelect({ value = [], onChange, disabled = false }) 
               variant="outline"
               disabled={disabled}
               ref={triggerRef}
-              aria-label="Chọn module CBT"
+              aria-label="Chọn nội dung can thiệp CBT"
               aria-describedby={`${id}-help ${id}-selection`}
               className="h-auto min-h-10 w-full justify-between gap-3 text-left"
             >
               <span id={`${id}-selection`} aria-live="polite">
-                {selected.size ? `${selected.size} module đã chọn` : 'Chọn module CBT từ sách'}
+                {selected.size ? `${selected.size} module đã chọn` : 'Chọn nội dung can thiệp CBT'}
               </span>
               <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Button>

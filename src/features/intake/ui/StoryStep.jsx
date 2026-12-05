@@ -1,3 +1,5 @@
+import { INTAKE_TEXT_MAX } from '../domain/intakeFlow'
+
 import { OptionList } from './OptionList'
 import { StepHeading } from './StepHeading'
 
@@ -21,6 +23,20 @@ const SOCIAL = [
   { value: 'weak', label: 'Yếu, hoặc rất ít', desc: 'Phần lớn thời gian là một mình' },
 ]
 
+/** Câu hỏi nguy hiểm tức thì — câu hỏi trực tiếp, không mời nhẹ. */
+const SAFETY_OPTIONS = [
+  { value: 'no', label: 'Không', desc: 'Mình không nghĩ đến việc làm hại mình' },
+  { value: 'yes', label: 'Có', desc: 'Mình đang nghĩ tới việc làm hại mình' },
+  { value: 'unsure', label: 'Không chắc', desc: 'Mình không chắc, có lúc lại nghĩ tới' },
+]
+
+/** Nhóm tuổi — ảnh hưởng tới cách bài học và chuyên môn được đề xuất. */
+const AGE_OPTIONS = [
+  { value: 'adolescent', label: 'Vị thành niên', desc: 'Dưới 18 tuổi' },
+  { value: 'adult', label: 'Người lớn', desc: 'Từ 18 đến dưới 65 tuổi' },
+  { value: 'older', label: 'Cao tuổi', desc: 'Từ 65 tuổi trở lên' },
+]
+
 function LifestyleGroup({ label, helper, options, value, onChange }) {
   return (
     <div className="space-y-2">
@@ -39,8 +55,22 @@ function LifestyleGroup({ label, helper, options, value, onChange }) {
   )
 }
 
-/** Step 3: the free-text story plus three optional lifestyle answers. */
-export function StoryStep({ intakeText, lifestyle, onIntakeTextChange, onLifestyleChange }) {
+/**
+ * Step 2: câu chuyện tự do, câu hỏi an toàn, nhóm tuổi và nhịp sống.
+ *
+ * Câu chuyện KHÔNG chỉ tham vấn viên được đọc: nó được gửi tới nhà cung cấp
+ * AI để tạo bản nháp 5P, và chuyên gia có thẩm quyền sẽ xem lại.
+ */
+export function StoryStep({
+  intakeText,
+  lifestyle,
+  onIntakeTextChange,
+  onLifestyleChange,
+  safetyAnswer,
+  ageGroup,
+  onSafetyAnswerChange,
+  onAgeGroupChange,
+}) {
   const charCount = intakeText.trim().length
   const set = (key) => (value) => onLifestyleChange({ ...lifestyle, [key]: value })
 
@@ -48,7 +78,7 @@ export function StoryStep({ intakeText, lifestyle, onIntakeTextChange, onLifesty
     <div className="space-y-8">
       <StepHeading
         title="Bạn đang mang điều gì nặng nhất?"
-        description="Viết như đang kể cho một người bạn. Không cần văn vẻ, chỉ cần thật. Chỉ tham vấn viên bạn chọn mới đọc được."
+        description="Viết như đang kể cho một người bạn. Không cần văn vẻ, chỉ cần thật. Nội dung này được gửi tới nhà cung cấp AI để tạo bản nháp 5P, và chuyên gia có thẩm quyền sẽ xem lại trước khi gặp bạn."
       />
 
       <div>
@@ -56,7 +86,7 @@ export function StoryStep({ intakeText, lifestyle, onIntakeTextChange, onLifesty
           htmlFor="intake-description"
           className="mb-2 block px-1 text-sm font-semibold text-slate-700"
         >
-          Mô tả tự do
+          Mô tả tự do <span className="text-rose-600">*</span>
         </label>
         <Textarea
           id="intake-description"
@@ -64,13 +94,58 @@ export function StoryStep({ intakeText, lifestyle, onIntakeTextChange, onLifesty
           onChange={(e) => onIntakeTextChange(e.target.value)}
           placeholder="Mình cảm thấy..."
           rows={6}
+          maxLength={INTAKE_TEXT_MAX}
+          aria-required="true"
+          aria-describedby="intake-description-help"
           className="cbt-surface w-full resize-none px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400"
         />
-        <div className="mt-2 flex items-baseline justify-between px-1 text-sm text-slate-600">
+        <div
+          id="intake-description-help"
+          className="mt-2 flex items-baseline justify-between px-1 text-sm text-slate-600"
+        >
           <span>Càng cụ thể càng tốt: thời gian, tình huống, cảm xúc.</span>
-          <span className="tabular-nums">{charCount} ký tự</span>
+          <span className="tabular-nums">
+            {charCount}/{INTAKE_TEXT_MAX} ký tự
+          </span>
         </div>
       </div>
+
+      <section className="space-y-2">
+        <div className="px-1">
+          <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">
+            Ngay lúc này, bạn có đang ở trong nguy hiểm tức thì không?
+          </h3>
+          <p className="text-sm text-slate-600">
+            Chúng tôi hỏi để biết bạn có cần hỗ trợ khẩn cấp ngay. Trả lời "Có" không ngăn bạn tiếp
+            tục nhận chăm sóc.
+          </p>
+        </div>
+        <OptionList
+          label="An toàn tức thì"
+          testId="safety-options"
+          options={SAFETY_OPTIONS}
+          isSelected={(o) => safetyAnswer === o.value}
+          onSelect={(o) => onSafetyAnswerChange(o.value)}
+        />
+      </section>
+
+      <section className="space-y-2">
+        <div className="px-1">
+          <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">
+            Bạn thuộc nhóm tuổi nào?
+          </h3>
+          <p className="text-sm text-slate-600">
+            Điều này giúp chọn chuyên môn và cách hỗ trợ phù hợp hơn.
+          </p>
+        </div>
+        <OptionList
+          label="Nhóm tuổi"
+          testId="age-options"
+          options={AGE_OPTIONS}
+          isSelected={(o) => ageGroup === o.value}
+          onSelect={(o) => onAgeGroupChange(o.value)}
+        />
+      </section>
 
       <div className="space-y-8">
         <LifestyleGroup

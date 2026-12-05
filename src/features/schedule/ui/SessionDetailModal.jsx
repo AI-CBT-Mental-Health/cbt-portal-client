@@ -29,11 +29,7 @@ import { Link } from 'react-router-dom'
 import { ClientPickerField } from './ClientPickerField'
 import { RecurringRuleEditor } from './RecurringRuleEditor'
 
-import { PresetField } from '@/components/curriculum/preset-field'
-import {
-  SessionModuleSelect,
-  SessionModuleList,
-} from '@/components/curriculum/session-module-select'
+import { SessionModuleList } from '@/components/curriculum/session-module-select'
 import {
   Accordion,
   AccordionContent,
@@ -56,7 +52,6 @@ import {
 } from '@/components/ui/select'
 import { clientDisplayName } from '@/core/format/displayIdentity'
 import { apiFetch } from '@/core/http/httpClient'
-import { CBT_REFERENCE_CATALOG } from '@/features/curricula/data/cbtReferenceCatalog'
 import { useCurricula } from '@/features/curricula/data/useCurricula'
 import { formatVietnamese, formatTime } from '@/features/schedule/domain/calendarUtils'
 import {
@@ -109,7 +104,6 @@ export function SessionDetailModal({
 }) {
   const [mode, setMode] = useState('read')
   const [draft, setDraft] = useState(session)
-  const [titleError, setTitleError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [clientError, setClientError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -152,7 +146,6 @@ export function SessionDetailModal({
     if (session) {
       setDraft({ ...session })
       setMode(isCreating ? 'edit' : 'read')
-      setTitleError('')
       setSaveError('')
       setClientError('')
       setIsSaving(false)
@@ -170,8 +163,11 @@ export function SessionDetailModal({
    */
   const handleSave = async () => {
     if (isSaving) return
-    if (!draft.title || !draft.title.trim()) {
-      setTitleError('Vui lòng nhập tiêu đề phiên điều trị.')
+    const plannedSession = findCurriculumForSession(draft, curriculaData)?.sessions?.find(
+      (item) => item.number === draft.sessionNumber,
+    )
+    if (!plannedSession) {
+      setSaveError('Vui lòng chọn buổi điều trị trong chương trình của khách hàng.')
       return
     }
 
@@ -215,12 +211,11 @@ export function SessionDetailModal({
     try {
       await onSave?.({
         ...draft,
-        moduleIds:
-          draft.moduleIds ??
-          findCurriculumForSession(draft, curriculaData)?.sessions?.find(
-            (item) => item.number === (draft.sessionNumber || 1),
-          )?.moduleIds ??
-          [],
+        ...(isCreating ||
+        draft.courseId !== session.courseId ||
+        draft.sessionNumber !== session.sessionNumber
+          ? { title: plannedSession.title, moduleIds: plannedSession.moduleIds || [] }
+          : {}),
       })
       setMode('read')
     } catch (err) {
@@ -262,12 +257,12 @@ export function SessionDetailModal({
   const linkedSession = findCurriculumForSession(draft, curriculaData)
   // Chi tiết phiên điều trị tương ứng sessionNumber, để xem trước tài liệu.
   const linkedSessionDetail = linkedSession
-    ? (linkedSession.sessions || []).find((s) => s.number === (draft.sessionNumber || 1))
+    ? (linkedSession.sessions || []).find((s) => s.number === draft.sessionNumber)
     : null
   // Ở chế độ đọc, session chưa bị sửa nên tra theo bản gốc.
   const readCurriculum = findCurriculumForSession(session, curriculaData)
   const readPreview = readCurriculum
-    ? (readCurriculum.sessions || []).find((s) => s.number === (session.sessionNumber || 1))
+    ? (readCurriculum.sessions || []).find((s) => s.number === session.sessionNumber)
     : null
 
   const dateValue = draft.scheduledAt ? draft.scheduledAt.split('T')[0] : ''
@@ -358,9 +353,9 @@ export function SessionDetailModal({
                 />
                 {readPreview && <SessionPreview session={readPreview} />}
 
-                {session.clientId && session.courseId ? (
+                {session.clientId && session.courseId && session.sessionNumber != null ? (
                   <Link
-                    to={`/therapist/clients/${encodeURIComponent(session.clientId)}/courses/${encodeURIComponent(session.courseId)}?sessionNumber=${session.sessionNumber || 1}&appointmentId=${encodeURIComponent(session.id)}`}
+                    to={`/therapist/clients/${encodeURIComponent(session.clientId)}/courses/${encodeURIComponent(session.courseId)}?sessionNumber=${session.sessionNumber}&appointmentId=${encodeURIComponent(session.id)}`}
                     onClick={onClose}
                     className="flex items-center gap-3 rounded-2xl bg-brand-50 p-4 text-brand-800 hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                   >
@@ -371,7 +366,7 @@ export function SessionDetailModal({
                       </span>
                       <span className="mt-1 block text-xs">
                         {readCurriculum?.title || 'Chương trình điều trị'} · Buổi{' '}
-                        {session.sessionNumber || 1}
+                        {session.sessionNumber}
                       </span>
                     </span>
                   </Link>
@@ -413,31 +408,10 @@ export function SessionDetailModal({
               <div className="space-y-6">
                 {/* ── 1. Hero — title + meta ── */}
                 <div className="space-y-2">
-                  <label htmlFor="sd-title" className="text-[11px] font-medium text-slate-500">
-                    Tiêu đề <span className="text-rose-500">*</span>
-                  </label>
-                  <PresetField
-                    id="sd-title"
-                    value={draft.title}
-                    options={[
-                      ...new Set(
-                        CBT_REFERENCE_CATALOG.programs.flatMap((program) =>
-                          program.sessions.map((item) => item.title),
-                        ),
-                      ),
-                    ]}
-                    onChange={(title) => {
-                      setTitleError('')
-                      update({ title })
-                    }}
-                    maxLength={300}
-                    placeholder="Chọn tiêu đề buổi CBT"
-                  />
-                  {titleError && (
-                    <p className="flex items-center gap-1 text-xs text-rose-600">
-                      <AlertCircle className="h-3 w-3" /> {titleError}
-                    </p>
-                  )}
+                  <p className="text-sm text-slate-600">
+                    Chọn khách hàng, chương trình và buổi điều trị. Nội dung can thiệp được kế thừa
+                    từ kế hoạch điều trị để bạn kiểm tra trước khi đặt lịch.
+                  </p>
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -613,7 +587,6 @@ export function SessionDetailModal({
                     onValueChange={(courseId) => {
                       update({
                         courseId,
-                        moduleIds: undefined,
                         sessionNumber: (availableCurricula.find((c) => c.id === courseId)
                           ?.sessions || [])[0]?.number,
                       })
@@ -676,10 +649,8 @@ export function SessionDetailModal({
                     </label>
                     <Select
                       id="sd-session-num"
-                      value={String(draft.sessionNumber || 1)}
-                      onValueChange={(v) =>
-                        update({ sessionNumber: Number(v), moduleIds: undefined })
-                      }
+                      value={draft.sessionNumber != null ? String(draft.sessionNumber) : ''}
+                      onValueChange={(v) => update({ sessionNumber: Number(v) })}
                     >
                       <SelectTrigger
                         id="sd-session-num"
@@ -698,10 +669,17 @@ export function SessionDetailModal({
                   </div>
                 )}
 
-                <SessionModuleSelect
-                  value={draft.moduleIds ?? linkedSessionDetail?.moduleIds ?? []}
-                  onChange={(moduleIds) => update({ moduleIds })}
-                />
+                {linkedSessionDetail && (
+                  <section aria-label="Nội dung can thiệp đã lên kế hoạch" className="space-y-2">
+                    <h3 className="text-sm font-semibold">Nội dung can thiệp CBT</h3>
+                    <SessionModuleList moduleIds={linkedSessionDetail.moduleIds || []} />
+                    {!linkedSessionDetail.moduleIds?.length && (
+                      <p className="text-sm text-slate-500">
+                        Buổi này chưa gắn nội dung can thiệp CBT.
+                      </p>
+                    )}
+                  </section>
+                )}
                 {linkedSessionDetail && <SessionPreview session={linkedSessionDetail} />}
 
                 {/* Notes + Recurring — gom vào 'Thêm' section, gọn nhất có thể. */}
@@ -873,7 +851,7 @@ function InfoRow({ icon, label, children }) {
 function SessionPreview({ session }) {
   const objectives = session.objectives || []
   const agenda = session.agenda || []
-  const attachments = session.attachments || []
+  const attachments = session.materials || session.attachments || []
 
   return (
     <div className="space-y-2 rounded-lg border border-brand-200 bg-brand-50/40 p-3">
@@ -900,8 +878,10 @@ function SessionPreview({ session }) {
           <ul className="mt-1 space-y-0.5 text-xs">
             {agenda.map((a, i) => (
               <li key={i} className="flex justify-between gap-2">
-                <span>{a.item}</span>
-                <span className="shrink-0 font-mono text-[var(--color-muted)]">{a.minutes}p</span>
+                <span>{typeof a === 'string' ? a : a.item}</span>
+                {a.minutes != null && (
+                  <span className="shrink-0 font-mono text-[var(--color-muted)]">{a.minutes}p</span>
+                )}
               </li>
             ))}
           </ul>

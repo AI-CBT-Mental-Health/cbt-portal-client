@@ -61,7 +61,7 @@ export function ClientCounselorsPage() {
     <div className="relative mx-auto w-full max-w-4xl space-y-8 py-6 pb-28 sm:py-8">
       <ClientPageHeader
         title="Người phù hợp với bạn"
-        description="AI lựa chọn tối đa 3 chuyên gia dựa trên hồ sơ đánh giá và kết quả PHQ-9 mới nhất của bạn, rồi giải thích riêng cho từng người. Khi bạn làm lại đánh giá, gợi ý sẽ được cập nhật theo kết quả mới."
+        description="AI lựa chọn tối đa 3 chuyên gia dựa trên hồ sơ đánh giá và bản nháp 5P của bạn, rồi giải thích riêng cho từng người. Khi bạn làm lại đánh giá, gợi ý sẽ được cập nhật theo kết quả mới."
       />
       {connected || connectionData?.assignedCounselorId ? (
         <section

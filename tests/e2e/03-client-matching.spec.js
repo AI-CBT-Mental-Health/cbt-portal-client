@@ -19,8 +19,9 @@ async function prepare(page, result) {
     const path = new URL(route.request().url()).pathname
     let body = {}
     if (path.endsWith('/auth/me')) body = user
-    if (path.endsWith('/dashboard/client'))
-      body = { profile: { phq9Score: 12 }, phq9History: [], counts: {} }
+    if (path.endsWith('/dashboard/client')) body = { profile: null, phq9History: [], counts: {} }
+    // IntakeGuard dùng `GET /intake` làm dấu hiệu đã làm đánh giá.
+    if (path.endsWith('/intake')) body = { intake: { id: 'i-1', completedAt: '2026-10-01' } }
     if (path.endsWith('/counselors/match/ai')) body = result
     if (path.endsWith('/counselors/t-4')) body = profile('t-4', ['Gia đình'])
     if (path.endsWith('/connection-requests')) body = { requests: [] }

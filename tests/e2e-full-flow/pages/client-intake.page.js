@@ -1,43 +1,32 @@
 /**
- * @file ClientIntakePage — POM cho `/client/intake` (5-step wizard có PHQ-9).
+ * @file ClientIntakePage — POM cho `/client/intake` (wizard 4 bước theo 5P).
  *
  * Source tham chiếu: `src/pages/ClientIntakePage.jsx`.
  *
  * Steps:
- *   1. Đồng ý tham gia (consent) — checkbox + breath anchor circle.
- *   2. PHQ-9 (9 câu, mỗi câu 4 button label: "Không có" / "Vài ngày" / "Hơn nửa số ngày" / "Gần như mỗi ngày").
- *   3. Intake text (textarea) + 3 lifestyle groups (giấc ngủ / vận động / hỗ trợ xã hội).
- *   4. Broad goal (textarea) + 8 candidate operational goals (button list).
- *   5. Suitability: motivation + time + social support (3 nhóm button).
+ *   1. Đồng ý (consent) — checkbox + breath anchor circle.
+ *   2. Câu chuyện (textarea #intake-description) + câu hỏi an toàn
+ *      (`[data-testid="safety-options"]`) + nhóm tuổi
+ *      (`[data-testid="age-options"]`) + 3 lifestyle groups.
+ *   3. Mục tiêu chính (textarea #broad-goal) + 8 candidate operational goals.
+ *   4. Suitability: motivation + time + social support (3 nhóm button).
  *
- * Hard-block: nếu Q9 ≥ 1 hoặc score ≥ 15 → redirect sang `/client/crisis-support`.
- * Test full-flow PHẢI tránh điều này (Q9 = 0, tổng ≤ 14).
+ * Sau bước 4, server trả về bản nháp 5P. Người dùng phải bấm nút
+ * "Xem tham vấn viên được đề xuất" để tới `/client/counselors`.
  *
  * Selector strategy:
- *   - Mỗi option trong PHQ-9 là `<button>` chứa text label (KHÔNG phải radio).
- *   - Trong 1 câu có 4 button liên tiếp → dùng `.nth(idx)` theo index.
- *   - Lifestyle options cũng là button — dùng `getByRole('button', { name: <label> })`.
- *   - Goal candidate button có 1 checkbox-like span + label.
+ *   - Mỗi option là `<button>` chứa label + desc (accessible name = label + desc
+ *     nối liền, KHÔNG có khoảng trắng giữa) → dùng regex neo đầu.
+ *   - Nhóm tuổi / an toàn dùng `data-testid` để không phụ thuộc thứ tự.
  */
 
-import { BasePage } from './base.page.js'
 import { stepShot } from '../helpers/screenshot.js'
 
-export const PHQ9_OPTIONS = [
-  { value: 0, label: 'Không có' },
-  { value: 1, label: 'Vài ngày' },
-  { value: 2, label: 'Hơn nửa số ngày' },
-  { value: 3, label: 'Gần như mỗi ngày' },
-]
-
-/** Mặc định "vừa phải": tổng 8, Q9 = 0, severity = mild (an toàn). */
-export const PHQ9_DEFAULT_SCORES = [1, 1, 1, 1, 1, 1, 1, 1, 0]
+import { BasePage } from './base.page.js'
 
 export class ClientIntakePage extends BasePage {
   // ─── Step 1: consent ────────────────────────────────────────────
   get consentCheckbox() {
-    // Source: <input type="checkbox" className="sr-only" checked={data.consent} ... />
-    // Wrap trong <label>. Click label để toggle.
     return this.page.getByRole('checkbox', { name: /đồng ý/i })
   }
   get beginCircle() {
@@ -45,12 +34,21 @@ export class ClientIntakePage extends BasePage {
     return this.page.getByRole('button', { name: /Bắt đầu — khi bạn sẵn sàng/i })
   }
   get continueButton() {
-    // Text thật trong DOM: "Tiếp tục →" (có mũi tên) hoặc "Hoàn thành phần này".
-    // Dùng `name: /Tiếp tục|Hoàn thành phần này/i` để match cả 2.
-    return this.page.getByRole('button', { name: /Tiếp tục|Hoàn thành phần này/i })
+    // Text thật trong DOM: "Tiếp tục" hoặc "Hoàn thành phần này" (khi chưa đủ).
+    return this.page.getByRole('button', { name: /^(Tiếp tục|Hoàn thành phần này)$/ })
   }
   get finishButton() {
-    return this.page.getByRole('button', { name: /Hoàn thành & gặp tham vấn viên/i })
+    return this.page.getByRole('button', { name: /^Hoàn thành đánh giá$/ })
+  }
+  /** Nút hiện sau khi bản nháp 5P đã hiển thị. */
+  get gotoCounselorsButton() {
+    return this.page.getByRole('button', { name: /Xem tham vấn viên được đề xuất/i })
+  }
+  get safetyOptions() {
+    return this.page.getByTestId('safety-options')
+  }
+  get ageOptions() {
+    return this.page.getByTestId('age-options')
   }
 
   async goto() {
@@ -63,7 +61,7 @@ export class ClientIntakePage extends BasePage {
   async acceptConsent() {
     // Checkbox có class `sr-only` (visually hidden) + span overlay.
     // Click label chứa checkbox thay vì input để tránh span intercept.
-    await this.page.getByText('Tôi đã đọc và đồng ý với ba điều trên.').click()
+    await this.page.getByText('Tôi đã đọc và').click()
   }
 
   async clickBegin() {
@@ -71,41 +69,43 @@ export class ClientIntakePage extends BasePage {
     await this.page.waitForTimeout(500) // animation
   }
 
-  // ─── Step 2: PHQ-9 ──────────────────────────────────────────────
-
-  /**
-   * Trả lời 9 câu PHQ-9. Mỗi câu có 4 button label; chọn theo index (0-3).
-   *
-   * Cách chọn: trong mỗi câu, button thứ `score` được click. Để tìm button
-   * đúng, dùng `getByRole('button', { name: <label> }).nth(questionIndex)`.
-   *
-   * @param {number[]} scores  Mảng 9 số, mỗi số 0-3.
-   */
-  async answerPhq9(scores) {
-    if (scores.length !== 9) {
-      throw new Error(`PHQ-9 cần đúng 9 câu, nhận ${scores.length}`)
-    }
-    for (let i = 0; i < 9; i++) {
-      const score = scores[i]
-      const label = PHQ9_OPTIONS[score]?.label
-      if (!label) throw new Error(`Score ${score} không hợp lệ (0-3).`)
-      // Mỗi câu có 1 row <li> chứa 4 button. nth(i) → button thứ `i`
-      // trong tổng số 4×9=36 button trên page.
-      const btn = this.page.getByRole('button', { name: new RegExp(`^${label}$`) }).nth(i)
-      await btn.click()
-    }
-  }
-
-  // ─── Step 3: intake text + lifestyle ────────────────────────────
+  // ─── Step 2: câu chuyện + an toàn + tuổi + lifestyle ────────────
 
   async fillIntakeText(text) {
     const ta = this.page.locator('#intake-description')
     await ta.fill(text)
   }
 
+  /**
+   * Trả lời câu hỏi nguy hiểm tức thì.
+   * @param {'no'|'yes'|'unsure'} answer
+   */
+  async pickSafetyAnswer(answer) {
+    const pattern = {
+      no: /^KhôngMình không nghĩ/,
+      yes: /^CóMình đang nghĩ/,
+      unsure: /^Không chắcMình không chắc/,
+    }[answer]
+    if (!pattern) throw new Error(`safetyAnswer không hợp lệ: ${answer}`)
+    await this.safetyOptions.getByRole('button', { name: pattern }).click()
+  }
+
+  /**
+   * Chọn nhóm tuổi.
+   * @param {'adolescent'|'adult'|'older'} ageGroup
+   */
+  async pickAgeGroup(ageGroup) {
+    const pattern = {
+      adolescent: /^Vị thành niên/,
+      adult: /^Người lớn/,
+      older: /^Cao tuổi/,
+    }[ageGroup]
+    if (!pattern) throw new Error(`ageGroup không hợp lệ: ${ageGroup}`)
+    await this.ageOptions.getByRole('button', { name: pattern }).click()
+  }
+
   async pickLifestyle({ sleep, exercise, socialSupport }) {
-    // Button accessible name = label + desc (vd: "Trung bình 5-7 giờ, hoặc không đều").
-    // Dùng regex không anchor để match cả 2 phần.
+    // Button accessible name = label + desc (vd: "Trung bình5-7 giờ, hoặc không đều").
     const sleepLabel = { good: 'Tốt', fair: 'Trung bình', poor: 'Kém' }[sleep]
     const exerciseLabel = {
       regular: 'Thường xuyên',
@@ -118,7 +118,7 @@ export class ClientIntakePage extends BasePage {
       weak: 'Yếu, hoặc rất ít',
     }[socialSupport]
 
-    // Đợi step 3 render xong.
+    // Đợi step 2 render xong.
     await this.page.getByText('Giấc ngủ').waitFor({ state: 'visible', timeout: 15_000 })
 
     // Helper: tìm group theo heading h3, click button trong đó.
@@ -144,7 +144,7 @@ export class ClientIntakePage extends BasePage {
     await clickInGroup.call(this, 'Hỗ trợ xã hội', socialLabel)
   }
 
-  // ─── Step 4: broad goal + operational goals ─────────────────────
+  // ─── Step 3: broad goal + operational goals ─────────────────────
 
   async fillBroadGoal(goal) {
     await this.page.locator('#broad-goal').fill(goal)
@@ -164,7 +164,7 @@ export class ClientIntakePage extends BasePage {
     }
   }
 
-  // ─── Step 5: suitability ───────────────────────────────────────
+  // ─── Step 4: suitability ───────────────────────────────────────
 
   /**
    * Helper: tìm EditorialQuestion theo heading h3, click button trong đó.
@@ -204,19 +204,31 @@ export class ClientIntakePage extends BasePage {
   // ─── Navigation ────────────────────────────────────────────────
 
   async next({ flowName = '02-client-intake', step = '' } = {}) {
-    // Scroll button vào view trước (PHQ-9 step rất dài → button ở cuối).
+    // Scroll button vào view trước (step 2 rất dài → button ở cuối).
     await this.continueButton.scrollIntoViewIfNeeded()
     await this.continueButton.click()
     await this.page.waitForTimeout(500)
     if (step) await stepShot(this.page, flowName, `step-${step}-loaded`)
   }
 
+  /**
+   * Nộp đánh giá → server trả bản nháp 5P → bấm nút tới `/client/counselors`.
+   *
+   * Không tự nhảy trang: sau khi submit, UI hiện bản nháp 5P và người dùng
+   * phải bấm nút mới tới trang tham vấn viên.
+   */
   async finish({ flowName = '02-client-intake' } = {}) {
-    await stepShot(this.page, flowName, '05-step5-ready')
+    await stepShot(this.page, flowName, '05-step4-ready')
+    await this.finishButton.click()
+
+    // Đợi bản nháp 5P xuất hiện rồi mới bấm nút đi tiếp.
+    await this.gotoCounselorsButton.waitFor({ state: 'visible', timeout: 60_000 })
+    await stepShot(this.page, flowName, '06-formulation-draft')
+
     await Promise.all([
       this.page.waitForURL(/\/client\/counselors/, { timeout: 30_000 }),
-      this.finishButton.click(),
+      this.gotoCounselorsButton.click(),
     ])
-    await stepShot(this.page, flowName, '06-finish-redirect-counselors')
+    await stepShot(this.page, flowName, '07-finish-redirect-counselors')
   }
 }

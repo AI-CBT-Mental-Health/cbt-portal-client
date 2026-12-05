@@ -1,18 +1,28 @@
-import { Check } from 'lucide-react'
-
 import { BreathAnchor } from './BreathAnchor'
 import { StepHeading } from './StepHeading'
 
 import { Checkbox } from '@/components/ui/checkbox'
 
+/**
+ * Step 1: ba điều cần biết, consent, rồi hơi thở mở đầu.
+ *
+ * Nội dung phải mô tả đúng điều hệ thống làm: narrative ĐƯỢC gửi tới nhà
+ * cung cấp AI để tạo bản nháp 5P, và bản nháp sẽ được chuyên gia có thẩm
+ * quyền xem lại. Không hứa "tuân thủ HIPAA" hay "không có bên thứ ba" — hai
+ * điều đó không đúng với kiến trúc hiện tại.
+ */
 const TERMS = [
   {
     title: 'Bốn đến tám buổi trị liệu.',
     desc: 'Brief CBT qua video hoặc chat ẩn danh, kèm bài tập về nhà mỗi tuần. Không cam kết dài hạn, bạn dừng khi thấy đủ.',
   },
   {
-    title: 'Mọi thứ được giữ kín.',
-    desc: 'Tuân thủ chuẩn HIPAA. Chỉ bạn và tham vấn viên được chọn đọc được. Không bên thứ ba, không dữ liệu bán ra ngoài.',
+    title: 'Câu chuyện của bạn được gửi tới nhà cung cấp AI.',
+    desc: 'Để tạo bản nháp 5P, nội dung bạn viết được gửi tới nhà cung cấp dịch vụ AI theo thỏa thuận bảo mật của họ. Họ không dùng nó để chẩn đoán hay huấn luyện mô hình.',
+  },
+  {
+    title: 'Bản nháp sẽ có chuyên gia có thẩm quyền xem lại.',
+    desc: 'Bản nháp 5P chỉ là gợi ý, không phải chẩn đoán. Chuyên gia được cấp phép đọc hồ sơ của bạn sẽ xem lại trước khi đề xuất hướng điều trị.',
   },
   {
     title: 'Bạn có thể dừng lại bất cứ lúc nào.',
@@ -26,7 +36,7 @@ const PHONE_LINK = 'font-semibold text-slate-900 underline decoration-slate-400 
 export function ConsentStep({ consent, onConsentChange, onBegin }) {
   return (
     <div className="space-y-8">
-      <StepHeading title="Trước khi bắt đầu, có ba điều cần bạn biết" />
+      <StepHeading title="Trước khi bắt đầu, có bốn điều cần bạn biết" />
 
       <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
         {TERMS.map((t, i) => (
@@ -68,7 +78,7 @@ export function ConsentStep({ consent, onConsentChange, onBegin }) {
           className="size-6 rounded-full"
         />
         <span>
-          Tôi đã đọc và <span className="font-semibold text-slate-900">đồng ý</span> với ba điều
+          Tôi đã đọc và <span className="font-semibold text-slate-900">đồng ý</span> với bốn điều
           trên.
         </span>
       </label>

@@ -1,33 +1,147 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSubmitIntake } from './useIntake'
 
-import { useScorePhq9 } from '@/features/clinical/data/useClinical'
-
-vi.mock('@/stores/authStore', () => ({
-  getCurrentUser: () => ({ id: 'client-1', role: 'client' }),
-}))
+const apiFetch = vi.fn()
 
 vi.mock('@/core/http/httpClient', () => ({
-  apiFetch: vi.fn().mockResolvedValue({ intake: { phq9Score: 3 } }),
+  apiFetch: (...args) => apiFetch(...args),
 }))
 
-describe('intake recommendation refresh', () => {
-  it.each([
-    ['intake', useSubmitIntake],
-    ['PHQ-9', useScorePhq9],
-  ])('removes old AI recommendations after retaking %s', async (_name, useSubmit) => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+function makeClient() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } })
+}
+
+beforeEach(() => {
+  apiFetch.mockReset()
+  apiFetch.mockResolvedValue({ intake: { id: 'i1' } })
+})
+
+describe('useSubmitIntake — contract 5P', () => {
+  it('POST /intake với narrative + consent + safetyAnswer + ageGroup, không gửi answers', async () => {
+    const client = makeClient()
+    const { result } = renderHook(() => useSubmitIntake(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
+
+    await act(() =>
+      result.current.mutateAsync({
+        intakeText: 'Mình mệt mỏi lâu rồi.',
+        consent: true,
+        safetyAnswer: 'no',
+        ageGroup: 'adult',
+        broadGoal: 'ngủ ngon',
+        operationalGoals: 'A',
+        lifestyle: null,
+        suitability: 'Động lực: 66/5',
+      }),
+    )
+
+    expect(apiFetch).toHaveBeenCalledWith('/intake', {
+      method: 'POST',
+      body: {
+        intakeText: 'Mình mệt mỏi lâu rồi.',
+        consent: true,
+        safetyAnswer: 'no',
+        ageGroup: 'adult',
+        broadGoal: 'ngủ ngon',
+        operationalGoals: 'A',
+        lifestyle: null,
+        suitability: 'Động lực: 66/5',
+      },
+    })
+    const body = apiFetch.mock.calls[0][1].body
+    expect(body).not.toHaveProperty('answers')
+    expect(body).not.toHaveProperty('phq9Score')
+    client.clear()
+  })
+
+  it('trả về formulation từ server để hiển thị bản nháp 5P', async () => {
+    const formulation = {
+      presentingProblems: ['mất ngủ'],
+      predisposingFactors: [],
+      precipitatingFactors: [],
+      perpetuatingFactors: [],
+      protectiveFactors: [],
+      cbtHypothesis: null,
+      riskAssessment: { level: 'low', rationale: 'Không thấy nguy hiểm', immediateDanger: false },
+      suggestedSpecialties: ['Lo âu'],
+      suggestedPopulations: [],
+      severity: 'mild',
+      missingInformation: [],
+    }
+    apiFetch.mockResolvedValue({ intake: { id: 'i1', formulation } })
+
+    const client = makeClient()
+    const { result } = renderHook(() => useSubmitIntake(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
+
+    let response
+    await act(async () => {
+      response = await result.current.mutateAsync({
+        intakeText: 'Mình mệt mỏi lâu rồi.',
+        consent: true,
+        safetyAnswer: 'no',
+        ageGroup: 'adult',
+      })
+    })
+
+    expect(response.intake.formulation).toEqual(formulation)
+    client.clear()
+  })
+
+  it('làm mới gợi ý chuyên gia sau khi nộp lại', async () => {
+    const client = makeClient()
     const key = ['counselors', 'ai-recommendations', 'client-1']
     client.setQueryData(key, { status: 'ready', counselors: [{ id: 'old-match' }] })
-    const wrapper = ({ children }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+
+    const { result } = renderHook(() => useSubmitIntake(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
+
+    await act(() =>
+      result.current.mutateAsync({
+        intakeText: 'Mình mệt mỏi lâu rồi.',
+        consent: true,
+        safetyAnswer: 'no',
+        ageGroup: 'adult',
+      }),
     )
-    const { result } = renderHook(() => useSubmit(), { wrapper })
-    await act(() => result.current.mutateAsync({ answers: { q1: 0 } }))
-    await waitFor(() => expect(client.getQueryState(key)).toBeUndefined())
+
+    // Gợi ý cũ phải bị đánh dấu stale để lần đọc kế tiếp refetch từ server.
+    await waitFor(() => expect(client.getQueryState(key)?.isInvalidated).toBe(true))
+    client.clear()
+  })
+
+  it('không ghi narrative hay formulation vào sessionStorage', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+    const client = makeClient()
+    const { result } = renderHook(() => useSubmitIntake(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
+
+    await act(() =>
+      result.current.mutateAsync({
+        intakeText: 'Mình mệt mỏi lâu rồi.',
+        consent: true,
+        safetyAnswer: 'no',
+        ageGroup: 'adult',
+      }),
+    )
+
+    expect(setItem).not.toHaveBeenCalled()
+    setItem.mockRestore()
     client.clear()
   })
 })

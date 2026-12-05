@@ -932,11 +932,12 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
+  flex-shrink: 0;
 }
 .course-workspace.is-room-tab .course-study-layout {
   align-items: stretch;
   min-height: 0;
-  flex: 1;
+  flex: 1 0 auto;
 }
 .course-workspace.is-room-tab .course-study-content {
   display: flex;
@@ -953,6 +954,8 @@
 /* Sàn chiều cao cho phòng chat: không bao giờ nhỏ hơn mức đọc thoải mái. */
 [data-testid='session-room-host'] {
   min-height: 520px;
+  height: 70dvh;
+  flex: none;
 }
 [data-testid='chat-thread-region'] {
   min-height: 340px;
