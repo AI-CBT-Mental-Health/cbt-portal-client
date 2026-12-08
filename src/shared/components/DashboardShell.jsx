@@ -153,6 +153,7 @@ const ADMIN_NAV_GROUPS = [
     icon: LayoutDashboard,
     children: [
       { to: '/admin/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
+      { to: '/admin/ai-management', label: 'Quản lý AI', icon: Brain },
       { to: '/admin/stats', label: 'Số liệu nền tảng', icon: BarChart3 },
       { to: '/admin/alerts', label: 'Cảnh báo', icon: AlertTriangle },
     ],

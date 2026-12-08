@@ -61,6 +61,17 @@ describe('Apple design system — tokens', () => {
     expect(css).toContain('prefers-reduced-motion')
   })
 
+  it('synchronizes both breathing rings with the 4–7–8 second guidance', () => {
+    expect(css).toMatch(/animation: ed-breathe 19s ease-in-out infinite/)
+    expect(css).toMatch(/animation: ed-breathe-outer 19s ease-in-out infinite/)
+    for (const name of ['ed-breathe', 'ed-breathe-outer']) {
+      const keyframes = css.slice(css.indexOf(`@keyframes ${name} {`))
+      expect(keyframes.slice(0, keyframes.indexOf('\n@keyframes', 1))).toMatch(
+        /21\.0526%,\s*57\.8947%/,
+      )
+    }
+  })
+
   it('has no colour glow shadows and no bounce easing', () => {
     expect(css).not.toMatch(/--ease-bounce/)
     expect(css).not.toMatch(/--shadow-glow-emerald/)

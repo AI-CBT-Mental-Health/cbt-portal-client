@@ -86,6 +86,16 @@ describe('Client counselor AI recommendations', () => {
     expect(screen.getByText(/Chuyên môn: Gia đình/)).toBeInTheDocument()
     expect(screen.getByText(/Không thuộc gợi ý của AI/)).toBeInTheDocument()
   })
+  it('keeps fallback counselors in one continuous list', () => {
+    mocks.result.data.otherCounselors = Array.from({ length: 7 }, (_, index) =>
+      profile(`fallback-${index + 1}`),
+    )
+    renderPage()
+
+    const fallbackSection = screen.getByRole('region', { name: 'Chuyên gia ngoài gợi ý AI' })
+    expect(fallbackSection.querySelectorAll('ol')).toHaveLength(1)
+    expect(fallbackSection.querySelectorAll('[data-testid="counselor-row"]')).toHaveLength(7)
+  })
   it.each([
     ['ai_unavailable', 'AI hiện không hoạt động'],
     ['no_match', 'Chưa có chuyên gia phù hợp'],

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { notify } from '@/components/ui/notify'
 import { Button } from '@/components/ui/button'
-import { useSubmitIntake } from '@/features/intake/data/useIntake'
+import { notify } from '@/components/ui/notify'
+import { useMyIntake, useSubmitIntake } from '@/features/intake/data/useIntake'
 import {
   STEPS,
   TOTAL_STEPS,
@@ -39,6 +39,8 @@ import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 export function ClientIntakePage() {
   const navigate = useNavigate()
   const submitIntakeMutation = useSubmitIntake()
+  const savedIntakeQuery = useMyIntake()
+  const [editing, setEditing] = useState(false)
   const topRef = useRef(null)
   const draftHeadingRef = useRef(null)
   /** Chống double-submit — ref, không phải state, để chặn ngay lập tức. */
@@ -46,9 +48,13 @@ export function ClientIntakePage() {
   const [step, setStep] = useState(1)
   const [data, setData] = useState(createInitialIntake)
   /** `null` = chưa nộp; object = bản nháp 5P từ server (có thể rỗng). */
-  const [draft, setDraft] = useState(null)
+  const [localDraft, setDraft] = useState(null)
   /** Đã nộp thành công → chuyển sang màn hình bản nháp. */
   const [submitted, setSubmitted] = useState(false)
+  const savedIntake = savedIntakeQuery.data?.intake
+  const viewingSaved = !submitted && !editing && Boolean(savedIntake?.completedAt)
+  const showingDraft = submitted || viewingSaved
+  const draft = submitted ? localDraft : viewingSaved ? savedIntake.formulation : null
 
   useEffect(() => {
     // `scrollIntoView` không tồn tại trong môi trường test (jsdom).
@@ -59,10 +65,10 @@ export function ClientIntakePage() {
   // <body> — người dùng bàn phím sẽ phải Tab lại từ đầu trang, và trình đọc
   // màn hình không thông báo gì về màn hình mới. Đưa focus về tiêu đề.
   useEffect(() => {
-    if (!submitted) return
+    if (!showingDraft) return
     draftHeadingRef.current?.focus()
     topRef.current?.scrollIntoView?.({ block: 'start' })
-  }, [submitted])
+  }, [showingDraft])
 
   const updateData = (patch) => setData((d) => ({ ...d, ...patch }))
 
@@ -70,10 +76,17 @@ export function ClientIntakePage() {
   const proceedable = canProceed(step, data)
 
   // Nguy hiểm tức thì từ câu trả lời của người dùng (chưa cần server).
-  const dangerFromAnswer = hasImmediateDanger(null, data.safetyAnswer)
+  const dangerFromAnswer = hasImmediateDanger(
+    null,
+    viewingSaved ? savedIntake.safetyAnswer : data.safetyAnswer,
+  )
   // Nguy hiểm tức thì do server đánh giá trong bản nháp 5P.
   const dangerFromDraft = hasImmediateDanger(draft)
-  const urgent = dangerFromAnswer || dangerFromDraft || isUrgentRisk(draft)
+  const savedUrgent =
+    hasImmediateDanger(savedIntake?.formulation, savedIntake?.safetyAnswer) ||
+    isUrgentRisk(savedIntake?.formulation)
+  const urgent =
+    dangerFromAnswer || dangerFromDraft || isUrgentRisk(draft) || (!submitted && savedUrgent)
 
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS))
   const prev = () => setStep((s) => Math.max(s - 1, 1))
@@ -105,7 +118,24 @@ export function ClientIntakePage() {
   }
 
   // Sau khi submit thành công: hiện bản nháp 5P, KHÔNG tự chuyển trang.
-  if (submitted) {
+  if (!submitted && !editing && savedIntakeQuery.isLoading) {
+    return (
+      <p role="status" className="py-8">
+        Đang tải kết quả đánh giá…
+      </p>
+    )
+  }
+
+  if (!submitted && !editing && !savedIntakeQuery.data && savedIntakeQuery.isError) {
+    return (
+      <div className="space-y-4 py-8">
+        <p role="alert">Không tải được kết quả đánh giá đã lưu. Vui lòng thử lại.</p>
+        <Button onClick={() => savedIntakeQuery.refetch()}>Thử lại</Button>
+      </div>
+    )
+  }
+
+  if (showingDraft) {
     return (
       <div
         ref={draftHeadingRef}
@@ -114,8 +144,8 @@ export function ClientIntakePage() {
         className="mx-auto max-w-2xl scroll-mt-4 space-y-8 pb-6 focus:outline-none"
       >
         <ClientPageHeader
-          title="Cảm ơn bạn đã kể"
-          description="Dưới đây là bản nháp AI tổng hợp từ câu chuyện của bạn."
+          title={viewingSaved ? 'Kết quả đánh giá đã lưu' : 'Cảm ơn bạn đã kể'}
+          description="Dưới đây là bản nháp AI tổng hợp từ câu chuyện của bạn. Bạn có thể quay lại trang Đánh giá ban đầu để xem lại kết quả này."
         />
 
         {urgent ? <UrgentHelpNotice /> : null}
@@ -133,13 +163,14 @@ export function ClientIntakePage() {
           <Button
             variant="ghost"
             onClick={() => {
+              setEditing(true)
               setSubmitted(false)
               setDraft(null)
               submitIntakeMutation.reset()
             }}
             className="min-h-11 rounded-full px-6 text-[17px] font-semibold text-brand-700 hover:bg-slate-100"
           >
-            Quay lại chỉnh sửa
+            {viewingSaved ? 'Làm lại đánh giá' : 'Quay lại chỉnh sửa'}
           </Button>
         </div>
       </div>
@@ -155,7 +186,18 @@ export function ClientIntakePage() {
 
       <IntakeProgress step={step} steps={STEPS} />
 
-      {dangerFromAnswer ? <UrgentHelpNotice /> : null}
+      {urgent ? <UrgentHelpNotice /> : null}
+
+      {editing && savedIntake?.completedAt && (
+        <div className="space-y-2">
+          <p className="text-sm text-slate-600">
+            Khi nộp thành công, đánh giá mới sẽ thay thế kết quả đã lưu.
+          </p>
+          <Button variant="ghost" onClick={() => setEditing(false)}>
+            Xem lại kết quả đã lưu
+          </Button>
+        </div>
+      )}
 
       <div key={step} className="ed-rise">
         {step === 1 && (

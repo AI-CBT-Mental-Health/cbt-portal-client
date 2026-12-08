@@ -1,8 +1,72 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { ConsentStep } from './ConsentStep'
+import { GoalsStep } from './GoalsStep'
 import { StoryStep } from './StoryStep'
+import { SuitabilityStep } from './SuitabilityStep'
+
+const originalScrollIntoView = Element.prototype.scrollIntoView
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+})
+afterAll(() => {
+  if (originalScrollIntoView) Element.prototype.scrollIntoView = originalScrollIntoView
+  else delete Element.prototype.scrollIntoView
+})
+
+describe('SuitabilityStep — select answers', () => {
+  it('marks motivation and time as required while social support stays optional', () => {
+    render(
+      <SuitabilityStep
+        suitability={{ motivation: 0, timeCommitment: '', socialSupport: 0 }}
+        onChange={() => {}}
+      />,
+    )
+    for (const name of [
+      'Bạn có thực sự muốn thay đổi tình trạng hiện tại?',
+      'Bạn có thể dành bao nhiêu thời gian mỗi tuần?',
+    ]) {
+      expect(screen.getByRole('combobox', { name })).toHaveAttribute('aria-required', 'true')
+      expect(
+        screen.getByRole('heading', { name }).querySelector('.text-rose-600'),
+      ).toHaveTextContent('*')
+    }
+    const optional = 'Gia đình hoặc bạn bè có hỗ trợ bạn lúc này không?'
+    expect(screen.getByRole('combobox', { name: optional })).toHaveAttribute(
+      'aria-required',
+      'false',
+    )
+    expect(
+      screen.getByRole('heading', { name: optional }).querySelector('.text-rose-600'),
+    ).toBeNull()
+  })
+  it('keeps numeric zero answers selected and forwards numeric values', async () => {
+    const onChange = vi.fn()
+    render(
+      <SuitabilityStep
+        suitability={{ motivation: 0, timeCommitment: 'weekly', socialSupport: 0 }}
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getAllByRole('combobox')).toHaveLength(3)
+    const motivation = screen.getByRole('combobox', {
+      name: 'Bạn có thực sự muốn thay đổi tình trạng hiện tại?',
+    })
+    expect(motivation).toHaveTextContent('Đang phân vân')
+    expect(
+      screen.getByRole('combobox', { name: 'Gia đình hoặc bạn bè có hỗ trợ bạn lúc này không?' }),
+    ).toHaveTextContent('Một mình')
+    fireEvent.keyDown(motivation, { key: 'ArrowDown' })
+    fireEvent.click(await screen.findByRole('option', { name: /Rất cao/ }))
+    expect(onChange).toHaveBeenCalledWith({
+      motivation: 100,
+      timeCommitment: 'weekly',
+      socialSupport: 0,
+    })
+  })
+})
 
 describe('ConsentStep — cam kết đúng thực tế', () => {
   const renderConsent = (props = {}) =>
@@ -42,6 +106,42 @@ describe('ConsentStep — cam kết đúng thực tế', () => {
   })
 })
 
+describe('GoalsStep — multiple quick goals', () => {
+  it('selects multiple goals and removes a chip while preserving the broad goal', () => {
+    const changed = vi.fn()
+    function Harness() {
+      const [goals, setGoals] = useState({
+        broadGoal: 'Mình muốn ngủ tốt hơn',
+        operationalGoals: [],
+      })
+      return (
+        <GoalsStep
+          goals={goals}
+          onChange={(next) => {
+            setGoals(next)
+            changed(next)
+          }}
+        />
+      )
+    }
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: 'Hoặc chọn nhanh' }))
+    const anxiety = screen.getByRole('checkbox', { name: /Giảm lo lắng hằng ngày/ })
+    fireEvent.click(anxiety)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cải thiện giấc ngủ/ }))
+    expect(changed).toHaveBeenLastCalledWith({
+      broadGoal: 'Mình muốn ngủ tốt hơn',
+      operationalGoals: ['Giảm lo lắng hằng ngày', 'Cải thiện giấc ngủ'],
+    })
+    expect(anxiety).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ chọn Giảm lo lắng hằng ngày' }))
+    expect(changed).toHaveBeenLastCalledWith({
+      broadGoal: 'Mình muốn ngủ tốt hơn',
+      operationalGoals: ['Cải thiện giấc ngủ'],
+    })
+  })
+})
+
 describe('StoryStep — câu chuyện, an toàn, tuổi', () => {
   const renderStory = (props = {}) =>
     render(
@@ -68,20 +168,59 @@ describe('StoryStep — câu chuyện, an toàn, tuổi', () => {
     expect(screen.getByText(/nhà cung cấp AI/i)).toBeInTheDocument()
   })
 
-  it('hỏi câu hỏi nguy hiểm tức thì với ba lựa chọn', () => {
+  it('uses five named select boxes and allows vertical textarea resizing', () => {
     renderStory()
-    expect(screen.getByRole('list', { name: /an toàn/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^KhôngMình không nghĩ/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^CóMình đang nghĩ/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Không chắcMình không chắc/ })).toBeInTheDocument()
+    for (const label of [
+      'An toàn tức thì',
+      'Nhóm tuổi',
+      'Giấc ngủ',
+      'Vận động thể chất',
+      'Hỗ trợ xã hội',
+    ]) {
+      expect(screen.getByRole('combobox', { name: label })).toBeInTheDocument()
+    }
+    expect(screen.getByLabelText(/Mô tả tự do/i)).toHaveClass('resize-y')
+    expect(screen.getByLabelText(/Mô tả tự do/i)).toHaveAttribute('aria-required', 'true')
+    for (const label of ['An toàn tức thì', 'Nhóm tuổi']) {
+      expect(screen.getByRole('combobox', { name: label })).toHaveAttribute('aria-required', 'true')
+    }
+    for (const label of ['Giấc ngủ', 'Vận động thể chất', 'Hỗ trợ xã hội']) {
+      expect(screen.getByRole('combobox', { name: label })).toHaveAttribute(
+        'aria-required',
+        'false',
+      )
+    }
+    for (const title of [/Ngay lúc này, bạn có đang/, /Bạn thuộc nhóm tuổi nào/]) {
+      expect(
+        screen.getByRole('heading', { name: title }).querySelector('.text-rose-600'),
+      ).toHaveTextContent('*')
+    }
   })
 
-  it('hỏi nhóm tuổi với ba lựa chọn', () => {
-    renderStory()
-    expect(screen.getByRole('list', { name: /tuổi/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /vị thành niên/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Người lớn/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /cao tuổi/i })).toBeInTheDocument()
+  it('keeps all three safety answers explicit and forwards the selected value', async () => {
+    const onSafetyAnswerChange = vi.fn()
+    renderStory({ onSafetyAnswerChange })
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'An toàn tức thì' }), {
+      key: 'ArrowDown',
+    })
+    expect(await screen.findAllByRole('option')).toHaveLength(3)
+    fireEvent.click(screen.getByRole('option', { name: /Có.*Mình đang nghĩ/ }))
+    expect(onSafetyAnswerChange).toHaveBeenCalledWith('yes')
+  })
+
+  it('preserves other lifestyle answers and allows clearing an optional answer', async () => {
+    const onLifestyleChange = vi.fn()
+    renderStory({
+      lifestyle: { sleep: 'good', exercise: 'regular', socialSupport: 'strong' },
+      onLifestyleChange,
+    })
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Giấc ngủ' }), { key: 'ArrowDown' })
+    fireEvent.click(await screen.findByRole('option', { name: 'Không trả lời' }))
+    expect(onLifestyleChange).toHaveBeenCalledWith({
+      sleep: '',
+      exercise: 'regular',
+      socialSupport: 'strong',
+    })
   })
 
   it('nhãn của textarea có liên kết id để trình đọc màn hình đọc được', () => {

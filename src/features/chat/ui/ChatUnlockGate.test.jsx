@@ -13,7 +13,6 @@ import { ChatUnlockGate } from './ChatUnlockGate'
 
 import { notify } from '@/components/ui/notify'
 
-
 const mocks = vi.hoisted(() => ({ unlock: vi.fn(), migrate: vi.fn() }))
 
 vi.mock('@/features/chat/domain/keyVault', () => ({
@@ -48,6 +47,29 @@ function codedError(code, message) {
 }
 
 describe('ChatUnlockGate', () => {
+  it('shows recovery instead of a PIN-only unlock when this browser has no vault', () => {
+    render(<ChatUnlockGate userId="u-1" missingLocalVault onUnlocked={vi.fn()} />)
+
+    expect(screen.getByText('Trình duyệt này chưa có khóa mã hóa')).toBeTruthy()
+    expect(screen.queryByTestId('chat-unlock-input')).toBeNull()
+    expect(screen.getByTestId('mock-recovery')).toBeTruthy()
+    expect(screen.getByText(/Chỉ nhập PIN không thể khôi phục khóa/)).toBeTruthy()
+    expect(mocks.unlock).not.toHaveBeenCalled()
+  })
+
+  it('switches to recovery if the local vault disappears before unlock', async () => {
+    mocks.unlock.mockRejectedValue(codedError('VAULT_NOT_FOUND', 'Không tìm thấy vault'))
+    const onUnlocked = vi.fn()
+    render(<ChatUnlockGate userId="u-1" onUnlocked={onUnlocked} />)
+    fireEvent.change(screen.getByTestId('chat-unlock-input'), { target: { value: '012345' } })
+    fireEvent.click(screen.getByTestId('chat-unlock-submit'))
+
+    expect(await screen.findByTestId('mock-recovery')).toBeTruthy()
+    expect(screen.queryByTestId('chat-unlock-input')).toBeNull()
+    expect(notify.error).not.toHaveBeenCalled()
+    expect(onUnlocked).not.toHaveBeenCalled()
+  })
+
   it('mở khoá thành công → gọi onUnlocked', async () => {
     mocks.unlock.mockResolvedValue(undefined)
     const onUnlocked = vi.fn()

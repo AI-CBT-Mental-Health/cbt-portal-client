@@ -21,8 +21,11 @@ import { Button, Input, Label } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import { migrateLegacyVault, unlockVault } from '@/features/chat/domain/keyVault'
 
-export function ChatUnlockGate({ userId, onUnlocked }) {
+export function ChatUnlockGate({ userId, onUnlocked, missingLocalVault = false }) {
+  const [vaultMissing, setVaultMissing] = useState(false)
+  const needsRecovery = missingLocalVault || vaultMissing
   const [recoveryMode, setRecoveryMode] = useState(null)
+  const activeRecoveryMode = recoveryMode || (needsRecovery ? 'recover' : null)
   const [passphrase, setPassphrase] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [validationError, setValidationError] = useState(null)
@@ -38,7 +41,11 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
       await unlockVault(userId, passphrase)
       onUnlocked?.()
     } catch (e) {
-      if (e?.code === 'VAULT_LEGACY') {
+      if (e?.code === 'VAULT_NOT_FOUND') {
+        setVaultMissing(true)
+        setPassphrase('')
+        setRecoveryMode('recover')
+      } else if (e?.code === 'VAULT_LEGACY') {
         // Bản ghi cũ chưa mã hoá → migrate rồi mở khoá.
         try {
           await migrateLegacyVault(userId, passphrase)
@@ -71,58 +78,65 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[13.5px] font-semibold leading-tight text-slate-900">
-            Khoá mã hoá đang đóng — cần mở khoá để gửi tin
+            {needsRecovery
+              ? 'Trình duyệt này chưa có khóa mã hóa'
+              : 'Khoá mã hoá đang đóng — cần mở khoá để gửi tin'}
           </p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-600">
-            Nhập PIN để mở khóa lần đầu trên trình duyệt này. Thiết bị sẽ được ghi nhớ để bạn không
-            phải nhập lại khi mở chat.
+            {needsRecovery
+              ? 'Chỉ nhập PIN không thể khôi phục khóa trên trình duyệt này. Dùng tệp hoặc bộ mã khôi phục đã lưu cùng PIN ban đầu để giữ quyền đọc tin nhắn cũ. Nếu thiết bị cũ vẫn dùng được, hãy giữ dữ liệu trình duyệt ở đó.'
+              : 'Nhập PIN để mở khóa đã lưu trên trình duyệt này. Thiết bị sẽ được ghi nhớ để bạn không phải nhập lại khi mở chat.'}
           </p>
         </div>
       </div>
 
-      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end">
-        <div className="min-w-0 flex-1">
-          <Label htmlFor="chat-unlock-pass" className="text-[12px] text-slate-600">
-            PIN 6 số hoặc mật khẩu cũ
-          </Label>
-          <Input
-            id="chat-unlock-pass"
-            type="password"
-            value={passphrase}
-            onChange={(e) => setPassphrase(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                handleUnlock()
-              }
-            }}
-            autoComplete="current-password"
-            placeholder="Nhập PIN hoặc mật khẩu đã thiết lập"
-            className="mt-1 h-9 text-[13px]"
-            data-testid="chat-unlock-input"
-          />
-        </div>
-        <Button
-          onClick={handleUnlock}
-          disabled={submitting}
-          className="h-9 shrink-0 rounded-full px-4 text-[13px]"
-          data-testid="chat-unlock-submit"
-        >
-          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-          {submitting ? 'Đang mở khoá…' : 'Mở khoá'}
-        </Button>
-      </div>
+      {!needsRecovery && (
+        <>
+          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
+              <Label htmlFor="chat-unlock-pass" className="text-[12px] text-slate-600">
+                PIN 6 số hoặc mật khẩu cũ
+              </Label>
+              <Input
+                id="chat-unlock-pass"
+                type="password"
+                value={passphrase}
+                onChange={(e) => setPassphrase(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    handleUnlock()
+                  }
+                }}
+                autoComplete="current-password"
+                placeholder="Nhập PIN hoặc mật khẩu đã thiết lập"
+                className="mt-1 h-9 text-[13px]"
+                data-testid="chat-unlock-input"
+              />
+            </div>
+            <Button
+              onClick={handleUnlock}
+              disabled={submitting}
+              className="h-9 shrink-0 rounded-full px-4 text-[13px]"
+              data-testid="chat-unlock-submit"
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              {submitting ? 'Đang mở khoá…' : 'Mở khoá'}
+            </Button>
+          </div>
 
-      <Button
-        type="button"
-        variant="ghost"
-        className="mt-2 text-sm text-brand-700"
-        disabled={submitting}
-        onClick={() => setRecoveryMode(recoveryMode ? null : 'options')}
-      >
-        {recoveryMode ? 'Quay lại mở khóa' : 'Quên PIN / mật khẩu?'}
-      </Button>
-      {recoveryMode && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="mt-2 text-sm text-brand-700"
+            disabled={submitting}
+            onClick={() => setRecoveryMode(recoveryMode ? null : 'options')}
+          >
+            {recoveryMode ? 'Quay lại mở khóa' : 'Quên PIN / mật khẩu?'}
+          </Button>
+        </>
+      )}
+      {activeRecoveryMode && (
         <div className="mt-3 space-y-3 border-t border-brand-200 pt-3">
           <p className="text-sm text-slate-600">
             Nếu còn PIN ban đầu, dùng bộ mã khôi phục để lấy lại khóa. Nếu quên PIN, bạn có thể tạo
@@ -136,10 +150,10 @@ export function ChatUnlockGate({ userId, onUnlocked }) {
               Tạo khóa và PIN mới
             </Button>
           </div>
-          {recoveryMode === 'recover' && (
+          {activeRecoveryMode === 'recover' && (
             <ChatKeyRecoveryFlow userId={userId} onDone={onUnlocked} />
           )}
-          {recoveryMode === 'reset' && (
+          {activeRecoveryMode === 'reset' && (
             <ChatKeyRotationFlow
               userId={userId}
               onDone={onUnlocked}

@@ -31,7 +31,9 @@ vi.mock('./ChatKeyRotationFlow', () => ({
   ChatKeyRotationFlow: () => <div data-testid="mock-rotate" />,
 }))
 vi.mock('./ChatUnlockGate', () => ({
-  ChatUnlockGate: () => <div data-testid="mock-unlock" />,
+  ChatUnlockGate: ({ missingLocalVault }) => (
+    <div data-testid="mock-unlock" data-missing-vault={String(missingLocalVault)} />
+  ),
 }))
 
 function mockStatus(status) {
@@ -69,6 +71,15 @@ describe('ChatKeyDialog', () => {
 
     expect(screen.getByTestId('chat-key-tab-unlock').getAttribute('aria-selected')).toBe('true')
     expect(screen.getByTestId('mock-unlock')).toBeTruthy()
+  })
+
+  it('passes the missing local vault state to the unlock gate', () => {
+    useE2EKeyStatus.mockReturnValue({
+      state: { status: 'locked', isLoading: false, hasServerKey: true, hasLocalVault: false },
+      refresh: vi.fn(),
+    })
+    renderDialog()
+    expect(screen.getByTestId('mock-unlock')).toHaveAttribute('data-missing-vault', 'true')
   })
 
   it('khoá sẵn sàng → tab xoay khoá', () => {

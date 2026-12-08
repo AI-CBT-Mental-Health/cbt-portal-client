@@ -470,7 +470,9 @@ export function ChatThread({
                     data-testid="chat-locked-hint"
                   >
                     <Lock className="h-2.5 w-2.5" />
-                    Nhập mật khẩu mã hoá để gửi tin
+                    {strategy.reason === 'missing-local-key'
+                      ? 'Khôi phục khóa mã hóa để gửi tin'
+                      : 'Nhập mật khẩu mã hoá để gửi tin'}
                   </span>
                 )}
                 {inputExceedsWarn && (
@@ -488,7 +490,12 @@ export function ChatThread({
             {/* Cổng mở khoá — chỉ hiện khi vault đang khoá. */}
             {vaultLocked && (
               <div className="mb-2.5">
-                <ChatUnlockGate userId={currentUserId} onUnlocked={refreshStrategy} />
+                <ChatUnlockGate
+                  key={currentUserId}
+                  userId={currentUserId}
+                  missingLocalVault={strategy.reason === 'missing-local-key'}
+                  onUnlocked={refreshStrategy}
+                />
               </div>
             )}
 

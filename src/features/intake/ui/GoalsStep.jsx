@@ -1,7 +1,7 @@
-import { OptionList } from './OptionList'
 import { StepHeading } from './StepHeading'
 
 import { Textarea } from '@/components/ui/input'
+import { MultiSelect } from '@/components/ui/multi-select'
 
 const CANDIDATES = [
   {
@@ -50,11 +50,6 @@ const CANDIDATES = [
 export function GoalsStep({ goals, onChange }) {
   const picked = goals.operationalGoals ?? []
 
-  const toggle = (value) => {
-    const next = picked.includes(value) ? picked.filter((x) => x !== value) : [...picked, value]
-    onChange({ ...goals, operationalGoals: next })
-  }
-
   return (
     <div className="space-y-8">
       <StepHeading title="Nếu mọi thứ tốt hơn sau tám tuần, bạn sẽ thấy mình như thế nào?" />
@@ -83,17 +78,24 @@ export function GoalsStep({ goals, onChange }) {
 
       <section className="space-y-2">
         <div className="flex items-baseline justify-between px-1">
-          <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">Hoặc chọn nhanh</h3>
+          <h3
+            id="quick-goals-label"
+            className="text-xl font-bold tracking-[-0.01em] text-slate-900"
+          >
+            Hoặc chọn nhanh
+          </h3>
           {picked.length > 0 ? (
             <span className="text-sm tabular-nums text-slate-600">{picked.length} mục tiêu</span>
           ) : null}
         </div>
-        <OptionList
-          label="Mục tiêu phổ biến"
-          testId="goal-options"
+        <MultiSelect
+          id="quick-goals"
+          ariaLabelledBy="quick-goals-label"
+          placeholder="Chọn một hoặc nhiều mục tiêu"
           options={CANDIDATES}
-          isSelected={(o) => picked.includes(o.value)}
-          onSelect={(o) => toggle(o.value)}
+          value={picked}
+          onChange={(next) => onChange({ ...goals, operationalGoals: next })}
+          className="min-h-11"
         />
       </section>
     </div>

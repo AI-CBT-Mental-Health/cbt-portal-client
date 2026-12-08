@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClientIntakePage } from './ClientIntakePage'
 
 import { notify } from '@/components/ui/notify'
 
 const mocks = vi.hoisted(() => ({
+  myIntake: { data: { intake: null }, isLoading: false, isError: false },
   submit: vi.fn(),
   navigate: vi.fn(),
 }))
@@ -29,7 +30,7 @@ vi.mock('@/features/intake/data/useIntake', () => ({
     isSuccess: mocks.submit.mock.calls.length > 0,
     reset: vi.fn(),
   }),
-  useMyIntake: () => ({ data: { intake: null }, isLoading: false, isError: false }),
+  useMyIntake: () => mocks.myIntake,
 }))
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -70,22 +71,32 @@ const renderPage = () =>
     </MemoryRouter>,
   )
 
+const originalScrollIntoView = Element.prototype.scrollIntoView
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+})
+afterAll(() => {
+  if (originalScrollIntoView) Element.prototype.scrollIntoView = originalScrollIntoView
+  else delete Element.prototype.scrollIntoView
+})
+
+function selectAnswer(name, option) {
+  fireEvent.keyDown(screen.getByRole('combobox', { name }), { key: 'ArrowDown' })
+  fireEvent.click(screen.getByRole('option', { name: option }))
+}
+
 /** Đi qua bước consent → bước story (đã trả lời an toàn + tuổi). */
 function fillStory(safetyAnswer = 'no') {
   fireEvent.click(screen.getByRole('checkbox', { name: /đồng ý/i }))
   fireEvent.click(screen.getByRole('button', { name: /Bắt đầu/ }))
   fireEvent.change(screen.getByLabelText(/Mô tả tự do/i), { target: { value: NARRATIVE } })
-  fireEvent.click(
-    within(screen.getByTestId('age-options')).getByRole('button', { name: /Người lớn/i }),
-  )
-  const safetyButton = {
-    no: /^KhôngMình không nghĩ/,
-    yes: /^CóMình đang nghĩ/,
-    unsure: /^Không chắcMình không chắc/,
+  selectAnswer('Nhóm tuổi', /Người lớn/)
+  const safetyOption = {
+    no: /^Không —/,
+    yes: /^Có —/,
+    unsure: /^Không chắc —/,
   }[safetyAnswer]
-  fireEvent.click(
-    within(screen.getByTestId('safety-options')).getByRole('button', { name: safetyButton }),
-  )
+  selectAnswer('An toàn tức thì', safetyOption)
   fireEvent.click(screen.getByRole('button', { name: /^Tiếp tục$/ }))
 }
 
@@ -95,17 +106,67 @@ function fillGoalsAndSubmit() {
     target: { value: 'Mình muốn ngủ ngon hơn' },
   })
   fireEvent.click(screen.getByRole('button', { name: /^Tiếp tục$/ }))
-  fireEvent.click(screen.getByRole('button', { name: /Khá quyết tâm/i }))
-  fireEvent.click(screen.getByRole('button', { name: /Hằng tuần/i }))
+  selectAnswer('Bạn có thực sự muốn thay đổi tình trạng hiện tại?', /Khá quyết tâm/)
+  selectAnswer('Bạn có thể dành bao nhiêu thời gian mỗi tuần?', /Hằng tuần/)
   fireEvent.click(screen.getByRole('button', { name: /Hoàn thành/i }))
 }
 
 beforeEach(() => {
+  mocks.myIntake = { data: { intake: null }, isLoading: false, isError: false }
   mocks.submit.mockReset()
   mocks.navigate.mockReset()
   notify.error.mockReset()
   notify.success.mockReset()
   mocks.submit.mockResolvedValue({ intake: { id: 'i1', formulation: FORMULATION } })
+})
+
+describe('ClientIntakePage — saved assessment', () => {
+  it('opens the saved formulation on a fresh visit and permits a new assessment', () => {
+    mocks.myIntake = {
+      data: { intake: { completedAt: '2026-12-08T15:00:00Z', formulation: FORMULATION } },
+      isLoading: false,
+      isError: false,
+    }
+    renderPage()
+    expect(screen.getByText('Mất ngủ kéo dài ba tháng')).toBeInTheDocument()
+    expect(mocks.submit).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Làm lại đánh giá' }))
+    expect(screen.getByRole('heading', { name: /Trước khi bắt đầu/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lại kết quả đã lưu' }))
+    expect(screen.getByText('Mất ngủ kéo dài ba tháng')).toBeInTheDocument()
+  })
+
+  it('keeps emergency support visible while redoing a saved urgent assessment', () => {
+    mocks.myIntake = {
+      data: {
+        intake: {
+          completedAt: '2026-12-08T15:00:00Z',
+          safetyAnswer: 'yes',
+          formulation: FORMULATION,
+        },
+      },
+      isLoading: false,
+      isError: false,
+    }
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Làm lại đánh giá' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('115')
+  })
+
+  it('waits for the saved result before showing the wizard', () => {
+    mocks.myIntake = { isLoading: true, isError: false }
+    renderPage()
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải kết quả đánh giá')
+    expect(screen.queryByRole('button', { name: /Bắt đầu/ })).not.toBeInTheDocument()
+  })
+
+  it('offers retry when reading the saved result fails', () => {
+    const refetch = vi.fn()
+    mocks.myIntake = { isLoading: false, isError: true, refetch }
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+    expect(refetch).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('ClientIntakePage — wizard 5P', () => {
@@ -129,8 +190,8 @@ describe('ClientIntakePage — wizard 5P', () => {
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu/ }))
 
     expect(screen.getByLabelText(/Mô tả tự do/i)).toBeInTheDocument()
-    expect(screen.getByRole('list', { name: /an toàn/i })).toBeInTheDocument()
-    expect(screen.getByRole('list', { name: /tuổi/i })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /an toàn/i })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /tuổi/i })).toBeInTheDocument()
   })
 
   it('không cho đi tiếp khi narrative dưới 30 ký tự', () => {
@@ -139,14 +200,8 @@ describe('ClientIntakePage — wizard 5P', () => {
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu/ }))
 
     fireEvent.change(screen.getByLabelText(/Mô tả tự do/i), { target: { value: 'quá ngắn' } })
-    fireEvent.click(
-      within(screen.getByTestId('age-options')).getByRole('button', { name: /Người lớn/i }),
-    )
-    fireEvent.click(
-      within(screen.getByTestId('safety-options')).getByRole('button', {
-        name: /^KhôngMình không nghĩ/,
-      }),
-    )
+    selectAnswer('Nhóm tuổi', /Người lớn/)
+    selectAnswer('An toàn tức thì', /^Không —/)
 
     expect(screen.getByRole('button', { name: /Tiếp tục|Hoàn thành phần này/ })).toBeDisabled()
   })

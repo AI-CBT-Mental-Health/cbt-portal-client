@@ -385,26 +385,29 @@
     transform: scale(1.06);
   }
 }
+/* One 19s cycle: inhale 4s, hold 7s, exhale 8s. */
 @keyframes ed-breathe {
   0%,
   100% {
-    transform: scale(0.92);
+    transform: scale(0.84);
     opacity: 0.55;
   }
-  50% {
-    transform: scale(1.08);
+  21.0526%,
+  57.8947% {
+    transform: scale(1.12);
     opacity: 1;
   }
 }
 @keyframes ed-breathe-outer {
   0%,
   100% {
-    transform: scale(0.96);
-    opacity: 0.18;
+    transform: scale(0.82);
+    opacity: 0.45;
   }
-  50% {
-    transform: scale(1.18);
-    opacity: 0.04;
+  21.0526%,
+  57.8947% {
+    transform: scale(1.08);
+    opacity: 0.9;
   }
 }
 @keyframes ed-ring {
@@ -1098,11 +1101,11 @@
     transform-origin: 50% 50%;
   }
   .ed-breathe {
-    animation: ed-breathe 4.5s ease-in-out infinite;
+    animation: ed-breathe 19s ease-in-out infinite;
     transform-origin: 50% 50%;
   }
   .ed-breathe-outer {
-    animation: ed-breathe-outer 4.5s ease-in-out infinite;
+    animation: ed-breathe-outer 19s ease-in-out infinite;
     transform-origin: 50% 50%;
   }
   /* Hairline vertical separator that fades out at both ends. */

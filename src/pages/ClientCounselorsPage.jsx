@@ -171,23 +171,17 @@ export function ClientCounselorsPage() {
             hoặc chưa đáp ứng nhu cầu đánh giá của bạn. Hãy đọc chuyên môn và nhờ giám sát viên xác
             nhận trước khi yêu cầu kết nối.
           </p>
-          <ScrollView
-            label="Chuyên gia ngoài gợi ý AI"
-            items={others}
-            renderPage={(rows) => (
-              <ol role="list" className="cbt-surface divide-y divide-slate-900/[0.06]">
-                {rows.map((c) => (
-                  <CounselorRow
-                    key={c.id}
-                    counselor={c}
-                    isFallback
-                    isComparing={compareIds.includes(c.id)}
-                    onToggleCompare={() => toggleCompare(c.id)}
-                  />
-                ))}
-              </ol>
-            )}
-          />
+          <ol role="list" className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden">
+            {others.map((c) => (
+              <CounselorRow
+                key={c.id}
+                counselor={c}
+                isFallback
+                isComparing={compareIds.includes(c.id)}
+                onToggleCompare={() => toggleCompare(c.id)}
+              />
+            ))}
+          </ol>
         </section>
       ) : null}
       {compareIds.length > 0 ? (

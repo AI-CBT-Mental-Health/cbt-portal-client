@@ -139,7 +139,10 @@ export function MultiSelect({
                       {checked ? <Check className="h-3 w-3" /> : null}
                     </span>
                     {o.icon ? <span className="text-base">{o.icon}</span> : null}
-                    <span className="flex-1 truncate">{o.label}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block">{o.label}</span>
+                      {o.desc && <span className="mt-0.5 block text-xs text-[var(--color-muted)]">{o.desc}</span>}
+                    </span>
                   </button>
                 )
               })

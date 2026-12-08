@@ -1,5 +1,12 @@
-import { OptionList } from './OptionList'
 import { StepHeading } from './StepHeading'
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const MOTIVATION = [
   { value: 0, label: 'Đang phân vân', desc: 'Mình chưa chắc có nên thay đổi' },
@@ -25,18 +32,42 @@ const SOCIAL_SUPPORT = [
   { value: 100, label: 'Vững vàng', desc: 'Có một hệ thống hỗ trợ tốt' },
 ]
 
-function Question({ question, options, value, onChange }) {
+function Question({ question, options, value, onChange, required = false }) {
   return (
     <div className="space-y-2">
       <h3 className="px-1 text-xl font-bold leading-snug tracking-[-0.01em] text-slate-900">
         {question}
+        {required && (
+          <span className="text-rose-600" aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </h3>
-      <OptionList
-        label={question}
-        options={options}
-        isSelected={(o) => value === o.value}
-        onSelect={(o) => onChange(o.value)}
-      />
+      <Select
+        value={value == null ? '' : String(value)}
+        onValueChange={(next) => {
+          const selected = options.find((option) => String(option.value) === next)
+          if (selected) onChange(selected.value)
+        }}
+      >
+        <SelectTrigger
+          aria-label={question}
+          aria-required={required}
+          className="h-auto min-h-11 py-3 text-left [&>span]:line-clamp-none"
+        >
+          <SelectValue placeholder="Chọn câu trả lời" />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={String(option.value)}>
+              <span className="whitespace-normal">
+                {option.label} — {option.desc}
+              </span>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   )
 }
@@ -54,12 +85,14 @@ export function SuitabilityStep({ suitability, onChange }) {
 
       <Question
         question="Bạn có thực sự muốn thay đổi tình trạng hiện tại?"
+        required
         options={MOTIVATION}
         value={suitability.motivation}
         onChange={set('motivation')}
       />
       <Question
         question="Bạn có thể dành bao nhiêu thời gian mỗi tuần?"
+        required
         options={TIME}
         value={suitability.timeCommitment}
         onChange={set('timeCommitment')}

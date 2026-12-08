@@ -131,6 +131,19 @@ describe('ChatThread — vault đang khoá (fail-closed)', () => {
     )
     expect(apiFetch).not.toHaveBeenCalled()
   })
+  it('directs a browser without local keys to recovery and keeps sending blocked', async () => {
+    hasVault.mockResolvedValue(false)
+    render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
+
+    expect(await screen.findByTestId('chat-key-recovery-flow')).toBeTruthy()
+    expect(screen.queryByTestId('chat-unlock-input')).toBeNull()
+    expect(screen.getByTestId('chat-locked-hint')).toHaveTextContent(
+      'Khôi phục khóa mã hóa để gửi tin',
+    )
+    expect(screen.getByTestId('chat-send-button')).toBeDisabled()
+    expect(sendMessage).not.toHaveBeenCalled()
+  })
+
   it('hiện cổng mở khoá và gợi ý tiếng Việt, không cho gửi plaintext', async () => {
     render(<ChatThread threadId="t-1" currentUserId="counselor-1" authToken={null} />)
 

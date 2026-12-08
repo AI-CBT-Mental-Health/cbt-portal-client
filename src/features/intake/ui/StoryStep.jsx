@@ -1,9 +1,15 @@
 import { INTAKE_TEXT_MAX } from '../domain/intakeFlow'
 
-import { OptionList } from './OptionList'
 import { StepHeading } from './StepHeading'
 
 import { Textarea } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const SLEEP = [
   { value: 'good', label: 'Tốt', desc: '7-9 giờ mỗi đêm' },
@@ -37,6 +43,38 @@ const AGE_OPTIONS = [
   { value: 'older', label: 'Cao tuổi', desc: 'Từ 65 tuổi trở lên' },
 ]
 
+function AnswerSelect({ label, options, value, onChange, optional = false, testId }) {
+  return (
+    <Select
+      value={value || ''}
+      onValueChange={(next) => onChange(next === 'unanswered' ? '' : next)}
+    >
+      <SelectTrigger
+        aria-label={label}
+        aria-required={!optional}
+        data-testid={testId}
+        className="h-auto min-h-11 py-3 text-left [&>span]:line-clamp-none"
+      >
+        <SelectValue placeholder="Chọn câu trả lời" />
+      </SelectTrigger>
+      <SelectContent>
+        {optional && <SelectItem value="unanswered">Không trả lời</SelectItem>}
+        {options.map((option) => (
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            textValue={`${option.label} — ${option.desc}`}
+          >
+            <span className="whitespace-normal">
+              {option.label} — {option.desc}
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
 function LifestyleGroup({ label, helper, options, value, onChange }) {
   return (
     <div className="space-y-2">
@@ -44,13 +82,7 @@ function LifestyleGroup({ label, helper, options, value, onChange }) {
         <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">{label}</h3>
         <p className="text-sm text-slate-600">{helper}</p>
       </div>
-      <OptionList
-        label={label}
-        options={options}
-        isSelected={(o) => value === o.value}
-        // Tapping the chosen row again clears it: lifestyle answers are optional.
-        onSelect={(o) => onChange(value === o.value ? '' : o.value)}
-      />
+      <AnswerSelect label={label} options={options} value={value} onChange={onChange} optional />
     </div>
   )
 }
@@ -97,7 +129,7 @@ export function StoryStep({
           maxLength={INTAKE_TEXT_MAX}
           aria-required="true"
           aria-describedby="intake-description-help"
-          className="cbt-surface w-full resize-none px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400"
+          className="cbt-surface w-full resize-y px-5 py-4 text-[17px] leading-relaxed text-slate-900 placeholder:text-slate-400"
         />
         <div
           id="intake-description-help"
@@ -113,37 +145,43 @@ export function StoryStep({
       <section className="space-y-2">
         <div className="px-1">
           <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">
-            Ngay lúc này, bạn có đang ở trong nguy hiểm tức thì không?
+            Ngay lúc này, bạn có đang ở trong nguy hiểm tức thì không?{' '}
+            <span className="text-rose-600" aria-hidden="true">
+              *
+            </span>
           </h3>
           <p className="text-sm text-slate-600">
             Chúng tôi hỏi để biết bạn có cần hỗ trợ khẩn cấp ngay. Trả lời "Có" không ngăn bạn tiếp
             tục nhận chăm sóc.
           </p>
         </div>
-        <OptionList
+        <AnswerSelect
           label="An toàn tức thì"
           testId="safety-options"
           options={SAFETY_OPTIONS}
-          isSelected={(o) => safetyAnswer === o.value}
-          onSelect={(o) => onSafetyAnswerChange(o.value)}
+          value={safetyAnswer}
+          onChange={onSafetyAnswerChange}
         />
       </section>
 
       <section className="space-y-2">
         <div className="px-1">
           <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">
-            Bạn thuộc nhóm tuổi nào?
+            Bạn thuộc nhóm tuổi nào?{' '}
+            <span className="text-rose-600" aria-hidden="true">
+              *
+            </span>
           </h3>
           <p className="text-sm text-slate-600">
             Điều này giúp chọn chuyên môn và cách hỗ trợ phù hợp hơn.
           </p>
         </div>
-        <OptionList
+        <AnswerSelect
           label="Nhóm tuổi"
           testId="age-options"
           options={AGE_OPTIONS}
-          isSelected={(o) => ageGroup === o.value}
-          onSelect={(o) => onAgeGroupChange(o.value)}
+          value={ageGroup}
+          onChange={onAgeGroupChange}
         />
       </section>
 

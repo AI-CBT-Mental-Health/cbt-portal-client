@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BarChart3,
+  Brain,
   ClipboardList,
   LayoutDashboard,
   Calendar,
@@ -23,6 +24,7 @@ import {
  */
 export const SUPERVISOR_CORE_NAV = [
   { to: '/supervisor/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
+  { to: '/supervisor/ai-management', label: 'Quản lý AI', icon: Brain },
   { to: '/supervisor/queue', label: 'Hàng đợi yêu cầu', icon: ClipboardList },
   { to: '/supervisor/threads', label: 'Cảnh báo', icon: AlertTriangle },
   { to: '/supervisor/chat', label: 'Hội thoại giám sát', icon: MessageCircle },

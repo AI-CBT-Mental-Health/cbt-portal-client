@@ -126,10 +126,12 @@ export function ChatKeyDialog({ open, onOpenChange, userId, onKeyReady }) {
 
           {activeTab === 'unlock' && (
             <div className="space-y-3">
-              <p className="text-[12.5px] leading-relaxed text-slate-600">
-                Nhập PIN hoặc mật khẩu bảo vệ để mở khóa và ghi nhớ trình duyệt này.
-              </p>
-              <ChatUnlockGate userId={userId} onUnlocked={() => handleReady('unlock')} />
+              <ChatUnlockGate
+                key={userId}
+                userId={userId}
+                missingLocalVault={!state.isLoading && state.hasServerKey && !state.hasLocalVault}
+                onUnlocked={() => handleReady('unlock')}
+              />
             </div>
           )}
 

@@ -8,6 +8,7 @@ import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDelet
 import { NotificationInboxPage } from '@/features/notification-preferences/ui/NotificationInboxPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
+import { AdminAiManagementPage } from '@/pages/AdminAiManagementPage'
 import { AdminAlertsPage } from '@/pages/AdminAlertsPage'
 import { AdminArticlesPage } from '@/pages/AdminArticlesPage'
 import { AdminAuditLogsPage } from '@/pages/AdminAuditLogsPage'
@@ -217,6 +218,7 @@ export const router = createBrowserRouter([
       { path: 'review', element: <Navigate to="/supervisor/queue" replace /> },
       { path: 'inbox', element: <Navigate to="/supervisor/queue" replace /> },
       { path: 'reports', element: <SupervisorReportsPage /> },
+      { path: 'ai-management', element: <AdminAiManagementPage /> },
       { path: 'sessions', element: <SupervisorSessionsPage /> },
       { path: 'sessions/:sessionId', element: <SupervisorSessionsPage /> },
       { path: 'clients', element: <SupervisorClientsPage /> },
@@ -240,6 +242,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/admin/dashboard" replace /> },
       { path: 'dashboard', element: <AdminDashboardPage /> },
+      { path: 'ai-management', element: <AdminAiManagementPage /> },
       { path: 'users', element: <AdminUsersPage /> },
       { path: 'users/:id', element: <AdminUserDetailPage /> },
       { path: 'counselors', element: <AdminCounselorsPage /> },
