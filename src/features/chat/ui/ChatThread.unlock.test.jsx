@@ -205,7 +205,7 @@ describe('ChatThread — vault đang khoá (fail-closed)', () => {
 
     // Mở khoá thành công → vault giờ unlocked, strategy chạy lại.
     isVaultUnlocked.mockReturnValue(true)
-    fireEvent.change(screen.getByLabelText('PIN 6 số hoặc mật khẩu cũ'), {
+    fireEvent.change(screen.getByLabelText(/PIN 6 số hoặc mật khẩu cũ/), {
       target: { value: 'mat-khau-toi' },
     })
     fireEvent.click(screen.getByRole('button', { name: /Mở khoá/ }))

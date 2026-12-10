@@ -76,7 +76,9 @@ export function LoginPage() {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" required>
+              Email
+            </Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -86,6 +88,7 @@ export function LoginPage() {
                 placeholder="you@cbt.vn"
                 aria-invalid={!!errors.email}
                 className="h-11 pl-10"
+                required
                 {...register('email')}
               />
             </div>
@@ -97,7 +100,9 @@ export function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="password">Mật khẩu</Label>
+            <Label htmlFor="password" required>
+              Mật khẩu
+            </Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -107,6 +112,7 @@ export function LoginPage() {
                 placeholder="••••••"
                 aria-invalid={!!errors.password}
                 className="h-11 pl-10"
+                required
                 {...register('password')}
               />
             </div>

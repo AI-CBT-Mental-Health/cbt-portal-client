@@ -48,7 +48,9 @@ export function IdentitySetup({ user }) {
           ngày trong hồ sơ tài khoản.
         </p>
         <div className="space-y-2">
-          <Label htmlFor="identity-nickname">Biệt danh</Label>
+          <Label htmlFor="identity-nickname" required>
+            Biệt danh
+          </Label>
           <Input
             id="identity-nickname"
             value={nickname}
@@ -59,7 +61,9 @@ export function IdentitySetup({ user }) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="identity-code">Mã @id duy nhất</Label>
+          <Label htmlFor="identity-code" required>
+            Mã @id duy nhất
+          </Label>
           <div className="flex items-center gap-2">
             <span aria-hidden="true">@</span>
             <Input

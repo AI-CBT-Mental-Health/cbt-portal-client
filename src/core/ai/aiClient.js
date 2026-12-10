@@ -246,7 +246,6 @@ export async function draftSoapNoteLlm(transcript, opts = {}) {
  * @returns {Promise<QuizGenResult | null>}
  */
 
-
 /**
  * GET `/ai/status` — staff-only quota/cost.
  *

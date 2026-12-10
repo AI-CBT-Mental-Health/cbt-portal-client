@@ -193,6 +193,7 @@ export function AccountDeletionPage() {
                 <Label
                   htmlFor="deletion-custom-reason"
                   className="block text-sm font-medium text-gray-700"
+                  required
                 >
                   Lý do cụ thể
                 </Label>
@@ -203,6 +204,7 @@ export function AccountDeletionPage() {
                   maxLength={1000}
                   rows={3}
                   className="mt-1"
+                  required
                 />
               </div>
             )}
@@ -230,11 +232,7 @@ export function AccountDeletionPage() {
               </p>
             )}
 
-            <Button
-              variant="destructive"
-              onClick={handleRequest}
-              disabled={submitting}
-            >
+            <Button variant="destructive" onClick={handleRequest} disabled={submitting}>
               {submitting ? 'Đang gửi...' : 'Gửi yêu cầu xóa'}
             </Button>
           </div>

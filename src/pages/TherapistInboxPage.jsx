@@ -380,7 +380,9 @@ function DeclineReasonModal({ request, onClose }) {
         </SheetHeader>
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           <div className="space-y-2">
-            <Label htmlFor="decline-reason">Lý do từ chối</Label>
+            <Label htmlFor="decline-reason" required>
+              Lý do từ chối
+            </Label>
             <Textarea
               id="decline-reason"
               rows={4}
@@ -391,6 +393,7 @@ function DeclineReasonModal({ request, onClose }) {
                 if (reasonError) setReasonError(null)
               }}
               maxLength={500}
+              required
               data-testid="decline-reason"
             />
             <div className="text-right text-[11px] text-slate-400 tabular-nums">

@@ -343,7 +343,9 @@ function CourseModal({ initial, onClose, createMut, updateMut }) {
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="ct">Tên chương trình điều trị *</Label>
+            <Label htmlFor="ct" required>
+              Tên chương trình điều trị
+            </Label>
             <Input
               id="ct"
               value={form.title}

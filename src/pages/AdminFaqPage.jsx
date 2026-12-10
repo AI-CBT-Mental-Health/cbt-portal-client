@@ -247,7 +247,9 @@ function FaqModal({ initial, onClose, createMut, updateMut }) {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="q">Câu hỏi *</Label>
+            <Label htmlFor="q" required>
+              Câu hỏi
+            </Label>
             <Input
               id="q"
               value={form.question}
@@ -257,7 +259,9 @@ function FaqModal({ initial, onClose, createMut, updateMut }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="a">Câu trả lời *</Label>
+            <Label htmlFor="a" required>
+              Câu trả lời
+            </Label>
             <Textarea
               id="a"
               rows={4}

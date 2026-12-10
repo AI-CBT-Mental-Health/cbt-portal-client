@@ -124,7 +124,13 @@ function readFields(raw) {
 }
 
 function cloneWorksheetLayout(layout) {
-  if (!layout || typeof layout !== 'object' || layout.type !== 'table' || !Array.isArray(layout.columns)) return null
+  if (
+    !layout ||
+    typeof layout !== 'object' ||
+    layout.type !== 'table' ||
+    !Array.isArray(layout.columns)
+  )
+    return null
   return {
     type: 'table',
     columns: layout.columns.map(({ id, label }) => ({ id, label })),

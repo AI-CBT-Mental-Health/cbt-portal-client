@@ -20,7 +20,7 @@ function makeStatsPayload(overrides = {}) {
       totalMonth: 12,
       completed: 10,
       completionRatePct: 83,
-      phq9ImprovementPct: 25,
+      improvementPct: 25,
     },
     sessions: [
       {
@@ -116,7 +116,7 @@ describe('AdminSessionsPage — editorial + real data', () => {
     expect(html).toContain('Tổng phiên tháng')
     expect(html).toContain('Phiên hoàn thành')
     expect(html).toContain('Tỷ lệ hoàn thành')
-    expect(html).toContain('PHQ-9 cải thiện')
+    expect(html).toContain('Cải thiện mức độ')
     // Gia tri hien thi tren stat figure (trong EditorialStat)
     expect(html).toContain('12')
     expect(html).toContain('10')
@@ -160,7 +160,7 @@ describe('AdminSessionsPage — editorial + real data', () => {
 
   it('empty state: hien thi EditorialEmpty khi sessions rong', () => {
     mockData = {
-      kpis: { totalMonth: 0, completed: 0, completionRatePct: 0, phq9ImprovementPct: 0 },
+      kpis: { totalMonth: 0, completed: 0, completionRatePct: 0, improvementPct: 0 },
       sessions: [],
     }
     const html = renderPage()

@@ -128,13 +128,16 @@ export function AssignedExerciseActions({ exercise }) {
 
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="exercise-title">Tiêu đề bài tập</Label>
+              <Label htmlFor="exercise-title" required>
+                Tiêu đề bài tập
+              </Label>
               <Input
                 id="exercise-title"
                 value={form.title}
                 maxLength={500}
                 onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
                 disabled={update.isPending}
+                required
               />
             </div>
 

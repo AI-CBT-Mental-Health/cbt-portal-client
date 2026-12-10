@@ -107,7 +107,10 @@ export function CourseFeedback({ courseId }) {
             </Select>
           </div>
           <label htmlFor={commentId} className="block">
-            Cảm nhận của bạn
+            Cảm nhận của bạn{' '}
+            <span className="text-rose-600" aria-hidden="true">
+              *
+            </span>
             <Textarea
               id={commentId}
               required

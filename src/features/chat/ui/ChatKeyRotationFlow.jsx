@@ -136,7 +136,11 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
             ))}
           </ul>
           <div>
-            <Label htmlFor="chat-rotation-confirm" className="text-[12.5px] text-slate-600">
+            <Label
+              htmlFor="chat-rotation-confirm"
+              required
+              className="text-[12.5px] text-slate-600"
+            >
               Gõ <strong>{ROTATION_CONFIRM_WORD}</strong> để xác nhận
             </Label>
             <Input
@@ -148,6 +152,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
               spellCheck={false}
               className="mt-1.5 h-9 text-[13px]"
               data-testid="key-rotation-confirm-input"
+              required
             />
           </div>
           <div className="flex justify-end gap-2">
@@ -178,7 +183,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
             Khoá mới dùng mật khẩu bảo vệ mới. Lịch sử chat cũ sẽ không đọc lại được.
           </p>
           <div>
-            <Label htmlFor="chat-rot-pass" className="text-[12.5px] text-slate-600">
+            <Label htmlFor="chat-rot-pass" required className="text-[12.5px] text-slate-600">
               Mật khẩu bảo vệ mới
             </Label>
             <Input
@@ -191,10 +196,15 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
               onChange={(e) => setPassphrase(e.target.value)}
               autoComplete="new-password"
               className="mt-1.5 h-9 text-[13px]"
+              required
             />
           </div>
           <div>
-            <Label htmlFor="chat-rot-pass-confirm" className="text-[12.5px] text-slate-600">
+            <Label
+              htmlFor="chat-rot-pass-confirm"
+              required
+              className="text-[12.5px] text-slate-600"
+            >
               Xác nhận mật khẩu bảo vệ
             </Label>
             <Input
@@ -204,6 +214,7 @@ export function ChatKeyRotationFlow({ userId, onDone, onCancel }) {
               onChange={(e) => setPassphraseConfirm(e.target.value)}
               autoComplete="new-password"
               className="mt-1.5 h-9 text-[13px]"
+              required
             />
           </div>
           <div className="flex justify-end gap-2">

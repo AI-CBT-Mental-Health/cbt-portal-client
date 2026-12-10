@@ -308,7 +308,9 @@ function TestimonialModal({ initial, onClose, createMut, updateMut }) {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="n">Tên *</Label>
+            <Label htmlFor="n" required>
+              Tên
+            </Label>
             <Input
               id="n"
               value={form.name}

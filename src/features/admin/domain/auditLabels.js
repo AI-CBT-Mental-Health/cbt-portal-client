@@ -112,8 +112,6 @@ const ENTITY_LABELS = {
 
   exercise: 'Bài tập',
   mood_log: 'Nhật ký tâm trạng',
-  phq9_assessment: 'Đánh giá tâm lý',
-
   notification_log: 'Nhật ký thông báo',
   notification_logs: 'Nhật ký thông báo',
   rate_limit_settings: 'Cấu hình giới hạn tần suất',

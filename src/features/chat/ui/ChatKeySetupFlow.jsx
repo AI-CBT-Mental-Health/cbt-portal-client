@@ -26,7 +26,7 @@ import {
   savePrivateKey,
 } from '@/features/chat/domain/cryptoClient'
 
-function PinInput({ id, value, onChange, disabled, testId }) {
+function PinInput({ id, value, onChange, disabled, testId, required }) {
   const [focused, setFocused] = useState(false)
   return (
     <div className="relative mt-2 w-full max-w-[320px]">
@@ -47,6 +47,8 @@ function PinInput({ id, value, onChange, disabled, testId }) {
         pattern="[0-9]{6}"
         maxLength={6}
         autoComplete="new-password"
+        required={required}
+        aria-required={required ? 'true' : undefined}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -127,9 +129,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
       setPassphrase('')
       setPinConfirmation('')
       setStep('done')
-      notify.success(
-        'Đã thiết lập khoá E2E. Tin nhắn giữa bạn và bệnh nhân được mã hoá đầu cuối.',
-      )
+      notify.success('Đã thiết lập khoá E2E. Tin nhắn giữa bạn và bệnh nhân được mã hoá đầu cuối.')
       onDone?.()
     } catch (e) {
       notify.error(e?.message || 'Thiết lập thất bại')
@@ -157,7 +157,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
             khoản khác; khóa của mỗi tài khoản vẫn riêng biệt.
           </p>
           <div>
-            <Label htmlFor="chat-setup-pass" className="text-[12px] text-slate-600">
+            <Label htmlFor="chat-setup-pass" required className="text-[12px] text-slate-600">
               Mã PIN 6 chữ số
             </Label>
             <PinInput
@@ -166,10 +166,11 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
               onChange={setPassphrase}
               disabled={submitting}
               testId="chat-key-setup-passphrase"
+              required
             />
           </div>
           <div>
-            <Label htmlFor="chat-setup-pin-confirm" className="text-[12px] text-slate-600">
+            <Label htmlFor="chat-setup-pin-confirm" required className="text-[12px] text-slate-600">
               Nhập lại mã PIN
             </Label>
             <PinInput
@@ -177,6 +178,7 @@ export function ChatKeySetupFlow({ userId, onDone, onClose }) {
               value={pinConfirmation}
               onChange={setPinConfirmation}
               disabled={submitting}
+              required
             />
           </div>
           <div className="flex justify-end">

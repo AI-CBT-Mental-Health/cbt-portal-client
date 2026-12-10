@@ -39,6 +39,7 @@ import {
 } from '@/features/connection-requests/data/useConnectionRequests'
 import { connectionEligibility } from '@/features/connection-requests/domain/connectionEligibility'
 import { counselorInitials } from '@/features/counselors/domain/matchTone'
+import { useMyIntake } from '@/features/intake/data/useIntake'
 import { cn } from '@/lib/utils'
 import { getCurrentUser } from '@/stores/authStore'
 
@@ -101,6 +102,11 @@ export function ConnectionRequestSheet({ counselor, recommendationRunId, onClose
   const remaining = Math.max(0, MAX_PENDING - pendingCount)
   const quotaFull = remaining <= 0
 
+  // BE yêu cầu `intakeVersionId` để chốt yêu cầu vào đúng phiên bản đánh giá
+  // đã sinh ra gợi ý. Không có bản hiện tại → không thể gửi an toàn.
+  const { data: intakeData } = useMyIntake()
+  const intakeVersionId = intakeData?.intake?.versionId ?? null
+
   const createMutation = useCreateConnectionRequest()
 
   const handleSubmit = async (event) => {
@@ -111,6 +117,12 @@ export function ConnectionRequestSheet({ counselor, recommendationRunId, onClose
       )
       return
     }
+    if (!intakeVersionId) {
+      notify.error(
+        'Chưa có bản đánh giá ban đầu. Vui lòng hoàn tất đánh giá trước khi gửi yêu cầu.',
+      )
+      return
+    }
     if (quotaFull) {
       notify.error(
         `Bạn đã gửi tối đa ${MAX_PENDING} yêu cầu đang chờ. Huỷ bớt một yêu cầu trước khi gửi yêu cầu mới.`,
@@ -118,7 +130,11 @@ export function ConnectionRequestSheet({ counselor, recommendationRunId, onClose
       return
     }
     try {
-      await createMutation.mutateAsync({ counselorId: counselor.id, recommendationRunId })
+      await createMutation.mutateAsync({
+        counselorId: counselor.id,
+        recommendationRunId,
+        intakeVersionId,
+      })
       notify.success('Yêu cầu đã được gửi', {
         description: `Giám sát viên sẽ xem hồ sơ của bạn và phản hồi về ${counselor.fullName} trong thời gian sớm nhất. Theo dõi tiến trình trong mục Yêu cầu kết nối.`,
       })
@@ -194,6 +210,7 @@ export function ConnectionRequestSheet({ counselor, recommendationRunId, onClose
             disabled={
               createMutation.isPending ||
               quotaFull ||
+              !intakeVersionId ||
               requestsLoading ||
               requestsError ||
               !eligibility.allowed

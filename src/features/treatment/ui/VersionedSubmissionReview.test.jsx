@@ -1,12 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { notify } from '@/components/ui/notify'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { VersionedSubmissionReview } from './VersionedSubmissionReview'
 
+import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
+
+// Radix dùng scrollIntoView cho item được focus — jsdom không có.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn()
+})
 
 vi.mock('@/core/http/httpClient', () => ({ apiFetch: vi.fn() }))
 vi.mock('@/components/ui/notify', () => ({
@@ -37,12 +41,12 @@ const work = {
   files: [],
 }
 
-function show() {
+function show(props = {}) {
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <VersionedSubmissionReview exerciseId="e1" />
+      <VersionedSubmissionReview exerciseId="e1" {...props} />
     </QueryClientProvider>,
   )
 }
@@ -86,5 +90,78 @@ describe('chấm bài theo phiên bản — báo cáo qua toast SweetAlert2', ()
     expect(await screen.findByText('Nội dung bài làm')).toBeInTheDocument()
     expect(screen.getByLabelText('Nội dung / 50')).toBeInTheDocument()
     expect(screen.getByText(/không thể hiện mức hồi phục lâm sàng/i)).toBeInTheDocument()
+  })
+})
+
+describe('VersionedSubmissionReview layout', () => {
+  it('dùng Select dùng chung cho chọn lần nộp với nhãn liên kết', async () => {
+    show()
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+    expect(screen.getByRole('combobox', { name: 'Lần nộp' })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'Lần nộp' })).toHaveTextContent('Lần 1')
+    expect(document.querySelector('select')).toBeNull()
+  })
+
+  it('không dùng breakpoint 2xl cứng', async () => {
+    const { container } = show()
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+    expect(container.querySelector('[class*="2xl:"]')).toBeNull()
+  })
+
+  it('hiển thị trạng thái loading và error rõ ràng bằng Alert', async () => {
+    let resolveWork
+    apiFetch.mockReturnValue(new Promise((resolve) => (resolveWork = resolve)))
+    show()
+    expect(screen.getByRole('status')).toHaveTextContent(/Đang tải phiên bản bài làm/)
+    resolveWork(work)
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+  })
+})
+
+describe('VersionedSubmissionReview hành vi theo phiên bản', () => {
+  const multiVersionWork = {
+    ...work,
+    versions: [
+      {
+        id: 'v2',
+        version: 2,
+        submittedAt: '2026-12-03T09:00:00Z',
+        answer: { html: '<p>Bản hai</p>', attachments: [] },
+        review: null,
+      },
+      {
+        id: 'v1',
+        version: 1,
+        submittedAt: '2026-12-01T09:00:00Z',
+        answer: { html: '<p>Bản một</p>', attachments: [] },
+        review: { action: 'publish', score: 40, feedback: 'Đã chấm' },
+      },
+    ],
+  }
+
+  it('mặc định mở phiên bản mới nhất và chỉ phiên bản mới nhất được sửa', async () => {
+    apiFetch.mockResolvedValue(multiVersionWork)
+    show()
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+    expect(screen.getByText('Bản hai')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Công bố kết quả' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('combobox', { name: 'Lần nộp' }))
+    fireEvent.click(await screen.findByRole('option', { name: /Lần 1 ·/ }))
+    expect(await screen.findByText('Bản một')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Công bố kết quả' })).toBeNull()
+    expect(screen.getByText(/Đã công bố/)).toBeInTheDocument()
+  })
+
+  it('đổi phiên bản thì reset điểm và nhận xét theo review của phiên bản đó', async () => {
+    apiFetch.mockResolvedValue(multiVersionWork)
+    show()
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+    fireEvent.change(screen.getByLabelText('Nhận xét chung'), {
+      target: { value: 'Đang soạn cho bản hai' },
+    })
+    fireEvent.click(screen.getByRole('combobox', { name: 'Lần nộp' }))
+    fireEvent.click(await screen.findByRole('option', { name: /Lần 1 ·/ }))
+    await screen.findByText('Bản một')
+    expect(screen.getByLabelText('Nhận xét chung')).toHaveValue('Đã chấm')
   })
 })

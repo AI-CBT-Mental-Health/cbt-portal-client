@@ -88,7 +88,10 @@ export function ClientPickerField({
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-xs font-medium text-slate-600">
-        {label} <span className="text-rose-500">*</span>
+        {label}{' '}
+        <span className="text-rose-600" aria-hidden="true">
+          *
+        </span>
       </label>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -97,6 +100,7 @@ export function ClientPickerField({
             type="button"
             variant="outline"
             role="combobox"
+            aria-required="true"
             aria-expanded={open}
             aria-invalid={error ? 'true' : undefined}
             className={cn(

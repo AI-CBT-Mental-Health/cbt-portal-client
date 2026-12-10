@@ -439,8 +439,8 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               {isNew ? 'Soạn chương trình điều trị mới' : 'Chỉnh sửa chương trình điều trị'}
             </DialogTitle>
             <DialogDescription id={descId} className="mt-1 text-xs">
-              Tên, mục tiêu lâm sàng, mức độ, chuyên môn và các phiên điều trị. Bài tập giao
-              riêng cho từng bệnh nhân ở từng buổi.
+              Tên, mục tiêu lâm sàng, mức độ, chuyên môn và các phiên điều trị. Bài tập giao riêng
+              cho từng bệnh nhân ở từng buổi.
             </DialogDescription>
           </div>
           <Button

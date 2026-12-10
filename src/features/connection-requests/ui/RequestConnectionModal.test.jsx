@@ -10,6 +10,7 @@ const mutateAsync = vi.fn()
 
 let pendingRequests = []
 let currentUser = { id: 'c-001', fullName: 'Nguyễn An', role: 'client' }
+let currentIntake = { versionId: 'iv-current' }
 
 vi.mock('@/components/ui/notify', () => ({
   notify: {
@@ -27,6 +28,10 @@ vi.mock('@/features/connection-requests/data/useConnectionRequests', () => ({
   explainCreateError: () => 'Không thể gửi yêu cầu, vui lòng thử lại.',
   useMyConnectionRequests: () => ({ data: { requests: pendingRequests } }),
   useCreateConnectionRequest: () => ({ mutateAsync, isPending: false }),
+}))
+
+vi.mock('@/features/intake/data/useIntake', () => ({
+  useMyIntake: () => ({ data: { intake: currentIntake } }),
 }))
 
 vi.mock('@/stores/authStore', () => ({
@@ -56,6 +61,7 @@ beforeEach(() => {
 afterEach(() => {
   pendingRequests = []
   currentUser = { id: 'c-001', fullName: 'Nguyễn An', role: 'client' }
+  currentIntake = { versionId: 'iv-current' }
   mutateAsync.mockReset()
 })
 
@@ -116,6 +122,7 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
     expect(mutateAsync).toHaveBeenCalledWith({
       counselorId: 'seed-t-006',
       recommendationRunId: undefined,
+      intakeVersionId: 'iv-current',
     })
 
     const [message, options] = notify.success.mock.calls[0]
@@ -137,6 +144,7 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
     expect(mutateAsync).toHaveBeenCalledWith({
       counselorId: 'seed-t-006',
       recommendationRunId: 'run-42',
+      intakeVersionId: 'iv-current',
     })
   })
 
@@ -173,6 +181,13 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
 
     expect(screen.getByRole('button', { name: /Gửi yêu cầu/i })).toBeDisabled()
     expect(notify.error).not.toHaveBeenCalled()
+  })
+
+  it('không gửi khi chưa có phiên bản đánh giá hiện tại để đối chiếu', () => {
+    currentIntake = null
+    renderSheet()
+
+    expect(screen.getByRole('button', { name: /Gửi yêu cầu/i })).toBeDisabled()
   })
 
   it('chặn tài khoản không phải bệnh nhân', () => {

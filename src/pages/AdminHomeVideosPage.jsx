@@ -293,9 +293,9 @@ function HomeVideoModal({ initial, upsertMut, onClose }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Provider */}
           <div className="space-y-1.5">
-            <Label>Nguồn video</Label>
+            <Label htmlFor="home-video-provider">Nguồn video</Label>
             <Select value={provider} onValueChange={handleProviderChange}>
-              <SelectTrigger>
+              <SelectTrigger id="home-video-provider">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -345,7 +345,9 @@ function HomeVideoModal({ initial, upsertMut, onClose }) {
           ) : (
             <>
               <div className="space-y-1.5">
-                <Label htmlFor="src">URL {provider === 'youtube' ? 'YouTube' : 'Vimeo'} *</Label>
+                <Label htmlFor="src" required>
+                  URL {provider === 'youtube' ? 'YouTube' : 'Vimeo'}
+                </Label>
                 <Input
                   id="src"
                   value={src}

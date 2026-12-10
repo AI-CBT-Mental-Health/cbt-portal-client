@@ -1,17 +1,19 @@
 /**
  * @file SubmissionInbox.jsx — hộp thư chấm bài tập (handout).
  *
- * Tách khỏi `TherapistNotesPage` khi thêm tab "Kết quả quiz" để mỗi tab nằm
- * trong 1 file riêng, thay vì 1 file 500 dòng chứa 2 việc không liên quan.
+ * Tách khỏi `TherapistNotesPage` để mỗi tab nằm trong 1 file riêng.
  *
  * BUG ĐÃ SỬA (P0 — "điểm dính giữa 2 người"):
- * - Trước đây render `<SubmissionDetail submission={selected} />` KHÔNG có
- *   `key`, nên React tái sử dụng đúng instance cũ và `useState(submission.score)`
- *   chỉ chạy 1 lần → điểm đã chấm của người A hiện sang người B.
- *   Nay dùng `key={selected.id}` để remount component khi đổi người.
- * - Danh sách bài nộp lấy từ API (`useSubmissions`) và nút "Gửi điểm" gọi
- *   `POST /exercises/:id/grade` (trước đây là dữ liệu hard code + chỉ `toast`).
- *   API không có trạng thái nháp nên không còn nút "Lưu nháp".
+ * - `VersionedSubmissionReview` được render với `key={selected.id}` để React
+ *   remount khi đổi bài nộp. Không có key, `useState(submission.score)` chỉ
+ *   chạy 1 lần → điểm đã chấm của người A hiện sang người B.
+ * - Danh sách lấy từ API (`useSubmissions`), nút "Gửi điểm" gọi
+ *   `POST /exercises/:id/grade`. API không có trạng thái nháp nên không có
+ *   nút "Lưu nháp".
+ *
+ * Bố cục: master–detail responsive từ `lg` (bỏ breakpoint `2xl` cứng), danh
+ * sách chảy theo trang — không lồng thêm một khung cuộn có snap bên trong
+ * một trang đã cuộn.
  */
 
 import {
@@ -25,32 +27,41 @@ import {
   User as UserIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+
 import { VersionedSubmissionReview } from './VersionedSubmissionReview'
 
-import { notify } from '@/components/ui/notify'
 import {
+  Alert,
   Badge,
   Button,
   Card,
   CardContent,
-  EditorialTabBar,
   Input,
   Label,
-  Slider,
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
   Textarea,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { formatDate } from '@/core/format'
 import { useAiThoughtCoach } from '@/features/ai/data/useAi'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useGradeSubmission, useSubmissions } from '@/features/treatment/data/useSubmissions'
 import { generateRubric } from '@/features/treatment/domain/handoutEngine'
-import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
+
+const TAB_LABELS = {
+  pending: 'Cần chấm',
+  graded: 'Đã chấm',
+  all: 'Tất cả',
+}
 
 /**
  * @returns {import('react').ReactElement}
@@ -91,6 +102,7 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
   })
 
   const selected = filtered.find((s) => s.id === selectedId) || filtered[0]
+  const selectedIndex = selected ? filtered.indexOf(selected) : -1
 
   /** Gửi điểm + nhận xét lên API; danh sách tự làm mới khi thành công. */
   const saveGrade = (submission, score, feedback) => {
@@ -103,10 +115,10 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
     )
   }
 
-  if (isLoading) {
+  if (isLoading && allSubmissions.length === 0) {
     return (
       <Card>
-        <CardContent className="p-8 text-center text-[var(--color-muted)]">
+        <CardContent role="status" className="p-8 text-center text-[var(--color-muted)]">
           Đang tải bài nộp...
         </CardContent>
       </Card>
@@ -115,68 +127,183 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
 
   if (isError) {
     return (
-      <Card>
-        <CardContent className="space-y-3 p-8 text-center text-[var(--color-muted)]">
-          <p>Không tải được danh sách bài nộp.</p>
-          <Button variant="outline" onClick={() => refetch()}>
-            Thử lại
-          </Button>
-        </CardContent>
-      </Card>
+      <Alert variant="error" className="flex flex-wrap items-center justify-between gap-3">
+        <span>Không tải được danh sách bài nộp.</span>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Thử lại
+        </Button>
+      </Alert>
     )
   }
 
+  const sessionNumbers = [
+    ...new Set(submissions.map((item) => item.sessionNumber).filter((number) => number != null)),
+  ].sort((a, b) => a - b)
+
+  const detail = (
+    <div className="min-w-0 space-y-3">
+      {selected && (
+        <nav aria-label="Chuyển bài nộp" className="flex items-center justify-between gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={selectedIndex <= 0}
+            onClick={() => setSelectedId(filtered[selectedIndex - 1].id)}
+          >
+            Bài trước
+          </Button>
+          <span className="text-sm text-[var(--color-muted)]">
+            {selectedIndex + 1}/{filtered.length}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={selectedIndex >= filtered.length - 1}
+            onClick={() => setSelectedId(filtered[selectedIndex + 1].id)}
+          >
+            Bài tiếp
+          </Button>
+        </nav>
+      )}
+      {selected ? (
+        <VersionedSubmissionReview
+          key={selected.id}
+          exerciseId={selected.id}
+          legacy={
+            <SubmissionDetail
+              submission={selected}
+              onSave={saveGrade}
+              isSaving={gradeMutation.isPending}
+            />
+          }
+        />
+      ) : (
+        <Card>
+          <CardContent className="p-12 text-center text-[var(--color-muted)]">
+            Chọn bài nộp để xem chi tiết
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  )
+
+  const list = (
+    <div className="min-w-0 space-y-2">
+      {filtered.length === 0 ? (
+        <Card>
+          <CardContent className="p-8 text-center text-[var(--color-muted)]">
+            <Inbox className="mx-auto h-12 w-12 opacity-30" aria-hidden="true" />
+            <p className="mt-2">Không có bài cần chấm</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <ul role="list" aria-label="Danh sách bài nộp" className="cbt-stagger space-y-2">
+          {filtered.map((s) => {
+            const isSelected = selected?.id === s.id
+            return (
+              <li key={s.id}>
+                <Button
+                  variant="ghost"
+                  aria-current={isSelected ? 'true' : undefined}
+                  onClick={() => setSelectedId(s.id)}
+                  className={cn(
+                    'h-auto w-full flex-col items-stretch rounded-2xl p-3 text-left font-normal whitespace-normal',
+                    isSelected
+                      ? 'bg-brand-50 ring-1 ring-brand-200 hover:bg-brand-50'
+                      : 'bg-white ring-1 ring-slate-900/[0.06] hover:bg-slate-50',
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <div
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700"
+                      aria-hidden="true"
+                    >
+                      {s.client.charAt(0)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-bold">{s.client}</div>
+                      <div className="truncate text-xs text-[var(--color-muted)]">{s.title}</div>
+                    </div>
+                    {s.status === 'pending' ? (
+                      <Badge variant="warning">Mới</Badge>
+                    ) : (
+                      <Badge variant="success">{s.score}</Badge>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {s.submittedAt ? formatDate(s.submittedAt) : '—'}
+                  </div>
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {hasNextPage && (
+        <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
+          Tải thêm bài nộp
+        </Button>
+      )}
+    </div>
+  )
+
+  const layout = (
+    <div className="grid items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+      {list}
+      {detail}
+    </div>
+  )
+
   return (
-    <div className="space-y-4">
-      {/* Tabs + search */}
+    <Tabs value={tab} onValueChange={setTab}>
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-2 p-3">
-          <EditorialTabBar
-            active={tab}
-            onChange={setTab}
-            tabs={[
-              {
-                id: 'pending',
-                label: `Cần chấm · ${submissions.filter((s) => s.status === 'pending').length}`,
-              },
-              {
-                id: 'graded',
-                label: `Đã chấm · ${submissions.filter((s) => s.status === 'graded').length}`,
-              },
-              { id: 'all', label: `Tất cả · ${submissions.length}` },
-            ]}
-          />
+          <TabsList aria-label="Lọc bài nộp">
+            {Object.entries(TAB_LABELS).map(([id, label]) => {
+              const count =
+                id === 'all'
+                  ? submissions.length
+                  : submissions.filter((s) => s.status === id).length
+              return (
+                <TabsTrigger key={id} value={id}>
+                  {`${label} · ${count}`}
+                </TabsTrigger>
+              )
+            })}
+          </TabsList>
           {exerciseIds === undefined && (
-            <label className="text-sm">
-              Buổi{' '}
+            <div className="flex items-center gap-2">
+              <Label htmlFor="submission-session-filter" className="shrink-0">
+                Lọc buổi
+              </Label>
               <Select
                 value={sessionFilter || 'all'}
                 onValueChange={(value) => setSessionFilter(value === 'all' ? '' : value)}
               >
-                <SelectTrigger aria-label="Lọc theo buổi">
+                <SelectTrigger
+                  id="submission-session-filter"
+                  aria-label="Lọc theo buổi"
+                  className="w-40"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tất cả buổi</SelectItem>
-                  {[
-                    ...new Set(
-                      submissions
-                        .map((item) => item.sessionNumber)
-                        .filter((number) => number != null),
-                    ),
-                  ]
-                    .sort((a, b) => a - b)
-                    .map((number) => (
-                      <SelectItem key={number} value={String(number)}>
-                        Buổi {number}
-                      </SelectItem>
-                    ))}
+                  {sessionNumbers.map((number) => (
+                    <SelectItem key={number} value={String(number)}>
+                      Buổi {number}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-            </label>
+            </div>
           )}
           <div className="relative min-w-[200px] max-w-xs flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" />
+            <Search
+              aria-hidden="true"
+              className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]"
+            />
             <Input
               placeholder="Tìm theo tên..."
               aria-label="Tìm bài nộp theo tên"
@@ -187,117 +314,10 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
           </div>
         </CardContent>
       </Card>
-
-      <div className="grid gap-4 2xl:grid-cols-[240px_minmax(0,1fr)]">
-        {/* List */}
-        <div className="cbt-stagger min-w-0 space-y-2">
-          {filtered.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center text-[var(--color-muted)]">
-                <Inbox className="mx-auto h-12 w-12 opacity-30" />
-                <p className="mt-2">Không có bài cần chấm</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <ScrollView
-              label="Danh sách bài nộp"
-              items={filtered}
-              onLoadMore={fetchNextPage}
-              hasMore={hasNextPage}
-              isLoadingMore={isFetchingNextPage}
-              renderPage={(rows) => (
-                <div className="space-y-2">
-                  {rows.map((s) => (
-                    <Button
-                      key={s.id}
-                      variant="ghost"
-                      aria-current={selected?.id === s.id}
-                      onClick={() => setSelectedId(s.id)}
-                      className={cn(
-                        'h-auto w-full flex-col items-stretch rounded-2xl p-3 text-left font-normal whitespace-normal',
-                        selected?.id === s.id
-                          ? 'bg-brand-50 ring-1 ring-brand-200 hover:bg-brand-50'
-                          : 'bg-white ring-1 ring-slate-900/[0.06] hover:bg-slate-50',
-                      )}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
-                          {s.client.charAt(0)}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-bold">{s.client}</div>
-                          <div className="truncate text-xs text-[var(--color-muted)]">
-                            {s.title}
-                          </div>
-                        </div>
-                        {s.status === 'pending' ? (
-                          <Badge variant="warning">Mới</Badge>
-                        ) : (
-                          <Badge variant="success">{s.score}</Badge>
-                        )}
-                      </div>
-                      <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-muted)]">
-                        <Clock className="h-3 w-3" />
-                        {s.submittedAt ? formatDate(s.submittedAt) : '—'}
-                      </div>
-                    </Button>
-                  ))}
-                </div>
-              )}
-            />
-          )}
-          {hasNextPage && (
-            <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
-              Tải thêm bài nộp
-            </Button>
-          )}
-        </div>
-
-        {/* Detail — key bắt buộc để reset state khi đổi người (bug P0) */}
-        <div className="min-w-0">
-          {selected && (
-            <nav aria-label="Chuyển bài nộp" className="mb-3 flex justify-between gap-2">
-              <Button
-                variant="outline"
-                disabled={filtered.indexOf(selected) <= 0}
-                onClick={() => setSelectedId(filtered[filtered.indexOf(selected) - 1].id)}
-              >
-                Bài trước
-              </Button>
-              <span className="text-sm">
-                {filtered.indexOf(selected) + 1}/{filtered.length}
-              </span>
-              <Button
-                variant="outline"
-                disabled={filtered.indexOf(selected) >= filtered.length - 1}
-                onClick={() => setSelectedId(filtered[filtered.indexOf(selected) + 1].id)}
-              >
-                Bài tiếp
-              </Button>
-            </nav>
-          )}
-          {selected ? (
-            <VersionedSubmissionReview
-              key={selected.id}
-              exerciseId={selected.id}
-              legacy={
-                <SubmissionDetail
-                  submission={selected}
-                  onSave={saveGrade}
-                  isSaving={gradeMutation.isPending}
-                />
-              }
-            />
-          ) : (
-            <Card>
-              <CardContent className="p-12 text-center text-[var(--color-muted)]">
-                Chọn submission để xem chi tiết
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
-    </div>
+      <TabsContent value={tab} className="mt-0">
+        {layout}
+      </TabsContent>
+    </Tabs>
   )
 }
 
@@ -363,11 +383,14 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
       <CardContent className="space-y-4 p-6">
         {/* Header */}
         <div className="flex items-center gap-3 rounded-lg bg-brand-50 p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white">
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-eduwell text-white"
+            aria-hidden="true"
+          >
             <UserIcon className="h-5 w-5" />
           </div>
-          <div>
-            <div className="text-sm font-bold">{submission.client}</div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold">{submission.client}</div>
             <div className="text-xs text-[var(--color-muted)]">
               {submission.title} • Nộp ngày {formatDate(submission.submittedAt)}
             </div>
@@ -379,7 +402,7 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
           <div className="rounded-lg border border-purple-200 bg-purple-50 p-4">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 font-bold text-purple-900">
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 AI-suggested rubric
               </h3>
               <Badge variant="info">
@@ -391,9 +414,9 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
               {suggested.criteria?.map((c) => (
                 <div key={c.key} className="flex items-center gap-2">
                   {c.filled ? (
-                    <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                    <CheckCircle2 className="h-3 w-3 text-emerald-500" aria-hidden="true" />
                   ) : (
-                    <AlertTriangle className="h-3 w-3 text-amber-500" />
+                    <AlertTriangle className="h-3 w-3 text-amber-500" aria-hidden="true" />
                   )}
                   <span className={c.filled ? '' : 'text-[var(--color-muted)]'}>{c.label}</span>
                 </div>
@@ -432,26 +455,36 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
 
         {/* Grade */}
         <div className="space-y-3 border-t pt-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={`score-${submission.id}`}>Điểm (0-100)</Label>
-              <div className="flex items-center gap-3">
-                <Slider
-                  id={`score-${submission.id}`}
-                  aria-label="Điểm"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={[score]}
-                  onValueChange={([v]) => setScore(v)}
-                  className="flex-1"
-                />
-                <span className="w-12 text-right text-2xl font-bold text-brand-700">{score}</span>
-              </div>
+          <div className="space-y-2">
+            <Label htmlFor={`score-${submission.id}`}>
+              Điểm (0-100){' '}
+              <span aria-hidden="true" className="text-rose-600">
+                *
+              </span>
+            </Label>
+            <div className="flex items-center gap-3">
+              <Input
+                id={`score-${submission.id}`}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100}
+                aria-required="true"
+                value={score}
+                onChange={(e) => {
+                  const next = Number(e.target.value)
+                  if (Number.isNaN(next)) return
+                  setScore(Math.max(0, Math.min(100, next)))
+                }}
+                className="w-24"
+              />
+              <span className="text-sm text-[var(--color-muted)]">
+                Thang điểm 0–100, dùng cho toàn bài nộp.
+              </span>
             </div>
           </div>
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <Label htmlFor={`feedback-${submission.id}`}>Nhận xét cho thân chủ</Label>
               <Button
                 variant="outline"
@@ -459,7 +492,7 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
                 onClick={draftAIFeedback}
                 disabled={aiThoughtCoach.isPending}
               >
-                <Sparkles className="mr-1 h-3 w-3" />
+                <Sparkles className="mr-1 h-3 w-3" aria-hidden="true" />
                 {aiThoughtCoach.isPending ? 'AI đang soạn...' : 'AI draft nhận xét'}
               </Button>
             </div>
@@ -468,6 +501,7 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               rows={4}
+              maxLength={2000}
               placeholder="Nhận xét chi tiết..."
             />
           </div>
@@ -479,7 +513,8 @@ function SubmissionDetail({ submission, onSave, isSaving = false }) {
             disabled={isSaving}
             onClick={() => onSave?.(submission, score, feedback)}
           >
-            <Save className="h-4 w-4" /> {isSaving ? 'Đang lưu...' : 'Gửi điểm & phản hồi'}
+            <Save className="h-4 w-4" aria-hidden="true" />{' '}
+            {isSaving ? 'Đang lưu...' : 'Gửi điểm & phản hồi'}
           </Button>
         </div>
       </CardContent>

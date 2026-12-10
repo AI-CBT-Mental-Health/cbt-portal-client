@@ -1,7 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
-import { Button, Input, Textarea } from '@/components/ui'
+import {
+  Alert,
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
@@ -14,23 +25,49 @@ const SAVED_MESSAGE = {
   revision: 'Đã gửi yêu cầu sửa.',
 }
 
+function formatDateTime(value) {
+  return new Date(value).toLocaleString('vi-VN')
+}
+
+/**
+ * Xem và chấm bài thực hành theo từng phiên bản nộp.
+ *
+ * - Chỉ phiên bản mới nhất chưa được công bố mới sửa được; các phiên bản cũ
+ *   hiển thị ở chế độ chỉ đọc kèm kết quả đã chấm.
+ * - Đổi phiên bản remount `ReviewEditor` (`key`) để điểm/nhận xét/tiêu chí
+ *   reset theo đúng phiên bản đang mở.
+ * - Khi bài tập chưa có phiên bản nào, rơi về giao diện chấm bài cũ (`legacy`).
+ */
 export function VersionedSubmissionReview({ exerciseId, legacy }) {
   const work = useQuery({
     queryKey: ['exercise-work', exerciseId],
     queryFn: () => apiFetch(`/exercises/${encodeURIComponent(exerciseId)}/work`),
   })
   const [version, setVersion] = useState(null)
-  if (work.isLoading) return <p role="status">Đang tải phiên bản bài làm…</p>
-  if (work.error)
+  if (work.isLoading)
     return (
-      <p role="alert">
-        Không tải được bài làm. <Button onClick={() => work.refetch()}>Thử lại</Button>
+      <p role="status" className="p-4 text-sm text-[var(--color-muted)]">
+        Đang tải phiên bản bài làm…
       </p>
     )
+  if (work.error)
+    return (
+      <Alert variant="error" className="flex flex-wrap items-center gap-3">
+        <span>Không tải được bài làm.</span>
+        <Button variant="outline" size="sm" onClick={() => work.refetch()}>
+          Thử lại
+        </Button>
+      </Alert>
+    )
   if (!work.data?.versions?.length) return legacy || null
-  const current = work.data.versions.find((v) => v.version === version) || work.data.versions[0]
+  const versions = work.data.versions
+  const latest = versions.reduce((a, b) => (b.version > a.version ? b : a))
+  const current = versions.find((v) => v.version === version) || latest
   return (
-    <section className="mb-5 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <section
+      aria-label="Bài thực hành theo phiên bản"
+      className="space-y-4 rounded-xl border border-slate-200 bg-white p-4"
+    >
       <h3 className="font-semibold">Bài thực hành · xem và chấm theo phiên bản</h3>
       {work.data.assignment && (
         <section
@@ -47,26 +84,28 @@ export function VersionedSubmissionReview({ exerciseId, legacy }) {
             }}
           />
           {work.data.assignment.dueDate && (
-            <p className="text-sm">
-              Hạn nộp: {new Date(work.data.assignment.dueDate).toLocaleString('vi-VN')}
-            </p>
+            <p className="text-sm">Hạn nộp: {formatDateTime(work.data.assignment.dueDate)}</p>
           )}
         </section>
       )}
-      <label className="block text-sm">
-        Lần nộp{' '}
-        <select
-          className="ml-2 rounded border p-2"
-          value={current.version}
-          onChange={(e) => setVersion(Number(e.target.value))}
+      <div className="flex items-center gap-2">
+        <Label htmlFor="review-version">Lần nộp</Label>
+        <Select
+          value={String(current.version)}
+          onValueChange={(value) => setVersion(Number(value))}
         >
-          {work.data.versions.map((v) => (
-            <option key={v.id} value={v.version}>
-              Lần {v.version} · {new Date(v.submittedAt).toLocaleString('vi-VN')}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger id="review-version" aria-label="Lần nộp" className="w-full max-w-md">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {versions.map((v) => (
+              <SelectItem key={v.id} value={String(v.version)}>
+                {`Lần ${v.version} · ${formatDateTime(v.submittedAt)}`}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <ReviewEditor
         key={`${exerciseId}-${current.id}`}
         exerciseId={exerciseId}
@@ -74,23 +113,24 @@ export function VersionedSubmissionReview({ exerciseId, legacy }) {
         rubric={work.data.rubric}
         files={work.data.files}
         readOnly={
-          current.id !== work.data.versions[0].id ||
-          (!!current.review && current.review.action !== 'draft')
+          current.id !== latest.id || (!!current.review && current.review.action !== 'draft')
         }
       />
     </section>
   )
 }
 
-function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
+function ReviewEditor({ exerciseId, version, rubric = [], files = [], readOnly }) {
   const cache = useQueryClient()
+  const uid = useId()
+  const answer = version.answer ?? {}
   const [score, setScore] = useState(version.review?.score || 0)
   const [feedback, setFeedback] = useState(version.review?.feedback || '')
   const [criteria, setCriteria] = useState(
     version.review?.criteria || rubric.map((c) => ({ id: c.id, score: 0 })),
   )
   const [comments, setComments] = useState(version.review?.comments || [])
-  const attached = (version.answer.attachments || [])
+  const attached = (answer.attachments || [])
     .map((item) => files.find((f) => f.id === item.id))
     .filter(Boolean)
   const [fileId, setFileId] = useState(attached[0]?.id || '')
@@ -119,37 +159,35 @@ function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
       notify.error(error?.message || 'Không lưu được kết quả. Vui lòng thử lại.')
     },
   })
-  const total = rubric.length
-    ? Math.round(
-        (criteria.reduce((sum, c) => sum + c.score, 0) /
-          rubric.reduce((sum, c) => sum + c.maxScore, 0)) *
-          100,
-      )
+  const maxTotal = rubric.reduce((sum, c) => sum + c.maxScore, 0)
+  const total = maxTotal
+    ? Math.round((criteria.reduce((sum, c) => sum + c.score, 0) / maxTotal) * 100)
     : score
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-3">
         <div
           className="article-content whitespace-pre-wrap"
           dangerouslySetInnerHTML={{
-            __html: sanitizeArticleHtml(version.answer.html || version.answer.text || ''),
+            __html: sanitizeArticleHtml(answer.html || answer.text || ''),
           }}
         />
         {attached.length > 0 && (
-          <label className="block text-sm">
-            Tệp bài làm{' '}
-            <select
-              className="mt-1 block w-full rounded border p-2"
-              value={fileId}
-              onChange={(e) => setFileId(e.target.value)}
-            >
-              {attached.map((file) => (
-                <option key={file.id} value={file.id}>
-                  {file.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="space-y-1">
+            <Label htmlFor={`${uid}-attachment`}>Tệp bài làm</Label>
+            <Select value={fileId} onValueChange={setFileId}>
+              <SelectTrigger id={`${uid}-attachment`} aria-label="Tệp bài làm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {attached.map((file) => (
+                  <SelectItem key={file.id} value={file.id}>
+                    {file.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         )}
         {selected && (
           <PrivateFileViewer
@@ -187,7 +225,7 @@ function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
               variant="outline"
               disabled={!comment.trim() || !location.trim()}
               onClick={() => {
-                setComments([...comments, { fileId, location, text: comment }])
+                setComments((prev) => [...prev, { fileId, location, text: comment }])
                 setComment('')
               }}
             >
@@ -200,64 +238,70 @@ function ReviewEditor({ exerciseId, version, rubric, files, readOnly }) {
         <p className="text-sm text-slate-500">
           Điểm đánh giá bài thực hành; không thể hiện mức hồi phục lâm sàng.
         </p>
+        {readOnly && (
+          <Alert variant={version.review?.action === 'publish' ? 'success' : 'warning'}>
+            {version.review?.action === 'publish'
+              ? `Đã công bố · ${version.review?.score ?? 0}/100`
+              : 'Phiên bản cũ · chỉ xem, không sửa được.'}
+          </Alert>
+        )}
         {rubric.length ? (
           rubric.map((criterion) => (
-            <label
-              key={criterion.id}
-              htmlFor={`criterion-${criterion.id}`}
-              className="block text-sm"
-            >
-              {criterion.label} / {criterion.maxScore}
+            <div key={criterion.id} className="space-y-1">
+              <Label htmlFor={`${uid}-criterion-${criterion.id}`}>
+                {criterion.label} / {criterion.maxScore}
+              </Label>
               <Input
-                id={`criterion-${criterion.id}`}
+                id={`${uid}-criterion-${criterion.id}`}
                 type="number"
                 min="0"
                 max={criterion.maxScore}
                 disabled={readOnly}
                 value={criteria.find((c) => c.id === criterion.id)?.score || 0}
-                onChange={(e) =>
-                  setCriteria(
-                    criteria.map((c) =>
+                onChange={(e) => {
+                  const next = Number(e.target.value)
+                  if (Number.isNaN(next)) return
+                  setCriteria((prev) =>
+                    prev.map((c) =>
                       c.id === criterion.id
-                        ? {
-                            ...c,
-                            score: Math.max(
-                              0,
-                              Math.min(criterion.maxScore, Number(e.target.value)),
-                            ),
-                          }
+                        ? { ...c, score: Math.max(0, Math.min(criterion.maxScore, next)) }
                         : c,
                     ),
                   )
-                }
+                }}
               />
-            </label>
+            </div>
           ))
         ) : (
-          <label htmlFor="review-total-score" className="block text-sm">
-            Điểm (0–100)
+          <div className="space-y-1">
+            <Label htmlFor={`${uid}-total-score`}>Điểm (0–100)</Label>
             <Input
-              id="review-total-score"
+              id={`${uid}-total-score`}
               type="number"
               min="0"
               max="100"
               disabled={readOnly}
               value={score}
-              onChange={(e) => setScore(Math.max(0, Math.min(100, Number(e.target.value))))}
+              onChange={(e) => {
+                const next = Number(e.target.value)
+                if (Number.isNaN(next)) return
+                setScore(Math.max(0, Math.min(100, next)))
+              }}
             />
-          </label>
+          </div>
         )}
         <p className="font-semibold">Tổng: {total}/100</p>
-        <label htmlFor="review-feedback" className="block text-sm">
-          Nhận xét chung
+        <div className="space-y-1">
+          <Label htmlFor={`${uid}-feedback`}>Nhận xét chung</Label>
           <Textarea
-            id="review-feedback"
+            id={`${uid}-feedback`}
             value={feedback}
             maxLength={2000}
             disabled={readOnly}
+            placeholder="Nhận xét dành cho thân chủ..."
             onChange={(e) => setFeedback(e.target.value)}
           />
-        </label>
+        </div>
         {!readOnly && (
           <div className="flex flex-wrap gap-2">
             <Button

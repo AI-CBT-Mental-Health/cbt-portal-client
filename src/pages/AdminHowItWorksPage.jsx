@@ -261,7 +261,9 @@ function StepModal({ initial, onClose, createMut, updateMut }) {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="t">Tiêu đề *</Label>
+            <Label htmlFor="t" required>
+              Tiêu đề
+            </Label>
             <Input
               id="t"
               value={form.title}

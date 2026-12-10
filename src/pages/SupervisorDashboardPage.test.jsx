@@ -67,7 +67,7 @@ describe('SupervisorDashboardPage', () => {
     const html = render()
     expect(html).toContain('Không có cảnh báo nào đang chờ.')
     expect(html).not.toMatch(/data-testid="pending-alerts-tile"[^>]*bg-rose-50/)
-    expect(html).toContain('Chưa có đánh giá PHQ-9 nào trong hệ thống.')
+    expect(html).toContain('Chưa có đánh giá mức độ nào trong hệ thống.')
   })
 
   it('surfaces a load error', () => {

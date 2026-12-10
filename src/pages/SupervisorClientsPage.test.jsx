@@ -70,14 +70,13 @@ vi.mock('@/features/clients/data/useMyClients', () => ({
         id: 'c1',
         fullName: 'Trần Văn A',
         nickname: 'Bông',
-        phq9Score: 17,
         severity: 'moderately_severe',
         status: 'active',
       },
-      { id: 'c2', fullName: 'Nguyễn Thị B', phq9Score: 24, severity: 'severe', status: 'active' },
-      { id: 'c3', fullName: 'Lê Văn C', phq9Score: 7, severity: 'mild', status: 'inactive' },
+      { id: 'c2', fullName: 'Nguyễn Thị B', severity: 'severe', status: 'active' },
+      { id: 'c3', fullName: 'Lê Văn C', severity: 'mild', status: 'inactive' },
       // Mức ngưỡng của "Cần lưu ý" — trung bình trở lên thì vào.
-      { id: 'c4', fullName: 'Phạm Thị D', phq9Score: 12, severity: 'moderate', status: 'active' },
+      { id: 'c4', fullName: 'Phạm Thị D', severity: 'moderate', status: 'active' },
     ],
     isLoading: false,
     fetchNextPage: () => {},
@@ -223,7 +222,10 @@ describe('SupervisorClientsPage — nút nhắn tin báo lỗi qua toast', () =>
    */
   it('đọc message BE trong envelope { error: { message } }', async () => {
     const axiosLike = Object.assign(new Error('Request failed with status code 400'), {
-      response: { status: 400, data: { error: { code: 'BAD_REQUEST', message: 'Bệnh nhân chưa hoàn tất đánh giá.' } } },
+      response: {
+        status: 400,
+        data: { error: { code: 'BAD_REQUEST', message: 'Bệnh nhân chưa hoàn tất đánh giá.' } },
+      },
     })
     mocks.mutateAsync.mockRejectedValueOnce(axiosLike)
     renderPage()

@@ -126,20 +126,20 @@ const RUN_WITH_MATCH = {
   intakeVersionId: 'iv-7',
   createdAt: '2026-10-14T09:05:00Z',
   status: 'completed',
-  recommendations: [
+  choices: [
     {
       counselorId: 't-2',
       rank: 1,
       explanation: 'Chuyên môn khớp nhu cầu mất ngủ.',
       profileSnapshot: { fullName: 'BS. Nguyễn C' },
-      eligible: true,
+      eligibility: { current: true, reason: null },
     },
     {
       counselorId: 't-3',
       rank: 2,
       explanation: 'Có kinh nghiệm lo âu nhưng lịch kín.',
       profileSnapshot: { fullName: 'BS. Trần D' },
-      eligible: false,
+      eligibility: { current: false, reason: 'không còn phù hợp với đánh giá hiện tại' },
     },
   ],
 }

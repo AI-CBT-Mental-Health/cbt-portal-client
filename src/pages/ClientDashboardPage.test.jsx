@@ -46,7 +46,7 @@ function render() {
 
 describe('ClientDashboardPage — không gian trị liệu', () => {
   beforeEach(() => {
-    dashboardState.data = { counselor: null, phq9History: [], counts: { moodLogs: 0 } }
+    dashboardState.data = { counselor: null, counts: { moodLogs: 0 } }
     dashboardState.isLoading = false
     scheduleState.empty = false
   })
@@ -91,7 +91,6 @@ describe('ClientDashboardPage — không gian trị liệu', () => {
   it('có tham vấn viên → hiện tên và nút chat', () => {
     dashboardState.data = {
       counselor: { id: 'c1', title: 'ThS.', fullName: 'Phạm Thu Hà', specialty: 'CBT' },
-      phq9History: [],
       counts: { moodLogs: 0 },
     }
     const html = render()
@@ -137,7 +136,7 @@ describe('ClientDashboardPage — không gian trị liệu', () => {
 
   it('hiện tile nhật ký khi có mood log, ẩn khi không có', () => {
     expect(render()).not.toContain('Nhật ký tâm trạng</div>')
-    dashboardState.data = { counselor: null, phq9History: [], counts: { moodLogs: 12 } }
+    dashboardState.data = { counselor: null, counts: { moodLogs: 12 } }
     const html = render()
     expect(html).toContain('Mở nhật ký')
     expect(html).toContain('12')

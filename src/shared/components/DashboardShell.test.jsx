@@ -13,10 +13,6 @@ vi.mock('@/features/auth/data/useAuth', () => ({
   useLogout: () => ({ mutate: vi.fn() }),
 }))
 
-vi.mock('@/features/clinical/data/useClinical', () => ({
-  usePhq9History: () => ({ data: { phq9: [] }, isLoading: false }),
-}))
-
 vi.mock('@/stores/activeThreadStore', () => ({
   useActiveThreadStore: (selector) => selector({ activeThread: null }),
 }))

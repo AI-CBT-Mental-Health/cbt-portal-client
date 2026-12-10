@@ -40,9 +40,13 @@ export function AppointmentResponse({ appointment }) {
           className="space-y-3"
         >
           <label className="block text-sm">
-            {action === 'decline' ? 'Lý do từ chối' : 'Lý do hủy lịch'}
+            {action === 'decline' ? 'Lý do từ chối' : 'Lý do hủy lịch'}{' '}
+            <span className="text-rose-600" aria-hidden="true">
+              *
+            </span>
             <textarea
               required
+              aria-required="true"
               maxLength={2000}
               value={reason}
               onChange={(event) => setReason(event.target.value)}

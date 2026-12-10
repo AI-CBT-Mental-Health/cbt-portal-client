@@ -213,7 +213,9 @@ export function ArticleEditorModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="title">Tiêu đề *</Label>
+              <Label htmlFor="title" required>
+                Tiêu đề
+              </Label>
               <Input
                 id="title"
                 value={form.title}

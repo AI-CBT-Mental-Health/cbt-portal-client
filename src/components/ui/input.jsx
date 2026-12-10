@@ -70,7 +70,6 @@ export const Label = forwardRef(function Label(
   ref,
 ) {
   return (
-    // eslint-disable-next-line jsx-a11y/label-has-associated-control -- Primitive Label không biết control của nó; consumer truyền `htmlFor` qua props.
     <label
       ref={ref}
       className={cn(

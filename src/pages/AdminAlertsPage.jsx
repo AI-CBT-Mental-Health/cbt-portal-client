@@ -48,7 +48,6 @@ const SEVERITY_UI = {
 const TYPE_ACTION = {
   crisis: 'Liên hệ bệnh nhân ngay, đảm bảo đã nhận hotline 111/115, tạo Kế hoạch an toàn',
   chat_risk: 'Xem lại nội dung chat và liên hệ bệnh nhân trong 24 giờ',
-  phq9: 'Xem lại kết quả với tham vấn viên phụ trách',
   assessment: 'Xem lại kết quả đánh giá với tham vấn viên phụ trách',
   supervision: 'Nhắc nhở tham vấn viên xem lại ghi chú',
   engagement: 'Gửi nhắc nhở bệnh nhân',

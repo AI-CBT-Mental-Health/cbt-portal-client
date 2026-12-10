@@ -96,7 +96,9 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
         />
       </details>
       <div className="space-y-2">
-        <Label htmlFor="chat-recover-pass">PIN 6 số hoặc mật khẩu cũ</Label>
+        <Label htmlFor="chat-recover-pass" required>
+          PIN 6 số hoặc mật khẩu cũ
+        </Label>
         <Input
           id="chat-recover-pass"
           type="password"
@@ -104,6 +106,7 @@ export function ChatKeyRecoveryFlow({ userId, onDone }) {
           onChange={(event) => setPassphrase(event.target.value)}
           autoComplete="current-password"
           disabled={submitting}
+          required
         />
       </div>
       <Button

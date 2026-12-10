@@ -87,7 +87,9 @@ export function RegisterPage() {
           noValidate
         >
           <div className="space-y-1.5">
-            <Label htmlFor="fullName">Họ và tên</Label>
+            <Label htmlFor="fullName" required>
+              Họ và tên
+            </Label>
             <div className="relative">
               <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -96,6 +98,7 @@ export function RegisterPage() {
                 placeholder="Nguyễn Văn A"
                 aria-invalid={!!errors.fullName}
                 className="h-11 pl-10"
+                required
                 {...formRegister('fullName')}
               />
             </div>
@@ -107,7 +110,9 @@ export function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="nickname">Biệt danh</Label>
+            <Label htmlFor="nickname" required>
+              Biệt danh
+            </Label>
             <div className="relative">
               <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -117,6 +122,7 @@ export function RegisterPage() {
                 aria-invalid={!!errors.nickname}
                 aria-describedby="nickname-hint"
                 className="h-11 pl-10"
+                required
                 {...formRegister('nickname')}
               />
             </div>
@@ -132,7 +138,9 @@ export function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" required>
+              Email
+            </Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -142,6 +150,7 @@ export function RegisterPage() {
                 placeholder="you@cbt.vn"
                 aria-invalid={!!errors.email}
                 className="h-11 pl-10"
+                required
                 {...formRegister('email')}
               />
             </div>
@@ -153,12 +162,14 @@ export function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="role">Vai trò</Label>
+            <Label htmlFor="role" required>
+              Vai trò
+            </Label>
             <Select
               value={role}
               onValueChange={(v) => setValue('role', v, { shouldValidate: true })}
             >
-              <SelectTrigger id="role" className="h-11">
+              <SelectTrigger id="role" className="h-11" required>
                 <SelectValue placeholder="Chọn vai trò của bạn" />
               </SelectTrigger>
               <SelectContent>
@@ -189,16 +200,19 @@ export function RegisterPage() {
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="password">Mật khẩu</Label>
+            <Label htmlFor="password" required>
+              Mật khẩu
+            </Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 id="password"
                 type="password"
                 autoComplete="new-password"
-                placeholder="Tối thiểu 6 ký tự"
+                placeholder="Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số"
                 aria-invalid={!!errors.password}
                 className="h-11 pl-10"
+                required
                 {...formRegister('password')}
               />
             </div>
@@ -210,7 +224,9 @@ export function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
+            <Label htmlFor="confirmPassword" required>
+              Xác nhận mật khẩu
+            </Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -220,6 +236,7 @@ export function RegisterPage() {
                 placeholder="Nhập lại mật khẩu"
                 aria-invalid={!!errors.confirmPassword}
                 className="h-11 pl-10"
+                required
                 {...formRegister('confirmPassword')}
               />
             </div>

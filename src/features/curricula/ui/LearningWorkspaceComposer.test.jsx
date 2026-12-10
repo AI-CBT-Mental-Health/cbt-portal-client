@@ -67,6 +67,7 @@ vi.mock('@tanstack/react-query', () => ({
 }))
 vi.mock('@/features/handouts/data/useHandouts', () => ({
   useHandouts: () => ({ data: { handouts: CATALOG } }),
+  useCreatePersonalHandoutCopy: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/features/exercises/data/useMyHomework', () => ({
   useMyHomework: () => ({ homework: [], isLoading: false }),

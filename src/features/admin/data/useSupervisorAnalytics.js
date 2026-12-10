@@ -33,7 +33,7 @@ const RESOURCE = 'admin/reports/analytics'
  *     totalUsers: number,
  *     growthPct6m: number,
  *     crisisAlerts30d: number,
- *     phq9ImprovementAvg: number,
+ *     improvementAvg: number,
  *     totalSessions30d: number,
  *     avgSessionDurationMin: number,
  *     homeworkCompletionPct: number,

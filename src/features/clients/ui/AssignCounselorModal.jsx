@@ -161,13 +161,15 @@ function AssignForm({ client, mode, availableCounselors, currentCounselor, onClo
 
       {mode === 'reassign' && (
         <div className="space-y-1.5">
-          <Label htmlFor="reassign-counselor">Chọn counselor mới</Label>
+          <Label htmlFor="reassign-counselor" required>
+            Chọn counselor mới
+          </Label>
           <Select
             value={selectedCounselorId}
             onValueChange={setSelectedCounselorId}
             disabled={isPending}
           >
-            <SelectTrigger id="reassign-counselor" className="h-9 text-[13px]">
+            <SelectTrigger id="reassign-counselor" className="h-9 text-[13px]" required>
               <SelectValue placeholder="Chọn counselor" />
             </SelectTrigger>
             <SelectContent>

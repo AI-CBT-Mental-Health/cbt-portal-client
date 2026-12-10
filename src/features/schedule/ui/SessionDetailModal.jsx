@@ -576,7 +576,10 @@ export function SessionDetailModal({
                   nội dung dạy và cho người dùng xem trước tài liệu. */}
                 <div className="space-y-1.5">
                   <label htmlFor="sd-course" className="text-[11px] font-medium text-slate-500">
-                    Chương trình điều trị <span className="text-rose-500">*</span>
+                    Chương trình điều trị{' '}
+                    <span className="text-rose-600" aria-hidden="true">
+                      *
+                    </span>
                   </label>
                   <Select
                     id="sd-course"
@@ -594,6 +597,7 @@ export function SessionDetailModal({
                   >
                     <SelectTrigger
                       id="sd-course"
+                      required
                       className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
                     >
                       <SelectValue
@@ -803,10 +807,14 @@ export function SessionDetailModal({
           <p className="text-sm text-slate-500">
             Lịch hẹn được giữ trong lịch sử. Khách hàng sẽ nhận thông báo hủy.
           </p>
-          <label htmlFor="schedule-cancel-reason">Lý do hủy lịch</label>
+          <label htmlFor="schedule-cancel-reason" className="text-sm font-medium">
+            Lý do hủy lịch
+          </label>
           <textarea
             id="schedule-cancel-reason"
             maxLength={2000}
+            required
+            aria-required="true"
             value={cancellationReason}
             onChange={(event) => setCancellationReason(event.target.value)}
             className="min-h-24 rounded-xl border p-3"

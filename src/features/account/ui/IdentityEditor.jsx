@@ -34,7 +34,9 @@ export function IdentityEditor() {
         ['uniqueCode', 'Mã @id duy nhất', profile.uniqueCodeChangeAvailableAt],
       ].map(([field, label, available]) => (
         <div key={field} className="space-y-2">
-          <Label htmlFor={`edit-identity-${field}`}>{label}</Label>
+          <Label htmlFor={`edit-identity-${field}`} required>
+            {label}
+          </Label>
           <Input
             id={`edit-identity-${field}`}
             value={form[field] ?? ''}

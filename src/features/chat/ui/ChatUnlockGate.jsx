@@ -94,12 +94,13 @@ export function ChatUnlockGate({ userId, onUnlocked, missingLocalVault = false }
         <>
           <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
-              <Label htmlFor="chat-unlock-pass" className="text-[12px] text-slate-600">
+              <Label htmlFor="chat-unlock-pass" required className="text-[12px] text-slate-600">
                 PIN 6 số hoặc mật khẩu cũ
               </Label>
               <Input
                 id="chat-unlock-pass"
                 type="password"
+                required
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
                 onKeyDown={(e) => {

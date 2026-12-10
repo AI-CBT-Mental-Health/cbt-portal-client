@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+
 import { connectionEligibility } from './connectionEligibility'
+
 const now = Date.parse('2026-11-28T12:00:00Z')
 const row = {
   counselorId: 't',

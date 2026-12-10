@@ -116,7 +116,9 @@ function TopupDialog({ open, onOpenChange }) {
         </DialogHeader>
         {!created ? (
           <form onSubmit={createPayment} className="space-y-4">
-            <Label htmlFor="ai-topup-amount">Số tiền (VND)</Label>
+            <Label htmlFor="ai-topup-amount" required>
+              Số tiền (VND)
+            </Label>
             <Input
               id="ai-topup-amount"
               type="number"

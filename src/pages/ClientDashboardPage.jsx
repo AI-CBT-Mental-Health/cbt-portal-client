@@ -230,7 +230,8 @@ function IntakeTile({ isLoading, intake }) {
   )
 }
 
-function MoodTile({ days }) {  return (
+function MoodTile({ days }) {
+  return (
     <div className="cbt-surface flex flex-col gap-4 p-6">
       <TileLabel>Nhật ký tâm trạng</TileLabel>
       <div className="flex items-baseline gap-1 text-5xl font-semibold leading-none tracking-[-0.03em] text-slate-900 tabular-nums">

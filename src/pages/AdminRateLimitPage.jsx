@@ -222,7 +222,9 @@ export function AdminRateLimitPage() {
 
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="reason">Lý do * (audit trail)</Label>
+              <Label htmlFor="reason" required>
+                Lý do (audit trail)
+              </Label>
               <Input
                 id="reason"
                 value={reason}

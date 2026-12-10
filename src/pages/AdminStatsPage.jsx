@@ -247,7 +247,9 @@ function StatModal({ initial, onClose, createMut, updateMut }) {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="k">Key * (vd: therapists, sessions, satisfaction)</Label>
+            <Label htmlFor="k" required>
+              Key (vd: therapists, sessions, satisfaction)
+            </Label>
             <Input
               id="k"
               value={form.key}
@@ -258,7 +260,9 @@ function StatModal({ initial, onClose, createMut, updateMut }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="lbl">Label * (vd: "Tham vấn viên")</Label>
+            <Label htmlFor="lbl" required>
+              Label (vd: &quot;Tham vấn viên&quot;)
+            </Label>
             <Input
               id="lbl"
               value={form.label}

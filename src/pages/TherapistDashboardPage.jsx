@@ -235,8 +235,11 @@ function ClientSeverityList({ clients }) {
               className="group flex min-h-14 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-slate-900/[0.035] active:bg-slate-900/[0.06] sm:px-5"
             >
               <span
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold uppercase tracking-wide"
-                style={{ color: severityColor(severity), backgroundColor: `${severityColor(severity)}1a` }}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tracking-wide"
+                style={{
+                  color: severityColor(severity),
+                  backgroundColor: `${severityColor(severity)}1a`,
+                }}
               >
                 {severityLabel(severity).slice(0, 2)}
               </span>

@@ -124,7 +124,7 @@ export function SendCurriculumDialog({ course, onClose, targetClientId }) {
           </Alert>
         ) : (
           <div className="space-y-2">
-            <Label htmlFor="send-curriculum-client" className="text-slate-700">
+            <Label htmlFor="send-curriculum-client" required className="text-slate-700">
               Khách hàng được phân công
             </Label>
             <Input
@@ -134,7 +134,7 @@ export function SendCurriculumDialog({ course, onClose, targetClientId }) {
               onChange={(event) => setSearch(event.target.value)}
             />
             <Select value={clientId} onValueChange={setClientId} disabled={!!targetClientId}>
-              <SelectTrigger id="send-curriculum-client">
+              <SelectTrigger id="send-curriculum-client" required>
                 <SelectValue placeholder="Chọn khách hàng">
                   {activeRecipient
                     ? `${clientDisplayName(activeRecipient.client)}${activeRecipient.client.uniqueCode ? ` · ${activeRecipient.client.uniqueCode}` : ''}`

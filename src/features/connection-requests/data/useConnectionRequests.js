@@ -140,7 +140,7 @@ export function useMyConnectionRequests({ enabled = true, page = 1, limit = 50 }
  *   ConnectionRequest,
  *   import('@/core/errors/AppError').AppError,
  *   { counselorId: string, recommendationRunId?: string|null,
- *     message?: string|null, proposedAt?: string|null }
+ *     intakeVersionId: string, message?: string|null, proposedAt?: string|null }
  * >}
  */
 export function useCreateConnectionRequest() {
@@ -153,9 +153,10 @@ export function useCreateConnectionRequest() {
           counselorId: input.counselorId,
           // Lượt gợi ý AI đã tạo ra lựa chọn này — để supervisor xem lại
           // đúng lịch sử gợi ý khi duyệt. Bỏ hẳn khi không có.
-          ...(input.recommendationRunId
-            ? { recommendationRunId: input.recommendationRunId }
-            : {}),
+          ...(input.recommendationRunId ? { recommendationRunId: input.recommendationRunId } : {}),
+          // Phiên bản đánh giá client đang xem — BE chốt yêu cầu vào đúng bản
+          // này và từ chối nếu đã có bản mới hơn.
+          intakeVersionId: input.intakeVersionId,
           message: input.message ?? null,
           proposedAt: input.proposedAt ?? null,
         },

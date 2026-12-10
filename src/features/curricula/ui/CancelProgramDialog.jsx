@@ -55,7 +55,9 @@ export function CancelProgramDialog({ program, onClose }) {
           className="space-y-4"
         >
           <div className="space-y-2">
-            <Label htmlFor="program-cancellation-reason">Lý do hủy (bắt buộc)</Label>
+            <Label htmlFor="program-cancellation-reason" required>
+              Lý do hủy
+            </Label>
             <Textarea
               id="program-cancellation-reason"
               required

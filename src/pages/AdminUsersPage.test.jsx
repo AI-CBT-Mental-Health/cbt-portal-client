@@ -32,7 +32,7 @@ const FULL_USERS = [
     email: 'a@cbt.vn',
     role: 'client',
     status: 'active',
-    phq9Score: 12,
+    severity: 'moderate',
     hardBlock: false,
   },
   {
@@ -41,7 +41,7 @@ const FULL_USERS = [
     email: 'c@cbt.vn',
     role: 'client',
     status: 'active',
-    phq9Score: 16,
+    severity: 'severe',
     hardBlock: true,
   },
   {
@@ -50,7 +50,6 @@ const FULL_USERS = [
     email: 'd@cbt.vn',
     role: 'client',
     status: 'active',
-    phq9Score: 7,
     hardBlock: false,
   },
   {
@@ -59,7 +58,6 @@ const FULL_USERS = [
     email: 'b@cbt.vn',
     role: 'therapist',
     status: 'active',
-    phq9Score: null,
     hardBlock: false,
   },
   {
@@ -68,7 +66,6 @@ const FULL_USERS = [
     email: 'e@cbt.vn',
     role: 'therapist',
     status: 'pending',
-    phq9Score: null,
     hardBlock: false,
   },
   {
@@ -77,7 +74,6 @@ const FULL_USERS = [
     email: 'f@cbt.vn',
     role: 'supervisor',
     status: 'active',
-    phq9Score: null,
     hardBlock: false,
   },
   {
@@ -86,7 +82,6 @@ const FULL_USERS = [
     email: 'g@cbt.vn',
     role: 'admin',
     status: 'active',
-    phq9Score: null,
     hardBlock: false,
   },
 ]
@@ -104,7 +99,7 @@ vi.mock('@/features/admin/data/useAdminUsers', () => ({
               email: 'a@cbt.vn',
               role: 'client',
               status: 'active',
-              phq9Score: 12,
+              severity: 'moderate',
               hardBlock: false,
             },
             {
@@ -113,7 +108,7 @@ vi.mock('@/features/admin/data/useAdminUsers', () => ({
               email: 'c@cbt.vn',
               role: 'client',
               status: 'active',
-              phq9Score: 16,
+              severity: 'severe',
               hardBlock: true,
             },
             {
@@ -122,7 +117,6 @@ vi.mock('@/features/admin/data/useAdminUsers', () => ({
               email: 'd@cbt.vn',
               role: 'client',
               status: 'active',
-              phq9Score: 7,
               hardBlock: false,
             },
           ],
@@ -140,7 +134,6 @@ vi.mock('@/features/admin/data/useAdminUsers', () => ({
               email: 'b@cbt.vn',
               role: 'therapist',
               status: 'active',
-              phq9Score: null,
               hardBlock: false,
             },
           ],
@@ -166,7 +159,7 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
     expect(html).toContain('Bệnh nhân')
     expect(html).toContain('Tham vấn viên')
     expect(html).toContain('Giám sát viên')
-    expect(html).toContain('PHQ-9≥10')
+    expect(html).toContain('Cần chú ý')
     expect(html).toContain('Bị chặn')
     // EditorialTabBar is a segmented control: one pressed segment on a tinted track
     expect(html.match(/aria-pressed="true"/g)?.length).toBeGreaterThanOrEqual(1)
@@ -192,13 +185,13 @@ describe('AdminUsersPage — admin user list (kết nối API)', () => {
     expect(html).toContain('divide-slate-900/[0.06]')
   })
 
-  it('PHQ-9 score hiển thị với severity color (severe đỏ, moderate vàng)', () => {
+  it('mức độ hiển thị với severity color (severe đỏ, moderate vàng)', () => {
     const html = renderWithRouter(<AdminUsersPage />)
-    expect(html).toContain('16')
+    expect(html).toContain('severe')
     expect(html).toMatch(/color:#ef4444/)
-    expect(html).toContain('12')
+    expect(html).toContain('moderate')
     expect(html).toMatch(/color:#f59e0b/)
-    expect(html).toContain('PHQ-9')
+    expect(html).toContain('Mức độ')
   })
 
   it('hard-block badge xuất hiện cho client có hardBlock=true (Lê Văn C)', () => {

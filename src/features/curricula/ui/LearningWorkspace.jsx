@@ -36,6 +36,7 @@ import {
   Button,
   Checkbox,
   Input,
+  Label,
   Textarea,
   Dialog,
   DialogContent,
@@ -56,6 +57,7 @@ import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useCreateThread } from '@/features/chat/data/useChatSocket'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
 import { WorksheetLibrary } from '@/features/handouts/ui/WorksheetLibrary'
+import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { AppointmentResponse } from '@/features/schedule/ui/AppointmentResponse'
 import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { useAuthStore } from '@/stores/authStore'
@@ -786,27 +788,38 @@ export function LearningWorkspace({
                           />
                         )}
 
-                        {assignments
-                          .filter((a) => scheduled.some((s) => s.id === a.sessionId))
-                          .map((a) => (
-                            <div key={a.id} className="rounded-xl bg-slate-50 p-4">
-                              <p className="font-medium">{a.title}</p>
-                              <p className="mt-1 text-sm text-slate-500">
-                                {a.gradeScore != null
-                                  ? `${a.gradeScore}%`
-                                  : a.status === 'submitted'
-                                    ? 'Đã nộp'
-                                    : 'Chờ hoàn thành'}
-                                {a.dueDate ? ` · Hạn ${a.dueDate}` : ''}
-                              </p>
-                              {therapist && (
-                                <div className="mt-3">
-                                  <AssignedExerciseActions exercise={a} />
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        {!assignments.some((a) => scheduled.some((s) => s.id === a.sessionId)) && (
+                        {assignments.some((a) => scheduled.some((s) => s.id === a.sessionId)) ? (
+                          <ScrollView
+                            label="Danh sách bài tập đã giao trong buổi"
+                            height="min(36vh, 360px)"
+                            className="min-w-0"
+                            items={assignments.filter((a) =>
+                              scheduled.some((s) => s.id === a.sessionId),
+                            )}
+                            renderPage={(sessionExercises) => (
+                              <div className="space-y-2">
+                                {sessionExercises.map((a) => (
+                                  <div key={a.id} className="rounded-xl bg-slate-50 p-4">
+                                    <p className="font-medium">{a.title}</p>
+                                    <p className="mt-1 text-sm text-slate-500">
+                                      {a.gradeScore != null
+                                        ? `${a.gradeScore}%`
+                                        : a.status === 'submitted'
+                                          ? 'Đã nộp'
+                                          : 'Chờ hoàn thành'}
+                                      {a.dueDate ? ` · Hạn ${a.dueDate}` : ''}
+                                    </p>
+                                    {therapist && (
+                                      <div className="mt-3">
+                                        <AssignedExerciseActions exercise={a} />
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          />
+                        ) : (
                           <p className="text-sm text-slate-500">Chưa giao bài cho buổi này.</p>
                         )}
                         {therapist && (
@@ -820,7 +833,7 @@ export function LearningWorkspace({
                                 if (!assigning) setComposing(open)
                               }}
                             >
-                              <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto sm:max-w-4xl">
+                              <DialogContent className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col overflow-hidden sm:max-w-4xl">
                                 <DialogHeader>
                                   <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
                                   <DialogDescription>
@@ -850,7 +863,7 @@ export function LearningWorkspace({
                                     {assignmentError}
                                   </p>
                                 )}
-                                <div className="space-y-3 rounded-xl border p-4">
+                                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl border p-4">
                                   <h4 className="font-semibold">Yêu cầu bài nộp</h4>
                                   <p className="text-sm text-slate-500">
                                     Chọn worksheet có cấu trúc trong catalog giáo trình, hoặc tự
@@ -876,52 +889,57 @@ export function LearningWorkspace({
                                         bộ kho hoặc giao bài tùy chỉnh.
                                       </p>
                                     )}
-                                    {catalog.length === 0 ? (
-                                      <p className="text-sm text-slate-500">
-                                        Chưa có worksheet nào trong catalog. Bạn vẫn có thể giao bài
-                                        nộp tệp.
-                                      </p>
-                                    ) : (
-                                      <WorksheetLibrary
-                                        items={visibleHandouts}
-                                        selectedId={selectedHandoutId}
-                                        onSelect={(handout) => {
-                                          setSelectedHandoutId(handout.id)
-                                          setWorksheetTitle(handout.title)
-                                          setWorksheetDescription(handout.description || '')
-                                        }}
-                                      />
-                                    )}
+                                    <WorksheetLibrary
+                                      items={visibleHandouts}
+                                      selectedId={selectedHandoutId}
+                                      isLoading={handouts.isLoading}
+                                      error={handouts.error}
+                                      onRetry={handouts.refetch}
+                                      onSelect={(handout) => {
+                                        setSelectedHandoutId(handout.id)
+                                        setWorksheetTitle(handout.title)
+                                        setWorksheetDescription(handout.description || '')
+                                      }}
+                                    />
                                     {selectedHandoutId && (
-                                      <button
-                                        type="button"
-                                        className="text-sm text-slate-600 underline"
+                                      <Button
+                                        variant="link"
+                                        size="sm"
+                                        className="justify-start px-0 text-sm text-slate-600"
                                         onClick={() => setSelectedHandoutId('')}
                                       >
                                         Bỏ chọn worksheet — giao bài tự do
-                                      </button>
+                                      </Button>
                                     )}
                                   </div>
-                                  <label htmlFor="worksheet-title" className="block text-sm">
-                                    Tên bài tập
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-1">
+                                      <Label htmlFor="worksheet-title">Tên bài tập</Label>
+                                      <span className="text-rose-600" aria-hidden="true">
+                                        *
+                                      </span>
+                                    </div>
                                     <Input
                                       id="worksheet-title"
                                       maxLength={500}
-                                      className="mt-1"
+                                      required
+                                      aria-required="true"
                                       value={worksheetTitle}
                                       onChange={(e) => setWorksheetTitle(e.target.value)}
                                     />
-                                  </label>
-                                  <label htmlFor="worksheet-description" className="block text-sm">
-                                    Hướng dẫn làm bài
+                                  </div>
+                                  <div className="space-y-1">
+                                    <Label htmlFor="worksheet-description">
+                                      Hướng dẫn làm bài
+                                    </Label>
                                     <Textarea
                                       id="worksheet-description"
                                       maxLength={2000}
-                                      className="mt-1 min-h-24"
+                                      className="min-h-24"
                                       value={worksheetDescription}
                                       onChange={(e) => setWorksheetDescription(e.target.value)}
                                     />
-                                  </label>
+                                  </div>
                                   <FileUpload
                                     scope="handouts"
                                     label="Tài liệu bài tập"

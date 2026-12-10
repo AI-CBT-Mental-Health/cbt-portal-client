@@ -296,7 +296,9 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="n">Tên *</Label>
+            <Label htmlFor="n" required>
+              Tên
+            </Label>
             <Input
               id="n"
               value={form.name}
@@ -306,7 +308,9 @@ function CrisisModal({ initial, onClose, createMut, updateMut }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="p">Số điện thoại *</Label>
+            <Label htmlFor="p" required>
+              Số điện thoại
+            </Label>
             <Input
               id="p"
               value={form.phone}

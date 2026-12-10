@@ -26,7 +26,6 @@ const mockDashboard = vi.hoisted(() => ({
         {
           id: 'c1',
           anonCode: 'AN-A7F3',
-          phq9Score: 17,
           severity: 'moderately_severe',
           totalSessions: 5,
           lastSessionAt: '2026-10-09',
@@ -37,7 +36,7 @@ const mockDashboard = vi.hoisted(() => ({
           id: 'a1',
           title: 'Crisis ping',
           severity: 'high',
-          description: 'Khách A tăng PHQ-9 tuần này.',
+          description: 'Khách A tăng mức độ tuần này.',
         },
       ],
     },
@@ -102,7 +101,7 @@ describe('TherapistDashboardPage — Apple HIG', () => {
     expect(html).toContain('divide-slate-900/[0.06]')
     expect(html).not.toContain('<table')
     expect(html).toContain('AN-A7F3')
-    expect(html).toContain('17')
+    expect(html).toContain('TB nặng')
   })
 
   it('không dùng eyebrow uppercase tracking rộng', () => {
@@ -115,7 +114,6 @@ describe('TherapistDashboardPage — Apple HIG', () => {
     const html = renderWithRouter(<TherapistDashboardPage />)
     expect(html).toMatch(/<a[^>]*bg-brand-600\/10[^>]*href="\/therapist\/schedule\?date=/)
     expect(html).not.toMatch(/<button[^>]*>Mở lịch hẹn/)
-    expect(html).toContain('Tạo gợi ý AI')
   })
 
   it('hiện callout lỗi khi tải thất bại', () => {

@@ -280,8 +280,8 @@ export function AdminUserDetailPage() {
             <div>
               <p className="mb-1 font-semibold">Cần theo dõi an toàn</p>
               <p className="text-[13px]">
-                Mức độ vừa-nặng trở lên. Kiểm tra ghi nhận cảnh báo gần nhất trong `/admin/alerts` và
-                các phiên trị liệu 7 ngày qua.
+                Mức độ vừa-nặng trở lên. Kiểm tra ghi nhận cảnh báo gần nhất trong `/admin/alerts`
+                và các phiên trị liệu 7 ngày qua.
               </p>
             </div>
           </div>
@@ -315,21 +315,23 @@ function ProfileTab({ form, setForm, onSave, saving }) {
       <EditorialRowList stagger={240} increment={50}>
         <EditorialRow>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Họ và tên">
+            <Field label="Họ và tên" required>
               <Input
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                 className="h-9 text-[13px]"
                 placeholder="Nguyễn Văn A"
+                required
               />
             </Field>
-            <Field label="Email">
+            <Field label="Email" required>
               <Input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="h-9 text-[13px]"
                 placeholder="user@cbt.vn"
+                required
               />
             </Field>
             <Field label="Số điện thoại">
@@ -340,9 +342,9 @@ function ProfileTab({ form, setForm, onSave, saving }) {
                 placeholder="0901234567"
               />
             </Field>
-            <Field label="Role">
+            <Field label="Role" required>
               <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v })}>
-                <SelectTrigger className="h-9 text-[13px]">
+                <SelectTrigger className="h-9 text-[13px]" required>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -354,9 +356,9 @@ function ProfileTab({ form, setForm, onSave, saving }) {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Trạng thái">
+            <Field label="Trạng thái" required>
               <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                <SelectTrigger className="h-9 text-[13px]">
+                <SelectTrigger className="h-9 text-[13px]" required>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -395,10 +397,12 @@ function ProfileTab({ form, setForm, onSave, saving }) {
   )
 }
 
-function Field({ label, children }) {
+function Field({ label, required, children }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[11px] font-medium text-slate-500">{label}</Label>
+      <Label required={required} className="text-[11px] font-medium text-slate-500">
+        {label}
+      </Label>
       {children}
     </div>
   )

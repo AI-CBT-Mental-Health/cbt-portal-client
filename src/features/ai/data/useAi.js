@@ -46,8 +46,9 @@ export function useAiCrisisDetect() {
  */
 export function useAiChatAnalyze() {
   return useMutation({
-    mutationFn: (/** @type {{ text: string, history?: Array<{role: string, content: string}> }} */ input) =>
-      analyzeChatLlm(input.text, input.history ?? []),
+    mutationFn: (
+      /** @type {{ text: string, history?: Array<{role: string, content: string}> }} */ input,
+    ) => analyzeChatLlm(input.text, input.history ?? []),
   })
 }
 
@@ -63,7 +64,9 @@ export function useAiChatAnalyze() {
  */
 export function useAiThoughtCoach() {
   return useMutation({
-    mutationFn: (/** @type {{ automaticThoughts: string, emotions?: string[], situation?: string }} */ input) =>
+    mutationFn: (
+      /** @type {{ automaticThoughts: string, emotions?: string[], situation?: string }} */ input,
+    ) =>
       coachThoughtRecord(input.automaticThoughts, {
         emotions: input.emotions,
         situation: input.situation,
@@ -83,7 +86,9 @@ export function useAiThoughtCoach() {
  */
 export function useAiMatching() {
   return useMutation({
-    mutationFn: (/** @type {{ intakeText: string, ageGroup?: string, crisisFlag?: boolean }} */ input) =>
+    mutationFn: (
+      /** @type {{ intakeText: string, ageGroup?: string, crisisFlag?: boolean }} */ input,
+    ) =>
       suggestMatchingLlm(input.intakeText, {
         ageGroup: input.ageGroup,
         crisisFlag: input.crisisFlag,
@@ -104,7 +109,9 @@ export function useAiMatching() {
  */
 export function useAiSoapDraft() {
   return useMutation({
-    mutationFn: (/** @type {{ transcript: string, agenda?: string[], clientHistory?: string }} */ input) =>
+    mutationFn: (
+      /** @type {{ transcript: string, agenda?: string[], clientHistory?: string }} */ input,
+    ) =>
       draftSoapNoteLlm(input.transcript, {
         agenda: input.agenda,
         clientHistory: input.clientHistory,
@@ -119,7 +126,6 @@ export function useAiSoapDraft() {
  *   questions: Array<{type: string, content: string, options?: Array, correctAnswer?: string, explanation: string}>,
  * } | null>}
  */
-
 
 /**
  * AI status (staff-only) — quota + cost trong tháng.

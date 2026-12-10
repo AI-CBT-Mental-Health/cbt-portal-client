@@ -1,6 +1,5 @@
-import { AlertTriangle, Siren } from 'lucide-react'
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 import { notify } from '@/components/ui/notify'
 import { useSaveSafetyPlan, useSafetyPlan } from '@/features/clinical/data/useClinical'
@@ -30,19 +29,15 @@ const EMPTY_PLAN = {
 }
 
 /**
- * @file ClientCrisisSupportPage - destination of the crisis hard block
- * (item 9 > 0 or score >= 15). Three steps: hotlines, Stanley-Brown safety
- * plan, confirmation.
+ * @file ClientCrisisSupportPage - hỗ trợ khẩn cấp cho bệnh nhân. Ba bước:
+ * hotlines, Stanley-Brown safety plan, xác nhận.
  *
- * Hotlines and the plan both live on the BE (`GET /crisis/hotlines`,
- * `GET/POST /crisis/safety-plan*`): a life-saving phone number must be
- * editable in production, and counselors must be able to see the plan their
- * client wrote.
+ * Hotlines và kế hoạch đều nằm ở BE (`GET /crisis/hotlines`,
+ * `GET/POST /crisis/safety-plan*`): số điện thoại cứu người phải sửa được ở
+ * production, và tham vấn viên phải xem được kế hoạch bệnh nhân đã viết.
  */
 export function ClientCrisisSupportPage() {
   const navigate = useNavigate()
-  const location = useLocation()
-  const phqResult = location.state?.phqResult
 
   const { data: hotlinesData, isLoading: hotlinesLoading } = useCrisisResources()
   const { data: savedPlanData } = useSafetyPlan()
@@ -91,39 +86,6 @@ export function ClientCrisisSupportPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 pb-6">
-      {phqResult?.crisis && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-2xl bg-rose-50 px-5 py-4 text-rose-900"
-        >
-          <Siren className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
-          <div className="text-[15px] leading-relaxed">
-            <p className="text-[17px] font-semibold">Phát hiện ý nghĩ tự hại.</p>
-            {phqResult.severity?.description ? <p>{phqResult.severity.description}</p> : null}
-            <p className="mt-2">
-              Hãy <strong>gọi 115</strong> hoặc liên hệ người thân ngay lúc này. Brief CBT không phù
-              hợp trong tình huống này.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {phqResult?.score >= 15 && !phqResult.crisis && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-2xl bg-amber-50 px-5 py-4 text-amber-900"
-        >
-          <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
-          <div className="text-[15px] leading-relaxed">
-            <p className="text-[17px] font-semibold">Mức độ nghiêm trọng ({phqResult.score}/27).</p>
-            {phqResult.severity?.description ? <p>{phqResult.severity.description}</p> : null}
-            <p className="mt-2">
-              Chúng tôi khuyến nghị bạn liên hệ chuyên gia y tế trước khi tiếp tục.
-            </p>
-          </div>
-        </div>
-      )}
-
       <ClientPageHeader
         title="Bạn không một mình"
         description="Các đường dây dưới đây hoạt động 24/7, miễn phí và bảo mật."

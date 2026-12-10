@@ -110,35 +110,44 @@ export function ContactPage() {
               noValidate
             >
               <div className="space-y-2">
-                <Label htmlFor="name">Họ tên</Label>
+                <Label htmlFor="name" required>
+                  Họ tên
+                </Label>
                 <Input
                   id="name"
                   autoComplete="name"
                   aria-invalid={!!errors.name}
                   placeholder="Nguyễn Văn A"
+                  required
                   {...register('name')}
                 />
                 <FieldError error={errors.name} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" required>
+                  Email
+                </Label>
                 <Input
                   id="email"
                   type="email"
                   autoComplete="email"
                   aria-invalid={!!errors.email}
                   placeholder="email@example.com"
+                  required
                   {...register('email')}
                 />
                 <FieldError error={errors.email} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="message">Bạn muốn nói gì?</Label>
+                <Label htmlFor="message" required>
+                  Bạn muốn nói gì?
+                </Label>
                 <Textarea
                   id="message"
                   rows={6}
                   aria-invalid={!!errors.message}
                   placeholder="Câu hỏi, góp ý, hoặc bất cứ điều gì bạn muốn chia sẻ..."
+                  required
                   {...register('message')}
                 />
                 <FieldError error={errors.message} />

@@ -15,7 +15,12 @@ import {
 } from '@/components/ui'
 import { useAdminUsers } from '@/features/admin/data/useAdminUsers'
 import { ListPagination } from '@/features/list-view/ui/ListPagination'
-import { SEVERITY, SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
+import {
+  SEVERITY,
+  SEVERITY_RANK,
+  clientSeverity,
+  needsSafetyWatch,
+} from '@/shared/constants/severity'
 import { cn } from '@/lib/utils'
 
 const ROLE_TABS = [

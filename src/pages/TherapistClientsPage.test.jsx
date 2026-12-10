@@ -11,7 +11,7 @@ function renderWithRouter(element) {
 vi.mock('@/features/clients/data/useClaimClient', () => ({
   useClaimClient: () => ({ mutate: () => {} }),
   useUnassignedClients: () => ({
-    clients: [{ id: 'u1', fullName: 'Patient U', phq9Score: 12, status: 'active' }],
+    clients: [{ id: 'u1', fullName: 'Patient U', severity: 'moderate', status: 'active' }],
     isLoading: false,
   }),
 }))
@@ -41,7 +41,6 @@ vi.mock('@/features/clients/data/useMyClients', () => ({
       {
         id: 'c1',
         fullName: 'Trần Văn A',
-        phq9Score: 17,
         severity: 'moderately_severe',
         status: 'active',
         totalSessions: 5,
@@ -50,7 +49,6 @@ vi.mock('@/features/clients/data/useMyClients', () => ({
       {
         id: 'c2',
         fullName: 'Nguyễn Thị B',
-        phq9Score: 7,
         severity: 'mild',
         status: 'active',
         totalSessions: 3,
@@ -59,7 +57,6 @@ vi.mock('@/features/clients/data/useMyClients', () => ({
       {
         id: 'c3',
         fullName: 'Lê Văn C',
-        phq9Score: 0,
         severity: 'none',
         status: 'inactive',
         totalSessions: 0,
@@ -144,9 +141,9 @@ describe('TherapistClientsPage — editorial style', () => {
     expect(html).toContain('Lê Văn C')
   })
 
-  it('PHQ-9 score dùng serif + severity color', () => {
+  it('mức độ dùng severity color', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
-    expect(html).toContain('17')
+    expect(html).toContain('TB nặng')
     // severity color cho moderately_severe = orange
     expect(html).toMatch(/color:#f97316/)
   })
@@ -158,7 +155,7 @@ describe('TherapistClientsPage — editorial style', () => {
     expect(html).toContain('Tạo chat')
   })
 
-  it('nhân vật chính: điểm PHQ-9 dẫn đầu mỗi hàng, ca nặng nhất lên đầu', () => {
+  it('nhân vật chính: mức độ dẫn đầu mỗi hàng, ca nặng nhất lên đầu', () => {
     const html = renderWithRouter(<TherapistClientsPage />)
     expect(html.indexOf('Trần Văn A')).toBeLessThan(html.indexOf('Nguyễn Thị B'))
     expect(html).toContain('Tạm dừng')

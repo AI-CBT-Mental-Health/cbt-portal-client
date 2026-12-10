@@ -11,7 +11,7 @@
 
 import { describe, it, expect } from 'vitest'
 
-import { detectCrisis, shouldHardBlockFromPhq, detectCrisisFromMultiple } from './crisisDetector'
+import { detectCrisis, detectCrisisFromMultiple } from './crisisDetector'
 
 /** Fixture đúng shape `toHotline` của BE (`GET /crisis/hotlines`). */
 const HOTLINES = [
@@ -71,26 +71,6 @@ describe('detectCrisis', () => {
       const r = detectCrisis(`Mình nghĩ đến ${k}`, { hotlines: HOTLINES })
       expect(r.severity).toBe('high')
     }
-  })
-})
-
-describe('shouldHardBlockFromPhq', () => {
-  it('blocks when crisis flag set', () => {
-    expect(shouldHardBlockFromPhq({ score: 8, crisis: true })).toBe(true)
-  })
-
-  it('blocks when score >= 15', () => {
-    expect(shouldHardBlockFromPhq({ score: 15, crisis: false })).toBe(true)
-    expect(shouldHardBlockFromPhq({ score: 20, crisis: false })).toBe(true)
-  })
-
-  it('does not block when score < 15 and no crisis', () => {
-    expect(shouldHardBlockFromPhq({ score: 10, crisis: false })).toBe(false)
-    expect(shouldHardBlockFromPhq({ score: 5, crisis: false })).toBe(false)
-  })
-
-  it('returns false for null', () => {
-    expect(shouldHardBlockFromPhq(null)).toBe(false)
   })
 })
 

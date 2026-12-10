@@ -53,7 +53,6 @@ import { AlertTriangle, Check, History, Inbox, MessageCircle, X } from 'lucide-r
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { notify } from '@/components/ui/notify'
 import {
   Badge,
   Button,
@@ -74,6 +73,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
+import { notify } from '@/components/ui/notify'
 import { formatDateTime } from '@/core/format'
 import {
   explainReviewError,
@@ -246,20 +246,19 @@ function ReviewRow({ request }) {
   const runs = recommendationsData?.runs ?? []
 
   const counselorName = (counselorId, snapshot) =>
-    snapshot?.fullName ||
-    snapshot?.name ||
-    counselorsById.get(counselorId)?.fullName ||
-    counselorId
+    snapshot?.fullName || snapshot?.name || counselorsById.get(counselorId)?.fullName || counselorId
 
   const recommendationOptions = runs.flatMap((run) =>
-    (run.recommendations ?? [])
+    (run.choices ?? [])
       .filter((rec) => rec.counselorId !== request.counselorId)
       .map((rec) => ({
         value: `${run.id}|${rec.counselorId}`,
         counselorId: rec.counselorId,
         runId: run.id,
         rank: rec.rank,
-        eligible: rec.eligible !== false,
+        // BE trả `eligibility: { current, reason }` tính tại thời điểm gọi.
+        // Thiếu dữ liệu thì KHÔNG coi là đủ điều kiện.
+        eligible: rec.eligibility?.current === true,
         explanation: rec.explanation,
         profileSnapshot: rec.profileSnapshot,
       })),
@@ -444,54 +443,47 @@ function ReviewRow({ request }) {
                   >
                     Bác sĩ đề xuất
                   </Label>
-                  <Select
-                    value={suggestedValue}
-                    onValueChange={setSuggestedValue}
-                    disabled={busy}
-                  >
+                  <Select value={suggestedValue} onValueChange={setSuggestedValue} disabled={busy}>
                     <SelectTrigger id={selectId} data-testid="supervisor-review-suggest-select">
                       <SelectValue placeholder="Chọn bác sĩ phù hợp" />
                     </SelectTrigger>
                     <SelectContent>
-                      {recommendationOptions.length > 0 ? (
-                        recommendationOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value} className="py-2.5">
-                            <span className="block font-medium">
-                              {counselorName(option.counselorId, option.profileSnapshot)}
-                              {option.rank ? (
-                                <span className="ml-1 font-normal text-slate-400">
-                                  · Hạng {option.rank}
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="block whitespace-normal text-xs text-slate-500">
-                              {option.explanation ||
-                                (option.eligible
-                                  ? 'AI đánh giá đủ điều kiện'
-                                  : 'AI đánh giá chưa đủ điều kiện')}
-                            </span>
-                          </SelectItem>
-                        ))
-                      ) : (
-                        counselors
-                          .filter((c) => c.id !== request.counselorId)
-                          .map((c) => (
-                            <SelectItem key={c.id} value={`|${c.id}`} className="py-2.5">
-                              <span className="block font-medium">{c.fullName || c.id}</span>
+                      {recommendationOptions.length > 0
+                        ? recommendationOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value} className="py-2.5">
+                              <span className="block font-medium">
+                                {counselorName(option.counselorId, option.profileSnapshot)}
+                                {option.rank ? (
+                                  <span className="ml-1 font-normal text-slate-400">
+                                    · Hạng {option.rank}
+                                  </span>
+                                ) : null}
+                              </span>
                               <span className="block whitespace-normal text-xs text-slate-500">
-                                {c.specialty?.length
-                                  ? c.specialty.join(', ')
-                                  : 'Chưa cập nhật chuyên môn'}
+                                {option.explanation ||
+                                  (option.eligible
+                                    ? 'AI đánh giá đủ điều kiện'
+                                    : 'AI đánh giá chưa đủ điều kiện')}
                               </span>
                             </SelectItem>
                           ))
-                      )}
+                        : counselors
+                            .filter((c) => c.id !== request.counselorId)
+                            .map((c) => (
+                              <SelectItem key={c.id} value={`|${c.id}`} className="py-2.5">
+                                <span className="block font-medium">{c.fullName || c.id}</span>
+                                <span className="block whitespace-normal text-xs text-slate-500">
+                                  {c.specialty?.length
+                                    ? c.specialty.join(', ')
+                                    : 'Chưa cập nhật chuyên môn'}
+                                </span>
+                              </SelectItem>
+                            ))}
                     </SelectContent>
                   </Select>
                   {recommendationOptions.length === 0 ? (
                     <p className="mt-1.5 text-xs text-slate-500">
-                      Chưa có lịch sử gợi ý AI cho yêu cầu này — danh sách là toàn bộ tham vấn
-                      viên.
+                      Chưa có lịch sử gợi ý AI cho yêu cầu này — danh sách là toàn bộ tham vấn viên.
                     </p>
                   ) : null}
                 </div>
@@ -564,7 +556,7 @@ function RecommendationHistory({ runs, counselorName, selectedCounselorId }) {
             label: run.status || 'Không rõ',
             variant: 'outline',
           }
-          const recommendations = [...(run.recommendations ?? [])].sort(
+          const recommendations = [...(run.choices ?? [])].sort(
             (a, b) => (a.rank ?? 0) - (b.rank ?? 0),
           )
           return (
@@ -606,13 +598,22 @@ function RecommendationHistory({ runs, counselorName, selectedCounselorId }) {
                           <span className="text-[14px] font-semibold text-slate-900">
                             {counselorName(rec.counselorId, rec.profileSnapshot)}
                           </span>
-                          <Badge variant={rec.eligible === false ? 'outline' : 'success'}>
-                            {rec.eligible === false ? 'Chưa đủ điều kiện' : 'Đủ điều kiện'}
+                          <Badge
+                            variant={rec.eligibility?.current === true ? 'success' : 'outline'}
+                          >
+                            {rec.eligibility?.current === true
+                              ? 'Đủ điều kiện'
+                              : 'Chưa đủ điều kiện'}
                           </Badge>
                         </div>
                         {rec.explanation ? (
                           <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
                             {rec.explanation}
+                          </p>
+                        ) : null}
+                        {rec.eligibility?.current === false && rec.eligibility?.reason ? (
+                          <p className="mt-1 text-[12.5px] leading-relaxed text-rose-700">
+                            {rec.eligibility.reason}
                           </p>
                         ) : null}
                       </li>

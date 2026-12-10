@@ -76,7 +76,7 @@ describe('LessonWorksheet structured worksheet', () => {
   it('marks required fields so the client knows what must be filled', async () => {
     open({ status: 'assigned' })
     expect(await screen.findByRole('textbox', { name: /\(1\) Tình huống/ })).toBeRequired()
-    expect(screen.getAllByText('(bắt buộc)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('*').length).toBeGreaterThan(0)
   })
 
   it('shows the textbook source of the worksheet so provenance is visible', async () => {

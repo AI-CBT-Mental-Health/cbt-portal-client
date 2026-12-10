@@ -61,12 +61,7 @@ function SafetySelect({ value, onChange }) {
  *   onIntakeTextChange: (value: string) => void,
  *   onSafetyAnswerChange: (value: string) => void }} props
  */
-export function StoryStep({
-  intakeText,
-  safetyAnswer,
-  onIntakeTextChange,
-  onSafetyAnswerChange,
-}) {
+export function StoryStep({ intakeText, safetyAnswer, onIntakeTextChange, onSafetyAnswerChange }) {
   const charCount = intakeText.trim().length
 
   return (
@@ -99,7 +94,10 @@ export function StoryStep({
           htmlFor="intake-description"
           className="mb-2 block px-1 text-sm font-semibold text-slate-700"
         >
-          Mô tả tự do <span className="text-rose-600">*</span>
+          Mô tả tự do{' '}
+          <span className="text-rose-600" aria-hidden="true">
+            *
+          </span>
         </label>
         <Textarea
           id="intake-description"

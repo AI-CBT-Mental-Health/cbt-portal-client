@@ -33,7 +33,10 @@ export function InlineLessonEditor({ lesson, onSave, onCancel, pending, error })
       <fieldset disabled={pending} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
           <label htmlFor="inline-lesson-title" className="space-y-2 text-sm font-medium">
-            Tên buổi
+            Tên buổi{' '}
+            <span className="text-rose-600" aria-hidden="true">
+              *
+            </span>
             <Input
               id="inline-lesson-title"
               required
@@ -43,7 +46,10 @@ export function InlineLessonEditor({ lesson, onSave, onCancel, pending, error })
             />
           </label>
           <label htmlFor="inline-lesson-duration" className="space-y-2 text-sm font-medium">
-            Thời lượng (phút)
+            Thời lượng (phút){' '}
+            <span className="text-rose-600" aria-hidden="true">
+              *
+            </span>
             <Input
               id="inline-lesson-duration"
               type="number"

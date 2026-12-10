@@ -16,7 +16,8 @@ import { SEVERITY, SEVERITY_RANK, normalizeSeverity } from '@/shared/constants/s
  */
 export function rankCounselors(counselors, clientNeeds, limit = 5) {
   const needed = (clientNeeds.specialtyNeeded || []).map((s) => s.toLowerCase())
-  const severityRank = SEVERITY_RANK[normalizeSeverity(clientNeeds.severity)] ?? SEVERITY_RANK.unknown
+  const severityRank =
+    SEVERITY_RANK[normalizeSeverity(clientNeeds.severity)] ?? SEVERITY_RANK.unknown
   const crisis = clientNeeds.crisis || false
   const populations = clientNeeds.populations || []
   const preferredFormat = clientNeeds.preferredFormat || null
@@ -134,22 +135,28 @@ function buildReasons(counselor, breakdown, needed, populations, crisis, severit
   if (populations.length > 0 && breakdown.population >= 0.8) {
     const popOverlap = populations.filter((p) => counselor.populationSuitability?.includes(p))
     if (popOverlap.length > 0) {
-      const labels = popOverlap.map((p) => ({
-        adolescents: 'thanh thiếu niên',
-        adults: 'người trưởng thành',
-        older_adults: 'người cao tuổi',
-        veterans: 'cựu chiến binh',
-        perinatal: 'phụ nữ sau sinh',
-        telehealth_ok: 'tư vấn từ xa',
-        comorbidity_ok: 'đồng bệnh',
-        axis_ii_ok: 'rối loạn nhân cách',
-      })[p] || p)
+      const labels = popOverlap.map(
+        (p) =>
+          ({
+            adolescents: 'thanh thiếu niên',
+            adults: 'người trưởng thành',
+            older_adults: 'người cao tuổi',
+            veterans: 'cựu chiến binh',
+            perinatal: 'phụ nữ sau sinh',
+            telehealth_ok: 'tư vấn từ xa',
+            comorbidity_ok: 'đồng bệnh',
+            axis_ii_ok: 'rối loạn nhân cách',
+          })[p] || p,
+      )
       reasons.push(`Kinh nghiệm với: ${labels.join(', ')}`)
     }
   }
 
   // Crisis reasons
-  if (counselor.crisisCompetent && (crisis || severityRank <= SEVERITY_RANK[SEVERITY.MODERATELY_SEVERE])) {
+  if (
+    counselor.crisisCompetent &&
+    (crisis || severityRank <= SEVERITY_RANK[SEVERITY.MODERATELY_SEVERE])
+  ) {
     reasons.push('Có năng lực xử lý khủng hoảng')
   }
 
@@ -198,7 +205,10 @@ export function suggestSpecialty(severity, intakeText) {
  */
 export function suggestPopulations(intakeText, ageGroup) {
   const pops = []
-  if (ageGroup === 'adolescent' || /teen|sinh viên|học sinh/.test(intakeText?.toLowerCase() || '')) {
+  if (
+    ageGroup === 'adolescent' ||
+    /teen|sinh viên|học sinh/.test(intakeText?.toLowerCase() || '')
+  ) {
     pops.push('adolescents')
   }
   if (ageGroup === 'older' || /lớn tuổi|nghỉ hưu/.test(intakeText?.toLowerCase() || '')) {

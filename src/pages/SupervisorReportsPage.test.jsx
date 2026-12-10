@@ -14,7 +14,7 @@ import { SupervisorReportsPage } from './SupervisorReportsPage'
  *   - full data
  *
  * Quan trọng: file này kiểm tra rằng KHÔNG còn mock constants
- * `WEEKLY / KPIS / PHQ9_DISTRIBUTION / CURRICULUM_OUTCOMES` — data phải đến từ hook.
+ * `WEEKLY / KPIS / PHQ9_DISTRIBUTION / CURRICULUM_OUTCOMES` (mock cũ) — data phải đến từ hook.
  */
 
 function renderWithRouter(element) {
@@ -45,12 +45,12 @@ const FULL_ANALYTICS = {
     totalUsers: 1240,
     growthPct6m: 150,
     crisisAlerts30d: 28,
-    phq9ImprovementAvg: 6.2,
+    improvementAvg: 6.2,
     // Supervisor thêm
     totalSessions30d: 32,
     avgSessionDurationMin: 48,
     homeworkCompletionPct: 92,
-    phq9ImprovementPct: 42,
+    improvementPct: 42,
   },
   // weeklySessions: 7 entry T2-CN, tổng = 60+80+45+70+90+55+30 = 430
   weeklySessions: [
@@ -62,7 +62,7 @@ const FULL_ANALYTICS = {
     { day: 'T7', label: 'T7', value: 55 },
     { day: 'CN', label: 'CN', value: 30 },
   ],
-  phq9Distribution: [
+  severityDistribution: [
     { bucket: '0–4 (không đáng kể)', count: 8, percent: 18 },
     { bucket: '5–9 (nhẹ)', count: 14, percent: 32 },
     { bucket: '10–14 (trung bình)', count: 12, percent: 27 },
@@ -110,14 +110,14 @@ const EMPTY_ANALYTICS = {
     totalUsers: 0,
     growthPct6m: 0,
     crisisAlerts30d: 0,
-    phq9ImprovementAvg: 0,
+    improvementAvg: 0,
     totalSessions30d: 0,
     avgSessionDurationMin: 0,
     homeworkCompletionPct: 0,
-    phq9ImprovementPct: 0,
+    improvementPct: 0,
   },
   weeklySessions: [],
-  phq9Distribution: [],
+  severityDistribution: [],
   curriculumCompletion: [],
 }
 
@@ -138,7 +138,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('Tổng phiên')
     expect(html).toContain('Thời lượng TB')
     expect(html).toContain('Hoàn thành bài tập')
-    expect(html).toContain('PHQ-9 cải thiện TB')
+    expect(html).toContain('Cải thiện mức độ TB')
     // EditorialStat: số tabular, caption không uppercase
     expect(html).toContain('tabular-nums')
     expect(html).not.toContain('tracking-[0.16em]')
@@ -151,7 +151,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain(' phút')
     // homeworkCompletionPct = 92 → suffix "%"
     expect(html).toMatch(/>92<[^>]*>(\s*<[^>]*>\s*)?%/)
-    // phq9ImprovementPct = 42 → suffix "%"
+    // improvementPct = 42 → suffix "%"
     expect(html).toMatch(/>42<[^>]*>(\s*<[^>]*>\s*)?%/)
     // totalSessions30d = 32, KHÔNG có suffix
     expect(html).toMatch(/>32</)
@@ -169,12 +169,12 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     expect(html).toContain('CN')
   })
 
-  it('section "PHQ-9 Distribution" render 5 bucket với count + percent', () => {
+  it('section "Phân bố mức độ" render 5 bucket với count + percent', () => {
     useSupervisorAnalytics.mockReturnValue({ data: FULL_ANALYTICS, isLoading: false })
     const html = renderWithRouter(<SupervisorReportsPage />)
     expect(html).not.toMatch(/Ba<!-- -->\.|Ba\./)
     // Tổng client: 8+14+12+7+3 = 44
-    expect(html).toContain('Phân bố PHQ-9')
+    expect(html).toContain('Phân bố mức độ')
     expect(html).toContain('data-slot="chart"')
     // 5 bucket labels — match bucket string + count liền sau
     expect(html).toContain('0–4 (không đáng kể)')
@@ -201,8 +201,8 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     // Badge completion ratio hiển thị (12/18 (67%)) — React render text node
     // cách nhau bằng comment marker `<!-- -->`, nên match theo pattern linh hoạt.
     expect(html).toContain('>67</td>')
-    expect(html).toContain('PHQ-9 cải thiện')
-    // PHQ-9 improvement hiển thị (52, 47, 38)
+    expect(html).toContain('Cải thiện mức độ')
+    // improvement hiển thị (52, 47, 38)
     expect(html).toContain('52')
     expect(html).toContain('47')
     expect(html).toContain('38')
@@ -213,7 +213,7 @@ describe('SupervisorReportsPage — editorial style + analytics thật', () => {
     const html = renderWithRouter(<SupervisorReportsPage />)
     // Empty messages
     expect(html).toContain('Chưa có phiên trong tuần này')
-    expect(html).toContain('Chưa có dữ liệu PHQ-9')
+    expect(html).toContain('Chưa có dữ liệu mức độ')
     expect(html).toContain('Chưa có chương trình điều trị được gán')
   })
 

@@ -203,7 +203,9 @@ export function ClientProfilePage() {
           </h2>
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="profile-name">Họ và tên</Label>
+              <Label htmlFor="profile-name" required>
+                Họ và tên
+              </Label>
               <Input
                 id="profile-name"
                 autoComplete="name"
