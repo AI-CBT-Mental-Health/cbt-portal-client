@@ -9,7 +9,7 @@ import { countCrisisFlags, hasCrisisFlag } from './reviewRisk'
  *  - Bịa thêm (`true` khi không có) → mất niềm tin vào cờ, và tạo cảm giác
  *    "mọi ca đều khủng hoảng" làm mất tác dụng của việc ưu tiên.
  *
- * Vì vậy hàm này được kiểm thử ở mức đơn vị, tách khỏi component.
+ * Cờ tính từ formulation 5P và câu trả lời an toàn của bệnh nhân.
  */
 describe('hasCrisisFlag', () => {
   it('false khi không có intake', () => {
@@ -19,17 +19,17 @@ describe('hasCrisisFlag', () => {
 
   it('false khi intake rỗng — thiếu dữ liệu không phải là khủng hoảng', () => {
     expect(hasCrisisFlag({})).toBe(false)
-    expect(hasCrisisFlag({ phq9Score: null, phq9Severity: null, phq9Crisis: false })).toBe(false)
+    expect(hasCrisisFlag({ safetyAnswer: 'no' })).toBe(false)
   })
 
-  it('true khi cờ PHQ-9 cũ bật (bệnh nhân đã làm bảng hỏi)', () => {
-    expect(hasCrisisFlag({ phq9Crisis: true })).toBe(true)
+  it('true khi bệnh nhân trả lời có nguy hiểm tức thì', () => {
+    expect(hasCrisisFlag({ safetyAnswer: 'yes' })).toBe(true)
   })
 
-  it('true khi formulation rủi ro cao — kể cả phq9Crisis = false', () => {
+  it('true khi formulation rủi ro cao', () => {
     expect(
       hasCrisisFlag({
-        phq9Crisis: false,
+        safetyAnswer: 'no',
         formulation: { riskAssessment: { level: 'high', immediateDanger: false } },
       }),
     ).toBe(true)
@@ -38,7 +38,7 @@ describe('hasCrisisFlag', () => {
   it('true khi formulation có nguy hiểm tức thì', () => {
     expect(
       hasCrisisFlag({
-        phq9Crisis: false,
+        safetyAnswer: 'no',
         formulation: { riskAssessment: { level: 'moderate', immediateDanger: true } },
       }),
     ).toBe(true)
@@ -47,7 +47,6 @@ describe('hasCrisisFlag', () => {
   it('true khi formulation có immediateDanger ở cấp ngoài', () => {
     expect(
       hasCrisisFlag({
-        phq9Crisis: false,
         formulation: { immediateDanger: true, riskAssessment: { level: 'low' } },
       }),
     ).toBe(true)
@@ -57,7 +56,7 @@ describe('hasCrisisFlag', () => {
     for (const level of ['low', 'moderate', 'unknown']) {
       expect(
         hasCrisisFlag({
-          phq9Crisis: false,
+          safetyAnswer: 'no',
           formulation: { riskAssessment: { level, immediateDanger: false } },
         }),
       ).toBe(false)
@@ -71,11 +70,11 @@ describe('countCrisisFlags', () => {
     expect(countCrisisFlags(null)).toBe(0)
   })
 
-  it('đếm cả ca có cờ PHQ-9 lẫn ca rủi ro cao trong formulation', () => {
+  it('đếm cả ca an toàn tức thì lẫn ca rủi ro cao trong formulation', () => {
     const requests = [
-      { intake: { phq9Crisis: true } },
-      { intake: { phq9Crisis: false, formulation: { riskAssessment: { level: 'high' } } } },
-      { intake: { phq9Crisis: false, formulation: { riskAssessment: { level: 'low' } } } },
+      { intake: { safetyAnswer: 'yes' } },
+      { intake: { safetyAnswer: 'no', formulation: { riskAssessment: { level: 'high' } } } },
+      { intake: { safetyAnswer: 'no', formulation: { riskAssessment: { level: 'low' } } } },
       { intake: null },
       {},
     ]

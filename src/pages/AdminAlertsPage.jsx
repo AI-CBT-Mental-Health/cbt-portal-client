@@ -49,6 +49,7 @@ const TYPE_ACTION = {
   crisis: 'Liên hệ bệnh nhân ngay, đảm bảo đã nhận hotline 111/115, tạo Kế hoạch an toàn',
   chat_risk: 'Xem lại nội dung chat và liên hệ bệnh nhân trong 24 giờ',
   phq9: 'Xem lại kết quả với tham vấn viên phụ trách',
+  assessment: 'Xem lại kết quả đánh giá với tham vấn viên phụ trách',
   supervision: 'Nhắc nhở tham vấn viên xem lại ghi chú',
   engagement: 'Gửi nhắc nhở bệnh nhân',
 }
@@ -57,9 +58,8 @@ const TYPE_ACTION = {
  * @file AdminAlertsPage — editorial redesign (Phase 5B).
  *
  * Nguồn: `GET /alerts` (cùng bảng mà `POST /crisis/detect` và tham vấn viên ghi
- * vào). Trước đây là 6 alert ghi cứng trong component — trong đó có "KH c-203:
- * PHQ-9 Q9 = 2" và "KH c-145 chưa đăng nhập 7 ngày", tức là các bệnh nhân **không
- * tồn tại** được trình bày như sự thật trên màn hình quản trị.
+ * vào). Trước đây là 6 alert ghi cứng trong component — tức các bệnh nhân
+ * **không tồn tại** được trình bày như sự thật trên màn hình quản trị.
  *
  * Thay đổi:
  *  - 4 ô Card stat → 4 EditorialStat grid 4-up.
@@ -112,7 +112,7 @@ export function AdminAlertsPage() {
       <EditorialHero
         title="Cảnh báo"
         em="hệ thống"
-        description="Theo dõi các sự kiện quan trọng: khủng hoảng, phát hiện ngôn ngữ trong chat, PHQ-9 tăng cao."
+        description="Theo dõi các sự kiện quan trọng: khủng hoảng, phát hiện ngôn ngữ trong chat, thay đổi mức độ đánh giá."
       />
 
       {/* Stats — editorial 4-up */}

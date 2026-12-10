@@ -46,7 +46,6 @@ import {
 import { CourseAssistantProvider, AssistantTrigger } from '@/features/ai/ui/CourseAssistant'
 import { useLogout } from '@/features/auth/data/useAuth'
 import { VoiceCallProvider } from '@/features/chat/ui/VoiceCallProvider'
-import { usePhq9History } from '@/features/clinical/data/useClinical'
 import { useAppointmentNotifications } from '@/features/schedule/data/useAppointmentNotifications'
 import { cn } from '@/lib/utils'
 import { CarePortalShell } from '@/shared/components/CarePortalShell'
@@ -70,7 +69,7 @@ const CLIENT_TOP_LEVEL_NAV = [
   { to: '/client/dashboard', label: 'Bảng điều khiển', icon: LayoutDashboard },
 ]
 
-/** Group "Đánh giá" — PHQ-9 intake, screening định kỳ, mood log. */
+/** Group "Đánh giá" — intake narrative 5P, mood log. */
 const ASSESSMENT_GROUP = {
   id: 'assessment',
   label: 'Đánh giá',
@@ -81,16 +80,7 @@ const ASSESSMENT_GROUP = {
       label: 'Đánh giá ban đầu',
       shortLabel: 'Đánh giá ban đầu',
       icon: ClipboardList,
-      description: 'Làm 1 lần khi bắt đầu — 5 bước gồm PHQ-9, mục tiêu, đánh giá phù hợp.',
-      statusSource: 'intake',
-    },
-    {
-      to: '/client/screening',
-      label: 'Theo dõi định kỳ',
-      shortLabel: 'Theo dõi định kỳ',
-      icon: BarChart3,
-      description: 'Đo lại PHQ-9 / GAD-7 mỗi 2 tuần để theo dõi tiến triển.',
-      statusSource: 'screening',
+      description: 'Làm 1 lần khi bắt đầu — kể câu chuyện, an toàn và đồng ý.',
     },
     { to: '/client/mood', label: 'Nhật ký tâm trạng', icon: PenLine },
   ],
@@ -317,74 +307,17 @@ export function DashboardShell({ role }) {
    ===================================================================== */
 
 /**
- * Hook trả badge trạng thái cho 2 link đặc biệt (intake / screening).
- * Dùng `usePhq9History` (đã có ở useClinical.js) làm signal duy nhất vì:
- *   - Intake: ghi 1 record PHQ-9 cuối bước 2 (xem ClientIntakePage.jsx
- *     hàm `advanceFromPhq9`).
- *   - Screening: ghi thêm record mỗi lần đo lại.
- * Nếu user đã làm intake → badge "Đã làm dd/mm". Nếu chưa → "Mới".
- *
- * @param {string} source — 'intake' | 'screening'
- * @returns {{label: string, tone: 'success'|'warn'|'muted'} | null}
- */
-function useNavStatus(source) {
-  const { data, isLoading } = usePhq9History()
-  if (isLoading) return null
-  const history = data?.phq9 || []
-  if (source === 'intake') {
-    // Intake coi như "đã làm" khi user có ≥ 1 record PHQ-9.
-    if (history.length === 0) return { label: 'Mới', tone: 'warn' }
-    const latest = history[0]
-    return {
-      label: `Đã làm ${formatDateShort(latest.assessedAt)}`,
-      tone: 'success',
-    }
-  }
-  if (source === 'screening') {
-    if (history.length === 0) {
-      return { label: 'Chưa có dữ liệu', tone: 'muted' }
-    }
-    if (history.length === 1) {
-      return {
-        label: `1 lần đo · ${formatDateShort(history[0].assessedAt)}`,
-        tone: 'muted',
-      }
-    }
-    return {
-      label: `${history.length} lần đo · mới ${formatDateShort(history[0].assessedAt)}`,
-      tone: 'success',
-    }
-  }
-  return null
-}
-
-/** Format ISO date → "dd/mm" (bỏ năm cho gọn). */
-function formatDateShort(iso) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  return `${d.getDate()}/${d.getMonth() + 1}`
-}
-
-const STATUS_TONE_CLASS = {
-  success: 'bg-emerald-500/95 text-white',
-  warn: 'bg-amber-400 text-amber-950',
-  muted: 'bg-[var(--color-surface-2)] text-[var(--color-muted)]',
-}
-
-/**
- * NavLink client có tooltip (`title`) + badge trạng thái inline.
+ * NavLink client có tooltip (`title`).
  * Tự detect active state qua `useMatch` (1 import nhỏ, không phụ thuộc
  * react-router render-prop). Tách ra để dùng chung cho top nav và mobile.
  *
  * @param {object} props
  * @param {{to: string, label: string, shortLabel?: string, icon: any,
- *   description?: string, statusSource?: string}} props.item
+ *   description?: string}} props.item
  * @param {'horizontal'|'mobile'} props.variant
  */
 function ClientNavLink({ item, variant, onNavigate }) {
   const Icon = item.icon
-  const status = useNavStatus(item.statusSource)
   // match cả path chính và path con (vd /client/intake/* cũng active).
   const isActive = useMatch({ path: item.to, end: true }) != null
   const labelText = variant === 'mobile' && item.shortLabel ? item.shortLabel : item.label
@@ -411,26 +344,6 @@ function ClientNavLink({ item, variant, onNavigate }) {
     >
       <Icon className="h-4 w-4 shrink-0" />
       <span className="whitespace-nowrap">{labelText}</span>
-      {status && variant === 'horizontal' && (
-        <span
-          className={cn(
-            'ml-1 hidden rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none xl:inline-flex',
-            STATUS_TONE_CLASS[status.tone],
-          )}
-        >
-          {status.label}
-        </span>
-      )}
-      {status && variant === 'mobile' && (
-        <span
-          className={cn(
-            'ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none',
-            STATUS_TONE_CLASS[status.tone],
-          )}
-        >
-          {status.label}
-        </span>
-      )}
     </NavLink>
   )
 }

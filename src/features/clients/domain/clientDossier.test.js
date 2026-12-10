@@ -4,33 +4,12 @@ import {
   assignmentsForClient,
   buildClientDossier,
   buildRiskFlags,
-  phq9Band,
   sessionsForClient,
 } from './clientDossier'
 
-const CLIENT = { id: 'c-001', fullName: 'Nguyễn Minh Anh', phq9Score: 14 }
+const CLIENT = { id: 'c-001', fullName: 'Nguyễn Minh Anh', severity: 'moderate' }
 
 const NOW = new Date('2026-10-05T00:00:00Z')
-
-describe('phq9Band', () => {
-  it('phân loại đúng 5 khoảng của thang 0-27', () => {
-    expect(phq9Band(0)).toBe('none')
-    expect(phq9Band(4)).toBe('none')
-    expect(phq9Band(5)).toBe('mild')
-    expect(phq9Band(9)).toBe('mild')
-    expect(phq9Band(10)).toBe('moderate')
-    expect(phq9Band(14)).toBe('moderate')
-    expect(phq9Band(15)).toBe('moderately_severe')
-    expect(phq9Band(19)).toBe('moderately_severe')
-    expect(phq9Band(20)).toBe('severe')
-    expect(phq9Band(27)).toBe('severe')
-  })
-
-  it('trả unknown cho giá trị không phải số', () => {
-    expect(phq9Band(undefined)).toBe('unknown')
-    expect(phq9Band('abc')).toBe('unknown')
-  })
-})
 
 describe('sessionsForClient', () => {
   it('khớp theo clientId khi có', () => {
@@ -89,15 +68,20 @@ describe('assignmentsForClient', () => {
 })
 
 describe('buildRiskFlags', () => {
-  it('cảnh báo mức nặng khi PHQ-9 từ 15 trở lên', () => {
-    const { level, items } = buildRiskFlags({ ...CLIENT, phq9Score: 16 }, [], [], NOW)
+  it('cảnh báo mức nặng khi severity từ vừa–nặng trở lên', () => {
+    const { level, items } = buildRiskFlags(
+      { ...CLIENT, severity: 'moderately-severe' },
+      [],
+      [],
+      NOW,
+    )
     expect(level).toBe('danger')
-    expect(items.some((i) => i.id === 'phq9-high')).toBe(true)
+    expect(items.some((i) => i.id === 'severity-high')).toBe(true)
   })
 
-  it('không cảnh báo PHQ-9 ở mức nhẹ', () => {
-    const { items } = buildRiskFlags({ ...CLIENT, phq9Score: 6 }, [], [], NOW)
-    expect(items.some((i) => i.id === 'phq9-high')).toBe(false)
+  it('không cảnh báo mức độ ở mức nhẹ', () => {
+    const { items } = buildRiskFlags({ ...CLIENT, severity: 'mild' }, [], [], NOW)
+    expect(items.some((i) => i.id === 'severity-high')).toBe(false)
   })
 
   it('báo bỏ trị liệu khi > 21 ngày chưa gặp', () => {

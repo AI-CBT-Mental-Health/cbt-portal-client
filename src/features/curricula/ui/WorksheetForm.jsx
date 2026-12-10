@@ -1,117 +1,83 @@
-import { Input, Textarea } from '@/components/ui'
+import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } from '@/components/ui'
 
-/**
- * @file Form worksheet có cấu trúc — render theo snapshot của bài giao.
- *
- * Bệnh nhân điền từng ô theo schema mà tham vấn viên đã giao (ảnh chụp
- * worksheet lúc giao). Form chỉ render — việc kiểm tra bắt buộc / khoảng số
- * thuộc về BE (`validateWorksheetRows`), nguồn sự thật duy nhất.
- *
- * @param {object} props
- * @param {import('../domain/worksheetAssignment').WorksheetSnapshot} props.snapshot
- * @param {Record<string, string>} props.answers
- * @param {(fieldId: string, value: string) => void} props.onChange
- * @param {boolean} [props.readOnly]
- */
 export function WorksheetForm({ snapshot, answers, onChange, readOnly = false }) {
   if (!snapshot?.fields?.length) return null
+
+  const fields = snapshot.fields
+  const fieldById = new Map(fields.map((field) => [field.id, field]))
+  const layout = snapshot.layout?.type === 'table' ? snapshot.layout : null
+  const tableFieldIds = new Set((layout?.columns || []).map((column) => column.id))
+  const renderField = (field) => (
+    <Field
+      key={field.id}
+      field={field}
+      value={answers?.[field.id] ?? ''}
+      onChange={(value) => onChange(field.id, value)}
+      readOnly={readOnly}
+    />
+  )
+
+  if (!layout) return <div className="space-y-5">{fields.map(renderField)}</div>
+
+  const rows = layout.rows?.length ? layout.rows : [{ id: 'response', label: '' }]
   return (
-    <div className="space-y-5">
-      {snapshot.fields.map((field) => (
-        <Field
-          key={field.id}
-          field={field}
-          value={answers?.[field.id] ?? ''}
-          onChange={(value) => onChange(field.id, value)}
-          readOnly={readOnly}
-        />
-      ))}
+    <div className="max-w-full overflow-x-auto rounded-md border border-slate-200">
+      <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+        <thead className="bg-slate-50">
+          <tr>
+            {rows.length > 1 && <th scope="col" className="border-b p-3 font-semibold">Bước</th>}
+            {layout.columns.map((column) => (
+              <th key={column.id} scope="col" className="border-b p-3 font-semibold">{column.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              {rows.length > 1 && <th scope="row" className="w-40 border-b p-3 align-top font-medium">{row.label}</th>}
+              {layout.columns.map((column) => {
+                const field = fieldById.get(column.id)
+                return (
+                  <td key={column.id} className="min-w-48 border-b p-3 align-top">
+                    {field ? renderField(field) : <span className="text-slate-400">—</span>}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {fields.filter((field) => !tableFieldIds.has(field.id)).length > 0 && (
+        <div className="space-y-4 border-t p-4">{fields.filter((field) => !tableFieldIds.has(field.id)).map(renderField)}</div>
+      )}
     </div>
   )
 }
 
 function Field({ field, value, onChange, readOnly }) {
   const id = `worksheet-field-${field.id}`
-  const hint = [
-    field.min != null || field.max != null
-      ? `Khoảng ${field.min ?? '−∞'} – ${field.max ?? '∞'}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
-  /**
-   * Đã nộp — hiển thị dạng chữ để bệnh nhân đọc lại câu trả lời của mình.
-   */
-  if (readOnly) {
-    return (
-      <div className="space-y-1.5">
-        <p className="block text-sm font-medium text-slate-800">
-          {field.label}
-          {field.required && (
-            <span className="ml-1 text-xs font-normal text-amber-700">(bắt buộc)</span>
-          )}
-        </p>
-        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-          {value || '— Không có nội dung —'}
-        </p>
-        {hint && <p className="text-xs text-slate-500">{hint}</p>}
-      </div>
-    )
-  }
+  const hint = field.min != null || field.max != null
+    ? `Khoảng ${field.min ?? '−∞'} – ${field.max ?? '∞'}`
+    : null
 
   return (
-    <div className="space-y-1.5">
-      {/**
-       * Nhãn và dấu hiệu "bắt buộc" tách khỏi nhau: `<label>` giữ đúng tên ô
-       * để hỗ trợ truy cập (screen reader đọc tên ô), còn dấu hiệu là chú thích
-       * trực quan cho người dùng.
-       */}
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <label htmlFor={id} className="block text-sm font-medium text-slate-800">
-          {field.label}
-        </label>
-        {field.required && (
-          <span className="text-xs font-medium text-amber-700">(bắt buộc)</span>
-        )}
-      </div>
-      {field.type === 'textarea' ? (
-        <Textarea
-          id={id}
-          value={value}
-          required={field.required === true}
-          maxLength={20000}
-          placeholder={field.placeholder}
-          onChange={(event) => onChange(event.target.value)}
-          className="min-h-24"
-        />
+    <div className="min-w-40 space-y-1.5">
+      <Label htmlFor={id} className="block whitespace-normal text-sm font-medium">
+        {field.label}{field.required && <span className="ml-1 text-rose-600" aria-hidden="true">*</span>}
+      </Label>
+      {readOnly ? (
+        <p id={id} className="min-h-10 whitespace-pre-wrap break-words rounded border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700">
+          {value || '— Không có nội dung —'}
+        </p>
+      ) : field.type === 'textarea' ? (
+        <Textarea id={id} value={value} required={field.required === true} aria-required={field.required === true} maxLength={20000} placeholder={field.placeholder} onChange={(event) => onChange(event.target.value)} className="min-h-24" />
       ) : field.type === 'select' || field.type === 'radio' ? (
-        <select
-          id={id}
-          value={value}
-          required={field.required === true}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-        >
-          <option value="">— Chọn —</option>
-          {(field.options || []).map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
+        <Select value={value} onValueChange={onChange} required={field.required === true}>
+          <SelectTrigger id={id} aria-label={field.label} aria-required={field.required === true}><SelectValue placeholder="— Chọn —" /></SelectTrigger>
+          <SelectContent>{(field.options || []).map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
+        </Select>
       ) : (
-        <Input
-          id={id}
-          type={field.type === 'number' ? 'number' : 'text'}
-          value={value}
-          required={field.required === true}
-          min={field.min}
-          max={field.max}
-          maxLength={field.type === 'number' ? undefined : 20000}
-          placeholder={field.placeholder}
-          onChange={(event) => onChange(event.target.value)}
-        />
+        <Input id={id} type={field.type === 'number' ? 'number' : 'text'} value={value} required={field.required === true} aria-required={field.required === true} min={field.min} max={field.max} maxLength={field.type === 'number' ? undefined : 20000} placeholder={field.placeholder} onChange={(event) => onChange(event.target.value)} />
       )}
       {hint && <p className="text-xs text-slate-500">{hint}</p>}
     </div>

@@ -13,12 +13,12 @@ export function SupervisorReportsPage() {
     name: day,
     value: data?.weeklySessions?.find((row) => row.day === day)?.value ?? 0,
   }))
-  const distribution = data?.phq9Distribution ?? []
+  const distribution = data?.severityDistribution ?? []
   const curricula = data?.curriculumCompletion ?? []
   const cards = [
     {
-      caption: 'PHQ-9 cải thiện TB',
-      value: kpis?.phq9ImprovementPct,
+      caption: 'Cải thiện mức độ TB',
+      value: kpis?.improvementPct,
       suffix: '%',
       icon: TrendingDown,
     },
@@ -43,7 +43,7 @@ export function SupervisorReportsPage() {
         eyebrow="Báo cáo"
         title="Hiệu suất"
         em="lâm sàng"
-        description="Hoạt động điều trị trong tuần, phân bố PHQ-9 và hiệu quả từng chương trình."
+        description="Hoạt động điều trị trong tuần, phân bố mức độ và hiệu quả từng chương trình."
       />
       <section aria-label="Chỉ số tổng quan" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
@@ -73,16 +73,16 @@ export function SupervisorReportsPage() {
                 <EditorialEmpty message="Chưa có phiên trong tuần này." />
               )}
             </EditorialSection>
-            <EditorialSection title="Phân bố PHQ-9">
+            <EditorialSection title="Phân bố mức độ">
               {distribution.some((row) => row.count > 0) ? (
                 <AnalyticsChart
                   severity
-                  label="Số thân chủ theo mức PHQ-9"
+                  label="Số thân chủ theo mức độ"
                   data={distribution.map((row) => ({ name: row.bucket, value: row.count }))}
                   series={[{ key: 'value', label: 'Thân chủ', color: '#059669' }]}
                 />
               ) : (
-                <EditorialEmpty message="Chưa có dữ liệu PHQ-9." />
+                <EditorialEmpty message="Chưa có dữ liệu mức độ." />
               )}
             </EditorialSection>
           </div>
@@ -90,7 +90,7 @@ export function SupervisorReportsPage() {
             {curricula.length ? (
               <AnalyticsChart
                 percent
-                label="So sánh tỷ lệ hoàn thành và cải thiện PHQ-9"
+                label="So sánh tỷ lệ hoàn thành và cải thiện mức độ"
                 data={curricula.map((row) => ({
                   name: row.curriculumName,
                   completion:
@@ -99,7 +99,7 @@ export function SupervisorReportsPage() {
                 }))}
                 series={[
                   { key: 'completion', label: 'Hoàn thành', color: '#2563eb' },
-                  { key: 'improvement', label: 'PHQ-9 cải thiện', color: '#059669' },
+                  { key: 'improvement', label: 'Cải thiện mức độ', color: '#059669' },
                 ]}
               />
             ) : (

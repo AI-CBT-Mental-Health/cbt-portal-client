@@ -5,10 +5,10 @@
  * `/client/counselors` (matching can intake cua client lam input).
  *
  * Proxy: dung `GET /intake` lam dau hieu da lam intake. Truoc day dung
- * `profile.phq9Score` — nhung PHQ-9 khong con la buoc bat buoc cua luong
+ * `profile` diem thang do — nhung bang hoi khong con la buoc bat buoc cua luong
  * intake, nen proxy do sai voi luong hien tai.
  *
- * KHONG fallback sang `phq9History`: co lich su screening PHQ-9 khong
+ * KHONG fallback sang lich su bang hoi: co lich su screening khong
  * dong nghia voi da lam intake 5P. Matcher o BE van chan bang
  * `status: 'intake_required'`, nen bo fallback di se chi dung mot tin hieu.
  *

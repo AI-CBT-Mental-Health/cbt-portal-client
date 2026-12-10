@@ -6,6 +6,7 @@ import { DashboardShell } from './DashboardShell'
 
 vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: { items: [] } }),
+  useMutation: () => ({ mutate: vi.fn(), isPending: false }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }))
 vi.mock('@/features/auth/data/useAuth', () => ({
@@ -46,7 +47,7 @@ function openGroup(label) {
 }
 
 const GROUPS = {
-  'Đánh giá': ['/client/intake', '/client/screening', '/client/mood'],
+  'Đánh giá': ['/client/intake', '/client/mood'],
   'Tham vấn viên': [
     '/client/counselors',
     '/client/my-requests',

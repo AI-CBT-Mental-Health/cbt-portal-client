@@ -13,7 +13,7 @@ import { AnalyticsChart } from '@/features/admin/ui/AnalyticsChart'
 export function AdminReportsPage() {
   const { data, isLoading, isError } = useAdminAnalytics()
   const growth = data?.growth6m ?? []
-  const distribution = data?.phq9Distribution ?? []
+  const distribution = data?.severityDistribution ?? []
   const curricula = data?.curriculumCompletion ?? []
   const kpis = data?.kpis
   const highRisk = distribution.slice(3).reduce((sum, row) => sum + row.count, 0)
@@ -21,7 +21,7 @@ export function AdminReportsPage() {
     { caption: 'Tổng người dùng', value: kpis?.totalUsers, icon: Users },
     { caption: 'Tăng trưởng 6 tháng', value: kpis?.growthPct6m, suffix: '%', icon: TrendingUp },
     { caption: 'Cảnh báo khủng hoảng 30 ngày', value: kpis?.crisisAlerts30d, icon: ShieldAlert },
-    { caption: 'PHQ-9 cải thiện TB', value: kpis?.phq9ImprovementAvg, suffix: 'đ', icon: Heart },
+    { caption: 'Cải thiện mức độ TB', value: kpis?.improvementAvg, suffix: 'đ', icon: Heart },
   ]
   if (isError)
     return (
@@ -34,7 +34,7 @@ export function AdminReportsPage() {
       <EditorialHero
         title="Phân tích"
         em="lâm sàng"
-        description="Tăng trưởng người dùng, phân bố PHQ-9 và tỷ lệ hoàn thành chương trình điều trị."
+        description="Tăng trưởng người dùng, phân bố mức độ và tỷ lệ hoàn thành chương trình điều trị."
       />
       <section aria-label="Chỉ số tổng quan" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
@@ -65,22 +65,22 @@ export function AdminReportsPage() {
             )}
           </EditorialSection>
           <div className="grid min-w-0 gap-8 lg:grid-cols-2">
-            <EditorialSection title="Phân bố PHQ-9">
+            <EditorialSection title="Phân bố mức độ">
               {distribution.some((row) => row.count > 0) ? (
                 <AnalyticsChart
                   severity
-                  label="Số thân chủ theo mức PHQ-9"
+                  label="Số thân chủ theo mức độ"
                   data={distribution.map((row) => ({ name: row.bucket, value: row.count }))}
                   series={[{ key: 'value', label: 'Thân chủ', color: '#059669' }]}
                 />
               ) : (
-                <EditorialEmpty message="Chưa có dữ liệu PHQ-9." />
+                <EditorialEmpty message="Chưa có dữ liệu mức độ." />
               )}
               {highRisk > 0 && (
                 <EditorialCallout
                   tone="rose"
                   label="Cần theo dõi"
-                  message={`${highRisk} thân chủ có PHQ-9 ≥ 15.`}
+                  message={`${highRisk} thân chủ ở mức vừa-nặng trở lên.`}
                 />
               )}
             </EditorialSection>

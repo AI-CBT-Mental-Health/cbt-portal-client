@@ -1,22 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  PHQ9_THRESHOLDS,
-  SEVERITY,
-  clientSeverity,
-  needsSafetyWatch,
-  normalizeSeverity,
-  severityFromScore,
-} from './severity'
+import { SEVERITY, clientSeverity, needsSafetyWatch, normalizeSeverity } from './severity'
 
 /**
  * Regression test cho bug "gạch ngang vs gạch dưới".
  *
- * Dữ liệu `public/data/*.json` ghi `"severity": "moderately-severe"` (gạch
- * ngang) còn `features/phq9/domain/scoring.js` sinh `"moderately_severe"` (gạch
- * dưới). Trước khi có module này, mọi phép so sánh `=== 'moderately_severe'`
- * với dữ liệu JSON trả `false` → bệnh nhân mức vừa–nặng không bao giờ hiện
- * cảnh báo an toàn. 2 dạng phải cho ra CÙNG kết quả.
+ * `severity` trong dữ liệu có thể viết bằng gạch ngang
+ * (`"moderately-severe"`) trong khi code so sánh bằng gạch dưới
+ * (`"moderately_severe"`). Trước khi có module này, mọi phép so sánh
+ * `=== 'moderately_severe'` với dữ liệu JSON trả `false` → bệnh nhân mức
+ * vừa–nặng không bao giờ hiện cảnh báo an toàn. 2 dạng phải cho ra CÙNG kết quả.
  */
 describe('normalizeSeverity', () => {
   it('chuẩn hoá gạch ngang sang gạch dưới', () => {
@@ -51,48 +44,15 @@ describe('normalizeSeverity', () => {
   })
 })
 
-describe('severityFromScore', () => {
-  it('bám đúng ngưỡng thang PHQ-9 chuẩn', () => {
-    expect(severityFromScore(0)).toBe(SEVERITY.NONE)
-    expect(severityFromScore(4)).toBe(SEVERITY.NONE)
-    expect(severityFromScore(5)).toBe(SEVERITY.MILD)
-    expect(severityFromScore(9)).toBe(SEVERITY.MILD)
-    expect(severityFromScore(10)).toBe(SEVERITY.MODERATE)
-    expect(severityFromScore(14)).toBe(SEVERITY.MODERATE)
-    expect(severityFromScore(15)).toBe(SEVERITY.MODERATELY_SEVERE)
-    expect(severityFromScore(19)).toBe(SEVERITY.MODERATELY_SEVERE)
-    expect(severityFromScore(20)).toBe(SEVERITY.SEVERE)
-    expect(severityFromScore(27)).toBe(SEVERITY.SEVERE)
-  })
-
-  it('trả unknown cho điểm không phải số', () => {
-    expect(severityFromScore(null)).toBe(SEVERITY.UNKNOWN)
-    expect(severityFromScore('abc')).toBe(SEVERITY.UNKNOWN)
-    expect(severityFromScore(NaN)).toBe(SEVERITY.UNKNOWN)
-  })
-
-  it('ngưỡng khai báo khớp hành vi', () => {
-    expect(PHQ9_THRESHOLDS.moderately_severe).toBe(15)
-    expect(PHQ9_THRESHOLDS.severe).toBe(20)
-  })
-})
-
 describe('clientSeverity', () => {
-  it('ưu tiên điểm PHQ-9 hơn nhãn gõ tay sai', () => {
-    // Đúng hồ sơ thật trong clients.json: 14 điểm nhưng ghi "moderately-severe".
-    expect(clientSeverity({ phq9Score: 14, severity: 'moderately-severe' })).toBe(
-      SEVERITY.MODERATE,
-    )
+  it('đọc trực tiếp severity của hồ sơ, không suy từ điểm bảng hỏi', () => {
+    expect(clientSeverity({ severity: 'severe' })).toBe(SEVERITY.SEVERE)
   })
 
-  it('gạch ngang và gạch dưới cho cùng kết quả khi không có điểm', () => {
+  it('gạch ngang và gạch dưới cho cùng kết quả', () => {
     expect(clientSeverity({ severity: 'moderately-severe' })).toBe(
       clientSeverity({ severity: 'moderately_severe' }),
     )
-  })
-
-  it('fallback sang severity khi không có điểm PHQ-9', () => {
-    expect(clientSeverity({ severity: 'severe' })).toBe(SEVERITY.SEVERE)
   })
 
   it('trả unknown cho client rỗng', () => {
@@ -102,21 +62,14 @@ describe('clientSeverity', () => {
 })
 
 describe('needsSafetyWatch', () => {
-  it('true cho ngưỡng 15 điểm trở lên', () => {
-    expect(needsSafetyWatch({ phq9Score: 15 })).toBe(true)
-    expect(needsSafetyWatch({ phq9Score: 20 })).toBe(true)
-    expect(needsSafetyWatch({ phq9Score: 27 })).toBe(true)
-  })
-
-  it('true cho nhãn gạch ngang mức vừa–nặng', () => {
+  it('true cho nhãn mức vừa–nặng hoặc nặng', () => {
     expect(needsSafetyWatch({ severity: 'moderately-severe' })).toBe(true)
     expect(needsSafetyWatch({ severity: 'severe' })).toBe(true)
   })
 
-  it('false dưới ngưỡng 15 điểm', () => {
-    expect(needsSafetyWatch({ phq9Score: 14 })).toBe(false)
-    expect(needsSafetyWatch({ phq9Score: 0 })).toBe(false)
-    expect(needsSafetyWatch({ phq9Score: 14, severity: 'moderately-severe' })).toBe(false)
+  it('false cho mức nhẹ / trung bình', () => {
+    expect(needsSafetyWatch({ severity: 'mild' })).toBe(false)
+    expect(needsSafetyWatch({ severity: 'moderate' })).toBe(false)
   })
 
   it('false khi không có dữ liệu', () => {

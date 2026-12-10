@@ -7,23 +7,22 @@ import { apiFetch } from '@/core/http/httpClient'
  *
  * ## Vì sao không dùng `sessionStorage`
  *
- * Wizard `/client/intake` chỉ giữ trạng thái trong React state. Narrative và
+ * Biểu mẫu `/client/intake` chỉ giữ trạng thái trong React state. Narrative và
  * bản nháp 5P là dữ liệu sức khoẻ nhạy cảm: chúng KHÔNG được ghi vào
  * `sessionStorage` (đọc được bằng JavaScript, tồn tại qua reload, dễ lọt qua
  * XSS). Nguồn chân lý duy nhất là dòng `client_intakes` trong database, đọc
  * lại qua `GET /intake`.
  *
- * ## Vì sao không gửi `answers`/`phq9Score`
+ * ## Vì sao không gửi `answers`/điểm thang đo
  *
- * Luồng mới dùng narrative thay cho bảng hỏi PHQ-9. Client không tự khai
- * điểm nào cả — server tự chấm từ dữ liệu gửi lên.
+ * Luồng dùng narrative thay cho bảng hỏi. Client không tự khai điểm nào
+ * cả — server tự đọc câu chuyện và sinh bản nháp 5P.
  */
 
 const INTAKE = 'intake'
 
 /**
  * @typedef {'no'|'yes'|'unsure'} SafetyAnswer
- * @typedef {'adolescent'|'adult'|'older'} AgeGroup
  * @typedef {'low'|'moderate'|'high'|'unknown'} RiskLevel
  */
 
@@ -53,11 +52,7 @@ const INTAKE = 'intake'
  * @typedef {object} Intake
  * @property {string} [id]
  * @property {string|null} [intakeText]
- * @property {string|null} [broadGoal]
- * @property {string|null} [operationalGoals]
- * @property {string|null} [lifestyle]
- * @property {string|null} [suitability]
- * @property {string|null} [ageGroup]
+ * @property {string|null} [safetyAnswer]
  * @property {string|null} [completedAt]
  * @property {Formulation|null} [formulation]
  */
@@ -86,18 +81,12 @@ export function useMyIntake() {
 /**
  * Nộp kết quả đánh giá.
  *
- * Gửi narrative + consent + safetyAnswer + ageGroup + mục tiêu/nhịp sống.
- * KHÔNG gửi `answers` hay `phq9Score`.
+ * Gửi narrative + safetyAnswer + consent. KHÔNG gửi `answers` hay điểm thang đo.
  *
  * @param {{
  *   intakeText: string,
- *   consent: boolean,
  *   safetyAnswer: SafetyAnswer | string | null,
- *   ageGroup: AgeGroup | string | null,
- *   broadGoal?: string | null,
- *   operationalGoals?: string | null,
- *   lifestyle?: string | null,
- *   suitability?: string | null,
+ *   consent: boolean,
  * }} input
  * @returns {import('@tanstack/react-query').UseMutationResult<{ intake: Intake }>}
  */
@@ -109,14 +98,9 @@ export function useSubmitIntake() {
         method: 'POST',
         body: {
           intakeText: input.intakeText,
-          consent: input.consent === true,
           // Backend dùng `z.enum(...)` KHÔNG nullable — `null` sẽ bị 422.
           safetyAnswer: input.safetyAnswer ?? 'no',
-          ageGroup: input.ageGroup ?? 'adult',
-          broadGoal: input.broadGoal ?? null,
-          operationalGoals: input.operationalGoals ?? null,
-          lifestyle: input.lifestyle ?? null,
-          suitability: input.suitability ?? null,
+          consent: input.consent === true,
         },
       }),
     onSuccess: (result) => {

@@ -178,9 +178,9 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
             <Info icon={<Phone className="h-4 w-4" />} label="Số buổi đã hoàn thành">
               {client.totalSessions ?? 0} buổi
             </Info>
-            <Info icon={<Activity className="h-4 w-4" />} label="PHQ-9 gần nhất">
+            <Info icon={<Activity className="h-4 w-4" />} label="Mức độ gần nhất">
               <span className="font-bold" style={{ color: severityColor(d.severity) }}>
-                {client.phq9Score ?? '—'}/27 · {severityLabel(d.severity)}
+                {severityLabel(d.severity)}
               </span>
             </Info>
           </CardContent>

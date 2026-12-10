@@ -3,7 +3,7 @@
  *
  * ## MÔ HÌNH: 1 TRANG = LẤP ĐẦY VIEWPORT, ROW KHÔNG BỊ CẮT
  *
- * Danh sách trong portal là **row ngang** (bảng: avatar + tên + PHQ-9 + CTA),
+ * Danh sách trong portal là **row ngang** (bảng: avatar + tên + mức độ + CTA),
  * chiều cao mỗi row ~87px. Scroll snap kiểu TikTok (1 trang = 100% viewport,
  * mọi trang đều fill) không hợp: trang cuối chỉ có 2 row thì 700px bên dưới
  * trống trơn, trông như lỗi render.

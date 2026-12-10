@@ -12,6 +12,7 @@ export function CounselorRow({
   counselor,
   isFallback = false,
   recommendationRank,
+  recommendationRunId,
   isComparing,
   onToggleCompare,
 }) {
@@ -37,6 +38,9 @@ export function CounselorRow({
         state={{
           recommendation: recommendationRank ? 'ai' : 'other',
           aiExplanation: c.aiExplanation,
+          // Giữ lượt gợi ý AI đã tạo ra thứ hạng này để yêu cầu kết nối gửi
+          // kèm, supervisor xem lại được đúng lịch sử gợi ý.
+          recommendationRunId: recommendationRank ? recommendationRunId : undefined,
         }}
         className="flex min-w-0 flex-1 items-center gap-4 transition-opacity duration-100 active:opacity-60"
       >

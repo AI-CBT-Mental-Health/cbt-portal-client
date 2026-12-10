@@ -5,21 +5,11 @@ import { toBackendMood } from '@/features/mood/domain/moods'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
- * @file Clinical data hooks — PHQ-9, GAD-7, mood log, safety plan.
+ * @file Clinical data hooks — mood log và safety plan.
  *
- * Mọi chấm điểm lâm sàng đã chuyển lên BE:
- *  - `POST /clients/:id/phq9/score` chạy `scorePhq9` phía server rồi ghi
- *    `phq9_assessments` + `phq9_responses`.
- *  - `POST /clients/:id/gad7/score` tương tự cho GAD-7.
- *
- * VÌ SAO phải chuyển (không chỉ gọi API cho có):
- *  - Nếu FE tự chấm, bác sĩ đọc `phq9_score` trong DB sẽ thấy 0 vì chẳng có
- *    dòng nào được ghi. Điểm sàng lọc là dữ liệu lâm sàng, không phải UI state.
- *  - Server chấm 1 nguồn duy nhất nên client nào cũng nhận cùng kết luận; trước
- *    đây FE và BE có 2 bản `scorePhq9` dễ trôi lệch nhau theo thời gian.
- *
- * Giữ `PHQ9_QUESTIONS`/`PHQ9_OPTIONS` ở FE vì đó là **nội dung bảng hỏi** để
- * render form, không phải logic chấm điểm. Logic chấm điểm đã xoá.
+ * Không còn bảng hỏi thang đo trầm cảm/lo âu: luồng đánh giá chuyển sang narrative 5P ở
+ * `features/intake`. Các hook chấm điểm và lịch sử thang đo đã được xoá cùng
+ * màn hình sàng lọc; mood log và safety plan (tính năng an toàn) vẫn giữ.
  */
 
 const CLIENTS = 'clients'
@@ -42,99 +32,6 @@ function selfClientId() {
 /** Khoá query ổn định cho lịch sử của 1 bệnh nhân. */
 function historyKey(clientId, kind) {
   return [CLIENTS, clientId, kind]
-}
-
-/**
- * Chấm PHQ-9 trên server.
- *
- * @param {{ answers: Record<string, number>, sessionId?: string }} input
- * @returns {import('@tanstack/react-query').UseMutationResult<{
- *   score: number,
- *   severity: { level: string, label: string, color: string, description: string },
- *   crisis: boolean,
- *   recommendations: string[],
- *   assessmentId: string,
- * }>}
- */
-export function useScorePhq9() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (/** @type {{ answers: Record<string, number>, sessionId?: string }} */ input) => {
-      const clientId = selfClientId()
-      if (!clientId) throw new Error('Chỉ bệnh nhân mới tự đánh giá được.')
-      return apiFetch(`${CLIENTS}/${encodeURIComponent(clientId)}/phq9/score`, {
-        method: 'POST',
-        body: { answers: input.answers, sessionId: input.sessionId },
-      })
-    },
-    onSuccess: () => {
-      const clientId = selfClientId()
-      if (!clientId) return
-      queryClient.removeQueries({
-        queryKey: ['counselors', 'ai-recommendations'],
-        type: 'inactive',
-      })
-      queryClient.invalidateQueries({ queryKey: ['counselors'] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'client'] })
-      queryClient.invalidateQueries({ queryKey: historyKey(clientId, 'phq9') })
-      queryClient.invalidateQueries({ queryKey: [CLIENTS, clientId, 'dossier'] })
-    },
-  })
-}
-
-/**
- * Chấm GAD-7 trên server.
- *
- * @param {{ answers: Record<string, number>, sessionId?: string }} input
- * @returns {import('@tanstack/react-query').UseMutationResult<{
- *   score: number,
- *   severity: object,
- *   recommendations: string[],
- *   assessmentId: string,
- * }>}
- */
-export function useScoreGad7() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (/** @type {{ answers: Record<string, number>, sessionId?: string }} */ input) => {
-      const clientId = selfClientId()
-      if (!clientId) throw new Error('Chỉ bệnh nhân mới tự đánh giá được.')
-      return apiFetch(`${CLIENTS}/${encodeURIComponent(clientId)}/gad7/score`, {
-        method: 'POST',
-        body: { answers: input.answers, sessionId: input.sessionId },
-      })
-    },
-    onSuccess: () => {
-      const clientId = selfClientId()
-      if (clientId) queryClient.invalidateQueries({ queryKey: historyKey(clientId, 'gad7') })
-    },
-  })
-}
-
-/**
- * Lịch sử PHQ-9 của bệnh nhân, mới nhất trước.
- *
- * @param {string} [clientId] — mặc định là chính mình
- */
-export function usePhq9History(clientId) {
-  const id = clientId || selfClientId()
-  return useQuery({
-    queryKey: historyKey(id, 'phq9'),
-    queryFn: () => apiFetch(`${CLIENTS}/${encodeURIComponent(id)}/phq9`),
-    enabled: !!id,
-    staleTime: 30 * 1000,
-  })
-}
-
-/** Lịch sử GAD-7 của bệnh nhân, mới nhất trước. */
-export function useGad7History(clientId) {
-  const id = clientId || selfClientId()
-  return useQuery({
-    queryKey: historyKey(id, 'gad7'),
-    queryFn: () => apiFetch(`${CLIENTS}/${encodeURIComponent(id)}/gad7`),
-    enabled: !!id,
-    staleTime: 30 * 1000,
-  })
 }
 
 // ---------------------------------------------------------------------------
@@ -296,13 +193,12 @@ export function useSaveSafetyPlan() {
  */
 export function useDetectCrisis() {
   return useMutation({
-    mutationFn: (/** @type {{ text: string, location?: string, phq9Score?: number }} */ input) =>
+    mutationFn: (/** @type {{ text: string, location?: string }} */ input) =>
       apiFetch('crisis/detect', {
         method: 'POST',
         body: {
           text: input.text,
           location: input.location,
-          phq9Score: input.phq9Score,
         },
       }),
   })

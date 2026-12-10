@@ -12,7 +12,7 @@ import { apiFetch } from '@/core/http/httpClient'
  * Response shape (BE):
  *   { users: Array<{
  *     id, email, fullName, role, status, createdAt,
- *     phq9Score?, severity?, hardBlock?, assignedCounselorId?
+ *     severity?, hardBlock?, assignedCounselorId?
  *   }> }
  */
 const RESOURCE = 'admin/users'

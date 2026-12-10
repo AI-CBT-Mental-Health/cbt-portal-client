@@ -4,7 +4,7 @@ import { Outlet } from 'react-router-dom'
 import { TopNav } from './TopNav'
 
 const BENEFITS = [
-  'Đánh giá PHQ-9 tự động, theo dõi tiến trình theo thời gian',
+  'Đánh giá 5P tự động, theo dõi tiến trình theo thời gian',
   'Chat với chuyên gia mọi lúc, bảo mật đầu cuối',
   'Bài tập CBT hằng ngày được cá nhân hoá theo mức độ trầm cảm',
 ]

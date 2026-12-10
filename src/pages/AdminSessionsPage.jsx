@@ -77,7 +77,7 @@ export function AdminSessionsPage() {
     totalMonth: 0,
     completed: 0,
     completionRatePct: 0,
-    phq9ImprovementPct: 0,
+    improvementPct: 0,
   }
   const sessions = data?.sessions ?? []
 
@@ -94,8 +94,8 @@ export function AdminSessionsPage() {
       severity: null,
     },
     {
-      value: kpis.phq9ImprovementPct,
-      caption: 'PHQ-9 cải thiện',
+      value: kpis.improvementPct,
+      caption: 'Cải thiện mức độ',
       suffix: '%',
       Icon: TrendingDown,
       severity: null,

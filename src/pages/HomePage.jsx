@@ -14,7 +14,7 @@ import {
 const GOALS = [
   {
     title: 'Hiểu cảm xúc của mình',
-    description: 'Bắt đầu với bài đánh giá PHQ-9.',
+    description: 'Bắt đầu với câu chuyện của bạn.',
     to: '/register',
     icon: ClipboardCheck,
   },

@@ -1,4 +1,4 @@
-import { INTAKE_TEXT_MAX } from '../domain/intakeFlow'
+import { INTAKE_TEXT_MAX, NARRATIVE_HINTS } from '../domain/intakeFlow'
 
 import { StepHeading } from './StepHeading'
 
@@ -11,24 +11,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-const SLEEP = [
-  { value: 'good', label: 'Tốt', desc: '7-9 giờ mỗi đêm' },
-  { value: 'fair', label: 'Trung bình', desc: '5-7 giờ, hoặc không đều' },
-  { value: 'poor', label: 'Kém', desc: 'Dưới 5 giờ, hoặc mất ngủ' },
-]
-
-const EXERCISE = [
-  { value: 'regular', label: 'Thường xuyên', desc: 'Ba lần trở lên mỗi tuần' },
-  { value: 'occasional', label: 'Thỉnh thoảng', desc: 'Một đến hai lần mỗi tuần' },
-  { value: 'sedentary', label: 'Ít vận động', desc: 'Hầu như không' },
-]
-
-const SOCIAL = [
-  { value: 'strong', label: 'Mạnh', desc: 'Gia đình và bạn bè luôn sẵn sàng' },
-  { value: 'moderate', label: 'Trung bình', desc: 'Có người để chia sẻ, không thường xuyên' },
-  { value: 'weak', label: 'Yếu, hoặc rất ít', desc: 'Phần lớn thời gian là một mình' },
-]
-
 /** Câu hỏi nguy hiểm tức thì — câu hỏi trực tiếp, không mời nhẹ. */
 const SAFETY_OPTIONS = [
   { value: 'no', label: 'Không', desc: 'Mình không nghĩ đến việc làm hại mình' },
@@ -36,30 +18,22 @@ const SAFETY_OPTIONS = [
   { value: 'unsure', label: 'Không chắc', desc: 'Mình không chắc, có lúc lại nghĩ tới' },
 ]
 
-/** Nhóm tuổi — ảnh hưởng tới cách bài học và chuyên môn được đề xuất. */
-const AGE_OPTIONS = [
-  { value: 'adolescent', label: 'Vị thành niên', desc: 'Dưới 18 tuổi' },
-  { value: 'adult', label: 'Người lớn', desc: 'Từ 18 đến dưới 65 tuổi' },
-  { value: 'older', label: 'Cao tuổi', desc: 'Từ 65 tuổi trở lên' },
-]
-
-function AnswerSelect({ label, options, value, onChange, optional = false, testId }) {
+function SafetySelect({ value, onChange }) {
   return (
     <Select
       value={value || ''}
       onValueChange={(next) => onChange(next === 'unanswered' ? '' : next)}
     >
       <SelectTrigger
-        aria-label={label}
-        aria-required={!optional}
-        data-testid={testId}
+        aria-label="An toàn tức thì"
+        aria-required="true"
+        data-testid="safety-options"
         className="h-auto min-h-11 py-3 text-left [&>span]:line-clamp-none"
       >
         <SelectValue placeholder="Chọn câu trả lời" />
       </SelectTrigger>
       <SelectContent>
-        {optional && <SelectItem value="unanswered">Không trả lời</SelectItem>}
-        {options.map((option) => (
+        {SAFETY_OPTIONS.map((option) => (
           <SelectItem
             key={option.value}
             value={option.value}
@@ -75,36 +49,25 @@ function AnswerSelect({ label, options, value, onChange, optional = false, testI
   )
 }
 
-function LifestyleGroup({ label, helper, options, value, onChange }) {
-  return (
-    <div className="space-y-2">
-      <div className="px-1">
-        <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">{label}</h3>
-        <p className="text-sm text-slate-600">{helper}</p>
-      </div>
-      <AnswerSelect label={label} options={options} value={value} onChange={onChange} optional />
-    </div>
-  )
-}
-
 /**
- * Step 2: câu chuyện tự do, câu hỏi an toàn, nhóm tuổi và nhịp sống.
+ * Step câu chuyện + an toàn.
  *
- * Câu chuyện KHÔNG chỉ tham vấn viên được đọc: nó được gửi tới nhà cung cấp
- * AI để tạo bản nháp 5P, và chuyên gia có thẩm quyền sẽ xem lại.
+ * Một textarea tự do kèm danh sách gợi ý (không bắt buộc trả lời từng ý), và
+ * câu hỏi an toàn tức thì. Câu chuyện KHÔNG chỉ tham vấn viên được đọc: nó
+ * được gửi tới nhà cung cấp AI để tạo bản nháp 5P, và chuyên gia có thẩm
+ * quyền sẽ xem lại.
+ *
+ * @param {{ intakeText: string, safetyAnswer: string,
+ *   onIntakeTextChange: (value: string) => void,
+ *   onSafetyAnswerChange: (value: string) => void }} props
  */
 export function StoryStep({
   intakeText,
-  lifestyle,
-  onIntakeTextChange,
-  onLifestyleChange,
   safetyAnswer,
-  ageGroup,
+  onIntakeTextChange,
   onSafetyAnswerChange,
-  onAgeGroupChange,
 }) {
   const charCount = intakeText.trim().length
-  const set = (key) => (value) => onLifestyleChange({ ...lifestyle, [key]: value })
 
   return (
     <div className="space-y-8">
@@ -112,6 +75,24 @@ export function StoryStep({
         title="Bạn đang mang điều gì nặng nhất?"
         description="Viết như đang kể cho một người bạn. Không cần văn vẻ, chỉ cần thật. Nội dung này được gửi tới nhà cung cấp AI để tạo bản nháp 5P, và chuyên gia có thẩm quyền sẽ xem lại trước khi gặp bạn."
       />
+
+      <section aria-label="Gợi ý kể chuyện" className="cbt-surface p-5">
+        <h3 className="text-sm font-semibold text-slate-700">Có thể kể về</h3>
+        <ul role="list" className="mt-2 space-y-1.5 text-[15px] leading-relaxed text-slate-600">
+          {NARRATIVE_HINTS.map((hint) => (
+            <li key={hint} className="flex gap-2">
+              <span
+                aria-hidden="true"
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
+              />
+              <span>{hint}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-slate-500">
+          Đây chỉ là gợi ý — kể điều gì quan trọng với bạn trước cũng được.
+        </p>
+      </section>
 
       <div>
         <label
@@ -155,59 +136,8 @@ export function StoryStep({
             tục nhận chăm sóc.
           </p>
         </div>
-        <AnswerSelect
-          label="An toàn tức thì"
-          testId="safety-options"
-          options={SAFETY_OPTIONS}
-          value={safetyAnswer}
-          onChange={onSafetyAnswerChange}
-        />
+        <SafetySelect value={safetyAnswer} onChange={onSafetyAnswerChange} />
       </section>
-
-      <section className="space-y-2">
-        <div className="px-1">
-          <h3 className="text-xl font-bold tracking-[-0.01em] text-slate-900">
-            Bạn thuộc nhóm tuổi nào?{' '}
-            <span className="text-rose-600" aria-hidden="true">
-              *
-            </span>
-          </h3>
-          <p className="text-sm text-slate-600">
-            Điều này giúp chọn chuyên môn và cách hỗ trợ phù hợp hơn.
-          </p>
-        </div>
-        <AnswerSelect
-          label="Nhóm tuổi"
-          testId="age-options"
-          options={AGE_OPTIONS}
-          value={ageGroup}
-          onChange={onAgeGroupChange}
-        />
-      </section>
-
-      <div className="space-y-8">
-        <LifestyleGroup
-          label="Giấc ngủ"
-          helper="Đêm qua bạn ngủ được mấy giờ?"
-          options={SLEEP}
-          value={lifestyle.sleep}
-          onChange={set('sleep')}
-        />
-        <LifestyleGroup
-          label="Vận động thể chất"
-          helper="Một tuần bạn vận động bao nhiêu lần?"
-          options={EXERCISE}
-          value={lifestyle.exercise}
-          onChange={set('exercise')}
-        />
-        <LifestyleGroup
-          label="Hỗ trợ xã hội"
-          helper="Khi cần kể ai đó nghe, bạn sẽ gọi ai?"
-          options={SOCIAL}
-          value={lifestyle.socialSupport}
-          onChange={set('socialSupport')}
-        />
-      </div>
     </div>
   )
 }

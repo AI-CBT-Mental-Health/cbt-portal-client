@@ -154,6 +154,7 @@ export function ClientCounselorsPage() {
                     key={c.id}
                     counselor={c}
                     recommendationRank={offset + index + 1}
+                    recommendationRunId={data?.recommendationRunId}
                     isComparing={compareIds.includes(c.id)}
                     onToggleCompare={() => toggleCompare(c.id)}
                   />

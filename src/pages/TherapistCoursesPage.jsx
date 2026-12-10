@@ -62,7 +62,7 @@ const PAGE_TABS = [
   { id: 'personal', label: 'Kho của tôi' },
 ]
 
-/** Mức PHQ-9 hiển thị — cùng thang với `CK_client_profiles_sev`. */
+/** Mức độ hiển thị — cùng thang với `CK_client_profiles_sev`. */
 const SEVERITY_LABEL = {
   minimal: 'Nhẹ tối thiểu',
   mild: 'Nhẹ',

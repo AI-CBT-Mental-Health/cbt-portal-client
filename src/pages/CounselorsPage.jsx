@@ -85,7 +85,7 @@ export function CounselorsPage() {
       <ClosingCta
         id="counselors-cta-title"
         title="Chưa biết chọn ai?"
-        description="Làm bài PHQ-9 để nhận gợi ý tham vấn viên phù hợp với tình trạng của bạn."
+        description="Làm bài đánh giá để nhận gợi ý tham vấn viên phù hợp với tình trạng của bạn."
         primary={{ to: '/register', label: 'Làm bài đánh giá' }}
         secondary={{ to: '/contact', label: 'Hỏi đội ngũ MIND' }}
       />

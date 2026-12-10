@@ -30,7 +30,7 @@ const EMPTY_PLAN = {
 }
 
 /**
- * @file ClientCrisisSupportPage - destination of the PHQ-9 hard block
+ * @file ClientCrisisSupportPage - destination of the crisis hard block
  * (item 9 > 0 or score >= 15). Three steps: hotlines, Stanley-Brown safety
  * plan, confirmation.
  *

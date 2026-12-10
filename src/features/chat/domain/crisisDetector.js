@@ -124,16 +124,6 @@ export function detectCrisis(text, context = {}) {
 }
 
 /**
- * Check if PHQ-9 result triggers hard-block (per user choice in plan).
- * @param {{score: number, crisis: boolean}} phqResult
- * @returns {boolean}
- */
-export function shouldHardBlockFromPhq(phqResult) {
-  if (!phqResult) return false
-  return phqResult.crisis || phqResult.score >= 15
-}
-
-/**
  * Check crisis risk từ nhiều text fields.
  * @param {string[]} texts
  * @param {object} [context]

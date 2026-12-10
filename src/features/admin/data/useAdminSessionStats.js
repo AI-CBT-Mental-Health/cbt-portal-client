@@ -12,7 +12,7 @@ import { apiFetch } from '@/core/http/httpClient'
  *
  * Response shape (BE):
  *   {
- *     kpis: { totalMonth, completed, completionRatePct, phq9ImprovementPct },
+ *     kpis: { totalMonth, completed, completionRatePct, improvementPct },
  *     sessions: Array<{
  *       id, scheduledAt, clientName, counselorName,
  *       courseId, courseTitle, sessionNumber, type, status

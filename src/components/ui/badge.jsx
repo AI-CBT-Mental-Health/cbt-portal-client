@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
  * Variants:
  * - default: solid accent
  * - brand: accent tint
- * - low/medium/high: PHQ-9 risk levels
+ * - low/medium/high: risk levels
  * - success/warning/danger/info: status
  * - outline: hairline border
  * - glass: translucent over photography

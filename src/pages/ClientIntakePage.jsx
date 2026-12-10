@@ -5,36 +5,29 @@ import { Button } from '@/components/ui/button'
 import { notify } from '@/components/ui/notify'
 import { useMyIntake, useSubmitIntake } from '@/features/intake/data/useIntake'
 import {
-  STEPS,
-  TOTAL_STEPS,
   buildSubmitPayload,
-  canProceed,
+  canSubmit,
   createInitialIntake,
   hasImmediateDanger,
   isUrgentRisk,
 } from '@/features/intake/domain/intakeFlow'
 import { ConsentStep } from '@/features/intake/ui/ConsentStep'
 import { FormulationDraft } from '@/features/intake/ui/FormulationDraft'
-import { GoalsStep } from '@/features/intake/ui/GoalsStep'
-import { IntakeProgress } from '@/features/intake/ui/IntakeProgress'
 import { StoryStep } from '@/features/intake/ui/StoryStep'
-import { SuitabilityStep } from '@/features/intake/ui/SuitabilityStep'
 import { UrgentHelpNotice } from '@/features/intake/ui/UrgentHelpNotice'
 import { ClientPageHeader } from '@/shared/components/ClientPageHeader'
 
 /**
- * @file ClientIntakePage — wizard đánh giá ban đầu 4 bước theo mô hình 5P.
+ * @file ClientIntakePage — biểu mẫu đánh giá ban đầu một bước (Narrative → 5P).
  *
- * Steps: consent, story (câu chuyện + an toàn + tuổi + nhịp sống), goals,
- * suitability.
+ * Một trang duy nhất gồm: ba điều cần biết + đồng ý, câu chuyện tự do, và câu
+ * hỏi an toàn tức thì. Không có bảng hỏi thang đo, không có bước mục tiêu
+ * hay khả năng: server đọc câu chuyện, sinh bản nháp 5P và tự suy ra chuyên
+ * môn cần thiết.
  *
- * Không có bảng hỏi PHQ-9 bắt buộc nữa: client kể câu chuyện bằng lời, AI
- * tạo bản nháp 5P, bản nháp được hiện cho họ xem trước khi họ bấm nút tới
- * `/client/counselors`.
- *
- * Rủi ro: mức rủi ro và nguy hiểm tức thì KHÔNG chặn chăm sóc. Người dùng
- * vẫn hoàn tất đánh giá, vẫn xem bản nháp, vẫn tới trang tham vấn viên —
- * chỉ kèm thêm cảnh báo hỗ trợ khẩn cấp.
+ * Rủi ro: mức rủi ro và nguy hiểm tức thì KHÔNG chặn chăm sóc. Người dùng vẫn
+ * hoàn tất đánh giá, vẫn xem bản nháp, vẫn tới trang tham vấn viên — chỉ kèm
+ * thêm cảnh báo hỗ trợ khẩn cấp.
  */
 export function ClientIntakePage() {
   const navigate = useNavigate()
@@ -45,7 +38,6 @@ export function ClientIntakePage() {
   const draftHeadingRef = useRef(null)
   /** Chống double-submit — ref, không phải state, để chặn ngay lập tức. */
   const submittingRef = useRef(false)
-  const [step, setStep] = useState(1)
   const [data, setData] = useState(createInitialIntake)
   /** `null` = chưa nộp; object = bản nháp 5P từ server (có thể rỗng). */
   const [localDraft, setDraft] = useState(null)
@@ -59,7 +51,7 @@ export function ClientIntakePage() {
   useEffect(() => {
     // `scrollIntoView` không tồn tại trong môi trường test (jsdom).
     topRef.current?.scrollIntoView?.({ block: 'start' })
-  }, [step])
+  }, [showingDraft])
 
   // Chuyển sang màn hình bản nháp: wizard bị tháo khỏi DOM nên focus rơi về
   // <body> — người dùng bàn phím sẽ phải Tab lại từ đầu trang, và trình đọc
@@ -67,13 +59,12 @@ export function ClientIntakePage() {
   useEffect(() => {
     if (!showingDraft) return
     draftHeadingRef.current?.focus()
-    topRef.current?.scrollIntoView?.({ block: 'start' })
   }, [showingDraft])
 
   const updateData = (patch) => setData((d) => ({ ...d, ...patch }))
 
   const isBusy = submitIntakeMutation.isPending
-  const proceedable = canProceed(step, data)
+  const submittable = canSubmit(data)
 
   // Nguy hiểm tức thì từ câu trả lời của người dùng (chưa cần server).
   const dangerFromAnswer = hasImmediateDanger(
@@ -88,14 +79,11 @@ export function ClientIntakePage() {
   const urgent =
     dangerFromAnswer || dangerFromDraft || isUrgentRisk(draft) || (!submitted && savedUrgent)
 
-  const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS))
-  const prev = () => setStep((s) => Math.max(s - 1, 1))
-
   const finish = async () => {
     // Chặn double-submit bằng ref, không dựa vào `isPending`: `isPending` chỉ
-    // đổi sau re-render, nên hai lần bấm nhanh sẽ gọi `POST /intake` hai
-    // lần (tốn hai lượt gọi AI, và response về sau có thể ghi đè bản nháp
-    // đang hiển thị bằng kết quả cũ hơn).
+    // đổi sau re-render, nên hai lần bấm nhanh sẽ gọi `POST /intake` hai lần
+    // (tốn hai lượt gọi AI, và response về sau có thể ghi đè bản nháp đang
+    // hiển thị bằng kết quả cũ hơn).
     if (submittingRef.current) return
     submittingRef.current = true
     try {
@@ -181,10 +169,8 @@ export function ClientIntakePage() {
     <div ref={topRef} className="mx-auto max-w-2xl scroll-mt-4 space-y-8 pb-6">
       <ClientPageHeader
         title="Một khởi đầu nhỏ cho điều bạn đang mang"
-        description="Bốn phần, khoảng năm phút. Câu chuyện của bạn là điều quan trọng nhất ở đây."
+        description="Khoảng năm phút. Câu chuyện của bạn là điều quan trọng nhất ở đây."
       />
-
-      <IntakeProgress step={step} steps={STEPS} />
 
       {urgent ? <UrgentHelpNotice /> : null}
 
@@ -199,70 +185,32 @@ export function ClientIntakePage() {
         </div>
       )}
 
-      <div key={step} className="ed-rise">
-        {step === 1 && (
-          <ConsentStep
-            consent={data.consent}
-            onConsentChange={(consent) => updateData({ consent })}
-            onBegin={next}
-          />
-        )}
-        {step === 2 && (
-          <StoryStep
-            intakeText={data.intakeText}
-            lifestyle={data.lifestyle}
-            onIntakeTextChange={(intakeText) => updateData({ intakeText })}
-            onLifestyleChange={(lifestyle) => updateData({ lifestyle })}
-            safetyAnswer={data.safetyAnswer}
-            ageGroup={data.ageGroup}
-            onSafetyAnswerChange={(safetyAnswer) => updateData({ safetyAnswer })}
-            onAgeGroupChange={(ageGroup) => updateData({ ageGroup })}
-          />
-        )}
-        {step === 3 && <GoalsStep goals={data.goals} onChange={(goals) => updateData({ goals })} />}
-        {step === 4 && (
-          <SuitabilityStep
-            suitability={data.suitability}
-            onChange={(suitability) => updateData({ suitability })}
-          />
-        )}
+      <div className="space-y-10">
+        <ConsentStep
+          consent={data.consent}
+          onConsentChange={(consent) => updateData({ consent })}
+        />
+        <StoryStep
+          intakeText={data.intakeText}
+          onIntakeTextChange={(intakeText) => updateData({ intakeText })}
+          safetyAnswer={data.safetyAnswer}
+          onSafetyAnswerChange={(safetyAnswer) => updateData({ safetyAnswer })}
+        />
       </div>
 
-      {step !== 1 && (
-        <nav
-          aria-label="Điều hướng các phần"
-          className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/85 px-4 py-3 backdrop-blur-xl"
+      <nav
+        aria-label="Hoàn tất đánh giá"
+        className="sticky bottom-0 -mx-4 border-t border-slate-900/[0.06] bg-white/85 px-4 py-3 backdrop-blur-xl"
+      >
+        <Button
+          variant="brand"
+          onClick={finish}
+          disabled={!submittable || isBusy}
+          className="min-h-11 w-full rounded-full px-6 text-[17px] font-semibold"
         >
-          <Button
-            variant="ghost"
-            onClick={prev}
-            disabled={isBusy}
-            className="min-h-11 rounded-full px-6 text-[17px] font-semibold text-brand-700 hover:bg-slate-100"
-          >
-            Quay lại
-          </Button>
-
-          {step < TOTAL_STEPS ? (
-            <Button
-              variant="brand"
-              onClick={next}
-              disabled={!proceedable || isBusy}
-              className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
-            >
-              {proceedable ? 'Tiếp tục' : 'Hoàn thành phần này'}
-            </Button>
-          ) : (
-            <Button
-              variant="brand"
-              onClick={finish}
-              disabled={!proceedable || isBusy}
-              className="min-h-11 rounded-full px-6 text-[17px] font-semibold"
-            >
-              {isBusy ? 'Đang hoàn tất…' : 'Hoàn thành đánh giá'}
-            </Button>
-          )}
-        </nav>
-      )}
+          {isBusy ? 'Đang hoàn tất…' : 'Hoàn thành đánh giá'}
+        </Button>
+      </nav>
     </div>
   )
 }

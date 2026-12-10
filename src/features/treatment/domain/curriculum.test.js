@@ -87,7 +87,7 @@ describe('populationMatches', () => {
 describe('validateCurriculumForClient', () => {
   it('validates curriculum for typical adult client', () => {
     const result = validateCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 8, // mild
+      severity: 'mild',
       populations: ['adults'],
     })
     expect(result.valid).toBe(true)
@@ -96,7 +96,7 @@ describe('validateCurriculumForClient', () => {
 
   it('invalidates curriculum with severe client', () => {
     const result = validateCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 22, // severe
+      severity: 'severe',
       populations: ['adults'],
     })
     expect(result.valid).toBe(false)
@@ -105,7 +105,7 @@ describe('validateCurriculumForClient', () => {
 
   it('blocks when crisis detected', () => {
     const result = validateCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 18,
+      severity: 'moderate',
       hasCrisis: true,
     })
     expect(result.valid).toBe(false)
@@ -114,7 +114,7 @@ describe('validateCurriculumForClient', () => {
 
   it('adds warning for Axis II', () => {
     const result = validateCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 8,
+      severity: 'mild',
       hasAxisII: true,
     })
     expect(result.warnings.some((w) => w.includes('Axis II'))).toBe(true)
@@ -124,7 +124,7 @@ describe('validateCurriculumForClient', () => {
 describe('scoreCurriculumForClient', () => {
   it('scores high for perfect match', () => {
     const score = scoreCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 8, // mild
+      severity: 'mild',
       populations: ['adults'],
       specialtyNeeded: ['Trầm cảm'],
     })
@@ -133,7 +133,7 @@ describe('scoreCurriculumForClient', () => {
 
   it('scores low for mismatch', () => {
     const score = scoreCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 25, // severe - out of range
+      severity: 'severe',
       populations: ['veterans'],
       specialtyNeeded: ['PTSD'],
     })
@@ -143,13 +143,13 @@ describe('scoreCurriculumForClient', () => {
   // Regression: partial-credit nhánh đọc SEVERITY_RANK trực tiếp nên chuỗi
   // gạch dưới từng bị hạ về rank 1 (= mild) -> cho điểm "gần range" 15/10.
   it('scores an out-of-range severe client below a mild client', () => {
-    // `phq9Score: 22` -> level 'severe' (gạch dưới), ngoài range [mild, moderately-severe].
+    // `severity: 'severe'` -> ngoài range [mild, moderately-severe].
     const severeClient = scoreCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 22,
+      severity: 'severe',
       populations: ['adults'],
     })
     const mildClient = scoreCurriculumForClient(SAMPLE_CURRICULUM, {
-      phq9Score: 8, // mild -> trong range
+      severity: 'mild', // trong range
       populations: ['adults'],
     })
     expect(severeClient).toBeLessThan(mildClient)
@@ -166,7 +166,7 @@ describe('recommendCurricula', () => {
     const result = recommendCurricula(
       curricula,
       {
-        phq9Score: 8,
+        severity: 'mild',
         populations: ['adults'],
         specialtyNeeded: ['Trầm cảm'],
       },
@@ -236,7 +236,7 @@ describe('calculateCurriculumProgress', () => {
 })
 
 describe('recommendSessionCount', () => {
-  it.each([3, 12, 22])('leaves the treatment length to the therapist for PHQ-9 %i', (score) => {
+  it.each([3, 12, 22])('leaves the treatment length to the therapist for severity %i', (score) => {
     expect(recommendSessionCount(score)).toEqual({
       recommended: null,
       min: 4,
@@ -246,7 +246,7 @@ describe('recommendSessionCount', () => {
     })
   })
 
-  it('does not recommend medication from a screening score', () => {
+  it('does not recommend medication from a severity level', () => {
     expect(recommendSessionCount(22).reason).not.toMatch(/thuốc|là đủ/i)
   })
 })

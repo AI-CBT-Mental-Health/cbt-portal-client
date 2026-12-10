@@ -20,7 +20,7 @@ beforeEach(() => {
 })
 
 describe('useSubmitIntake — contract 5P', () => {
-  it('POST /intake với narrative + consent + safetyAnswer + ageGroup, không gửi answers', async () => {
+  it('POST /intake với narrative + consent + safetyAnswer, không gửi answers', async () => {
     const client = makeClient()
     const { result } = renderHook(() => useSubmitIntake(), {
       wrapper: ({ children }) => (
@@ -33,11 +33,6 @@ describe('useSubmitIntake — contract 5P', () => {
         intakeText: 'Mình mệt mỏi lâu rồi.',
         consent: true,
         safetyAnswer: 'no',
-        ageGroup: 'adult',
-        broadGoal: 'ngủ ngon',
-        operationalGoals: 'A',
-        lifestyle: null,
-        suitability: 'Động lực: 66/5',
       }),
     )
 
@@ -47,16 +42,25 @@ describe('useSubmitIntake — contract 5P', () => {
         intakeText: 'Mình mệt mỏi lâu rồi.',
         consent: true,
         safetyAnswer: 'no',
-        ageGroup: 'adult',
-        broadGoal: 'ngủ ngon',
-        operationalGoals: 'A',
-        lifestyle: null,
-        suitability: 'Động lực: 66/5',
       },
     })
     const body = apiFetch.mock.calls[0][1].body
     expect(body).not.toHaveProperty('answers')
     expect(body).not.toHaveProperty('phq9Score')
+    client.clear()
+  })
+
+  it('thay safetyAnswer thiếu bằng "no" để không bị 422', async () => {
+    const client = makeClient()
+    const { result } = renderHook(() => useSubmitIntake(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
+
+    await act(() => result.current.mutateAsync({ intakeText: 'abc', consent: true }))
+
+    expect(apiFetch.mock.calls[0][1].body.safetyAnswer).toBe('no')
     client.clear()
   })
 
@@ -89,7 +93,6 @@ describe('useSubmitIntake — contract 5P', () => {
         intakeText: 'Mình mệt mỏi lâu rồi.',
         consent: true,
         safetyAnswer: 'no',
-        ageGroup: 'adult',
       })
     })
 
@@ -113,7 +116,6 @@ describe('useSubmitIntake — contract 5P', () => {
         intakeText: 'Mình mệt mỏi lâu rồi.',
         consent: true,
         safetyAnswer: 'no',
-        ageGroup: 'adult',
       }),
     )
 
@@ -136,7 +138,6 @@ describe('useSubmitIntake — contract 5P', () => {
         intakeText: 'Mình mệt mỏi lâu rồi.',
         consent: true,
         safetyAnswer: 'no',
-        ageGroup: 'adult',
       }),
     )
 

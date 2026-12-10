@@ -1,30 +1,21 @@
 /**
- * @file severity — mức độ trầm cảm theo thang PHQ-9 (0–27).
+ * @file severity — mức độ triệu chứng của một bản nháp đánh giá 5P.
  *
  * VÌ SAO CẦN FILE NÀY:
- * Dữ liệu mock trong `public/data/*.json` viết mức độ bằng GẠCH NGANG
- * (`"moderately-severe"`), trong khi module chấm điểm `features/phq9/domain/scoring.js`
- * sinh ra GẠCH DƯỚI (`"moderately_severe"`). Hai chuỗi khác nhau nên mọi phép so
- * sánh kiểu `severity === 'moderately_severe'` với dữ liệu JSON đều trả về
- * `false` — bệnh nhân mức vừa–nặng bị xếp nhầm hạng, bộ lọc "Cần lưu ý" rỗng,
- * cảnh báo an toàn không hiện. Đây là loại bug âm thầm nguy hiểm với ứng dụng
- * sức khoẻ tâm thần nên gom toàn bộ quy tắc vào 1 chỗ.
+ * Server sinh `severity` trong bản nháp 5P (từ câu chuyện của người dùng), và
+ * dữ liệu JSON có thể viết bằng GẠCH NGANG (`"moderately-severe"`) trong khi
+ * code so sánh bằng GẠCH DƯỚI (`"moderately_severe"`). Hai chuỗi khác nhau nên
+ * mọi phép so sánh trực tiếp đều trả về `false` — bệnh nhân mức vừa–nặng bị xếp
+ * nhầm hạng, bộ lọc "Cần lưu ý" rỗng, cảnh báo an toàn không hiện. Đây là loại
+ * bug âm thầm nguy hiểm với ứng dụng sức khoẻ tâm thần nên gom toàn bộ quy tắc
+ * vào 1 chỗ.
  *
  * Dùng `normalizeSeverity()` ở mọi nơi đọc `severity` từ dữ liệu.
  *
  * Pure module: không import React.
  */
 
-/** Ngưỡng PHQ-9 chuẩn (Kroenke et al., 2001). */
-export const PHQ9_THRESHOLDS = Object.freeze({
-  none: 0,
-  mild: 5,
-  moderate: 10,
-  moderately_severe: 15,
-  severe: 20,
-})
-
-/** Mức độ chuẩn, dùng GẠCH DƯỚI (khớp output của `scoring.js`). */
+/** Mức độ chuẩn, dùng GẠCH DƯỚI. */
 export const SEVERITY = Object.freeze({
   NONE: 'none',
   MILD: 'mild',
@@ -75,46 +66,19 @@ export function normalizeSeverity(value) {
 }
 
 /**
- * Mức độ lấy từ điểm PHQ-9 (không phụ thuộc trường `severity` trong dữ liệu).
+ * Mức độ đáng tin cậy nhất của một người dùng từ trường `severity` đã lưu.
  *
- * @param {number|null|undefined} score
- * @returns {string}
- */
-export function severityFromScore(score) {
-  // `Number(null)` = 0 và `Number('')` = 0 — nếu không chặn trước, bệnh nhân chưa
-  // làm đánh giá sẽ bị xếp "không trầm cảm" thay vì "chưa biết".
-  if (score == null || score === '') return SEVERITY.UNKNOWN
-  const n = Number(score)
-  if (!Number.isFinite(n)) return SEVERITY.UNKNOWN
-  if (n >= PHQ9_THRESHOLDS.severe) return SEVERITY.SEVERE
-  if (n >= PHQ9_THRESHOLDS.moderately_severe) return SEVERITY.MODERATELY_SEVERE
-  if (n >= PHQ9_THRESHOLDS.moderate) return SEVERITY.MODERATE
-  if (n >= PHQ9_THRESHOLDS.mild) return SEVERITY.MILD
-  return SEVERITY.NONE
-}
-
-/**
- * Mức độ đáng tin cậy nhất: ưu tiên `severity` đã chuẩn hoá, nhưng nếu nó
- * không khớp với điểm PHQ-9 thì lấy theo điểm.
- *
- * Lý do: `clients.json` có bản ghi `phq9Score: 14` nhưng
- * `severity: "moderately-severe"` — 14 điểm theo thang chuẩn là "trung bình".
- * Tham vấn viên cần nhìn thấy mức độ đúng để quyết định can thiệp, nên số điểm
- * (đo bằng công cụ) được ưu tiên hơn nhãn nhập tay.
- *
- * @param {{severity?: string, phq9Score?: number}} client
+ * @param {{severity?: string}} client
  * @returns {string}
  */
 export function clientSeverity(client) {
-  const fromScore = severityFromScore(client?.phq9Score)
-  if (fromScore !== SEVERITY.UNKNOWN) return fromScore
   return normalizeSeverity(client?.severity)
 }
 
 /**
  * Mức độ có cần can thiệp an toàn tích cực ở mỗi buổi không.
  *
- * @param {{severity?: string, phq9Score?: number}} client
+ * @param {{severity?: string}} client
  * @returns {boolean}
  */
 export function needsSafetyWatch(client) {

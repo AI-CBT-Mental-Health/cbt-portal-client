@@ -10,13 +10,27 @@
  * `src/features/treatment/domain/homeworkPolicy.js`.
  */
 
-import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
+/**
+ * Mức độ của client từ hồ sơ đánh giá 5P (`severity`), chuẩn hoá về dạng gạch
+ * ngang để so khớp với phạm vi của curriculum.
+ *
+ * Không còn suy ra từ điểm bảng hỏi: luồng đánh giá là narrative, server sinh
+ * `severity` trong bản nháp 5P.
+ *
+ * @param {object} client
+ * @returns {string}
+ */
+function clientSeverityOf(client) {
+  const raw = client?.severity
+  if (!raw) return 'mild'
+  return String(raw).trim().toLowerCase().replace(/_/g, '-')
+}
 
 /**
  * Severity ordering cho comparison.
  *
  * Khoá dùng GẠCH NGANG (`moderately-severe`) vì đó là dạng chuẩn hyphen mà
- * backend (`normalizeSeverity()` trong `modules/phq9/domain/scoring.ts`) trả về.
+ * backend (`normalizeSeverity()` trong `shared/constants/severity.js`) trả về.
  * `normalizeSeverityRank()` bên dưới nhận cả gạch ngang lẫn gạch dưới nên
  * không còn phụ thuộc vào việc dữ liệu viết dấu gì.
  */
@@ -78,7 +92,7 @@ export function populationMatches(clientPopulations, curriculumPops) {
  * Returns { valid, reasons[] } — reasons là mảng giải thích nếu invalid.
  *
  * @param {object} curriculum
- * @param {object} client — { phq9Score, populations: [], hasCrisis: boolean, hasSubstanceAbuse: boolean, hasAxisII: boolean }
+ * @param {object} client — { severity, populations: [], hasCrisis: boolean, hasSubstanceAbuse: boolean, hasAxisII: boolean }
  * @returns {{valid: boolean, reasons: string[], warnings: string[]}}
  */
 export function validateCurriculumForClient(curriculum, client) {
@@ -91,8 +105,7 @@ export function validateCurriculumForClient(curriculum, client) {
   }
 
   // 2. Severity range check
-  const clientSeverity =
-    client?.phq9Score != null ? phq9SeverityFromScore(client.phq9Score).level : 'mild'
+  const clientSeverity = clientSeverityOf(client)
 
   if (!severityInRange(clientSeverity, curriculum.minSeverity, curriculum.maxSeverity)) {
     reasons.push(
@@ -127,8 +140,7 @@ export function validateCurriculumForClient(curriculum, client) {
  * Higher = better match.
  */
 export function scoreCurriculumForClient(curriculum, client) {
-  const clientSeverity =
-    client?.phq9Score != null ? phq9SeverityFromScore(client.phq9Score).level : 'mild'
+  const clientSeverity = clientSeverityOf(client)
 
   let score = 0
 
@@ -244,14 +256,14 @@ export function calculateCurriculumProgress(curriculum, completedSessions) {
   return Math.min(100, Math.round((completed / total) * 100))
 }
 
-/** The manuals describe a flexible framework, not a PHQ-9 dosing algorithm. */
-export function recommendSessionCount(_phq9Score, _population = 'adults') {
+/** The manuals describe a flexible framework, not a dosing algorithm. */
+export function recommendSessionCount(_severity, _population = 'adults') {
   return {
     recommended: null,
     min: 4,
     max: 8,
     reason:
-      'Khung CBT ngắn hạn tham khảo gồm 4–8 buổi; tham vấn viên cùng thân chủ quyết định số buổi theo đánh giá, mục tiêu và tiến triển. Điểm PHQ-9 không quyết định số buổi.',
+      'Khung CBT ngắn hạn tham khảo gồm 4–8 buổi; tham vấn viên cùng thân chủ quyết định số buổi theo đánh giá, mục tiêu và tiến triển.',
     source: 'Provider Guide 2021, tr. 7–8; Therapist Guide 2008, tr. 6–7',
   }
 }

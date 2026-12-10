@@ -16,16 +16,14 @@ import { ConnectionRequestsBanner } from '@/features/connection-requests/ui/Conn
 import { useClientDashboard } from '@/features/dashboard/data/useDashboard'
 import { DashboardHero } from '@/features/dashboard/ui/DashboardHero'
 import { FeaturedTiles } from '@/features/dashboard/ui/FeaturedTiles'
-import { Phq9Tile } from '@/features/dashboard/ui/Phq9Tile'
-import { phq9SeverityFromScore } from '@/features/phq9/domain/scoring'
 import { useScheduleSessions } from '@/features/schedule/data/useSchedule'
 import { getCurrentUser } from '@/stores/authStore'
 
 /**
- * Secondary destinations. The four primary ones (AI chat, mood, screening,
- * exercises) are photo tiles in `FeaturedTiles`; these stay as a plain grouped
- * list. Icons are bare glyphs in the single brand colour (as in iOS lists),
- * not per-row coloured chips, so the list does not compete with the photos.
+ * Secondary destinations. The primary ones (AI chat, mood, intake, exercises)
+ * are photo tiles in `FeaturedTiles`; these stay as a plain grouped list. Icons
+ * are bare glyphs in the single brand colour (as in iOS lists), not per-row
+ * coloured chips, so the list does not compete with the photos.
  */
 const SHORTCUTS = [
   {
@@ -71,7 +69,7 @@ function CrisisNotice() {
         <Phone className="h-4 w-4" aria-hidden="true" />
       </span>
       <p className="text-sm leading-relaxed text-rose-900">
-        Điểm PHQ-9 của bạn ở mức cần được hỗ trợ thêm. Nếu bạn đang gặp khó khăn, hãy gọi{' '}
+        Đánh giá gần nhất ghi nhận bạn đang cần được hỗ trợ thêm. Nếu bạn đang gặp khó khăn, hãy gọi{' '}
         <a href="tel:111" className="font-semibold underline underline-offset-2">
           111
         </a>{' '}
@@ -197,8 +195,42 @@ function SafetyPlanTile({ plan }) {
   )
 }
 
-function MoodTile({ days }) {
+/**
+ * Đánh giá ban đầu gần nhất: bản nháp 5P đã có chưa, và lối tắt quay lại.
+ *
+ * Thay cho tile đánh giá cũ. Không hiện điểm số nào vì luồng mới không có bảng
+ * hỏi; chỉ hiện trạng thái hồ sơ.
+ */
+function IntakeTile({ isLoading, intake }) {
+  const hasDraft = Boolean(intake?.formulation)
   return (
+    <div className="cbt-surface flex flex-col gap-4 p-6">
+      <TileLabel>Đánh giá ban đầu</TileLabel>
+      {isLoading ? (
+        <p role="status" className="text-sm text-slate-500">
+          Đang tải…
+        </p>
+      ) : (
+        <>
+          <div className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-slate-900">
+            {hasDraft ? 'Đã có bản nháp 5P' : intake?.completedAt ? 'Đã hoàn tất' : 'Chưa làm'}
+          </div>
+          <p className="text-sm leading-relaxed text-slate-600">
+            {hasDraft
+              ? 'Bản nháp AI đã sẵn sàng; chuyên gia sẽ xem lại trước khi dùng.'
+              : 'Kể câu chuyện của bạn để nhận gợi ý tham vấn viên phù hợp.'}
+          </p>
+        </>
+      )}
+      <Link to="/client/intake" className="cbt-action self-start">
+        {intake?.completedAt ? 'Xem lại đánh giá' : 'Làm đánh giá'}
+        <ChevronRight aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
+function MoodTile({ days }) {  return (
     <div className="cbt-surface flex flex-col gap-4 p-6">
       <TileLabel>Nhật ký tâm trạng</TileLabel>
       <div className="flex items-baseline gap-1 text-5xl font-semibold leading-none tracking-[-0.03em] text-slate-900 tabular-nums">
@@ -258,7 +290,7 @@ function UpcomingSessions({ sessions }) {
  * @file ClientDashboardPage — entry point of the client area.
  *
  * Apple-style layout: a greeting, then a bento of grouped surfaces (counselor,
- * PHQ-9, tracking tiles) and inset lists (shortcuts, upcoming sessions). Every
+ * tracking tiles) and inset lists (shortcuts, upcoming sessions). Every
  * surface is `.cbt-surface` on the grey canvas; feedback is on press.
  *
  * Data: `GET /dashboard/client`, `GET /schedule/sessions`, `GET /chat/threads`.
@@ -271,19 +303,14 @@ export function ClientDashboardPage() {
   const { threads: chatData } = useChatThreads()
   const createThread = useCreateThread()
 
-  // `phq9History` is newest first.
-  const latestPhq9 = data?.phq9History?.[0]
-  const phq9Score = latestPhq9?.score ?? null
-  const phq9Severity = phq9Score != null ? phq9SeverityFromScore(phq9Score) : null
+  // Nguy hiểm tức thì do server đánh giá sẵn trong hồ sơ đánh giá gần nhất.
+  const isCrisis = data?.intake?.immediateDanger === true || data?.intake?.riskLevel === 'high'
 
   const now = new Date()
   const upcomingSessions = (sessions || [])
     .filter((s) => new Date(s.scheduledAt) >= now && s.status !== 'cancelled')
     .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
     .slice(0, 3)
-
-  // Question 9 outranks the total score.
-  const isCrisis = latestPhq9?.crisis === true || (phq9Score != null && phq9Score >= 15)
 
   // Opens the 1:1 thread with the counselor (deep-link into the inbox).
   const myThread = (chatData || [])[0] || null
@@ -325,7 +352,7 @@ export function ClientDashboardPage() {
           pending={createThread.isPending}
           onOpenChat={handleOpenChat}
         />
-        <Phq9Tile isLoading={isLoading} score={phq9Score} severity={phq9Severity} />
+        <IntakeTile isLoading={isLoading} intake={data?.intake} />
       </section>
 
       <section aria-labelledby="featured-heading">

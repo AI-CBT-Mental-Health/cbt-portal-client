@@ -3,11 +3,11 @@
  *
  * ## Vì sao cần hàm riêng
  *
- * Cờ khủng hoảng từng chỉ đến từ `phq9Crisis` — cờ do bệnh nhân tự khai khi
- * làm bảng hỏi PHQ-9. Luồng 5P bỏ bảng hỏi: bệnh nhân kể câu chuyện, server
+ * Cờ khủng hoảng từng chỉ đến từ một trường duy nhất do bệnh nhân tự khai khi
+ * làm bảng hỏi. Luồng 5P bỏ bảng hỏi: bệnh nhân kể câu chuyện, server
  * sinh formulation và **overlay** câu trả lời an toàn của bệnh nhân vào đó.
  *
- * Nếu chỉ nhìn `phq9Crisis`, một ca `riskAssessment.level = 'high'` sẽ không
+ * Nếu chỉ nhìn một nguồn, một ca `riskAssessment.level = 'high'` sẽ không
  * bao giờ bật cờ — tức là ca nguy hiểm nhất lại không được ưu tiên. Vì vậy cờ
  * phải tính từ CẢ HAI nguồn.
  *
@@ -34,15 +34,19 @@ import { isUrgentRisk } from '@/features/intake/domain/intakeFlow'
 /**
  * Ca có cờ khủng hoảng hay không.
  *
+ * HAI nguồn: câu trả lời an toàn tức thì của bệnh nhân (`safetyAnswer ===
+ * 'yes'`) và mức rủi ro trong bản nháp 5P. Thiếu một nguồn không làm mất nguồn
+ * kia.
+ *
  * @param {object|null|undefined} intake — tóm tắt intake trong hàng đợi duyệt.
  * @returns {boolean}
  */
 export function hasCrisisFlag(intake) {
   if (!intake) return false
-  // Cờ PHQ-9 cũ (bệnh nhân đã làm bảng hỏi) — vẫn còn dùng cho ca cũ.
-  if (intake.phq9Crisis) return true
   // Bản nháp 5P: rủi ro cao hoặc nguy hiểm tức thì.
-  return isUrgentRisk(intake.formulation)
+  if (isUrgentRisk(intake.formulation)) return true
+  // Câu trả lời an toàn của bệnh nhân (nguồn trực tiếp, chưa cần AI).
+  return intake.safetyAnswer === 'yes'
 }
 
 /**

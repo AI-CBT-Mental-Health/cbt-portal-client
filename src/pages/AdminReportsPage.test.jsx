@@ -42,7 +42,7 @@ const FULL_ANALYTICS = {
     totalUsers: 1240,
     growthPct6m: 150,
     crisisAlerts30d: 28,
-    phq9ImprovementAvg: 6.2,
+    improvementAvg: 6.2,
   },
   growth6m: [
     { month: 'T5', value: 40 },
@@ -52,7 +52,7 @@ const FULL_ANALYTICS = {
     { month: 'T9', value: 95 },
     { month: 'T10', value: 100 },
   ],
-  phq9Distribution: [
+  severityDistribution: [
     { bucket: '0–4 (không đáng kể)', count: 320, percent: 32 },
     { bucket: '5–9 (nhẹ)', count: 280, percent: 28 },
     { bucket: '10–14 (trung bình)', count: 240, percent: 24 },
@@ -89,10 +89,10 @@ const EMPTY_ANALYTICS = {
     totalUsers: 0,
     growthPct6m: 0,
     crisisAlerts30d: 0,
-    phq9ImprovementAvg: 0,
+    improvementAvg: 0,
   },
   growth6m: [],
-  phq9Distribution: [],
+  severityDistribution: [],
   curriculumCompletion: [],
 }
 

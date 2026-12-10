@@ -121,7 +121,7 @@ export function CourseIntroduction({ curriculum: rawCurriculum, sessions: rawSes
             )}
             {(curriculum.minSeverity || curriculum.maxSeverity) && (
               <div>
-                <dt className="font-semibold">Mức độ PHQ-9 phù hợp</dt>
+                <dt className="font-semibold">Mức độ phù hợp</dt>
                 <dd>
                   {SEVERITY_LABELS[curriculum.minSeverity] ||
                     curriculum.minSeverity ||

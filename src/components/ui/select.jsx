@@ -25,12 +25,15 @@ export const Select = SelectPrimitive.Root
  * 1 button — Radix yêu cầu đây là nút để mở popover.
  */
 export const SelectTrigger = forwardRef(function SelectTrigger(
-  { className, children, ...props },
+  { className, children, required, 'aria-required': ariaRequired, ...props },
   ref,
 ) {
   return (
     <SelectPrimitive.Trigger
       ref={ref}
+      // `required` không phải thuộc tính hợp lệ của button → chỉ chuyển thành
+      // ARIA. Giá trị `aria-required` tường minh luôn thắng.
+      aria-required={ariaRequired ?? (required ? 'true' : undefined)}
       className={cn(
         'flex h-10 w-full items-center justify-between rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm',
         'placeholder:text-[var(--color-muted)]',

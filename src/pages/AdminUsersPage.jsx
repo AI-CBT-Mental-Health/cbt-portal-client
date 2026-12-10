@@ -15,6 +15,7 @@ import {
 } from '@/components/ui'
 import { useAdminUsers } from '@/features/admin/data/useAdminUsers'
 import { ListPagination } from '@/features/list-view/ui/ListPagination'
+import { SEVERITY, SEVERITY_RANK, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
 import { cn } from '@/lib/utils'
 
 const ROLE_TABS = [
@@ -22,7 +23,7 @@ const ROLE_TABS = [
   { id: 'client', label: 'Bệnh nhân' },
   { id: 'therapist', label: 'Tham vấn viên' },
   { id: 'supervisor', label: 'Giám sát viên' },
-  { id: 'highrisk', label: 'PHQ-9≥10' },
+  { id: 'highrisk', label: 'Cần chú ý' },
   { id: 'hardblock', label: 'Bị chặn' },
 ]
 
@@ -77,7 +78,8 @@ export function AdminUsersPage() {
       if (tab === 'hardblock') {
         if (!u.hardBlock) return false
       } else if (tab === 'highrisk') {
-        if (u.phq9Score == null || u.phq9Score < 10) return false
+        const rank = SEVERITY_RANK[clientSeverity(u)]
+        if (rank === undefined || rank > SEVERITY_RANK[SEVERITY.MODERATE]) return false
       }
       // Tab 'client' / 'therapist' / 'supervisor' / 'admin' da duoc BE loc
       // qua query role — khong can check lai o client.
@@ -99,14 +101,14 @@ export function AdminUsersPage() {
       <EditorialHero
         title="Người dùng"
         em="hệ thống"
-        description="Quản lý tài khoản client, therapist, supervisor và admin. Lọc theo role hoặc PHQ-9."
+        description="Quản lý tài khoản client, therapist, supervisor và admin. Lọc theo vai trò hoặc mức độ."
       />
 
       {tab === 'hardblock' && hardBlockCount > 0 && (
         <EditorialCallout
           tone="rose"
           label="Cần hỗ trợ ngay"
-          message={`${hardBlockCount} bệnh nhân đang bị chặn (PHQ-9 Q9≥1 hoặc tổng ≥15).`}
+          message={`${hardBlockCount} bệnh nhân đang bị chặn do yếu tố an toàn.`}
         />
       )}
 
@@ -186,23 +188,22 @@ export function AdminUsersPage() {
                     <div className="text-[11px] text-slate-500">{u.email ?? '—'}</div>
                   </div>
 
-                  {/* PHQ-9 */}
-                  {u.phq9Score != null && (
+                  {/* Mức độ */}
+                  {u.severity != null && (
                     <div className="hidden text-right sm:block">
                       <span
-                        className="text-[18px] font-medium tabular-nums"
+                        className="text-[13px] font-medium"
                         style={{
-                          color:
-                            u.phq9Score >= 15
-                              ? '#ef4444'
-                              : u.phq9Score >= 10
-                                ? '#f59e0b'
-                                : '#0f172a',
+                          color: needsSafetyWatch(u)
+                            ? '#ef4444'
+                            : clientSeverity(u) === SEVERITY.MODERATE
+                              ? '#f59e0b'
+                              : '#0f172a',
                         }}
                       >
-                        {u.phq9Score}
+                        {clientSeverity(u)}
                       </span>
-                      <div className="text-[11px] text-slate-400">PHQ-9</div>
+                      <div className="text-[11px] text-slate-400">Mức độ</div>
                     </div>
                   )}
 

@@ -42,6 +42,15 @@ export function TherapyLearningPage({ workspace = false }) {
   const programs = allPrograms.filter(
     (p) => user?.role !== 'client' || p.enrollment.status !== 'pending',
   )
+  const cancelledAppointments = programs.flatMap((program) =>
+    program.appointments
+      .filter(
+        (item) =>
+          item.status === 'cancelled' &&
+          (!item.scheduledAt || new Date(item.scheduledAt).getTime() >= Date.now()),
+      )
+      .map((item) => ({ program, appointment: item })),
+  )
   const invitation = searchParams.get('invitation')
   const invitedProgram = allPrograms.find((p) => p.enrollment.id === invitation)
   if (!courseId && invitedProgram && user?.role === 'client')
@@ -117,12 +126,6 @@ export function TherapyLearningPage({ workspace = false }) {
         description="Lộ trình điều trị, tài liệu trị liệu và lịch hẹn tham vấn."
       />
       <ProgramOverview programs={programs} />
-      {data?.phq9 && (
-        <p className="cbt-surface p-5">
-          PHQ-9: <strong>{data.phq9.score}/27</strong>
-          {data.phq9.score >= 15 ? ' · Cần theo dõi an toàn mỗi buổi' : ''}
-        </p>
-      )}
       {routeClientId && (
         <section
           className="flex flex-wrap gap-6 rounded-2xl border bg-white p-5 text-sm text-slate-600"
@@ -133,37 +136,30 @@ export function TherapyLearningPage({ workspace = false }) {
           <span>{data?.client?.totalSessions || 0} buổi đã hoàn thành</span>
         </section>
       )}
-      {user?.role === 'client' &&
-        programs.some((program) =>
-          program.appointments.some((item) => item.status === 'cancelled'),
-        ) && (
-          <section
-            aria-label="Thông báo lịch hẹn đã hủy"
-            className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
-          >
-            <h2 className="font-semibold text-amber-900">Lịch hẹn đã hủy</h2>
-            <ul className="mt-3 space-y-2 text-sm text-amber-950">
-              {programs.flatMap((program) =>
-                program.appointments
-                  .filter((item) => item.status === 'cancelled')
-                  .map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        className="underline"
-                        to={`${base}/courses/${encodeURIComponent(program.curriculum.id)}`}
-                      >
-                        {program.curriculum.title} · Buổi {item.sessionNumber}
-                        {item.scheduledAt
-                          ? ` · ${new Date(item.scheduledAt).toLocaleString('vi-VN')}`
-                          : ''}
-                      </Link>{' '}
-                      — Đã hủy, lịch hẹn này không còn diễn ra.
-                    </li>
-                  )),
-              )}
-            </ul>
-          </section>
-        )}
+      {user?.role === 'client' && cancelledAppointments.length > 0 && (
+        <section
+          aria-label="Thông báo lịch hẹn đã hủy"
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-5"
+        >
+          <h2 className="font-semibold text-amber-900">Lịch hẹn đã hủy</h2>
+          <ul className="mt-3 space-y-2 text-sm text-amber-950">
+            {cancelledAppointments.map(({ program, appointment }) => (
+              <li key={appointment.id}>
+                <Link
+                  className="underline"
+                  to={`${base}/courses/${encodeURIComponent(program.curriculum.id)}`}
+                >
+                  {program.curriculum.title} · Buổi {appointment.sessionNumber}
+                  {appointment.scheduledAt
+                    ? ` · ${new Date(appointment.scheduledAt).toLocaleString('vi-VN')}`
+                    : ''}
+                </Link>{' '}
+                — Đã hủy, lịch hẹn này không còn diễn ra.
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {user?.role === 'client' && <AppointmentCatalog programs={programs} base={base} />}
       <ProgramCatalog
         programs={programs}

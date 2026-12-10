@@ -113,7 +113,10 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
     fireEvent.click(screen.getByRole('button', { name: /Gửi yêu cầu/i }))
 
     await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
-    expect(mutateAsync).toHaveBeenCalledWith({ counselorId: 'seed-t-006' })
+    expect(mutateAsync).toHaveBeenCalledWith({
+      counselorId: 'seed-t-006',
+      recommendationRunId: undefined,
+    })
 
     const [message, options] = notify.success.mock.calls[0]
     expect(message).toMatch(/Yêu cầu đã được gửi/i)
@@ -122,6 +125,19 @@ describe('RequestConnectionModal — chỉ gửi nguyện vọng, không gửi t
     expect(options?.description).toMatch(/Yêu cầu kết nối/i)
 
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('gửi kèm recommendationRunId của lượt gợi ý AI đã dẫn tới lựa chọn này', async () => {
+    mutateAsync.mockResolvedValue({ id: 'r-new' })
+    renderSheet({ recommendationRunId: 'run-42' })
+
+    fireEvent.click(screen.getByRole('button', { name: /Gửi yêu cầu/i }))
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
+    expect(mutateAsync).toHaveBeenCalledWith({
+      counselorId: 'seed-t-006',
+      recommendationRunId: 'run-42',
+    })
   })
 
   it('không còn panel thành công tự dựng trong drawer', async () => {

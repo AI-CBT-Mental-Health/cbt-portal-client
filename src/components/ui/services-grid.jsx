@@ -39,17 +39,17 @@ const SERVICES = [
     cta: { to: '/register', label: 'Thử trò chuyện' },
   },
   {
-    id: 'phq9',
+    id: 'assessment',
     image: 'service-assessment',
-    title: 'Đánh giá PHQ-9 miễn phí',
-    desc: 'Sàng lọc trầm cảm theo thang đo quốc tế: 9 câu hỏi, khoảng 5 phút, bảo mật.',
+    title: 'Đánh giá 5P miễn phí',
+    desc: 'Kể câu chuyện của bạn: hệ thống phân tích bối cảnh và mức độ, đề xuất tham vấn viên phù hợp.',
     bullets: [
-      'Thang đo được WHO và APA sử dụng',
+      'Phân tích bằng AI theo mô hình 5P',
       'Báo cáo chi tiết sau khi hoàn thành',
       'Theo dõi tiến triển theo thời gian',
       'Gợi ý tham vấn viên phù hợp',
     ],
-    cta: { to: '/register', label: 'Làm bài đánh giá' },
+    cta: { to: '/register', label: 'Bắt đầu đánh giá' },
   },
   {
     id: 'exercises',

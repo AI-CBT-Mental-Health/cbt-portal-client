@@ -148,7 +148,7 @@ export function AboutPage() {
       <ClosingCta
         id="about-cta-title"
         title="Sẵn sàng bắt đầu?"
-        description="Tạo tài khoản, làm bài PHQ-9 và nhận gợi ý tham vấn viên phù hợp. Mất khoảng 5 phút."
+        description="Tạo tài khoản, kể câu chuyện của bạn và nhận gợi ý tham vấn viên phù hợp. Mất khoảng 5 phút."
         primary={{ to: '/register', label: 'Tạo tài khoản' }}
         secondary={{ to: '/contact', label: 'Liên hệ với chúng tôi' }}
       />

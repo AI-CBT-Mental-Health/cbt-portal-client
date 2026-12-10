@@ -88,7 +88,7 @@ export function validateSafetyPlan(plan) {
  * Escalation routing khi crisis detected.
  * Trả về danh sách actions cần thực hiện theo severity.
  * @param {'none'|'low'|'medium'|'high'} severity
- * @param {object} [context] — { phq9Score, hasSafetyPlan, location, language }
+ * @param {object} [context] — { hasSafetyPlan, location, language }
  * @returns {Array<{action: string, priority: number, label: string, contact?: string}>}
  */
 export function escalateToEmergency(severity, context = {}) {

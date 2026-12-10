@@ -99,10 +99,10 @@ describe('ClientDashboardPage — không gian trị liệu', () => {
     expect(html).toContain('Bắt đầu chat')
   })
 
-  it('PHQ-9 cao → hiện khối hỗ trợ khủng hoảng với số 111 và 115', () => {
+  it('nguy hiểm tức thì trong đánh giá gần nhất → hiện khối hỗ trợ khủng hoảng với số 111 và 115', () => {
     dashboardState.data = {
       counselor: null,
-      phq9History: [{ score: 18 }],
+      intake: { immediateDanger: true, riskLevel: 'high' },
       counts: { moodLogs: 0 },
     }
     const html = render()
@@ -110,28 +110,28 @@ describe('ClientDashboardPage — không gian trị liệu', () => {
     expect(html).toContain('href="tel:115"')
   })
 
-  it('PHQ-9 thấp → không hiện khối khủng hoảng', () => {
+  it('rủi ro cao trong đánh giá gần nhất → hiện khối khủng hoảng', () => {
     dashboardState.data = {
       counselor: null,
-      phq9History: [{ score: 4 }],
-      counts: { moodLogs: 0 },
-    }
-    expect(render()).not.toContain('href="tel:111"')
-  })
-
-  it('câu 9 (crisis=true) ưu tiên hơn tổng điểm', () => {
-    dashboardState.data = {
-      counselor: null,
-      phq9History: [{ score: 3, crisis: true }],
+      intake: { immediateDanger: false, riskLevel: 'high' },
       counts: { moodLogs: 0 },
     }
     expect(render()).toContain('href="tel:111"')
   })
 
+  it('không có nguy hiểm tức thì → không hiện khối khủng hoảng', () => {
+    dashboardState.data = {
+      counselor: null,
+      intake: { immediateDanger: false, riskLevel: 'low' },
+      counts: { moodLogs: 0 },
+    }
+    expect(render()).not.toContain('href="tel:111"')
+  })
+
   it('liệt kê phím tắt dạng danh sách có ngữ nghĩa', () => {
     const html = render()
     expect(html).toContain('href="/client/mood"')
-    expect(html).toContain('href="/client/screening"')
+    expect(html).toContain('href="/client/exercises"')
     expect(html).toMatch(/<ul[^>]*role="list"/)
   })
 

@@ -12,6 +12,7 @@ import {
   EditorialStat,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
+import { clientSeverity } from '@/shared/constants/severity'
 import { useTherapistDashboard } from '@/features/dashboard/data/useDashboard'
 import { formatTime } from '@/features/schedule/domain/calendarUtils'
 import { SESSION_TYPES } from '@/features/schedule/domain/sessionTypes'
@@ -20,19 +21,6 @@ import { getCurrentUser } from '@/stores/authStore'
 const STATUS_LABEL = {
   completed: { text: 'Hoàn thành', className: 'text-emerald-700' },
   cancelled: { text: 'Đã huỷ', className: 'text-rose-700' },
-}
-
-/**
- * Map PHQ-9 score (0-27) sang severity level canonical.
- * @param {number} score
- * @returns {'none'|'mild'|'moderate'|'moderately_severe'|'severe'}
- */
-function phq9LevelFromScore(score) {
-  if (score <= 4) return 'none'
-  if (score <= 9) return 'mild'
-  if (score <= 14) return 'moderate'
-  if (score <= 19) return 'moderately_severe'
-  return 'severe'
 }
 
 function sessionDateLabel(value) {
@@ -239,8 +227,7 @@ function ClientSeverityList({ clients }) {
   return (
     <EditorialRowList stagger={500} increment={50}>
       {clients.map((c) => {
-        const phq = c.phq9Score
-        const severity = c.severity || (phq != null ? phq9LevelFromScore(phq) : null)
+        const severity = clientSeverity(c)
         return (
           <EditorialRow key={c.id} as="li" className="p-0 sm:p-0">
             <Link
@@ -248,17 +235,17 @@ function ClientSeverityList({ clients }) {
               className="group flex min-h-14 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-slate-900/[0.035] active:bg-slate-900/[0.06] sm:px-5"
             >
               <span
-                className="w-12 shrink-0 text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums"
-                style={{ color: severity ? severityColor(severity) : undefined }}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold uppercase tracking-wide"
+                style={{ color: severityColor(severity), backgroundColor: `${severityColor(severity)}1a` }}
               >
-                {phq != null ? phq : '—'}
+                {severityLabel(severity).slice(0, 2)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-mono text-[13px] text-slate-900">
                   {c.anonCode || c.id}
                 </span>
                 <span className="block truncate text-xs text-slate-500">
-                  {severity ? severityLabel(severity) : c.severityLabel || 'Chưa đánh giá'}
+                  {severityLabel(severity)}
                 </span>
               </span>
               <span className="hidden shrink-0 text-right text-xs text-slate-500 tabular-nums sm:block">
@@ -286,7 +273,7 @@ function ClientSeverityList({ clients }) {
  *
  * Nhân vật chính: buổi hẹn kế tiếp + cảnh báo đang chờ. Hai tile này đứng đầu
  * trang (bento giống client dashboard); số liệu phụ, danh sách buổi hẹn và
- * khách hàng theo mức độ PHQ-9 nằm bên dưới dạng inset grouped list.
+ * khách hàng theo mức độ nằm bên dưới dạng inset grouped list.
  *
  * Data: `useTherapistDashboard()` → counts + upcomingSessions + clients + pendingAlerts.
  */
@@ -375,7 +362,7 @@ export function TherapistDashboardPage() {
 
       <EditorialSection
         title="Khách hàng theo mức độ"
-        description="Sắp theo điểm PHQ-9 gần nhất."
+        description="Sắp theo mức độ gần nhất."
         meta={
           <Button asChild variant="ghost" size="sm" className="text-brand-700">
             <Link to="/therapist/clients">

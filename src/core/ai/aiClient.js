@@ -130,18 +130,14 @@ async function withRetry(call) {
  * POST `/ai/crisis/detect` — semantic crisis classification.
  *
  * @param {string} text
- * @param {{ phq9Score?: number }} [context]
  * @returns {Promise<CrisisLlmResult | null>}
  */
-export async function detectCrisisLlm(text, context = {}) {
+export async function detectCrisisLlm(text) {
   if (!text || !text.trim()) return null
   // KHÔNG retry: đây là đường dẫn an toàn (crisis). Chậm 1 nhịp retry làm
   // chậm phản hồi khẩn cấp — caller đã có keyword detector local fallback.
   try {
-    const body = await httpClient.post(`${AI_PATH}/crisis/detect`, {
-      text,
-      phq9Score: context.phq9Score,
-    })
+    const body = await httpClient.post(`${AI_PATH}/crisis/detect`, { text })
     return body?.result ?? null
   } catch {
     // 5xx/timeout/429 → caller fallback sang keyword detector local.
@@ -200,7 +196,7 @@ export async function coachThoughtRecord(automaticThoughts, opts = {}) {
  * POST `/ai/matching/suggest` — specialty/population + rationale từ intake.
  *
  * @param {string} intakeText
- * @param {{ phq9Score?: number, ageGroup?: string, crisisFlag?: boolean }} [opts]
+ * @param {{ ageGroup?: string, crisisFlag?: boolean }} [opts]
  * @returns {Promise<MatchingSuggestion | null>}
  */
 export async function suggestMatchingLlm(intakeText, opts = {}) {
@@ -209,7 +205,6 @@ export async function suggestMatchingLlm(intakeText, opts = {}) {
     try {
       const body = await httpClient.post(`${AI_PATH}/matching/suggest`, {
         intakeText,
-        phq9Score: opts.phq9Score,
         ageGroup: opts.ageGroup,
         crisisFlag: opts.crisisFlag,
       })

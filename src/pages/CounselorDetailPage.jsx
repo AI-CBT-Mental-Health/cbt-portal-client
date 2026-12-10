@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, BadgeCheck, MapPin, Star } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
 import { formatVND } from '@/core/format'
@@ -47,8 +47,12 @@ const populationLabel = (slug) => POPULATION_LABELS[slug] ?? slug
  */
 export function CounselorDetailPage({ context }) {
   const { id } = useParams()
+  const location = useLocation()
   const { data: counselor, isLoading, error } = useCounselor(id)
   const [requestOpen, setRequestOpen] = useState(false)
+  // Lượt gợi ý AI dẫn tới hồ sơ này (từ danh sách gợi ý). Đến từ URL trực
+  // tiếp thì không có, và yêu cầu kết nối vẫn gửi được mà không kèm id.
+  const recommendationRunId = location.state?.recommendationRunId
 
   const isClientArea = context === 'client'
   const backTo = isClientArea ? '/client/counselors' : '/counselors'
@@ -389,6 +393,7 @@ export function CounselorDetailPage({ context }) {
         open={requestOpen}
         onClose={() => setRequestOpen(false)}
         counselor={counselor}
+        recommendationRunId={recommendationRunId}
       />
     </div>
   )

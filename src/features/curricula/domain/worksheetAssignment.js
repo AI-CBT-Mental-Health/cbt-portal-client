@@ -44,6 +44,7 @@
  * @property {string|null} [source]
  * @property {string|null} [description]
  * @property {number} [catalogVersion]
+ * @property {{type: 'table', columns: Array<{id: string, label: string}>, rows?: Array<{id: string, label: string}>}} [layout]
  * @property {WorksheetField[]} fields
  */
 
@@ -86,7 +87,7 @@ function normalizeField(raw) {
   if (!RENDERABLE_TYPES.has(raw.type)) return null
   const options = Array.isArray(raw.options)
     ? raw.options
-        .map((option) => (typeof option === 'string' ? option : option?.item ?? String(option)))
+        .map((option) => (typeof option === 'string' ? option : (option?.item ?? String(option))))
         .filter((option) => typeof option === 'string')
     : undefined
   return {
@@ -122,6 +123,17 @@ function readFields(raw) {
   }
 }
 
+function cloneWorksheetLayout(layout) {
+  if (!layout || typeof layout !== 'object' || layout.type !== 'table' || !Array.isArray(layout.columns)) return null
+  return {
+    type: 'table',
+    columns: layout.columns.map(({ id, label }) => ({ id, label })),
+    ...(Array.isArray(layout.rows)
+      ? { rows: layout.rows.map(({ id, label }) => ({ id, label })) }
+      : {}),
+  }
+}
+
 /**
  * Dựng snapshot từ một handout trong catalog.
  *
@@ -140,6 +152,7 @@ export function buildWorksheetSnapshot(handout) {
     source: handout.source ?? null,
     description: handout.description ?? null,
     catalogVersion: typeof handout.version === 'number' ? handout.version : undefined,
+    layout: cloneWorksheetLayout(handout.layout),
     fields,
   }
 }

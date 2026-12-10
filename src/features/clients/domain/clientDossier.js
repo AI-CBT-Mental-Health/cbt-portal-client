@@ -16,25 +16,7 @@
  * `clientId` (buổi intake).
  */
 
-import {
-  SEVERITY,
-  clientSeverity,
-  needsSafetyWatch,
-  severityFromScore,
-} from '@/shared/constants/severity'
-
-/**
- * Trạng thái PHQ-9 theo điểm (thang 0-27).
- *
- * Mỏng: giữ lại hàm này cho code cũ, nhưng logic đã chuyển sang
- * `shared/constants/severity.js` để chỉ có 1 nguồn ngưỡng.
- *
- * @param {number} score
- * @returns {string}
- */
-export function phq9Band(score) {
-  return severityFromScore(score)
-}
+import { SEVERITY, clientSeverity, needsSafetyWatch } from '@/shared/constants/severity'
 
 /**
  * Buổi học của 1 bệnh nhân, mới nhất trước.
@@ -87,15 +69,14 @@ export function assignmentsForClient(assignments, client) {
 export function buildRiskFlags(client, sessions = [], assignments = [], now = new Date()) {
   const items = []
   const band = clientSeverity(client)
-  const score = Number(client?.phq9Score)
 
   // Dùng `needsSafetyWatch` + `clientSeverity` thay vì so sánh chuỗi thủ công:
   // trường `severity` trong JSON dùng gạch ngang (`moderately-severe`) còn
-  // module scoring dùng gạch dưới, nên so sánh trực tiếp từng bỏ qua ca nặng.
+  // code so sánh dùng gạch dưới, nên so sánh trực tiếp từng bỏ qua ca nặng.
   if (needsSafetyWatch(client)) {
     items.push({
-      id: 'phq9-high',
-      text: `PHQ-9 ${Number.isFinite(score) ? score : '?'}/27 ở mức ${band === SEVERITY.SEVERE ? 'nặng' : 'trầm cảm vừa–nặng'} — cần theo dõi an toàn ở mỗi buổi.`,
+      id: 'severity-high',
+      text: `Mức độ triệu chứng ${band === SEVERITY.SEVERE ? 'nặng' : 'vừa–nặng'} theo bản nháp đánh giá 5P — cần theo dõi an toàn ở mỗi buổi.`,
     })
   }
 
@@ -127,8 +108,8 @@ export function buildRiskFlags(client, sessions = [], assignments = [], now = ne
     })
   }
 
-  // PHQ-9 từ 15 trở lên (vừa–nặng hoặc nặng) đều cần can thiệp an toàn tích cực
-  // ở mỗi buổi, nên xếp ngang hàng "danger" chứ không phải chỉ "cảnh báo".
+  // Mức vừa–nặng hoặc nặng đều cần can thiệp an toàn tích cực ở mỗi buổi, nên
+  // xếp ngang hàng "danger" chứ không phải chỉ "cảnh báo".
   const level =
     needsSafetyWatch(client) || overdue.length > 0 ? 'danger' : items.length > 0 ? 'warning' : 'ok'
 
@@ -159,8 +140,7 @@ export function buildClientDossier({ client, sessions, assignments, curricula },
 
   return {
     client,
-    phq9Band: phq9Band(client.phq9Score),
-    /** Mức độ đã chuẩn hoá + đã đối chiếu với điểm PHQ-9. */
+    /** Mức độ đã chuẩn hoá từ hồ sơ đánh giá 5P. */
     severity: clientSeverity(client),
     sessions: mySessions,
     assignments: myAssignments,

@@ -34,7 +34,7 @@ const FOOTER_NAV = [
   {
     title: 'Sức khỏe tinh thần',
     links: [
-      { label: 'Đánh giá PHQ-9', href: '/register' },
+      { label: 'Đánh giá tâm lý', href: '/register' },
       { label: 'Bài viết chuyên môn', href: '/articles' },
       { label: 'Bài tập CBT', href: '/articles?cat=CBT' },
       { label: 'Mindfulness', href: '/articles?cat=Mindfulness' },

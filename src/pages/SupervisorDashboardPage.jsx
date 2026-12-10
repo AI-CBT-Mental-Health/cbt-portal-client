@@ -56,7 +56,7 @@ const SHORTCUTS = [
     to: '/supervisor/reports',
     icon: BarChart3,
     title: 'Báo cáo lâm sàng',
-    description: 'Xu hướng PHQ-9, tỉ lệ hoàn thành chương trình',
+    description: 'Xu hướng mức độ, tỉ lệ hoàn thành chương trình',
   },
 ]
 
@@ -65,7 +65,7 @@ const SHORTCUTS = [
  *
  * Nhân vật chính: cảnh báo khủng hoảng đang chờ. Ô cảnh báo chiếm 2/3 hàng
  * đầu (chuyển đỏ khi có ca mức cao) kèm nút mở triage; bên cạnh là ô "mức
- * cao". Phân bố PHQ-9 toàn hệ thống là phần phụ; quy mô hệ thống chỉ là
+ * cao". Phân bố mức độ toàn hệ thống là phần phụ; quy mô hệ thống chỉ là
  * hàng số nhỏ phía dưới.
  *
  * Số liệu: `GET /dashboard/supervisor`.
@@ -127,7 +127,7 @@ export function SupervisorDashboardPage() {
           <EditorialEmpty
             icon={BarChart3}
             eyebrow="Chưa có dữ liệu"
-            message="Chưa có đánh giá PHQ-9 nào trong hệ thống."
+            message="Chưa có đánh giá mức độ nào trong hệ thống."
           />
         ) : (
           <div data-testid="severity-distribution">

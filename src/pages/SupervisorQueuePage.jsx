@@ -12,7 +12,8 @@
  * Trang này gộp lại thành một hàng đợi 2 tab theo đúng vòng đời:
  *
  * 1. **Chờ duyệt** (`status='pending'`) — việc phải làm, kèm hồ sơ intake
- *    (bản nháp 5P + PHQ-9/GAD-7 nếu có) để quyết định trên cơ sở lâm sàng.
+ *    (bản nháp 5P, câu trả lời an toàn, nhóm tuổi) để quyết định trên cơ sở
+ *    lâm sàng.
  * 2. **Tất cả** (`status='all'`) — tra cứu lịch sử, chỉ đọc (mọi trạng thái,
  *    kèm ghi chú duyệt / lý do từ chối).
  *
@@ -22,33 +23,33 @@
  * ## Ba hành động (chỉ ở tab Chờ duyệt)
  *
  * 1. **Duyệt** (`POST /:id/supervisor-approve`) — gán bác sĩ ngay + mở chat.
- * 2. **Đề xuất bác sĩ khác** (`POST /:id/supervisor-reject` + `suggestedCounselorId`)
- *    — tạo yêu cầu mới `origin='supervisor'` cho client xác nhận.
+ * 2. **Đề xuất bác sĩ khác** (`POST /:id/supervisor-reject` + `suggestedCounselorId`
+ *    + `recommendationRunId`) — tạo yêu cầu mới `origin='supervisor'` cho
+ *    client xác nhận.
  * 3. **Từ chối** (`POST /:id/supervisor-reject`) — không đề xuất ai.
  *
  * Mỗi yêu cầu chỉ duyệt một lần (server chặn qua `reviewed_at`) — nên nút
  * thao tác bị khoá sau khi xử lý.
  *
- * ## Rà soát 5P — nội dung cốt lõi của màn hình duyệt
+ * ## Hồ sơ đóng băng + lịch sử gợi ý AI
  *
- * Luồng intake mới bỏ bảng hỏi PHQ-9: client kể câu chuyện, server gọi AI sinh
- * **bản nháp formulation 5P** rồi lưu. Supervisor duyệt dựa trên bản nháp đó.
+ * `request.intake` là phiên bản intake ĐÓNG BĂNG tại thời điểm yêu cầu được
+ * tạo. `request.hasNewerIntake = true` nghĩa là bệnh nhân đã nộp bản mới hơn
+ * — supervisor được nhắc xem lại thay vì lặng lẽ duyệt trên hồ sơ cũ.
+ *
+ * Thay cho việc gọi lại xếp hạng "live", màn hình đọc lịch sử các lượt gợi ý
+ * của chính yêu cầu này (`GET /:id/recommendations`): mỗi lượt gắn với một
+ * `intakeVersionId`, có thứ hạng, giải thích và trạng thái đủ điều kiện của
+ * từng tham vấn viên. Đề xuất thay thế cũng lấy từ lịch sử đó và gửi kèm
+ * `recommendationRunId` để lưu vết.
  *
  * Ba điều tuyệt đối ở màn hình này:
  *
- * 1. **Bản nháp AI, không phải chẩn đoán.** UI luôn nói rõ điều đó — bản nháp
- *    cần chuyên gia có thẩm quyền xem lại trước khi dùng.
- * 2. **Thiếu dữ liệu ≠ bằng 0.** `phq9Score` / `phq9Severity` có thể `null`
- *    (client không làm bảng hỏi) → hiện dấu gạch dài, KHÔNG bịa điểm 0 hay
- *    nhãn "Nhẹ" tối thiểu.
- * 3. **Cờ khủng hoảng theo formulation.** Rủi ro `high` hoặc
- *    `immediateDanger` trong bản nháp 5P phải bật cờ, kể cả khi
- *    `phq9Crisis` cũ = false.
- *
- * Nhân vật chính: từng yêu cầu đang chờ — mỗi yêu cầu là một tile riêng với
- * hồ sơ 5P ở giữa, vì quyết định phải dựa trên bản nháp lâm sàng.
+ * 1. **Bản nháp AI, không phải chẩn đoán.** UI luôn nói rõ điều đó.
+ * 2. **Cờ khủng hoảng theo formulation + câu trả lời an toàn.**
+ * 3. **Không bịa dữ liệu.** Thiếu trường nào thì hiện dấu gạch dài.
  */
-import { AlertTriangle, Check, Inbox, MessageCircle, X } from 'lucide-react'
+import { AlertTriangle, Check, History, Inbox, MessageCircle, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -76,27 +77,35 @@ import {
 import { formatDateTime } from '@/core/format'
 import {
   explainReviewError,
+  useConnectionRequestRecommendations,
   useSupervisorApprove,
   useSupervisorReject,
   useSupervisorReviewQueue,
 } from '@/features/connection-requests/data/useConnectionRequests'
 import { countCrisisFlags, hasCrisisFlag } from '@/features/connection-requests/domain/reviewRisk'
-import { useCounselors, useRankedCounselors } from '@/features/counselors/data/useCounselors'
+import { useCounselors } from '@/features/counselors/data/useCounselors'
 import { FormulationDraft } from '@/features/intake/ui/FormulationDraft'
-import { cn } from '@/lib/utils'
 
 const TABS = [
   { id: 'pending', label: 'Chờ duyệt' },
   { id: 'all', label: 'Tất cả' },
 ]
 
-/** Mức độ PHQ-9 → nhãn + tone hiển thị. */
-const SEVERITY_META = {
-  minimal: { label: 'Nhẹ', tone: 'text-emerald-700', bar: 'bg-emerald-500' },
-  mild: { label: 'Nhẹ vừa', tone: 'text-teal-700', bar: 'bg-teal-500' },
-  moderate: { label: 'Trung bình', tone: 'text-amber-700', bar: 'bg-amber-500' },
-  'moderately-severe': { label: 'Nặng vừa', tone: 'text-orange-700', bar: 'bg-orange-500' },
-  severe: { label: 'Nặng', tone: 'text-rose-700', bar: 'bg-rose-600' },
+/** Câu trả lời an toàn → nhãn tiếng Việt. Token kỹ thuật không lên UI. */
+const SAFETY_LABELS = {
+  no: 'Không',
+  yes: 'Có',
+  unsure: 'Không chắc',
+}
+
+/** Trạng thái lượt gợi ý AI → nhãn + Badge variant. */
+const RUN_STATUS_META = {
+  completed: { label: 'Hoàn tất', variant: 'success' },
+  succeeded: { label: 'Hoàn tất', variant: 'success' },
+  failed: { label: 'Thất bại', variant: 'danger' },
+  error: { label: 'Thất bại', variant: 'danger' },
+  pending: { label: 'Đang chạy', variant: 'warning' },
+  running: { label: 'Đang chạy', variant: 'warning' },
 }
 
 /** Request status → label + shadcn Badge variant. */
@@ -211,40 +220,50 @@ function ReviewRow({ request }) {
   const reject = useSupervisorReject()
   const { data: counselorsData } = useCounselors()
   /**
-   * Xếp hạng bác sĩ cho hồ sơ này.
+   * Lịch sử gợi ý AI của CHÍNH yêu cầu này.
    *
-   * `clientId` là BẮT BUỘC: BE đọc `client_intakes` theo id này (role staff
-   * không được mặc định lấy hồ sơ của chính mình). Còn `phq9Score` /
-   * `gad7Score` thì KHÔNG gửi — luồng 5P chấm điểm theo formulation trong
-   * DB, và điểm tự khai của client không phải căn cứ ghép bác sĩ.
-   *
-   * `intakeText` cũng KHÔNG gửi: BE đã tự đọc narrative thật của client trong
-   * `client_intakes` khi param vắng. Gửi `broadGoal` (một dòng mục tiêu) sẽ
-   * ghi đè narrative — server dùng narrative để suy ra chuyên môn, nên mục
-   * tiêu ngắn làm mất gợi ý mà người bệnh thực sự cần.
+   * Mỗi lượt gắn với phiên bản intake đã dùng để xếp hạng, nên đây là dữ liệu
+   * đúng thời điểm thay vì gọi lại xếp hạng với trạng thái hiện tại (có thể
+   * đã khác hẳn lúc bệnh nhân chọn).
    */
-  const { data: rankedData } = useRankedCounselors(
-    {
-      clientId: request.clientId,
-      ageGroup: request.intake?.ageGroup,
-      limit: 20,
-      recommend: true,
-    },
-    { enabled: Boolean(request.intake) },
-  )
+  const { data: recommendationsData } = useConnectionRequestRecommendations(request.id, {
+    enabled: Boolean(request.intake),
+  })
 
   const reasonId = useId()
   const selectId = useId()
   const [mode, setMode] = useState(null) // null | 'reject' | 'suggest'
   const [reason, setReason] = useState('')
-  const [suggestedCounselorId, setSuggestedCounselorId] = useState('')
+  /** `${runId}|${counselorId}` — gộp lượt gợi ý và người được chọn vào một value. */
+  const [suggestedValue, setSuggestedValue] = useState('')
 
   const statusMeta = STATUS_META[request.status] ?? STATUS_META.pending
   const isActionable = request.status === 'pending'
   const busy = approve.isPending || reject.isPending
 
   const counselors = counselorsData?.counselors ?? []
-  const rankedById = new Map((rankedData?.counselors ?? []).map((c) => [c.id, c]))
+  const counselorsById = new Map(counselors.map((c) => [c.id, c]))
+  const runs = recommendationsData?.runs ?? []
+
+  const counselorName = (counselorId, snapshot) =>
+    snapshot?.fullName ||
+    snapshot?.name ||
+    counselorsById.get(counselorId)?.fullName ||
+    counselorId
+
+  const recommendationOptions = runs.flatMap((run) =>
+    (run.recommendations ?? [])
+      .filter((rec) => rec.counselorId !== request.counselorId)
+      .map((rec) => ({
+        value: `${run.id}|${rec.counselorId}`,
+        counselorId: rec.counselorId,
+        runId: run.id,
+        rank: rec.rank,
+        eligible: rec.eligible !== false,
+        explanation: rec.explanation,
+        profileSnapshot: rec.profileSnapshot,
+      })),
+  )
 
   const handleApprove = async () => {
     try {
@@ -263,15 +282,17 @@ function ReviewRow({ request }) {
       notify.error('Vui lòng nhập lý do')
       return
     }
-    if (withSuggestion && !suggestedCounselorId) {
+    if (withSuggestion && !suggestedValue) {
       notify.error('Vui lòng chọn bác sĩ đề xuất')
       return
     }
+    const [runId, counselorId] = withSuggestion ? suggestedValue.split('|') : []
     try {
       const result = await reject.mutateAsync({
         id: request.id,
         reason: reason.trim(),
-        suggestedCounselorId: withSuggestion ? suggestedCounselorId : null,
+        suggestedCounselorId: withSuggestion ? counselorId : null,
+        recommendationRunId: withSuggestion ? runId : null,
       })
       notify.success(
         result.suggestion
@@ -280,7 +301,7 @@ function ReviewRow({ request }) {
       )
       setMode(null)
       setReason('')
-      setSuggestedCounselorId('')
+      setSuggestedValue('')
     } catch (err) {
       notify.error(explainReviewError(err, 'reject'))
     }
@@ -317,7 +338,7 @@ function ReviewRow({ request }) {
         </Button>
       </div>
 
-      {/* Hồ sơ đánh giá — trọng tâm của quyết định */}
+      {/* Hồ sơ đánh giá ĐÓNG BĂNG tại thời điểm tạo yêu cầu */}
       {request.intake ? (
         <IntakeDossier intake={request.intake} />
       ) : (
@@ -327,6 +348,15 @@ function ReviewRow({ request }) {
           message="Bệnh nhân chưa hoàn tất đánh giá ban đầu. Hãy nhắc họ làm đánh giá trước khi duyệt."
         />
       )}
+
+      {request.hasNewerIntake ? (
+        <EditorialCallout
+          tone="amber"
+          className="mt-4"
+          label="Bệnh nhân đã nộp đánh giá mới hơn"
+          message="Hồ sơ bên trên là bản đóng băng lúc yêu cầu được tạo. Hãy mở hồ sơ bệnh nhân để xem bản mới nhất trước khi duyệt."
+        />
+      ) : null}
 
       {request.intake?.broadGoal && (
         <div className="mt-4">
@@ -348,6 +378,14 @@ function ReviewRow({ request }) {
           <span className="font-semibold text-slate-700">Ghi chú:</span> {request.reviewNote}
         </p>
       )}
+
+      {isActionable ? (
+        <RecommendationHistory
+          runs={runs}
+          counselorName={counselorName}
+          selectedCounselorId={suggestedValue ? suggestedValue.split('|')[1] : null}
+        />
+      ) : null}
 
       {/* Hành động */}
       {isActionable && (
@@ -407,46 +445,55 @@ function ReviewRow({ request }) {
                     Bác sĩ đề xuất
                   </Label>
                   <Select
-                    value={suggestedCounselorId}
-                    onValueChange={setSuggestedCounselorId}
+                    value={suggestedValue}
+                    onValueChange={setSuggestedValue}
                     disabled={busy}
                   >
                     <SelectTrigger id={selectId} data-testid="supervisor-review-suggest-select">
                       <SelectValue placeholder="Chọn bác sĩ phù hợp" />
                     </SelectTrigger>
                     <SelectContent>
-                      {counselors
-                        .filter((c) => c.id !== request.counselorId)
-                        .map((c) => {
-                          const ranked = rankedById.get(c.id)
-                          const specialties = Array.isArray(c.specialty) ? c.specialty : []
-                          const fit = ranked?.reasons ?? []
-                          return (
-                            <SelectItem key={c.id} value={c.id} className="py-2.5">
+                      {recommendationOptions.length > 0 ? (
+                        recommendationOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value} className="py-2.5">
+                            <span className="block font-medium">
+                              {counselorName(option.counselorId, option.profileSnapshot)}
+                              {option.rank ? (
+                                <span className="ml-1 font-normal text-slate-400">
+                                  · Hạng {option.rank}
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="block whitespace-normal text-xs text-slate-500">
+                              {option.explanation ||
+                                (option.eligible
+                                  ? 'AI đánh giá đủ điều kiện'
+                                  : 'AI đánh giá chưa đủ điều kiện')}
+                            </span>
+                          </SelectItem>
+                        ))
+                      ) : (
+                        counselors
+                          .filter((c) => c.id !== request.counselorId)
+                          .map((c) => (
+                            <SelectItem key={c.id} value={`|${c.id}`} className="py-2.5">
                               <span className="block font-medium">{c.fullName || c.id}</span>
                               <span className="block whitespace-normal text-xs text-slate-500">
-                                {specialties.length
-                                  ? specialties.join(', ')
+                                {c.specialty?.length
+                                  ? c.specialty.join(', ')
                                   : 'Chưa cập nhật chuyên môn'}
-                                {Number.isFinite(c.experience)
-                                  ? ` · ${c.experience} năm kinh nghiệm`
-                                  : ''}
-                              </span>
-                              <span className="block whitespace-normal text-xs text-slate-500">
-                                {fit.length
-                                  ? fit.join(' · ')
-                                  : ranked
-                                    ? `Điểm phù hợp ${ranked.matchScore}%`
-                                    : c.bio || 'Chưa có dữ liệu phù hợp cụ thể'}
-                                {c.certifications?.length
-                                  ? ` · ${c.certifications.slice(0, 2).join(', ')}`
-                                  : ''}
                               </span>
                             </SelectItem>
-                          )
-                        })}
+                          ))
+                      )}
                     </SelectContent>
                   </Select>
+                  {recommendationOptions.length === 0 ? (
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Chưa có lịch sử gợi ý AI cho yêu cầu này — danh sách là toàn bộ tham vấn
+                      viên.
+                    </p>
+                  ) : null}
                 </div>
               )}
 
@@ -457,7 +504,7 @@ function ReviewRow({ request }) {
                   onClick={() => {
                     setMode(null)
                     setReason('')
-                    setSuggestedCounselorId('')
+                    setSuggestedValue('')
                   }}
                   disabled={busy}
                 >
@@ -479,6 +526,105 @@ function ReviewRow({ request }) {
         </div>
       )}
     </EditorialRow>
+  )
+}
+
+/* ──────────── Lịch sử gợi ý AI ──────────── */
+
+/**
+ * Lịch sử các lượt AI xếp hạng cho yêu cầu này.
+ *
+ * @param {{
+ *   runs: Array<object>,
+ *   counselorName: (id: string, snapshot?: object) => string,
+ *   selectedCounselorId: string|null,
+ * }} props
+ */
+function RecommendationHistory({ runs, counselorName, selectedCounselorId }) {
+  if (runs.length === 0) {
+    return (
+      <EditorialCallout
+        tone="amber"
+        className="mt-4"
+        label="Chưa có lịch sử gợi ý AI"
+        message="Không có lượt gợi ý nào cho yêu cầu này. Bạn vẫn có thể đề xuất bác sĩ từ danh sách chung."
+      />
+    )
+  }
+
+  return (
+    <section className="mt-4" aria-label="Lịch sử gợi ý AI">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <History className="h-4 w-4" aria-hidden="true" />
+        Lịch sử gợi ý AI ({runs.length})
+      </h3>
+      <ol role="list" className="mt-2 space-y-3">
+        {runs.map((run, runIndex) => {
+          const runMeta = RUN_STATUS_META[run.status] ?? {
+            label: run.status || 'Không rõ',
+            variant: 'outline',
+          }
+          const recommendations = [...(run.recommendations ?? [])].sort(
+            (a, b) => (a.rank ?? 0) - (b.rank ?? 0),
+          )
+          return (
+            <li key={run.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[13px] font-semibold text-slate-800">
+                  Lượt {runIndex === 0 ? 'mới nhất' : `#${runs.length - runIndex}`}
+                </span>
+                <Badge variant={runMeta.variant}>{runMeta.label}</Badge>
+                <span className="text-xs text-slate-500">{formatDateTime(run.createdAt)}</span>
+                {run.intakeVersionId ? (
+                  <span className="truncate text-xs text-slate-400">
+                    phiên bản đánh giá: {run.intakeVersionId}
+                  </span>
+                ) : null}
+              </div>
+
+              {recommendations.length === 0 ? (
+                <p className="mt-2 text-[13px] text-slate-500">
+                  Lượt này không có gợi ý nào được lưu.
+                </p>
+              ) : (
+                <ol role="list" className="mt-3 space-y-2">
+                  {recommendations.map((rec) => {
+                    const selected = selectedCounselorId === rec.counselorId
+                    return (
+                      <li
+                        key={`${run.id}-${rec.counselorId}`}
+                        className={
+                          selected
+                            ? 'rounded-xl bg-brand-50 p-3 ring-1 ring-brand-200'
+                            : 'rounded-xl bg-slate-900/[0.02] p-3'
+                        }
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-semibold tabular-nums text-slate-500">
+                            #{rec.rank ?? '—'}
+                          </span>
+                          <span className="text-[14px] font-semibold text-slate-900">
+                            {counselorName(rec.counselorId, rec.profileSnapshot)}
+                          </span>
+                          <Badge variant={rec.eligible === false ? 'outline' : 'success'}>
+                            {rec.eligible === false ? 'Chưa đủ điều kiện' : 'Đủ điều kiện'}
+                          </Badge>
+                        </div>
+                        {rec.explanation ? (
+                          <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                            {rec.explanation}
+                          </p>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 
@@ -519,14 +665,12 @@ function normalizeFormulation(raw) {
  *
  * ## Vì sao có 2 tầng
  *
- * - **Tầng ngoài** (`FormulationDraft`): bản nháp 5P do AI sinh — 5 nhóm yếu
+ * - **Tầng ngoài**: các trường của phiên bản intake đóng băng (nhóm tuổi, câu
+ *   trả lời an toàn, thời điểm hoàn tất) + cờ khủng hoảng.
+ * - **Tầng trong** (`FormulationDraft`): bản nháp 5P do AI sinh — 5 nhóm yếu
  *   tố, giả thuyết CBT, đánh giá rủi ro kèm lý do, thông tin còn thiếu.
- *   Tái dùng nguyên component của luồng client (`@/features/intake/ui/
- *   FormulationDraft`) để hai nơi nói cùng một ngôn ngữ: đây là BẢN NHÁP,
- *   không phải chẩn đoán.
- * - **Tầng trong**: thang đo PHQ-9 / GAD-7 **nếu có**. Đây là dữ liệu bổ trợ
- *   cho ca cũ (bệnh nhân đã làm bảng hỏi). Nếu không có thì hiện dấu gạch dài
- *   — KHÔNG bịa điểm 0 và KHÔNG gắn nhãn "Nhẹ" tối thiểu.
+ *   Tái dùng nguyên component của luồng client để hai nơi nói cùng một ngôn
+ *   ngữ: đây là BẢN NHÁP, không phải chẩn đoán.
  *
  * @param {{intake: object}} props
  */
@@ -536,47 +680,26 @@ function IntakeDossier({ intake }) {
 
   return (
     <div className="mt-4 space-y-4">
-      {/*
-        Thang đo PHQ-9 / GAD-7 là dữ liệu BỔ TRỢ.
-
-        Một khối duy nhất cho mọi ca — kể cả ca không có điểm. Lý do: tách
-        "có điểm" và "không có điểm" thành hai nhánh riêng dễ tạo ra chỗ lệch
-        logic — nhánh này đọc `intake.phq9Score`, nhánh kia hardcode `null`, và
-        một ca thiếu dữ liệu có thể rơi vào nhánh sai. Ở đây mọi giá trị đều
-        đến từ `intake`; `IntakeMetric` tự hiện dấu gạch dài khi null — KHÔNG
-        bao giờ bịa điểm 0 hay nhãn "Nhẹ" tối thiểu.
-      */}
-      <div
-        className={cn(
-          'grid grid-cols-2 gap-4 rounded-2xl p-4 sm:grid-cols-4',
-          crisis ? 'bg-rose-50 ring-1 ring-rose-200' : 'bg-slate-900/[0.03]',
-        )}
-      >
-        <IntakeMetric
-          label="PHQ-9"
-          value={intake.phq9Score}
-          max={27}
-          severity={intake.phq9Severity}
-        />
-        <IntakeMetric label="GAD-7" value={intake.gad7Score} max={21} severity={null} />
-        <div>
-          <div className="text-xs font-semibold text-slate-500">Mức độ</div>
-          <div
-            className={cn(
-              'mt-1 text-[15px] font-semibold',
-              SEVERITY_META[intake.phq9Severity]?.tone ?? 'text-slate-700',
-            )}
-          >
-            {SEVERITY_META[intake.phq9Severity]?.label ?? '—'}
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-4 rounded-2xl bg-slate-900/[0.03] p-4 sm:grid-cols-3">
         <div>
           <div className="text-xs font-semibold text-slate-500">Nhóm tuổi</div>
           <div className="mt-1 text-[15px] text-slate-800">{intake.ageGroup || '—'}</div>
         </div>
+        <div>
+          <div className="text-xs font-semibold text-slate-500">An toàn tức thì</div>
+          <div className="mt-1 text-[15px] font-semibold text-slate-800">
+            {SAFETY_LABELS[intake.safetyAnswer] ?? '—'}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-semibold text-slate-500">Hoàn tất đánh giá</div>
+          <div className="mt-1 text-[15px] text-slate-800">
+            {intake.completedAt ? formatDateTime(intake.completedAt) : '—'}
+          </div>
+        </div>
       </div>
 
-      {/* Cờ khủng hoảng — tính từ formulation 5P lẫn cờ PHQ-9 cũ */}
+      {/* Cờ khủng hoảng — tính từ formulation 5P và câu trả lời an toàn */}
       {crisis ? (
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="danger">Cờ khủng hoảng</Badge>
@@ -617,35 +740,6 @@ function IntakeDossier({ intake }) {
           tone="amber"
           message="Bệnh nhân chưa có bản nháp đánh giá 5P. Chưa đủ căn cứ lâm sàng để duyệt — hãy nhắc họ hoàn tất đánh giá."
         />
-      )}
-    </div>
-  )
-}
-
-/* ──────────── 1 chỉ số intake ──────────── */
-function IntakeMetric({ label, value, max, severity }) {
-  const meta = severity ? SEVERITY_META[severity] : null
-  return (
-    <div>
-      <div className="text-xs font-semibold text-slate-500">{label}</div>
-      <div
-        className={cn(
-          'mt-1 text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums',
-          meta?.tone ?? 'text-slate-900',
-        )}
-      >
-        {value == null ? '—' : value}
-        {value != null && max != null && (
-          <span className="text-[13px] font-medium tracking-normal text-slate-400">/{max}</span>
-        )}
-      </div>
-      {value != null && max != null && (
-        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-900/[0.06]">
-          <div
-            className={cn('h-full', meta?.bar ?? 'bg-slate-400')}
-            style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
-          />
-        </div>
       )}
     </div>
   )

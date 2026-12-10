@@ -22,6 +22,8 @@ import {
   SelectValue,
 } from '@/components/ui'
 import { useAdminUser, useUpdateUser, useUserAuditLog } from '@/features/admin/data/useAdminUser'
+import { severityLabel } from '@/core/format'
+import { needsSafetyWatch, normalizeSeverity } from '@/shared/constants/severity'
 import { cn } from '@/lib/utils'
 
 /** Các role hợp lệ — đồng bộ với BE `ROLES`. */
@@ -50,7 +52,7 @@ const TABS = [
  * @file AdminUserDetailPage — chi tiết người dùng cho admin (Phase 5).
  *
  *  3 layout:
- *   - EditorialHero với avatar + name + email + role + status + PHQ-9 (client).
+ *   - EditorialHero với avatar + name + email + role + status + mức độ (client).
  *   - 2 tab: "Hồ sơ" (form edit) và "Hành vi" (audit timeline).
  *   - EditorialRowList cho form field & audit entries (org chart via EditorRowList).
  *
@@ -153,7 +155,8 @@ export function AdminUserDetailPage() {
 
   // Chuẩn bị các badge fields để render trong hero
   const initials = user.fullName?.charAt(0)?.toUpperCase() || '?'
-  const phq9Score = profile?.phq9Score ?? null
+  const severity = profile?.severity ? normalizeSeverity(profile.severity) : null
+  const safetyWatch = severity ? needsSafetyWatch({ severity }) : false
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
@@ -180,7 +183,7 @@ export function AdminUserDetailPage() {
         <div
           className={cn(
             'flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[20px] font-medium text-white',
-            phq9Score != null && phq9Score >= 15 ? 'bg-rose-500' : 'bg-slate-900',
+            safetyWatch ? 'bg-rose-500' : 'bg-slate-900',
           )}
         >
           {initials}
@@ -197,9 +200,9 @@ export function AdminUserDetailPage() {
           >
             {user.status}
           </Badge>
-          {phq9Score != null && (
-            <Badge variant={phq9Score >= 15 ? 'high' : 'info'} className="text-[11px]">
-              PHQ-9: {phq9Score}
+          {severity && (
+            <Badge variant={safetyWatch ? 'high' : 'info'} className="text-[11px]">
+              Mức độ: {severityLabel(severity)}
             </Badge>
           )}
           <Badge variant="neutral" className="text-[11px]">
@@ -232,11 +235,11 @@ export function AdminUserDetailPage() {
                 value={user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('vi-VN') : '—'}
               />
               <Stat label="Lần đăng nhập sai" value={String(user.failedLoginAttempts ?? 0)} />
-              {user.role === 'client' && phq9Score != null && (
+              {user.role === 'client' && severity && (
                 <Stat
-                  label="PHQ-9 mới nhất"
-                  value={`${phq9Score}${profile?.severity ? ` · ${profile.severity}` : ''}`}
-                  tone={phq9Score >= 15 ? 'rose' : phq9Score >= 10 ? 'amber' : 'slate'}
+                  label="Mức độ mới nhất"
+                  value={severityLabel(severity)}
+                  tone={safetyWatch ? 'rose' : severity === 'moderate' ? 'amber' : 'slate'}
                 />
               )}
             </div>
@@ -270,15 +273,15 @@ export function AdminUserDetailPage() {
         </div>
       </EditorialSection>
 
-      {user.role === 'client' && phq9Score != null && phq9Score >= 15 && (
+      {user.role === 'client' && safetyWatch && (
         <Alert variant="warning">
           <div className="flex items-start gap-2">
             <ShieldAlert className="mt-0.5 h-4 w-4 text-rose-600" />
             <div>
-              <p className="mb-1 font-semibold">Hard-block — cần theo dõi</p>
+              <p className="mb-1 font-semibold">Cần theo dõi an toàn</p>
               <p className="text-[13px]">
-                PHQ-9 ≥ 15. Kiểm tra ghi nhận cảnh báo gần nhất trong `/admin/alerts` và các phiên
-                trị liệu 7 ngày qua.
+                Mức độ vừa-nặng trở lên. Kiểm tra ghi nhận cảnh báo gần nhất trong `/admin/alerts` và
+                các phiên trị liệu 7 ngày qua.
               </p>
             </div>
           </div>

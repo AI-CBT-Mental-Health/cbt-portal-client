@@ -27,7 +27,7 @@ import { useDossierStore } from '@/stores/dossierStore'
  * @file TherapistClientsPage — roster khách hàng của tham vấn viên.
  *
  * Nhân vật chính: danh sách khách hàng xếp theo mức độ nặng. Mỗi hàng dẫn
- * đầu bằng điểm PHQ-9 lớn tô màu mức độ (thứ tham vấn viên quét mắt đầu
+ * đầu bằng mức độ nặng tô màu mức độ (thứ tham vấn viên quét mắt đầu
  * tiên), tên + mức độ + số buổi ở giữa, và một nút tinted "Mở chat".
  * Bộ lọc là segmented control (shadcn Button), bấm hàng mở hồ sơ (Drawer).
  *
@@ -223,8 +223,8 @@ export function TherapistClientsPage() {
               isLoadingMore={isFetchingNextClients}
             >
               {visible.map((c) => {
-                // Mức độ chuẩn hoá, đối chiếu với điểm PHQ-9 — dùng 1 biến cho
-                // viền đỏ, màu điểm, badge và bộ lọc để không lệch nhau.
+                // Mức độ chuẩn hoá từ hồ sơ 5P — dùng 1 biến cho viền đỏ,
+                // màu nhãn, badge và bộ lọc để không lệch nhau.
                 const sev = clientSeverity(c)
                 const needsAttention = needsSafetyWatch(c)
                 const thread = threadByClientId.get(c.id)
@@ -259,15 +259,14 @@ export function TherapistClientsPage() {
                       onKeyDown={handleKeyDown}
                       className="flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     >
-                      {/* PHQ-9 is the protagonist of each row: big, severity-coloured. */}
-                      <div className="relative w-12 shrink-0 text-center">
+                      {/* Mức độ is the protagonist of each row: severity-coloured. */}
+                      <div className="relative w-16 shrink-0 text-center">
                         <div
-                          className="text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums"
+                          className="truncate text-[13px] font-semibold leading-tight"
                           style={{ color: severityColor(sev) }}
                         >
-                          {c.phq9Score ?? '—'}
+                          {severityLabel(sev)}
                         </div>
-                        <div className="mt-1 text-[11px] font-medium text-slate-500">PHQ-9</div>
                         {needsAttention && (
                           <span
                             aria-hidden="true"
@@ -281,8 +280,6 @@ export function TherapistClientsPage() {
                           {clientDisplayName(c)}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                          <span>{severityLabel(sev)}</span>
-                          <span aria-hidden="true">·</span>
                           <span className="tabular-nums">
                             {c.totalSessions ?? 0} buổi
                             {c.lastSessionAt ? ` · ${c.lastSessionAt.slice(0, 10)}` : ''}
@@ -380,14 +377,13 @@ function UnassignedTab({
           return (
             <EditorialRow key={c.id}>
               <div className="flex items-center gap-4">
-                <div className="w-12 shrink-0 text-center">
+                <div className="w-16 shrink-0 text-center">
                   <div
-                    className="text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums"
+                    className="truncate text-[13px] font-semibold leading-tight"
                     style={{ color: severityColor(sev) }}
                   >
-                    {c.phq9Score ?? '—'}
+                    {severityLabel(sev)}
                   </div>
-                  <div className="mt-1 text-[11px] font-medium text-slate-500">PHQ-9</div>
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[15px] font-medium text-slate-900">

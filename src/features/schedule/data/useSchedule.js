@@ -109,8 +109,8 @@ export function useScheduleSessions(filters = {}) {
  * @returns {import('@tanstack/react-query').UseQueryResult<{
  *   session: object|null,
  *   clientProgress: {
- *     phq9Latest: object|null,
- *     phq9Trend: object[],
+ *     severityLatest: object|null,
+ *     severityTrend: object[],
  *     moodLogsRecent: object[],
  *     homeworkRecent: object[]
  *   }|null,

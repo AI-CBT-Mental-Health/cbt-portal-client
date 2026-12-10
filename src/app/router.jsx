@@ -45,7 +45,6 @@ import { ClientIntakePage } from '@/pages/ClientIntakePage'
 import { ClientMoodPage } from '@/pages/ClientMoodPage'
 import { ClientMyRequestsPage } from '@/pages/ClientMyRequestsPage'
 import { ClientProfilePage } from '@/pages/ClientProfilePage'
-import { ClientScreeningPage } from '@/pages/ClientScreeningPage'
 import { ClientSessionsPage } from '@/pages/ClientSessionsPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { CounselorChatInboxPage } from '@/pages/CounselorChatInboxPage'
@@ -134,7 +133,6 @@ export const router = createBrowserRouter([
       { path: 'chat/ai', element: <ClientChatPage /> },
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
       { path: 'mood', element: <ClientMoodPage /> },
-      { path: 'screening', element: <ClientScreeningPage /> },
       { path: 'exercises', element: <ClientExercisesPage /> },
       { path: 'quiz', element: <Navigate to="/client/exercises" replace /> },
       { path: 'exercises/quiz/:assignmentId', element: <LegacyExerciseRedirect /> },

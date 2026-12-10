@@ -30,8 +30,8 @@ function key(name) {
  * @returns {import('@tanstack/react-query').UseQueryResult<{
  *   profile: object|null,
  *   counselor: object|null,
- *   phq9History: object[],
- *   gad7History: object[],
+ *   intake: { completedAt: string|null, formulation: object|null,
+ *     immediateDanger?: boolean, riskLevel?: string }|null,
  *   counts: { moodLogs: number, pendingAlerts: number, activeEnrollments: number },
  *   safetyPlan: { completionPercent: number, updatedAt: string }|null,
  * }>}

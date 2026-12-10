@@ -51,7 +51,7 @@ let csrfRequest = null
  * Thời điểm (ms) cache CSRF được lấy lần cuối. BE rotate access token mỗi
  * 15 phút (xem cookieAuth.ts) → CSRF token cũ cũng vô hiệu vì nó được ký
  * với session identifier. Refresh CSRF mỗi 14 phút để chắc chắn không bao
- * giờ dùng token hết hạn (xem lỗi 403 ở `/clients/:id/phq9/score`).
+ * giờ dùng token hết hạn (xem lỗi 403 ở `/clients/:id/assessment/score`).
  *
  * @type {number}
  */

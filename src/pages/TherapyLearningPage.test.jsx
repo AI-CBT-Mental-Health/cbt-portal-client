@@ -106,6 +106,33 @@ function open(path) {
   )
 }
 describe('client therapy learning journey', () => {
+  it('hides cancelled appointments whose scheduled time has passed', () => {
+    auth.role = 'client'
+    fixture.programs[0].appointments = [
+      {
+        id: 'cancelled-past',
+        sessionNumber: 1,
+        status: 'cancelled',
+        scheduledAt: '2026-12-03T07:00:00.000Z',
+      },
+      {
+        id: 'cancelled-future',
+        sessionNumber: 2,
+        status: 'cancelled',
+        scheduledAt: '2026-12-20T07:00:00.000Z',
+      },
+    ]
+    try {
+      open('/client/sessions')
+      expect(screen.getByRole('region', { name: 'Thông báo lịch hẹn đã hủy' })).toBeTruthy()
+      expect(screen.queryByText(/Buổi 1/)).toBeNull()
+      expect(screen.getByText(/Buổi 2/)).toBeTruthy()
+    } finally {
+      fixture.programs[0].appointments = []
+      auth.role = 'therapist'
+    }
+  })
+
   it('chỉ hiển thị trong kho client sau khi tham gia tại trang chi tiết', async () => {
     auth.role = 'client'
     fixture.programs[0].enrollment.status = 'pending'

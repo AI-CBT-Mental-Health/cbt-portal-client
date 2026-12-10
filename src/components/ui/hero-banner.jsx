@@ -85,8 +85,8 @@ export function HeroBanner() {
                     <Brain className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-xs text-[var(--color-muted)]">Điểm PHQ-9</div>
-                    <div className="text-lg font-bold text-brand-700">14 → 6</div>
+                    <div className="text-xs text-[var(--color-muted)]">Mức độ</div>
+                    <div className="text-lg font-bold text-brand-700">Nặng → Nhẹ</div>
                   </div>
                 </div>
                 <div className="mt-2 text-[11px] text-[var(--color-muted)]">

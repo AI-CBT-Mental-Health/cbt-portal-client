@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
  *
  * @example
  *   <EditorialStat value={7} caption="Khách hàng" icon={Users} />
- *   <EditorialStat value={18} caption="PHQ-9" suffix="/ 27" severity="severe" />
+ *   <EditorialStat value={18} caption="Mức độ" severity="severe" />
  */
 export function EditorialStat({
   value,

@@ -1,10 +1,9 @@
-import { BreathAnchor } from './BreathAnchor'
 import { StepHeading } from './StepHeading'
 
 import { Checkbox } from '@/components/ui/checkbox'
 
 /**
- * Step 1: ba điều cần biết, consent, rồi hơi thở mở đầu.
+ * Phần mở đầu: ba điều cần biết và ô đồng ý.
  *
  * Nội dung phải mô tả đúng điều hệ thống làm: narrative ĐƯỢC gửi tới nhà
  * cung cấp AI để tạo bản nháp 5P, và bản nháp sẽ được chuyên gia có thẩm
@@ -32,11 +31,16 @@ const TERMS = [
 
 const PHONE_LINK = 'font-semibold text-slate-900 underline decoration-slate-400 underline-offset-4'
 
-/** Step 1: three things to know, consent, then the breath that starts the flow. */
-export function ConsentStep({ consent, onConsentChange, onBegin }) {
+/**
+ * @param {{ consent: boolean, onConsentChange: (value: boolean) => void }} props
+ */
+export function ConsentStep({ consent, onConsentChange }) {
   return (
-    <div className="space-y-8">
-      <StepHeading title="Trước khi bắt đầu, có bốn điều cần bạn biết" />
+    <div className="space-y-6">
+      <StepHeading
+        title="Trước khi bắt đầu, có bốn điều cần bạn biết"
+        description="Đọc nhanh bốn điều dưới đây, rồi kể câu chuyện của bạn ở phần tiếp theo."
+      />
 
       <ol className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden" role="list">
         {TERMS.map((t, i) => (
@@ -82,8 +86,6 @@ export function ConsentStep({ consent, onConsentChange, onBegin }) {
           trên.
         </span>
       </label>
-
-      <BreathAnchor ready={consent} onClick={onBegin} />
     </div>
   )
 }

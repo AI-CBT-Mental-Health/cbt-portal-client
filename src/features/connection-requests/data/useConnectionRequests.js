@@ -62,15 +62,9 @@ import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data
  * @property {string|null} respondedAt
  *
  * @typedef {Object} IntakeSummary
- * @property {number|null} phq9Score — NULL nếu bệnh nhân không làm bảng hỏi
- *   PHQ-9 (luồng 5P chỉ dùng narrative). Không bao giờ coi null là 0.
- * @property {string|null} phq9Severity — NULL khi không có điểm.
- * @property {boolean} phq9Crisis
- * @property {number|null} gad7Score
- * @property {string|null} broadGoal
- * @property {string|null} operationalGoals
- * @property {string|null} suitability
  * @property {string|null} ageGroup
+ * @property {'no'|'yes'|'unsure'|null} safetyAnswer — câu trả lời an toàn tức thì
+ * @property {string|null} broadGoal
  * @property {string|null} completedAt
  * @property {object|null} formulation — bản nháp 5P do server sinh từ câu
  *   chuyện: 5 nhóm yếu tố, `cbtHypothesis`, `riskAssessment` (level /
@@ -91,7 +85,10 @@ import { flattenInfinitePages, useInfiniteList } from '@/features/list-view/data
  * @property {string|null} reviewNote
  * @property {string|null} reviewedAt
  * @property {string} createdAt
- * @property {IntakeSummary|null} intake — tóm tắt đánh giá ban đầu
+ * @property {IntakeSummary|null} intake — phiên bản intake ĐÓNG BĂNG tại thời
+ *   điểm yêu cầu được tạo (không phải bản mới nhất nếu client đã nộp lại).
+ * @property {boolean} hasNewerIntake — client đã nộp intake mới hơn bản đóng
+ *   băng; supervisor nên xem lại trước khi duyệt.
  */
 
 const RESOURCE = 'connection-requests'
@@ -142,7 +139,8 @@ export function useMyConnectionRequests({ enabled = true, page = 1, limit = 50 }
  * @returns {import('@tanstack/react-query').UseMutationResult<
  *   ConnectionRequest,
  *   import('@/core/errors/AppError').AppError,
- *   { counselorId: string, message?: string|null, proposedAt?: string|null }
+ *   { counselorId: string, recommendationRunId?: string|null,
+ *     message?: string|null, proposedAt?: string|null }
  * >}
  */
 export function useCreateConnectionRequest() {
@@ -153,6 +151,11 @@ export function useCreateConnectionRequest() {
         method: 'POST',
         body: {
           counselorId: input.counselorId,
+          // Lượt gợi ý AI đã tạo ra lựa chọn này — để supervisor xem lại
+          // đúng lịch sử gợi ý khi duyệt. Bỏ hẳn khi không có.
+          ...(input.recommendationRunId
+            ? { recommendationRunId: input.recommendationRunId }
+            : {}),
           message: input.message ?? null,
           proposedAt: input.proposedAt ?? null,
         },
@@ -328,7 +331,7 @@ export function useTerminateConnectionRequest() {
     },
     onSuccess: () => {
       // Refresh list (status thay doi), dashboard (banner assigned counselor
-      // bien mat), dashboard client (phq9/profile co the doi).
+      // bien mat), dashboard client (severity/profile co the doi).
       qc.invalidateQueries({ queryKey: LIST_KEY })
       qc.invalidateQueries({ queryKey: INBOX_KEY })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
@@ -413,8 +416,8 @@ export function explainCreateError(err) {
  *
  * Mỗi request kèm `intake` để supervisor quyết định trên cơ sở hồ sơ lâm sàng,
  * không phải trên tên bác sĩ. `intake.formulation` là bản nháp 5P do server
- * sinh từ câu chuyện của bệnh nhân; `phq9Score` / `phq9Severity` có thể
- * `null` (bệnh nhân không làm bảng hỏi) — xem `features/connection-requests/
+ * sinh từ câu chuyện của bệnh nhân; `severity` có thể `null` (bệnh nhân chưa
+ * có bản nháp đánh giá) — xem `features/connection-requests/
  * domain/reviewRisk.js` cho cách tính cờ khủng hoảng từ cả hai nguồn.
  *
  * Cursor pagination — trả shape phẳng (`requests`) cho tiện.
@@ -483,18 +486,21 @@ export function useSupervisorApprove() {
  * @returns {import('@tanstack/react-query').UseMutationResult<
  *   { request: object, suggestion: object|null },
  *   import('@/core/errors/AppError').AppError,
- *   { id: string, reason: string, suggestedCounselorId?: string|null }
+ *   { id: string, reason: string, suggestedCounselorId?: string|null,
+ *     recommendationRunId?: string|null }
  * >}
  */
 export function useSupervisorReject() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, reason, suggestedCounselorId }) => {
+    mutationFn: async ({ id, reason, suggestedCounselorId, recommendationRunId }) => {
       const data = await apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/supervisor-reject`, {
         method: 'POST',
         body: {
           reason,
           ...(suggestedCounselorId ? { suggestedCounselorId } : {}),
+          // Gợi ý thay thế lấy từ lượt gợi ý nào (nếu có) để lưu vết.
+          ...(recommendationRunId ? { recommendationRunId } : {}),
         },
       })
       return { request: data?.request, suggestion: data?.suggestion ?? null }
@@ -563,6 +569,30 @@ export function useClientRejectSuggestion() {
       qc.invalidateQueries({ queryKey: REVIEW_KEY })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
+  })
+}
+
+/**
+ * Lịch sử các lượt gợi ý AI của một yêu cầu kết nối (supervisor) —
+ * `GET /connection-requests/:id/recommendations`.
+ *
+ * Mỗi lượt là một lần AI xếp hạng dựa trên một phiên bản intake cụ thể:
+ * `{ runs: [{ id, intakeVersionId, createdAt, status,
+ *   recommendations: [{ counselorId, rank, explanation, profileSnapshot,
+ *   eligible }] }] }`.
+ *
+ * Thay cho "ranked fallback" cũ: supervisor xem đúng những gì AI đã đề xuất
+ * tại thời điểm đó, thay vì gọi lại xếp hạng với dữ liệu hiện tại.
+ *
+ * @param {string} requestId
+ * @param {{ enabled?: boolean }} [options]
+ */
+export function useConnectionRequestRecommendations(requestId, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: [RESOURCE, requestId, 'recommendations'],
+    queryFn: () => apiFetch(`${RESOURCE}/${encodeURIComponent(requestId)}/recommendations`),
+    enabled: enabled && Boolean(requestId),
+    staleTime: 60 * 1000,
   })
 }
 

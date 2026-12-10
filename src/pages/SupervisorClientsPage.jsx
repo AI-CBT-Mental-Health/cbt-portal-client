@@ -164,7 +164,7 @@ export function SupervisorClientsPage() {
           caption="Theo dõi an toàn"
           value={isLoading ? null : safetyWatchCount}
           severity={safetyWatchCount > 0 ? 'severe' : null}
-          hint="PHQ-9 từ vừa-nặng trở lên"
+          hint="Mức độ vừa-nặng trở lên"
         />
         <EditorialStat
           icon={UserX}
@@ -302,9 +302,9 @@ function ClientRow({ client, onReassign, onUnassign }) {
               <span className="font-medium text-amber-700">Chưa có counselor</span>
             )}
             <span className="inline-flex items-center gap-1">
-              PHQ-9
-              <span className="font-medium tabular-nums" style={{ color: severityColor(sev) }}>
-                {client.phq9Score ?? '—'}/27
+              Mức độ
+              <span className="font-medium" style={{ color: severityColor(sev) }}>
+                {severityLabel(sev)}
               </span>
             </span>
           </div>

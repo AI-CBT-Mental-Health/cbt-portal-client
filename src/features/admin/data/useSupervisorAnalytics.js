@@ -12,10 +12,10 @@ import { apiFetch } from '@/core/http/httpClient'
  * Endpoint tổng hợp:
  *  - `kpis`                : supervisor-only fields
  *                            + `totalSessions30d`, `avgSessionDurationMin`,
- *                              `homeworkCompletionPct`, `phq9ImprovementPct`.
+ *                              `homeworkCompletionPct`, `improvementPct`.
  *                            Admin giữ nguyên 4 field cũ để không break.
  *  - `weeklySessions`      : Array<{ day, label, value }>  (đủ 7 ngày T2-CN)
- *  - `phq9Distribution`    : Array<{ bucket, count, percent }> (5 band chuẩn)
+ *  - `severityDistribution`: Array<{ bucket, count, percent }> (5 band mức độ)
  *  - `curriculumCompletion`: Array<{ curriculumId, curriculumName, enrolled,
  *                            completed, rate, avgImprovement }>
  *
@@ -37,10 +37,10 @@ const RESOURCE = 'admin/reports/analytics'
  *     totalSessions30d: number,
  *     avgSessionDurationMin: number,
  *     homeworkCompletionPct: number,
- *     phq9ImprovementPct: number,
+ *     improvementPct: number,
  *   },
  *   weeklySessions: Array<{ day: string, label: string, value: number }>,
- *   phq9Distribution: Array<{ bucket: string, count: number, percent: number }>,
+ *   severityDistribution: Array<{ bucket: string, count: number, percent: number }>,
  *   curriculumCompletion: Array<{
  *     curriculumId: string,
  *     curriculumName: string,

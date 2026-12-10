@@ -10,7 +10,7 @@
  *   1. **Tên chương trình điều trị** — `title`.
  *   2. **Mục tiêu lâm sàng** — `summary` (mô tả ngắn chương trình dành cho
  *      bệnh nhân).
- *   3. **Mức độ PHQ-9** — `minSeverity` / `maxSeverity` (thang điểm, dùng để
+ *   3. **Mức độ** — `minSeverity` / `maxSeverity` (thang điểm, dùng để
  *      lọc bệnh nhân phù hợp).
  *   4. **Chuyên môn mục tiêu** — `targetSpecialty`.
  *   5. **Danh sách buổi** — mỗi buổi có *tiêu đề*, *thời lượng*, *mục tiêu*
@@ -19,7 +19,7 @@
  * ĐÃ BỎ (không dùng trong lâm sàng CBT):
  *   - `shortTitle` — trùng `title`, chỉ gây nhầm lẫn khi sửa.
  *   - `format` (video / in-person) — không ảnh hưởng quyết định lâm sàng.
- *   - `populationSuitability` — thay bằng mức độ PHQ-9 + chuyên môn.
+ *   - `populationSuitability` — thay bằng mức độ + chuyên môn.
  *   - `techniques` (CSV) — kỹ thuật CBT nằm trong agenda từng buổi.
  *   - Cảnh báo "lệch phút" — chỉ là phiền, không chặn gì.
  *
@@ -75,7 +75,7 @@ import { SessionContentEditor } from '@/features/curricula/ui/SessionContentEdit
 import { cn } from '@/lib/utils'
 
 /**
- * Các mức PHQ-9 theo thang điểm, dùng cho min/max severity.
+ * Các mức độ theo thang điểm, dùng cho min/max severity.
  *
  * Thứ tự phải khớp với `severityRank` ở `matcher.ts`:
  * `minimal < mild < moderate < moderately-severe < severe`.
@@ -439,7 +439,7 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
               {isNew ? 'Soạn chương trình điều trị mới' : 'Chỉnh sửa chương trình điều trị'}
             </DialogTitle>
             <DialogDescription id={descId} className="mt-1 text-xs">
-              Tên, mục tiêu lâm sàng, mức độ PHQ-9, chuyên môn và các phiên điều trị. Bài tập giao
+              Tên, mục tiêu lâm sàng, mức độ, chuyên môn và các phiên điều trị. Bài tập giao
               riêng cho từng bệnh nhân ở từng buổi.
             </DialogDescription>
           </div>
@@ -661,9 +661,9 @@ export function CourseEditorModal({ open, onClose, course, onSave }) {
             </p>
           </section>
 
-          {/* 3. Mức độ PHQ-9 */}
+          {/* 3. Mức độ */}
           <section className="space-y-3">
-            <h4 className="text-sm font-bold text-[var(--color-muted)]">Mức độ PHQ-9 phù hợp</h4>
+            <h4 className="text-sm font-bold text-[var(--color-muted)]">Mức độ phù hợp</h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor={`${baseId}-min-sev`} className="text-sm font-medium">

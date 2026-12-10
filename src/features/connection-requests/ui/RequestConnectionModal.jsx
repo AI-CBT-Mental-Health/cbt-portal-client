@@ -50,8 +50,10 @@ const MAX_PENDING = 3
  * @param {boolean} props.open
  * @param {function} props.onClose
  * @param {object} props.counselor — shape từ `useCounselor(id)`
+ * @param {string|null} [props.recommendationRunId] — lượt gợi ý AI đã dẫn tới
+ *   lựa chọn này; gửi kèm để supervisor xem lại đúng lịch sử gợi ý.
  */
-export function RequestConnectionModal({ open, onClose, counselor }) {
+export function RequestConnectionModal({ open, onClose, counselor, recommendationRunId }) {
   if (!counselor || !open) return null
 
   return (
@@ -66,7 +68,11 @@ export function RequestConnectionModal({ open, onClose, counselor }) {
         showCloseButton={false}
         className="w-full gap-0 border-l-0 bg-[var(--color-surface)] p-0 shadow-2xl sm:max-w-[26rem]"
       >
-        <ConnectionRequestSheet counselor={counselor} onClose={onClose} />
+        <ConnectionRequestSheet
+          counselor={counselor}
+          recommendationRunId={recommendationRunId}
+          onClose={onClose}
+        />
       </SheetContent>
     </Sheet>
   )
@@ -75,9 +81,9 @@ export function RequestConnectionModal({ open, onClose, counselor }) {
 /**
  * Nội dung drawer, tách khỏi Radix để test được bằng render tĩnh.
  *
- * @param {{ counselor: object, onClose?: function }} props
+ * @param {{ counselor: object, recommendationRunId?: string|null, onClose?: function }} props
  */
-export function ConnectionRequestSheet({ counselor, onClose }) {
+export function ConnectionRequestSheet({ counselor, recommendationRunId, onClose }) {
   const user = getCurrentUser()
   const isClient = user?.role === 'client'
 
@@ -112,7 +118,7 @@ export function ConnectionRequestSheet({ counselor, onClose }) {
       return
     }
     try {
-      await createMutation.mutateAsync({ counselorId: counselor.id })
+      await createMutation.mutateAsync({ counselorId: counselor.id, recommendationRunId })
       notify.success('Yêu cầu đã được gửi', {
         description: `Giám sát viên sẽ xem hồ sơ của bạn và phản hồi về ${counselor.fullName} trong thời gian sớm nhất. Theo dõi tiến trình trong mục Yêu cầu kết nối.`,
       })

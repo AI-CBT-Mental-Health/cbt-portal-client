@@ -32,7 +32,7 @@ export const dashboardImages = {
     credit: 'Clay Banks',
     source: 'https://unsplash.com/photos/n9AaeihA9HI',
   },
-  screening: {
+  assessment: {
     src: '/images/dashboard/tile-screening-leaves.webp',
     width: 640,
     height: 800,

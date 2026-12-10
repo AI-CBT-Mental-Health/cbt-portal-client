@@ -7,25 +7,27 @@
  * crisisCompetent, maxSeverity checks theo Provider Guide p.11.
  */
 
+import { SEVERITY, SEVERITY_RANK, normalizeSeverity } from '@/shared/constants/severity'
+
 /**
  * @param {Array} counselors
- * @param {{specialtyNeeded?: string[], phq9Score?: number, crisis?: boolean, populations?: string[], preferredFormat?: string}} clientNeeds
+ * @param {{specialtyNeeded?: string[], severity?: string, crisis?: boolean, populations?: string[], preferredFormat?: string}} clientNeeds
  * @param {number} [limit=5]
  */
 export function rankCounselors(counselors, clientNeeds, limit = 5) {
   const needed = (clientNeeds.specialtyNeeded || []).map((s) => s.toLowerCase())
-  const phq = clientNeeds.phq9Score || 0
+  const severityRank = SEVERITY_RANK[normalizeSeverity(clientNeeds.severity)] ?? SEVERITY_RANK.unknown
   const crisis = clientNeeds.crisis || false
   const populations = clientNeeds.populations || []
   const preferredFormat = clientNeeds.preferredFormat || null
 
   const scored = counselors
-    .filter((c) => passesHardFilters(c, { phq, crisis }))
+    .filter((c) => passesHardFilters(c, { severityRank, crisis }))
     .map((c) => {
       const breakdown = {
-        specialty: scoreSpecialty(c, needed, crisis, phq),
+        specialty: scoreSpecialty(c, needed, crisis, severityRank),
         population: scorePopulation(c, populations),
-        crisis: scoreCrisis(c, crisis, phq),
+        crisis: scoreCrisis(c, crisis, severityRank),
         availability: c.nextAvailable ? 1 : 0,
         rating: (c.rating || 0) / 5,
         price: scorePrice(c.pricePerSession || 0),
@@ -44,7 +46,7 @@ export function rankCounselors(counselors, clientNeeds, limit = 5) {
         ...c,
         matchScore: Math.round(matchScore * 100),
         breakdown,
-        reasons: buildReasons(c, breakdown, needed, populations, crisis, phq),
+        reasons: buildReasons(c, breakdown, needed, populations, crisis, severityRank),
       }
     })
 
@@ -55,25 +57,20 @@ export function rankCounselors(counselors, clientNeeds, limit = 5) {
 /**
  * Hard filters: counselors must meet these to be considered.
  */
-function passesHardFilters(counselor, { phq, crisis }) {
-  // Crisis (PHQ-9 Q9 ≥ 1) OR PHQ-9 ≥ 15 → must be crisis competent
-  if ((crisis || phq >= 15) && !counselor.crisisCompetent) {
+function passesHardFilters(counselor, { severityRank, crisis }) {
+  // Crisis flag OR severity từ vừa-nặng trở lên → must be crisis competent.
+  const highSeverity = severityRank <= SEVERITY_RANK[SEVERITY.MODERATELY_SEVERE]
+  if ((crisis || highSeverity) && !counselor.crisisCompetent) {
     return false
   }
   // maxSeverity check
-  if (phq >= 20 && (counselor.maxSeverity === 'mild' || counselor.maxSeverity === 'moderate')) {
-    return false
-  }
-  if (phq >= 15 && counselor.maxSeverity === 'mild') {
-    return false
-  }
-  if (phq >= 10 && counselor.maxSeverity === 'mild') {
+  if (severityRank <= SEVERITY_RANK[SEVERITY.MODERATE] && counselor.maxSeverity === 'mild') {
     return false
   }
   return true
 }
 
-function scoreSpecialty(counselor, needed, crisis, phq) {
+function scoreSpecialty(counselor, needed, crisis, severityRank) {
   if (!needed.length && !crisis) return 0.6
   if (crisis && counselor.specialty.some((s) => /trầm cảm|khủng hoảng/i.test(s))) return 1
   const overlap = counselor.specialty.filter((s) =>
@@ -93,9 +90,10 @@ function scorePopulation(counselor, populations) {
   return 0.3
 }
 
-function scoreCrisis(counselor, crisis, phq) {
+function scoreCrisis(counselor, crisis, severityRank) {
+  const highSeverity = severityRank <= SEVERITY_RANK[SEVERITY.MODERATELY_SEVERE]
   if (counselor.crisisCompetent) {
-    if (crisis || phq >= 15) return 1
+    if (crisis || highSeverity) return 1
     return 0.7
   }
   return 0.3
@@ -119,7 +117,7 @@ function scorePrice(price) {
 /**
  * Build human-readable reasons for match.
  */
-function buildReasons(counselor, breakdown, needed, populations, crisis, phq) {
+function buildReasons(counselor, breakdown, needed, populations, crisis, severityRank) {
   const reasons = []
 
   // Specialty reasons
@@ -151,7 +149,7 @@ function buildReasons(counselor, breakdown, needed, populations, crisis, phq) {
   }
 
   // Crisis reasons
-  if (counselor.crisisCompetent && (crisis || phq >= 15)) {
+  if (counselor.crisisCompetent && (crisis || severityRank <= SEVERITY_RANK[SEVERITY.MODERATELY_SEVERE])) {
     reasons.push('Có năng lực xử lý khủng hoảng')
   }
 
@@ -170,15 +168,16 @@ function buildReasons(counselor, breakdown, needed, populations, crisis, phq) {
 }
 
 /**
- * @param {number} phq9Score
+ * @param {string} severity
  * @param {string} [intakeText]
  * @returns {string[]}
  */
-export function suggestSpecialty(phq9Score, intakeText) {
+export function suggestSpecialty(severity, intakeText) {
+  const rank = SEVERITY_RANK[normalizeSeverity(severity)] ?? SEVERITY_RANK.unknown
   const s = []
-  if (phq9Score >= 15) s.push('Trầm cảm', 'Khủng hoảng tâm lý')
-  else if (phq9Score >= 10) s.push('Trầm cảm', 'Lo âu')
-  else if (phq9Score >= 5) s.push('Lo âu', 'Căng thẳng')
+  if (rank <= SEVERITY_RANK[SEVERITY.SEVERE]) s.push('Trầm cảm', 'Khủng hoảng tâm lý')
+  else if (rank <= SEVERITY_RANK[SEVERITY.MODERATE]) s.push('Trầm cảm', 'Lo âu')
+  else if (rank <= SEVERITY_RANK[SEVERITY.MILD]) s.push('Lo âu', 'Căng thẳng')
   else s.push('Hỗ trợ đồng đẳng', 'Tự chăm sóc')
 
   if (intakeText) {
@@ -195,7 +194,7 @@ export function suggestSpecialty(phq9Score, intakeText) {
 }
 
 /**
- * Suggest populations dựa trên PHQ-9 + intake text.
+ * Suggest populations dựa trên mức độ + intake text.
  */
 export function suggestPopulations(intakeText, ageGroup) {
   const pops = []

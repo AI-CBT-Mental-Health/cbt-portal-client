@@ -30,8 +30,7 @@ import {
  */
 export function useAiCrisisDetect() {
   return useMutation({
-    mutationFn: (/** @type {{ text: string, phq9Score?: number }} */ input) =>
-      detectCrisisLlm(input.text, { phq9Score: input.phq9Score }),
+    mutationFn: (/** @type {{ text: string }} */ input) => detectCrisisLlm(input.text),
   })
 }
 
@@ -84,9 +83,8 @@ export function useAiThoughtCoach() {
  */
 export function useAiMatching() {
   return useMutation({
-    mutationFn: (/** @type {{ intakeText: string, phq9Score?: number, ageGroup?: string, crisisFlag?: boolean }} */ input) =>
+    mutationFn: (/** @type {{ intakeText: string, ageGroup?: string, crisisFlag?: boolean }} */ input) =>
       suggestMatchingLlm(input.intakeText, {
-        phq9Score: input.phq9Score,
         ageGroup: input.ageGroup,
         crisisFlag: input.crisisFlag,
       }),

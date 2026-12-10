@@ -70,7 +70,7 @@
   --color-text: #0d0f12;
   --color-muted: #5b626b;
 
-  /* === Risk levels (PHQ-9 + crisis) — Apple system colours === */
+  /* === Risk levels (mức độ + crisis) — Apple system colours === */
   --color-risk-low: #34c759;
   --color-risk-medium: #ff9f0a;
   --color-risk-high: #ff3b30;

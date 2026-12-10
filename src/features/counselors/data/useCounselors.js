@@ -13,6 +13,13 @@ import { useAuthStore } from '@/stores/authStore'
 
 const RESOURCE = 'counselors'
 
+/**
+ * Gợi ý tham vấn viên bằng AI cho client đang đăng nhập (`GET /counselors/match/ai`).
+ *
+ * Response: kết quả ghép (`counselors`, `status`...) kèm `recommendationRunId`
+ * — id của lượt gợi ý này. Client gửi lại id đó khi tạo yêu cầu kết nối để
+ * supervisor xem được đúng lịch sử gợi ý đã dẫn tới lựa chọn của họ.
+ */
 export function useAiCounselorRecommendations() {
   const userId = useAuthStore((state) => state.user?.id)
   return useQuery({
@@ -104,16 +111,13 @@ export function useMyCounselorProfile() {
  * (thường không có) → xếp hạng vô nghĩa. Vì vậy hook này phải nhận
  * `clientId` cho mọi lần gọi từ màn hình staff.
  *
- * ## Vì sao KHÔNG gửi `phq9Score` / `gad7Score`
+ * ## Vì sao quyết định ghép dựa trên 5P
  *
  * Luồng ghép chuyển sang 5P: server tự đọc `formulation` (bản nháp 5P do AI
- * sinh từ câu chuyện) rồi chấm điểm theo đó. Điểm PHQ-9 là thứ *client tự
- * khai* — gửi nó lên làm căn cứ xếp hạng là để client tự chọn bác sĩ. Thang
- * điểm cũ vẫn được truyền cho phía client dùng để hiển thị, nhưng KHÔNG
- * phải căn cứ ghép.
+ * sinh từ câu chuyện) rồi chấm điểm theo đó.
  *
  * @param {{
- *   clientId?: string, phq9Score?: number, crisis?: boolean, populations?: string[],
+ *   clientId?: string, crisis?: boolean, populations?: string[],
  *   specialtyNeeded?: string[], preferredFormat?: string,
  *   intakeText?: string, ageGroup?: string, limit?: number, recommend?: boolean,
  * }} needs
@@ -121,7 +125,6 @@ export function useMyCounselorProfile() {
 export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
   const {
     clientId,
-    phq9Score,
     crisis,
     populations,
     specialtyNeeded,
@@ -138,7 +141,6 @@ export function useRankedCounselors(needs = {}, { enabled = true } = {}) {
       apiFetch(`${RESOURCE}/match/ranked`, {
         params: {
           clientId,
-          phq9Score,
           crisis,
           populations: populations?.length ? populations.join(',') : undefined,
           specialtyNeeded: specialtyNeeded?.length ? specialtyNeeded.join(',') : undefined,

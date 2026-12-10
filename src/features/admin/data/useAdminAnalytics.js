@@ -9,9 +9,9 @@ import { apiFetch } from '@/core/http/httpClient'
  * `api-cbt-portal-client/src/modules/admin/presentation/adminReports.routes.ts`).
  *
  * Endpoint tổng hợp:
- *  - `kpis`                : { totalUsers, growthPct6m, crisisAlerts30d, phq9ImprovementAvg }
+ *  - `kpis`                : { totalUsers, growthPct6m, crisisAlerts30d, improvementAvg }
  *  - `growth6m`            : Array<{ month: string, value: number }>  (đủ 6 tháng)
- *  - `phq9Distribution`    : Array<{ bucket, count, percent }> (5 band chuẩn PHQ-9)
+ *  - `severityDistribution`: Array<{ bucket, count, percent }> (5 band mức độ 5P)
  *  - `curriculumCompletion`: Array<{ curriculumId, curriculumName, enrolled, completed, rate }>
  *
  * Trang `AdminReportsPage` đọc `data` và xử lý empty case (mỗi section có thể
@@ -29,10 +29,10 @@ const RESOURCE = 'admin/reports/analytics'
  *     totalUsers: number,
  *     growthPct6m: number,
  *     crisisAlerts30d: number,
- *     phq9ImprovementAvg: number,
+ *     improvementAvg: number,
  *   },
  *   growth6m: Array<{ month: string, value: number }>,
- *   phq9Distribution: Array<{ bucket: string, count: number, percent: number }>,
+ *   severityDistribution: Array<{ bucket: string, count: number, percent: number }>,
  *   curriculumCompletion: Array<{
  *     curriculumId: string,
  *     curriculumName: string,

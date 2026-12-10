@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { SmartImage } from '@/components/ui'
 
 /**
- * @file MidCta — PHQ-9 assessment pitch: photo left, copy right.
+ * @file MidCta — intake assessment pitch: photo left, copy right.
  *
  * Redesign: serif + gradient-clipped headline replaced by a bold sans heading
  * with a solid brand emphasis; the uppercase pill badge became a plain
@@ -35,11 +35,11 @@ export function MidCta() {
             id="mid-cta-title"
             className="mt-2 text-balance text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-slate-900 lg:text-5xl"
           >
-            Bắt đầu bằng <em className="not-italic text-brand-600">bài đánh giá PHQ-9.</em>
+            Bắt đầu bằng <em className="not-italic text-brand-600">câu chuyện của bạn.</em>
           </h2>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-slate-600">
-            9 câu hỏi theo thang đo quốc tế, khoảng 5 phút. Bạn nhận ngay báo cáo về tình trạng
-            sức khỏe tinh thần của mình.
+            Khoảng 5 phút để kể điều đang diễn ra. Bạn nhận ngay bản nháp đánh giá 5P và gợi ý
+            tham vấn viên phù hợp.
           </p>
 
           <ul className="mt-6 space-y-3">
@@ -59,7 +59,7 @@ export function MidCta() {
               to="/register"
               className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-600 px-6 text-base font-semibold text-white shadow-glow-brand transition-[transform,background-color,box-shadow] duration-150 hover:bg-brand-700 active:scale-[0.97]"
             >
-              Làm bài đánh giá
+              Làm đánh giá
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
                 strokeWidth={2.5}
@@ -70,7 +70,7 @@ export function MidCta() {
               to="/about"
               className="inline-flex min-h-12 items-center rounded-full px-5 text-base font-semibold text-brand-700 transition-[transform,background-color] duration-150 hover:bg-brand-50 active:scale-[0.97]"
             >
-              PHQ-9 là gì?
+              Đánh giá là gì?
             </Link>
           </div>
         </div>

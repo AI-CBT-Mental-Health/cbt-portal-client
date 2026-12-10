@@ -52,7 +52,7 @@ const LIMITERS = [
     key: 'clinical',
     title: 'Dữ liệu lâm sàng',
     description:
-      'Giới hạn ghi PHQ-9, thought record, mood log (ngưỡng mặc định 30 req / 15 phút). Bật khi có người spam lưu hàng loạt.',
+      'Giới hạn ghi đánh giá, thought record, mood log (ngưỡng mặc định 30 req / 15 phút). Bật khi có người spam lưu hàng loạt.',
     badge: 'Nhạy cảm',
   },
   {
