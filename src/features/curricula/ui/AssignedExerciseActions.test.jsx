@@ -118,8 +118,8 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     open()
     await openEditDialog()
 
-    expect(screen.getByLabelText('Tiêu đề bài tập')).toHaveValue('Thought Record 7-cột')
-    expect(screen.getByLabelText('Hướng dẫn cho bệnh nhân')).toHaveValue('Điền hằng ngày')
+    expect(screen.getByLabelText(/Tiêu đề bài tập/)).toHaveValue('Thought Record 7-cột')
+    expect(screen.getByLabelText(/Hướng dẫn cho bệnh nhân/)).toHaveValue('Điền hằng ngày')
     expect(screen.getByRole('button', { name: 'Chọn hạn nộp' })).toHaveTextContent('10/12/2026')
   })
 
@@ -128,10 +128,10 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     open()
     await openEditDialog()
 
-    fireEvent.change(screen.getByLabelText('Tiêu đề bài tập'), {
+    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), {
       target: { value: 'ABC — đã sửa' },
     })
-    fireEvent.change(screen.getByLabelText('Hướng dẫn cho bệnh nhân'), {
+    fireEvent.change(screen.getByLabelText(/Hướng dẫn cho bệnh nhân/), {
       target: { value: 'Điền 3 cột' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
@@ -175,7 +175,7 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     const { rerender } = open()
     await openEditDialog()
 
-    fireEvent.change(screen.getByLabelText('Tiêu đề bài tập'), {
+    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), {
       target: { value: 'Tiêu đề đang gõ dở' },
     })
 
@@ -183,21 +183,21 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     // mỗi 15s) → effect phụ thuộc `exercise` sẽ nạp lại form và xoá tiến độ.
     rerenderWithNewExercise(rerender)
 
-    expect(screen.getByLabelText('Tiêu đề bài tập')).toHaveValue('Tiêu đề đang gõ dở')
+    expect(screen.getByLabelText(/Tiêu đề bài tập/)).toHaveValue('Tiêu đề đang gõ dở')
   })
 
   it('nạp lại giá trị mới nhất mỗi khi mở lại hộp thoại sửa', async () => {
     request.mockResolvedValue(EXERCISE)
     open()
     await openEditDialog()
-    fireEvent.change(screen.getByLabelText('Tiêu đề bài tập'), {
+    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), {
       target: { value: 'Tiêu đề đã gõ' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await openEditDialog()
-    expect(screen.getByLabelText('Tiêu đề bài tập')).toHaveValue('Thought Record 7-cột')
+    expect(screen.getByLabelText(/Tiêu đề bài tập/)).toHaveValue('Thought Record 7-cột')
   })
 
   it('vô hiệu hoá cache bài tập liên quan sau khi sửa thành công', async () => {
@@ -216,7 +216,7 @@ describe('AssignedExerciseActions — sửa bài tập', () => {
     open()
     await openEditDialog()
 
-    fireEvent.change(screen.getByLabelText('Tiêu đề bài tập'), { target: { value: '   ' } })
+    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), { target: { value: '   ' } })
     expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled()
   })
 

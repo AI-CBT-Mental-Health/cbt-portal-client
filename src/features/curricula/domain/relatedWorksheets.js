@@ -1,9 +1,9 @@
 const HANDOUT_IDS = {
   'ws-cbt-model': 'cognitive-model',
-  'ws-functional-assessment-abc': 'abc-functional',
+  'ws-functional-assessment-abc': 'functional-assessment-abc',
   'ws-mood-and-behavior': 'mood-behavior-chart',
-  'ws-mood-monitoring-activity-chart': 'mood-monitoring-chart',
-  'ws-pros-and-cons': 'pros-cons',
+  'ws-mood-monitoring-activity-chart': 'mood-monitoring-activity-chart',
+  'ws-pros-and-cons': 'pros-and-cons',
   'ws-tensing-instructions': 'tensing-pmr',
   'ws-self-management-time-guide': 'self-management-guide',
 }

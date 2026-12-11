@@ -36,7 +36,7 @@ it('only offers the review form to eligible clients and submits feedback', async
     Promise.resolve(options ? undefined : { reviews: [], eligible: true }),
   )
   show()
-  fireEvent.change(await screen.findByLabelText('Cảm nhận của bạn'), {
+  fireEvent.change(await screen.findByLabelText(/Cảm nhận của bạn/), {
     target: { value: 'Hướng dẫn rõ ràng' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Gửi đánh giá' }))
@@ -60,7 +60,7 @@ describe('đánh giá khóa học — báo cáo qua toast SweetAlert2', () => {
       Promise.resolve(options ? undefined : { reviews: [], eligible: true }),
     )
     show()
-    fireEvent.change(await screen.findByLabelText('Cảm nhận của bạn'), {
+    fireEvent.change(await screen.findByLabelText(/Cảm nhận của bạn/), {
       target: { value: 'Hướng dẫn rõ ràng' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Gửi đánh giá' }))
@@ -76,7 +76,7 @@ describe('đánh giá khóa học — báo cáo qua toast SweetAlert2', () => {
         : Promise.resolve({ reviews: [], eligible: true }),
     )
     show()
-    fireEvent.change(await screen.findByLabelText('Cảm nhận của bạn'), {
+    fireEvent.change(await screen.findByLabelText(/Cảm nhận của bạn/), {
       target: { value: 'Hướng dẫn rõ ràng' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Gửi đánh giá' }))

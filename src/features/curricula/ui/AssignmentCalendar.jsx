@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+import { withoutBookPages } from '../domain/bookDisplay'
+
 import { LessonWorksheet } from './LessonWorksheet'
 
 import {
@@ -37,7 +39,7 @@ export function AssignmentCalendar({ assignments = [] }) {
     .filter((item) => item.dueDate)
     .map((item) => ({
       ...item,
-      title: `${item.title} · ${stateLabel(item)}`,
+      title: `${withoutBookPages(item.title)} · ${stateLabel(item)}`,
       scheduledAt: `${item.dueDate.slice(0, 10)}T23:59:00+07:00`,
       status: submitted(item) ? 'completed' : 'scheduled',
     }))
@@ -159,7 +161,7 @@ export function AssignmentCalendar({ assignments = [] }) {
             .filter((item) => !item.dueDate)
             .map((item) => (
               <Button key={item.id} variant="outline" onClick={() => open(item)}>
-                {item.title}
+                {withoutBookPages(item.title)}
               </Button>
             ))}
         </div>

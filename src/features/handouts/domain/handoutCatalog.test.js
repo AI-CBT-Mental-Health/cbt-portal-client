@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  assignmentHandouts,
   layoutTables,
   normalizeCatalogHandout,
   parseFieldsPayload,
@@ -27,6 +28,34 @@ const ENVELOPE = {
     ],
   },
 }
+
+describe('assignmentHandouts', () => {
+  it('keeps complete textbook tables when API rows contain only descriptions', () => {
+    const catalog = assignmentHandouts([{ id: 'old', scope: 'global', fields: [] }])
+    expect(catalog.length).toBeGreaterThan(0)
+    expect(catalog.some((item) => item.id === 'old')).toBe(false)
+    expect(catalog.every((item) => item.fields.length && layoutTables(item.layout).length)).toBe(
+      true,
+    )
+  })
+
+  it('unpacks personal tables and rejects missing cell fields and text-only copies', () => {
+    const personal = {
+      id: 'personal-1',
+      scope: 'personal',
+      title: 'Bản riêng',
+      fields: JSON.stringify(ENVELOPE),
+    }
+    const broken = { ...personal, id: 'broken', fields: [], layout: ENVELOPE.layout }
+    const catalog = assignmentHandouts([
+      personal,
+      broken,
+      { id: 'text', scope: 'personal', fields: ENVELOPE.fields },
+    ])
+    expect(catalog.find((item) => item.id === personal.id)?.fields).toHaveLength(2)
+    expect(catalog.some((item) => ['broken', 'text'].includes(item.id))).toBe(false)
+  })
+})
 
 describe('parseFieldsPayload', () => {
   it('reads the legacy plain array', () => {
@@ -106,7 +135,12 @@ describe('layoutTables / toWorksheetLayout', () => {
 
   it('returns every table of the modern layout', () => {
     expect(layoutTables(ENVELOPE.layout)).toHaveLength(1)
-    expect(layoutTables({ type: 'table', tables: [ENVELOPE.layout.tables[0], { ...ENVELOPE.layout.tables[0], id: 'table-2' }] })).toHaveLength(2)
+    expect(
+      layoutTables({
+        type: 'table',
+        tables: [ENVELOPE.layout.tables[0], { ...ENVELOPE.layout.tables[0], id: 'table-2' }],
+      }),
+    ).toHaveLength(2)
   })
 
   it('returns no tables for a missing or non-table layout', () => {
@@ -114,14 +148,20 @@ describe('layoutTables / toWorksheetLayout', () => {
     expect(layoutTables({ type: 'free' })).toEqual([])
   })
 
-  it('converts the modern layout to the legacy shape for WorksheetForm', () => {
+  it('converts the modern layout keeping per-cell fields for WorksheetForm', () => {
     expect(toWorksheetLayout(ENVELOPE.layout)).toEqual({
       type: 'table',
-      columns: [
-        { id: 'situation', label: 'Tình huống' },
-        { id: 'thought', label: 'Suy nghĩ' },
+      tables: [
+        {
+          id: 'table-1',
+          title: 'Bản ghi suy nghĩ',
+          columns: [
+            { id: 'situation', label: 'Tình huống' },
+            { id: 'thought', label: 'Suy nghĩ' },
+          ],
+          rows: [{ id: 'row-1', label: 'Dòng 1', cells: ['situation', 'thought'] }],
+        },
       ],
-      rows: [{ id: 'row-1', label: 'Dòng 1' }],
     })
   })
 

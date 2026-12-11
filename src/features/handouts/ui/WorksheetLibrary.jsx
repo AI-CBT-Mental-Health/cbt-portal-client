@@ -7,14 +7,13 @@ import {
   filterHandouts,
 } from '../data/staticHandouts'
 import { useCreatePersonalHandoutCopy } from '../data/useHandouts'
-import { layoutTables, toWorksheetLayout } from '../domain/handoutCatalog'
+import { normalizeCatalogHandout } from '../domain/handoutCatalog'
 
 import { PersonalCopyEditor } from './PersonalCopyEditor'
 
 import {
   Badge,
   Button,
-  Card,
   Input,
   Select,
   SelectContent,
@@ -30,20 +29,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { withoutBookPages } from '@/features/curricula/domain/bookDisplay'
 import { buildWorksheetSnapshot } from '@/features/curricula/domain/worksheetAssignment'
 import { WorksheetForm } from '@/features/curricula/ui/WorksheetForm'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
-
-/** Snapshot limited to one table so each table renders its own form grid. */
-function tableSnapshot(handout, table) {
-  const columnIds = new Set(table.columns.map((column) => column.id))
-  const fields = (handout.fields || []).filter((field) => columnIds.has(field.id))
-  return buildWorksheetSnapshot({
-    ...handout,
-    fields,
-    layout: { type: 'table', columns: table.columns, rows: table.rows },
-  })
-}
 
 /**
  * Worksheet catalog list + preview.
@@ -89,27 +78,21 @@ export function WorksheetLibrary({
   }
 
   if (preview) {
-    const tables = layoutTables(preview.layout)
-    const tableFieldIds = new Set(
-      tables.flatMap((table) => table.columns.map((column) => column.id)),
-    )
-    const remainingSnapshot =
-      tables.length === 0
-        ? buildWorksheetSnapshot(preview)
-        : buildWorksheetSnapshot({
-            ...preview,
-            fields: (preview.fields || []).filter((field) => !tableFieldIds.has(field.id)),
-            layout: toWorksheetLayout(null),
-          })
+    const snapshot = buildWorksheetSnapshot(preview)
     const canCopy = preview.scope === 'global' && (preview.fields || []).length > 0
+    // Bản cá nhân từ DB có thể còn số trang in trong tiêu đề/mô tả/nguồn —
+    // chuẩn hoá khi hiển thị để kho bài tập không lộ số trang sách.
+    const previewTitle = withoutBookPages(preview.title)
+    const previewDescription = withoutBookPages(preview.description)
+    const previewSource = withoutBookPages(preview.source)
 
     return (
       <section aria-label="Xem thử worksheet" className="min-w-0 space-y-4">
         <Button variant="outline" onClick={closePreview}>
           Quay lại kho bài tập
         </Button>
-        <h3 className="text-lg font-semibold">{preview.title}</h3>
-        <p className="text-sm text-slate-600">{preview.description}</p>
+        <h3 className="text-lg font-semibold">{previewTitle}</h3>
+        {previewDescription && <p className="text-sm text-slate-600">{previewDescription}</p>}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Badge variant={preview.scope === 'personal' ? 'info' : 'brand'}>
             {preview.scope === 'personal' ? 'Bản cá nhân' : 'Mẫu dùng chung'}
@@ -122,80 +105,28 @@ export function WorksheetLibrary({
           {preview.phase && (
             <Badge variant="outline">{HANDOUT_PHASES[preview.phase] || preview.phase}</Badge>
           )}
-          {preview.source && (
+          {previewSource && (
             <span className="text-slate-500" aria-label="Nguồn trích dẫn">
-              Nguồn: {preview.source}
+              Nguồn: {previewSource}
             </span>
           )}
         </div>
 
-        {tables.map((table) => (
-          <div key={table.id} className="min-w-0 space-y-2">
-            {tables.length > 1 && <h4 className="text-sm font-semibold">{table.title}</h4>}
-            <Table
-              containerClassName="max-h-64 overflow-auto"
-              aria-label={`Bảng xem trước: ${table.title || preview.title}`}
-            >
-              <TableHeader>
-                <TableRow>
-                  {table.rows.length > 0 && <TableHead className="w-40">Bước</TableHead>}
-                  {table.columns.map((column) => (
-                    <TableHead key={column.id}>{column.label}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(table.rows.length ? table.rows : [{ id: 'response', label: '' }]).map((row) => (
-                  <TableRow key={row.id}>
-                    {table.rows.length > 0 && (
-                      <TableHead
-                        scope="row"
-                        className="w-40 whitespace-normal align-top font-medium"
-                      >
-                        {row.label}
-                      </TableHead>
-                    )}
-                    {table.columns.map((column) => (
-                      <TableCell key={column.id} className="text-slate-400">
-                        …
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        ))}
-
-        {tables.map((table) => {
-          const snapshot = tableSnapshot(preview, table)
-          if (!snapshot) return null
-          return (
-            <div key={`form-${table.id}`} className="space-y-2">
-              {tables.length > 1 && (
-                <h4 className="text-sm font-semibold">Điền thử: {table.title}</h4>
-              )}
-              <WorksheetForm
-                snapshot={snapshot}
-                answers={answers}
-                onChange={(id, value) => setAnswers((current) => ({ ...current, [id]: value }))}
-              />
-            </div>
-          )
-        })}
-        {remainingSnapshot && (
+        {snapshot?.layout ? (
           <WorksheetForm
-            snapshot={remainingSnapshot}
+            snapshot={snapshot}
             answers={answers}
             onChange={(id, value) => setAnswers((current) => ({ ...current, [id]: value }))}
           />
+        ) : (
+          <p role="alert">Mẫu này chưa có cấu trúc bảng hợp lệ. Vui lòng chọn mẫu từ giáo trình.</p>
         )}
 
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setAnswers({})}>
             Xóa nội dung thử
           </Button>
-          {onSelect && (
+          {onSelect && snapshot?.layout && (
             <Button
               onClick={() => {
                 onSelect(preview)
@@ -284,59 +215,96 @@ export function WorksheetLibrary({
             height="min(60vh, 36rem)"
             items={visible}
             renderPage={(pageItems) => (
-              <div className="space-y-2 pr-1">
-                {pageItems.map((item) => (
-                  <Card
-                    key={item.id}
-                    className={`min-w-0 space-y-2 p-3 ${selectedId === item.id ? 'border-brand-600 bg-brand-50' : ''}`}
-                  >
-                    <Button
-                      variant="ghost"
-                      aria-pressed={selectedId === item.id}
-                      className="h-auto w-full justify-start whitespace-normal px-0 py-0 text-left text-sm font-semibold text-slate-900 hover:bg-transparent"
-                      onClick={() => onSelect?.(item)}
+              <Table aria-label="Danh sách worksheet dạng bảng">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Bài tập</TableHead>
+                    <TableHead>Nhóm kỹ năng</TableHead>
+                    <TableHead>Giai đoạn</TableHead>
+                    <TableHead>Nguồn</TableHead>
+                    <TableHead>Phạm vi</TableHead>
+                    <TableHead className="text-right">Thao tác</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pageItems.map((item) => (
+                    <TableRow
+                      key={item.id}
+                      data-state={selectedId === item.id ? 'selected' : undefined}
+                      className={selectedId === item.id ? 'bg-brand-50' : undefined}
                     >
-                      {item.title}
-                    </Button>
-                    <p className="text-xs text-slate-600">{item.description}</p>
-                    {item.source && (
-                      <p className="text-xs text-slate-500" aria-label="Nguồn trích dẫn">
-                        Nguồn: {item.source}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="outline">
-                        {HANDOUT_CATEGORIES[item.category] || item.category}
-                      </Badge>
-                      {item.phase && (
+                      <TableCell className="min-w-56 align-top">
+                        <Button
+                          variant="ghost"
+                          aria-pressed={selectedId === item.id}
+                          className="h-auto w-full justify-start whitespace-normal px-0 py-0 text-left text-sm font-semibold text-slate-900 hover:bg-transparent"
+                          onClick={() => {
+                            setPreview(normalizeCatalogHandout(item))
+                            setAnswers({})
+                            copyMutation.reset()
+                          }}
+                        >
+                          {withoutBookPages(item.title)}
+                        </Button>
+                        {item.description && (
+                          <p className="mt-1 text-xs font-normal text-slate-600">
+                            {withoutBookPages(item.description)}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell className="align-top">
                         <Badge variant="outline">
-                          {HANDOUT_PHASES[item.phase] || item.phase}
+                          {HANDOUT_CATEGORIES[item.category] || item.category}
                         </Badge>
-                      )}
-                      <Badge variant={item.scope === 'personal' ? 'info' : 'brand'}>
-                        {item.scope === 'personal' ? 'Bản cá nhân' : 'Mẫu dùng chung'}
-                      </Badge>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setPreview(item)
-                        setAnswers({})
-                        copyMutation.reset()
-                      }}
-                      aria-label={`Xem trước / làm thử: ${item.title}`}
-                    >
-                      Xem trước / làm thử
-                    </Button>
-                  </Card>
-                ))}
-                {!pageItems.length && (
-                  <p className="py-6 text-sm text-slate-500">
-                    Không có bài tập phù hợp với bộ lọc hiện tại.
-                  </p>
-                )}
-              </div>
+                      </TableCell>
+                      <TableCell className="align-top">
+                        {item.phase ? (
+                          <Badge variant="outline">
+                            {HANDOUT_PHASES[item.phase] || item.phase}
+                          </Badge>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="min-w-48 align-top text-xs text-slate-500">
+                        {item.source ? (
+                          <span aria-label="Nguồn trích dẫn">
+                            Nguồn: {withoutBookPages(item.source)}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Chưa ghi nguồn</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="align-top">
+                        <Badge variant={item.scope === 'personal' ? 'info' : 'brand'}>
+                          {item.scope === 'personal' ? 'Bản cá nhân' : 'Mẫu dùng chung'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right align-top">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setPreview(normalizeCatalogHandout(item))
+                            setAnswers({})
+                            copyMutation.reset()
+                          }}
+                          aria-label={`Xem trước / làm thử: ${withoutBookPages(item.title)}`}
+                        >
+                          Xem trước / làm thử
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {!pageItems.length && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="py-6 text-center text-sm text-slate-500">
+                        Không có bài tập phù hợp với bộ lọc hiện tại.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             )}
           />
         </>

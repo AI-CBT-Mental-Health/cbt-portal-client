@@ -7,6 +7,9 @@
  * Record 7 cột, ABC, SOLVED…) — bệnh nhân điền từng ô theo schema của
  * giáo trình, tham vấn viên xem lại. Module này giữ:
  *
+ * 0. `withoutBookPages` được áp lên tiêu đề/mô tả/nguồn khi dựng snapshot:
+ *    số trang in của sách không có nghĩa với người dùng, và snapshot cũ lưu
+ *    trong DB vẫn có thể còn số trang.
  * 1. `buildWorksheetSnapshot(handout)` — dựng ảnh chụp (snapshot) của
  *    worksheet được chọn, mang theo **provenance**: `handoutId` + `source` +
  *    `catalogVersion`.
@@ -22,6 +25,8 @@
  * rơi vào schema khác. Vì vậy bài giao lưu kèm snapshot, và BE validate bài
  * nộp theo đúng snapshot đó.
  */
+
+import { withoutBookPages } from './bookDisplay'
 
 /**
  * @typedef {object} WorksheetField
@@ -99,6 +104,7 @@ function normalizeField(raw) {
     placeholder: typeof raw.placeholder === 'string' ? raw.placeholder : undefined,
     min: typeof raw.min === 'number' ? raw.min : undefined,
     max: typeof raw.max === 'number' ? raw.max : undefined,
+    style: raw.style && typeof raw.style === 'object' ? raw.style : undefined,
   }
 }
 
@@ -124,20 +130,47 @@ function readFields(raw) {
 }
 
 function cloneWorksheetLayout(layout) {
-  if (
-    !layout ||
-    typeof layout !== 'object' ||
-    layout.type !== 'table' ||
-    !Array.isArray(layout.columns)
-  )
+  if (!layout || typeof layout !== 'object' || layout.type !== 'table') return null
+  /**
+   * Ô của bảng: id field (chuỗi), `null` (ô trống) hoặc `{ text, style? }`
+   * (chữ in sẵn của sách, có thể có định dạng). Chỉ giữ đúng các dạng này —
+   * dữ liệu lạ thành `null`.
+   */
+  const cloneCell = (cell) => {
+    if (typeof cell === 'string' && cell) return cell
+    if (cell && typeof cell === 'object' && typeof cell.text === 'string') {
+      const style = cell.style && typeof cell.style === 'object' ? { ...cell.style } : null
+      if (cell.text.trim() === '' && !style) return null
+      return style ? { text: cell.text, style } : { text: cell.text }
+    }
     return null
-  return {
-    type: 'table',
-    columns: layout.columns.map(({ id, label }) => ({ id, label })),
-    ...(Array.isArray(layout.rows)
-      ? { rows: layout.rows.map(({ id, label }) => ({ id, label })) }
-      : {}),
   }
+  const cloneTable = (table, index) => {
+    if (!table || !Array.isArray(table.columns) || !table.columns.length) return null
+    const columns = table.columns.map(({ id, label }) => ({ id, label }))
+    const rows = (Array.isArray(table.rows) ? table.rows : []).map((row, rowIndex) => ({
+      id: row?.id || `row-${rowIndex + 1}`,
+      label: row?.label || '',
+      cells: Array.isArray(row?.cells)
+        ? row.cells.map(cloneCell)
+        : columns.map((column) => (rowIndex === 0 ? column.id : null)),
+    }))
+    return {
+      id: table.id || `table-${index + 1}`,
+      title: typeof table.title === 'string' ? table.title : '',
+      columns,
+      rows,
+    }
+  }
+  if (Array.isArray(layout.tables) && layout.tables.length) {
+    const tables = layout.tables.map(cloneTable).filter(Boolean)
+    return tables.length ? { type: 'table', tables } : null
+  }
+  const table = cloneTable(
+    { id: 'table-1', title: layout.title, columns: layout.columns, rows: layout.rows },
+    0,
+  )
+  return table ? { type: 'table', tables: [table] } : null
 }
 
 /**
@@ -150,15 +183,20 @@ export function buildWorksheetSnapshot(handout) {
   if (!handout?.id || !handout?.title) return null
   const fields = readFields(handout.fields).map(normalizeField).filter(Boolean)
   if (!fields.length) return null
+  const layout = cloneWorksheetLayout(handout.layout)
   return {
     handoutId: handout.id,
-    title: handout.title,
+    title: withoutBookPages(handout.title),
     category: handout.category ?? null,
     duration: handout.duration ?? null,
-    source: handout.source ?? null,
-    description: handout.description ?? null,
+    source: handout.source ? withoutBookPages(handout.source) : null,
+    description: handout.description ? withoutBookPages(handout.description) : null,
     catalogVersion: typeof handout.version === 'number' ? handout.version : undefined,
-    layout: cloneWorksheetLayout(handout.layout),
+    layout: layout && {
+      ...layout,
+      // Snapshot cũ trong DB có thể còn số trang in ở tiêu đề bảng — dọn khi đọc.
+      tables: layout.tables.map((table) => ({ ...table, title: withoutBookPages(table.title) })),
+    },
     fields,
   }
 }

@@ -95,6 +95,10 @@ function open(path) {
             path="/therapist/clients/:clientId/courses/:courseId/workspace"
             element={<TherapyLearningPage workspace />}
           />
+          <Route
+            path="/therapist/clients/:clientId/courses/:courseId/assignments/new"
+            element={<p>Trang soạn bài tập</p>}
+          />
           <Route path="/therapist/clients/:clientId" element={<TherapyLearningPage />} />
           <Route
             path="/therapist/clients/:clientId/courses/:courseId"
@@ -313,12 +317,13 @@ describe('client therapy learning journey', () => {
       program.appointments = []
     }
   })
-  it('opens assignment composition in a dialog', () => {
+  it('opens assignment composition on a dedicated page, not a dialog', () => {
     open('/therapist/clients/c1/courses/depression?sessionNumber=1')
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     fireEvent.click(screen.getByRole('button', { name: 'Giao bài tập' }))
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Giao bài tập · Buổi 1' })).toBeTruthy()
+    // Soạn bài tập là route riêng — không còn popup nào được mở.
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('Trang soạn bài tập')).toBeTruthy()
   })
   it('shows an unscheduled session with no communication room', () => {
     open('/therapist/clients/c1/courses/depression?sessionNumber=1')

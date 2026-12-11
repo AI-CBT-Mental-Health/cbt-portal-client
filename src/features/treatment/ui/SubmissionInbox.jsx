@@ -140,7 +140,7 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
     ...new Set(submissions.map((item) => item.sessionNumber).filter((number) => number != null)),
   ].sort((a, b) => a - b)
 
-  const detail = (
+  const detail = selected && (
     <div className="min-w-0 space-y-3">
       {selected && (
         <nav aria-label="Chuyển bài nộp" className="flex items-center justify-between gap-2">
@@ -165,25 +165,17 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
           </Button>
         </nav>
       )}
-      {selected ? (
-        <VersionedSubmissionReview
-          key={selected.id}
-          exerciseId={selected.id}
-          legacy={
-            <SubmissionDetail
-              submission={selected}
-              onSave={saveGrade}
-              isSaving={gradeMutation.isPending}
-            />
-          }
-        />
-      ) : (
-        <Card>
-          <CardContent className="p-12 text-center text-[var(--color-muted)]">
-            Chọn bài nộp để xem chi tiết
-          </CardContent>
-        </Card>
-      )}
+      <VersionedSubmissionReview
+        key={selected.id}
+        exerciseId={selected.id}
+        legacy={
+          <SubmissionDetail
+            submission={selected}
+            onSave={saveGrade}
+            isSaving={gradeMutation.isPending}
+          />
+        }
+      />
     </div>
   )
 
@@ -193,7 +185,9 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
         <Card>
           <CardContent className="p-8 text-center text-[var(--color-muted)]">
             <Inbox className="mx-auto h-12 w-12 opacity-30" aria-hidden="true" />
-            <p className="mt-2">Không có bài cần chấm</p>
+            <p role="status" className="mt-2">
+              Không có bài cần chấm
+            </p>
           </CardContent>
         </Card>
       ) : (
@@ -249,9 +243,14 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
   )
 
   const layout = (
-    <div className="grid items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div
+      className={cn(
+        'grid items-start gap-4',
+        filtered.length > 0 && 'xl:grid-cols-[220px_minmax(0,1fr)]',
+      )}
+    >
       {list}
-      {detail}
+      {filtered.length > 0 && detail}
     </div>
   )
 

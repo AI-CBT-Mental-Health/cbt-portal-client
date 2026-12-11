@@ -91,6 +91,65 @@ describe('chấm bài theo phiên bản — báo cáo qua toast SweetAlert2', ()
     expect(screen.getByLabelText('Nội dung / 50')).toBeInTheDocument()
     expect(screen.getByText(/không thể hiện mức hồi phục lâm sàng/i)).toBeInTheDocument()
   })
+
+  it('hiện lại bảng worksheet thân chủ đã điền, không chỉ HTML rỗng', async () => {
+    apiFetch.mockResolvedValue({
+      ...work,
+      assignment: {
+        title: 'Đánh giá tâm trạng',
+        worksheetSnapshot: {
+          handoutId: 'rating-moods',
+          title: 'Đánh giá tâm trạng (Rating Moods)',
+          fields: [
+            { id: 'event1', label: '1. Sự kiện', type: 'textarea', required: true },
+            { id: 'mood1', label: 'Tâm trạng sự kiện 1 (0–100)', type: 'number', required: true },
+          ],
+          layout: {
+            type: 'table',
+            tables: [
+              {
+                id: 'rating-events',
+                title: 'Đánh giá tâm trạng (tr.158)',
+                columns: [
+                  { id: 'rating-events-col-1', label: 'Sự kiện' },
+                  { id: 'rating-events-col-2', label: 'Tâm trạng (0–100)' },
+                ],
+                rows: [
+                  {
+                    id: 'rating-events-row-1',
+                    label: '',
+                    cells: ['event1', 'mood1'],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+      versions: [
+        {
+          id: 'v1',
+          version: 1,
+          submittedAt: '2026-12-01T09:00:00Z',
+          answer: {
+            worksheetRows: [
+              { fieldId: 'event1', value: 'Bị bạn thân phớt lờ' },
+              { fieldId: 'mood1', value: '70' },
+            ],
+            attachments: [],
+          },
+          review: null,
+        },
+      ],
+    })
+    show()
+    // Câu trả lời hiện trong đúng ô của bảng, không đổ thành danh sách nhãn.
+    expect(await screen.findByText('Bị bạn thân phớt lờ')).toBeInTheDocument()
+    expect(
+      screen.getByRole('table', { name: /Đánh giá tâm trạng \(tr\.158\)/ }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Sự kiện' })).toBeInTheDocument()
+  })
 })
 
 describe('VersionedSubmissionReview layout', () => {

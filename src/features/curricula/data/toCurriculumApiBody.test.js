@@ -40,6 +40,8 @@ describe('toCurriculumApiBody — giáo án + tài liệu', () => {
         mime: uploaded.mime,
         size: uploaded.size,
         publicId: uploaded.publicId,
+        // BE cho phép ghi chú hướng dẫn cho từng tài liệu; luôn gửi chuỗi.
+        instructions: '',
       },
     ])
   })

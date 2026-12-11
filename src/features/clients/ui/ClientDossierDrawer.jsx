@@ -126,7 +126,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
           </Button>
           <Button variant="tinted" size="sm" asChild>
             <Link to="/therapist/assignments" onClick={onClose}>
-              <FileQuestion aria-hidden="true" /> Giao bài tập
+              <FileQuestion aria-hidden="true" /> Bài tập & chấm điểm
             </Link>
           </Button>
           <Button
@@ -234,7 +234,7 @@ export function ClientDossierDrawer({ client, open, onClose, sessions, assignmen
         {/* Bài tập đã giao */}
         <Section title="Bài tập & quiz" icon={<FileQuestion className="h-4 w-4" />}>
           {d.assignments.length === 0 ? (
-            <Empty>Chưa giao bài nào. Bấm “Giao bài tập” ở cuối panel để bắt đầu.</Empty>
+            <Empty>Chưa có bài nào được giao.</Empty>
           ) : (
             <ul className="space-y-1.5">
               {d.assignments.map((a) => {

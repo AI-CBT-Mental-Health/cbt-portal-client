@@ -25,7 +25,7 @@ describe('static exercise library', () => {
     fireEvent.change(screen.getByLabelText('Tìm bài tập'), { target: { value: '7 cột' } })
     expect(screen.getAllByRole('button', { name: /Xem trước \/ làm thử:/ })).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: /Xem trước \/ làm thử:/ }))
-    const input = screen.getByLabelText(/Tình huống/)
+    const input = screen.getByLabelText(/Điều gì thực sự đã xảy ra/)
     fireEvent.change(input, { target: { value: 'Nội dung thử' } })
     expect(input).toHaveValue('Nội dung thử')
     fireEvent.click(screen.getByRole('button', { name: 'Xóa nội dung thử' }))

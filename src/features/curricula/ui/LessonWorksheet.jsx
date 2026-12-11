@@ -110,7 +110,9 @@ export function LessonWorksheet({ exercise }) {
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-700">
           <FileText size={16} /> {snapshot ? 'Bài tập có cấu trúc' : 'Bài tập nộp tệp'}
         </p>
-        <h3 className="mt-3 text-2xl font-semibold text-slate-900">{exercise.title}</h3>
+        <h3 className="mt-3 text-2xl font-semibold text-slate-900">
+          {withoutBookPages(exercise.title)}
+        </h3>
         {snapshot?.source && (
           <p className="mt-2 text-xs text-slate-500">Nguồn: {withoutBookPages(snapshot.source)}</p>
         )}
@@ -124,10 +126,11 @@ export function LessonWorksheet({ exercise }) {
         <section aria-label="Hướng dẫn làm bài">
           <h4 className="text-base font-semibold">1. Đọc hướng dẫn</h4>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">
-            {exercise.description ||
-              (snapshot
+            {exercise.description
+              ? withoutBookPages(exercise.description)
+              : snapshot
                 ? 'Điền các ô theo hướng dẫn trong buổi trị liệu. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.'
-                : 'Thực hiện bài tập theo hướng dẫn trong buổi trị liệu. Lưu kết quả thành tài liệu, ảnh hoặc video rồi tải lên bên dưới. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.')}
+                : 'Thực hiện bài tập theo hướng dẫn trong buổi trị liệu. Lưu kết quả thành tài liệu, ảnh hoặc video rồi tải lên bên dưới. Nếu chưa rõ yêu cầu, hãy nhắn tham vấn viên trước khi làm.'}
           </p>
         </section>
         <AssignmentMaterials materials={exercise.materials || []} />

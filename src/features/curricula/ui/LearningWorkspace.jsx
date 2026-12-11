@@ -12,16 +12,11 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { useCbtReference } from '../data/useCbtReference'
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
-import { relatedWorksheetIds } from '../domain/relatedWorksheets'
-import { buildWorksheetSnapshot } from '../domain/worksheetAssignment'
 
-import { AssignedExerciseActions } from './AssignedExerciseActions'
-import { AssignmentRubricEditor } from './AssignmentRubricEditor'
 import { CourseIntroduction } from './CourseIntroduction'
 import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
@@ -29,6 +24,7 @@ import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonMaterials } from './LessonMaterials'
 import { LessonWorksheet } from './LessonWorksheet'
 import { CancellationInfo } from './ProgramCatalog'
+import { SessionAssignments } from './SessionAssignments'
 
 import { CourseEditorModal } from '@/components/curriculum/course-editor-modal'
 import { SessionModuleList } from '@/components/curriculum/session-module-select'
@@ -36,7 +32,6 @@ import {
   Button,
   Checkbox,
   Input,
-  Label,
   Textarea,
   Dialog,
   DialogContent,
@@ -49,17 +44,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui'
-import { DatePicker } from '@/components/ui/date-picker'
-import { FileUpload } from '@/components/ui/file-upload'
 import { Progress } from '@/components/ui/progress'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 import { useCreateThread } from '@/features/chat/data/useChatSocket'
-import { useHandouts } from '@/features/handouts/data/useHandouts'
-import { WorksheetLibrary } from '@/features/handouts/ui/WorksheetLibrary'
-import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { AppointmentResponse } from '@/features/schedule/ui/AppointmentResponse'
-import { SubmissionInbox } from '@/features/treatment/ui/SubmissionInbox'
 import { useAuthStore } from '@/stores/authStore'
 
 export function LearningWorkspace({
@@ -98,34 +87,8 @@ export function LearningWorkspace({
         : 'content',
   )
 
-  const [composing, setComposing] = useState(false)
-  const [dueDate, setDueDate] = useState('')
-  const [allowLateSubmission, setAllowLateSubmission] = useState(false)
-  const [assignmentError, setAssignmentError] = useState('')
-  const [worksheetTitle, setWorksheetTitle] = useState('')
-  const [worksheetDescription, setWorksheetDescription] = useState('')
-  const [worksheetRubric, setWorksheetRubric] = useState([])
-  const [worksheetMaterials, setWorksheetMaterials] = useState([])
-  const [materialsUploading, setMaterialsUploading] = useState(false)
-  const [assigning, setAssigning] = useState(false)
-  /**
-   * Worksheet giáo trình đã chọn — giữ **id** để tra lại đúng handout trong
-   * catalog, không khớp theo tiêu đề (tiêu đề có thể trùng hoặc bị sửa).
-   */
-  const [selectedHandoutId, setSelectedHandoutId] = useState('')
-  const handouts = useHandouts()
-  const reference = useCbtReference()
-  const [showAllWorksheets, setShowAllWorksheets] = useState(false)
-  const catalog = handouts.data?.handouts || []
-  const relatedIds = relatedWorksheetIds(reference.data, curriculum, number)
-  const relatedHandouts = catalog.filter((handout) => relatedIds.includes(handout.id))
-  const visibleHandouts = showAllWorksheets ? catalog : relatedHandouts
-  const selectedHandout = catalog.find((h) => h.id === selectedHandoutId) || null
-  const worksheetSnapshot = useMemo(
-    () => (selectedHandout ? buildWorksheetSnapshot(selectedHandout) : null),
-    [selectedHandout],
-  )
-
+  // Soạn bài tập là một route riêng (`AssignmentComposerPage`), không còn popup
+  // — nên component này chỉ cần điều hướng, không giữ state của composer.
   const cache = useQueryClient()
   const [editing, setEditing] = useState(false)
   const [editingLesson, setEditingLesson] = useState(null)
@@ -161,6 +124,19 @@ export function LearningWorkspace({
   const appointment = scheduled.find((s) => s.id === appointmentId) || scheduled[0]
   const canEdit = therapist && curriculum.authorCounselorId === user?.id
   const sessionAssignments = assignments.filter((a) => scheduled.some((s) => s.id === a.sessionId))
+
+  /**
+   * Soạn bài tập là một **route riêng** (`AssignmentComposerPage`), không phải
+   * popup: bảng 7 cột cần chỗ rộng, và URL giúp tải lại/chia sẻ không mất dữ
+   * liệu đang soạn. Component này chỉ điều hướng sang trang đó.
+   */
+  const openAssignmentComposer = () => {
+    const params = new URLSearchParams({ sessionNumber: String(lesson?.number ?? '') })
+    if (appointment?.id) params.set('appointmentId', appointment.id)
+    navigate(
+      `${base}/courses/${encodeURIComponent(curriculum.id)}/assignments/new?${params.toString()}`,
+    )
+  }
 
   async function saveLessons(next) {
     setLessonError('')
@@ -200,8 +176,6 @@ export function LearningWorkspace({
     navigate(
       `${base}/courses/${encodeURIComponent(curriculum.id)}/workspace?sessionNumber=${sessionNumber}`,
     )
-
-    setComposing(false)
     setAppointmentId(null)
   }
   const openOverview = () => setSearchParams({})
@@ -778,234 +752,15 @@ export function LearningWorkspace({
                         )}
                       </section>
                     ) : tab === 'assignments' ? (
-                      <section className="space-y-3 cbt-surface p-6">
-                        <h3 className="font-semibold">Bài tập & chấm điểm của buổi</h3>
-                        {therapist && (
-                          <SubmissionInbox
-                            key={`${curriculum.id}-${lesson.number}`}
-                            clientId={client.id}
-                            exerciseIds={sessionAssignments.map((a) => a.id)}
-                          />
-                        )}
-
-                        {assignments.some((a) => scheduled.some((s) => s.id === a.sessionId)) ? (
-                          <ScrollView
-                            label="Danh sách bài tập đã giao trong buổi"
-                            height="min(36vh, 360px)"
-                            className="min-w-0"
-                            items={assignments.filter((a) =>
-                              scheduled.some((s) => s.id === a.sessionId),
-                            )}
-                            renderPage={(sessionExercises) => (
-                              <div className="space-y-2">
-                                {sessionExercises.map((a) => (
-                                  <div key={a.id} className="rounded-xl bg-slate-50 p-4">
-                                    <p className="font-medium">{a.title}</p>
-                                    <p className="mt-1 text-sm text-slate-500">
-                                      {a.gradeScore != null
-                                        ? `${a.gradeScore}%`
-                                        : a.status === 'submitted'
-                                          ? 'Đã nộp'
-                                          : 'Chờ hoàn thành'}
-                                      {a.dueDate ? ` · Hạn ${a.dueDate}` : ''}
-                                    </p>
-                                    {therapist && (
-                                      <div className="mt-3">
-                                        <AssignedExerciseActions exercise={a} />
-                                      </div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          />
-                        ) : (
-                          <p className="text-sm text-slate-500">Chưa giao bài cho buổi này.</p>
-                        )}
-                        {therapist && (
-                          <div className="space-y-4 border-t pt-4">
-                            <Button variant="brand" onClick={() => setComposing(true)}>
-                              Giao bài tập
-                            </Button>
-                            <Dialog
-                              open={composing}
-                              onOpenChange={(open) => {
-                                if (!assigning) setComposing(open)
-                              }}
-                            >
-                              <DialogContent className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col overflow-hidden sm:max-w-4xl">
-                                <DialogHeader>
-                                  <DialogTitle>Giao bài tập · Buổi {lesson.number}</DialogTitle>
-                                  <DialogDescription>
-                                    Viết hướng dẫn và giao bài nộp tệp cho{' '}
-                                    {client.nickname || 'khách hàng'}.
-                                  </DialogDescription>
-                                </DialogHeader>
-                                <div className="block text-sm font-medium">
-                                  Hạn nộp (để trống nếu không giới hạn)
-                                  <DatePicker
-                                    value={dueDate}
-                                    onChange={setDueDate}
-                                    label="Chọn hạn nộp"
-                                  />
-                                </div>
-                                <label className="flex items-center gap-2 text-sm">
-                                  <Checkbox
-                                    checked={allowLateSubmission}
-                                    onCheckedChange={(checked) =>
-                                      setAllowLateSubmission(checked === true)
-                                    }
-                                  />{' '}
-                                  Cho phép nộp trễ
-                                </label>
-                                {assignmentError && (
-                                  <p role="alert" className="text-sm text-red-600">
-                                    {assignmentError}
-                                  </p>
-                                )}
-                                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl border p-4">
-                                  <h4 className="font-semibold">Yêu cầu bài nộp</h4>
-                                  <p className="text-sm text-slate-500">
-                                    Chọn worksheet có cấu trúc trong catalog giáo trình, hoặc tự
-                                    viết bài nộp tệp. Hạn nộp tính đến 23:59 ngày đã chọn (giờ Việt
-                                    Nam).
-                                  </p>
-                                  {/* Store the selected worksheet snapshot with the assignment. */}
-                                  <div className="space-y-2">
-                                    <p className="text-sm font-medium">Worksheet giáo trình</p>
-                                    <Button
-                                      type="button"
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => setShowAllWorksheets((current) => !current)}
-                                    >
-                                      {showAllWorksheets
-                                        ? 'Chỉ xem bài liên quan đến buổi này'
-                                        : 'Xem toàn bộ kho bài tập'}
-                                    </Button>
-                                    {!showAllWorksheets && relatedHandouts.length === 0 && (
-                                      <p className="text-sm text-slate-500">
-                                        Chưa có liên kết worksheet cho buổi này. Bạn có thể mở toàn
-                                        bộ kho hoặc giao bài tùy chỉnh.
-                                      </p>
-                                    )}
-                                    <WorksheetLibrary
-                                      items={visibleHandouts}
-                                      selectedId={selectedHandoutId}
-                                      isLoading={handouts.isLoading}
-                                      error={handouts.error}
-                                      onRetry={handouts.refetch}
-                                      onSelect={(handout) => {
-                                        setSelectedHandoutId(handout.id)
-                                        setWorksheetTitle(handout.title)
-                                        setWorksheetDescription(handout.description || '')
-                                      }}
-                                    />
-                                    {selectedHandoutId && (
-                                      <Button
-                                        variant="link"
-                                        size="sm"
-                                        className="justify-start px-0 text-sm text-slate-600"
-                                        onClick={() => setSelectedHandoutId('')}
-                                      >
-                                        Bỏ chọn worksheet — giao bài tự do
-                                      </Button>
-                                    )}
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="flex items-center gap-1">
-                                      <Label htmlFor="worksheet-title">Tên bài tập</Label>
-                                      <span className="text-rose-600" aria-hidden="true">
-                                        *
-                                      </span>
-                                    </div>
-                                    <Input
-                                      id="worksheet-title"
-                                      maxLength={500}
-                                      required
-                                      aria-required="true"
-                                      value={worksheetTitle}
-                                      onChange={(e) => setWorksheetTitle(e.target.value)}
-                                    />
-                                  </div>
-                                  <div className="space-y-1">
-                                    <Label htmlFor="worksheet-description">
-                                      Hướng dẫn làm bài
-                                    </Label>
-                                    <Textarea
-                                      id="worksheet-description"
-                                      maxLength={2000}
-                                      className="min-h-24"
-                                      value={worksheetDescription}
-                                      onChange={(e) => setWorksheetDescription(e.target.value)}
-                                    />
-                                  </div>
-                                  <FileUpload
-                                    scope="handouts"
-                                    label="Tài liệu bài tập"
-                                    hint="Word, PowerPoint, Excel, PDF, ảnh hoặc video; tối đa 20 tệp, 50 MB mỗi tệp."
-                                    maxSizeMb={50}
-                                    editableName
-                                    value={worksheetMaterials}
-                                    onBusy={setMaterialsUploading}
-                                    onChange={(items) => setWorksheetMaterials(items.slice(0, 20))}
-                                  />
-                                  <AssignmentRubricEditor
-                                    value={worksheetRubric}
-                                    onChange={setWorksheetRubric}
-                                  />
-                                  <Button
-                                    disabled={
-                                      materialsUploading ||
-                                      !worksheetTitle.trim() ||
-                                      !appointment ||
-                                      assigning ||
-                                      worksheetRubric.some((c) => !c.label.trim())
-                                    }
-                                    onClick={async () => {
-                                      setAssigning(true)
-                                      setAssignmentError('')
-                                      try {
-                                        await apiFetch('/exercises', {
-                                          method: 'POST',
-                                          body: {
-                                            clientId: client.id,
-                                            title: worksheetTitle,
-                                            description: worksheetDescription,
-                                            rubric: worksheetRubric,
-                                            materials: worksheetMaterials,
-                                            sessionId: appointment.id,
-                                            dueDate: dueDate ? dueDate.slice(0, 10) : null,
-                                            allowLateSubmission,
-                                            ...(worksheetSnapshot ? { worksheetSnapshot } : {}),
-                                          },
-                                        })
-                                        await cache.invalidateQueries({ queryKey: ['learning'] })
-                                        setComposing(false)
-                                        setWorksheetTitle('')
-                                        setWorksheetDescription('')
-                                        setWorksheetRubric([])
-                                        setWorksheetMaterials([])
-                                        setSelectedHandoutId('')
-                                      } catch (error) {
-                                        setAssignmentError(error.message)
-                                      } finally {
-                                        setAssigning(false)
-                                      }
-                                    }}
-                                  >
-                                    {assigning ? 'Đang giao…' : 'Giao bài tập'}
-                                  </Button>
-                                  {!appointment && (
-                                    <p className="text-sm text-slate-500">
-                                      Tạo lịch hẹn của buổi trước khi giao bài tập.
-                                    </p>
-                                  )}
-                                </div>
-                              </DialogContent>
-                            </Dialog>
-                          </div>
-                        )}
+                      <section className="min-w-0">
+                        <SessionAssignments
+                          key={`${curriculum.id}-${lesson.number}`}
+                          assignments={sessionAssignments}
+                          therapist={therapist}
+                          clientId={client.id}
+                          sessionNumber={lesson.number}
+                          onAssign={openAssignmentComposer}
+                        />
                       </section>
                     ) : null}
                   </>

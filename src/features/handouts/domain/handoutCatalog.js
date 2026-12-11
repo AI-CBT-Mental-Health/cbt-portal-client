@@ -1,3 +1,5 @@
+import { STATIC_HANDOUTS } from '../data/staticHandouts'
+
 /**
  * @file Normalise handout catalog rows returned by `GET /handout-catalog`.
  *
@@ -48,12 +50,62 @@ export function parseFieldsPayload(raw) {
  * @param {object|null|undefined} handout
  * @returns {object|null|undefined}
  */
+/**
+ * Chuẩn hoá 1 field thô từ catalog/seed cũ về `{ id, label, type, ... }`.
+ *
+ * Dữ liệu seed cũ dùng `key` thay vì `id` và có thể là chuỗi trần — cả hai
+ * đều phải thành field có `id` ổn định, nếu không preview mất ô nhập.
+ */
+export function normalizeCatalogField(raw, index = 0) {
+  if (typeof raw === 'string' && raw.trim()) {
+    return { id: `field-${index + 1}`, label: raw.trim(), type: 'textarea' }
+  }
+  if (!raw || typeof raw !== 'object') return raw
+  const id = raw.id || raw.key
+  if (typeof id !== 'string' || !id) return raw
+  return { ...raw, id }
+}
+
+/** Field ids that table cells point to (per-cell fields of multi-row tables). */
+export function tableCellFieldIds(table) {
+  return (table?.rows || []).flatMap((row) =>
+    Array.isArray(row?.cells) ? row.cells.filter((cell) => typeof cell === 'string' && cell) : [],
+  )
+}
+
+/** Mọi field id một bảng sở hữu: id cột (dữ liệu cũ) + field trong từng ô. */
+export function tableFieldIds(table) {
+  return new Set([
+    ...(table?.columns || []).map((column) => column?.id).filter(Boolean),
+    ...tableCellFieldIds(table),
+  ])
+}
+
+export function assignmentHandouts(items = []) {
+  const personal = items.map(normalizeCatalogHandout).filter((item) => {
+    if (item?.scope !== 'personal' || STATIC_HANDOUTS.some((source) => source.id === item.id))
+      return false
+    const fields = new Set((item.fields || []).map((field) => field?.id).filter(Boolean))
+    const tables = layoutTables(item.layout)
+    return (
+      tables.length > 0 &&
+      tables.every((table) => {
+        const cells = table.rows.length
+          ? tableCellFieldIds(table)
+          : table.columns.map((column) => column.id)
+        return table.columns.length > 0 && cells.length > 0 && cells.every((id) => fields.has(id))
+      })
+    )
+  })
+  return [...STATIC_HANDOUTS, ...personal]
+}
+
 export function normalizeCatalogHandout(handout) {
   if (!handout || typeof handout !== 'object') return handout
   const parsed = parseFieldsPayload(handout.fields)
   return {
     ...handout,
-    fields: parsed.fields,
+    fields: parsed.fields.map((field, index) => normalizeCatalogField(field, index)),
     layout: handout.layout ?? parsed.layout ?? null,
   }
 }
@@ -74,7 +126,15 @@ export function layoutTables(layout) {
       id: table?.id || `table-${index + 1}`,
       title: table?.title || '',
       columns: Array.isArray(table?.columns) ? table.columns : [],
-      rows: Array.isArray(table?.rows) ? table.rows : [],
+      rows: (Array.isArray(table?.rows) ? table.rows : []).map((row, rowIndex) => ({
+        id: row?.id || `row-${rowIndex + 1}`,
+        label: row?.label || '',
+        // Giữ `cells` — đây là nơi field của từng ô (bảng nhiều dòng) nằm.
+        // Thiếu `cells` (dữ liệu cũ): dòng đầu dùng field của cột, dòng sau trống.
+        cells: Array.isArray(row?.cells)
+          ? row.cells
+          : (table.columns || []).map((column) => (rowIndex === 0 ? column?.id : null)),
+      })),
     }))
   }
   if (Array.isArray(layout.columns)) {
@@ -83,7 +143,13 @@ export function layoutTables(layout) {
         id: 'table-1',
         title: typeof layout.title === 'string' ? layout.title : '',
         columns: layout.columns,
-        rows: Array.isArray(layout.rows) ? layout.rows : [],
+        rows: (Array.isArray(layout.rows) ? layout.rows : []).map((row, rowIndex) => ({
+          id: row?.id || `row-${rowIndex + 1}`,
+          label: row?.label || '',
+          cells: Array.isArray(row?.cells)
+            ? row.cells
+            : layout.columns.map((column) => (rowIndex === 0 ? column?.id : null)),
+        })),
       },
     ]
   }
@@ -105,9 +171,13 @@ export function toWorksheetLayout(layout) {
   if (!table || table.columns.length === 0) return null
   return {
     type: 'table',
-    columns: table.columns.map(({ id, label }) => ({ id, label })),
-    ...(table.rows.length
-      ? { rows: table.rows.map(({ id, label }) => ({ id, label })) }
-      : {}),
+    tables: [
+      {
+        id: table.id,
+        title: table.title,
+        columns: table.columns.map(({ id, label }) => ({ id, label })),
+        rows: table.rows.map(({ id, label, cells }) => ({ id, label, cells })),
+      },
+    ],
   }
 }

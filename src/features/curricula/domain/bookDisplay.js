@@ -20,17 +20,23 @@ export function remarkBookLineBreaks() {
   }
 }
 
-// Hide print pagination in the UI while retaining citations in source records.
+/**
+ * Bỏ dấu trang in khỏi văn bản hiển thị.
+ *
+ * Người dùng làm việc với bài tập, không tra cứu số trang của bản in, nên mọi
+ * dạng `(tr. 158)`, `(tr.145, 147)`, `(tr.117–118, 152)` và `tr. 145` đều bị
+ * gỡ — cả dạng có dấu `*` in nghiêng của Markdown. Bản ghi nguồn gốc
+ * (`cbtReferenceCatalog`) vẫn giữ `printedPage` cho mục đích đối chiếu.
+ */
 export function withoutBookPages(text) {
   return (
     String(text || '')
-      // A leading ellipsis after a page marker continues the preceding paragraph.
-      .replace(
-        /\r?\n\s*\r?\n\*\(tr\.\s*\d+(?:\s*[–—-]\s*\d+)?\)\*\s*\r?\n\s*\r?\n(?:\.{3}|…)\s*/g,
-        ' ',
-      )
-      .replace(/\*?\(tr\.\s*\d+(?:\s*[–—-]\s*\d+)?(?:\s*—[^)]*)?\)\*?/gi, '')
-      .replace(/[,;·]?\s*tr\.\s*\d+(?:\s*[–—-]\s*\d+)?/gi, '')
+      // Dấu trang đứng riêng một đoạn, theo sau là dấu lược "..." nối tiếp đoạn trước.
+      .replace(/\r?\n\s*\r?\n\*?\(tr\.[^)]*\)\*?\s*\r?\n\s*\r?\n(?:\.{3}|…)\s*/g, ' ')
+      // Dấu trang trong ngoặc: (tr. 158), (tr.145, 147), (tr.117–118, 152).
+      .replace(/\s*\*?\(tr\.[^)]*\)\*?/gi, '')
+      // Dấu trang trần trong câu: "…, tr. 145", "…; tr. 7–8".
+      .replace(/[,;·]?\s*\btr\.\s*\d+(?:\s*[,–—-]\s*\d+)*/gi, '')
       .trim()
   )
 }

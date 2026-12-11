@@ -127,7 +127,7 @@ describe('SubmissionInbox layout', () => {
   it('hiển thị trạng thái rỗng rõ ràng', () => {
     show({ clientId: 'client', exerciseIds: [] })
     expect(screen.getByText('Không có bài cần chấm')).toBeVisible()
-    expect(screen.getByText('Chọn bài nộp để xem chi tiết')).toBeVisible()
+    expect(screen.queryByText('Chọn bài nộp để xem chi tiết')).not.toBeInTheDocument()
   })
 
   it('giữ nội dung đang nhập khi đổi tab', () => {

@@ -16,7 +16,9 @@ import {
 import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
+import { answersFromWorksheetRows } from '@/features/curricula/domain/worksheetAssignment'
 import { PrivateFileViewer } from '@/features/curricula/ui/SubmissionFiles'
+import { WorksheetForm } from '@/features/curricula/ui/WorksheetForm'
 
 /** Thông điệp thành công theo hành động chấm bài đã chọn. */
 const SAVED_MESSAGE = {
@@ -112,6 +114,7 @@ export function VersionedSubmissionReview({ exerciseId, legacy }) {
         version={current}
         rubric={work.data.rubric}
         files={work.data.files}
+        worksheetSnapshot={work.data.assignment?.worksheetSnapshot ?? null}
         readOnly={
           current.id !== latest.id || (!!current.review && current.review.action !== 'draft')
         }
@@ -120,7 +123,14 @@ export function VersionedSubmissionReview({ exerciseId, legacy }) {
   )
 }
 
-function ReviewEditor({ exerciseId, version, rubric = [], files = [], readOnly }) {
+function ReviewEditor({
+  exerciseId,
+  version,
+  rubric = [],
+  files = [],
+  worksheetSnapshot = null,
+  readOnly,
+}) {
   const cache = useQueryClient()
   const uid = useId()
   const answer = version.answer ?? {}
@@ -172,6 +182,17 @@ function ReviewEditor({ exerciseId, version, rubric = [], files = [], readOnly }
             __html: sanitizeArticleHtml(answer.html || answer.text || ''),
           }}
         />
+        {/* Bài nộp dạng bảng: tham vấn viên phải thấy đúng bảng thân chủ đã
+            điền, không phải HTML rỗng. Snapshot lấy từ assignment để bảng
+            khớp cấu trúc lúc giao (kể cả dòng/cột đã thêm). */}
+        {worksheetSnapshot && answer.worksheetRows?.length ? (
+          <WorksheetForm
+            snapshot={worksheetSnapshot}
+            answers={answersFromWorksheetRows(worksheetSnapshot, answer.worksheetRows)}
+            onChange={() => {}}
+            readOnly
+          />
+        ) : null}
         {attached.length > 0 && (
           <div className="space-y-1">
             <Label htmlFor={`${uid}-attachment`}>Tệp bài làm</Label>

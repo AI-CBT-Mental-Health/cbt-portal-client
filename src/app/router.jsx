@@ -5,6 +5,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
+import { AssignmentComposerPage } from '@/features/curricula/ui/AssignmentComposerPage'
 import { NotificationInboxPage } from '@/features/notification-preferences/ui/NotificationInboxPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
@@ -168,6 +169,11 @@ export const router = createBrowserRouter([
       {
         path: 'clients/:clientId/courses/:courseId/workspace',
         element: <TherapyLearningPage workspace />,
+      },
+      // Trang soạn bài tập của một buổi — route riêng thay cho popup.
+      {
+        path: 'clients/:clientId/courses/:courseId/assignments/new',
+        element: <AssignmentComposerPage />,
       },
       { path: 'schedule', element: <TherapistSchedulePage /> },
       { path: 'assignments', element: <TherapistLearningResourcesPage /> },

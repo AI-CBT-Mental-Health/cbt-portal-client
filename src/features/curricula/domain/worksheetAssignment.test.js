@@ -80,6 +80,63 @@ describe('buildWorksheetSnapshot', () => {
   it('survives a corrupt fields payload instead of throwing', () => {
     expect(buildWorksheetSnapshot({ id: 'x', title: 'X', fields: '{not json' })).toBeNull()
   })
+
+  it('keeps the cell style of fields and printed cells', () => {
+    const snapshot = buildWorksheetSnapshot({
+      id: 'styled',
+      title: 'Có định dạng',
+      fields: [
+        { id: 'situation', label: '(1) Tình huống', type: 'textarea', style: { bold: true } },
+      ],
+      layout: {
+        type: 'table',
+        tables: [
+          {
+            id: 'table-1',
+            title: 'Bảng',
+            columns: [
+              { id: 'col-1', label: 'A' },
+              { id: 'col-2', label: 'B' },
+            ],
+            rows: [
+              {
+                id: 'row-1',
+                label: '',
+                cells: ['situation', { text: 'Vui', style: { background: '#fef08a' } }],
+              },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect(snapshot?.fields[0]?.style).toEqual({ bold: true })
+    expect(snapshot?.layout?.tables[0]?.rows[0]?.cells).toEqual([
+      'situation',
+      { text: 'Vui', style: { background: '#fef08a' } },
+    ])
+  })
+
+  it('drops a printed cell that has neither text nor style', () => {
+    const snapshot = buildWorksheetSnapshot({
+      id: 'empty-cell',
+      title: 'Ô rỗng',
+      fields: [{ id: 'a', label: 'A', type: 'text' }],
+      layout: {
+        type: 'table',
+        tables: [
+          {
+            id: 'table-1',
+            title: 'Bảng',
+            columns: [{ id: 'col-1', label: 'A' }],
+            rows: [{ id: 'row-1', label: '', cells: [{ text: '' }] }],
+          },
+        ],
+      },
+    })
+
+    expect(snapshot?.layout?.tables[0]?.rows[0]?.cells).toEqual([null])
+  })
 })
 
 describe('worksheetRowsFromAnswers', () => {
@@ -140,9 +197,7 @@ describe('missingRequiredFields', () => {
 
 describe('answersFromWorksheetRows', () => {
   it('maps the submitted rows back onto the field ids', () => {
-    const answers = answersFromWorksheetRows(null, [
-      { fieldId: 'situation', value: 'Họp trễ' },
-    ])
+    const answers = answersFromWorksheetRows(null, [{ fieldId: 'situation', value: 'Họp trễ' }])
     expect(answers).toEqual({ situation: 'Họp trễ' })
   })
 

@@ -29,11 +29,7 @@ const lesson = {
 function show(overrides = {}) {
   const onSave = vi.fn()
   render(
-    <InlineLessonEditor
-      lesson={{ ...lesson, ...overrides }}
-      onSave={onSave}
-      onCancel={() => {}}
-    />,
+    <InlineLessonEditor lesson={{ ...lesson, ...overrides }} onSave={onSave} onCancel={() => {}} />,
   )
   return onSave
 }
@@ -62,7 +58,7 @@ describe('InlineLessonEditor — không còn bộ chọn nguồn chương trình
     show()
 
     expect(screen.getByText('Module CBT trong buổi này')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Chọn module CBT' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chọn nội dung can thiệp CBT' })).toBeInTheDocument()
   })
 
   it('giữ nguyên moduleIds đã lưu khi submit', async () => {

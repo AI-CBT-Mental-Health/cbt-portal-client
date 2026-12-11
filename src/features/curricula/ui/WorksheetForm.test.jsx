@@ -21,6 +21,36 @@ function snapshot(layout, fields = FIELDS) {
 }
 
 describe('WorksheetForm layout', () => {
+  it('uses the textbook label column without adding a duplicate Step column', () => {
+    render(
+      <WorksheetForm
+        snapshot={snapshot(
+          {
+            type: 'table',
+            tables: [
+              {
+                id: 'time',
+                title: 'Lịch',
+                columns: [
+                  { id: 'time', label: 'Thời gian' },
+                  { id: 'activity', label: 'Hoạt động' },
+                ],
+                rows: [{ id: 'morning', label: '6–7 AM', cells: [null, 'situation'] }],
+              },
+            ],
+          },
+          [FIELDS[0]],
+        )}
+        answers={{}}
+        onChange={vi.fn()}
+      />,
+    )
+    expect(screen.getAllByRole('columnheader')).toHaveLength(2)
+    expect(screen.getByRole('rowheader', { name: '6–7 AM' })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Bước' })).toBeNull()
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+  })
+
   it('renders every table of the modern layout, not only the first', () => {
     render(
       <WorksheetForm
@@ -59,19 +89,22 @@ describe('WorksheetForm layout', () => {
   it('maps cells by column so a null cell renders no input', () => {
     render(
       <WorksheetForm
-        snapshot={snapshot({
-          type: 'table',
-          tables: [
-            {
-              id: 'table-1',
-              columns: [
-                { id: 'situation', label: 'Tình huống' },
-                { id: 'thought', label: 'Suy nghĩ' },
-              ],
-              rows: [{ id: 'row-1', label: '', cells: ['situation', null] }],
-            },
-          ],
-        })}
+        snapshot={snapshot(
+          {
+            type: 'table',
+            tables: [
+              {
+                id: 'table-1',
+                columns: [
+                  { id: 'situation', label: 'Tình huống' },
+                  { id: 'thought', label: 'Suy nghĩ' },
+                ],
+                rows: [{ id: 'row-1', label: '', cells: ['situation', null] }],
+              },
+            ],
+          },
+          [FIELDS[0]],
+        )}
         answers={{}}
         onChange={vi.fn()}
       />,
@@ -107,9 +140,9 @@ describe('WorksheetForm layout', () => {
     const ids = Array.from(container.querySelectorAll('textarea')).map((el) => el.id)
     expect(ids).toHaveLength(2)
     expect(new Set(ids).size).toBe(2)
-    // Mỗi label trỏ đúng control của bảng nó.
+    // Mỗi ô có tên truy cập riêng dù nhãn được ẩn trong ô bảng.
     for (const el of container.querySelectorAll('textarea')) {
-      expect(container.querySelector(`label[for="${el.id}"]`)).toBeTruthy()
+      expect(el).toHaveAccessibleName()
     }
   })
 
@@ -179,6 +212,54 @@ describe('WorksheetForm layout', () => {
 
     expect(screen.getByRole('region', { name: 'Các mục bổ sung' })).toBeInTheDocument()
     expect(screen.getByRole('spinbutton', { name: /Khí sắc/ })).toBeInTheDocument()
+  })
+
+  it('renders a printed-text grid as real columns without inventing inputs', () => {
+    const { container } = render(
+      <WorksheetForm
+        snapshot={snapshot(
+          {
+            type: 'table',
+            tables: [
+              {
+                id: 'rating-moods',
+                title: 'Danh sách tâm trạng',
+                columns: ['', '', '', '', '', ''].map((label, index) => ({
+                  id: `moods-col-${index + 1}`,
+                  label,
+                })),
+                rows: [
+                  {
+                    id: 'mood-row-1',
+                    label: '',
+                    cells: ['Tức giận (Angry)', 'Lo âu (Anxious)', 'Xấu hổ (Ashamed)'].map(
+                      (text) => ({ text }),
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
+          // Chỉ các field của bảng, không thêm mục ngoài bảng.
+          [FIELDS[0]],
+        )}
+        answers={{}}
+        onChange={vi.fn()}
+      />,
+    )
+
+    // Lưới chữ của sách là 3 ô nằm cạnh nhau trên một dòng (không phải 3 hàng,
+    // mỗi hàng một ô gộp toàn chiều ngang).
+    const rows = container.querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(1)
+    const cells = Array.from(rows[0].querySelectorAll('td'))
+    expect(cells).toHaveLength(6)
+    expect(cells[0]).toHaveTextContent('Tức giận (Angry)')
+    expect(cells[1]).toHaveTextContent('Lo âu (Anxious)')
+    expect(cells[2]).toHaveTextContent('Xấu hổ (Ashamed)')
+    expect(cells[3]).not.toHaveTextContent('Tức giận')
+    // Không có ô nhập nào được sinh ra cho lưới chữ in sẵn.
+    expect(rows[0].querySelectorAll('input, textarea')).toHaveLength(0)
   })
 
   it('readOnly shows a zero answer instead of treating it as empty', () => {
