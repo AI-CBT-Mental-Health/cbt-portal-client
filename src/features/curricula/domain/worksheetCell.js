@@ -89,6 +89,8 @@ export function normalizeWorksheetTables(layout) {
       rows: (Array.isArray(table.rows) ? table.rows : []).map((row, index) => ({
         id: row.id || `row-${index + 1}`,
         label: row.label || '',
+        // Chiều cao cố định do tham vấn viên kéo trên bảng; thiếu thì dòng tự giãn.
+        height: typeof row.height === 'number' ? row.height : undefined,
         cells: Array.isArray(row.cells)
           ? row.cells
           : columns.map((column) => (index === 0 ? column.id : null)),

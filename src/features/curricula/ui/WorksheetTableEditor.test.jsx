@@ -234,4 +234,74 @@ describe('WorksheetTableEditor', () => {
     render(<WorksheetTableEditor snapshot={SNAPSHOT} answers={{}} onChange={vi.fn()} />)
     expect(screen.queryByLabelText(`Tên cột 1 của ${RECORD}`)).toBeNull()
   })
+
+  it('selects a range by dragging across cells and formats all of them at once', () => {
+    const { onSnapshotChange } = setup({ inputsReadOnly: true })
+    const first = screen.getByLabelText(`Nội dung ô (1) Tình huống của ${RECORD}`).closest('td')
+    const second = screen
+      .getByLabelText(`Nội dung ô (2) Suy nghĩ tự động của ${RECORD}`)
+      .closest('td')
+
+    fireEvent.pointerDown(first, { button: 0 })
+    fireEvent.pointerEnter(second)
+    fireEvent.pointerUp(window)
+
+    // Nhãn nói rõ đang chọn 2 ô — quan trọng cho trình đọc màn hình.
+    expect(screen.getByRole('toolbar')).toHaveAccessibleName(
+      `Định dạng ô 2 ô ((1) Tình huống–(2) Suy nghĩ tự động, dòng 1) của ${RECORD}`,
+    )
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `In đậm ô 2 ô ((1) Tình huống–(2) Suy nghĩ tự động, dòng 1) của ${RECORD}`,
+      }),
+    )
+
+    const next = onSnapshotChange.mock.calls.at(-1)[0]
+    expect(next.fields.find((field) => field.id === 'situation').style).toEqual({ bold: true })
+    expect(next.fields.find((field) => field.id === 'thought').style).toEqual({ bold: true })
+  })
+
+  it('clears the content of every selected cell in one step', () => {
+    const withText = {
+      ...SNAPSHOT,
+      fields: SNAPSHOT.fields.map((field) => ({ ...field, placeholder: 'Nội dung cũ' })),
+    }
+    const { onSnapshotChange } = setup({ inputsReadOnly: true, snapshot: withText })
+    const first = screen.getByLabelText(`Nội dung ô (1) Tình huống của ${RECORD}`).closest('td')
+    const second = screen
+      .getByLabelText(`Nội dung ô (2) Suy nghĩ tự động của ${RECORD}`)
+      .closest('td')
+
+    fireEvent.pointerDown(first, { button: 0 })
+    fireEvent.pointerEnter(second)
+    fireEvent.pointerUp(window)
+    fireEvent.keyDown(screen.getByRole('table', { name: `Bảng xem trước: ${RECORD}` }), {
+      key: 'Delete',
+    })
+
+    const next = onSnapshotChange.mock.calls.at(-1)[0]
+    for (const field of next.fields) expect(field).not.toHaveProperty('placeholder')
+  })
+
+  it('widens a column from the resize handle with the keyboard', () => {
+    const { onSnapshotChange } = setup()
+    fireEvent.keyDown(screen.getByRole('button', { name: `Độ rộng cột 1 của ${RECORD}` }), {
+      key: 'ArrowRight',
+    })
+
+    const next = onSnapshotChange.mock.calls.at(-1)[0]
+    expect(next.layout.tables[0].columns[0].width).toBeGreaterThan(0)
+  })
+
+  it('offers a move handle for the selected cell', () => {
+    setup({ inputsReadOnly: true })
+    fireEvent.pointerDown(
+      screen.getByLabelText(`Nội dung ô (1) Tình huống của ${RECORD}`).closest('td'),
+      { button: 0 },
+    )
+    fireEvent.pointerUp(window)
+    expect(
+      screen.getByRole('button', { name: `Di chuyển (1) Tình huống, dòng 1 của ${RECORD}` }),
+    ).toBeInTheDocument()
+  })
 })

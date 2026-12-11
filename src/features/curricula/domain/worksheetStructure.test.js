@@ -3,14 +3,26 @@ import { describe, expect, it } from 'vitest'
 import { cellFieldId, cellText } from './worksheetCell'
 import {
   MAX_TABLE_COLUMNS,
+  MAX_TABLE_COLUMN_WIDTH,
+  MAX_TABLE_ROW_HEIGHT,
+  MIN_TABLE_COLUMN_WIDTH,
+  MIN_TABLE_ROW_HEIGHT,
   addTableColumn,
   addTableRow,
+  clearCellsContent,
+  clearCellsStyle,
   isInputTable,
+  moveCells,
+  readCellBlock,
   removeTableColumn,
   removeTableRow,
   renameTableColumn,
   setCellContent,
+  setCellsStyle,
   setCellStyle,
+  setTableColumnWidth,
+  setTableRowHeight,
+  writeCellBlock,
 } from './worksheetStructure'
 
 /**
@@ -355,6 +367,187 @@ describe('worksheetStructure — định dạng ô', () => {
   it('does not mutate the structure it is given', () => {
     setCellStyle(STRUCTURE, 'moods', 'moods-row-1', 0, { italic: true })
     expect(table(STRUCTURE, 'moods').rows[0].cells[0]).toEqual({ text: 'Vui (Happy)' })
+  })
+})
+
+describe('worksheetStructure — định dạng nhiều ô', () => {
+  const cells = [
+    { rowId: 'record-row-1', columnIndex: 0 },
+    { rowId: 'record-row-1', columnIndex: 1 },
+  ]
+
+  it('applies one patch to every cell of the range in a single step', () => {
+    const next = setCellsStyle(STRUCTURE, 'record', cells, { bold: true })
+    expect(next.fields.find((field) => field.id === 'situation').style).toEqual({ bold: true })
+    expect(next.fields.find((field) => field.id === 'thought').style).toEqual({ bold: true })
+  })
+
+  it('styles printed-text cells of the range in place', () => {
+    const next = setCellsStyle(
+      STRUCTURE,
+      'moods',
+      [
+        { rowId: 'moods-row-1', columnIndex: 0 },
+        { rowId: 'moods-row-1', columnIndex: 1 },
+      ],
+      { background: '#fef08a' },
+    )
+    expect(table(next, 'moods').rows[0].cells[0]).toEqual({
+      text: 'Vui (Happy)',
+      style: { background: '#fef08a' },
+    })
+    expect(table(next, 'moods').rows[0].cells[1]).toEqual({
+      text: '',
+      style: { background: '#fef08a' },
+    })
+  })
+
+  it('returns the same structure when every cell is out of range', () => {
+    const next = setCellsStyle(STRUCTURE, 'record', [{ rowId: 'nope', columnIndex: 0 }], {
+      bold: true,
+    })
+    expect(next).toBe(STRUCTURE)
+  })
+
+  it('does not mutate the structure it is given', () => {
+    setCellsStyle(STRUCTURE, 'record', cells, { bold: true })
+    expect(STRUCTURE.fields.find((field) => field.id === 'situation').style).toBeUndefined()
+  })
+})
+
+describe('worksheetStructure — xoá nhiều ô', () => {
+  it('clears the content of input cells but keeps the fields', () => {
+    const withText = setCellContent(STRUCTURE, 'record', 'record-row-1', 0, 'Tạm')
+    const cleared = clearCellsContent(withText, 'record', [
+      { rowId: 'record-row-1', columnIndex: 0 },
+    ])
+    expect(cleared.fields.find((field) => field.id === 'situation')).not.toHaveProperty(
+      'placeholder',
+    )
+    expect(table(cleared, 'record').rows[0].cells).toEqual(['situation', 'thought'])
+  })
+
+  it('clears the text of printed cells and keeps their fill', () => {
+    const painted = setCellStyle(STRUCTURE, 'moods', 'moods-row-1', 0, { background: '#fef08a' })
+    const cleared = clearCellsContent(painted, 'moods', [{ rowId: 'moods-row-1', columnIndex: 0 }])
+    expect(table(cleared, 'moods').rows[0].cells[0]).toEqual({
+      text: '',
+      style: { background: '#fef08a' },
+    })
+  })
+
+  it('drops the format of the range but keeps the text', () => {
+    const bold = setCellsStyle(
+      STRUCTURE,
+      'moods',
+      [
+        { rowId: 'moods-row-1', columnIndex: 0 },
+        { rowId: 'moods-row-1', columnIndex: 1 },
+      ],
+      { bold: true },
+    )
+    const plain = clearCellsStyle(bold, 'moods', [
+      { rowId: 'moods-row-1', columnIndex: 0 },
+      { rowId: 'moods-row-1', columnIndex: 1 },
+    ])
+    expect(table(plain, 'moods').rows[0].cells[0]).toEqual({ text: 'Vui (Happy)' })
+    expect(table(plain, 'moods').rows[0].cells[1]).toBeNull()
+  })
+})
+
+describe('worksheetStructure — di chuyển ô', () => {
+  it('reads a range into a block with text and style per cell', () => {
+    const styled = setCellStyle(STRUCTURE, 'record', 'record-row-1', 1, { bold: true })
+    const block = readCellBlock(styled, 'record', [{ rowId: 'record-row-1', columnIndex: 1 }])
+    expect(block).toEqual([[{ text: '', style: { bold: true } }]])
+  })
+
+  it('overwrites the target cells with the block and clears the source', () => {
+    const source = setCellContent(STRUCTURE, 'moods', 'moods-row-1', 0, 'Buồn (Sad)')
+    const painted = setCellStyle(source, 'moods', 'moods-row-1', 0, { bold: true })
+    const block = readCellBlock(painted, 'moods', [{ rowId: 'moods-row-1', columnIndex: 0 }])
+
+    const moved = moveCells(
+      painted,
+      'moods',
+      [{ rowId: 'moods-row-1', columnIndex: 0 }],
+      'moods-row-1',
+      1,
+    )
+    expect(table(moved, 'moods').rows[0].cells[1]).toEqual({
+      text: 'Buồn (Sad)',
+      style: { bold: true },
+    })
+    expect(table(moved, 'moods').rows[0].cells[0]).toEqual({ text: '', style: { bold: true } })
+    expect(block).toEqual([[{ text: 'Buồn (Sad)', style: { bold: true } }]])
+  })
+
+  it('keeps the source untouched when copying', () => {
+    const source = setCellContent(STRUCTURE, 'moods', 'moods-row-1', 0, 'Buồn (Sad)')
+    const copied = moveCells(
+      source,
+      'moods',
+      [{ rowId: 'moods-row-1', columnIndex: 0 }],
+      'moods-row-1',
+      1,
+      { copy: true },
+    )
+    expect(table(copied, 'moods').rows[0].cells[0]).toEqual({ text: 'Buồn (Sad)' })
+    expect(table(copied, 'moods').rows[0].cells[1]).toEqual({ text: 'Buồn (Sad)' })
+  })
+
+  it('writes only the cells that fit inside the table', () => {
+    const block = [
+      [
+        { text: 'A', style: null },
+        { text: 'B', style: null },
+        { text: 'C', style: null },
+      ],
+    ]
+    const next = writeCellBlock(STRUCTURE, 'moods', 'moods-row-1', 0, block)
+    expect(table(next, 'moods').rows[0].cells[0]).toEqual({ text: 'A' })
+    expect(table(next, 'moods').rows[0].cells[1]).toEqual({ text: 'B' })
+    // Không có cột thứ 3 → "C" bị bỏ qua thay vì nới rộng bảng.
+    expect(table(next, 'moods').rows[0].cells).toHaveLength(2)
+  })
+
+  it('overwrites an input cell placeholder without touching its field id', () => {
+    const block = [[{ text: 'Câu hỏi mới', style: null }]]
+    const next = writeCellBlock(STRUCTURE, 'record', 'record-row-1', 0, block)
+    expect(next.fields.find((field) => field.id === 'situation').placeholder).toBe('Câu hỏi mới')
+    expect(table(next, 'record').rows[0].cells[0]).toBe('situation')
+  })
+})
+
+describe('worksheetStructure — kích thước cột và dòng', () => {
+  it('stores a fixed column width within the backend bounds', () => {
+    const next = setTableColumnWidth(STRUCTURE, 'record', 'record-col-1', 220)
+    expect(table(next, 'record').columns[0].width).toBe(220)
+
+    const clamped = setTableColumnWidth(STRUCTURE, 'record', 'record-col-1', 99999)
+    expect(table(clamped, 'record').columns[0].width).toBe(MAX_TABLE_COLUMN_WIDTH)
+
+    const tiny = setTableColumnWidth(STRUCTURE, 'record', 'record-col-1', 1)
+    expect(table(tiny, 'record').columns[0].width).toBe(MIN_TABLE_COLUMN_WIDTH)
+  })
+
+  it('stores a fixed row height and removes it when the value is invalid', () => {
+    const next = setTableRowHeight(STRUCTURE, 'record', 'record-row-1', 72)
+    expect(table(next, 'record').rows[0].height).toBe(72)
+
+    const cleared = setTableRowHeight(next, 'record', 'record-row-1', null)
+    expect(table(cleared, 'record').rows[0]).not.toHaveProperty('height')
+    expect(MAX_TABLE_ROW_HEIGHT).toBeGreaterThan(MIN_TABLE_ROW_HEIGHT)
+  })
+
+  it('keeps row heights inside the backend bounds', () => {
+    const next = setTableRowHeight(STRUCTURE, 'record', 'record-row-1', 5)
+    expect(table(next, 'record').rows[0].height).toBe(MIN_TABLE_ROW_HEIGHT)
+  })
+
+  it('does not mutate the structure when the size does not change', () => {
+    expect(setTableColumnWidth(STRUCTURE, 'record', 'record-col-1', undefined)).toBe(STRUCTURE)
+    expect(setTableRowHeight(STRUCTURE, 'record', 'record-row-1', undefined)).toBe(STRUCTURE)
   })
 })
 

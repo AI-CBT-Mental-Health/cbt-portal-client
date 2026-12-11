@@ -4,13 +4,19 @@ import { normalizeWorksheetTables } from '../domain/worksheetCell'
 import {
   addTableColumn,
   addTableRow,
+  clearCellsContent,
+  clearCellsStyle,
   isInputTable,
+  moveCells,
   removeTableColumn,
   removeTableRow,
   renameTableColumn,
   renameTableRow,
   setCellContent,
+  setCellsStyle,
   setCellStyle,
+  setTableColumnWidth,
+  setTableRowHeight,
 } from '../domain/worksheetStructure'
 
 import { WorksheetForm } from './WorksheetForm'
@@ -80,6 +86,16 @@ export function WorksheetTableEditor({
           apply(setCellContent(structure, tableId, rowId, columnIndex, text)),
         setCellStyle: (tableId, rowId, columnIndex, patch) =>
           apply(setCellStyle(structure, tableId, rowId, columnIndex, patch)),
+        setCellsStyle: (tableId, cells, patch) =>
+          apply(setCellsStyle(structure, tableId, cells, patch)),
+        clearCellsContent: (tableId, cells) => apply(clearCellsContent(structure, tableId, cells)),
+        clearCellsStyle: (tableId, cells) => apply(clearCellsStyle(structure, tableId, cells)),
+        moveCells: (tableId, source, targetRowId, targetColumnIndex, options) =>
+          apply(moveCells(structure, tableId, source, targetRowId, targetColumnIndex, options)),
+        setColumnWidth: (tableId, columnId, width) =>
+          apply(setTableColumnWidth(structure, tableId, columnId, width)),
+        setRowHeight: (tableId, rowId, height) =>
+          apply(setTableRowHeight(structure, tableId, rowId, height)),
       }
     : null
 

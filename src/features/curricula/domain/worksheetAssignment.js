@@ -147,10 +147,15 @@ function cloneWorksheetLayout(layout) {
   }
   const cloneTable = (table, index) => {
     if (!table || !Array.isArray(table.columns) || !table.columns.length) return null
-    const columns = table.columns.map(({ id, label }) => ({ id, label }))
+    const columns = table.columns.map(({ id, label, width }) => ({
+      id,
+      label,
+      ...(typeof width === 'number' ? { width } : {}),
+    }))
     const rows = (Array.isArray(table.rows) ? table.rows : []).map((row, rowIndex) => ({
       id: row?.id || `row-${rowIndex + 1}`,
       label: row?.label || '',
+      ...(typeof row?.height === 'number' ? { height: row.height } : {}),
       cells: Array.isArray(row?.cells)
         ? row.cells.map(cloneCell)
         : columns.map((column) => (rowIndex === 0 ? column.id : null)),
