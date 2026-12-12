@@ -419,7 +419,7 @@ Các mục dưới đây **chưa được kiểm chứng đầy đủ**. Trạng
 
 | Hạng mục | Trạng thái | Ghi chú |
 | --- | --- | --- |
-| **E2E bốn vai trò với AI** | Chưa xác minh đầy đủ | Grep trong `tests/` không thấy spec E2E nào tham chiếu `ContextAssistant`, `SoapDraftPanel`, `ScheduleAssistant` hay `/ai/assist` → chưa có E2E Playwright xác minh luồng: lấy đúng ngữ cảnh, hiện nguồn, duyệt/chỉnh sửa, không lộ dữ liệu chéo người dùng |
+| **E2E bốn vai trò với AI** | Chưa xác minh đầy đủ | Chưa có bộ E2E tự động (trước đây dùng Playwright, đã gỡ khỏi repo) xác minh luồng: lấy đúng ngữ cảnh, hiện nguồn, duyệt/chỉnh sửa, không lộ dữ liệu chéo người dùng |
 | **Single-flight nhiều tiến trình** | Chưa xác minh đầy đủ | Cơ chế nằm ở BE; FE không có gì để kiểm thử riêng, nhưng cần test tích hợp 2 BE instance |
 | **Purge cache khi xoá tài khoản** | Chưa xác minh đầy đủ | FE **có** flow xoá tài khoản (`features/account-deletion/ui/AccountDeletionPage.jsx`) — cần xác minh cache AI theo `actorId` bị xoá và panel không còn gợi ý cũ |
 | **Đổi phân công trong lúc AI đang chạy** | Chưa xác minh đầy đủ | BE có cơ chế `stale`; FE hiển thị thông điệp "Dữ liệu đã thay đổi" — cần test tích hợp xác nhận hành vi |

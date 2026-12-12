@@ -20,8 +20,8 @@ export default defineConfig({
   server: {
     clearScreen: true,
     port: 5173,
-    // Proxy /api/* va /chat (WebSocket) sang BE de E2E test 1 origin.
-    // Production nen deploy reverse proxy (nginx) giong pattern.
+    // Proxy /api/* va /chat (WebSocket) sang BE de FE/BE cung origin khi dev
+    // (tranh CORS). Production nen deploy reverse proxy (nginx) giong pattern.
     proxy: {
       '/api': {
         target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3000',

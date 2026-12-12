@@ -93,7 +93,10 @@ function previewOf(description) {
 export function TherapistAssignmentLibrary() {
   const location = useLocation()
   const uid = useId()
-  const [filter, setFilter] = useState('all')
+  // "Cần chấm" là tab mặc định: tham vấn viên mở trang này chủ yếu để xử lý
+  // bài vừa nộp. Khi chưa có bài nào chờ chấm, trạng thái rỗng gợi ý chuyển
+  // sang "Tất cả" thay vì tự đổi tab ngầm.
+  const [filter, setFilter] = useState('grading')
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput)
   const [pageSize, setPageSize] = useState(PAGE_SIZE)
@@ -189,11 +192,15 @@ export function TherapistAssignmentLibrary() {
         ) : assignments.length === 0 ? (
           <EditorialEmpty
             icon={FileText}
-            eyebrow={search ? 'Không có kết quả' : 'Chưa có bài nào'}
+            eyebrow={
+              search ? 'Không có kết quả' : filter === 'grading' ? 'Không còn bài chờ chấm' : 'Chưa có bài nào'
+            }
             message={
               search
                 ? 'Thử từ khoá khác hoặc bỏ bộ lọc đang chọn.'
-                : 'Vào chương trình của một thân chủ và chọn buổi để giao bài thực hành đầu tiên.'
+                : filter === 'grading'
+                  ? 'Mọi bài đã nộp đều được chấm xong. Xem toàn bộ bài đã giao để theo dõi tiến độ.'
+                  : 'Vào chương trình của một thân chủ và chọn buổi để giao bài thực hành đầu tiên.'
             }
             cta={
               search ? (
@@ -206,6 +213,10 @@ export function TherapistAssignmentLibrary() {
                   }}
                 >
                   Xoá bộ lọc
+                </Button>
+              ) : filter === 'grading' ? (
+                <Button variant="tinted" size="sm" onClick={() => setFilter('all')}>
+                  Xem tất cả bài
                 </Button>
               ) : (
                 <Button variant="tinted" size="sm" asChild>

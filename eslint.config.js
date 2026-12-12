@@ -9,14 +9,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 
 export default defineConfig([
-  globalIgnores([
-    'dist',
-    'node_modules',
-    '.cursor/**',
-    'public/vendor/**',
-    'e2e/**',
-    'playwright-report/**',
-  ]),
+  globalIgnores(['dist', 'node_modules', '.cursor/**', 'public/vendor/**']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -94,23 +87,17 @@ export default defineConfig([
   },
   {
     // ─── File chạy ở Node, không chạy ở browser ──────────────────────
-    // `vite.config.js`, `vitest.config.js`, `playwright.config.js` và các
-    // helper test dùng `process`, `Buffer`, `__dirname` — đều là global của
-    // Node. Không khai báo `globals.node` thì ESLint báo `no-undef` (27 lỗi).
+    // `vite.config.js` và `vitest.config.js` dùng `process`, `Buffer`,
+    // `__dirname` — đều là global của Node. Không khai báo `globals.node`
+    // thì ESLint báo `no-undef`.
     //
     // Vì sao không bỏ qua file này: chúng là **config thật** của build/test,
     // lint sạch trên đó là điều kiện để CI đáng tin. Bỏ qua = che lỗi.
-    files: ['*.config.js', 'tests/**/*.js', 'playwright.config.js'],
+    files: ['*.config.js'],
     languageOptions: {
       globals: {
         ...globals.node,
       },
-    },
-    rules: {
-      // Thư mục `tests/` KHÔNG phải code React. Nhưng plugin `react-hooks`
-      // nhận diện `use` (callback của Playwright fixture) là React hook và
-      // báo `rules-of-hooks` — 10 lỗi giả. Tắt rule cho scope này.
-      'react-hooks/rules-of-hooks': 'off',
     },
   },
   // PHẢI đặt cuối cùng: tắt tất cả rule ESLint có thể conflict với Prettier format.

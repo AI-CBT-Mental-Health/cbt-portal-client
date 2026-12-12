@@ -82,7 +82,6 @@ update link trong README của cả 2 repo.
   tìm trong tin nhắn mã hoá, hành vi khi vault bị khoá, layout sidebar cuộn
   độc lập.
 - [`./CHANGELOG.md`](./CHANGELOG.md) — lịch sử thay đổi (Keep a Changelog 1.1.0).
-- [`../tests/e2e-full-flow/README.md`](../tests/e2e-full-flow/README.md) — E2E full-flow.
 
 > **Bài tập (mô hình nộp tệp):** mô tình luồng giao bài → nộp tệp → chấm →
 > lịch sử version nằm ở mục "Bài tập: mô hình nộp tệp" trong

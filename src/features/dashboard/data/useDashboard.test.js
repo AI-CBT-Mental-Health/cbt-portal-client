@@ -28,8 +28,8 @@ describe('dashboard hooks', () => {
 
   it('mỗi hook trả về useQuery với queryKey phân biệt vai trò', () => {
     // Gọi hook ngoài React component sẽ throw — ta chỉ cần kiểm tra nó tồn
-    // tại. Test integration thật chạy ở MSW trong test e2e; ở đây đảm bảo
-    // các hook không ai tình cờ bị xoá lúc refactor.
+    // tại. Test tích hợp thật chạy ở lớp MSW; ở đây đảm bảo các hook không
+    // ai tình cờ bị xoá lúc refactor.
     const hooks = [
       useClientDashboard,
       useTherapistDashboard,

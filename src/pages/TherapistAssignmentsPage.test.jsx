@@ -130,9 +130,16 @@ describe('TherapistAssignmentsPage — thư viện bài thực hành', () => {
 
   it('bộ lọc là segmented control có số đếm', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Tất cả \(10\)/)
-    expect(html).toContain('Cần chấm (3)')
+    // "Cần chấm" là tab mặc định vì đó là việc chính của trang.
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Cần chấm \(3\)/)
+    expect(html).toContain('Tất cả (10)')
     expect(html).not.toMatch(/border-b-2[^"]*border-slate-900/)
+  })
+
+  it('mặc định mở tab Cần chấm, không phải Tất cả', () => {
+    const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).not.toMatch(/aria-pressed="true"[^>]*>Tất cả/)
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Cần chấm/)
   })
 
   it('danh sách cuộn trong khung cố định thay vì kéo dài trang', () => {

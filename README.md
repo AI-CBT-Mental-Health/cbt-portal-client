@@ -23,7 +23,7 @@ IntakeGuard), kết nối BE ở
 - [Scripts tiện ích](#scripts-tiện-ích)
 - [Cấu hình môi trường](#cấu-hình-môi-trường)
 - [Mock JSON & Cloudinary](#mock-json--cloudinary)
-- [E2E test (Playwright)](#e2e-test-playwright)
+- [Kiểm thử](#kiểm-thử)
 - [Phạm vi giai đoạn hiện tại](#phạm-vi-giai-đoạn-hiện-tại)
 - [Troubleshooting](#troubleshooting)
 
@@ -54,7 +54,6 @@ IntakeGuard), kết nối BE ở
 | Font | `@fontsource-variable/geist` | `^5.3.0` |
 | Toasts | `sonner` | `^2.0.8` |
 | Test | Vitest + `@testing-library/jest-dom` + `jsdom` | `^5.0.3` / `^7.0.1` / `^30.1.1` |
-| E2E | Playwright | `^1.64.0` |
 
 > **Tailwind v4 — CSS-first**: KHÔNG dùng PostCSS, KHÔNG có `tailwind.config.js`.
 > Mọi config nằm trong `src/index.css` qua `@theme` / `@import "tailwindcss"`.
@@ -69,12 +68,10 @@ IntakeGuard), kết nối BE ở
 | **Node.js** | 22.x+ | `node --version` |
 | **npm** | 10.x+ | `npm --version` |
 | **Backend** `api-cbt-portal-client` | đang chạy ở `localhost:3000` | `curl http://localhost:3000/api/v1/health` |
-| **WSL Ubuntu** (chỉ cần khi chạy E2E full-flow) | 22.04+ | `wsl -l -v` |
-| **Playwright Chromium** (chỉ cần khi chạy E2E) | 1.64+ | `npx playwright --version` |
 
 FE dùng **Vite dev server** ở `http://localhost:5173` và proxy `/api` +
 `/chat` (WebSocket) sang BE ở `http://localhost:3000` (xem `vite.config.js`).
-Nhờ proxy này, E2E test chạy 1 origin duy nhất (FE), tránh đụng CORS.
+Nhờ proxy này, FE và BE chạy cùng một origin, tránh đụng CORS khi phát triển.
 
 ---
 
@@ -164,27 +161,12 @@ cbt-portal-client/
 │   └── index.css                    # @import "tailwindcss"; + @theme tokens
 │
 ├── tests/
-│   ├── e2e/                         # Bộ E2E cũ (đặc thù từng scenario)
-│   │   ├── 01-auth-and-status.spec.js
-│   │   ├── 02-client-chat.spec.js
-│   │   ├── 03-client-matching.spec.js
-│   │   ├── 04-submission-ai.spec.js
-│   │   ├── 05-soap-draft.spec.js
-│   │   └── zz-debug-chat.spec.js
-│   ├── e2e-full-flow/               # Bộ E2E full-flow chuẩn doanh nghiệp
-│   │   ├── helpers/                 # global-setup, screenshot, api, auth
-│   │   ├── pages/                   # Page Object Models
-│   │   ├── fixtures/                # Custom Playwright fixtures + user factory
-│   │   ├── flows/                   # 00-smoke.spec.js + 01-full-flow.spec.js
-│   │   ├── artifacts/               # screenshots/ + html-report/ + test-results.json (KHÔNG commit)
-│   │   └── README.md                # Hướng dẫn chi tiết
 │   └── (unit tests đặt cạnh source: *.test.jsx)
 │
 ├── tools/                           # CLI tool (homepage image fetch/optimize)
 │   ├── fetch-home-images.mjs
 │   └── optimize-home-images.mjs
 │
-├── playwright.config.js             # Config cho bộ e2e full-flow
 ├── jsconfig.json                    # Path alias cho IDE
 ├── vite.config.js                   # Plugin + alias + proxy /api + /chat
 └── .env.development                 # Defaults dùng chung (commit được)
@@ -606,18 +588,6 @@ npm run test:coverage    # Vitest + coverage (text + html + lcov)
 npm run images:fetch     # Tải ảnh homepage từ Cloudinary CLI wrapper
 npm run images:optimize  # Optimize ảnh về WebP/AVIF
 npm run images:setup     # Fetch + optimize (1 lần)
-
-# ─── E2E cũ (theo từng scenario) ────────────────────────────
-npm run e2e:install      # Tải Chromium (chạy 1 lần)
-npm run e2e              # Chạy tests/e2e/*.spec.js
-npm run e2e:headed       # Có cửa sổ trình duyệt
-
-# ─── E2E full-flow (chuẩn doanh nghiệp) ─────────────────────
-npm run e2e:full         # Chạy tests/e2e-full-flow/flows/*.spec.js
-npm run e2e:full:headed  # Có cửa sổ trình duyệt
-npm run e2e:full:ui      # UI mode (xem từng bước, retry, trace)
-npm run e2e:full:smoke   # Chỉ chạy 00-smoke.spec.js (< 30s, verify pipeline)
-npm run e2e:full:report  # Mở HTML report (Playwright)
 ```
 
 ---
@@ -661,7 +631,7 @@ VITE_FIREBASE_PROJECT_ID=
 - `/api/*` → `http://localhost:3000` (REST).
 - `/chat` → `http://localhost:3000` (WebSocket — `ws: true`).
 
-Mục tiêu: E2E test chạy 1 origin duy nhất (FE ở 5173), tránh đụng CORS.
+Mục tiêu: FE và BE chạy cùng một origin khi phát triển, tránh đụng CORS.
 Override target bằng `VITE_API_PROXY_TARGET`:
 
 ```bash
@@ -735,58 +705,16 @@ npm run images:optimize  # convert sang WebP/AVIF
 
 ---
 
-## E2E test (Playwright)
+## Kiểm thử
 
-FE có 2 bộ E2E:
-
-### Bộ cũ — `tests/e2e/` (theo từng scenario)
-
-- `01-auth-and-status.spec.js` — login + role check.
-- `02-client-chat.spec.js` — client chat flow.
-- `03-client-matching.spec.js` — matching + intake.
-- `04-submission-ai.spec.js` — submission AI.
-- `05-soap-draft.spec.js` — SOAP draft.
-- `zz-debug-chat.spec.js` — debug helper.
-
-> `06-quiz-ai.spec.js` đã xoá cùng hệ thống quiz.
+Toàn bộ test tự động là **unit/integration test với Vitest**, đặt cạnh source
+(`src/**/*.test.{js,jsx}`). Không còn bộ E2E Playwright trong repo này.
 
 ```bash
-npm run e2e:install   # 1 lần
-npm run e2e
+npm test                 # Vitest 1 lần (CI)
+npm run test:watch       # Watch mode (TDD)
+npm run test:coverage    # Kèm coverage (text + html + lcov)
 ```
-
-### Bộ full-flow — `tests/e2e-full-flow/` (chuẩn doanh nghiệp)
-
-Tự động reset DB qua `sqlcmd` ở `globalSetup`, dùng Page Object Model,
-chụp screenshot mỗi bước quan trọng (full-page). Xem chi tiết tại
-[`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md).
-
-Cấu hình `playwright.config.js`:
-
-- `baseURL: http://localhost:5173` (đi qua Vite proxy → BE :3000).
-- `globalSetup` chạy 1 lần → reset DB qua `sqlcmd` (WSL).
-- 1 worker (`fullyParallel: false`) — tránh 2 test cùng register đè nhau.
-- `maxFailures: 1` khi `CI=1` — fail-fast.
-- Timeout 5 phút / file test, 10s / expect.
-- Locale `vi-VN`, timezone `Asia/Ho_Chi_Minh`.
-- Trace + video retain-on-failure, screenshot only-on-failure.
-- Report: HTML (`tests/e2e-full-flow/artifacts/html-report`) + JSON.
-
-```bash
-# Smoke (verify pipeline trước)
-npm run e2e:full:smoke
-
-# Full happy path
-npm run e2e:full
-npm run e2e:full:headed   # debug
-npm run e2e:full:ui       # UI mode
-
-# Mở report
-npm run e2e:full:report
-```
-
-Yêu cầu: BE đang chạy ở `:3000`, MSSQL ở `:1434`, Redis ở `:6380`, FE ở
-`:5173`. Xem `tests/e2e-full-flow/README.md` để biết troubleshooting.
 
 ---
 
@@ -842,7 +770,7 @@ Nguyên nhân phổ biến:
    mục project.
 3. **`@tailwindcss/vite` cache** — xoá `node_modules/.vite/` rồi restart.
 
-### E2E fail: "BE không phản hồi tại :3000 sau 30s"
+### BE không phản hồi tại :3000
 
 → BE chưa chạy. Khởi động:
 
@@ -851,7 +779,7 @@ cd D:\Sources\ai-cbt-mental-health\api-cbt-portal-client
 npm run dev
 ```
 
-### E2E fail: "MSSQL container không sẵn sàng"
+### MSSQL container không sẵn sàng
 
 → Container `cbt-mssql` chưa lên hoặc crash:
 
@@ -868,9 +796,9 @@ docker compose -f D:\Sources\ai-cbt-mental-health\api-cbt-portal-client\docker\d
 
 ### `zod` reject email có TLD < 3 ký tự (Zod 4)
 
-Dùng email format `name@domain.com` trong factory test. TLD 1-2 ký tự
-(`.io`, `.ai`) có thể pass, `.c`, `.vn` tùy rule. Xem
-`tests/e2e-full-flow/fixtures/user.factory.js` để biết pattern đang dùng.
+Dùng email format `name@domain.com` trong test/fixture. TLD 1-2 ký tự
+(`.io`, `.ai`) có thể pass, `.c`, `.vn` tùy rule — nên dùng `@example.com`
+để chắc chắn hợp lệ trên mọi phiên bản Zod.
 
 ### Browser không load (loopback isolation)
 
@@ -896,8 +824,6 @@ Cả hai OK. KHÔNG tự sửa import path trong file shadcn-generated.
   - [docker-compose.infra.yml](https://github.com/ai-cbt-mental-health/api-cbt-portal-client/blob/develop-v2/docker/docker-compose.infra.yml)
     → stack MSSQL + Redis dev.
 - **Tài liệu nội bộ repo này**:
-  - [`tests/e2e-full-flow/README.md`](./tests/e2e-full-flow/README.md) —
-    E2E full-flow.
   - [`docs/AI_REDIS.md`](./docs/AI_REDIS.md) — Trợ lý AI + Redis phía frontend:
     mapping 4 vai trò, `ContextAssistant`, `SoapDraftPanel`,
     `ScheduleAssistant`, trạng thái trả về, giới hạn chưa xác minh đầy đủ.

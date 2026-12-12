@@ -16,15 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "images:fetch": "node tools/fetch-home-images.mjs",
     "images:optimize": "node tools/optimize-home-images.mjs",
-    "images:setup": "npm run images:fetch && npm run images:optimize",
-    "e2e": "playwright test tests/e2e",
-    "e2e:headed": "playwright test tests/e2e --headed",
-    "e2e:install": "playwright install chromium",
-    "e2e:full": "playwright test --config=playwright.config.js",
-    "e2e:full:headed": "playwright test --config=playwright.config.js --headed",
-    "e2e:full:ui": "playwright test --config=playwright.config.js --ui",
-    "e2e:full:smoke": "playwright test --config=playwright.config.js flows/00-smoke.spec.js",
-    "e2e:full:report": "npx playwright show-report tests/e2e-full-flow/artifacts/html-report"
+    "images:setup": "npm run images:fetch && npm run images:optimize"
   },
   "dependencies": {
     "@cloudinary/react": "^1.14.4",
@@ -102,7 +94,6 @@
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "@file-viewer/vite-plugin": "3.3.3",
-    "@playwright/test": "^1.64.0",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
