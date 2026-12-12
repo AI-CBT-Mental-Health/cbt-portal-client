@@ -11,6 +11,7 @@ import {
   EditorialRowList,
   EditorialSection,
   EditorialTabBar,
+  UserAvatar,
 } from '@/components/ui'
 import { severityColor, severityLabel } from '@/core/format'
 import { clientDisplayName } from '@/core/format/displayIdentity'
@@ -259,18 +260,20 @@ export function TherapistClientsPage() {
                       onKeyDown={handleKeyDown}
                       className="flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                     >
-                      {/* Mức độ is the protagonist of each row: severity-coloured. */}
-                      <div className="relative w-16 shrink-0 text-center">
-                        <div
-                          className="truncate text-[13px] font-semibold leading-tight"
-                          style={{ color: severityColor(sev) }}
-                        >
-                          {severityLabel(sev)}
-                        </div>
+                      {/* Ảnh khách hàng dẫn đầu mỗi hàng — tham vấn viên nhận
+                          diện bệnh nhân bằng mặt, mức độ nặng chuyển xuống
+                          dòng meta để không chiếm cột hẹp 64px gây khoảng trắng. */}
+                      <div className="relative shrink-0">
+                        <UserAvatar
+                          src={c.avatar ?? null}
+                          name={clientDisplayName(c)}
+                          size={40}
+                          fallbackClassName="text-[13px] font-semibold text-white bg-brand-600"
+                        />
                         {needsAttention && (
                           <span
                             aria-hidden="true"
-                            className="absolute -right-0.5 -top-1 h-2 w-2 rounded-full bg-rose-500"
+                            className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-rose-500"
                           />
                         )}
                       </div>
@@ -280,6 +283,10 @@ export function TherapistClientsPage() {
                           {clientDisplayName(c)}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                          <span className="font-semibold" style={{ color: severityColor(sev) }}>
+                            {severityLabel(sev)}
+                          </span>
+                          <span aria-hidden="true">·</span>
                           <span className="tabular-nums">
                             {c.totalSessions ?? 0} buổi
                             {c.lastSessionAt ? ` · ${c.lastSessionAt.slice(0, 10)}` : ''}
@@ -377,20 +384,22 @@ function UnassignedTab({
           return (
             <EditorialRow key={c.id}>
               <div className="flex items-center gap-4">
-                <div className="w-16 shrink-0 text-center">
-                  <div
-                    className="truncate text-[13px] font-semibold leading-tight"
-                    style={{ color: severityColor(sev) }}
-                  >
-                    {severityLabel(sev)}
-                  </div>
+                <div className="relative shrink-0">
+                  <UserAvatar
+                    src={c.avatar ?? null}
+                    name={clientDisplayName(c)}
+                    size={40}
+                    fallbackClassName="text-[13px] font-semibold text-white bg-brand-600"
+                  />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[15px] font-medium text-slate-900">
                     {clientDisplayName(c)}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                    <span>{severityLabel(sev)}</span>
+                    <span className="font-semibold" style={{ color: severityColor(sev) }}>
+                      {severityLabel(sev)}
+                    </span>
                     {c.anonCode && (
                       <>
                         <span aria-hidden="true">·</span>

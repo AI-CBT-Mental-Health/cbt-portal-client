@@ -15,9 +15,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  UserAvatar,
 } from '@/components/ui'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
+import { formatDisplayIdentity } from '@/core/format/displayIdentity'
 import { todayRange } from '@/shared/dateRange'
 import { useGridColumns } from '@/shared/hooks/useGridColumns'
 
@@ -27,7 +29,9 @@ const PROGRAM_STATUS = {
   completed: 'Đã hoàn thành',
   paused: 'Tạm dừng',
   dropped: 'Đã hủy',
-}
+    30|}
+/** Tab mặc định của danh sách chương trình — khách hàng quan tâm lộ trình đang chạy. */
+const DEFAULT_STATUS = 'active'
 const APPOINTMENT_STATUS = {
   scheduled: 'Đã lên lịch',
   in_progress: 'Đang diễn ra',
@@ -127,15 +131,18 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
     else next.delete('q')
     setSearchParams(next, { replace: true })
   }
-  const [status, setStatus] = useState('all')
+  const [status, setStatus] = useState(DEFAULT_STATUS)
   const columns = useGridColumns({ sm: 2, md: 2, lg: 3 })
-  const filtered = programs.filter(
-    ({ curriculum: c, enrollment: e }) =>
-      (status === 'all' || e.status === status) &&
-      `${c.title} ${c.summary || ''}`
-        .toLocaleLowerCase('vi')
-        .includes(search.trim().toLocaleLowerCase('vi')),
-  )
+  const query = search.trim().toLocaleLowerCase('vi')
+  const filtered = programs.filter(({ curriculum: c, enrollment: e, counselor }) => {
+    if (status !== 'all' && e.status !== status) return false
+    if (!query) return true
+    // Tìm cả theo tham vấn viên (biệt danh + @mã) để client lọc ra đúng
+    // những chương trình thuộc người đang đồng hành cùng mình.
+    return `${c.title} ${c.summary || ''} ${counselor?.nickname || ''} ${counselor?.uniqueCode || ''}`
+      .toLocaleLowerCase('vi')
+      .includes(query)
+  })
   return (
     <section aria-label="Các chương trình điều trị" className="space-y-4">
       <h2 className="text-xl font-semibold">Chương trình điều trị</h2>
@@ -163,7 +170,7 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
           aria-label="Tìm chương trình"
-          placeholder="Tìm tên hoặc mô tả chương trình"
+          placeholder="Tìm tên, mô tả chương trình hoặc biệt danh / @id tham vấn viên"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -178,7 +185,7 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
         <p>
           {filtered.length} / {programs.length} chương trình
         </p>
-        {(search || status !== 'all') && (
+        {(search || status !== DEFAULT_STATUS) && (
           <Button
             variant="ghost"
             onClick={() => {
@@ -198,7 +205,7 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
           columns={columns}
           renderPage={(items) => (
             <div className="care-program-grid grid auto-rows-fr items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map(({ curriculum: c, enrollment: e, sessions }) => (
+              {items.map(({ curriculum: c, enrollment: e, sessions, counselor }) => (
                 <article
                   key={e.id}
                   className="care-program-card cbt-surface flex h-full min-w-0 flex-col gap-3 p-4"
@@ -215,6 +222,24 @@ export function ProgramCatalog({ programs, base, mine, canCancel, onCancel }) {
                   <p className="line-clamp-2 min-h-[2.875rem] text-sm leading-relaxed text-slate-500">
                     {c.summary || 'Lộ trình được tham vấn viên xây dựng dành cho bạn.'}
                   </p>
+                  {counselor && (
+                    <div className="flex items-center gap-2.5 rounded-xl bg-slate-900/[0.035] px-2.5 py-2">
+                      <UserAvatar
+                        src={counselor.avatar ?? null}
+                        name={counselor.nickname ?? ''}
+                        size={28}
+                        fallbackClassName="text-[11px] font-semibold text-white bg-brand-600"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                          Tham vấn viên
+                        </p>
+                        <p className="truncate text-[13px] font-medium text-slate-800">
+                          {formatDisplayIdentity(counselor.nickname, counselor.uniqueCode)}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                   <div className="mt-auto flex justify-between gap-2 text-xs text-slate-500">
                     <span>{sessions.length} buổi</span>
                     <span>{e.progress}% hoàn thành</span>

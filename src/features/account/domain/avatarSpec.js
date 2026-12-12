@@ -95,7 +95,9 @@ export function buildAvatarSpec({ style, seed, background }) {
     .trim()
     .replace(/[:]+/g, '-')
     .slice(0, 60)
-  const safeBackground = HEX_6.test(background) ? background.toLowerCase() : DEFAULT_AVATAR_BACKGROUND
+  const safeBackground = HEX_6.test(background)
+    ? background.toLowerCase()
+    : DEFAULT_AVATAR_BACKGROUND
   return `${AVATAR_SPEC_PREFIX}${safeStyle}:${safeSeed || 'avatar'}:${safeBackground}`
 }
 

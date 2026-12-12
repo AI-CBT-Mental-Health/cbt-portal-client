@@ -1,10 +1,4 @@
-import {
-  DndContext,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
+import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import {
   Award,
   Briefcase,
@@ -67,11 +61,7 @@ import {
   slotId,
   slotsForWeek,
 } from '@/features/counselors/domain/weeklyAvailability'
-import {
-  addWeeks,
-  formatWeekRange,
-  startOfWeek,
-} from '@/features/schedule/domain/calendarUtils'
+import { addWeeks, formatWeekRange, startOfWeek } from '@/features/schedule/domain/calendarUtils'
 import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
 import { ScrollRegion } from '@/features/schedule/ui/ScrollRegion'
 import { WeekView } from '@/features/schedule/ui/WeekView'
@@ -554,7 +544,16 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
   )
 }
 
-function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, onSave, onSaveDocuments }) {
+function EducationTab({
+  counselor,
+  editing,
+  draft,
+  isSaving,
+  onEdit,
+  onChange,
+  onSave,
+  onSaveDocuments,
+}) {
   if (!counselor)
     return (
       <p role="status" className="py-8 text-sm text-slate-500">
@@ -831,9 +830,7 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
  */
 function AvailabilityTab({ counselor, onSaveAvailability, isSaving }) {
   const [weekAnchor, setWeekAnchor] = useState(() => startOfWeek(new Date()))
-  const [slots, setSlots] = useState(() =>
-    normalizeAvailability(counselor?.weeklyAvailability),
-  )
+  const [slots, setSlots] = useState(() => normalizeAvailability(counselor?.weeklyAvailability))
   const [syncedFrom, setSyncedFrom] = useState(counselor?.weeklyAvailability)
   const [pendingRemove, setPendingRemove] = useState(null)
 
@@ -989,4 +986,3 @@ function AvailabilityTab({ counselor, onSaveAvailability, isSaving }) {
     </EditorialSection>
   )
 }
-

@@ -3,13 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { KIND_LABEL, submitted, toCalendarEvent } from '../domain/assignmentSchedule'
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui'
 import {
   addDays,
   addMonths,
@@ -219,7 +213,11 @@ export function AssignmentCalendar({ assignments = [] }) {
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
         {[
           { kind: 'due', dot: 'bg-amber-500', text: `${KIND_LABEL.due}: ngày hết hạn nộp` },
-          { kind: 'assigned', dot: 'bg-emerald-500', text: `${KIND_LABEL.assigned}: ngày giao bài` },
+          {
+            kind: 'assigned',
+            dot: 'bg-emerald-500',
+            text: `${KIND_LABEL.assigned}: ngày giao bài`,
+          },
         ].map(({ kind, dot, text }) => (
           <span key={kind} className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />

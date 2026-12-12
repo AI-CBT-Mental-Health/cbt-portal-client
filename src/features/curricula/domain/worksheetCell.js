@@ -14,7 +14,6 @@
 
 import { withoutBookPages } from './bookDisplay'
 
-
 /** Chữ in sẵn của ô, hoặc `null`. */
 export function cellText(cell) {
   return cell && typeof cell === 'object' && typeof cell.text === 'string' ? cell.text : null

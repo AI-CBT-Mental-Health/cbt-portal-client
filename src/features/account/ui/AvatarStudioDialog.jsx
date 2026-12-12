@@ -67,7 +67,8 @@ export function AvatarStudioDialog({ open, onOpenChange, value, name = '', onSav
 
   const pickStyle = (style) => setSpec(buildAvatarSpec({ ...parsed, style }))
   const pickBackground = (background) => setSpec(buildAvatarSpec({ ...parsed, background }))
-  const shuffle = () => setSpec(randomAvatarSpec({ style: parsed.style, background: parsed.background }))
+  const shuffle = () =>
+    setSpec(randomAvatarSpec({ style: parsed.style, background: parsed.background }))
 
   const save = async () => {
     setSaving(true)
@@ -107,11 +108,7 @@ export function AvatarStudioDialog({ open, onOpenChange, value, name = '', onSav
           <div className="min-w-0 flex-1 space-y-5">
             <div>
               <p className="mb-2 text-[13px] font-medium text-slate-600">Phong cách</p>
-              <div
-                role="group"
-                aria-label="Phong cách nhân vật"
-                className="grid grid-cols-3 gap-2"
-              >
+              <div role="group" aria-label="Phong cách nhân vật" className="grid grid-cols-3 gap-2">
                 {AVATAR_STYLES.map((entry) => {
                   const active = entry.id === parsed.style
                   return (
@@ -170,8 +167,8 @@ export function AvatarStudioDialog({ open, onOpenChange, value, name = '', onSav
 
             <p className="flex items-start gap-2 rounded-lg bg-slate-900/[0.035] px-3 py-2 text-xs text-slate-600">
               <Dices className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Nhân vật được vẽ ngay trên máy bạn bằng thư viện mã nguồn mở DiceBear — không cần
-              tải ảnh lên, và có thể đổi bất cứ lúc nào.
+              Nhân vật được vẽ ngay trên máy bạn bằng thư viện mã nguồn mở DiceBear — không cần tải
+              ảnh lên, và có thể đổi bất cứ lúc nào.
             </p>
           </div>
         </div>

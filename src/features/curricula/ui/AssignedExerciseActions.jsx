@@ -48,7 +48,10 @@ export function AssignedExerciseActions({ exercise, editHref }) {
     <div className="flex flex-wrap gap-2">
       {editHref && (
         <Button variant="outline" size="sm" asChild>
-          <Link to={editHref} aria-label={`Sửa chi tiết bài tập ${withoutBookPages(exercise.title)}`}>
+          <Link
+            to={editHref}
+            aria-label={`Sửa chi tiết bài tập ${withoutBookPages(exercise.title)}`}
+          >
             <Pencil size={16} aria-hidden="true" />
             Sửa bài tập
           </Link>

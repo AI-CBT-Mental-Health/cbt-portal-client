@@ -72,9 +72,9 @@ function withCleanText(field) {
       )
     : field.options
   const optionsChanged =
-    Array.isArray(options) && options.some((option, index) => option !== (field.options || [])[index])
-  const unchanged =
-    label === field.label && placeholder === field.placeholder && !optionsChanged
+    Array.isArray(options) &&
+    options.some((option, index) => option !== (field.options || [])[index])
+  const unchanged = label === field.label && placeholder === field.placeholder && !optionsChanged
   return unchanged ? field : { ...field, label, placeholder, options }
 }
 

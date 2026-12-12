@@ -155,12 +155,7 @@ function DayColumn({
         const style = { top: `${boundedTop}px`, height: `${Math.max(height, 24)}px` }
         if (readOnly) {
           return (
-            <div
-              key={s.id}
-              style={style}
-              data-calendar-event
-              className="absolute inset-x-0.5 z-10"
-            >
+            <div key={s.id} style={style} data-calendar-event className="absolute inset-x-0.5 z-10">
               <SessionEvent
                 session={s}
                 variant="compact"
@@ -235,8 +230,7 @@ function TimeSlot({ day, hour, onEmptySlotClick, readOnly = false, emptySlotAria
       role="button"
       tabIndex={0}
       aria-label={
-        emptySlotAriaLabel?.(day, hour) ??
-        `Tạo buổi hẹn lúc ${String(hour).padStart(2, '0')}:00`
+        emptySlotAriaLabel?.(day, hour) ?? `Tạo buổi hẹn lúc ${String(hour).padStart(2, '0')}:00`
       }
       className={cn(
         'border-t border-slate-900/[0.06] transition-colors',

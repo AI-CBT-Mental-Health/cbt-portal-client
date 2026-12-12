@@ -175,8 +175,8 @@ export function OverviewProfileFields({ counselor, draft, onChange }) {
           onChange={(event) => onChange('nickname', event.target.value)}
         />
         <p className="text-xs text-slate-500">
-          Tên pháp lý của bạn không bao giờ hiển thị trong hộp chat — bệnh nhân chỉ thấy
-          biệt danh này.
+          Tên pháp lý của bạn không bao giờ hiển thị trong hộp chat — bệnh nhân chỉ thấy biệt danh
+          này.
         </p>
       </FieldShell>
       <FieldShell id="therapist-title" label="Chức danh">

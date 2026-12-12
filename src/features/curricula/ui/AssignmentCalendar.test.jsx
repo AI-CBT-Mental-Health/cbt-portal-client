@@ -46,8 +46,9 @@ describe('AssignmentCalendar', () => {
 
   it('bài có hạn nộp nằm trên lưới tháng', () => {
     open()
-    expect(within(screen.getByRole('region', CALENDAR)).getByText('Nhật ký cảm xúc · Chưa nộp'))
-      .toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', CALENDAR)).getByText('Nhật ký cảm xúc · Chưa nộp'),
+    ).toBeInTheDocument()
   })
 
   it('đặt bài không có hạn nộp lên lịch theo ngày giao', () => {
@@ -61,8 +62,9 @@ describe('AssignmentCalendar', () => {
     switchTo('Tuần')
     expect(screen.getByRole('region', { name: 'Lịch bài tập theo tuần' })).toBeInTheDocument()
     expect(screen.getByText('Tuần 23-29/11/2026')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Lịch bài tập theo tuần' })).getByText('09:00'))
-      .toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Lịch bài tập theo tuần' })).getByText('09:00'),
+    ).toBeInTheDocument()
     // Lịch của người bệnh là chỉ xem: không có ô "Tạo buổi hẹn".
     expect(screen.queryByLabelText(/Tạo buổi hẹn/)).not.toBeInTheDocument()
   })

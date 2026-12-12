@@ -66,9 +66,10 @@ describe('buildAvatarSpec', () => {
   })
 
   it('seed lưu dạng chuỗi đã tách, giữ dấu cách', () => {
-    expect(parseAvatarSpec(buildAvatarSpec({ style: 'bottts', seed: 'Cô Linh', background: 'ccfbf1' }))?.seed).toBe(
-      'Cô Linh',
-    )
+    expect(
+      parseAvatarSpec(buildAvatarSpec({ style: 'bottts', seed: 'Cô Linh', background: 'ccfbf1' }))
+        ?.seed,
+    ).toBe('Cô Linh')
   })
 })
 
@@ -80,9 +81,7 @@ describe('randomAvatarSpec', () => {
   })
 
   it('giữ kiểu và nền được yêu cầu', () => {
-    const spec = parseAvatarSpec(
-      randomAvatarSpec({ style: 'notionists', background: 'fee2e2' }),
-    )
+    const spec = parseAvatarSpec(randomAvatarSpec({ style: 'notionists', background: 'fee2e2' }))
     expect(spec?.style).toBe('notionists')
     expect(spec?.background).toBe('fee2e2')
   })

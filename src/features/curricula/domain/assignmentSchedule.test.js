@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  groupByDay,
-  localDay,
-  scheduleOf,
-  toCalendarEvent,
-} from './assignmentSchedule'
+import { groupByDay, localDay, scheduleOf, toCalendarEvent } from './assignmentSchedule'
 
 describe('assignmentSchedule', () => {
   it('bài có hạn nộp nằm ở ngày hạn, 23:59 giờ Việt Nam', () => {
@@ -47,8 +42,18 @@ describe('assignmentSchedule', () => {
   it('groupByDay gom theo ngày và sắp xếp trong ngày theo giờ', () => {
     const events = [
       toCalendarEvent({ id: '1', title: 'B', dueDate: null, createdAt: '2026-12-02T09:00:00Z' }),
-      toCalendarEvent({ id: '2', title: 'A', dueDate: '2026-12-02', createdAt: '2026-12-01T09:00:00Z' }),
-      toCalendarEvent({ id: '3', title: 'C', dueDate: '2026-12-02', createdAt: '2026-12-01T09:00:00Z' }),
+      toCalendarEvent({
+        id: '2',
+        title: 'A',
+        dueDate: '2026-12-02',
+        createdAt: '2026-12-01T09:00:00Z',
+      }),
+      toCalendarEvent({
+        id: '3',
+        title: 'C',
+        dueDate: '2026-12-02',
+        createdAt: '2026-12-01T09:00:00Z',
+      }),
     ]
     const groups = groupByDay(events)
     expect([...groups.keys()]).toEqual(['2026-12-02'])

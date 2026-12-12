@@ -150,11 +150,7 @@ export function ClientAssignmentList({
                 className="cbt-surface divide-y divide-slate-900/[0.06] overflow-hidden"
               >
                 {items.map((exercise) => (
-                  <AssignmentRow
-                    key={exercise.id}
-                    exercise={exercise}
-                    href={workHref(exercise)}
-                  />
+                  <AssignmentRow key={exercise.id} exercise={exercise} href={workHref(exercise)} />
                 ))}
               </ol>
             )}

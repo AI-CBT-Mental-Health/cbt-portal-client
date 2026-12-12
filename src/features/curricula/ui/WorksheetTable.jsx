@@ -195,10 +195,16 @@ export function WorksheetTable({
   }
 
   return (
-    <section aria-label={table.title || tableLabel} className="min-w-0 space-y-2">
+    <section
+      aria-label={withoutBookPages(table.title) || tableLabel}
+      className="min-w-0 space-y-2"
+    >
       {table.title && (
-        <h4 className="whitespace-normal text-sm font-semibold text-slate-900">{table.title}</h4>
-      )}      {cellEditable && rect && (
+        <h4 className="whitespace-normal text-sm font-semibold text-slate-900">
+          {withoutBookPages(table.title)}
+        </h4>
+      )}{' '}
+      {cellEditable && rect && (
         <div className="flex flex-wrap items-start gap-2">
           <CellFormatToolbar
             style={focusStyle}

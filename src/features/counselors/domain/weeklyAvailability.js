@@ -112,9 +112,7 @@ export function moveSlot(slots, id, weekday, hour) {
     return current
   }
   return normalizeAvailability(
-    current.map((slot) =>
-      slot === moving ? { ...slot, weekday, startMinute } : slot,
-    ),
+    current.map((slot) => (slot === moving ? { ...slot, weekday, startMinute } : slot)),
   )
 }
 

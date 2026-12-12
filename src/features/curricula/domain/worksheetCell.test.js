@@ -58,7 +58,9 @@ describe('normalizeWorksheetTables — bỏ dấu trang in khỏi chữ hiển t
   it('giữ ô nhập (id field) nguyên vẹn, không đổi thành object', () => {
     const [table] = normalizeWorksheetTables({
       type: 'table',
-      tables: [{ id: 't', columns: [{ id: 'c1', label: '' }], rows: [{ id: 'r1', cells: ['f1'] }] }],
+      tables: [
+        { id: 't', columns: [{ id: 'c1', label: '' }], rows: [{ id: 'r1', cells: ['f1'] }] },
+      ],
     })
     expect(table.rows[0].cells[0]).toBe('f1')
   })
