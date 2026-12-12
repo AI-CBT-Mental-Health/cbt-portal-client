@@ -8,12 +8,10 @@ import { withoutBookPages } from '../domain/bookDisplay'
 import { relatedWorksheetIds } from '../domain/relatedWorksheets'
 import { buildWorksheetSnapshot } from '../domain/worksheetAssignment'
 
-import { AssignmentRubricEditor } from './AssignmentRubricEditor'
+import { AssignmentRequirementsFields } from './AssignmentRequirementsFields'
 import { WorksheetTableEditor } from './WorksheetTableEditor'
 
-import { Badge, Button, Checkbox, Input, Label, Textarea } from '@/components/ui'
-import { DatePicker } from '@/components/ui/date-picker'
-import { FileUpload } from '@/components/ui/file-upload'
+import { Badge, Button } from '@/components/ui'
 import { apiFetch } from '@/core/http/httpClient'
 import { useCbtReference } from '@/features/curricula/data/useCbtReference'
 import { useHandouts } from '@/features/handouts/data/useHandouts'
@@ -290,56 +288,26 @@ export function AssignmentComposerPage() {
 
         <section aria-label="Yêu cầu bài nộp" className="min-w-0 space-y-4 border-t pt-5">
           <h2 className="text-lg font-semibold">Yêu cầu bài nộp</h2>
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="text-sm font-medium">
-              Hạn nộp (để trống nếu không giới hạn)
-              <DatePicker value={dueDate} onChange={setDueDate} label="Chọn hạn nộp" />
-            </div>
-            <label className="flex items-center gap-2 pb-2 text-sm">
-              <Checkbox
-                checked={allowLateSubmission}
-                onCheckedChange={(checked) => setAllowLateSubmission(checked === true)}
-              />{' '}
-              Cho phép nộp trễ
-            </label>
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-center gap-1">
-              <Label htmlFor="worksheet-title">Tên bài tập</Label>
-              <span className="text-rose-600" aria-hidden="true">
-                *
-              </span>
-            </div>
-            <Input
-              id="worksheet-title"
-              maxLength={500}
-              required
-              aria-required="true"
-              value={worksheetTitle}
-              onChange={(event) => setWorksheetTitle(event.target.value)}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="worksheet-description">Hướng dẫn làm bài</Label>
-            <Textarea
-              id="worksheet-description"
-              maxLength={2000}
-              className="min-h-24"
-              value={worksheetDescription}
-              onChange={(event) => setWorksheetDescription(event.target.value)}
-            />
-          </div>
-          <FileUpload
-            scope="handouts"
-            label="Tài liệu bài tập"
-            hint="Word, PowerPoint, Excel, PDF, ảnh hoặc video; tối đa 20 tệp, 50 MB mỗi tệp."
-            maxSizeMb={50}
-            editableName
-            value={worksheetMaterials}
-            onBusy={setMaterialsUploading}
-            onChange={(items) => setWorksheetMaterials(items.slice(0, 20))}
+          <AssignmentRequirementsFields
+            value={{
+              title: worksheetTitle,
+              description: worksheetDescription,
+              dueDate,
+              allowLateSubmission,
+              materials: worksheetMaterials,
+              rubric: worksheetRubric,
+            }}
+            onChange={(next) => {
+              if ('title' in next) setWorksheetTitle(next.title)
+              if ('description' in next) setWorksheetDescription(next.description)
+              if ('dueDate' in next) setDueDate(next.dueDate)
+              if ('allowLateSubmission' in next) setAllowLateSubmission(next.allowLateSubmission)
+              if ('materials' in next) setWorksheetMaterials(next.materials)
+              if ('rubric' in next) setWorksheetRubric(next.rubric)
+            }}
+            disabled={assigning}
+            onMaterialsBusy={setMaterialsUploading}
           />
-          <AssignmentRubricEditor value={worksheetRubric} onChange={setWorksheetRubric} />
         </section>
       </div>
 

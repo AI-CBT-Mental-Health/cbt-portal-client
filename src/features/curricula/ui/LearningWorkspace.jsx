@@ -138,6 +138,14 @@ export function LearningWorkspace({
     )
   }
 
+  /**
+   * Trang **sửa chi tiết** bài đã giao. Cùng lý do với trang soạn bài: bảng
+   * worksheet không vừa trong hộp thoại, và sửa bảng là việc chính của tham
+   * vấn viên khi đề bài gõ sai.
+   */
+  const assignmentEditorHref = (exercise) =>
+    `${base}/courses/${encodeURIComponent(curriculum.id)}/assignments/${encodeURIComponent(exercise.id)}/edit?sessionNumber=${lesson?.number ?? ''}`
+
   async function saveLessons(next) {
     setLessonError('')
     try {
@@ -760,6 +768,7 @@ export function LearningWorkspace({
                           clientId={client.id}
                           sessionNumber={lesson.number}
                           onAssign={openAssignmentComposer}
+                          editHref={assignmentEditorHref}
                         />
                       </section>
                     ) : null}

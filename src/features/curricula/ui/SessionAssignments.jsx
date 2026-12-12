@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { withoutBookPages } from '../domain/bookDisplay'
 
 import { AssignedExerciseActions } from './AssignedExerciseActions'
+import { AssignmentTiming } from './AssignmentTiming'
 
 import {
   Badge,
@@ -22,7 +23,14 @@ function isGraded(exercise) {
   return exercise.gradeScore != null || exercise.status === 'graded'
 }
 
-export function SessionAssignments({ assignments, therapist, clientId, sessionNumber, onAssign }) {
+export function SessionAssignments({
+  assignments,
+  therapist,
+  clientId,
+  sessionNumber,
+  onAssign,
+  editHref,
+}) {
   const [activeTab, setActiveTab] = useState('assigned')
   const graded = assignments.filter(isGraded).length
   const submitted = assignments.filter(
@@ -130,6 +138,7 @@ export function SessionAssignments({ assignments, therapist, clientId, sessionNu
                               ? `Hạn nộp: ${formatDate(exercise.dueDate)}`
                               : 'Không giới hạn hạn nộp'}
                           </p>
+                          <AssignmentTiming exercise={exercise} />
                         </div>
                       </div>
                       {therapist && (
@@ -137,7 +146,12 @@ export function SessionAssignments({ assignments, therapist, clientId, sessionNu
                           <span className="text-xs text-slate-400">
                             Bài tập {index + 1} · Buổi {sessionNumber}
                           </span>
-                          <AssignedExerciseActions exercise={exercise} />
+                          <AssignedExerciseActions
+                            exercise={exercise}
+                            editHref={
+                              editHref ? editHref(exercise, { sessionNumber, index }) : undefined
+                            }
+                          />
                         </div>
                       )}
                     </CardContent>

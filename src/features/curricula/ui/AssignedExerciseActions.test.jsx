@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AssignedExerciseActions } from './AssignedExerciseActions'
@@ -9,12 +10,19 @@ import { notify } from '@/components/ui/notify'
 /**
  * Test cho `AssignedExerciseActions` — thao tác sửa / xoá bài tập đã giao.
  *
- * Hợp đồng API kỳ vọng (xem `api-cbt-portal-client/src/modules/exercises/presentation/exercises.routes.ts`):
- *  - `PATCH /api/v1/exercises/:id` — body `{ title, description, dueDate }` → trả bài tập đã cập nhật.
- *  - `DELETE /api/v1/exercises/:id` — xoá mềm → 204.
+ * ## Vì sao "Sửa" là link chứ không phải hộp thoại
  *
- * Cache liên quan: `['learning']` (danh sách bài của bệnh nhân trong
- * `GET sessions/learning/:clientId`), `['exercises']`, `['homework']`.
+ * Đề bài nằm phần lớn ở bảng worksheet, mà hộp thoại không đủ chỗ. Nút sửa
+ * điều hướng sang `AssignmentEditorPage` (`/assignments/:id/edit`), nên test
+ * kiểm `href` chứ không mở form tại chỗ.
+ *
+ * ## Xoá vẫn là hộp thoại xác nhận
+ *
+ * Hợp đồng API (xem `exercises.routes.ts`):
+ *  - `DELETE /api/v1/exercises/:id` — xoá mềm → `{ deleted: true }`.
+ *
+ * Cache liên quan: `['learning']`, `['exercises']`, `['homework']`,
+ * `['exercise-work']`.
  */
 
 const request = vi.hoisted(() => vi.fn())
@@ -46,6 +54,8 @@ const EXERCISE = {
   sessionId: 's1',
 }
 
+const EDIT_HREF = '/therapist/clients/c1/courses/cur1/assignments/ex-1/edit?sessionNumber=1'
+
 /**
  * QueryClient dùng chung cho mọi lần render trong 1 test — `rerender` phải
  * dùng **cùng** client, nếu không component bị remount và test mất ý nghĩa.
@@ -54,30 +64,14 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 })
 
-function open(props = {}) {
+function open({ exercise = EXERCISE, editHref = EDIT_HREF } = {}) {
   return render(
-    <QueryClientProvider client={queryClient}>
-      <AssignedExerciseActions exercise={EXERCISE} {...props} />
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <AssignedExerciseActions exercise={exercise} editHref={editHref} />
+      </QueryClientProvider>
+    </MemoryRouter>,
   )
-}
-
-/**
- * Render lại với object `exercise` **mới** — mô phỏng parent re-render do
- * query `['learning']` refetch (mỗi 15s) trả về object mới.
- */
-function rerenderWithNewExercise(rerender) {
-  rerender(
-    <QueryClientProvider client={queryClient}>
-      <AssignedExerciseActions exercise={{ ...EXERCISE }} />
-    </QueryClientProvider>,
-  )
-}
-
-/** Mở hộp thoại sửa và điền form. */
-async function openEditDialog() {
-  fireEvent.click(screen.getByRole('button', { name: 'Sửa bài tập' }))
-  await screen.findByRole('dialog')
 }
 
 describe('AssignedExerciseActions — render', () => {
@@ -91,161 +85,33 @@ describe('AssignedExerciseActions — render', () => {
 
   it('hiện nút sửa và nút xoá', () => {
     open()
-    expect(screen.getByRole('button', { name: 'Sửa bài tập' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Sửa chi tiết bài tập/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xoá bài tập' })).toBeInTheDocument()
+  })
+
+  it('nút sửa trỏ tới trang sửa chi tiết bài tập', () => {
+    open()
+    expect(screen.getByRole('link', { name: /Sửa chi tiết bài tập/ })).toHaveAttribute(
+      'href',
+      EDIT_HREF,
+    )
+  })
+
+  it('ẩn nút sửa khi không có link (chế độ chỉ xem)', () => {
+    open({ editHref: null })
+    expect(screen.queryByRole('link', { name: /Sửa/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Xoá bài tập' })).toBeInTheDocument()
   })
 
   it('không render gì khi không có bài tập', () => {
     const { container } = render(
-      <QueryClientProvider client={new QueryClient()}>
-        <AssignedExerciseActions exercise={null} />
-      </QueryClientProvider>,
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <AssignedExerciseActions exercise={null} editHref={EDIT_HREF} />
+        </QueryClientProvider>
+      </MemoryRouter>,
     )
     expect(container).toBeEmptyDOMElement()
-  })
-})
-
-describe('AssignedExerciseActions — sửa bài tập', () => {
-  beforeEach(() => {
-    request.mockReset()
-    invalidateQueries.mockReset()
-    notify.success.mockReset()
-    notify.error.mockReset()
-    invalidateQueries.mockResolvedValue(undefined)
-  })
-
-  it('mở hộp thoại sửa với tiêu đề, hướng dẫn và hạn nộp hiện tại', async () => {
-    open()
-    await openEditDialog()
-
-    expect(screen.getByLabelText(/Tiêu đề bài tập/)).toHaveValue('Thought Record 7-cột')
-    expect(screen.getByLabelText(/Hướng dẫn cho bệnh nhân/)).toHaveValue('Điền hằng ngày')
-    expect(screen.getByRole('button', { name: 'Chọn hạn nộp' })).toHaveTextContent('10/12/2026')
-  })
-
-  it('gửi PATCH với title, description và dueDate đã sửa', async () => {
-    request.mockResolvedValue(EXERCISE)
-    open()
-    await openEditDialog()
-
-    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), {
-      target: { value: 'ABC — đã sửa' },
-    })
-    fireEvent.change(screen.getByLabelText(/Hướng dẫn cho bệnh nhân/), {
-      target: { value: 'Điền 3 cột' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() =>
-      expect(request).toHaveBeenCalledWith('/exercises/ex-1', {
-        method: 'PATCH',
-        body: {
-          title: 'ABC — đã sửa',
-          description: 'Điền 3 cột',
-          dueDate: '2026-12-10',
-        },
-      }),
-    )
-  })
-
-  it('gửi PATCH với dueDate null khi xoá hạn nộp', async () => {
-    request.mockResolvedValue(EXERCISE)
-    open()
-    await openEditDialog()
-
-    // Nút "Xóa ngày đã chọn" nằm trong popover của DatePicker → mở popover trước.
-    fireEvent.click(screen.getByRole('button', { name: 'Chọn hạn nộp' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Xóa ngày đã chọn' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() =>
-      expect(request).toHaveBeenCalledWith('/exercises/ex-1', {
-        method: 'PATCH',
-        body: {
-          title: 'Thought Record 7-cột',
-          description: 'Điền hằng ngày',
-          dueDate: null,
-        },
-      }),
-    )
-  })
-
-  it('không mất nội dung đang gõ khi bài tập được refetch (parent render lại)', async () => {
-    request.mockResolvedValue(EXERCISE)
-    const { rerender } = open()
-    await openEditDialog()
-
-    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), {
-      target: { value: 'Tiêu đề đang gõ dở' },
-    })
-
-    // Parent render lại với object `exercise` mới (query ['learning'] refetch
-    // mỗi 15s) → effect phụ thuộc `exercise` sẽ nạp lại form và xoá tiến độ.
-    rerenderWithNewExercise(rerender)
-
-    expect(screen.getByLabelText(/Tiêu đề bài tập/)).toHaveValue('Tiêu đề đang gõ dở')
-  })
-
-  it('nạp lại giá trị mới nhất mỗi khi mở lại hộp thoại sửa', async () => {
-    request.mockResolvedValue(EXERCISE)
-    open()
-    await openEditDialog()
-    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), {
-      target: { value: 'Tiêu đề đã gõ' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    await openEditDialog()
-    expect(screen.getByLabelText(/Tiêu đề bài tập/)).toHaveValue('Thought Record 7-cột')
-  })
-
-  it('vô hiệu hoá cache bài tập liên quan sau khi sửa thành công', async () => {
-    request.mockResolvedValue(EXERCISE)
-    open()
-    await openEditDialog()
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() => expect(notify.success).toHaveBeenCalledWith(expect.any(String)))
-    for (const key of [['learning'], ['exercises'], ['homework']]) {
-      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: key })
-    }
-  })
-
-  it('không cho lưu khi tiêu đề trống', async () => {
-    open()
-    await openEditDialog()
-
-    fireEvent.change(screen.getByLabelText(/Tiêu đề bài tập/), { target: { value: '   ' } })
-    expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled()
-  })
-
-  it('hiện lỗi và giữ hộp thoại mở khi PATCH thất bại', async () => {
-    request.mockRejectedValue(new Error('Không có quyền sửa bài tập này'))
-    open()
-    await openEditDialog()
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() =>
-      expect(notify.error).toHaveBeenCalledWith('Không có quyền sửa bài tập này'),
-    )
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(invalidateQueries).not.toHaveBeenCalled()
-  })
-
-  it('khoá nút lưu và nút huỷ khi đang gọi API', async () => {
-    let resolve
-    request.mockReturnValue(
-      new Promise((r) => {
-        resolve = r
-      }),
-    )
-    open()
-    await openEditDialog()
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Đang lưu…' })).toBeDisabled())
-    resolve(EXERCISE)
   })
 })
 
@@ -293,7 +159,7 @@ describe('AssignedExerciseActions — xoá bài tập', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận xoá bài tập' }))
 
     await waitFor(() => expect(notify.success).toHaveBeenCalledWith(expect.any(String)))
-    for (const key of [['learning'], ['exercises'], ['homework']]) {
+    for (const key of [['learning'], ['exercises'], ['homework'], ['exercise-work']]) {
       expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: key })
     }
   })
@@ -326,7 +192,7 @@ describe('AssignedExerciseActions — trạng thái bài tập đã chấm', () 
       open({ exercise: { ...EXERCISE, status, gradeScore: 80 } })
 
       expect(screen.getByRole('button', { name: 'Xoá bài tập' })).toBeEnabled()
-      expect(screen.getByRole('button', { name: 'Sửa bài tập' })).toBeEnabled()
+      expect(screen.getByRole('link', { name: /Sửa chi tiết bài tập/ })).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Xoá bài tập' }))
       expect(await screen.findByRole('dialog')).toHaveTextContent('Lịch sử bài nộp vẫn được lưu')
       fireEvent.click(screen.getByRole('button', { name: 'Xác nhận xoá bài tập' }))

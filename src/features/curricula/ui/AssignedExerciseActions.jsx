@@ -1,90 +1,37 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
+import { useDeleteExercise } from '../data/useExerciseMutations'
+
+import { Button, ConfirmDialog } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
-import {
-  Button,
-  ConfirmDialog,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-  Textarea,
-} from '@/components/ui'
-import { DatePicker } from '@/components/ui/date-picker'
-
-import { useDeleteExercise, useUpdateExercise } from '../data/useExerciseMutations'
 
 /**
- * @file AssignedExerciseActions — thao tác sửa / xoá bài tập mà tham vấn viên
- * đã giao cho bệnh nhân.
+ * @file AssignedExerciseActions — thao tác sửa / xoá bài tập đã giao.
  *
- * ## Vì sao tách component riêng
+ * ## Vì sao "Sửa" là **đường dẫn**, không phải hộp thoại
  *
- * `LearningWorkspace` là file lớn (nhiều chức năng: nội dung buổi, phòng
- * phiên, đặt lịch, giao bài, chấm điểm). Thao tác sửa/xoá bài giao là một
- * đơn vị UI độc lập với vòng đời riêng (mở/đóng 2 hộp thoại, 2 mutation,
- * 2 trạng thái pending) → tách ra giữ file gốc dễ đọc và test được.
+ * Đề bài của một bài CBT nằm phần lớn ở **bảng worksheet** và **tài liệu đính
+ * kèm**, không phải ở tiêu đề. Hộp thoại cũ chỉ sửa được `title` /
+ * `description` / `dueDate` → gõ sai một cột lúc giao là hết đường chữa (phải
+ * xoá bài rồi giao lại, trong khi bệnh nhân đã nhận thông báo và có thể đã
+ * làm dở). Vì vậy nút này điều hướng sang `AssignmentEditorPage` — trang đầy
+ * đủ, có chỗ cho bảng nhiều cột, đúng như `AssignmentComposerPage` lúc giao.
  *
- * ## Chỉ cho sửa 3 trường
- *
- * `title` / `description` / `dueDate` — đúng những gì tham vấn viên cần chỉnh
- * sau khi giao. **Không** sửa `materials` / `worksheetSnapshot`: ảnh chụp
- * worksheet là provenance của bài đang chạy, đổi nó sẽ làm bài nộp cũ
- * không còn khớp schema mà bệnh nhân đang điền.
+ * Xoá vẫn là hộp thoại xác nhận tại chỗ: hành động một bước, không cần ngữ
+ * cảnh rộng.
  *
  * @param {object} props
- * @param {object} props.exercise - bài tập đã giao (`id`, `title`, `description`, `dueDate`, `status`).
+ * @param {object} props.exercise — bài tập đã giao (`id`, `title`, `status`).
+ * @param {string} [props.editHref] — link tới trang sửa chi tiết. Thiếu link thì
+ *   ẩn nút sửa (chế độ chỉ xem của người không phải tham vấn viên phụ trách).
  */
-
-/** @type {{title: string, description: string, dueDate: string}} */
-const EMPTY_FORM = { title: '', description: '', dueDate: '' }
-
-export function AssignedExerciseActions({ exercise }) {
-  const update = useUpdateExercise()
+export function AssignedExerciseActions({ exercise, editHref }) {
   const remove = useDeleteExercise()
-  const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const [form, setForm] = useState(EMPTY_FORM)
-
-  /**
-   * Nạp form **tại thời điểm mở hộp thoại**, không dùng `useEffect`.
-   *
-   * Vì sao không dùng effect: `exercise` là object prop — mỗi lần parent
-   * render lại là một identity mới. Effect phụ thuộc `exercise` sẽ nạp lại
-   * form giữa lúc người dùng đang gõ (query `['learning']` refetch mỗi 15s
-   * cũng render lại parent) → mất tiến độ nhập. Nạp trong handler là cách
-   * duy nhất chắc chắn không ghi đè dữ liệu đang nhập.
-   *
-   * @param {object} source
-   */
-  function openEditor(source) {
-    setForm({
-      title: source?.title ?? '',
-      description: source?.description ?? '',
-      dueDate: source?.dueDate ?? '',
-    })
-    setEditing(true)
-  }
 
   if (!exercise) return null
-
-  const titleMissing = form.title.trim() === ''
-
-  async function save() {
-    if (titleMissing) return
-    try {
-      await update.mutateAsync({ id: exercise.id, ...form })
-      notify.success('Đã cập nhật bài tập.')
-      setEditing(false)
-    } catch (error) {
-      notify.error(error.message)
-    }
-  }
 
   async function confirmDelete() {
     try {
@@ -98,93 +45,23 @@ export function AssignedExerciseActions({ exercise }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => openEditor(exercise)}
-        disabled={update.isPending || remove.isPending}
-      >
-        <Pencil size={16} />
-        Sửa bài tập
-      </Button>
+      {editHref && (
+        <Button variant="outline" size="sm" asChild>
+          <Link to={editHref} aria-label={`Sửa chi tiết bài tập ${exercise.title}`}>
+            <Pencil size={16} aria-hidden="true" />
+            Sửa bài tập
+          </Link>
+        </Button>
+      )}
       <Button
         variant="destructive-tinted"
         size="sm"
         onClick={() => setConfirming(true)}
-        disabled={update.isPending || remove.isPending}
+        disabled={remove.isPending}
       >
-        <Trash2 size={16} />
+        <Trash2 size={16} aria-hidden="true" />
         Xoá bài tập
       </Button>
-      <Dialog open={editing} onOpenChange={(open) => !update.isPending && setEditing(open)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Sửa bài tập</DialogTitle>
-            <DialogDescription>
-              Cập nhật tiêu đề, hướng dẫn và hạn nộp. Bệnh nhân sẽ nhận được thông báo về thay đổi
-              này.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="exercise-title" required>
-                Tiêu đề bài tập
-              </Label>
-              <Input
-                id="exercise-title"
-                value={form.title}
-                maxLength={500}
-                onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
-                disabled={update.isPending}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="exercise-description">Hướng dẫn cho bệnh nhân</Label>
-              <Textarea
-                id="exercise-description"
-                value={form.description}
-                maxLength={2000}
-                onChange={(event) =>
-                  setForm((prev) => ({ ...prev, description: event.target.value }))
-                }
-                disabled={update.isPending}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="exercise-due-date">Hạn nộp</Label>
-              <DatePicker
-                id="exercise-due-date"
-                value={form.dueDate}
-                onChange={(next) => setForm((prev) => ({ ...prev, dueDate: next }))}
-                label="Chọn hạn nộp"
-              />
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setEditing(false)}
-              disabled={update.isPending}
-            >
-              Huỷ
-            </Button>
-            <Button
-              variant="brand"
-              size="sm"
-              onClick={save}
-              disabled={update.isPending || titleMissing}
-            >
-              {update.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <ConfirmDialog
         open={confirming}

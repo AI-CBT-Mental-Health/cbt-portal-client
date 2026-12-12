@@ -9,13 +9,14 @@ import { apiFetch } from '@/core/http/httpClient'
  *
  * | Method | Endpoint                    | Body                                        | Response |
  * | ------ | --------------------------- | ------------------------------------------- | -------- |
- * | PATCH  | `/api/v1/exercises/:id`      | `{ title, description, dueDate }`            | bài tập đã cập nhật |
+ * | PATCH  | `/api/v1/exercises/:id`      | `{ title, description, dueDate, ... }`       | bài tập đã cập nhật |
  * | DELETE | `/api/v1/exercises/:id`      | —                                             | 204 |
  *
- * `PATCH` chỉ nhận 3 trường mà tham vấn viên được sửa: tiêu đề, hướng dẫn
- * và hạn nộp. Không sửa `materials` / `worksheetSnapshot` vì ảnh chụp
- * worksheet là **provenance** của bài đang chạy — đổi nó sẽ làm bài nộp cũ
- * không còn khớp schema.
+ * `PATCH` nhận cả bộ field của đề bài: `title` / `description` / `dueDate` /
+ * `allowLateSubmission` / `materials` / `rubric` / `worksheetSnapshot`.
+ * `worksheetSnapshot` và `rubric` là **provenance** của bài đang chạy — đổi
+ * chúng sau khi bệnh nhân đã nộp sẽ làm bài nộp cũ không còn khớp schema, nên
+ * BE trả 409; trang sửa chi tiết khoá hai phần này khi đã có bài nộp.
  *
  * ## Cache cần vô hiệu hoá
  *
@@ -30,32 +31,52 @@ import { apiFetch } from '@/core/http/httpClient'
  */
 
 /** Query key chứa danh sách bài tập — dùng chung để invalidate nhất quán. */
-const EXERCISE_QUERY_KEYS = [['learning'], ['exercises'], ['homework']]
+const EXERCISE_QUERY_KEYS = [
+  ['learning'],
+  ['exercises'],
+  ['homework'],
+  // Trang sửa chi tiết đọc `GET /exercises/:id/work` — không invalidate thì
+  // mở lại vẫn thấy đề bài cũ.
+  ['exercise-work'],
+]
 
 /**
- * Chuẩn hoá giá trị ô form về payload BE.
+ * Chuẩn hoá giá trị form về payload BE.
  *
  * BE chấp nhận `dueDate` là chuỗi `YYYY-MM-DD` **hoặc** `null` (không giới
  * hạn hạn nộp). `description` rỗng → `null` để xoá hướng dẫn cũ thay vì
  * lưu chuỗi rỗng.
  *
- * @param {{title: string, description: string, dueDate: string}} form
- * @returns {{title: string, description: string|null, dueDate: string|null}}
+ * Các field **tuỳ chọn** (materials / rubric / allowLateSubmission /
+ * worksheetSnapshot) chỉ được gửi khi có mặt trong form: `PATCH` chỉ cập nhật
+ * field được gửi, nên gửi thừa sẽ vô tình xoá dữ liệu người dùng không đụng.
+ *
+ * @param {{title: string, description: string, dueDate: string, [key: string]: unknown}} form
+ * @returns {Record<string, unknown>}
  */
 export function toExercisePatch(form) {
   const description = form.description?.trim() ?? ''
   const dueDate = form.dueDate?.trim() ?? ''
-  return {
+  const patch = {
     title: form.title?.trim() ?? '',
     description: description === '' ? null : description,
     dueDate: dueDate === '' ? null : dueDate,
   }
+  if ('materials' in form) patch.materials = form.materials ?? []
+  if ('rubric' in form) patch.rubric = form.rubric ?? []
+  if ('allowLateSubmission' in form) patch.allowLateSubmission = form.allowLateSubmission === true
+  if ('worksheetSnapshot' in form) patch.worksheetSnapshot = form.worksheetSnapshot ?? null
+  return patch
 }
 
 /**
  * Sửa bài tập đã giao.
  *
- * @param {{id: string, title: string, description: string, dueDate: string}} params
+ * `form` có thể mang đủ bộ field của đề bài; field nào không có mặt thì
+ * `toExercisePatch` bỏ qua để PATCH không vô tình xoá dữ liệu người dùng
+ * không đụng tới.
+ *
+ * @param {{id: string, title: string, description: string, dueDate: string, [key: string]: unknown}} params
  * @returns {import('@tanstack/react-query').UseMutationResult<any, Error, any>}
  */
 export function useUpdateExercise() {
@@ -83,8 +104,7 @@ export function useUpdateExercise() {
 export function useDeleteExercise() {
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: ({ id }) =>
-      apiFetch(`/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    mutationFn: ({ id }) => apiFetch(`/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     onSuccess: async () => {
       for (const queryKey of EXERCISE_QUERY_KEYS) {
         await cache.invalidateQueries({ queryKey })

@@ -6,6 +6,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
 import { AssignmentComposerPage } from '@/features/curricula/ui/AssignmentComposerPage'
+import { AssignmentEditorPage } from '@/features/curricula/ui/AssignmentEditorPage'
 import { NotificationInboxPage } from '@/features/notification-preferences/ui/NotificationInboxPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
@@ -174,6 +175,12 @@ export const router = createBrowserRouter([
       {
         path: 'clients/:clientId/courses/:courseId/assignments/new',
         element: <AssignmentComposerPage />,
+      },
+      // Trang sửa chi tiết bài đã giao — sửa được cả bảng worksheet, tài liệu
+      // và tiêu chí chấm, không chỉ tiêu đề + hướng dẫn.
+      {
+        path: 'clients/:clientId/courses/:courseId/assignments/:exerciseId/edit',
+        element: <AssignmentEditorPage />,
       },
       { path: 'schedule', element: <TherapistSchedulePage /> },
       { path: 'assignments', element: <TherapistLearningResourcesPage /> },
