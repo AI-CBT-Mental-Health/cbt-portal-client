@@ -30,7 +30,7 @@ export function SubmissionHistory({ exerciseId, versions, files, rubric }) {
                 <p>
                   {review.action === 'publish'
                     ? `Điểm bài thực hành: ${review.score}/100`
-                    : 'Yêu cầu sửa'}
+                    : 'Yêu cầu nộp lại bài'}
                 </p>
                 <p className="whitespace-pre-wrap">{review.feedback}</p>
                 {review.action === 'publish' && (

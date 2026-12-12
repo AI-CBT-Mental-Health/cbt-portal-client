@@ -26,7 +26,7 @@
 /**
  * Trạng thái chuẩn hoá của 1 bài được giao.
  *
- * @typedef {'assigned'|'in_progress'|'submitted'|'graded'} HomeworkStatus
+ * @typedef {'assigned'|'in_progress'|'submitted'|'graded'|'revision_requested'} HomeworkStatus
  */
 
 /**
@@ -83,6 +83,8 @@ export function normalizeExerciseStatus(status) {
       return 'submitted'
     case 'graded':
       return 'graded'
+    case 'revision_requested':
+      return 'revision_requested'
     default:
       return 'assigned'
   }
@@ -135,8 +137,8 @@ export function fromQuizAssignment(a) {
 /**
  * Gộp 2 nguồn thành 1 danh sách, sắp xếp theo mức độ ưu tiên.
  *
- * Thứ tự: đang làm → mới giao → đã nộp chờ chấm → đã chấm. Trong mỗi nhóm,
- * bài sắp hạn nhất lên trước; bài không hạn xuống cuối.
+ * Thứ tự: bài cần nộp lại → đang làm → mới giao → đã nộp chờ chấm → đã chấm.
+ * Trong mỗi nhóm, bài sắp hạn nhất lên trước; bài không hạn xuống cuối.
  *
  * @param {object[]} exercises
  * @param {object[]} assignments
@@ -148,7 +150,13 @@ export function mergeHomework(exercises, assignments) {
     ...(assignments || []).map(fromQuizAssignment),
   ]
 
-  const order = { in_progress: 0, assigned: 1, submitted: 2, graded: 3 }
+  const order = {
+    revision_requested: 0,
+    in_progress: 1,
+    assigned: 2,
+    submitted: 3,
+    graded: 4,
+  }
   return merged.sort((a, b) => {
     const diff = (order[a.status] ?? 9) - (order[b.status] ?? 9)
     if (diff !== 0) return diff

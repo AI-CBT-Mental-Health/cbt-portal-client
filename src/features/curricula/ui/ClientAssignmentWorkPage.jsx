@@ -142,6 +142,7 @@ function StatusBadge({ exercise }) {
       </Badge>
     )
   }
+  if (exercise.status === 'revision_requested') return <Badge variant="warning">Cần nộp lại</Badge>
   if (exercise.status === 'submitted') return <Badge variant="warning">Đã nộp</Badge>
   if (exercise.status === 'in_progress') return <Badge variant="brand">Đang làm</Badge>
   return <Badge variant="outline">Chờ làm</Badge>

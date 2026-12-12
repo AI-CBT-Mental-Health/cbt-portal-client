@@ -32,7 +32,27 @@ export function LessonWorksheet({ exercise, heading = true }) {
     queryFn: () => apiFetch(`/exercises/${encodeURIComponent(exercise.id)}/work`),
   })
   const latest = work.data?.versions?.[0]
-  const revision = latest?.review?.action === 'revision'
+  /**
+   * Bài đang chờ thân chủ **nộp lại** — tham vấn viên đã yêu cầu sửa.
+   *
+   * Nhận diện qua 3 nguồn, vì cả 3 đều có thể là nguồn sự thật tuỳ đường nộp:
+   * review `revision` của phiên bản mới nhất (bài có phiên bản) · trạng thái
+   * `revision_requested` của bài tập (endpoint `request-resubmission` cho bài
+   * nộp một lượt) · trạng thái trên row danh sách.
+   */
+  const revision =
+    latest?.review?.action === 'revision' ||
+    work.data?.assignment?.status === 'revision_requested' ||
+    exercise.status === 'revision_requested'
+  /**
+   * Lý do cần nộp lại — ưu tiên nhận xét của phiên bản đang bị yêu cầu sửa,
+   * fallback về `gradeFeedback` (đường nộp cũ dùng cột này để lưu lý do).
+   */
+  const revisionReason =
+    (latest?.review?.action === 'revision' ? latest.review.feedback : '') ||
+    work.data?.assignment?.gradeFeedback ||
+    exercise.gradeFeedback ||
+    ''
   const answer =
     latest?.answer || (work.data?.assignment ? work.data.assignment.answer : exercise.answer)
   const latestFiles = (answer?.attachments || [])
@@ -91,6 +111,7 @@ export function LessonWorksheet({ exercise, heading = true }) {
   })
   const [openedAt] = useState(() => Date.now())
   const closed =
+    !revision &&
     exercise.allowLateSubmission === false &&
     exercise.dueDate &&
     openedAt > new Date(`${exercise.dueDate.slice(0, 10)}T23:59:59.999+07:00`).getTime()
@@ -144,9 +165,12 @@ export function LessonWorksheet({ exercise, heading = true }) {
         <AssignmentMaterials materials={exercise.materials || []} />
         {work.error && <p role="alert">Không tải được bài nộp. Vui lòng thử lại.</p>}
         {revision && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            <strong>Cần chỉnh sửa bài làm</strong>
-            <p className="mt-2">{latest.review.feedback}</p>
+          <div
+            role="status"
+            className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            <strong>Tham vấn viên yêu cầu bạn nộp lại bài</strong>
+            {revisionReason ? <p className="mt-2">{revisionReason}</p> : null}
             <p className="mt-2">
               {snapshot
                 ? 'Sửa lại các ô bên dưới rồi nộp lại. Bài nộp trước vẫn được giữ trong lịch sử.'

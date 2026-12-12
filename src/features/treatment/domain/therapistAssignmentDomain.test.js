@@ -18,6 +18,14 @@ describe('therapistAssignmentDomain', () => {
       expect(statusLabelOf({ status: 'graded' })).toBe('Đã chấm')
     })
 
+    it('phân biệt bài đang chờ thân chủ nộp lại', () => {
+      expect(statusLabelOf({ status: 'revision_requested' })).toBe('Chờ nộp lại')
+      // Bài chờ nộp lại chưa có điểm mới — không hiển thị điểm cũ.
+      expect(statusLabelOf({ status: 'revision_requested', gradeScore: 60 })).toBe(
+        'Chờ nộp lại',
+      )
+    })
+
     it('kèm điểm khi đã chấm và có gradeScore', () => {
       expect(statusLabelOf({ status: 'graded', gradeScore: 85 })).toBe('Đã chấm · 85/100')
       expect(statusLabelOf({ status: 'graded', gradeScore: 0 })).toBe('Đã chấm · 0/100')
@@ -41,6 +49,7 @@ describe('therapistAssignmentDomain', () => {
       expect(statusVariantOf({ status: 'in_progress' })).toBe('brand')
       expect(statusVariantOf({ status: 'submitted' })).toBe('warning')
       expect(statusVariantOf({ status: 'graded' })).toBe('success')
+      expect(statusVariantOf({ status: 'revision_requested' })).toBe('warning')
     })
 
     it('rơi về variant outline khi trạng thái thiếu', () => {
@@ -67,6 +76,12 @@ describe('therapistAssignmentDomain', () => {
         graded: 0,
       })
     })
+
+    it('gộp revision_requested vào nhóm chờ làm, không phải cần chấm', () => {
+      expect(
+        assignmentTotals({ assigned: 1, in_progress: 1, submitted: 2, graded: 3, revision_requested: 4 }),
+      ).toEqual({ all: 11, waiting: 6, grading: 2, graded: 3 })
+    })
   })
 
   describe('isOverdue', () => {
@@ -83,6 +98,11 @@ describe('therapistAssignmentDomain', () => {
     it('không quá hạn khi đã nộp dù hạn đã qua', () => {
       expect(isOverdue({ status: 'submitted', dueDate: '2026-12-01' }, now)).toBe(false)
       expect(isOverdue({ status: 'graded', dueDate: '2026-12-01' }, now)).toBe(false)
+    })
+
+    it('không quá hạn khi tham vấn viên đã yêu cầu nộp lại', () => {
+      // Hạn cũ đã qua nhưng thân chủ vẫn được nộp bù — không báo "Quá hạn".
+      expect(isOverdue({ status: 'revision_requested', dueDate: '2026-12-01' }, now)).toBe(false)
     })
 
     it('không quá hạn khi không có hạn nộp', () => {

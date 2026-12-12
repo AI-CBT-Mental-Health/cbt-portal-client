@@ -31,6 +31,7 @@ vi.mock('@/features/treatment/data/useSubmissions', () => ({
     ],
   }),
   useGradeSubmission: () => ({ mutate: vi.fn() }),
+  useRequestResubmission: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('./VersionedSubmissionReview', () => ({
   VersionedSubmissionReview: ({ exerciseId, legacy }) => (

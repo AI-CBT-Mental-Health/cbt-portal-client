@@ -51,3 +51,28 @@ export function useGradeSubmission() {
     },
   })
 }
+
+/**
+ * Yêu cầu thân chủ **nộp lại** bài nộp một lượt (đường nộp cũ).
+ *
+ * Bài nộp có phiên bản dùng `POST /:id/work/review` với `action: 'revision'`;
+ * endpoint này dành cho bài cũ chỉ có `exercises.answer`.
+ *
+ * @returns {import('@tanstack/react-query').UseMutationResult}
+ */
+export function useRequestResubmission() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, feedback }) =>
+      apiFetch(`${RESOURCE}/${encodeURIComponent(id)}/request-resubmission`, {
+        method: 'POST',
+        body: { feedback },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+      queryClient.invalidateQueries({ queryKey: ['learning'] })
+      queryClient.invalidateQueries({ queryKey: ['homework'] })
+      queryClient.invalidateQueries({ queryKey: ['exercise-work'] })
+    },
+  })
+}

@@ -3,6 +3,7 @@ const STATUS = {
   in_progress: { label: 'Đang làm', className: 'bg-amber-50 text-amber-800' },
   submitted: { label: 'Đã nộp', className: 'bg-slate-900/[0.06] text-slate-700' },
   graded: { label: 'Đã chấm', className: 'bg-emerald-50 text-emerald-800' },
+  revision_requested: { label: 'Cần nộp lại', className: 'bg-amber-50 text-amber-900' },
 }
 
 export function StatusPill({ status }) {

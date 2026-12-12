@@ -25,7 +25,7 @@ import { WorksheetForm } from '@/features/curricula/ui/WorksheetForm'
 const SAVED_MESSAGE = {
   draft: 'Đã lưu nháp kết quả.',
   publish: 'Đã công bố kết quả.',
-  revision: 'Đã gửi yêu cầu sửa.',
+  revision: 'Đã gửi yêu cầu nộp lại bài.',
 }
 
 function formatDateTime(value) {
@@ -263,10 +263,20 @@ function ReviewEditor({
           Điểm đánh giá bài thực hành; không thể hiện mức hồi phục lâm sàng.
         </p>
         {readOnly && (
-          <Alert variant={version.review?.action === 'publish' ? 'success' : 'warning'}>
+          <Alert
+            variant={
+              version.review?.action === 'publish'
+                ? 'success'
+                : version.review?.action === 'revision'
+                  ? 'warning'
+                  : 'warning'
+            }
+          >
             {version.review?.action === 'publish'
               ? `Đã công bố · ${version.review?.score ?? 0}/100`
-              : 'Phiên bản cũ · chỉ xem, không sửa được.'}
+              : version.review?.action === 'revision'
+                ? 'Đã yêu cầu nộp lại · chờ thân chủ gửi bài mới.'
+                : 'Phiên bản cũ · chỉ xem, không sửa được.'}
           </Alert>
         )}
         {rubric.length ? (
@@ -327,24 +337,32 @@ function ReviewEditor({
           />
         </div>
         {!readOnly && (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              disabled={save.isPending}
-              onClick={() => save.mutate('draft')}
-            >
-              Lưu nháp
-            </Button>
-            <Button disabled={save.isPending} onClick={() => save.mutate('publish')}>
-              Công bố kết quả
-            </Button>
-            <Button
-              variant="outline"
-              disabled={save.isPending || !feedback.trim()}
-              onClick={() => save.mutate('revision')}
-            >
-              Yêu cầu sửa
-            </Button>
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                disabled={save.isPending}
+                onClick={() => save.mutate('draft')}
+              >
+                Lưu nháp
+              </Button>
+              <Button disabled={save.isPending} onClick={() => save.mutate('publish')}>
+                Công bố kết quả
+              </Button>
+              <Button
+                variant="outline"
+                disabled={save.isPending || !feedback.trim()}
+                onClick={() => save.mutate('revision')}
+              >
+                Yêu cầu nộp lại
+              </Button>
+            </div>
+            {!feedback.trim() && (
+              <p className="text-xs text-[var(--color-muted)]">
+                Nêu rõ lý do cần nộp lại (lạc đề, thiếu cột, chưa đúng yêu cầu…) trong ô “Nhận xét
+                chung” — thân chủ sẽ thấy đúng nội dung này kèm yêu cầu nộp lại.
+              </p>
+            )}
           </div>
         )}
       </div>

@@ -1,10 +1,12 @@
 /**
  * @file Exercises domain — trạng thái và hạn nộp của bài tập CBT.
  *
- * Status enum khớp BE: `assigned | in_progress | submitted | graded`.
+ * Status enum khớp BE: `assigned | in_progress | submitted | graded | revision_requested`.
  */
 
-export const isActive = (ex) => ex.status === 'assigned' || ex.status === 'in_progress'
+/** Bài còn phải làm: chưa nộp, hoặc tham vấn viên vừa yêu cầu nộp lại. */
+export const isActive = (ex) =>
+  ex.status === 'assigned' || ex.status === 'in_progress' || ex.status === 'revision_requested'
 export const isDone = (ex) => ex.status === 'submitted' || ex.status === 'graded'
 
 /** Đã nộp hoặc đã chấm trên tổng số bài được giao. */

@@ -107,22 +107,24 @@ export function SessionAssignments({
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <h4 className="min-w-0 break-words text-base font-semibold text-slate-900">
-                              {withoutBookPages(exercise.title)}
-                            </h4>
-                            {isGraded(exercise) ? (
-                              <Badge variant="success">
-                                {exercise.gradeScore != null
-                                  ? `Đã chấm · ${exercise.gradeScore}/100`
-                                  : 'Đã chấm'}
-                              </Badge>
-                            ) : exercise.status === 'submitted' ? (
-                              <Badge variant="warning">Cần chấm</Badge>
-                            ) : (
-                              <Badge variant="outline">Chờ hoàn thành</Badge>
-                            )}
-                          </div>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h4 className="min-w-0 break-words text-base font-semibold text-slate-900">
+              {withoutBookPages(exercise.title)}
+            </h4>
+            {isGraded(exercise) ? (
+              <Badge variant="success">
+                {exercise.gradeScore != null
+                  ? `Đã chấm · ${exercise.gradeScore}/100`
+                  : 'Đã chấm'}
+              </Badge>
+            ) : exercise.status === 'submitted' ? (
+              <Badge variant="warning">Cần chấm</Badge>
+            ) : exercise.status === 'revision_requested' ? (
+              <Badge variant="warning">Chờ nộp lại</Badge>
+            ) : (
+              <Badge variant="outline">Chờ hoàn thành</Badge>
+            )}
+          </div>
                           {exercise.description && (
                             <p className="line-clamp-2 break-words text-sm leading-relaxed text-slate-500">
                               {withoutBookPages(

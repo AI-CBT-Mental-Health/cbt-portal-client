@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   Clock,
   Inbox,
+  RotateCcw,
   Save,
   Search,
   Sparkles,
@@ -36,6 +37,7 @@ import {
   Button,
   Card,
   CardContent,
+  ConfirmDialog,
   Input,
   Label,
   Select,
@@ -53,7 +55,11 @@ import { notify } from '@/components/ui/notify'
 import { formatDate } from '@/core/format'
 import { useAiThoughtCoach } from '@/features/ai/data/useAi'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
-import { useGradeSubmission, useSubmissions } from '@/features/treatment/data/useSubmissions'
+import {
+  useGradeSubmission,
+  useRequestResubmission,
+  useSubmissions,
+} from '@/features/treatment/data/useSubmissions'
 import { generateRubric } from '@/features/treatment/domain/handoutEngine'
 import { cn } from '@/lib/utils'
 
@@ -330,6 +336,8 @@ export function SubmissionDetail({ submission, onSave, isSaving = false }) {
   const [score, setScore] = useState(submission.score ?? 0)
   const [feedback, setFeedback] = useState(submission.feedback ?? '')
   const aiThoughtCoach = useAiThoughtCoach()
+  const requestResubmission = useRequestResubmission()
+  const [confirmResubmission, setConfirmResubmission] = useState(false)
 
   // Rubric chỉ có nghĩa khi bài nộp gắn với 1 handout cụ thể.
   const suggested =
@@ -506,7 +514,14 @@ export function SubmissionDetail({ submission, onSave, isSaving = false }) {
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t pt-3">
+        <div className="flex flex-wrap justify-end gap-2 border-t pt-3">
+          <Button
+            variant="outline"
+            disabled={isSaving || requestResubmission.isPending || !feedback.trim()}
+            onClick={() => setConfirmResubmission(true)}
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" /> Yêu cầu nộp lại
+          </Button>
           <Button
             variant="brand"
             disabled={isSaving}
@@ -516,6 +531,36 @@ export function SubmissionDetail({ submission, onSave, isSaving = false }) {
             {isSaving ? 'Đang lưu...' : 'Gửi điểm & phản hồi'}
           </Button>
         </div>
+        {!feedback.trim() && (
+          <p className="text-xs text-[var(--color-muted)]">
+            Nêu rõ lý do cần nộp lại (lạc đề, thiếu nội dung…) trong ô nhận xét — thân chủ sẽ thấy
+            đúng nội dung này.
+          </p>
+        )}
+
+        <ConfirmDialog
+          open={confirmResubmission}
+          title="Yêu cầu thân chủ nộp lại bài"
+          description={`${submission.client} sẽ nhận yêu cầu nộp lại kèm lý do bên dưới. Bài nộp hiện tại vẫn được giữ trong lịch sử.`}
+          hint={feedback}
+          confirmLabel="Gửi yêu cầu nộp lại"
+          pendingLabel="Đang gửi…"
+          pending={requestResubmission.isPending}
+          onCancel={() => setConfirmResubmission(false)}
+          onConfirm={() => {
+            requestResubmission.mutate(
+              { id: submission.id, feedback },
+              {
+                onSuccess: () => {
+                  setConfirmResubmission(false)
+                  notify.success(`Đã yêu cầu ${submission.client} nộp lại bài.`)
+                },
+                onError: () =>
+                  notify.error('Không gửi được yêu cầu nộp lại. Vui lòng thử lại.'),
+              },
+            )
+          }}
+        />
       </CardContent>
     </Card>
   )

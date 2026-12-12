@@ -13,10 +13,25 @@ export const ASSIGNMENT_STATUS = {
   in_progress: { label: 'Đang làm', variant: 'brand', tone: 'waiting' },
   submitted: { label: 'Cần chấm', variant: 'warning', tone: 'grading' },
   graded: { label: 'Đã chấm', variant: 'success', tone: 'graded' },
+  /**
+   * Tham vấn viên đã yêu cầu nộp lại. Vẫn là việc **của thân chủ**, nên xếp
+   * vào nhóm "chờ làm" chứ không phải "cần chấm" — tham vấn viên không còn gì
+   * để làm cho tới khi bài mới được nộp.
+   */
+  revision_requested: { label: 'Chờ nộp lại', variant: 'warning', tone: 'waiting' },
 }
 
 /** Trạng thái nào được coi là "đã hoàn thành" (thân chủ đã nộp). */
 const DONE_STATUSES = new Set(['submitted', 'graded'])
+
+/**
+ * Trạng thái **miễn kiểm tra hạn nộp**.
+ *
+ * `revision_requested`: tham vấn viên chủ động trả bài sau hạn, nên hạn cũ
+ * không còn ý nghĩa — đánh dấu "Quá hạn" ở đây là báo sai, vì BE đã cho thân
+ * chủ nộp bù mà không chặn.
+ */
+const DEADLINE_EXEMPT_STATUSES = new Set(['revision_requested', ...DONE_STATUSES])
 
 /**
  * Nhãn hiển thị, kèm điểm khi đã chấm.
@@ -40,9 +55,12 @@ export function statusVariantOf(exercise) {
 /**
  * Số bài theo từng **nhóm** trạng thái trên toàn bộ danh sách.
  *
- * BE trả `counts` theo 4 trạng thái gốc; bộ lọc trên UI gộp `assigned` +
- * `in_progress` thành "Chờ làm" và tách "Cần chấm" (`submitted`) ra riêng —
- * đây chính là việc mà tham vấn viên cần làm hằng ngày.
+ * BE trả `counts` theo 5 trạng thái gốc; bộ lọc trên UI gộp `assigned` +
+ * `in_progress` + `revision_requested` thành "Chờ làm" và tách "Cần chấm"
+ * (`submitted`) ra riêng — đây chính là việc mà tham vấn viên cần làm hằng ngày.
+ *
+ * `revision_requested` xếp vào "Chờ làm" vì bóng đã ở phần thân chủ: bài đang
+ * chờ họ nộp lại, tham vấn viên không phải chấm.
  *
  * @param {Record<string, number>} [counts]
  * @returns {{all: number, waiting: number, grading: number, graded: number}}
@@ -52,9 +70,10 @@ export function assignmentTotals(counts) {
   const inProgress = counts?.in_progress ?? 0
   const submitted = counts?.submitted ?? 0
   const graded = counts?.graded ?? 0
+  const revision = counts?.revision_requested ?? 0
   return {
-    all: assigned + inProgress + submitted + graded,
-    waiting: assigned + inProgress,
+    all: assigned + inProgress + submitted + graded + revision,
+    waiting: assigned + inProgress + revision,
     grading: submitted,
     graded,
   }
@@ -63,7 +82,7 @@ export function assignmentTotals(counts) {
 /** Bài đã quá hạn nộp mà thân chủ chưa nộp. */
 export function isOverdue(exercise, now = Date.now()) {
   if (!exercise?.dueDate) return false
-  if (DONE_STATUSES.has(exercise.status)) return false
+  if (DEADLINE_EXEMPT_STATUSES.has(exercise.status)) return false
   const due = new Date(`${String(exercise.dueDate).slice(0, 10)}T23:59:59.999+07:00`)
   return !Number.isNaN(due.getTime()) && due.getTime() < now
 }

@@ -69,7 +69,8 @@ const PAGE_SIZE = 20
 const FILTERS = [
   { id: 'all', label: 'Tất cả', status: undefined },
   { id: 'grading', label: 'Cần chấm', status: 'submitted' },
-  { id: 'waiting', label: 'Chờ làm', status: 'assigned,in_progress' },
+  // `revision_requested` — bài đang chờ thân chủ nộp lại, xếp cùng nhóm "chờ làm".
+  { id: 'waiting', label: 'Chờ làm', status: 'assigned,in_progress,revision_requested' },
   { id: 'graded', label: 'Đã chấm', status: 'graded' },
 ]
 

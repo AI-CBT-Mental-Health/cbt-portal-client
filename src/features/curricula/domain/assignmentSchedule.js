@@ -7,7 +7,7 @@
  * được giao hôm nào thay vì bị tách khỏi lịch.
  *
  * Số học thuần trên chuỗi ISO + `Date`, không React — test được tất định.
- */
+    10| */
 import { withoutBookPages } from './bookDisplay'
 
 import { formatDate } from '@/core/format'
@@ -19,8 +19,10 @@ const SUBMITTED_STATUSES = new Set(['submitted', 'graded'])
 export const submitted = (item) => SUBMITTED_STATUSES.has(item.status)
 
 /** Nhãn trạng thái ngắn cho chip trên lịch. */
-export const stateLabel = (item) =>
-  submitted(item) ? (item.status === 'graded' ? 'Đã chấm' : 'Đã nộp') : 'Chưa nộp'
+export const stateLabel = (item) => {
+  if (item.status === 'revision_requested') return 'Cần nộp lại'
+  return submitted(item) ? (item.status === 'graded' ? 'Đã chấm' : 'Đã nộp') : 'Chưa nộp'
+}
 
 /** Nhãn mốc: bài có hạn hiện ở ngày hạn, bài không hạn hiện ở ngày giao. */
 export const KIND_LABEL = { due: 'Hạn nộp', assigned: 'Giao bài' }

@@ -34,6 +34,7 @@ const STATUS = {
   submitted: { label: 'Đã nộp', variant: 'warning' },
   in_progress: { label: 'Đang làm', variant: 'brand' },
   assigned: { label: 'Chờ làm', variant: 'outline' },
+  revision_requested: { label: 'Cần nộp lại', variant: 'warning' },
 }
 
 const ACTION = {
@@ -41,6 +42,7 @@ const ACTION = {
   submitted: 'Xem bài làm',
   in_progress: 'Làm tiếp',
   assigned: 'Làm bài',
+  revision_requested: 'Nộp lại',
 }
 
 /** `description` của bài tập là HTML — list chỉ cần một dòng chữ thuần. */

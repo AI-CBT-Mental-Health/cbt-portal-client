@@ -224,3 +224,60 @@ describe('VersionedSubmissionReview hành vi theo phiên bản', () => {
     expect(screen.getByLabelText('Nhận xét chung')).toHaveValue('Đã chấm')
   })
 })
+
+describe('yêu cầu thân chủ nộp lại bài', () => {
+  it('chặn gửi khi chưa nêu lý do và chỉ rõ lý do cần ghi ở đâu', async () => {
+    show()
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+    const button = screen.getByRole('button', { name: 'Yêu cầu nộp lại' })
+    expect(button).toBeDisabled()
+    expect(screen.getByText(/Nêu rõ lý do cần nộp lại/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Nhận xét chung'), {
+      target: { value: 'Bài lạc đề, cần làm lại.' },
+    })
+    expect(button).toBeEnabled()
+    expect(screen.queryByText(/Nêu rõ lý do cần nộp lại/)).toBeNull()
+  })
+
+  it('gửi action revision kèm lý do và báo đã gửi yêu cầu', async () => {
+    const calls = []
+    apiFetch.mockImplementation((url, options) => {
+      if (!options) return Promise.resolve(work)
+      calls.push({ url, options })
+      return Promise.resolve({ ok: true })
+    })
+    show()
+    await screen.findByText('Bài thực hành · xem và chấm theo phiên bản')
+    fireEvent.change(screen.getByLabelText('Nhận xét chung'), {
+      target: { value: 'Bài lạc đề, cần làm lại.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Yêu cầu nộp lại' }))
+
+    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
+    expect(notify.success.mock.calls[0][0]).toBe('Đã gửi yêu cầu nộp lại bài.')
+    expect(calls).toHaveLength(1)
+    expect(calls[0].url).toBe('/exercises/e1/work/review')
+    expect(calls[0].options).toMatchObject({
+      method: 'POST',
+      body: expect.objectContaining({ action: 'revision', feedback: 'Bài lạc đề, cần làm lại.' }),
+    })
+    expect(notify.error).not.toHaveBeenCalled()
+  })
+
+  it('hiển thị phiên bản đã bị trả là "chờ thân chủ gửi bài mới"', async () => {
+    apiFetch.mockResolvedValue({
+      ...work,
+      versions: [
+        {
+          ...work.versions[0],
+          review: { action: 'revision', score: 0, feedback: 'Bài lạc đề, cần làm lại.' },
+        },
+      ],
+    })
+    show()
+    expect(
+      await screen.findByText('Đã yêu cầu nộp lại · chờ thân chủ gửi bài mới.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Yêu cầu nộp lại' })).toBeNull()
+  })
+})

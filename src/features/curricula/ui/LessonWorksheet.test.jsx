@@ -150,3 +150,91 @@ describe('LessonWorksheet structured worksheet', () => {
     expect(screen.getByText('Tôi vô trách nhiệm')).toBeInTheDocument()
   })
 })
+
+describe('LessonWorksheet khi tham vấn viên yêu cầu nộp lại', () => {
+  const rows = {
+    worksheetRows: [
+      { fieldId: 'situation', value: 'Họp trễ 15 phút' },
+      { fieldId: 'automaticThought', value: 'Tôi vô trách nhiệm' },
+      { fieldId: 'rateMoodNow', value: '30' },
+    ],
+  }
+
+  beforeEach(() => {
+    request.mockReset()
+  })
+
+  it('hiện lý do nộp lại lấy từ review của phiên bản bị trả', async () => {
+    request.mockResolvedValue({
+      versions: [
+        {
+          version: 1,
+          answer: rows,
+          review: { action: 'revision', score: 0, feedback: 'Bài lạc đề, cần làm lại cột (2).' },
+        },
+      ],
+      files: [],
+      assignment: { status: 'revision_requested', answer: null, worksheetSnapshot: SNAPSHOT },
+    })
+    open({ status: 'revision_requested' })
+    expect(
+      await screen.findByText('Tham vấn viên yêu cầu bạn nộp lại bài'),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('Bài lạc đề, cần làm lại cột (2).')).toBeInTheDocument()
+    expect(screen.queryByText(/Đã nộp bài/)).toBeNull()
+  })
+
+  it('cho nộp lại dù hạn cũ đã qua, không báo hết hạn', async () => {
+    request.mockResolvedValue({
+      versions: [{ version: 1, answer: rows, review: { action: 'revision', feedback: 'Làm lại.' } }],
+      files: [],
+      assignment: { status: 'revision_requested', answer: null, worksheetSnapshot: SNAPSHOT },
+    })
+    open({ status: 'revision_requested', dueDate: '2020-01-01' })
+    const button = await screen.findByRole('button', { name: 'Nộp lại bài đã sửa' })
+    await waitFor(() => expect(button).toBeEnabled())
+    expect(screen.queryByText(/Đã hết hạn nộp/)).toBeNull()
+    fireEvent.click(button)
+    await waitFor(() =>
+      expect(request).toHaveBeenCalledWith('/exercises/e1/work', {
+        method: 'POST',
+        body: expect.objectContaining({ worksheetRows: rows.worksheetRows }),
+      }),
+    )
+  })
+
+  it('nhận diện yêu cầu nộp lại của bài nộp một lượt qua gradeFeedback', async () => {
+    request.mockResolvedValue({
+      versions: [],
+      files: [],
+      assignment: {
+        status: 'revision_requested',
+        answer: { attachments: [] },
+        gradeFeedback: 'Thiếu phần đánh giá lại cảm xúc.',
+        worksheetSnapshot: SNAPSHOT,
+      },
+    })
+    open({ status: 'revision_requested', gradeFeedback: 'Thiếu phần đánh giá lại cảm xúc.' })
+    expect(
+      await screen.findByText('Tham vấn viên yêu cầu bạn nộp lại bài'),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('Thiếu phần đánh giá lại cảm xúc.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nộp lại bài đã sửa' })).toBeInTheDocument()
+  })
+
+  it('không hiện băng yêu cầu nộp lại với bài đã công bố kết quả', async () => {
+    request.mockResolvedValue({
+      versions: [
+        { version: 1, answer: rows, review: { action: 'publish', score: 80, feedback: 'Tốt.' } },
+      ],
+      files: [],
+      assignment: { status: 'graded', answer: null, worksheetSnapshot: SNAPSHOT },
+    })
+    open({ status: 'graded' })
+    expect(await screen.findByText(/Đã nộp bài/)).toBeInTheDocument()
+    expect(screen.queryByText('Tham vấn viên yêu cầu bạn nộp lại bài')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Nộp lại bài đã sửa' })).toBeNull()
+  })
+})
