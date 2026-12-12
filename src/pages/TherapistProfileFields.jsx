@@ -75,25 +75,32 @@ const SPECIALTY_OPTIONS = [
   'CBT',
 ].map((specialty) => ({ value: specialty, label: specialty }))
 
+/**
+ * Phương pháp trị liệu.
+ *
+ * Mỗi dòng là MỘT phương pháp duy nhất — trước đây danh sách có cả `Mindfulness`
+ * và `mindfulness`, khiến popover hiện 2 dòng trùng nghĩa và DB lưu 2 giá trị
+ * khác hoa/thường. `MultiSelect` cũng tự gộp trùng theo `canonicalOptions()`.
+ * Nhãn giữ dạng viết tắt quốc tế vì đó là cách chuyên môn gọi tên.
+ */
 const MODALITY_OPTIONS = [
-  'CBT',
-  'ACT',
-  'CBT-I',
-  'bCBT',
-  'BA',
-  'DBT',
-  'EMDR',
-  'Mindfulness',
-  'mindfulness',
-  'exposure',
-  'PMR',
-  'imagery',
-  'Schema Therapy',
-  'Person-centered',
-  'Systemic Therapy',
-  'Behavioral Intervention',
-  'Gottman Method',
-].map((modality) => ({ value: modality, label: modality }))
+  { value: 'CBT', label: 'CBT — Liệu pháp nhận thức hành vi' },
+  { value: 'ACT', label: 'ACT — Liệu pháp chấp nhận & cam kết' },
+  { value: 'CBT-I', label: 'CBT-I — CBT cho mất ngủ' },
+  { value: 'bCBT', label: 'bCBT — CBT ngắn gọn' },
+  { value: 'BA', label: 'BA — Kích hoạt hành vi' },
+  { value: 'DBT', label: 'DBT — Liệu pháp biện chứng hành vi' },
+  { value: 'EMDR', label: 'EMDR — Giải mẫn cảm chuyển động mắt' },
+  { value: 'Mindfulness', label: 'Mindfulness — Chánh niệm' },
+  { value: 'Exposure', label: 'Exposure — Tiếp xúc có kiểm soát' },
+  { value: 'PMR', label: 'PMR — Thư giãn cơ tiến triển' },
+  { value: 'Imagery', label: 'Imagery — Tái tạo hình ảnh' },
+  { value: 'Schema Therapy', label: 'Schema Therapy — Trị liệu lược đồ' },
+  { value: 'Person-centered', label: 'Person-centered — Lấy thân chủ làm trung tâm' },
+  { value: 'Systemic Therapy', label: 'Systemic Therapy — Trị liệu hệ thống' },
+  { value: 'Behavioral Intervention', label: 'Behavioral Intervention — Can thiệp hành vi' },
+  { value: 'Gottman Method', label: 'Gottman Method — Trị liệu cặp đôi Gottman' },
+]
 
 const SEVERITY_OPTIONS = [
   { value: 'minimal', label: 'Nhẹ tối thiểu' },

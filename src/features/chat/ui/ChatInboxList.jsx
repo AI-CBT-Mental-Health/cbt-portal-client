@@ -35,6 +35,7 @@ import { threadClientName, isObserverThread } from '../domain/threadParticipants
 import { previewPrefix } from '../domain/threadPreview.js'
 
 import { Alert, Button, Input, Skeleton } from '@/components/ui'
+import { UserAvatar } from '@/components/ui/user-avatar'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
@@ -387,16 +388,15 @@ function ThreadItem({
   const clientSideName = isSupervision
     ? thread.supervisorName || 'Giám sát viên'
     : thread.counselorName || 'Bác sĩ'
-  const clientSideInitials = isSupervision
-    ? 'GS'
-    : (thread.counselorName || 'BS').slice(0, 2).toUpperCase()
   const staffSideName = threadClientName(thread)
   const displayName = (isClient ? clientSideName : staffSideName)
     .replace(/\s*\(\s*@[^)]*\)/g, '')
     .trim()
-  const initials = isClient
-    ? clientSideInitials
-    : (thread.clientName || thread.clientAlias || '?').slice(0, 2).toUpperCase()
+  const avatarSrc = isClient
+    ? isSupervision
+      ? thread.supervisorAvatar
+      : thread.counselorAvatar
+    : thread.clientAvatar
   const unread = unreadCountFor(thread, viewpoint)
   const hasUnread = unread > 0
   // Prefix "Bạn: " khi tin nhắn cuối do chính người xem gửi.
@@ -418,16 +418,17 @@ function ThreadItem({
         )}
       >
         <div className="flex items-center gap-3">
-          {/* Avatar — tone-on-tone, không gradient */}
+          {/* Avatar — ảnh nhân vật nếu có, chữ cái đầu nếu chưa đặt */}
           <div className="relative shrink-0">
-            <div
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-medium text-white',
+            <UserAvatar
+              src={avatarSrc}
+              name={displayName}
+              size={40}
+              fallbackClassName={cn(
+                'text-[12px] font-medium text-white',
                 isActive || hasUnread ? 'bg-brand-600' : 'bg-slate-400',
               )}
-            >
-              {initials}
-            </div>
+            />
             {hasUnread && (
               <span
                 className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-[11px] font-bold text-white"

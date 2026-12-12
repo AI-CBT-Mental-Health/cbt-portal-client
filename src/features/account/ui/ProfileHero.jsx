@@ -1,17 +1,30 @@
+import { Camera } from 'lucide-react'
+import { useState } from 'react'
+
 import { profileCompleteness } from '../domain/profileCompleteness'
 
-import { initials } from '@/core/format/initials'
+import { AvatarStudioDialog } from './AvatarStudioDialog'
+
+import { Button } from '@/components/ui'
+import { UserAvatar } from '@/components/ui/user-avatar'
+import { useUpdateAccountProfile } from '@/features/account/data/useAccountProfile'
+import { notify } from '@/components/ui/notify'
 
 /**
- * Hero của trang Hồ sơ: chính người dùng là nhân vật chính. Avatar chữ cái đầu
- * (không dùng ảnh nên không cần tài nguyên riêng), tên lớn, email, rồi một
- * thanh tiến độ cho biết còn thiếu gì.
+ * Hero của trang Hồ sơ: chính người dùng là nhân vật chính. Avatar là ảnh
+ * nhân vật do người dùng chọn (DiceBear / ảnh Cloudinary), rơi về chữ cái đầu
+ * khi chưa đặt; tên lớn, email, rồi một thanh tiến độ cho biết còn thiếu gì.
  *
- * @param {{ profile: { fullName?: string, email?: string } & Record<string, unknown> }} props
+ * Avatar có thể sửa được ngay tại đây (khách hàng cũng cần chỗ đổi ảnh — trước
+ * đây chỉ tham vấn viên có studio avatar ở trang hồ sơ riêng).
+ *
+ * @param {{ profile: { fullName?: string, email?: string, avatar?: string } & Record<string, unknown> }} props
  */
 export function ProfileHero({ profile }) {
   const { filled, total, percent, missing } = profileCompleteness(profile)
   const name = profile.fullName?.trim() || 'Chưa đặt tên'
+  const updateProfile = useUpdateAccountProfile()
+  const [studioOpen, setStudioOpen] = useState(false)
 
   return (
     <section
@@ -19,11 +32,24 @@ export function ProfileHero({ profile }) {
       className="cbt-surface ed-rise min-w-0 p-6 lg:sticky lg:top-6"
     >
       <div className="flex flex-wrap items-center gap-4 lg:flex-col lg:items-start">
-        <div
-          aria-hidden="true"
-          className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-brand-600 text-3xl font-semibold tracking-[-0.02em] text-white"
-        >
-          {initials(profile.fullName ?? '')}
+        <div className="group relative shrink-0">
+          <UserAvatar
+            src={profile.avatar ?? null}
+            name={profile.fullName ?? ''}
+            size={80}
+            fallbackClassName="text-3xl tracking-[-0.02em]"
+          />
+          <Button
+            type="button"
+            variant="brand"
+            size="icon-sm"
+            aria-label="Đổi ảnh đại diện"
+            title="Đổi ảnh đại diện"
+            className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full shadow-md"
+            onClick={() => setStudioOpen(true)}
+          >
+            <Camera className="h-4 w-4" aria-hidden="true" />
+          </Button>
         </div>
         <div className="min-w-0 max-w-full flex-1">
           <p className="text-sm font-semibold text-brand-700">Tài khoản</p>
@@ -64,6 +90,22 @@ export function ProfileHero({ profile }) {
           )}
         </p>
       </div>
+
+      <AvatarStudioDialog
+        open={studioOpen}
+        onOpenChange={setStudioOpen}
+        value={profile.avatar ?? null}
+        name={profile.fullName ?? ''}
+        onSave={async (spec) => {
+          try {
+            await updateProfile.mutateAsync({ avatar: spec })
+            notify.success('Đã cập nhật ảnh đại diện.')
+          } catch (error) {
+            notify.error(error?.message || 'Không lưu được ảnh đại diện.')
+            throw error
+          }
+        }}
+      />
     </section>
   )
 }

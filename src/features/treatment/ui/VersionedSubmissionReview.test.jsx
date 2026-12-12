@@ -145,9 +145,9 @@ describe('chấm bài theo phiên bản — báo cáo qua toast SweetAlert2', ()
     show()
     // Câu trả lời hiện trong đúng ô của bảng, không đổ thành danh sách nhãn.
     expect(await screen.findByText('Bị bạn thân phớt lờ')).toBeInTheDocument()
-    expect(
-      screen.getByRole('table', { name: /Đánh giá tâm trạng \(tr\.158\)/ }),
-    ).toBeInTheDocument()
+    // Số trang in của sách không hiện ra — snapshot cũ trong DB vẫn có thể còn.
+    expect(screen.getByRole('table', { name: /Đánh giá tâm trạng/ })).toBeInTheDocument()
+    expect(screen.queryByText(/tr\.158/)).toBeNull()
     expect(screen.getByRole('columnheader', { name: 'Sự kiện' })).toBeInTheDocument()
   })
 })

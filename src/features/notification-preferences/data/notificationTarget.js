@@ -21,11 +21,9 @@ export function notificationTarget(item, root) {
   if (item.eventType.startsWith('exercise') && root === '/client') {
     // Bài tập đã bị hủy → không mở tới bài đã xoá, dẫn về danh sách bài tập.
     if (item.eventType === 'exercise_cancelled') target = `${root}/exercises`
-    else if (!target || target === `${root}/sessions`) {
-      target = data.exerciseId
-        ? `${root}/exercises?exerciseId=${id(data.exerciseId)}`
-        : `${root}/exercises`
-    }
+    // Bài còn hiệu lực → mở thẳng trang làm bài riêng, không qua lịch bài tập.
+    else if (data.exerciseId) target = `${root}/assignments/${id(data.exerciseId)}/work`
+    else if (!target || target === `${root}/sessions`) target = `${root}/exercises`
   }
   if (!target)
     target = `${root}/${item.eventType.startsWith('connection') ? (root === '/therapist' ? 'inbox' : 'my-requests') : /^(chat|crypto)/.test(item.eventType) ? 'chat' : root === '/therapist' ? 'schedule' : 'sessions'}`

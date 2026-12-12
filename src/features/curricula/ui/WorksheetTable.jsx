@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { withoutBookPages } from '../domain/bookDisplay'
 import { cellFieldId, cellStyleAt, cellText } from '../domain/worksheetCell'
 import { cellStyleToCss } from '../domain/worksheetCellStyle'
 import {
@@ -197,8 +198,7 @@ export function WorksheetTable({
     <section aria-label={table.title || tableLabel} className="min-w-0 space-y-2">
       {table.title && (
         <h4 className="whitespace-normal text-sm font-semibold text-slate-900">{table.title}</h4>
-      )}
-      {cellEditable && rect && (
+      )}      {cellEditable && rect && (
         <div className="flex flex-wrap items-start gap-2">
           <CellFormatToolbar
             style={focusStyle}
@@ -243,7 +243,7 @@ export function WorksheetTable({
         </div>
       )}
       <Table
-        aria-label={`Bảng xem trước: ${table.title || snapshot?.title || ''}`}
+        aria-label={`Bảng xem trước: ${table.title || withoutBookPages(snapshot?.title) || ''}`}
         containerClassName="rounded-md border border-slate-200"
         className={[
           'border-collapse [&_td]:border [&_td]:border-slate-200 [&_th]:border [&_th]:border-slate-200',

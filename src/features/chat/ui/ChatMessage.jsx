@@ -24,6 +24,7 @@ import { parseVoiceMessage } from '../domain/voiceMessage'
 
 import { VoiceMessage } from './VoiceMessage'
 
+import { UserAvatar } from '@/components/ui/user-avatar'
 import { cn } from '@/lib/utils'
 
 /** Placeholder cho tin nhắn mã hoá chưa giải mã được vì vault đang khoá. */
@@ -44,6 +45,11 @@ export const ChatMessage = memo(function ChatMessage({
    * tên thật; quyết định ẩn/hiện nhãn do `showSenderLabel`.
    */
   otherAlias = 'Bệnh nhân',
+  /**
+   * Ảnh đại diện người gửi phía bên kia (`users.avatar`). `null`/`undefined`
+   * → vẽ chữ cái đầu trên nền thương hiệu.
+   */
+  otherAvatar,
   /**
    * Có hiện nhãn tên người gửi không (chỉ tin đầu của nhóm liên tiếp).
    * Nhãn "· TVV" / "· Giám sát" PHỤ THUỘC prop này — trước đây render
@@ -169,7 +175,6 @@ export const ChatMessage = memo(function ChatMessage({
   }
 
   // OTHER (left side)
-  const otherInitials = (otherAlias || 'Bệnh nhân').slice(0, 2).toUpperCase()
   return (
     <div
       className="group flex animate-fade-in-up items-start gap-2.5 px-1"
@@ -177,9 +182,12 @@ export const ChatMessage = memo(function ChatMessage({
       data-message-own="false"
     >
       <div className="flex w-8 shrink-0 justify-center pt-1">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-eduwell text-[11px] font-semibold text-white shadow-glow-brand ring-2 ring-white">
-          {otherInitials}
-        </div>
+        <UserAvatar
+          src={otherAvatar}
+          name={otherAlias}
+          size={32}
+          fallbackClassName="text-[11px] font-semibold text-white bg-eduwell"
+        />
       </div>
 
       <div className="min-w-0 flex-1">

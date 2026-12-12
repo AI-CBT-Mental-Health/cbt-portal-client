@@ -20,7 +20,15 @@ const END_HOUR = 22 // 10 PM
 const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i)
 const DAYS_VN = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
-export function WeekView({ date, sessions, conflicts, onSessionClick, onEmptySlotClick }) {
+export function WeekView({
+  date,
+  sessions,
+  conflicts,
+  onSessionClick,
+  onEmptySlotClick,
+  readOnly = false,
+  emptySlotAriaLabel,
+}) {
   const days = useMemo(() => weekDays(date), [date])
 
   const sessionsByDay = useMemo(() => {
@@ -97,9 +105,11 @@ export function WeekView({ date, sessions, conflicts, onSessionClick, onEmptySlo
               key={day.toISOString()}
               day={day}
               sessions={daySessions}
+              readOnly={readOnly}
               conflictingIds={conflictingIds}
               onSessionClick={onSessionClick}
               onEmptySlotClick={onEmptySlotClick}
+              emptySlotAriaLabel={emptySlotAriaLabel}
             />
           )
         })}
@@ -108,11 +118,27 @@ export function WeekView({ date, sessions, conflicts, onSessionClick, onEmptySlo
   )
 }
 
-function DayColumn({ day, sessions, conflictingIds, onSessionClick, onEmptySlotClick }) {
+function DayColumn({
+  day,
+  sessions,
+  conflictingIds,
+  onSessionClick,
+  onEmptySlotClick,
+  readOnly,
+  emptySlotAriaLabel,
+}) {
+  const maxTop = (END_HOUR - START_HOUR) * HOUR_HEIGHT
   return (
     <div className="relative border-l border-slate-900/[0.06]">
       {HOURS.map((h) => (
-        <TimeSlot key={h} day={day} hour={h} onEmptySlotClick={onEmptySlotClick} />
+        <TimeSlot
+          key={h}
+          day={day}
+          hour={h}
+          readOnly={readOnly}
+          onEmptySlotClick={onEmptySlotClick}
+          emptySlotAriaLabel={emptySlotAriaLabel}
+        />
       ))}
       {/* Render positioned events */}
       {sessions.map((s) => {
@@ -121,14 +147,40 @@ function DayColumn({ day, sessions, conflictingIds, onSessionClick, onEmptySlotC
         const duration = s.duration || 60
         const top = (startHour - START_HOUR) * HOUR_HEIGHT
         const height = (duration / 60) * HOUR_HEIGHT
-        if (top < 0 || top > (END_HOUR - START_HOUR) * HOUR_HEIGHT) return null
+        // Lịch hẹn của tham vấn viên chỉ vẽ trong khung 06:00–22:00. Lịch bài
+        // tập thì khác: hạn nộp là 23:59 — ngoài khung — nên ghim vào ô cuối
+        // thay vì bỏ bài khỏi lịch.
+        if (!readOnly && (top < 0 || top > maxTop)) return null
+        const boundedTop = Math.min(Math.max(top, 0), maxTop - 36)
+        const style = { top: `${boundedTop}px`, height: `${Math.max(height, 24)}px` }
+        if (readOnly) {
+          return (
+            <div
+              key={s.id}
+              style={style}
+              data-calendar-event
+              className="absolute inset-x-0.5 z-10"
+            >
+              <SessionEvent
+                session={s}
+                variant="compact"
+                className="h-full"
+                isConflicting={conflictingIds.has(s.id)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSessionClick?.(s)
+                }}
+              />
+            </div>
+          )
+        }
         return (
           <DraggableSession
             key={s.id}
             session={s}
             isConflicting={conflictingIds.has(s.id)}
             onClick={() => onSessionClick?.(s)}
-            style={{ top: `${top}px`, height: `${Math.max(height, 24)}px` }}
+            style={style}
           />
         )
       })}
@@ -144,7 +196,7 @@ function DayColumn({ day, sessions, conflictingIds, onSessionClick, onEmptySlotC
  * trình duyệt sinh ra có thể mở nhầm form tạo. Vì vậy chỉ mở form khi
  * KHÔNG có drag nào đang diễn ra (`useDndContext().active` rỗng).
  */
-function TimeSlot({ day, hour, onEmptySlotClick }) {
+function TimeSlot({ day, hour, onEmptySlotClick, readOnly = false, emptySlotAriaLabel }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `slot-${day.toDateString()}-${hour}`,
     data: { day, hour },
@@ -163,6 +215,18 @@ function TimeSlot({ day, hour, onEmptySlotClick }) {
     onEmptySlotClick?.(day, hour)
   }
 
+  // Lịch chỉ xem (bài tập của người bệnh) không có thao tác tạo buổi hẹn, nên
+  // ô trống là khoảng lặng: không role button, không nhãn "Tạo buổi hẹn".
+  if (readOnly) {
+    return (
+      <div
+        aria-hidden="true"
+        className="border-t border-slate-900/[0.06]"
+        style={{ height: `${HOUR_HEIGHT}px` }}
+      />
+    )
+  }
+
   return (
     <div
       ref={setNodeRef}
@@ -170,7 +234,10 @@ function TimeSlot({ day, hour, onEmptySlotClick }) {
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}
-      aria-label={`Tạo buổi hẹn lúc ${String(hour).padStart(2, '0')}:00`}
+      aria-label={
+        emptySlotAriaLabel?.(day, hour) ??
+        `Tạo buổi hẹn lúc ${String(hour).padStart(2, '0')}:00`
+      }
       className={cn(
         'border-t border-slate-900/[0.06] transition-colors',
         isOver && 'bg-brand-600/[0.08]',

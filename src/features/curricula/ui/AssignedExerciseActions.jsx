@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useDeleteExercise } from '../data/useExerciseMutations'
+import { withoutBookPages } from '../domain/bookDisplay'
 
 import { Button, ConfirmDialog } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
@@ -47,7 +48,7 @@ export function AssignedExerciseActions({ exercise, editHref }) {
     <div className="flex flex-wrap gap-2">
       {editHref && (
         <Button variant="outline" size="sm" asChild>
-          <Link to={editHref} aria-label={`Sửa chi tiết bài tập ${exercise.title}`}>
+          <Link to={editHref} aria-label={`Sửa chi tiết bài tập ${withoutBookPages(exercise.title)}`}>
             <Pencil size={16} aria-hidden="true" />
             Sửa bài tập
           </Link>
@@ -68,7 +69,7 @@ export function AssignedExerciseActions({ exercise, editHref }) {
         destructive
         pending={remove.isPending}
         title="Xoá bài tập"
-        description={`Bài tập "${exercise.title}" sẽ được gỡ khỏi danh sách đang giao và thân chủ sẽ nhận được thông báo. Lịch sử bài nộp vẫn được lưu.`}
+        description={`Bài tập "${withoutBookPages(exercise.title)}" sẽ được gỡ khỏi danh sách đang giao và thân chủ sẽ nhận được thông báo. Lịch sử bài nộp vẫn được lưu.`}
         confirmLabel="Xác nhận xoá bài tập"
         pendingLabel="Đang xoá…"
         onCancel={() => setConfirming(false)}

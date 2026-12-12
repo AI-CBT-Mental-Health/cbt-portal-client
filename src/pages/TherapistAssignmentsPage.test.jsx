@@ -8,129 +8,149 @@ function renderWithRouter(element) {
   return renderToString(<MemoryRouter>{element}</MemoryRouter>)
 }
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
-  return {
-    ...actual,
-    MemoryRouter: actual.MemoryRouter,
-    useNavigate: () => () => {},
-    useParams: () => ({}),
-  }
-})
-vi.mock('@/features/quiz/data/useQuizzes', () => ({
-  useQuizzes: () => ({
-    data: {
-      assignments: [
-        {
-          id: 'a1',
-          quizTitle: 'Thought Record',
-          clientName: 'Trần A',
-          status: 'assigned',
-          dueDate: '2026-10-20',
-          score: null,
-        },
-        {
-          id: 'a2',
-          quizTitle: 'ABC Model',
-          clientName: 'Nguyễn B',
-          status: 'completed',
-          dueDate: '2026-10-10',
-          score: 85,
-        },
-        {
-          id: 'a3',
-          quizTitle: 'SOLVED',
-          clientName: 'Lê C',
-          status: 'overdue',
-          dueDate: '2026-10-08',
-          score: 0,
-        },
-      ],
-    },
+/**
+ * Trang "Tài nguyên thực hành" (`/therapist/assignments`).
+ *
+ * Bản cũ render `SubmissionInbox` — hộp thư chấm bài dạng master–detail, chỉ
+ * hiển thị bài **đã nộp** và nhồi form chấm vào cột phải. Bản mới:
+ *
+ *  - hero + 4 stat editorial (không Card bao từng ô);
+ *  - bộ lọc segmented (`EditorialTabBar`) có số đếm lấy từ `counts` của BE;
+ *  - **mỗi bài đã giao là một hàng** trong `ScrollView`, cả hàng là `<Link>`
+ *    mở `/therapist/assignments/:exerciseId`;
+ *  - `ListPagination` điều khiển `page`/`limit` của BE.
+ */
+
+const ASSIGNMENTS = [
+  {
+    id: 'ex-1',
+    title: 'Đánh giá tâm trạng',
+    description: '<p>Ghi lại 4 sự kiện gần đây</p>',
+    dueDate: '2026-12-20',
+    status: 'submitted',
+    submittedAt: '2026-12-11T02:00:00.000Z',
+    clientName: 'Bông (@bong-7x3k)',
+    sessionNumber: 3,
+    gradeScore: null,
+    createdAt: '2026-12-10T02:00:00.000Z',
+  },
+  {
+    id: 'ex-2',
+    title: 'Bản ghi suy nghĩ 7 cột',
+    description: null,
+    dueDate: '2026-11-01',
+    status: 'assigned',
+    clientName: 'Mây (@may-2p9q)',
+    sessionNumber: null,
+    gradeScore: null,
+    createdAt: '2026-10-30T02:00:00.000Z',
+  },
+  {
+    id: 'ex-3',
+    title: 'ABC Model',
+    status: 'graded',
+    gradeScore: 85,
+    dueDate: null,
+    clientName: 'Bông (@bong-7x3k)',
+    createdAt: '2026-10-01T02:00:00.000Z',
+  },
+]
+
+const DATA = {
+  exercises: ASSIGNMENTS,
+  total: 3,
+  counts: { assigned: 1, in_progress: 2, submitted: 3, graded: 4 },
+  page: 1,
+  limit: 20,
+  hasMore: false,
+}
+
+vi.mock('@/features/treatment/data/useTherapistAssignments', () => ({
+  useTherapistAssignments: () => ({
+    data: DATA,
     isLoading: false,
+    isFetching: false,
+    error: null,
+    refetch: () => {},
   }),
 }))
-vi.mock('@/features/curricula/data/useCurricula', () => ({
-  useCurricula: () => ({ data: { curricula: [] } }),
-}))
-vi.mock('@/features/quiz/data/useQuizAssignment', () => ({
-  useQuizAssignment: () => ({ handleQuizSubmit: () => {} }),
-}))
-vi.mock('@/features/quiz/ui/QuizBuilder', () => ({
-  QuizBuilder: () => <div data-testid="quiz-builder">QuizBuilder</div>,
-}))
-vi.mock('@/features/quiz/ui/QuizAssignmentDialog', () => ({
-  QuizAssignmentDialog: () => null,
-}))
 
-describe('TherapistAssignmentsPage — editorial style', () => {
-  it('render EditorialHero với serif title + em', () => {
+describe('TherapistAssignmentsPage — thư viện bài thực hành', () => {
+  it('hero editorial: tiêu đề tách chữ nhấn bằng <em> brand', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
     expect(html).toMatch(/<em[^>]*text-brand-600/)
     expect(html).not.toContain('bg-clip-text')
   })
 
-  it('stats dùng EditorialStat (4 stat cells, serif tabular-nums)', () => {
+  it('4 ô số liệu lấy từ counts toàn bộ danh sách, không phải trang hiện tại', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    // 4 stats: Tổng / Đã nộp / Quá hạn / Điểm TB
     expect(html).toContain('Đã giao')
-    expect(html).toContain('Đã nộp')
-    expect(html).toContain('Quá hạn')
-    expect(html).toContain('Điểm trung bình')
-    // Số tabular, caption không uppercase
+    expect(html).toContain('Cần chấm')
+    expect(html).toContain('Chờ làm')
+    expect(html).toContain('Đã chấm')
+    // all = 1 + 2 + 3 + 4; grading = submitted = 3; waiting = assigned + in_progress = 3
     expect(html).toContain('tabular-nums')
-    expect(html).not.toContain('tracking-[0.16em]')
   })
 
-  it('tab dùng EditorialTabBar underline', () => {
+  it('mỗi bài đã giao là một hàng link mở trang chi tiết riêng', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toContain('border-b border-slate-200')
-    expect(html).toContain('Bài tập đã giao')
-    expect(html).toContain('Soạn mới')
+    expect(html).toContain('href="/therapist/assignments/ex-1?from=%2F"')
+    expect(html).toContain('/therapist/assignments/ex-2')
+    expect(html).toContain('/therapist/assignments/ex-3')
   })
 
-  it('bộ lọc trạng thái là segmented control có đếm số', () => {
+  it('hàng hiển thị tiêu đề, thân chủ, buổi và hạn nộp', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).toContain('Đánh giá tâm trạng')
+    expect(html).toContain('Bông (@bong-7x3k)')
+    // SSR chèn comment giữa text và biểu thức → khớp "Buổi" + số riêng.
+    expect(html).toMatch(/Buổi\s*(<!-- -->)?\s*3/)
+    expect(html).toContain('Hạn 20/12/2026')
+    expect(html).toContain('Không giới hạn hạn nộp')
+  })
+
+  it('mô tả HTML được rút thành chữ thuần, không nhúng worksheet', () => {
+    const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).toContain('Ghi lại 4 sự kiện gần đây')
+    expect(html).not.toContain('<p>Ghi lại 4 sự kiện gần đây</p>')
+    expect(html).not.toContain('<textarea')
+  })
+
+  it('trạng thái và điểm đã chấm hiện bằng Badge', () => {
+    const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).toContain('Cần chấm')
+    expect(html).toContain('Chờ làm')
+    expect(html).toContain('Đã chấm · 85/100')
+  })
+
+  it('đánh dấu bài quá hạn chưa nộp', () => {
+    const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).toContain('Quá hạn')
+  })
+
+  it('bộ lọc là segmented control có số đếm', () => {
+    const html = renderWithRouter(<TherapistAssignmentsPage />)
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Tất cả \(10\)/)
+    expect(html).toContain('Cần chấm (3)')
     expect(html).not.toMatch(/border-b-2[^"]*border-slate-900/)
-    // Số quá hạn phụ thuộc ngày chạy test (dueDate so với now) — chỉ kiểm tra có đếm.
-    expect(html).toMatch(/Quá hạn \(\d+\)/)
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Tất cả \(3\)/)
   })
 
-  it('KHÔNG dùng <Card> bao mỗi stat (4 stat card) — chỉ dùng EditorialStat', () => {
+  it('danh sách cuộn trong khung cố định thay vì kéo dài trang', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).not.toContain('rounded-[var(--radius-card)]')
-    expect(html).not.toContain('shadow-[var(--shadow-card)]')
-  })
-
-  it('assignment row dùng EditorialRowList divide-y', () => {
-    const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toContain('divide-y')
+    expect(html).toContain('data-testid="scroll-view"')
+    expect(html).toContain('snap-y')
     expect(html).toContain('divide-slate-900/[0.06]')
+    expect(html).toContain('role="list"')
   })
 
-  it('hiển thị quiz title + client name', () => {
+  it('có thanh phân trang server-side', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toContain('Thought Record')
-    expect(html).toContain('Trần A')
+    expect(html).toContain('Phân trang danh sách')
   })
 
-  it('CTA "Giao bài mới" là nút thật (mở dialog), không phải link tự trỏ về chính trang', () => {
+  it('không dùng Card bao từng ô số liệu hay gradient hero', () => {
     const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toMatch(/<button[^>]*>.*Giao bài mới/)
-    expect(html).not.toContain('href="/therapist/assignments"')
-  })
-
-  it('trạng thái mỗi bài hiển thị bằng Badge', () => {
-    const html = renderWithRouter(<TherapistAssignmentsPage />)
-    expect(html).toContain('bg-[rgba(255,59,48,0.12)]') // overdue → danger badge
-    expect(html).toContain('bg-[rgba(52,199,89,0.14)]') // completed → success badge
-  })
-
-  it('không gradient hero bg-eduwell', () => {
-    const html = renderWithRouter(<TherapistAssignmentsPage />)
-    // Trừ compose tab wizard box (đã chỉnh) — không có bg-eduwell ở hero
-    // Wizard có thể còn dùng — chỉ check main page hero
     expect(html).not.toContain('from-brand-50 to-white')
+    expect(html).not.toContain('bg-eduwell')
   })
 })

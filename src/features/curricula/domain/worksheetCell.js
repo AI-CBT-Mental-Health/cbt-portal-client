@@ -6,7 +6,14 @@
  *  - id field (chuỗi) → ô nhập,
  *  - `{ text }` → chữ in sẵn của sách, không nhập,
  *  - `null` → ô trống.
+ *
+ * Mọi chữ hiển thị đọc qua `normalizeWorksheetTables` đều đã bỏ dấu trang in
+ * của sách (`(tr.158)`, `tr. 145`…): snapshot cũ trong DB còn số trang thì
+ * người dùng vẫn không thấy — số trang không có nghĩa với người làm bài.
  */
+
+import { withoutBookPages } from './bookDisplay'
+
 
 /** Chữ in sẵn của ô, hoặc `null`. */
 export function cellText(cell) {
@@ -77,22 +84,28 @@ export function cellKey(cell) {
  * `columns`/`rows` phẳng được đọc như một bảng duy nhất; `cells` khi đó không
  * có nghĩa là tài liệu cũ không nói ô nào chứa field nào, nên dòng đầu dùng
  * field của cột.
+ *
+ * Tiêu đề bảng, nhãn cột/dòng và chữ in sẵn trong ô đều đi qua
+ * `withoutBookPages` — snapshot cũ trong DB vẫn còn `(tr.158)`, và dấu trang
+ * in không có ý nghĩa với người làm bài.
  */
 export function normalizeWorksheetTables(layout) {
   if (!layout || layout.type !== 'table') return []
   const withCells = (table, tableIndex) => {
-    const columns = Array.isArray(table.columns) ? table.columns : []
+    const columns = Array.isArray(table.columns)
+      ? table.columns.map((column) => ({ ...column, label: withoutBookPages(column.label || '') }))
+      : []
     return {
       id: table.id || `table-${tableIndex + 1}`,
-      title: table.title || '',
+      title: withoutBookPages(table.title || ''),
       columns,
       rows: (Array.isArray(table.rows) ? table.rows : []).map((row, index) => ({
         id: row.id || `row-${index + 1}`,
-        label: row.label || '',
+        label: withoutBookPages(row.label || ''),
         // Chiều cao cố định do tham vấn viên kéo trên bảng; thiếu thì dòng tự giãn.
         height: typeof row.height === 'number' ? row.height : undefined,
         cells: Array.isArray(row.cells)
-          ? row.cells
+          ? row.cells.map(stripCellPageMarkers)
           : columns.map((column) => (index === 0 ? column.id : null)),
       })),
     }
@@ -102,4 +115,10 @@ export function normalizeWorksheetTables(layout) {
   }
   if (!Array.isArray(layout.columns) || !layout.columns.length) return []
   return [withCells({ columns: layout.columns, rows: layout.rows || [] }, 0)]
+}
+
+/** Ô chữ in sẵn của sách: bỏ dấu trang in, giữ nguyên style. */
+function stripCellPageMarkers(cell) {
+  if (!cell || typeof cell !== 'object' || typeof cell.text !== 'string') return cell
+  return { ...cell, text: withoutBookPages(cell.text) }
 }

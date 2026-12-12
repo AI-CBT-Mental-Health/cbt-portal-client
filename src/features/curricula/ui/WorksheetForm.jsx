@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { withoutBookPages } from '../domain/bookDisplay'
 import { normalizeWorksheetTables } from '../domain/worksheetCell'
 
 import { WorksheetTable } from './WorksheetTable'
@@ -52,6 +53,31 @@ import {
  *   không có state để lưu câu trả lời.
  */
 
+/**
+ * Field hiển thị: nhãn, gợi ý in trong ô và lựa chọn đều không mang dấu trang
+ * sách.
+ *
+ * Snapshot lưu trong DB có thể còn `(tr.158)` trong `label`/`placeholder`/
+ * `options`; chuẩn hoá ở biên này để mọi chỗ render (form, xem lại bài, chấm
+ * bài) đều sạch, kể cả dữ liệu cũ.
+ */
+function withCleanText(field) {
+  if (!field || typeof field !== 'object') return field
+  const label = typeof field.label === 'string' ? withoutBookPages(field.label) : field.label
+  const placeholder =
+    typeof field.placeholder === 'string' ? withoutBookPages(field.placeholder) : field.placeholder
+  const options = Array.isArray(field.options)
+    ? field.options.map((option) =>
+        typeof option === 'string' ? withoutBookPages(option) : option,
+      )
+    : field.options
+  const optionsChanged =
+    Array.isArray(options) && options.some((option, index) => option !== (field.options || [])[index])
+  const unchanged =
+    label === field.label && placeholder === field.placeholder && !optionsChanged
+  return unchanged ? field : { ...field, label, placeholder, options }
+}
+
 export function WorksheetForm({
   snapshot,
   answers,
@@ -60,7 +86,10 @@ export function WorksheetForm({
   structure = null,
   inputsReadOnly = false,
 }) {
-  const fields = snapshot?.fields
+  const fields = useMemo(
+    () => (snapshot?.fields ?? []).map((field) => withCleanText(field)),
+    [snapshot?.fields],
+  )
   const fieldById = useMemo(
     () => new Map((fields ?? []).map((field) => [field.id, field])),
     [fields],

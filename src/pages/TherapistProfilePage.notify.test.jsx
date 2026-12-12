@@ -128,9 +128,9 @@ function enterOverviewEditMode() {
   fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa tổng quan' }))
 }
 
-/** Slot 09:00 của ngày mai — luôn là ô trống khi không có session nào. */
+/** Ô trống đầu tiên trên grid tuần (06:00 Thứ 2 của tuần hiện tại). */
 function firstEmptySlot() {
-  return screen.getAllByRole('button', { name: /bấm để mở/ })[0]
+  return screen.getAllByRole('button', { name: /^Mở giờ/ })[0]
 }
 
 beforeEach(() => {
@@ -243,92 +243,55 @@ describe('TherapistProfilePage — báo lỗi qua toast (notify)', () => {
   })
 })
 
-describe('TherapistProfilePage — lịch khả dụng báo lỗi qua toast', () => {
-  it('bấm vào slot đã tồn tại thì báo toast error thay vì hiện dòng thông báo', async () => {
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    tomorrow.setHours(9, 0, 0, 0)
-    state.sessions = [
-      {
-        id: 's-1',
-        counselorId: 't-001',
-        scheduledAt: tomorrow.toISOString(),
+describe('TherapistProfilePage — lịch khả dụng lưu qua hồ sơ', () => {
+  it('bấm ô trống thì lưu mẫu tuần vào hồ sơ và báo toast success', async () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
+
+    fireEvent.click(firstEmptySlot())
+
+    await waitFor(() => expect(state.saveCalls).toHaveLength(1))
+    expect(state.saveCalls[0]).toEqual({
+      id: 't-001',
+      patch: {
+        weeklyAvailability: [{ weekday: 1, startMinute: 360, durationMin: 50 }],
       },
-    ]
-    renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
+    })
 
-    const existingSlot = screen
-      .getAllByRole('button', { name: /đang mở, bấm để xoá/ })
-      .find((button) => button.getAttribute('aria-pressed') === 'true')
-    fireEvent.click(existingSlot)
+    await waitFor(() => expect(state.saveHandlers).not.toBeNull())
+    state.saveHandlers.onSuccess({ counselor: { id: 't-001' } })
 
-    // Slot đã tồn tại: nếu bấm lần nữa ở cùng ô thì không được tạo slot mới.
-    expect(state.createCalls).toHaveLength(0)
+    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
+    expect(notify.success.mock.calls[0][0]).toMatch(/lịch khả dụng/i)
   })
 
-  it('tạo slot lỗi thì báo toast error với thông điệp lỗi', async () => {
+  it('lưu lịch lỗi thì báo toast error thay vì hiện dòng thông báo', async () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
     fireEvent.click(firstEmptySlot())
 
-    await waitFor(() => expect(state.createHandlers).not.toBeNull())
-    state.createHandlers.onError(new Error('Không tạo được slot.'))
+    await waitFor(() => expect(state.saveHandlers).not.toBeNull())
+    state.saveHandlers.onError(new Error('Không lưu được lịch khả dụng.'))
 
     await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
-    expect(notify.error.mock.calls[0][0]).toMatch(/Không tạo được slot\./)
-    expect(screen.queryByText('Không tạo được slot.')).toBeNull()
+    expect(notify.error.mock.calls[0][0]).toMatch(/Không lưu được lịch khả dụng\./)
+    expect(screen.queryByText('Không lưu được lịch khả dụng.')).toBeNull()
   })
 
-  it('tạo slot thành công thì báo toast success', async () => {
+  it('bấm vào giờ đã mở thì hỏi xác nhận rồi lưu mẫu tuần rỗng', async () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
     fireEvent.click(firstEmptySlot())
 
-    await waitFor(() => expect(state.createHandlers).not.toBeNull())
-    state.createHandlers.onSuccess({ id: 's-2' })
+    await waitFor(() => expect(state.saveCalls).toHaveLength(1))
 
-    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
-    expect(notify.success.mock.calls[0][0]).toMatch(/slot/i)
-  })
+    fireEvent.click(screen.getByTitle(/^Giờ mở \(/))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá giờ mở' }))
 
-  it('xoá slot lỗi thì báo toast error', async () => {
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    tomorrow.setHours(9, 0, 0, 0)
-    state.sessions = [{ id: 's-1', counselorId: 't-001', scheduledAt: tomorrow.toISOString() }]
-    renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
-
-    const existingSlot = screen
-      .getAllByRole('button', { name: /đang mở, bấm để xoá/ })
-      .find((button) => button.getAttribute('aria-pressed') === 'true')
-    fireEvent.click(existingSlot)
-
-    await waitFor(() => expect(state.deleteHandlers).not.toBeNull())
-    state.deleteHandlers.onError(new Error('Không xoá được slot.'))
-
-    await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1))
-    expect(notify.error.mock.calls[0][0]).toMatch(/Không xoá được slot\./)
-  })
-
-  it('xoá slot thành công thì báo toast success', async () => {
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    tomorrow.setHours(9, 0, 0, 0)
-    state.sessions = [{ id: 's-1', counselorId: 't-001', scheduledAt: tomorrow.toISOString() }]
-    renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
-
-    const existingSlot = screen
-      .getAllByRole('button', { name: /đang mở, bấm để xoá/ })
-      .find((button) => button.getAttribute('aria-pressed') === 'true')
-    fireEvent.click(existingSlot)
-
-    await waitFor(() => expect(state.deleteHandlers).not.toBeNull())
-    state.deleteHandlers.onSuccess({ id: 's-1' })
-
-    await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
-    expect(notify.success.mock.calls[0][0]).toMatch(/slot/i)
+    await waitFor(() => expect(state.saveCalls).toHaveLength(2))
+    expect(state.saveCalls[1]).toEqual({
+      id: 't-001',
+      patch: { weeklyAvailability: [] },
+    })
   })
 })

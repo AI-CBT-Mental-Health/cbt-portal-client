@@ -19,7 +19,7 @@ import { formatDate } from '@/core/format'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
 
-export function LessonWorksheet({ exercise }) {
+export function LessonWorksheet({ exercise, heading = true }) {
   const cache = useQueryClient()
   const [files, setFiles] = useState([])
   const [answers, setAnswers] = useState({})
@@ -104,23 +104,31 @@ export function LessonWorksheet({ exercise }) {
    * Bài nộp dạng worksheet không cần tệp; bài nộp tệp vẫn cần ít nhất 1 tệp.
    */
   const hasContent = snapshot ? missing.length === 0 : files.length > 0
+  /**
+   * Nguồn trích dẫn của worksheet. `withoutBookPages` có thể gỡ **cả** chuỗi
+   * khi nguồn chỉ gồm số trang ("*(tr. 158)*"), nên dòng "Nguồn:" rỗng không
+   * được in ra.
+   */
+  const cleanSource = snapshot?.source ? withoutBookPages(snapshot.source) : ''
   return (
     <article className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <header className="border-b border-slate-200 px-6 py-7 sm:px-8">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-700">
           <FileText size={16} /> {snapshot ? 'Bài tập có cấu trúc' : 'Bài tập nộp tệp'}
         </p>
-        <h3 className="mt-3 text-2xl font-semibold text-slate-900">
-          {withoutBookPages(exercise.title)}
-        </h3>
-        {snapshot?.source && (
-          <p className="mt-2 text-xs text-slate-500">Nguồn: {withoutBookPages(snapshot.source)}</p>
+        {heading && (
+          <h3 className="mt-3 text-2xl font-semibold text-slate-900">
+            {withoutBookPages(exercise.title)}
+          </h3>
         )}
-        <p className="mt-3 text-sm text-slate-500">
-          {exercise.dueDate
-            ? `Hạn nộp: ${formatDate(exercise.dueDate)} · 23:59 (giờ Việt Nam)`
-            : 'Không giới hạn hạn nộp'}
-        </p>
+        {cleanSource && <p className="mt-2 text-xs text-slate-500">Nguồn: {cleanSource}</p>}
+        {heading && (
+          <p className="mt-3 text-sm text-slate-500">
+            {exercise.dueDate
+              ? `Hạn nộp: ${formatDate(exercise.dueDate)} · 23:59 (giờ Việt Nam)`
+              : 'Không giới hạn hạn nộp'}
+          </p>
+        )}
       </header>
       <div className="space-y-8 p-6 sm:p-8">
         <section aria-label="Hướng dẫn làm bài">

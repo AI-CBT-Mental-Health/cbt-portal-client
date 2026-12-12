@@ -79,6 +79,10 @@ const SEVERITY_LABELS = {
   moderately_severe: 'TB nặng',
   'moderately-severe': 'TB nặng',
   severe: 'Nặng',
+  // Bệnh nhân chưa có bản nháp 5P → `normalizeSeverity()` trả `'unknown'`.
+  // Thiếu khoá này thì danh sách hiện đúng chuỗi tiếng Anh "unknown" giữa
+  // nhãn tiếng Việt.
+  unknown: 'Chưa rõ',
 }
 export function severityLabel(level) {
   return SEVERITY_LABELS[level] || level || '—'

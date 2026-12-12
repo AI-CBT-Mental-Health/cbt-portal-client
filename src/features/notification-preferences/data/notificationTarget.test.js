@@ -45,7 +45,7 @@ describe('notification destinations', () => {
       ),
     ).toBe('/client/chat/t1?notificationTarget=t1')
   })
-  it('opens the updated exercise inside the client workspace', () => {
+  it('opens the updated exercise on the dedicated work page', () => {
     expect(
       notificationTarget(
         {
@@ -57,7 +57,7 @@ describe('notification destinations', () => {
         },
         '/client',
       ),
-    ).toContain('/client/exercises?exerciseId=e1')
+    ).toBe('/client/assignments/e1/work')
   })
   it('falls back to the client exercise list when the updated exercise has no id', () => {
     expect(
@@ -65,7 +65,7 @@ describe('notification destinations', () => {
         { eventType: 'exercise_updated', context: { actionUrl: null, data: {} } },
         '/client',
       ),
-    ).toContain('/client/exercises')
+    ).toBe('/client/exercises')
   })
   it('never links a cancelled exercise to the deleted item', () => {
     const target = notificationTarget(
@@ -78,7 +78,7 @@ describe('notification destinations', () => {
       },
       '/client',
     )
-    expect(target).toContain('/client/exercises')
+    expect(target).toBe('/client/exercises')
     expect(target).not.toContain('exerciseId=e9')
   })
 })

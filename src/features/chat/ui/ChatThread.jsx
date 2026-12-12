@@ -33,7 +33,9 @@ import { resolveSystemEventLink } from '../domain/systemEventLink.js'
 import {
   threadClientName,
   isObserverThread,
+  peerAvatar,
   peerDisplayName,
+  senderAvatar,
   senderDisplayName,
 } from '../domain/threadParticipants.js'
 import { encryptVoice, encodeVoiceMessage } from '../domain/voiceMessage'
@@ -290,6 +292,8 @@ export function ChatThread({
   // Tên phía bên kia: client thấy bác sĩ/giám sát viên, nhân viên thấy tên
   // bệnh nhân (tên thật nếu BE cho phép, không thì alias).
   const otherAlias = thread ? peerDisplayName(thread, currentUserId) : 'Bệnh nhân'
+  /** Avatar phía bên kia — truyền xuống `ChatMessage` để vẽ ảnh thay chữ cái. */
+  const otherAvatar = thread ? peerAvatar(thread, currentUserId) : null
   const encryptionBadge = strategy.kind === 'encrypted'
   // Vault đang khoá → không được gửi (fail-closed). Nút gửi bị disable, kèm
   // gợi ý tiếng Việt yêu cầu mở khoá.
@@ -356,6 +360,7 @@ export function ChatThread({
                     !isOwn && (!prev || prev.senderId !== m.senderId || m.kind === 'system')
                   // Observer xem hội thoại của 2 người khác → đặt tên theo người gửi.
                   const senderName = readOnly ? senderDisplayName(m, thread) : otherAlias
+                  const senderAvatarSrc = readOnly ? senderAvatar(m, thread) : otherAvatar
                   // Tin plaintext gửi TẠM THỜI (bạn kia chưa có key) → gắn
                   // nhãn "Chưa mã hoá" để người dùng không tưởng đã mã hoá.
                   const plaintextTemp =
@@ -376,6 +381,11 @@ export function ChatThread({
                         // tin sau hiện "BN · TVV". Việc ẩn/hiện nhãn nay do
                         // `showSenderLabel` quyết định, tách bạch với tên.
                         otherAlias={senderName}
+                        otherAvatar={
+                          // Tin của chính mình không cần avatar bên kia; chỉ tin
+                          // của người khác mới hiện ảnh họ.
+                          isOwn ? undefined : senderAvatarSrc
+                        }
                         showSenderLabel={showAlias}
                         viewerRole={viewerRole}
                         peerReadAt={peerReadAt}

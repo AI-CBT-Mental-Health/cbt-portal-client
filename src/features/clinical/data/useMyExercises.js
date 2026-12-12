@@ -37,6 +37,34 @@ const RESOURCE = 'exercises'
 const STALE = 30 * 1000
 
 /**
+ * Một trang bài tập của client đang đăng nhập.
+ *
+ * BE đã phân trang sẵn (`page`/`limit`, trả kèm `total` + `counts`), nên FE
+ * **không** tải toàn bộ danh sách rồi tự cắt trang: bệnh nhân có thể có hàng
+ * trăm bài, tải hết một lần là payload lớn và render chậm.
+ *
+ * `counts` là số bài theo từng trạng thái trên **toàn bộ** danh sách (không
+ * phải trang hiện tại) — dùng cho dòng "x/y bài đã hoàn thành".
+ *
+ * @param {{page?: number, limit?: number, enabled?: boolean}} [options]
+ * @returns {import('@tanstack/react-query').UseQueryResult<{
+ *   exercises: ExerciseDto[], total: number, counts: Record<string, number>,
+ *   page: number, limit: number, hasMore: boolean,
+ * }>}
+ */
+export function useMyExercisesPage({ page = 1, limit = 20, enabled = true } = {}) {
+  return useQuery({
+    queryKey: [RESOURCE, 'mine', { page, limit }],
+    queryFn: () =>
+      apiFetch(RESOURCE, {
+        params: { page, limit },
+      }),
+    staleTime: STALE,
+    enabled,
+  })
+}
+
+/**
  * Lấy danh sách bài tập của client đang đăng nhập. Nếu user không phải
  * `client`, route vẫn trả row của chính user (vì BE dùng `req.user.id` khi
  * role=client; counselor/admin sẽ thấy tất cả nếu không truyền `clientId`).

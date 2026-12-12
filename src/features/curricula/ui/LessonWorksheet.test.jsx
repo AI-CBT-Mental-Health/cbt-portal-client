@@ -79,9 +79,11 @@ describe('LessonWorksheet structured worksheet', () => {
     expect(screen.getAllByText('*').length).toBeGreaterThan(0)
   })
 
-  it('shows the textbook source of the worksheet so provenance is visible', async () => {
+  it('shows the textbook source of the worksheet without the printed page numbers', async () => {
     open({ status: 'assigned' })
-    expect(await screen.findByText(/Provider Guide p\.145, 147/)).toBeInTheDocument()
+    // Nguồn vẫn hiển thị để truy xuất giáo trình, nhưng số trang in đã bị gỡ.
+    expect(await screen.findByText(/Provider Guide/)).toBeInTheDocument()
+    expect(screen.queryByText(/p\.145/)).toBeNull()
   })
 
   it('blocks submission while a required field is still empty', async () => {

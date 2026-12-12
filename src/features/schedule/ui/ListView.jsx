@@ -9,7 +9,13 @@ import { SessionEvent } from './SessionEvent'
 import { EditorialEmpty } from '@/components/ui/editorial/EditorialEmpty'
 import { ScrollView } from '@/features/list-view/ui/ScrollView'
 
-export function ListView({ sessions, conflicts, onSessionClick }) {
+export function ListView({
+  sessions,
+  conflicts,
+  onSessionClick,
+  itemLabel = 'buổi',
+  emptyMessage = 'Chưa có phiên điều trị nào trong khoảng thời gian này.',
+}) {
   const conflictingIds = useMemo(() => {
     const set = new Set()
     for (const c of conflicts || []) {
@@ -39,7 +45,7 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
   }, [sessions])
 
   if (groups.length === 0) {
-    return <EditorialEmpty message="Chưa có phiên điều trị nào trong khoảng thời gian này." />
+    return <EditorialEmpty message={emptyMessage} />
   }
 
   return (
@@ -58,7 +64,7 @@ export function ListView({ sessions, conflicts, onSessionClick }) {
                   year: 'numeric',
                 })}
                 <span className="ml-2 text-xs font-normal text-slate-500">
-                  · {group.items.length} buổi
+                  · {group.items.length} {itemLabel}
                 </span>
               </h4>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

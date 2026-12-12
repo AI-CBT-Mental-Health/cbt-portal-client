@@ -10,7 +10,7 @@ import { useMemo } from 'react'
 
 import { SessionEvent } from './SessionEvent'
 
-import { getHour, getMinute, formatVietnamese } from '@/features/schedule/domain/calendarUtils'
+import { formatVietnamese, getHour, getMinute } from '@/features/schedule/domain/calendarUtils'
 import { cn } from '@/lib/utils'
 
 const HOUR_HEIGHT = 80 // px per hour (taller for detail)
@@ -18,7 +18,15 @@ const START_HOUR = 6
 const END_HOUR = 22
 const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i)
 
-export function DayView({ date, sessions, conflicts, onSessionClick, onEmptySlotClick }) {
+export function DayView({
+  date,
+  sessions,
+  conflicts,
+  onSessionClick,
+  onEmptySlotClick,
+  readOnly = false,
+  itemLabel = 'buổi',
+}) {
   const dayKey = new Date(date).toDateString()
   const daySessions = useMemo(() => {
     return sessions
@@ -44,7 +52,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick, onEmptySlot
           {formatVietnamese(date)}
         </h3>
         <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
-          {daySessions.length} buổi trong ngày
+          {daySessions.length} {itemLabel} trong ngày
         </p>
       </div>
 
@@ -65,7 +73,13 @@ export function DayView({ date, sessions, conflicts, onSessionClick, onEmptySlot
         {/* Day column */}
         <div className="relative border-l border-slate-900/[0.06]">
           {HOURS.map((h) => (
-            <TimeSlot key={h} day={date} hour={h} onEmptySlotClick={onEmptySlotClick} />
+            <TimeSlot
+              key={h}
+              day={date}
+              hour={h}
+              readOnly={readOnly}
+              onEmptySlotClick={onEmptySlotClick}
+            />
           ))}
           {daySessions.map((s) => {
             const start = new Date(s.scheduledAt)
@@ -73,13 +87,42 @@ export function DayView({ date, sessions, conflicts, onSessionClick, onEmptySlot
             const duration = s.duration || 60
             const top = (startHour - START_HOUR) * HOUR_HEIGHT
             const height = (duration / 60) * HOUR_HEIGHT
+            // Cùng quy ước với `WeekView`: lịch chỉ xem (bài tập) ghim bài ngoài
+            // khung giờ vào ô cuối thay vì ẩn — hạn nộp 23:59 không được mất.
+            const maxTop = (END_HOUR - START_HOUR) * HOUR_HEIGHT
+            if (!readOnly && (top < 0 || top > maxTop)) return null
+            const style = {
+              top: `${Math.min(Math.max(top, 0), maxTop - 48)}px`,
+              height: `${Math.max(height, 40)}px`,
+            }
+            if (readOnly) {
+              return (
+                <div
+                  key={s.id}
+                  style={style}
+                  data-calendar-event
+                  className="absolute inset-x-1 z-10"
+                >
+                  <SessionEvent
+                    session={s}
+                    variant="compact"
+                    className="h-full"
+                    isConflicting={conflictingIds.has(s.id)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onSessionClick?.(s)
+                    }}
+                  />
+                </div>
+              )
+            }
             return (
               <DraggableSession
                 key={s.id}
                 session={s}
                 isConflicting={conflictingIds.has(s.id)}
                 onClick={() => onSessionClick?.(s)}
-                style={{ top: `${top}px`, height: `${Math.max(height, 40)}px` }}
+                style={style}
               />
             )
           })}
@@ -95,7 +138,7 @@ export function DayView({ date, sessions, conflicts, onSessionClick, onEmptySlot
  * Ô này cũng là droppable target cho drag-to-move, nên phải bỏ qua click khi
  * đang có drag (`active`) — nếu không, thả card xong sẽ mở nhầm form tạo.
  */
-function TimeSlot({ day, hour, onEmptySlotClick }) {
+function TimeSlot({ day, hour, onEmptySlotClick, readOnly = false }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `slot-${day.toDateString()}-${hour}`,
     data: { day, hour },
@@ -112,6 +155,18 @@ function TimeSlot({ day, hour, onEmptySlotClick }) {
     e.preventDefault()
     if (active) return
     onEmptySlotClick?.(day, hour)
+  }
+
+  // Lịch chỉ xem (bài tập của người bệnh) không có thao tác tạo buổi hẹn: ô
+  // trống là khoảng lặng, không role button, không nhãn "Tạo buổi hẹn".
+  if (readOnly) {
+    return (
+      <div
+        aria-hidden="true"
+        className="border-t border-slate-900/[0.06]"
+        style={{ height: `${HOUR_HEIGHT}px` }}
+      />
+    )
   }
 
   return (

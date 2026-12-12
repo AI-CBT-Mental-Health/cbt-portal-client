@@ -1,4 +1,24 @@
-import { Award, Briefcase, GraduationCap, Shield, Sparkles, Star, Users, Video } from 'lucide-react'
+import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import {
+  Award,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Pencil,
+  Shield,
+  Sparkles,
+  Star,
+  Users,
+  Video,
+  X,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import {
@@ -16,10 +36,12 @@ import {
   EditorialSection,
   EditorialStat,
   EditorialTabBar,
+  ConfirmDialog,
   FileUpload,
   Input,
   Label,
   Textarea,
+  UserAvatar,
 } from '@/components/ui'
 import { notify } from '@/components/ui/notify'
 import { getCurrentUser } from '@/data/mockAuth'
@@ -27,6 +49,7 @@ import {
   useAccountProfile,
   useUpdateAccountProfile,
 } from '@/features/account/data/useAccountProfile'
+import { AvatarStudioDialog } from '@/features/account/ui/AvatarStudioDialog'
 import { IdentityEditor } from '@/features/account/ui/IdentityEditor'
 import {
   useCounselors,
@@ -34,11 +57,24 @@ import {
   useUpdateCounselor,
 } from '@/features/counselors/data/useCounselors'
 import {
-  useCreateSession,
-  useDeleteSession,
-  useScheduleSessions,
-} from '@/features/schedule/data/useSchedule'
-import { addDays, startOfDay } from '@/features/schedule/domain/calendarUtils'
+  SLOT_DURATION_MIN,
+  WEEKDAY_LABELS,
+  addSlot,
+  describeSlot,
+  moveSlot,
+  normalizeAvailability,
+  removeSlotById,
+  slotId,
+  slotsForWeek,
+} from '@/features/counselors/domain/weeklyAvailability'
+import {
+  addWeeks,
+  formatWeekRange,
+  startOfWeek,
+} from '@/features/schedule/domain/calendarUtils'
+import { detectConflicts } from '@/features/schedule/domain/conflictDetector'
+import { ScrollRegion } from '@/features/schedule/ui/ScrollRegion'
+import { WeekView } from '@/features/schedule/ui/WeekView'
 import { cn } from '@/lib/utils'
 
 const STAT_BADGE = 'border-0 bg-slate-900/[0.05] text-slate-700'
@@ -83,14 +119,20 @@ export function TherapistProfilePage() {
   const counselor = useMemo(
     () =>
       baseCounselor
-        ? { ...baseCounselor, nickname: accountProfile?.nickname ?? null, ...patch }
+        ? {
+            ...baseCounselor,
+            nickname: accountProfile?.nickname ?? null,
+            avatar: accountProfile?.avatar ?? baseCounselor.avatar ?? null,
+            ...patch,
+          }
         : null,
-    [baseCounselor, accountProfile?.nickname, patch],
+    [baseCounselor, accountProfile?.nickname, accountProfile?.avatar, patch],
   )
 
   const [activeTab, setActiveTab] = useState('overview')
   const [editingSections, setEditingSections] = useState({})
   const [drafts, setDrafts] = useState({})
+  const [avatarOpen, setAvatarOpen] = useState(false)
   /** Chỉ dùng cho lỗi kiểm tra tại chỗ (biệt danh quá ngắn) — lỗi mạng đi qua toast. */
   const [fieldError, setFieldError] = useState(null)
 
@@ -140,6 +182,35 @@ export function TherapistProfilePage() {
         },
       )
     })
+
+  /**
+   * Lưu danh sách tệp minh chứng ngay khi người dùng thêm/xoá.
+   *
+   * Tách khỏi `saveSection` vì đây không phải văn bản cần bấm "Lưu": tệp đã
+   * nằm trên Cloudinary, chỉ cần ghi metadata. Bấm "Lưu" thêm một lần nữa
+   * chỉ làm người dùng tưởng tệp chưa được lưu.
+   */
+  const saveCredentialDocuments = (next) => {
+    if (!user?.id) return
+    saveProfile(
+      { id: user.id, patch: { credentialDocuments: next } },
+      {
+        onSuccess: () => notify.success('Đã lưu tài liệu minh chứng.'),
+        onError: (err) => notify.error(err?.message || 'Không lưu được tài liệu minh chứng.'),
+      },
+    )
+  }
+
+  const saveWeeklyAvailability = (next) => {
+    if (!user?.id) return
+    saveProfile(
+      { id: user.id, patch: { weeklyAvailability: next } },
+      {
+        onSuccess: () => notify.success('Đã lưu lịch khả dụng.'),
+        onError: (err) => notify.error(err?.message || 'Không lưu được lịch khả dụng.'),
+      },
+    )
+  }
 
   const saveSection = async (section, fields) => {
     try {
@@ -232,11 +303,28 @@ export function TherapistProfilePage() {
       {/* Protagonist: the public identity card clients see. */}
       <section className="cbt-surface ed-rise p-6 sm:p-8" style={{ animationDelay: '80ms' }}>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div
-            aria-hidden="true"
-            className="mx-auto flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-brand-600 text-4xl font-semibold text-white sm:mx-0"
-          >
-            {counselor?.fullName?.charAt(0) ?? user?.fullName?.charAt(0) ?? 'T'}
+          <div className="group relative mx-auto shrink-0 sm:mx-0">
+            <UserAvatar
+              src={counselor?.avatar ?? accountProfile?.avatar ?? null}
+              name={counselor?.fullName ?? user?.fullName ?? ''}
+              size={96}
+              fallbackClassName="text-4xl"
+            />
+            {/* Nút đổi ảnh phủ lên avatar: hero chỉ có MỘT điểm vào duy nhất
+                (bấm vào chính ảnh), tránh thêm hàng nút dưới tên. Nhãn nằm ở
+                `aria-label` + `title` thay vì `Tooltip`: app không bọc
+                `TooltipProvider` ở gốc nên tooltip sẽ ném lỗi khi render. */}
+            <Button
+              type="button"
+              variant="brand"
+              size="icon"
+              aria-label="Đổi ảnh đại diện"
+              title="Đổi ảnh đại diện"
+              onClick={() => setAvatarOpen(true)}
+              className="absolute -bottom-1 -right-1 h-8 w-8 rounded-full shadow-md ring-2 ring-white"
+            >
+              <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+            </Button>
           </div>
           <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
             <div>
@@ -273,6 +361,22 @@ export function TherapistProfilePage() {
           </div>
         </div>
       </section>
+
+      <AvatarStudioDialog
+        open={avatarOpen}
+        onOpenChange={setAvatarOpen}
+        value={counselor?.avatar ?? accountProfile?.avatar ?? null}
+        name={counselor?.fullName ?? user?.fullName ?? ''}
+        onSave={async (spec) => {
+          try {
+            await updateAccountProfile.mutateAsync({ avatar: spec })
+            notify.success('Đã cập nhật ảnh đại diện.')
+          } catch (error) {
+            notify.error(error?.message || 'Không lưu được ảnh đại diện.')
+            throw error
+          }
+        }}
+      />
 
       <EditorialTabBar tabs={TABS} active={activeTab} onChange={setActiveTab} />
 
@@ -320,6 +424,7 @@ export function TherapistProfilePage() {
           }
           onChange={(field, value) => updateDraft('education', field, value)}
           onSave={() => saveSection('education', ['education', 'certifications'])}
+          onSaveDocuments={saveCredentialDocuments}
         />
       )}
       {activeTab === 'modalities' && (
@@ -342,7 +447,13 @@ export function TherapistProfilePage() {
           }
         />
       )}
-      {activeTab === 'availability' && <AvailabilityTab counselor={counselor} userId={user?.id} />}
+      {activeTab === 'availability' && (
+        <AvailabilityTab
+          counselor={counselor}
+          isSaving={isSaving}
+          onSaveAvailability={saveWeeklyAvailability}
+        />
+      )}
     </div>
   )
 }
@@ -443,7 +554,7 @@ function OverviewTab({ counselor, editing, draft, isSaving, onEdit, onChange, on
   )
 }
 
-function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, onSave }) {
+function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, onSave, onSaveDocuments }) {
   if (!counselor)
     return (
       <p role="status" className="py-8 text-sm text-slate-500">
@@ -452,6 +563,23 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
     )
   const education = draft?.education ?? counselor.education ?? []
   const certifications = draft?.certifications ?? counselor.certifications ?? []
+  /**
+   * Tài liệu minh chứng: state cục bộ để dropzone hiện ngay tệp vừa tải lên,
+   * rồi PATCH hồ sơ để lần sau mở trang vẫn còn. Trước đây `FileUpload` được
+   * render không có `value` lẫn `onChange` nên tệp upload xong bị bỏ ngay —
+   * người dùng thấy "không có gì xảy ra".
+   */
+  const [documents, setDocuments] = useState(() => counselor.credentialDocuments ?? [])
+  const [documentsSyncedFrom, setDocumentsSyncedFrom] = useState(counselor.credentialDocuments)
+  if (documentsSyncedFrom !== counselor.credentialDocuments) {
+    // Server vừa trả bản mới (sau khi lưu) — đồng bộ lại để không hiển thị cũ.
+    setDocumentsSyncedFrom(counselor.credentialDocuments)
+    setDocuments(counselor.credentialDocuments ?? [])
+  }
+  const changeDocuments = (next) => {
+    setDocuments(next)
+    onSaveDocuments?.(next)
+  }
   return (
     <div className="space-y-12">
       <div className="flex justify-end gap-2">
@@ -604,6 +732,9 @@ function EducationTab({ counselor, editing, draft, isSaving, onEdit, onChange, o
           scopeId={counselor.id}
           label="Bằng cấp / Chứng chỉ"
           hint="Ảnh chụp, PDF hoặc file Word. Tối đa 50MB mỗi tệp."
+          value={documents}
+          onChange={changeDocuments}
+          editableName
         />
       </EditorialSection>
     </div>
@@ -683,101 +814,179 @@ function ModalitiesTab({ counselor, editing, draft, isSaving, onEdit, onChange, 
   )
 }
 
-/* AvailabilityTab giữ thao tác thêm và xoá slot trực tiếp trên lịch. */
-
-function AvailabilityTab({ counselor, userId }) {
-  // (giữ logic calendar cũ — không editorial)
-  const { sessions } = useScheduleSessions()
-  const { mutate: createSession } = useCreateSession()
-  const { mutate: deleteSession } = useDeleteSession()
-  const today = startOfDay(new Date())
-  const mySlots = (sessions || []).filter(
-    (s) => s.counselorId === userId || s.counselorId === counselor?.id,
+/**
+ * Tab "Lịch khả dụng" — mẫu giờ mở hằng tuần.
+ *
+ * TÁI DÙNG LỊCH CỦA TRANG LỊCH HẸN: grid tuần là `WeekView` + `ScrollRegion`
+ * (cùng component `/therapist/schedule` render), nên cách đọc ô trống, kéo
+ * thả và hiển thị block y hệt nơi đặt lịch hẹn. Trước đây tab này tự dựng
+ * lưới 7×5 nút — nhìn khác hẳn lịch thật, không kéo thả được, và mỗi ô chỉ
+ * lưu được đúng 1 giờ cố định trong ngày.
+ *
+ * DỮ LIỆU LÀ MẪU TUẦN, KHÔNG PHẢI BUỔI HẸN: mỗi lần thay đổi lưu vào
+ * `counselor_profiles.weekly_availability` (mảng `{weekday, startMinute,
+ * durationMin}`), rồi `slotsForWeek()` trải mẫu đó ra đúng tuần đang xem để
+ * `WeekView` vẽ được. Nhờ vậy "Thứ 3 09:00" là một khai báo, áp cho mọi tuần,
+ * thay vì phải tạo buổi lẻ cho từng ngày.
+ */
+function AvailabilityTab({ counselor, onSaveAvailability, isSaving }) {
+  const [weekAnchor, setWeekAnchor] = useState(() => startOfWeek(new Date()))
+  const [slots, setSlots] = useState(() =>
+    normalizeAvailability(counselor?.weeklyAvailability),
   )
-  const handleQuickAdd = (day, hour) => {
-    const at = new Date(day)
-    at.setHours(hour, 0, 0, 0)
-    if (mySlots.some((s) => new Date(s.scheduledAt).getTime() === at.getTime())) {
-      notify.error(`Slot ${at.toLocaleString('vi-VN')} đã tồn tại.`)
-      return
-    }
-    createSession(
-      {
-        counselorId: userId || counselor?.id,
-        clientId: null,
-        scheduledAt: at.toISOString(),
-        durationMin: 50,
-        // Hệ thống hiện chỉ hỗ trợ 1 hình thức duy nhất: Chat ẩn danh.
-        // Slot "Giờ mở" vẫn dùng type 'chat' để đồng bộ với sessionTypes.js.
-        type: 'chat',
-        status: 'available',
-        title: 'Giờ mở',
-      },
-      {
-        onSuccess: () => notify.success('Đã mở slot mới.'),
-        onError: (err) => notify.error(err?.message || 'Không tạo được slot.'),
-      },
-    )
+  const [syncedFrom, setSyncedFrom] = useState(counselor?.weeklyAvailability)
+  const [pendingRemove, setPendingRemove] = useState(null)
+
+  if (syncedFrom !== counselor?.weeklyAvailability) {
+    // Server trả bản mới sau khi lưu — đồng bộ lại để không hiển thị dữ liệu cũ.
+    setSyncedFrom(counselor?.weeklyAvailability)
+    setSlots(normalizeAvailability(counselor?.weeklyAvailability))
   }
-  const handleRemove = (slotId) => {
-    deleteSession(
-      { id: slotId },
-      {
-        onSuccess: () => notify.success('Đã xoá slot.'),
-        onError: (err) => notify.error(err?.message || 'Không xoá được slot.'),
-      },
-    )
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+  const weekSessions = useMemo(() => slotsForWeek(slots, weekAnchor), [slots, weekAnchor])
+  const conflicts = useMemo(() => detectConflicts(weekSessions), [weekSessions])
+
+  const commit = (next) => {
+    if (JSON.stringify(next) === JSON.stringify(slots)) return
+    setSlots(next)
+    onSaveAvailability?.(next)
   }
+
+  /** Bấm ô trống → mở slot 09:00/10:00… tại đúng thứ và giờ đã bấm. */
+  const handleEmptySlotClick = (day, hour) => {
+    commit(addSlot(slots, new Date(day).getDay(), hour, SLOT_DURATION_MIN))
+  }
+
+  /** Bấm vào slot đã mở → hỏi xác nhận rồi xoá (không xoá ngay khi bấm nhầm). */
+  const handleSessionClick = (session) => setPendingRemove(session.id)
+
+  /** Kéo slot sang ô khác → đổi thứ/giờ. */
+  const handleDragEnd = (event) => {
+    const { active, over } = event
+    const overData = over?.data?.current
+    if (!overData?.day || overData?.hour == null) return
+    commit(moveSlot(slots, active.id, new Date(overData.day).getDay(), overData.hour))
+  }
+
+  const label = formatWeekRange(weekAnchor)
+
   return (
     <EditorialSection
       eyebrow="Lịch."
       title="Lịch khả dụng"
-      description="Bấm vào ô trống để mở thêm slot, hoặc bấm vào slot đã tạo để xoá."
+      description="Đây là mẫu giờ mở hằng tuần: bấm ô trống để mở giờ, kéo để đổi giờ, bấm vào giờ đã mở để xoá. Mẫu này áp dụng cho mọi tuần."
       animationDelay={120}
       className="border-b-0"
     >
-      <div className="grid gap-2 sm:grid-cols-7">
-        {[0, 1, 2, 3, 4, 5, 6].map((d) => {
-          const day = addDays(today, d)
-          const label = day.toLocaleDateString('vi-VN', { weekday: 'short' })
-          return (
-            <div key={d} className="space-y-1">
-              <div className="text-center text-[11px] font-medium text-slate-500">
-                {label}
-                <span className="ml-1 text-slate-900">
-                  {day.getDate()}/{day.getMonth() + 1}
-                </span>
-              </div>
-              <div className="space-y-1">
-                {[9, 11, 14, 16, 18].map((h) => {
-                  const slot = mySlots.find(
-                    (s) =>
-                      new Date(s.scheduledAt).getDate() === day.getDate() &&
-                      new Date(s.scheduledAt).getHours() === h,
-                  )
-                  const time = `${h.toString().padStart(2, '0')}:00`
-                  return (
-                    <Button
-                      key={h}
-                      size="sm"
-                      variant={slot ? 'tinted' : 'ghost'}
-                      aria-pressed={Boolean(slot)}
-                      aria-label={`${label} ${day.getDate()}/${day.getMonth() + 1} ${time}${slot ? ' — đang mở, bấm để xoá' : ' — bấm để mở'}`}
-                      onClick={() => (slot ? handleRemove(slot.id) : handleQuickAdd(day, h))}
-                      className={cn(
-                        'h-8 w-full rounded-lg tabular-nums',
-                        !slot && 'bg-slate-900/[0.035] text-slate-500 hover:text-brand-700',
-                      )}
-                    >
-                      {time}
-                    </Button>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Tuần trước"
+              className="rounded-full text-slate-700 hover:bg-slate-900/[0.05]"
+              onClick={() => setWeekAnchor((current) => addWeeks(current, -1))}
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="tinted"
+              size="sm"
+              onClick={() => setWeekAnchor(startOfWeek(new Date()))}
+            >
+              Tuần này
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Tuần sau"
+              className="rounded-full text-slate-700 hover:bg-slate-900/[0.05]"
+              onClick={() => setWeekAnchor((current) => addWeeks(current, 1))}
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </div>
+          <p className="text-[13px] font-medium text-slate-600 tabular-nums">
+            {label} · {slots.length} giờ mở mỗi tuần
+          </p>
+        </div>
+
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <ScrollRegion
+            maxHeight="max-h-[32rem]"
+            ariaLabel="Lịch khả dụng hằng tuần"
+            hideScrollbar={false}
+            className="cbt-surface"
+          >
+            <WeekView
+              date={weekAnchor}
+              sessions={weekSessions}
+              conflicts={conflicts}
+              onSessionClick={handleSessionClick}
+              onEmptySlotClick={handleEmptySlotClick}
+              emptySlotAriaLabel={(day, hour) =>
+                `Mở giờ ${String(hour).padStart(2, '0')}:00 ${WEEKDAY_LABELS[new Date(day).getDay()]}`
+              }
+            />
+          </ScrollRegion>
+        </DndContext>
+
+        {slots.length > 0 ? (
+          <ul className="flex flex-wrap gap-1.5" aria-label="Các giờ mở hằng tuần">
+            {slots.map((slot) => (
+              <li key={slotId(slot)}>
+                <Badge variant="brand" className="gap-1 text-[11px]">
+                  {describeSlot(slot)}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Xoá ${describeSlot(slot)}`}
+                    disabled={isSaving}
+                    onClick={() => commit(removeSlotById(slots, slotId(slot)))}
+                    className="ml-0.5 h-4 w-4 rounded-sm p-0 text-white hover:bg-white/25"
+                  >
+                    <X aria-hidden="true" className="h-3 w-3" />
+                  </Button>
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500">
+            Chưa có giờ mở nào. Bấm vào ô trống trên lịch để thêm.
+          </p>
+        )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingRemove)}
+        title="Xoá giờ mở này?"
+        description={
+          pendingRemove
+            ? `${describeSlot(
+                slots.find((slot) => slotId(slot) === pendingRemove) ?? {
+                  weekday: 0,
+                  startMinute: 0,
+                },
+              )} sẽ không còn mở cho khách đặt lịch.`
+            : ''
+        }
+        confirmLabel="Xoá giờ mở"
+        destructive
+        pending={isSaving}
+        onCancel={() => setPendingRemove(null)}
+        onConfirm={() => {
+          commit(removeSlotById(slots, pendingRemove))
+          setPendingRemove(null)
+        }}
+      />
     </EditorialSection>
   )
 }
+

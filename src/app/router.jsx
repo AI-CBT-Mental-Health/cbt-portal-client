@@ -7,6 +7,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AccountDeletionPage } from '@/features/account-deletion/ui/AccountDeletionPage'
 import { AssignmentComposerPage } from '@/features/curricula/ui/AssignmentComposerPage'
 import { AssignmentEditorPage } from '@/features/curricula/ui/AssignmentEditorPage'
+import { ClientAssignmentWorkPage } from '@/features/curricula/ui/ClientAssignmentWorkPage'
+import { TherapistAssignmentDetailPage } from '@/features/treatment/ui/TherapistAssignmentDetailPage'
 import { NotificationInboxPage } from '@/features/notification-preferences/ui/NotificationInboxPage'
 import { NotificationSettingsPage } from '@/features/notification-preferences/ui/NotificationSettingsPage'
 import { AboutPage } from '@/pages/AboutPage'
@@ -131,6 +133,11 @@ export const router = createBrowserRouter([
       { path: 'sessions', element: <ClientSessionsPage /> },
       { path: 'sessions/courses/:courseId', element: <TherapyLearningPage /> },
       { path: 'sessions/courses/:courseId/workspace', element: <TherapyLearningPage workspace /> },
+      // Trang làm bài riêng của client: tab "Bài tập trị liệu" chỉ liệt kê bài
+      // được giao, bấm vào một bài mới mở worksheet ở đây. Cùng mô hình với
+      // route sửa bài của tham vấn viên (`/therapist/clients/.../assignments/:id/edit`).
+      // `courseId` + `sessionNumber` đi qua query để trang dựng đúng đường quay lại.
+      { path: 'assignments/:exerciseId/work', element: <ClientAssignmentWorkPage /> },
       { path: 'chat', element: <ClientChatInboxPage /> },
       { path: 'chat/ai', element: <ClientChatPage /> },
       { path: 'chat/:threadId', element: <ClientChatThreadPage /> },
@@ -184,6 +191,12 @@ export const router = createBrowserRouter([
       },
       { path: 'schedule', element: <TherapistSchedulePage /> },
       { path: 'assignments', element: <TherapistLearningResourcesPage /> },
+      // Trang chấm/xem chi tiết một bài thực hành — route riêng thay cho cột
+      // chi tiết nhồi trong danh sách (xem `TherapistAssignmentLibrary`).
+      {
+        path: 'assignments/:exerciseId',
+        element: <TherapistAssignmentDetailPage />,
+      },
       { path: 'quiz-bank', element: <Navigate to="/therapist/assignments?tab=bank" replace /> },
       { path: 'notes', element: <TherapistNotesPage /> },
       { path: 'profile', element: <TherapistProfilePage /> },

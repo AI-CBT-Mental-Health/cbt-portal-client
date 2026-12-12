@@ -48,8 +48,12 @@ export function SessionEvent({
 }) {
   const startTime = new Date(session.scheduledAt)
   const endTime = new Date(startTime.getTime() + (session.duration || 60) * 60000)
+  // Bài tập không có "giờ họp": mốc là hạn nộp 23:59 hoặc giờ giao bài, nên
+  // caller truyền `timeLabel` để khung giờ hiển thị đúng nghĩa thay vì khoảng
+  // `23:59–00:29`.
   const startLabel = timeLabel(startTime)
   const endLabel = timeLabel(endTime)
+  const timeText = session.timeLabel || `${startLabel}–${endLabel}`
   const TypeIcon = SESSION_TYPES.find((t) => t.value === session.type)?.Icon
   const tone = STATUS_STYLES[session.status] || STATUS_STYLES.scheduled
   const stateClasses = cn(
@@ -65,7 +69,7 @@ export function SessionEvent({
         variant="ghost"
         onClick={onClick}
         className={cn(BLOCK_BASE, 'gap-1 px-1.5 py-1 text-[11px] [&_svg]:size-2.5', stateClasses)}
-        title={`${session.title} (${startLabel}–${endLabel})`}
+        title={`${session.title} (${timeText})`}
         {...props}
       >
         {isConflicting && <AlertTriangle className="mt-0.5 text-red-600" aria-label="Xung đột" />}
@@ -73,7 +77,7 @@ export function SessionEvent({
           <span className="block truncate font-semibold">{session.title}</span>
           <span className="flex items-center gap-1 opacity-80 tabular-nums">
             <Clock aria-hidden="true" />
-            {startLabel}
+            {session.timeLabel || startLabel}
             {TypeIcon && <TypeIcon aria-hidden="true" />}
           </span>
         </span>
@@ -98,7 +102,7 @@ export function SessionEvent({
       </span>
       <span className="flex items-center gap-1.5 text-xs opacity-80 tabular-nums">
         <Clock aria-hidden="true" />
-        {startLabel}–{endLabel}
+        {timeText}
         {TypeIcon && <TypeIcon aria-hidden="true" />}
         {session.location && <span className="truncate">{session.location}</span>}
       </span>
@@ -109,7 +113,7 @@ export function SessionEvent({
         </span>
       )}
       <span className="mt-0.5 rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-semibold no-underline">
-        {STATUS_LABELS[session.status] || session.status}
+        {session.statusLabel || STATUS_LABELS[session.status] || session.status}
       </span>
     </Button>
   )

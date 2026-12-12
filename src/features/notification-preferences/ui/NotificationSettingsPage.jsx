@@ -1,7 +1,7 @@
-import { Bell, Clock3, Globe2, History, Mail, MessageSquare, MonitorSmartphone } from 'lucide-react'
+import { Bell, Clock3, Globe2, Mail, MessageSquare, MonitorSmartphone } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { notificationTitle, notificationChannels } from '../data/notificationLabels'
+import { NotificationActivitySection } from './NotificationActivitySection'
 
 import {
   Button,
@@ -17,7 +17,6 @@ import { notify } from '@/components/ui/notify'
 import {
   getPreferences,
   updatePreferences,
-  getNotificationLogs,
 } from '@/features/notification-preferences/data/notificationApi'
 import {
   enableBrowserPush,
@@ -101,18 +100,9 @@ const LOCALES = [
   { value: 'en', label: 'English' },
 ]
 
-/** Trạng thái log -> nhãn tiếng Việt + tông màu (nền nhạt, chữ đậm để đủ tương phản). */
-const LOG_STATUS = {
-  sent: { label: 'Đã gửi', tone: 'bg-emerald-50 text-emerald-800' },
-  failed: { label: 'Thất bại', tone: 'bg-rose-50 text-rose-800' },
-  skipped: { label: 'Bỏ qua', tone: 'bg-slate-100 text-slate-700' },
-}
-const LOG_STATUS_FALLBACK = { label: 'Đang chờ', tone: 'bg-amber-50 text-amber-800' }
-
 export function NotificationSettingsPage() {
   const user = useAuthStore((s) => s.user)
   const [prefs, setPrefs] = useState(null)
-  const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const pushSupported =
@@ -128,13 +118,6 @@ export function NotificationSettingsPage() {
     try {
       const p = await getPreferences()
       setPrefs(p)
-      try {
-        const l = await getNotificationLogs()
-        setLogs(Array.isArray(l?.logs) ? l.logs : [])
-      } catch (logErr) {
-        console.warn('getNotificationLogs failed:', logErr)
-        setLogs([])
-      }
     } catch (err) {
       notify.error(err instanceof Error ? err.message : 'Tải thất bại')
     } finally {
@@ -361,52 +344,7 @@ export function NotificationSettingsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="notif-activity">
-        <h2
-          id="notif-activity"
-          className="mb-3 px-1 text-2xl font-bold tracking-[-0.02em] text-slate-900"
-        >
-          Hoạt động gần đây
-        </h2>
-        {logs.length === 0 ? (
-          <div className="cbt-surface ed-fade flex flex-col items-center px-6 py-12 text-center">
-            <History className="h-10 w-10 text-slate-300" strokeWidth={1.25} aria-hidden="true" />
-            <p className="mt-4 text-lg font-semibold text-slate-800">Chưa có thông báo nào.</p>
-            <p className="mt-1 text-sm text-slate-600">
-              Thông báo gửi tới bạn sẽ được ghi lại ở đây.
-            </p>
-          </div>
-        ) : (
-          <ul
-            className="cbt-surface cbt-reveal divide-y divide-slate-900/[0.06] overflow-hidden"
-            role="list"
-            aria-label="Lịch sử thông báo"
-          >
-            {logs.slice(0, 20).map((log) => {
-              const status = LOG_STATUS[log.status] ?? LOG_STATUS_FALLBACK
-              return (
-                <li
-                  key={log.id}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 sm:px-6"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-base font-medium text-slate-900">
-                      {notificationTitle(log.eventType)}
-                    </div>
-                    <div className="mt-0.5 text-sm text-slate-600">
-                      {notificationChannels[log.channel] || 'Thông báo'} ·{' '}
-                      {new Date(log.createdAt).toLocaleString('vi-VN')}
-                    </div>
-                  </div>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.tone}`}>
-                    {status.label}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
+      <NotificationActivitySection />
     </div>
   )
 }

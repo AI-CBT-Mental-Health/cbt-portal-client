@@ -50,6 +50,7 @@ vi.mock('@/features/schedule/data/useSchedule', () => ({
   useDeleteSession: () => ({ mutate: () => {} }),
   useCreateSession: () => ({ mutate: () => {} }),
   useRecurringRules: () => ({ data: { recurringRules: [] } }),
+  useSession: () => ({ data: null }),
 }))
 
 vi.mock('@dnd-kit/core', () => ({

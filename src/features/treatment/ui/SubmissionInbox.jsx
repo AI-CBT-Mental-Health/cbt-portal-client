@@ -326,7 +326,7 @@ export function SubmissionInbox({ exerciseIds, clientId } = {}) {
  * @param {function} props.onSave - (submission, score, feedback) => void
  * @param {boolean} [props.isSaving]
  */
-function SubmissionDetail({ submission, onSave, isSaving = false }) {
+export function SubmissionDetail({ submission, onSave, isSaving = false }) {
   const [score, setScore] = useState(submission.score ?? 0)
   const [feedback, setFeedback] = useState(submission.feedback ?? '')
   const aiThoughtCoach = useAiThoughtCoach()

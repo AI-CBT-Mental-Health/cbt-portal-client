@@ -50,7 +50,15 @@ export async function unsubscribePush() {
   return httpClient.post('/notifications/push-unsubscribe', {})
 }
 
-/** GET /notifications/logs */
-export async function getNotificationLogs() {
-  return httpClient.get('/notifications/logs')
+/**
+ * GET /notifications/logs — phân trang server-side.
+ *
+ * @param {{ page?: number, limit?: number }} [opts]
+ * @returns {Promise<{ logs: object[], total: number, page: number, limit: number, hasMore: boolean }>}
+ */
+export async function getNotificationLogs(opts = {}) {
+  const params = {}
+  if (opts.page) params.page = opts.page
+  if (opts.limit) params.limit = opts.limit
+  return httpClient.get('/notifications/logs', { params })
 }

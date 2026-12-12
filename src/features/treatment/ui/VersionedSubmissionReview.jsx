@@ -16,6 +16,7 @@ import {
 import { notify } from '@/components/ui/notify'
 import { apiFetch } from '@/core/http/httpClient'
 import { sanitizeArticleHtml } from '@/features/articles/domain/articleContent'
+import { withoutBookPages } from '@/features/curricula/domain/bookDisplay'
 import { answersFromWorksheetRows } from '@/features/curricula/domain/worksheetAssignment'
 import { PrivateFileViewer } from '@/features/curricula/ui/SubmissionFiles'
 import { WorksheetForm } from '@/features/curricula/ui/WorksheetForm'
@@ -76,12 +77,14 @@ export function VersionedSubmissionReview({ exerciseId, legacy }) {
           aria-label="Đề bài đã giao"
           className="space-y-2 rounded-xl border border-brand-200 bg-brand-50 p-4"
         >
-          <h4 className="font-semibold">{work.data.assignment.title}</h4>
+          <h4 className="font-semibold">{withoutBookPages(work.data.assignment.title)}</h4>
           <div
             className="article-content whitespace-pre-wrap text-sm"
             dangerouslySetInnerHTML={{
-              __html: sanitizeArticleHtml(
-                work.data.assignment.description || 'Chưa có hướng dẫn bổ sung.',
+              __html: withoutBookPages(
+                sanitizeArticleHtml(
+                  work.data.assignment.description || 'Chưa có hướng dẫn bổ sung.',
+                ),
               ),
             }}
           />

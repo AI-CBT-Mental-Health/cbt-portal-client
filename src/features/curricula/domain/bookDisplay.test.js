@@ -16,6 +16,18 @@ describe('withoutBookPages', () => {
     expect(withoutBookPages('Nguồn: *(tr. 138–159)*')).toBe('Nguồn:')
   })
 
+  it('removes "trang" and English "p." page markers too', () => {
+    expect(withoutBookPages('Danh sách tâm trạng (trang 158)')).toBe('Danh sách tâm trạng')
+    expect(withoutBookPages('Danh sách tâm trạng (trang. 158)')).toBe('Danh sách tâm trạng')
+    expect(withoutBookPages('Bảng (p. 158) và (pp. 117–118)')).toBe('Bảng và')
+    expect(withoutBookPages('Thư giãn (p.12)')).toBe('Thư giãn')
+  })
+
+  it('keeps text that looks like a range or a rating rather than a page', () => {
+    expect(withoutBookPages('Tâm trạng (0–100)')).toBe('Tâm trạng (0–100)')
+    expect(withoutBookPages('10–15 phút')).toBe('10–15 phút')
+  })
+
   it('removes bare page markers inside a sentence', () => {
     expect(withoutBookPages('Provider Guide 2021, tr. 7–8; Therapist Guide 2008, tr. 6–7')).toBe(
       'Provider Guide 2021; Therapist Guide 2008',

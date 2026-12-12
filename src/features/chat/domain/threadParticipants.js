@@ -53,6 +53,19 @@ export function peerDisplayName(thread, userId) {
   return threadClientName(thread)
 }
 
+/**
+ * Ảnh đại diện của phía bên kia, nhìn từ `userId` — cùng quy tắc với
+ * `peerDisplayName`. Trả `null` khi người đó chưa đặt avatar; UI tự vẽ chữ
+ * cái đầu thay thế.
+ */
+export function peerAvatar(thread, userId) {
+  if (!thread) return null
+  if (userId === thread.clientId) {
+    return thread.kind === 'supervision' ? thread.supervisorAvatar : thread.counselorAvatar
+  }
+  return thread.clientAvatar
+}
+
 /** Tên người gửi 1 tin nhắn — dùng khi observer xem hội thoại của 2 người khác. */
 export function senderDisplayName(message, thread) {
   switch (message?.senderRole) {
@@ -64,5 +77,19 @@ export function senderDisplayName(message, thread) {
       return thread?.supervisorName || FALLBACK_SUPERVISOR
     default:
       return ''
+  }
+}
+
+/** Ảnh người gửi — cặp với `senderDisplayName` cho chế độ quan sát. */
+export function senderAvatar(message, thread) {
+  switch (message?.senderRole) {
+    case 'client':
+      return thread?.clientAvatar ?? null
+    case 'counselor':
+      return thread?.counselorAvatar ?? null
+    case 'supervisor':
+      return thread?.supervisorAvatar ?? null
+    default:
+      return null
   }
 }

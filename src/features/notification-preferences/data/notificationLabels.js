@@ -5,6 +5,7 @@ export const notificationLabels = {
   exercise_assigned: 'Bạn có bài tập mới từ tham vấn viên',
   exercise_updated: 'Bài tập của bạn vừa được cập nhật',
   exercise_deleted: 'Bài tập của bạn đã bị xoá',
+  exercise_cancelled: 'Bài tập của bạn đã bị hủy',
   exercise_due_soon: 'Bài tập chưa nộp sắp đến hạn',
   curriculum_updated: 'Chương trình và học liệu vừa được cập nhật',
   session_confirmed: 'Lịch hẹn đã được xác nhận',

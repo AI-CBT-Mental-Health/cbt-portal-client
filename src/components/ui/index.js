@@ -58,6 +58,7 @@ export {
   AvatarGroupCount,
   AvatarBadge,
 } from './avatar'
+export { UserAvatar } from './user-avatar'
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './accordion'
 export {
   DropdownMenu,

@@ -7,9 +7,6 @@ import { LearningWorkspace } from './LearningWorkspace'
 vi.mock('@/features/treatment/ui/SubmissionInbox', () => ({
   SubmissionInbox: () => <p>Chấm bài của buổi</p>,
 }))
-vi.mock('./LessonWorksheet', () => ({
-  LessonWorksheet: ({ exercise }) => <p>Bài làm {exercise.title}</p>,
-}))
 vi.mock('@/pages/ClientQuizAttemptPage', () => ({
   ClientQuizAttemptPage: ({ assignmentId }) => <p>Đang làm {assignmentId}</p>,
 }))
@@ -115,7 +112,7 @@ describe('learning workspace actions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     expect(screen.queryByRole('heading', { name: 'Hỏi đáp nội dung buổi học cùng AI' })).toBeNull()
   })
-  it('bounds the session list and exercise workspace with keyboard-accessible scroll regions', () => {
+  it('bounds the session list and shows client homework as a link list', () => {
     open(false)
     const sessions = screen.getByRole('region', { name: 'Danh sách phiên điều trị' })
     expect(sessions.tabIndex).toBe(0)
@@ -123,7 +120,8 @@ describe('learning workspace actions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     expect(screen.getByRole('heading', { name: 'Bài tập của bạn' })).toBeTruthy()
     expect(screen.queryByRole('tab', { name: 'Ôn tập nhanh' })).toBeNull()
-    expect(screen.getByText('Bài làm Nhật ký')).toBeTruthy()
+    const link = screen.getByRole('link', { name: /Nhật ký/ })
+    expect(link).toHaveAttribute('href', '/client/assignments/a1/work?courseId=c1&sessionNumber=1')
     expect(screen.queryByRole('region', { name: 'Lịch bài tập' })).toBeNull()
   })
 
@@ -178,7 +176,7 @@ describe('learning workspace actions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Buổi đầu/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập trị liệu' }))
     expect(screen.queryByRole('tab', { name: /Đã nộp/ })).toBeNull()
-    expect(screen.getByText('Bài làm Nhật ký')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Nhật ký/ })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Lịch bài tập' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa chương trình' })).toBeNull()
   })

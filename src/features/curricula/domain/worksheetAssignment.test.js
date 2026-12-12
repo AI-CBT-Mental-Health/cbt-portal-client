@@ -31,7 +31,8 @@ describe('buildWorksheetSnapshot', () => {
     expect(snapshot).toMatchObject({
       handoutId: 'thought-record-7col',
       title: 'Thought Record 7-cột',
-      source: 'Provider Guide p.145, 147',
+      // Dấu trang in của sách (kể cả dạng tiếng Anh "p.145") bị gỡ khỏi nguồn.
+      source: 'Provider Guide',
       catalogVersion: 2,
     })
   })

@@ -325,12 +325,16 @@ describe('TherapistProfilePage — editorial style', () => {
     )
   })
 
-  it('lịch khả dụng dùng shadcn Button với aria-pressed', () => {
+  it('lịch khả dụng tái dùng grid tuần của trang lịch hẹn', () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Lịch khả dụng' }))
-    const slots = screen.getAllByRole('button', { name: /bấm để mở/ })
-    expect(slots).toHaveLength(35)
-    expect(slots[0]).toHaveAttribute('aria-pressed', 'false')
+
+    // Không còn lưới 7×5 nút tự dựng: vùng lịch là `ScrollRegion` role=region
+    // bọc `WeekView` (7 cột × 17 khung giờ 06:00–22:00).
+    expect(screen.getByRole('region', { name: 'Lịch khả dụng hằng tuần' })).toBeInTheDocument()
+    const emptySlots = screen.getAllByRole('button', { name: /^Mở giờ/ })
+    expect(emptySlots).toHaveLength(7 * 17)
+    expect(screen.queryByRole('button', { name: /bấm để mở/ })).not.toBeInTheDocument()
   })
 })
 

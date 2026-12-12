@@ -33,10 +33,10 @@ export function withoutBookPages(text) {
     String(text || '')
       // Dấu trang đứng riêng một đoạn, theo sau là dấu lược "..." nối tiếp đoạn trước.
       .replace(/\r?\n\s*\r?\n\*?\(tr\.[^)]*\)\*?\s*\r?\n\s*\r?\n(?:\.{3}|…)\s*/g, ' ')
-      // Dấu trang trong ngoặc: (tr. 158), (tr.145, 147), (tr.117–118, 152).
-      .replace(/\s*\*?\(tr\.[^)]*\)\*?/gi, '')
-      // Dấu trang trần trong câu: "…, tr. 145", "…; tr. 7–8".
-      .replace(/[,;·]?\s*\btr\.\s*\d+(?:\s*[,–—-]\s*\d+)*/gi, '')
+      // Dấu trang trong ngoặc: (tr. 158), (trang 158), (p. 158), (pp. 117–118).
+      .replace(/\s*\*?\((?:tr|trang|pp|p)\.?\s*\d[^)]*\)\*?/gi, '')
+      // Dấu trang trần trong câu: "…, tr. 145", "…; trang 7–8", "… p. 12".
+      .replace(/[,;·]?\s*\b(?:tr\.|trang|pp\.|p\.)\s*\d+(?:\s*[,–—-]\s*\d+)*/gi, '')
       .trim()
   )
 }

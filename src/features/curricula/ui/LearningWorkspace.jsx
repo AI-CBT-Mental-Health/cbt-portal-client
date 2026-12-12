@@ -17,12 +17,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useUpdateCurriculum, fromCurriculumApi } from '../data/useMyCurricula'
 
+import { ClientAssignmentList } from './ClientAssignmentList'
 import { CourseIntroduction } from './CourseIntroduction'
 import { CourseOutline, CourseLessonNavigation } from './CourseOutline'
 import { InlineLessonEditor } from './InlineLessonEditor'
 import { LearningSessionRoom } from './LearningSessionRoom'
 import { LessonMaterials } from './LessonMaterials'
-import { LessonWorksheet } from './LessonWorksheet'
 import { CancellationInfo } from './ProgramCatalog'
 import { SessionAssignments } from './SessionAssignments'
 
@@ -145,6 +145,14 @@ export function LearningWorkspace({
    */
   const assignmentEditorHref = (exercise) =>
     `${base}/courses/${encodeURIComponent(curriculum.id)}/assignments/${encodeURIComponent(exercise.id)}/edit?sessionNumber=${lesson?.number ?? ''}`
+
+  /**
+   * Trang **làm bài** của client — route riêng, không nhét worksheet vào tab.
+   * `courseId` + `sessionNumber` đi qua query để trang làm bài dựng được đường
+   * quay lại đúng danh sách bài của buổi.
+   */
+  const clientWorkHref = (exercise) =>
+    `/client/assignments/${encodeURIComponent(exercise.id)}/work?courseId=${encodeURIComponent(curriculum.id)}&sessionNumber=${lesson?.number ?? ''}`
 
   async function saveLessons(next) {
     setLessonError('')
@@ -747,18 +755,10 @@ export function LearningWorkspace({
                       </>
                     )}
                     {tab === 'assignments' && user?.role === 'client' && !therapist ? (
-                      <section aria-label="Bài tập của buổi" className="space-y-5">
-                        <h3 className="text-lg font-semibold">Bài tập của bạn</h3>
-                        {sessionAssignments.length === 0 ? (
-                          <p className="text-sm text-slate-500">
-                            Buổi này chưa có bài tập được giao.
-                          </p>
-                        ) : (
-                          sessionAssignments.map((exercise) => (
-                            <LessonWorksheet key={exercise.id} exercise={exercise} />
-                          ))
-                        )}
-                      </section>
+                      <ClientAssignmentList
+                        assignments={sessionAssignments}
+                        workHref={(exercise) => clientWorkHref(exercise)}
+                      />
                     ) : tab === 'assignments' ? (
                       <section className="min-w-0">
                         <SessionAssignments

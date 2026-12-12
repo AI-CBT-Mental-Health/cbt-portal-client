@@ -31,20 +31,17 @@ import {
   callPeerOf,
   threadClientName,
   isObserverThread,
+  peerAvatar,
   peerDisplayName,
 } from '../domain/threadParticipants.js'
 
 import { AssignDialog } from './AssignDialog.jsx'
 
 import { Button } from '@/components/ui'
+import { UserAvatar } from '@/components/ui/user-avatar'
 import { cn } from '@/lib/utils'
 import { useActiveThreadStore } from '@/stores/activeThreadStore'
 import { useDossierStore } from '@/stores/dossierStore'
-
-function avatarInitials(alias) {
-  if (!alias) return '··'
-  return alias.replace(/^#/, '').slice(0, 2).toUpperCase()
-}
 
 export function ChatThreadHeader({
   thread,
@@ -62,7 +59,7 @@ export function ChatThreadHeader({
   const navigate = useNavigate()
   const setOpenClient = useDossierStore((s) => s.setOpenClient)
   const displayName = isStaff ? threadClientName(thread) : peerDisplayName(thread, currentUserId)
-  const initials = avatarInitials(isStaff ? thread.clientName || thread.clientAlias : displayName)
+  const avatarSrc = peerAvatar(thread, currentUserId)
   const clearActiveThread = useActiveThreadStore((s) => s.clear)
 
   const voice = useVoiceCall()
@@ -113,16 +110,14 @@ export function ChatThreadHeader({
             </Button>
           )}
 
-          {/* Avatar — gradient brand, giống ChatInboxList nhưng lớn hơn */}
+          {/* Avatar — ảnh nhân vật nếu có, chữ cái đầu nếu chưa đặt */}
           <div className="relative shrink-0">
-            <div
-              className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-semibold text-white',
-                'bg-brand-600',
-              )}
-            >
-              {initials}
-            </div>
+            <UserAvatar
+              src={avatarSrc}
+              name={displayName}
+              size={40}
+              fallbackClassName="text-[13px] font-semibold text-white bg-brand-600"
+            />
             {presenceOnline && (
               <span
                 className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"

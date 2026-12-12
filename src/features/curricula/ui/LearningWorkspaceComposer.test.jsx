@@ -26,9 +26,6 @@ vi.mock('../data/useCbtReference', () => ({
 vi.mock('@/features/treatment/ui/SubmissionInbox', () => ({
   SubmissionInbox: () => <p>Chấm bài của buổi</p>,
 }))
-vi.mock('./LessonWorksheet', () => ({
-  LessonWorksheet: ({ exercise }) => <p>Bài làm {exercise.title}</p>,
-}))
 vi.mock('@/features/quiz/data/useQuizzes', () => ({
   useAssignQuiz: () => ({ mutateAsync: vi.fn() }),
   useCreateQuiz: () => ({ mutateAsync: vi.fn() }),

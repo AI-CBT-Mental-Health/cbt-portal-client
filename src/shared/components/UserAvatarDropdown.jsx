@@ -14,6 +14,8 @@ import {
 import { cn } from '@/lib/utils'
 import { ROLE_LABELS } from '@/shared/constants/roles'
 
+import { UserAvatar } from '@/components/ui/user-avatar'
+
 /**
  * @file UserAvatarDropdown — menu tài khoản gắn với avatar.
  *
@@ -33,7 +35,6 @@ import { ROLE_LABELS } from '@/shared/constants/roles'
  *   ở topbar; 'sidebar' là thẻ người dùng cuối sidebar staff.
  */
 export function UserAvatarDropdown({ user, items = [], role, onLogout, variant = 'header' }) {
-  const initial = (user?.fullName ?? 'U').charAt(0).toUpperCase()
   const roleLabel = role ? ROLE_LABELS[role] : null
   const isSidebar = variant === 'sidebar'
 
@@ -50,15 +51,15 @@ export function UserAvatarDropdown({ user, items = [], role, onLogout, variant =
               : 'h-10 w-10 rounded-full p-1',
           )}
         >
-          <span
-            className={cn(
-              'flex shrink-0 items-center justify-center rounded-full bg-brand-600 font-semibold text-white',
-              isSidebar ? 'h-9 w-9 text-sm' : 'h-8 w-8 text-sm',
+          <UserAvatar
+            src={user?.avatar ?? null}
+            name={user?.fullName ?? ''}
+            size={isSidebar ? 36 : 32}
+            fallbackClassName={cn(
+              'font-semibold text-white bg-brand-600',
+              isSidebar ? 'text-sm' : 'text-sm',
             )}
-            aria-hidden="true"
-          >
-            {initial}
-          </span>
+          />
           {isSidebar && (
             <>
               <span className="min-w-0 flex-1">
