@@ -10,7 +10,12 @@ const AUTH_KEY = ['auth', 'me']
  * Danh sách có hiển thị avatar người dùng. Sau khi đổi ảnh phải nạp lại thì
  * danh sách khách hàng / hộp thư chat mới thấy ảnh mới.
  */
-const AVATAR_CONSUMER_KEYS = [['chat', 'threads'], ['clients'], ['infinite', 'clients'], ['counselors']]
+const AVATAR_CONSUMER_KEYS = [
+  ['chat', 'threads'],
+  ['clients'],
+  ['infinite', 'clients'],
+  ['counselors'],
+]
 
 export function useAccountProfile() {
   return useQuery({

@@ -7,7 +7,9 @@ import { ProfileHero } from './ProfileHero'
 // ProfileHero dùng mutation cập nhật ảnh đại diện nên cần QueryClient context.
 const render = (profile) =>
   renderToString(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <ProfileHero profile={profile} />
     </QueryClientProvider>,
   ).replace(/<!--.*?-->/g, '')
