@@ -60,7 +60,7 @@ describe('sửa danh tính — báo cáo qua toast SweetAlert2', () => {
   it('lưu thành công thì toast success, không còn dòng thông báo trong giao diện', async () => {
     state.mutateAsync.mockResolvedValue(state.profile)
     show()
-    fireEvent.change(screen.getByLabelText('Biệt danh'), { target: { value: 'Bông mới' } })
+    fireEvent.change(screen.getByLabelText(/Biệt danh/), { target: { value: 'Bông mới' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu danh tính' }))
     await waitFor(() => expect(notify.success).toHaveBeenCalledTimes(1))
     expect(notify.success.mock.calls[0][0]).toMatch(/danh tính/i)
@@ -90,7 +90,7 @@ describe('sửa danh tính — báo cáo qua toast SweetAlert2', () => {
       nicknameChangeAvailableAt: '2999-01-01T00:00:00Z',
     }
     show()
-    expect(screen.getByLabelText('Biệt danh')).toBeDisabled()
+    expect(screen.getByLabelText(/Biệt danh/)).toBeDisabled()
     expect(screen.getByText(/Có thể đổi từ/)).toBeInTheDocument()
   })
 })

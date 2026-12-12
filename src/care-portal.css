@@ -1700,3 +1700,50 @@
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Toast SweetAlert2 — bản gọn cho góc trên phải.
+
+   SweetAlert2 đặt cứng `width: 360px` cho container và `width: 100%`
+   (inline style) cho popup, nên toast chiếm gần 1/4 màn hình và che
+   header. Ghi đè bằng `!important` vì inline style thắng mọi rule thường;
+   container co theo nội dung nhờ `width: max-content` + trần `22rem`.
+   --------------------------------------------------------------------- */
+body.swal2-toast-shown .swal2-container.swal2-top-end {
+  width: max-content !important;
+  max-width: min(22rem, calc(100vw - 1rem)) !important;
+  padding: 0.5rem !important;
+}
+body.swal2-toast-shown .swal2-container .swal2-popup.swal2-toast {
+  width: auto !important;
+  max-width: 100% !important;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 0.75rem !important;
+  font-size: 0.875rem !important;
+  grid-template-columns: min-content auto min-content;
+}
+.swal2-toast h2:where(.swal2-title) {
+  margin: 0.35rem 0.5rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.swal2-toast div:where(.swal2-html-container) {
+  margin: 0.25rem 0.5rem !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.35;
+}
+.swal2-toast .swal2-icon {
+  width: 1.5rem !important;
+  min-width: 1.5rem !important;
+  height: 1.5rem !important;
+  margin: 0 0.5rem 0 0.25rem !important;
+}
+.swal2-toast button:where(.swal2-close) {
+  grid-column: 3;
+  width: 0.75rem !important;
+  height: 0.75rem !important;
+  margin: 0 0 0 0.5rem !important;
+  font-size: 1.5rem !important;
+  line-height: 1;
+}

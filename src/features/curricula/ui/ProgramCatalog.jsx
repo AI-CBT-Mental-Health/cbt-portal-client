@@ -29,7 +29,7 @@ const PROGRAM_STATUS = {
   completed: 'Đã hoàn thành',
   paused: 'Tạm dừng',
   dropped: 'Đã hủy',
-    30|}
+}
 /** Tab mặc định của danh sách chương trình — khách hàng quan tâm lộ trình đang chạy. */
 const DEFAULT_STATUS = 'active'
 const APPOINTMENT_STATUS = {

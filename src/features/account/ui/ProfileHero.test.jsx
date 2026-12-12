@@ -1,10 +1,16 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { ProfileHero } from './ProfileHero'
 
+// ProfileHero dùng mutation cập nhật ảnh đại diện nên cần QueryClient context.
 const render = (profile) =>
-  renderToString(<ProfileHero profile={profile} />).replace(/<!--.*?-->/g, '')
+  renderToString(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <ProfileHero profile={profile} />
+    </QueryClientProvider>,
+  ).replace(/<!--.*?-->/g, '')
 
 describe('ProfileHero', () => {
   it('tên là h1, kèm email và chữ cái đầu làm avatar ẩn với trình đọc màn hình', () => {

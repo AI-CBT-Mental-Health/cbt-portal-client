@@ -12,8 +12,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from './avatar'
 
 import { avatarInitials } from '@/core/format'
-import { avatarSpecToDataUri, parseAvatarSpec } from '@/features/account/domain/avatarSpec'
 import { toCdnUrl } from '@/core/uploads/cloudinary'
+import { avatarSpecToDataUri, parseAvatarSpec } from '@/features/account/domain/avatarSpec'
 import { cn } from '@/lib/utils'
 
 /**
@@ -43,6 +43,7 @@ export function UserAvatar({ src, name = '', size = 96, className, fallbackClass
           fallbackClassName,
         )}
         style={{ fontSize: Math.max(12, Math.round(size * 0.38)) }}
+        aria-hidden="true"
       >
         {avatarInitials(name)}
       </AvatarFallback>

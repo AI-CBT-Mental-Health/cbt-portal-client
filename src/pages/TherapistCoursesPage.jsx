@@ -88,8 +88,10 @@ function TherapistCourseLibrary({ embedded = false, clientId }) {
   const [sendingCourse, setSendingCourse] = useState(null)
   // Đọc `?tab=personal` để link từ hồ sơ bệnh nhân mở đúng tab.
   const [searchParams, setSearchParams] = useSearchParams()
+  // "Kho của tôi" là nơi bác sĩ thao tác hằng ngày (tạo/sửa/gửi chương trình)
+  // nên mở mặc định; chỉ chuyển sang "Kho chung" khi URL yêu cầu rõ ràng.
   const [tab, setTabState] = useState(
-    searchParams.get(embedded ? 'library' : 'tab') === 'personal' ? 'personal' : 'global',
+    searchParams.get(embedded ? 'library' : 'tab') === 'global' ? 'global' : 'personal',
   )
 
   const [page, setPage] = useState(1)

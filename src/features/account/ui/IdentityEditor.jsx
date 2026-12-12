@@ -40,15 +40,17 @@ export function IdentityEditor() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Một cột: khối này nằm trong cột hồ sơ rộng 320px, chia 2 cột sẽ ép
+          mỗi thẻ còn ~127px và chữ xuống dòng liên tục. */}
+      <div className="grid gap-4">
         <IdentityFieldCard
           icon={Tag}
           title="Biệt danh"
-          summary="Tên ngắn khách hàng thấy khi chat và khi xem hồ sơ."
+          summary="Tên ngắn khách hàng thấy khi chat và xem hồ sơ."
           points={[
-            'Có thể trùng với tham vấn viên khác.',
-            'Bạn có thể đổi sau mỗi 7 ngày.',
-            'Hiển thị ở tiêu đề cuộc trò chuyện, danh sách gợi ý và lịch hẹn.',
+            'Có thể trùng với người khác.',
+            'Đổi được sau mỗi 7 ngày.',
+            'Hiện ở tiêu đề chat, gợi ý và lịch hẹn.',
           ]}
           id="edit-identity-nickname"
           label="Biệt danh"
@@ -63,11 +65,11 @@ export function IdentityEditor() {
         <IdentityFieldCard
           icon={AtSign}
           title="Mã @id"
-          summary="Mã định danh duy nhất — dùng để tìm đúng bạn."
+          summary="Mã định danh duy nhất để tìm đúng bạn."
           points={[
-            'Không trùng với bất kỳ ai và không thể đổi sang mã đã có người dùng.',
-            'Bạn có thể đổi sau mỗi 14 ngày.',
-            'Dùng khi khách hàng tìm bạn bằng mã, hoặc khi chia sẻ đường dẫn hồ sơ.',
+            'Không trùng ai và không đổi sang mã đã có người dùng.',
+            'Đổi được sau mỗi 14 ngày.',
+            'Dùng khi khách hàng tìm bạn bằng mã hoặc mở hồ sơ.',
           ]}
           id="edit-identity-uniqueCode"
           label="Mã @id duy nhất"

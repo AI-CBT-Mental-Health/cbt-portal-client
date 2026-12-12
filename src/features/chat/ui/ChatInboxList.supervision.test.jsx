@@ -49,7 +49,7 @@ describe('ChatInboxList — thread giám sát ở góc nhìn client', () => {
   it('thread giám sát hiện "Giám sát viên", không hiện nhãn "Bác sĩ"', () => {
     const html = renderToString(<ChatInboxList viewpoint="client" />)
     expect(html).toContain('Giám sát viên')
-    expect(html).toContain('>GS<')
+    expect(html).toContain('>GV<')
     expect(html).toContain('Kênh giám sát')
     expect(html).not.toContain('>Bác sĩ<')
   })

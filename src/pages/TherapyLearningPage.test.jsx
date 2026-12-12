@@ -213,10 +213,10 @@ describe('client therapy learning journey', () => {
   })
   it('lists parallel and completed treatments independently', () => {
     open('/therapist/clients/c1')
+    // Mặc định chỉ hiện chương trình "Đang điều trị".
     expect(screen.getByRole('heading', { name: 'Trầm cảm' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Vượt qua chia tay' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Vượt qua chia tay' })).toBeNull()
     expect(screen.getByRole('button', { name: /Đã hoàn thành/, pressed: false })).toBeTruthy()
-    expect(screen.getAllByText('Đã hoàn thành').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole('button', { name: /Đã hoàn thành/, pressed: false }))
     expect(screen.getByRole('button', { name: /Đã hoàn thành/, pressed: true })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Trầm cảm' })).toBeNull()
